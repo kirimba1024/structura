@@ -1190,8 +1190,500 @@
     "limit": "Headless results cover these functional and cancellation scenarios, not live hover, native focus or every historical CancellationError source."
   },
   "publication": {
-    "status": "prepared",
-    "scope": "Only clean capture and close cancellation production changes, direct tests, canonical notes, ADR and this report. Existing pending typed Fields and other WIP are preserved outside the commit.",
+    "status": "verified_ready_to_push",
+    "scope": "Clean capture, close cancellation and the required throwing player-save flow; tests, canonical notes and report. Pending typed Fields/history and all unrelated workspace changes remain preserved.",
     "parent_head": "ece2aa62b35a048ca978e6a760bb82b60439f7b0"
+  },
+  "publication_initial_clean_check": {
+    "command": "test NBTDraftLifetimeTests NBTPropertiesInputTests IsolateCaptureFreshnessTests SessionCloseCancellationTests IsolateDataCopyTests IsolateIndependenceTests",
+    "status": "failed",
+    "seconds": 287.787,
+    "source_sha256": "85f3e6b367b89021ba16245d2e42a14ada0fafb2757fbfe6e25015c17c3641c3",
+    "directory": "<PROJECT>/build/dev/runs/20261110T223327.357936Z-b2e4af",
+    "pid": 55753,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DataEditingTests\\.NBTDraftLifetimeTests|DataEditingTests\\.NBTPropertiesInputTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T223327.357936Z-b2e4af/package-tests.log",
+        "storage": {
+          "free_bytes": 49700655104,
+          "build_bytes": 14915375104,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 55771,
+        "seconds": 128.321,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 9,
+          "passedTests": 9,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T223327.357936Z-b2e4af/debug.xcresult",
+          "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/IsolateIndependenceTests",
+          "-only-testing:StructuraTests/SessionCloseCancellationTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T223327.357936Z-b2e4af/tests.log",
+        "storage": {
+          "free_bytes": 49864241152,
+          "build_bytes": 14783795200,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 59043,
+        "seconds": 159.156,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 12,
+          "passedTests": 11,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertEqual failed: (\"2\") is not equal to (\"1\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 12,
+              "testIdentifierString": "SessionCloseCancellationTests/testCancelledPlayerSaveKeepsTheDocumentOpenWithoutAnErrorIssueOrErrorSheet()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SessionCloseCancellationTests/testCancelledPlayerSaveKeepsTheDocumentOpenWithoutAnErrorIssueOrErrorSheet",
+              "testName": "testCancelledPlayerSaveKeepsTheDocumentOpenWithoutAnErrorIssueOrErrorSheet()"
+            }
+          ]
+        }
+      }
+    ],
+    "cause": "The published PlayerSession.saveAll converted a cancelled Bool save to WorldError.invalid(status), causing a second close error sheet. The full working snapshot already preserved the thrown error; include that exact save flow without unrelated pending player/history/tree work."
+  },
+  "publication_required_flow_targeted": {
+    "command": "test SessionCloseCancellationTests",
+    "status": "passed",
+    "seconds": 51.285,
+    "source_sha256": "e7589b413f7b85cca3b2f704bcc8b321bf9bdb39935b6b65ee6051b7d53cf340",
+    "directory": "<PROJECT>/build/dev/runs/20261110T224114.606971Z-188478",
+    "pid": 60473,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T224114.606971Z-188478/debug.xcresult",
+          "-only-testing:StructuraTests/SessionCloseCancellationTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T224114.606971Z-188478/tests.log",
+        "storage": {
+          "free_bytes": 49829015552,
+          "build_bytes": 14802964480,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 60485,
+        "seconds": 50.987,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T224114.606971Z-188478/debug.xcresult"
+      }
+    ]
+  },
+  "publication_source_sha256": "e7589b413f7b85cca3b2f704bcc8b321bf9bdb39935b6b65ee6051b7d53cf340",
+  "publication_scope": "9 package and 36 hosted tests in Debug/Release/ASan: frozen draft input, Isolate capture/independence, close cancellation, player drafts/coalescing/recovery/lifetime/close and accepted-save shutdown.",
+  "publication_required_flow_diff_sha256": "c1192b2395c490a864bb2f6da043dad003738b81581aba6446fae00789ab6135",
+  "publication_debug": {
+    "command": "test NBTDraftLifetimeTests NBTPropertiesInputTests IsolateCaptureFreshnessTests SessionCloseCancellationTests IsolateDataCopyTests IsolateIndependenceTests PlayerDraftTests PlayerLifetimeTests PlayerSaveRecoveryTests PlayerCloseTests DocumentShutdownTests",
+    "status": "passed",
+    "seconds": 48.78,
+    "source_sha256": "e7589b413f7b85cca3b2f704bcc8b321bf9bdb39935b6b65ee6051b7d53cf340",
+    "directory": "<PROJECT>/build/dev/runs/20261110T224254.156338Z-5d02c8",
+    "pid": 60829,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DataEditingTests\\.NBTDraftLifetimeTests|DataEditingTests\\.NBTPropertiesInputTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T224254.156338Z-5d02c8/package-tests.log",
+        "storage": {
+          "free_bytes": 49847353344,
+          "build_bytes": 14799392768,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 60840,
+        "seconds": 30.948,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 9,
+          "passedTests": 9,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T224254.156338Z-5d02c8/debug.xcresult",
+          "-only-testing:StructuraTests/DocumentShutdownTests",
+          "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/IsolateIndependenceTests",
+          "-only-testing:StructuraTests/PlayerCloseTests",
+          "-only-testing:StructuraTests/PlayerDraftTests",
+          "-only-testing:StructuraTests/PlayerLifetimeTests",
+          "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+          "-only-testing:StructuraTests/SessionCloseCancellationTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T224254.156338Z-5d02c8/tests.log",
+        "storage": {
+          "free_bytes": 49846611968,
+          "build_bytes": 14799437824,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 61143,
+        "seconds": 17.543,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 36,
+          "passedTests": 36,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T224254.156338Z-5d02c8/debug.xcresult"
+      }
+    ]
+  },
+  "publication_release": {
+    "command": "test --configuration Release NBTDraftLifetimeTests NBTPropertiesInputTests IsolateCaptureFreshnessTests SessionCloseCancellationTests IsolateDataCopyTests IsolateIndependenceTests PlayerDraftTests PlayerLifetimeTests PlayerSaveRecoveryTests PlayerCloseTests DocumentShutdownTests",
+    "status": "passed",
+    "seconds": 556.09,
+    "source_sha256": "e7589b413f7b85cca3b2f704bcc8b321bf9bdb39935b6b65ee6051b7d53cf340",
+    "directory": "<PROJECT>/build/dev/runs/20261110T224410.513820Z-11cd6d",
+    "pid": 61216,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "DataEditingTests\\.NBTDraftLifetimeTests|DataEditingTests\\.NBTPropertiesInputTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T224410.513820Z-11cd6d/package-tests.log",
+        "storage": {
+          "free_bytes": 49847742464,
+          "build_bytes": 14798843904,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 61225,
+        "seconds": 192.781,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 9,
+          "passedTests": 9,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T224410.513820Z-11cd6d/release.xcresult",
+          "-only-testing:StructuraTests/DocumentShutdownTests",
+          "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/IsolateIndependenceTests",
+          "-only-testing:StructuraTests/PlayerCloseTests",
+          "-only-testing:StructuraTests/PlayerDraftTests",
+          "-only-testing:StructuraTests/PlayerLifetimeTests",
+          "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+          "-only-testing:StructuraTests/SessionCloseCancellationTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T224410.513820Z-11cd6d/tests.log",
+        "storage": {
+          "free_bytes": 49923887104,
+          "build_bytes": 14742933504,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 62311,
+        "seconds": 362.914,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 36,
+          "passedTests": 36,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T224410.513820Z-11cd6d/release.xcresult"
+      }
+    ]
+  },
+  "publication_asan": {
+    "command": "test --asan NBTDraftLifetimeTests NBTPropertiesInputTests IsolateCaptureFreshnessTests SessionCloseCancellationTests IsolateDataCopyTests IsolateIndependenceTests PlayerDraftTests PlayerLifetimeTests PlayerSaveRecoveryTests PlayerCloseTests DocumentShutdownTests",
+    "status": "passed",
+    "seconds": 321.447,
+    "source_sha256": "e7589b413f7b85cca3b2f704bcc8b321bf9bdb39935b6b65ee6051b7d53cf340",
+    "directory": "<PROJECT>/build/dev/runs/20261110T225354.409939Z-fdcd85",
+    "pid": 63139,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DataEditingTests\\.NBTDraftLifetimeTests|DataEditingTests\\.NBTPropertiesInputTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T225354.409939Z-fdcd85/package-tests.log",
+        "storage": {
+          "free_bytes": 49971892224,
+          "build_bytes": 14690803712,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 63148,
+        "seconds": 135.206,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 9,
+          "passedTests": 9,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T225354.409939Z-fdcd85/debug-asan.xcresult",
+          "-only-testing:StructuraTests/DocumentShutdownTests",
+          "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/IsolateIndependenceTests",
+          "-only-testing:StructuraTests/PlayerCloseTests",
+          "-only-testing:StructuraTests/PlayerDraftTests",
+          "-only-testing:StructuraTests/PlayerLifetimeTests",
+          "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+          "-only-testing:StructuraTests/SessionCloseCancellationTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T225354.409939Z-fdcd85/tests.log",
+        "storage": {
+          "free_bytes": 51138625536,
+          "build_bytes": 14564610048,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 65160,
+        "seconds": 185.933,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 36,
+          "passedTests": 36,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T225354.409939Z-fdcd85/debug-asan.xcresult"
+      }
+    ]
+  },
+  "publication_validation_summary": {
+    "source_sha256": "e7589b413f7b85cca3b2f704bcc8b321bf9bdb39935b6b65ee6051b7d53cf340",
+    "Debug": {
+      "package": 9,
+      "hosted": 36,
+      "skipped": 0
+    },
+    "Release": {
+      "package": 9,
+      "hosted": 36,
+      "skipped": 0
+    },
+    "ASan": {
+      "package": 9,
+      "hosted": 36,
+      "skipped": 0
+    },
+    "source": "The exact publishable source, without the other working changes; immutable in all three configurations."
+  },
+  "publication_source_files_sha256": {
+    "Modules/Features/DataEditing/Sources/NBTDraftSession.swift": "dca6aa304fd11b96f90948902e8e38ebccd1956501cfa435602ba3ec87b8a7cb",
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": "a16eb56d883d684df049bf17b8045f91fc41633427df654c1c1efd360e9ff0b5",
+    "Modules/Features/Editing/Sources/EditingIsolationCopy.swift": "cf202035c2cd998543f781591be4c7ea77a2b1fdc0ffe1fa9ce665b86ad2cede",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "45b5957466e90d96483cbd03b1050cfaeacf0742db392b55bb9dfc62c3d44521"
   }
 }
