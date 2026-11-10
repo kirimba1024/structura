@@ -2,6 +2,7 @@
 
 NBT/инвентари/игроки: drafts, InventoryInputSession/InventorySlotSession и PlayerSession.
 NBTFieldSession/NBTTreeInput готовят типизированные поля без View и Metal; DataUI передаёт ввод и показывает результат.
+Draft.hasCapturedChanges читает сохранённые значения снимка; живой isDirty не используется для проверки уже захваченного ввода.
 Не зависит от DataUI/PixelUI; формы инвентаря — DataUI, файловая запись — WorldFiles.
 Прямых зависимостей на Assets/Voxel/Meshing/MapsCore нет; операции NBT получает от Document/Formats.
 

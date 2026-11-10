@@ -1,16 +1,16 @@
 import Document
-import WorldModel
 import Foundation
 import Observation
+import WorldModel
 
-@Observable @MainActor  package final class NBTDraftSession {
+@Observable @MainActor package final class NBTDraftSession {
     package init() {}
-    package enum Target: Equatable,Sendable {
+    package enum Target: Equatable, Sendable {
         case block(BlockPosition)
         case entities(SelectionRequest)
     }
 
-    @MainActor  package struct Draft: Identifiable,Sendable {
+    @MainActor package struct Draft: Identifiable, Sendable {
         package let id = UUID()
         package let target: Target
         package let revision: UInt64
@@ -21,8 +21,19 @@ import Observation
         package var inputSnapshot: [InventoryInputSession.Target: InventorySlotSession.Snapshot]? = nil
         package var propertySnapshot: NBTPropertiesInputSession.Snapshot? = nil
         package var isDirty: Bool { text != baseline || inventory.hasChanges || properties.hasChanges }
-        package func snapshot() -> Self { var value = self; value.inputSnapshot = inventory.snapshot; value.propertySnapshot = properties.snapshot; return value }
-        package init(target: Target, revision: UInt64, baseline: String, text: String, inputSnapshot: [InventoryInputSession.Target: InventorySlotSession.Snapshot]? = nil) {
+        package var hasCapturedChanges: Bool {
+            text != baseline || inputSnapshot?.isEmpty == false || propertySnapshot?.edits.isEmpty == false
+        }
+        package func snapshot() -> Self {
+            var value = self
+            value.inputSnapshot = inventory.snapshot
+            value.propertySnapshot = properties.snapshot
+            return value
+        }
+        package init(
+            target: Target, revision: UInt64, baseline: String, text: String,
+            inputSnapshot: [InventoryInputSession.Target: InventorySlotSession.Snapshot]? = nil
+        ) {
             self.target = target
             self.revision = revision
             self.baseline = baseline
@@ -41,22 +52,24 @@ import Observation
 
     package var blockText: String {
         get { text(for: block) }
-        set { update(block,to: newValue) }
+        set { update(block, to: newValue) }
     }
     package var entityText: String {
         get { text(for: entities) }
-        set { update(entities,to: newValue) }
+        set { update(entities, to: newValue) }
     }
 
-    package func install(_ target: Target,revision: UInt64,text: String,reload: Bool) -> Draft {
+    package func install(_ target: Target, revision: UInt64, text: String, reload: Bool) -> Draft {
         self.revision &+= 1
         if let index = drafts.firstIndex(where: { $0.target == target }) {
             if reload || !drafts[index].isDirty && drafts[index].revision != revision {
-                let replacement = Draft(target: target,revision: revision,baseline: text,text: text)
+                let replacement = Draft(target: target, revision: revision, baseline: text, text: text)
                 replacement.inventory.restoreSelection(from: drafts[index].inventory)
                 drafts[index] = replacement
             }
-        } else { drafts.append(Draft(target: target,revision: revision,baseline: text,text: text)) }
+        } else {
+            drafts.append(Draft(target: target, revision: revision, baseline: text, text: text))
+        }
         switch target {
         case .block: block = target
         case .entities: entities = target
@@ -68,13 +81,23 @@ import Observation
     }
 
     package func current(_ target: Target) -> Draft? { drafts.first { $0.target == target }?.snapshot() }
-    package func deactivate() { block = nil; entities = nil; drafts.removeAll { !$0.isDirty } }
+    package func deactivate() {
+        block = nil
+        entities = nil
+        drafts.removeAll { !$0.isDirty }
+    }
     package func cancelInput() { for draft in drafts { draft.inventory.cancel() } }
-    package func discard() { cancelInput(); revision &+= 1; drafts = []; deactivate() }
+    package func discard() {
+        cancelInput()
+        revision &+= 1
+        drafts = []
+        deactivate()
+    }
 
-    @discardableResult  package func discard(_ snapshot: Draft) -> Bool {
-        guard let index = drafts.firstIndex(where: { $0.id == snapshot.id }),drafts[index].text == snapshot.text,drafts[index].baseline == snapshot.baseline,
-              drafts[index].inventory.snapshot == snapshot.inputSnapshot,drafts[index].properties.snapshot == snapshot.propertySnapshot else { return false }
+    @discardableResult package func discard(_ snapshot: Draft) -> Bool {
+        guard let index = drafts.firstIndex(where: { $0.id == snapshot.id }), drafts[index].text == snapshot.text, drafts[index].baseline == snapshot.baseline,
+            drafts[index].inventory.snapshot == snapshot.inputSnapshot, drafts[index].properties.snapshot == snapshot.propertySnapshot
+        else { return false }
         drafts[index].inventory.discard()
         drafts[index].properties.discard()
         drafts[index].text = drafts[index].baseline
@@ -93,8 +116,8 @@ import Observation
         return drafts.first { $0.target == target }?.text ?? ""
     }
 
-    private func update(_ target: Target?,to text: String) {
-        guard let target,let index = drafts.firstIndex(where: { $0.target == target }) else { return }
+    private func update(_ target: Target?, to text: String) {
+        guard let target, let index = drafts.firstIndex(where: { $0.target == target }) else { return }
         drafts[index].text = text
         revision &+= 1
     }

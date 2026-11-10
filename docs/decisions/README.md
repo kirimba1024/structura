@@ -421,3 +421,4 @@
 | 0443 | [Доступный старт Jigsaw и команды графа](0443-unobstructed-jigsaw-start.md) | — |
 | 0447 | [Ввод принадлежит текущему виду сцены](0447-viewport-input-ownership.md) | — |
 | 0452 | [Устойчивая камера боковых карт](0452-stable-map-navigation.md) | — |
+| 0541 | [Захват Isolate проверяет ввод, а не загрузку чистого инспектора](0541-isolate-captured-input-freshness.md) | принято; проверки — \[отчёт\](../../measurements/isolate-capture-freshness-2026-11-10.json). |

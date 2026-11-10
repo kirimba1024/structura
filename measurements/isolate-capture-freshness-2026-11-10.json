@@ -1,0 +1,1197 @@
+{
+  "status": "verified",
+  "goal": "доведи пункты плана до конца; имеющиеся средства и обычные изменения кода, без установки стороннего софта",
+  "classification": "progress",
+  "previous_goal_turn": {
+    "classification": "progress",
+    "evidence": "Published de714c6a, bafa51b2 and ece2aa62; working source 4aaccbfec2ce6a7f941901d534f3fc43eb2debe872ea98bf2ddb8fb8533d83d2 restored after exact-commit verification and push, all 3655 preserved paths verified."
+  },
+  "baseline_source_sha256": "4aaccbfec2ce6a7f941901d534f3fc43eb2debe872ea98bf2ddb8fb8533d83d2",
+  "scope": "LIVE10-08: distinguish clean inspector metadata from changed capture input; treat cancellation of close/save as cancellation without discarding data.",
+  "requirements": [
+    "The selected ghast copies when a clean inspection completes or reloads between command and capture.",
+    "Changed text and pending inventory/properties/tree input invalidate the captured values, including input later discarded.",
+    "Target/document/navigation/preview freshness checks remain effective.",
+    "Captured typed data and source bytes/history remain unchanged; the child is independent.",
+    "Cancelled close/save returns false, retains unsaved input, and adds neither a raw CancellationError Issue nor an error sheet.",
+    "Actual failures remain visible; no new production queues or tasks.",
+    "Targeted Debug/Release/ASan and quick on immutable snapshots; commit/push complete phases."
+  ],
+  "remaining_goal": "All other LIVE10 findings and the remaining authorized plan stay open.",
+  "test_harness_compile_correction": {
+    "reason": "Issue is not Equatable; compare the visible issue text list instead. Production code was unchanged.",
+    "run": {
+      "owner": "Structura dev runner",
+      "command": "test IsolateCaptureFreshnessTests SessionCloseCancellationTests",
+      "status": "failed",
+      "pid": 41717,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T190444.990212Z-e3d61b/debug.xcresult",
+            "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+            "-only-testing:StructuraTests/SessionCloseCancellationTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261110T190444.990212Z-e3d61b/tests.log",
+          "storage": {
+            "free_bytes": 103376748544,
+            "build_bytes": 14787993600,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 41728,
+          "seconds": 119.961,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261110T190444.990212Z",
+      "source_sha256": "bd6a09ad81f9d1a4ab5e4e99106cc093b169adda458d1c518ee9b7c269453776",
+      "directory": "<PROJECT>/build/dev/runs/20261110T190444.990212Z-e3d61b",
+      "head": "ece2aa62b35a048ca978e6a760bb82b60439f7b0",
+      "sources_unchanged": true,
+      "seconds": 120.469,
+      "exit_code": 65
+    }
+  },
+  "regression_before_fix": {
+    "owner": "Structura dev runner",
+    "command": "test IsolateCaptureFreshnessTests SessionCloseCancellationTests",
+    "status": "failed",
+    "pid": 42346,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T190712.594025Z-2f7b80/debug.xcresult",
+          "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+          "-only-testing:StructuraTests/SessionCloseCancellationTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T190712.594025Z-2f7b80/tests.log",
+        "storage": {
+          "free_bytes": 103359123456,
+          "build_bytes": 14818930688,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 42356,
+        "seconds": 59.355,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 5,
+          "passedTests": 2,
+          "failedTests": 3,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertEqual failed: (\"false\") is not equal to (\"true\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 1,
+              "testIdentifierString": "IsolateCaptureFreshnessTests/testACompletedCleanInspectionDoesNotInvalidateTheSelectedGhast()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateCaptureFreshnessTests/testACompletedCleanInspectionDoesNotInvalidateTheSelectedGhast",
+              "testName": "testACompletedCleanInspectionDoesNotInvalidateTheSelectedGhast()"
+            },
+            {
+              "failureText": "XCTAssertEqual failed: (\"2\") is not equal to (\"1\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 5,
+              "testIdentifierString": "SessionCloseCancellationTests/testCancelledPlayerSaveKeepsTheDocumentOpenWithoutAnErrorIssueOrErrorSheet()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SessionCloseCancellationTests/testCancelledPlayerSaveKeepsTheDocumentOpenWithoutAnErrorIssueOrErrorSheet",
+              "testName": "testCancelledPlayerSaveKeepsTheDocumentOpenWithoutAnErrorIssueOrErrorSheet()"
+            },
+            {
+              "failureText": "XCTAssertEqual failed: (\"false\") is not equal to (\"true\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 4,
+              "testIdentifierString": "IsolateCaptureFreshnessTests/testReloadingAnUneditedInspectionDoesNotInvalidateTheCopy()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateCaptureFreshnessTests/testReloadingAnUneditedInspectionDoesNotInvalidateTheCopy",
+              "testName": "testReloadingAnUneditedInspectionDoesNotInvalidateTheCopy()"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T190712.594025Z",
+    "source_sha256": "d27db7b863c7413617334c3fa11c3efd1b7befbca1b3556d80f5be8896c48ecf",
+    "directory": "<PROJECT>/build/dev/runs/20261110T190712.594025Z-2f7b80",
+    "head": "ece2aa62b35a048ca978e6a760bb82b60439f7b0",
+    "sources_unchanged": true,
+    "seconds": 59.868,
+    "exit_code": 65
+  },
+  "regression_reason": "Two clean-inspection races reject unchanged selected data; cancelled Save adds a second error sheet and raw cancellation Issue. Two changed/discarded input controls retain refusal.",
+  "first_after_fix": {
+    "owner": "Structura dev runner",
+    "command": "test IsolateCaptureFreshnessTests SessionCloseCancellationTests IsolateDataCopyTests",
+    "status": "failed",
+    "pid": 42487,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T190948.897713Z-90147e/debug.xcresult",
+          "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/SessionCloseCancellationTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T190948.897713Z-90147e/tests.log",
+        "storage": {
+          "free_bytes": 103180050432,
+          "build_bytes": 14913118208,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 42495,
+        "seconds": 68.171,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 10,
+          "passedTests": 9,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertGreaterThanOrEqual failed: (\"1\") is less than (\"2\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 7,
+              "testIdentifierString": "IsolateDataCopyTests/testLateSourceInputRejectsTheOldCopyAndRetryIncludesTheLatestValue()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateDataCopyTests/testLateSourceInputRejectsTheOldCopyAndRetryIncludesTheLatestValue",
+              "testName": "testLateSourceInputRejectsTheOldCopyAndRetryIncludesTheLatestValue()"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T190948.897713Z",
+    "source_sha256": "899e3940f0d37082b3d4483769e3629d57d58deb490b37bef2c74df791929b8b",
+    "directory": "<PROJECT>/build/dev/runs/20261110T190948.897713Z-90147e",
+    "head": "ece2aa62b35a048ca978e6a760bb82b60439f7b0",
+    "sources_unchanged": true,
+    "seconds": 68.686,
+    "exit_code": 65
+  },
+  "interrupted_turn_classification": {
+    "classification": "progress",
+    "evidence": "Implemented captured-value freshness and cancellation handling; 9/10 checks pass, remaining failure is an old queue expectation for a clean draft now read directly from Document. Resume with dirty input 1 then 9 to hold the actual payload worker."
+  },
+  "targeted_after_fix": {
+    "owner": "Structura dev runner",
+    "command": "test NBTDraftLifetimeTests IsolateCaptureFreshnessTests SessionCloseCancellationTests IsolateDataCopyTests",
+    "status": "passed",
+    "pid": 47126,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DataEditingTests\\.NBTDraftLifetimeTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T213555.061839Z-c91985/package-tests.log",
+        "storage": {
+          "free_bytes": 79245877248,
+          "build_bytes": 14990327808,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 47138,
+        "seconds": 133.475,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T213555.061839Z-c91985/debug.xcresult",
+          "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/SessionCloseCancellationTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T213555.061839Z-c91985/tests.log",
+        "storage": {
+          "free_bytes": 77459922944,
+          "build_bytes": 15082815488,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 48503,
+        "seconds": 21.49,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 10,
+          "passedTests": 10,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T213555.061839Z-c91985/debug.xcresult"
+      }
+    ],
+    "started_utc": "20261110T213555.061839Z",
+    "source_sha256": "fe326aa89398f1c162deaf55bcc97083c09d93f1aa2eca5d536efadd9b868fb0",
+    "directory": "<PROJECT>/build/dev/runs/20261110T213555.061839Z-c91985",
+    "head": "ece2aa62b35a048ca978e6a760bb82b60439f7b0",
+    "sources_unchanged": true,
+    "seconds": 155.426,
+    "exit_code": 0
+  },
+  "final_source_sha256": "6e4b2179f5780bd62f69cf9a8603580775430936093c30bd9f6f02d72eb9d876",
+  "source_files_sha256": {
+    "Modules/Features/DataEditing/Sources/NBTDraftSession.swift": "71e63528376afcef57f6e9dedead35f48abf31ea1146b07da55fb8b749cb37ce",
+    "Modules/Features/Editing/Sources/EditingIsolationCopy.swift": "ae72f0ec0c7dcb812c143dfa9151558865925499c4e97cca943b539ccc767402",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "56863cd492992c66a4be695db623fc684cde06719089ac5cfd1497d0e9bfc552",
+    "Modules/Features/DataEditing/Tests/NBTDraftLifetimeTests.swift": "978412b423c2a4ffaad314abbe83b430cb3c99d5853a4c458242a9d2c185276f",
+    "Modules/Shell/Tests/IsolateCaptureFreshnessTests.swift": "1708209b9fe2d4b95723bc7ce9f135cbb3f18383343fd349276abf14abb15652",
+    "Modules/Shell/Tests/SessionCloseCancellationTests.swift": "a4a23bcdfbdbb6eff8c17eaf7269ca91dd3a9ef1e581349f7da3f1b03e13f3a4",
+    "Modules/Shell/Tests/IsolateDataCopyTests.swift": "059a89b98c51ea6d789bfcccae93e3b809a4095634e222bcca949a2f6573aeb6",
+    "Modules/Features/DataEditing/AGENTS.md": "08eea9a221b2257f81c6db77e6769bcd6d0af2e3a2d32b679884aaaa349c6d27",
+    "Modules/Features/Editing/AGENTS.md": "0ef0e99ac6e0a6ae0ba50ce15bec28ffcca80f2a706f41bf24081df484c1fcfb",
+    "Modules/Shell/AGENTS.md": "b1150f996689f7c7023ba20f51f6edb716b2cd6ef9f572213c16138db5fb2d41",
+    "Modules/Shell/Tests/IsolateIndependenceTests.swift": "eacc601700c78d1ca5ea40971722ad0f57ad2248eaff80b483f55ef4e7feba62"
+  },
+  "diff": {
+    "path": "measurements/isolate-capture-freshness-2026-11-10.patch",
+    "bytes": 95650,
+    "sha256": "42ca2461315a6e4691184994eb79db9b4e66772d48f6fc18ef22423024de6b62",
+    "baseline_commit": "ece2aa62b35a048ca978e6a760bb82b60439f7b0",
+    "basis": "Actual HEAD-to-worktree diff in these paths, including prior WIP; not an authorship claim or a full source copy.",
+    "scope": "Local working-source snapshot only; includes preserved pending typed Fields changes and is not an authorship or clean-commit claim."
+  },
+  "debug_before_independence_review": {
+    "owner": "Structura dev runner",
+    "command": "test NBTDraftLifetimeTests NBTPropertiesInputTests IsolateCaptureFreshnessTests SessionCloseCancellationTests IsolateDataCopyTests IsolatedStructureTests IsolateIndependenceTests WorkshopReplacementTests PlayerCloseTests WindowDialogsTests",
+    "status": "failed",
+    "pid": 48771,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DataEditingTests\\.NBTDraftLifetimeTests|DataEditingTests\\.NBTPropertiesInputTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T214150.235002Z-ce957f/package-tests.log",
+        "storage": {
+          "free_bytes": 74607353856,
+          "build_bytes": 15083110400,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 48779,
+        "seconds": 9.253,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 10,
+          "passedTests": 10,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T214150.235002Z-ce957f/debug.xcresult",
+          "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/IsolateIndependenceTests",
+          "-only-testing:StructuraTests/IsolatedStructureTests",
+          "-only-testing:StructuraTests/PlayerCloseTests",
+          "-only-testing:StructuraTests/SessionCloseCancellationTests",
+          "-only-testing:StructuraTests/WindowDialogsTests",
+          "-only-testing:StructuraTests/WorkshopReplacementTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T214150.235002Z-ce957f/tests.log",
+        "storage": {
+          "free_bytes": 74489171968,
+          "build_bytes": 15083249664,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 48929,
+        "seconds": 57.852,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 42,
+          "passedTests": 40,
+          "failedTests": 2,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 10,
+              "testIdentifierString": "IsolateIndependenceTests/testIsolateEditsAndSavesAfterTheSourceWorldBecomesUnavailable()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateIndependenceTests/testIsolateEditsAndSavesAfterTheSourceWorldBecomesUnavailable",
+              "testName": "testIsolateEditsAndSavesAfterTheSourceWorldBecomesUnavailable()"
+            },
+            {
+              "failureText": "XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 11,
+              "testIdentifierString": "IsolateIndependenceTests/testNegativeWorldCoordinatesBecomeLocalWhileDirtySourceAndTypedDataStayIntact()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateIndependenceTests/testNegativeWorldCoordinatesBecomeLocalWhileDirtySourceAndTypedDataStayIntact",
+              "testName": "testNegativeWorldCoordinatesBecomeLocalWhileDirtySourceAndTypedDataStayIntact()"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T214150.235002Z",
+    "source_sha256": "eefbe6d90ac999069bb8b826d6fced6791fd743f5c9d81f0bef21c8728923d1b",
+    "directory": "<PROJECT>/build/dev/runs/20261110T214150.235002Z-ce957f",
+    "head": "ece2aa62b35a048ca978e6a760bb82b60439f7b0",
+    "sources_unchanged": true,
+    "seconds": 67.552,
+    "exit_code": 65
+  },
+  "independence_history_alignment": "Only three accepted-edit count assertions now read WorldDocument.history(), since shared UI History includes Preview (0446). Twenty Apply steps, Undo/Redo, typed data, source bytes/revision/history and zero source I/O/meshes remain checked in both source availability modes.",
+  "final_debug": {
+    "owner": "Structura dev runner",
+    "command": "test NBTDraftLifetimeTests NBTPropertiesInputTests IsolateCaptureFreshnessTests SessionCloseCancellationTests IsolateDataCopyTests IsolatedStructureTests IsolateIndependenceTests WorkshopReplacementTests PlayerCloseTests WindowDialogsTests",
+    "status": "passed",
+    "pid": 49051,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DataEditingTests\\.NBTDraftLifetimeTests|DataEditingTests\\.NBTPropertiesInputTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T214440.358586Z-525124/package-tests.log",
+        "storage": {
+          "free_bytes": 72327958528,
+          "build_bytes": 15159406592,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 49059,
+        "seconds": 7.234,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 10,
+          "passedTests": 10,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T214440.358586Z-525124/debug.xcresult",
+          "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/IsolateIndependenceTests",
+          "-only-testing:StructuraTests/IsolatedStructureTests",
+          "-only-testing:StructuraTests/PlayerCloseTests",
+          "-only-testing:StructuraTests/SessionCloseCancellationTests",
+          "-only-testing:StructuraTests/WindowDialogsTests",
+          "-only-testing:StructuraTests/WorkshopReplacementTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T214440.358586Z-525124/tests.log",
+        "storage": {
+          "free_bytes": 72234045440,
+          "build_bytes": 15159427072,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 49183,
+        "seconds": 53.182,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 42,
+          "passedTests": 42,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T214440.358586Z-525124/debug.xcresult"
+      }
+    ],
+    "started_utc": "20261110T214440.358586Z",
+    "source_sha256": "ec4e1446ea1510f15ff8e2ae153cdb9a360bce1d3292fb920bd22325f3950cfe",
+    "directory": "<PROJECT>/build/dev/runs/20261110T214440.358586Z-525124",
+    "head": "ece2aa62b35a048ca978e6a760bb82b60439f7b0",
+    "sources_unchanged": true,
+    "seconds": 60.836,
+    "exit_code": 0
+  },
+  "final_release": {
+    "owner": "Structura dev runner",
+    "command": "test --configuration Release NBTDraftLifetimeTests NBTPropertiesInputTests IsolateCaptureFreshnessTests SessionCloseCancellationTests IsolateDataCopyTests IsolatedStructureTests IsolateIndependenceTests WorkshopReplacementTests PlayerCloseTests WindowDialogsTests",
+    "status": "passed",
+    "pid": 49309,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "DataEditingTests\\.NBTDraftLifetimeTests|DataEditingTests\\.NBTPropertiesInputTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T214647.165897Z-963955/package-tests.log",
+        "storage": {
+          "free_bytes": 70810619904,
+          "build_bytes": 15159095296,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 49319,
+        "seconds": 198.841,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 10,
+          "passedTests": 10,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T214647.165897Z-963955/release.xcresult",
+          "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/IsolateIndependenceTests",
+          "-only-testing:StructuraTests/IsolatedStructureTests",
+          "-only-testing:StructuraTests/PlayerCloseTests",
+          "-only-testing:StructuraTests/SessionCloseCancellationTests",
+          "-only-testing:StructuraTests/WindowDialogsTests",
+          "-only-testing:StructuraTests/WorkshopReplacementTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T214647.165897Z-963955/tests.log",
+        "storage": {
+          "free_bytes": 68290138112,
+          "build_bytes": 15179739136,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 49934,
+        "seconds": 379.614,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 42,
+          "passedTests": 42,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T214647.165897Z-963955/release.xcresult"
+      }
+    ],
+    "started_utc": "20261110T214647.165897Z",
+    "source_sha256": "ec4e1446ea1510f15ff8e2ae153cdb9a360bce1d3292fb920bd22325f3950cfe",
+    "directory": "<PROJECT>/build/dev/runs/20261110T214647.165897Z-963955",
+    "head": "ece2aa62b35a048ca978e6a760bb82b60439f7b0",
+    "sources_unchanged": true,
+    "seconds": 578.936,
+    "exit_code": 0
+  },
+  "asan_before_crash_review": {
+    "owner": "Structura dev runner",
+    "command": "test --asan NBTDraftLifetimeTests NBTPropertiesInputTests IsolateCaptureFreshnessTests SessionCloseCancellationTests IsolateDataCopyTests IsolatedStructureTests IsolateIndependenceTests WorkshopReplacementTests PlayerCloseTests WindowDialogsTests",
+    "status": "failed",
+    "pid": 50434,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DataEditingTests\\.NBTDraftLifetimeTests|DataEditingTests\\.NBTPropertiesInputTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T215755.941353Z-4d482b/package-tests.log",
+        "storage": {
+          "free_bytes": 60938719232,
+          "build_bytes": 15109767168,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 50442,
+        "seconds": 164.057,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 10,
+          "passedTests": 10,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T215755.941353Z-4d482b/debug-asan.xcresult",
+          "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/IsolateIndependenceTests",
+          "-only-testing:StructuraTests/IsolatedStructureTests",
+          "-only-testing:StructuraTests/PlayerCloseTests",
+          "-only-testing:StructuraTests/SessionCloseCancellationTests",
+          "-only-testing:StructuraTests/WindowDialogsTests",
+          "-only-testing:StructuraTests/WorkshopReplacementTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T215755.941353Z-4d482b/tests.log",
+        "storage": {
+          "free_bytes": 62564904960,
+          "build_bytes": 15128707072,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 51654,
+        "seconds": 255.71,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 42,
+          "passedTests": 41,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "Crash: xctest",
+              "targetName": "StructuraTests",
+              "testIdentifier": 9,
+              "testIdentifierString": "IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy",
+              "testName": "testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy()"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T215755.941353Z",
+    "source_sha256": "ec4e1446ea1510f15ff8e2ae153cdb9a360bce1d3292fb920bd22325f3950cfe",
+    "directory": "<PROJECT>/build/dev/runs/20261110T215755.941353Z-4d482b",
+    "head": "ece2aa62b35a048ca978e6a760bb82b60439f7b0",
+    "sources_unchanged": true,
+    "seconds": 420.388,
+    "exit_code": 65
+  },
+  "asan_crash_details": {
+    "console_excerpt": "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x61e0001b5350 at pc 0x00012344e358 bp 0x00016b00a6b0 sp 0x00016b00a6a8\nWRITE of size 8 at 0x61e0001b5350 thread T0\n    #0 0x00012344e354 in (17) suspend resume partial function for StructuraTests.IsolateDataCopyTests.testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy() async throws -> ()+0x6ac (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1ea2354)\n    #1 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x61e0001b5350 is located 0 bytes after 2768-byte region [0x61e0001b4880,0x61e0001b5350)\nallocated by thread T0 here:\n    #0 0x000105e21274 in malloc+0x78 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001944d3ed4 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1eed4)\n    #2 0x000196c8dda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x000123451d38 in (1) suspend resume partial function for @objc closure #1 () async -> () in StructuraTests.IsolateDataCopyTests.testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy() async throws -> ()+0x174 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1ea5d38)\n    #4 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1ea2354) in (17) suspend resume partial function for StructuraTests.IsolateDataCopyTests.testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy() async throws -> ()+0x6ac\n",
+    "diagnostics_bytes": 273594377,
+    "retention": "Extracted useful ASan report; full diagnostic duplicate removed. Failed xcresult follows the common five-run policy."
+  },
+  "asan_harness_refactor": {
+    "fault_location": "IsolateDataCopyTests.swift:73, suspension resume after root.shutdown; ASan writes immediately past a 2768-byte task allocation from the Objective-C XCTest bridge.",
+    "change": "The same complete scenario body is called by a small XCTest wrapper; no production code, assertions or sanitizer settings changed.",
+    "body_sha256_before_and_after": "3c9ec8ce1e449cbde722539136d7780c65efda99fbd48fb0525294de92d82540",
+    "inference": "Consistent with async XCTest context/code-generation instrumentation; no independent compiler reproduction or general application-memory safety claim."
+  },
+  "asan_after_wrapper": {
+    "command": "test --asan IsolateDataCopyTests",
+    "status": "failed",
+    "seconds": 45.455,
+    "source_sha256": "edfc27081d4851da28e0f78314e93e1a3dc24ec27288d961b1b17961dec8d108",
+    "run": "build/dev/runs/20261110T220801.944745Z-7e85e5",
+    "tests": {
+      "result": "Failed",
+      "totalTestCount": 5,
+      "passedTests": 4,
+      "failedTests": 1,
+      "skippedTests": 0,
+      "testFailures": [
+        {
+          "failureText": "Crash: xctest",
+          "targetName": "StructuraTests",
+          "testIdentifier": 5,
+          "testIdentifierString": "IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy",
+          "testName": "testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy()"
+        }
+      ]
+    },
+    "details": "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x61e0000ad350 at pc 0x00011f5825bc bp 0x00016ef7e6a0 sp 0x00016ef7e698\nWRITE of size 8 at 0x61e0000ad350 thread T0\n    #0 0x00011f5825b8 in (17) suspend resume partial function for StructuraTests.IsolateDataCopyTests.(checkUnappliedChestCopy in _13F5A110AD53A3F74E4586B692D7D558)() async throws -> ()+0x6ac (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1ea25b8)\n    #1 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x61e0000ad350 is located 0 bytes after 2768-byte region [0x61e0000ac880,0x61e0000ad350)\nallocated by thread T0 here:\n    #0 0x000101ecd274 in malloc+0x78 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001944d3ed4 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1eed4)\n    #2 0x000196c8dda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x00011f577a44 in StructuraTests.IsolateDataCopyTests.testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy() async throws -> ()+0x160 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1e97a44)\n    #4 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1ea25b8) in (17) suspend resume partial function for StructuraTests.IsolateDataCopyTests.(checkUnappliedChestCopy in _13F5A110AD53A3F74E4586B692D7D558)() async throws -> ()+0x6ac\n"
+  },
+  "asan_shutdown_scope_split": {
+    "cause": "Wrapper alone retained the identical 2768-byte scenario coroutine frame; ASan still failed in its last shutdown resume (now line 77).",
+    "change": "Fixture lifetime and awaited shutdown are owned by the short test wrapper; the complete ordered scenario and all assertions are retained in the helper.",
+    "assertions_sha256_before_and_after": "36ffd6abbd5711b64ffbed913ccb6c77c520b1d7bc9cd858259887f6e558f3d6",
+    "production_code_changed": false
+  },
+  "asan_scope_split_sandbox_refusal": {
+    "command": "test --asan IsolateDataCopyTests",
+    "status": "failed",
+    "seconds": 2.331,
+    "source_sha256": "112b8dc7254c0b262c86a92294a0b07369c83700ef6a5cb1ded23511ef8e680f",
+    "directory": "<PROJECT>/build/dev/runs/20261110T221158.672691Z-447206",
+    "reason": "Native xcodebuild/SwiftPM could not access existing user module caches and TestReport in the filesystem sandbox; tests did not run. Retry uses the same source and common cache with normal host access."
+  },
+  "asan_after_shutdown_scope_split": {
+    "command": "test --asan IsolateDataCopyTests",
+    "status": "failed",
+    "seconds": 44.198,
+    "source_sha256": "112b8dc7254c0b262c86a92294a0b07369c83700ef6a5cb1ded23511ef8e680f",
+    "directory": "<PROJECT>/build/dev/runs/20261110T221229.400856Z-10f807",
+    "details": "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x61e0001ba740 at pc 0x00012312de00 bp 0x00016bac2c70 sp 0x00016bac2c68\nWRITE of size 8 at 0x61e0001ba740 thread T14\n    #0 0x00012312ddfc in (14) await resume partial function for StructuraTests.IsolateDataCopyTests.(checkUnappliedChestCopy in _13F5A110AD53A3F74E4586B692D7D558)(StructuraTests.EditorFeedbackFixture) async throws -> ()+0x1d8 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1ea1dfc)\n    #1 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x61e0001ba740 is located 0 bytes after 2752-byte region [0x61e0001b9c80,0x61e0001ba740)\nallocated by thread T0 here:\n    #0 0x000105999274 in malloc+0x78 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001944d3ed4 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1eed4)\n    #2 0x000196c8dda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x000123123f6c in (1) suspend resume partial function for StructuraTests.IsolateDataCopyTests.testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy() async throws -> ()+0x440 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1e97f6c)\n    #4 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nThread T14 created by T0 here:\n    <empty stack>\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1ea1dfc) in (14) await resume partial function for StructuraTests.IsolateDataCopyTests.(checkUnappliedChestCopy in _13F5A110AD53A3F74E4586B692D7D558)(StructuraTests.EditorFeedbackFixture) async throws -> ()+0x1d8\n",
+    "tests": {
+      "result": "Failed",
+      "totalTestCount": 5,
+      "passedTests": 4,
+      "failedTests": 1,
+      "skippedTests": 0,
+      "testFailures": [
+        {
+          "failureText": "Crash: xctest",
+          "targetName": "StructuraTests",
+          "testIdentifier": 5,
+          "testIdentifierString": "IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy",
+          "testName": "testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy()"
+        }
+      ]
+    }
+  },
+  "asan_preparation_split": {
+    "change": "Separate fixture/data-editor preparation from the copied-document scenario; short test wrapper retains fixture cleanup and awaited session shutdown. All XCTest assertions, operations and their order remain unchanged.",
+    "reason": "ASan still reports an eight-byte spill immediately after the large scenario coroutine allocation, now on await resume without shutdown in that frame.",
+    "assertions_sha256_before_and_after": "0211cd5ea982278b7ac8583d9c81d66d3b2f6f6cb5392abb331b09441e44d54d",
+    "production_code_changed": false
+  },
+  "asan_preparation_split_compile_correction": {
+    "run": "20261110T221413.551749Z-ac5bbf",
+    "reason": "The extracted preparation helper returns Draft; the former Void return XCTFail guard is replaced by a thrown test error. Production code unchanged, tests did not execute."
+  },
+  "asan_after_preparation_split": {
+    "command": "test --asan IsolateDataCopyTests",
+    "status": "failed",
+    "seconds": 44.46,
+    "source_sha256": "48a5aba0c8b312f0400f007f1a6f280d43cee7bb6ee415f0f42f20843993357d",
+    "directory": "<PROJECT>/build/dev/runs/20261110T221500.173987Z-63e8dd",
+    "details": "Swift task allocator aborted at scenario completion; no AddressSanitizer error block was emitted.",
+    "tests": {
+      "result": "Failed",
+      "totalTestCount": 5,
+      "passedTests": 4,
+      "failedTests": 1,
+      "skippedTests": 0,
+      "testFailures": [
+        {
+          "failureText": "Crash: xctest",
+          "targetName": "StructuraTests",
+          "testIdentifier": 5,
+          "testIdentifierString": "IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy",
+          "testName": "testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy()"
+        }
+      ]
+    },
+    "runtime_error": "freed pointer was not the last allocation"
+  },
+  "asan_preparation_void_return": {
+    "change": "Preparation returns Void; retain only the compared draft UUID across scenario calls instead of returning an actor-isolated Draft with live editor references. All assertions remain.",
+    "reason": "The prior helper changed the crash into a Swift task stack allocator LIFO abort; isolate the test coroutine state without changing production or disabling checks."
+  },
+  "asan_after_preparation_void_return": {
+    "status": "failed",
+    "source_sha256": "b3a14d9139141d6fc17a62473918ebc307b3465cbc2ab9ef99645ed94c991268",
+    "directory": "<PROJECT>/build/dev/runs/20261110T221713.904971Z-8df512",
+    "seconds": 44.92,
+    "command": "test --asan IsolateDataCopyTests",
+    "details": "2026-11-11 01:17:38.106274+0300 xctest[53481:18018205] [Application] Error registering app with AppIntents framework: Error Domain=NSCocoaErrorDomain Code=4097 \"connection to service named com.apple.linkd.autoShortcut\" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}\nTest Case '-[StructuraTests.IsolateDataCopyTests testCancellingRoomReplacementKeepsBothTheRoomAndTheSourceDraft]' passed (13.383 seconds).\nTest Case '-[StructuraTests.IsolateDataCopyTests testCurrentEntityDataPreviewCopiesWithoutApplyingAndRemovalHasAnExplicitRefusal]' started.\nTest Case '-[StructuraTests.IsolateDataCopyTests testCurrentEntityDataPreviewCopiesWithoutApplyingAndRemovalHasAnExplicitRefusal]' passed (0.876 seconds).\nTest Case '-[StructuraTests.IsolateDataCopyTests testLateSourceInputRejectsTheOldCopyAndRetryIncludesTheLatestValue]' started.\n2026-11-11 01:17:39.123753+0300 xctest[53481:18018337] [Connection] Unable to get remoteObjectProxy, error: Error Domain=NSCocoaErrorDomain Code=4097 \"connection to service named com.apple.linkd.autoShortcut\" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}\n2026-11-11 01:17:39.123799+0300 xctest[53481:18018337] [Connection] Unable to re-register with Process Instance Registry, error: Error Domain=NSCocoaErrorDomain Code=4097 \"connection to service named com.apple.linkd.autoShortcut\" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}\n2026-11-11 01:17:39.752061+0300 xctest[53481:18018195] [Operations] Operation issue [operation.issue]: Unable to isolate selection: The source data changed. Copy to Isolate again to include the latest input.\nTest Case '-[StructuraTests.IsolateDataCopyTests testLateSourceInputRejectsTheOldCopyAndRetryIncludesTheLatestValue]' passed (0.845 seconds).\nTest Case '-[StructuraTests.IsolateDataCopyTests testStaleDataAndUnrelatedMovePreviewsAreKeptAndExplainWhyCopyMustWait]' started.\nTest Case '-[StructuraTests.IsolateDataCopyTests testStaleDataAndUnrelatedMovePreviewsAreKeptAndExplainWhyCopyMustWait]' passed (0.713 seconds).\nTest Case '-[StructuraTests.IsolateDataCopyTests testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy]' started.\n2026-11-11 01:17:41.223570+0300 xctest[53481:18018203] [Connection] Unable to get remoteObjectProxy, error: Error Domain=NSCocoaErrorDomain Code=4097 \"connection to service named com.apple.linkd.autoShortcut\" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}\n2026-11-11 01:17:41.223606+0300 xctest[53481:18018203] [Connection] Unable to re-register with Process Instance Registry, error: Error Domain=NSCocoaErrorDomain Code=4097 \"connection to service named com.apple.linkd.autoShortcut\" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}\nfreed pointer was not the last allocation\nRestarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.\n\nTest Suite 'Selected tests' started at 2026-11-11 01:17:51.380.\nTest Suite 'StructuraTests.xctest' started at 2026-11-11 01:17:51.381.\nTest Suite 'IsolateDataCopyTests' started at 2026-11-11 01:17:51.381.\nTest Suite 'IsolateDataCopyTests' passed at 2026-11-11 01:17:51.381.\n\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds\nTest Suite 'StructuraTests.xctest' passed at 2026-11-11 01:17:51.381.\n\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds\nTest Suite 'Selected tests' passed at 2026-11-11 01:17:51.382.\n\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.002) seconds"
+  },
+  "asan_helper_attempts_resolution": "Preparation/teardown wrapper refactors did not fix the Swift task allocator failure and were removed. The complete scenario is restored. Only the accepted document-history emptiness Boolean is retained across subsequent suspensions, rather than the entire DocumentHistory value.",
+  "asan_after_history_boolean": {
+    "status": "failed",
+    "source_sha256": "44e3c99d94555e56c18ff822cbaa1f9c21122cc41d380604303a896d000f4666",
+    "directory": "<PROJECT>/build/dev/runs/20261110T221850.779668Z-4151f1",
+    "seconds": 43.803,
+    "command": "test --asan IsolateDataCopyTests",
+    "details": "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x61e0000a7ef8 at pc 0x0001051eafbc bp 0x00016bb6e730 sp 0x00016bb6e708\nWRITE of size 1 at 0x61e0000a7ef8 thread T0\n    #0 0x0001051eafb8 in __asan_memset+0x1e0 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x3efb8)\n    #1 0x00012284bb00 in StructuraTests.IsolateDataCopyTests.testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy() async throws -> ()+0x21c (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1e97b00)\n    #2 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x61e0000a7ef8 is located 8 bytes after 2672-byte region [0x61e0000a7480,0x61e0000a7ef0)\nallocated by thread T0 here:\n    #0 0x0001051ed274 in malloc+0x78 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001944d3ed4 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1eed4)\n    #2 0x000196c8dda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x000122859924 in (1) suspend resume partial function for @objc closure #1 () async -> () in StructuraTests.IsolateDataCopyTests.testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy() async throws -> ()+0x174 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1ea5924)\n    #4 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1e97b00) in StructuraTests.IsolateDataCopyTests.testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy() async throws -> ()+0x21c\n"
+  },
+  "asan_single_scenario": {
+    "status": "failed",
+    "source_sha256": "44e3c99d94555e56c18ff822cbaa1f9c21122cc41d380604303a896d000f4666",
+    "directory": "<PROJECT>/build/dev/runs/20261110T222029.909283Z-b7fe4e",
+    "seconds": 14.913,
+    "command": "test --asan IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy",
+    "conclusion": "The single scenario also crashes; preceding tests are not required."
+  },
+  "asan_captured_fixture": {
+    "change": "Keep captured baseline values in a small test-only reference fixture; preparation and verification use short async functions. All assertions and cleanup retained.",
+    "reason": "The reduced Boolean alone still overflows the coroutine allocation at function entry before the scenario runs. Avoid a large collection of by-value snapshots in the async test frame. No compiler or sanitizer options changed.",
+    "result": "Single complete scenario passed under ASan; retain this compact preparation/captured-input fixture refactor. Earlier unsuccessful wrapper variants are absent.",
+    "assertions_preserved": {
+      "count": 18,
+      "normalized_before_after_sha256": "52a073762aa2c928386fd6a3d368b9cb0f0ffdc7cfb1506c3e5e0cb1c7a00623",
+      "comparison": "Only baseline identifiers are qualified through the captured fixture; all assertion expressions and order match the pre-refactor scenario."
+    }
+  },
+  "asan_single_after_fixture": {
+    "status": "passed",
+    "source_sha256": "6e4b2179f5780bd62f69cf9a8603580775430936093c30bd9f6f02d72eb9d876",
+    "directory": "<PROJECT>/build/dev/runs/20261110T222229.557676Z-14cfd1",
+    "seconds": 23.68,
+    "command": "test --asan IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy",
+    "sources_unchanged": true,
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 1,
+      "passedTests": 1,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    }
+  },
+  "prior_debug_release_source_sha256": "ec4e1446ea1510f15ff8e2ae153cdb9a360bce1d3292fb920bd22325f3950cfe",
+  "after_full_debug_release_changed_paths": [
+    "Modules/Shell/Tests/IsolateDataCopyTests.swift"
+  ],
+  "final_asan": {
+    "command": "test --asan NBTDraftLifetimeTests NBTPropertiesInputTests IsolateCaptureFreshnessTests SessionCloseCancellationTests IsolateDataCopyTests IsolatedStructureTests IsolateIndependenceTests WorkshopReplacementTests PlayerCloseTests WindowDialogsTests",
+    "status": "passed",
+    "seconds": 127.775,
+    "source_sha256": "6e4b2179f5780bd62f69cf9a8603580775430936093c30bd9f6f02d72eb9d876",
+    "directory": "<PROJECT>/build/dev/runs/20261110T222326.726374Z-de416a",
+    "pid": 53965,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DataEditingTests\\.NBTDraftLifetimeTests|DataEditingTests\\.NBTPropertiesInputTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T222326.726374Z-de416a/package-tests.log",
+        "storage": {
+          "free_bytes": 49340383232,
+          "build_bytes": 15294140416,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 53973,
+        "seconds": 9.772,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 10,
+          "passedTests": 10,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T222326.726374Z-de416a/debug-asan.xcresult",
+          "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/IsolateIndependenceTests",
+          "-only-testing:StructuraTests/IsolatedStructureTests",
+          "-only-testing:StructuraTests/PlayerCloseTests",
+          "-only-testing:StructuraTests/SessionCloseCancellationTests",
+          "-only-testing:StructuraTests/WindowDialogsTests",
+          "-only-testing:StructuraTests/WorkshopReplacementTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T222326.726374Z-de416a/tests.log",
+        "storage": {
+          "free_bytes": 49342078976,
+          "build_bytes": 15294160896,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 54107,
+        "seconds": 117.493,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 42,
+          "passedTests": 42,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T222326.726374Z-de416a/debug-asan.xcresult"
+      }
+    ]
+  },
+  "affected_debug_after_harness": {
+    "command": "test IsolateDataCopyTests",
+    "status": "passed",
+    "seconds": 17.334,
+    "source_sha256": "6e4b2179f5780bd62f69cf9a8603580775430936093c30bd9f6f02d72eb9d876",
+    "directory": "<PROJECT>/build/dev/runs/20261110T222550.645932Z-0db184",
+    "pid": 54258,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T222550.645932Z-0db184/debug.xcresult",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T222550.645932Z-0db184/tests.log",
+        "storage": {
+          "free_bytes": 49418018816,
+          "build_bytes": 15217106944,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 54268,
+        "seconds": 16.98,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 5,
+          "passedTests": 5,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T222550.645932Z-0db184/debug.xcresult"
+      }
+    ]
+  },
+  "affected_release_after_harness": {
+    "command": "test --configuration Release IsolateDataCopyTests",
+    "status": "passed",
+    "seconds": 146.186,
+    "source_sha256": "6e4b2179f5780bd62f69cf9a8603580775430936093c30bd9f6f02d72eb9d876",
+    "directory": "<PROJECT>/build/dev/runs/20261110T222708.869298Z-a6b256",
+    "pid": 54353,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T222708.869298Z-a6b256/release.xcresult",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T222708.869298Z-a6b256/tests.log",
+        "storage": {
+          "free_bytes": 49565433856,
+          "build_bytes": 15067041792,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 54370,
+        "seconds": 145.75,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 5,
+          "passedTests": 5,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T222708.869298Z-a6b256/release.xcresult"
+      }
+    ]
+  },
+  "validation_summary": {
+    "production": "Full Debug and Release: 10 package and 42 hosted tests each, no skips, ec4e1446ea1510f15ff8e2ae153cdb9a360bce1d3292fb920bd22325f3950cfe. Production file hashes remain identical.",
+    "final_test_harness": "Full ASan: 10 package and 42 hosted, no skips; affected Debug/Release: 5 hosted each, no skips, final source 6e4b2179f5780bd62f69cf9a8603580775430936093c30bd9f6f02d72eb9d876",
+    "limit": "Headless results cover these functional and cancellation scenarios, not live hover, native focus or every historical CancellationError source."
+  },
+  "publication": {
+    "status": "prepared",
+    "scope": "Only clean capture and close cancellation production changes, direct tests, canonical notes, ADR and this report. Existing pending typed Fields and other WIP are preserved outside the commit.",
+    "parent_head": "ece2aa62b35a048ca978e6a760bb82b60439f7b0"
+  }
+}

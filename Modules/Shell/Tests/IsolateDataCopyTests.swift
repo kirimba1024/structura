@@ -11,6 +11,12 @@ import XCTest
     func testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
+        try await prepareChestDraft(fixture)
+        try await checkUnappliedChestCopy(ChestCopyCapture(fixture))
+        await fixture.session.shutdown()
+    }
+
+    private func prepareChestDraft(_ fixture: EditorFeedbackFixture) async throws {
         let source = fixture.value
         let object = source.objects[0]
         guard case .compound(var fields) = object.data else { return XCTFail("Block data compound") }
@@ -28,7 +34,6 @@ import XCTest
         await editing.waitForSelection()
         root.openDataEditor(tab: .inventory)
         await editing.waitForDataChange()
-        let context = try XCTUnwrap(root.activeDataContext)
         let original = try SNBT.decode(editing.objectModel.objectNBT)
         let changed = try InventoryEditing.update(original, slot: 0, item: "minecraft:diamond", count: 1, dataVersion: source.dataVersion)
         editing.objectModel.objectNBT = try SNBT.encode(changed)
@@ -36,11 +41,12 @@ import XCTest
         let slot = draft.inventory.editor(key: "Items", path: [], dataVersion: source.dataVersion)
         slot.choose(0, entries: [0: try XCTUnwrap(changed["Items"]?.items.first)])
         slot.countText = "7"
-        let revision = editing.documentRevision
-        let history = editing.statusModel.history
-        let camera = root.cameraPresentation
-        let request = editing.selectionRequest
-        let bytes = try Data(contentsOf: fixture.file)
+    }
+
+    private func checkUnappliedChestCopy(_ captured: ChestCopyCapture) async throws {
+        let root = captured.root
+        let editing = captured.editing
+        let point = captured.fixture.value.objects[0].position
         XCTAssertNil(root.isolateSelectionUnavailable)
         let button = SelectionCopyToIsolateButton(session: root)
         XCTAssertNil(button.disabledReason)
@@ -53,23 +59,23 @@ import XCTest
         XCTAssertEqual(value.objects.first?.data["CustomChest"], .long(99))
         XCTAssertEqual(value.objects.first?.data["mod:empty"], .list(type: 8, []))
         XCTAssertEqual(copy.selection, copy.documentBounds)
-        XCTAssertTrue(copy.statusModel.history.entries.isEmpty)
-        XCTAssertEqual(editing.documentRevision, revision)
-        XCTAssertEqual(editing.statusModel.history, history)
+        let acceptedHistory = await copy.document.history()
+        XCTAssertTrue(acceptedHistory.entries.isEmpty)
+        XCTAssertEqual(editing.documentRevision, captured.revision)
+        XCTAssertEqual(editing.statusModel.history, captured.history)
         XCTAssertTrue(editing.objectModel.drafts.isDirty)
         let sourceBlock = try await editing.document.readSelection(BlockSelection(point, point))
         XCTAssertEqual(sourceBlock.objects.first?.data["Items"]?.items, [])
         room.showWorld()
         XCTAssertTrue(root.showsScene)
-        XCTAssertEqual(root.cameraPresentation, camera)
-        XCTAssertEqual(editing.selectionRequest, request)
+        XCTAssertEqual(root.cameraPresentation, captured.camera)
+        XCTAssertEqual(editing.selectionRequest, captured.request)
         root.openDataEditor(tab: .inventory)
         await editing.waitForDataChange()
-        XCTAssertEqual(root.activeDataContext?.target, context.target)
-        XCTAssertEqual(editing.isolationCopyDraft?.id, draft.id)
+        XCTAssertEqual(root.activeDataContext?.target, captured.target)
+        XCTAssertEqual(editing.isolationCopyDraft?.id, captured.draftID)
         XCTAssertEqual(try SNBT.decode(editing.objectModel.objectNBT)["Items"]?.items.first?["count"], .int(7))
-        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
-        await root.shutdown()
+        XCTAssertEqual(try Data(contentsOf: captured.fixture.file), captured.bytes)
     }
 
     func testLateSourceInputRejectsTheOldCopyAndRetryIncludesTheLatestValue() async throws {
@@ -84,6 +90,8 @@ import XCTest
         root.openDataEditor()
         await editing.waitForDataChange()
         let before = editing.objectModel.objectNBT
+        editing.objectModel.objectNBT = try SNBT.encode(
+            InventoryEditing.update(SNBT.decode(before), slot: 0, item: "minecraft:diamond", count: 1, dataVersion: 3955))
         let gate = DispatchSemaphore(value: 0)
         defer { gate.signal() }
         let started = expectation(description: "Copy validation held")
@@ -112,7 +120,8 @@ import XCTest
         let copy = try XCTUnwrap(root.workshop.activeEditor?.editing)
         let value = try await copy.document.readSelection(try XCTUnwrap(copy.documentBounds))
         XCTAssertEqual(value.objects.first?.data["Items"]?.items.first?["count"], .int(9))
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        let acceptedHistory = await editing.document.history()
+        XCTAssertTrue(acceptedHistory.entries.isEmpty)
         await root.shutdown()
     }
 
@@ -146,7 +155,8 @@ import XCTest
         XCTAssertNotNil(editing.preview)
         XCTAssertTrue(editing.objectModel.drafts.isDirty)
         XCTAssertEqual(editing.documentRevision, revision)
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        let acceptedHistory = await editing.document.history()
+        XCTAssertTrue(acceptedHistory.entries.isEmpty)
         room.showWorld()
         editing.cancel()
         await editing.waitForDataChange()
@@ -197,7 +207,8 @@ import XCTest
         XCTAssertEqual(copy.statusModel.history, history)
         XCTAssertEqual(source.objectModel.objectNBT, draft)
         XCTAssertTrue(source.objectModel.drafts.isDirty)
-        XCTAssertTrue(source.statusModel.history.entries.isEmpty)
+        let acceptedHistory = await source.document.history()
+        XCTAssertTrue(acceptedHistory.entries.isEmpty)
         await root.shutdown()
     }
 
@@ -236,7 +247,34 @@ import XCTest
         root.isolateSelection()
         XCTAssertFalse(root.workshop.capturingIsolation)
         XCTAssertNotNil(editing.preview)
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        let acceptedHistory = await editing.document.history()
+        XCTAssertTrue(acceptedHistory.entries.isEmpty)
         await root.shutdown()
+    }
+}
+
+@MainActor private final class ChestCopyCapture {
+    let fixture: EditorFeedbackFixture
+    let root: DocumentSession
+    let editing: EditingSession
+    let target: DataEditorContext.Target
+    let draftID: UUID
+    let revision: UInt64
+    let history: DocumentHistory
+    let camera: CameraPresentation
+    let request: SelectionRequest?
+    let bytes: Data
+
+    init(_ fixture: EditorFeedbackFixture) throws {
+        self.fixture = fixture
+        root = fixture.session
+        editing = try XCTUnwrap(root.editing)
+        target = try XCTUnwrap(root.activeDataContext).target
+        draftID = try XCTUnwrap(editing.isolationCopyDraft).id
+        revision = editing.documentRevision
+        history = editing.statusModel.history
+        camera = root.cameraPresentation
+        request = editing.selectionRequest
+        bytes = try Data(contentsOf: fixture.file)
     }
 }

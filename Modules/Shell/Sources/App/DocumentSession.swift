@@ -1485,6 +1485,8 @@ struct DocumentOpenFailure {
                 if editsJigsawPart { try await saveJigsawProjectNow() } else { try await editing.saveUnsavedChanges() }
                 let unsaved = await editing.needsSaving()
                 return ticket == generation && !closing && !exit.busy && !players.hasUnsavedChanges && !unsaved
+            } catch is CancellationError {
+                return false
             } catch {
                 guard ticket == generation, !closing, !exit.busy, !Task.isCancelled else { return false }
                 issues.report(error.localizedDescription)
@@ -1499,6 +1501,8 @@ struct DocumentOpenFailure {
                 try players.discardChanges(expectedRevision: playerRevision)
                 editing.objectModel.drafts.discard()
                 return ticket == generation && !closing && !exit.busy
+            } catch is CancellationError {
+                return false
             } catch {
                 issues.report(error.localizedDescription)
                 return false
