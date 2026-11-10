@@ -420,3 +420,4 @@
 | 0429 | [игровой каталог и варианты размещённых блоков](0429-shared-resource-catalog.md) | — |
 | 0443 | [Доступный старт Jigsaw и команды графа](0443-unobstructed-jigsaw-start.md) | — |
 | 0447 | [Ввод принадлежит текущему виду сцены](0447-viewport-input-ownership.md) | — |
+| 0452 | [Устойчивая камера боковых карт](0452-stable-map-navigation.md) | — |
