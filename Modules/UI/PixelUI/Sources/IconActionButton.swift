@@ -12,27 +12,44 @@ package struct IconActionButton: View {
     private let action: () -> Void
     @Environment(\.controlDisabledReason) private var inheritedReason
 
-    package init(_ symbol: String,title: String,detail: String,enabled: Bool = true,selected: Bool = false,borderColor: Color? = nil,disabledReason: String? = nil,action: @escaping () -> Void) {
-        self.symbol = symbol; self.title = title; self.detail = detail; self.enabled = enabled; self.selected = selected; self.borderColor = borderColor; self.disabledReason = disabledReason; self.action = action
+    package init(
+        _ symbol: String, title: String, detail: String, enabled: Bool = true, selected: Bool = false, borderColor: Color? = nil, disabledReason: String? = nil,
+        action: @escaping () -> Void
+    ) {
+        self.symbol = symbol
+        self.title = title
+        self.detail = detail
+        self.enabled = enabled
+        self.selected = selected
+        self.borderColor = borderColor
+        self.disabledReason = disabledReason
+        self.action = action
     }
 
-    package init(_ symbol: String,hint: String,enabled: Bool = true,selected: Bool = false,borderColor: Color? = nil,disabledReason: String? = nil,action: @escaping () -> Void) {
-        let parts = hint.split(separator: "\n",maxSplits: 1).map(String.init)
-        self.init(symbol,title: parts.first ?? "",detail: parts.count > 1 ? parts[1] : "",enabled: enabled,selected: selected,borderColor: borderColor,disabledReason: disabledReason,action: action)
+    package init(
+        _ symbol: String, hint: String, enabled: Bool = true, selected: Bool = false, borderColor: Color? = nil, disabledReason: String? = nil,
+        action: @escaping () -> Void
+    ) {
+        let parts = hint.split(separator: "\n", maxSplits: 1).map(String.init)
+        self.init(
+            symbol, title: parts.first ?? "", detail: parts.count > 1 ? parts[1] : "", enabled: enabled, selected: selected, borderColor: borderColor,
+            disabledReason: disabledReason, action: action)
     }
 
     package var body: some View {
         Button(action: action) {
-            ActionIcon(symbol).font(.system(size: 16,weight: .medium)).frame(width: 20,height: 20).frame(maxWidth: .infinity)
+            ActionIcon(symbol).font(.system(size: 16, weight: .medium)).frame(width: 20, height: 20).frame(maxWidth: .infinity)
         }
-            .buttonStyle(PixelButtonStyle(expands: true,selected: selected,horizontalPadding: Appearance.grid,borderColor: borderColor)).frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
-            .hoverHint(title+"\n"+detail,priority: 1).accessibilityLabel(title).accessibilityHint(explanation)
-            .accessibilityAddTraits(selected ? .isSelected : [])
-            .disabled(!enabled).disabled(reason: disabledReason)
+        .buttonStyle(PixelButtonStyle(expands: true, selected: selected, horizontalPadding: Appearance.grid, borderColor: borderColor)).frame(
+            width: Appearance.controlHeight, height: Appearance.controlHeight
+        )
+        .hoverHint(title + "\n" + detail).accessibilityLabel(title).accessibilityHint(explanation)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .disabled(!enabled).disabled(reason: disabledReason)
     }
 
     private var explanation: String {
-        detail+((inheritedReason ?? disabledReason).map { "\nUnavailable: "+$0 } ?? "")
+        detail + ((inheritedReason ?? disabledReason).map { "\nUnavailable: " + $0 } ?? "")
     }
 }
 
@@ -42,15 +59,19 @@ package struct ActionIcon: View {
     private let gameArtwork: Bool
     @Environment(\.actionIconImages) private var images
     @Environment(\.isEnabled) private var enabled
-    package init(_ symbol: String,size: CGFloat? = nil,gameArtwork: Bool = false) { self.symbol = symbol;self.size = size;self.gameArtwork = gameArtwork }
+    package init(_ symbol: String, size: CGFloat? = nil, gameArtwork: Bool = false) {
+        self.symbol = symbol
+        self.size = size
+        self.gameArtwork = gameArtwork
+    }
     package var body: some View {
         if !symbol.isEmpty {
             Group {
-                if gameArtwork,let image = images.image(symbol,size: size ?? 16) {
-                    Image(decorative: image,scale: 1).renderingMode(.original).resizable().interpolation(.none)
-                        .frame(width: size ?? 16,height: size ?? 16)
+                if gameArtwork, let image = images.image(symbol, size: size ?? 16) {
+                    Image(decorative: image, scale: 1).renderingMode(.original).resizable().interpolation(.none)
+                        .frame(width: size ?? 16, height: size ?? 16)
                 } else if let size {
-                    systemImage.font(.system(size: min(size,16),weight: .medium)).frame(width: size,height: size)
+                    systemImage.font(.system(size: min(size, 16), weight: .medium)).frame(width: size, height: size)
                 } else {
                     systemImage
                 }
@@ -60,17 +81,17 @@ package struct ActionIcon: View {
 
     private var systemImage: some View {
         let name = PixelActionSymbols.systemSymbol(symbol)
-        return Image(systemName: NSImage(systemSymbolName: name,accessibilityDescription: nil) == nil ? "square.dashed" : name)
+        return Image(systemName: NSImage(systemSymbolName: name, accessibilityDescription: nil) == nil ? "square.dashed" : name)
             .symbolRenderingMode(.monochrome)
     }
 }
 
 package struct ActionIconImages: Sendable {
-    package var compact: [String:CGImage] = [:]
-    package var regular: [String:CGImage] = [:]
-    package var large: [String:CGImage] = [:]
+    package var compact: [String: CGImage] = [:]
+    package var regular: [String: CGImage] = [:]
+    package var large: [String: CGImage] = [:]
     package init() {}
-    package func image(_ name: String,size: CGFloat) -> CGImage? {
+    package func image(_ name: String, size: CGFloat) -> CGImage? {
         let values = size <= 16 ? compact : size >= 32 ? large : regular
         return values[name]
     }
@@ -90,10 +111,13 @@ extension EnvironmentValues {
 package struct ActionLabel: View {
     private let title: String
     private let symbol: String
-    package init(_ title: String,symbol: String) { self.title = title;self.symbol = symbol }
+    package init(_ title: String, symbol: String) {
+        self.title = title
+        self.symbol = symbol
+    }
     package var body: some View {
         HStack(spacing: 4) {
-            ActionIcon(symbol).font(.system(size: 16,weight: .medium)).frame(width: 20,height: 20)
+            ActionIcon(symbol).font(.system(size: 16, weight: .medium)).frame(width: 20, height: 20)
             Text(title)
         }.accessibilityElement(children: .combine)
     }
