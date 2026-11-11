@@ -44,7 +44,15 @@ package struct StructureSource: Sendable {
         if case .ints(let stored)? = root["StructuraOrigin"], stored.count == 3 {
             origin = BlockPosition(x: Int(stored[0]), y: Int(stored[1]), z: Int(stored[2]))
         } else {
-            origin = BlockPosition(x: 0, y: clipboard.size.y > 2048 ? -2048 : clipboard.size.y > 320 ? -64 : 0, z: 0)
+            let originY: Int
+            if clipboard.size.y > 2048 {
+                originY = -2048
+            } else if clipboard.size.y > 320 {
+                originY = -64
+            } else {
+                originY = 0
+            }
+            origin = BlockPosition(x: 0, y: originY, z: 0)
         }
         let bounds = clipboard.selection(at: origin)
         self.bounds = bounds
@@ -72,8 +80,10 @@ package struct StructureSource: Sendable {
 
     package var location: WorldLocation {
         let center = (bounds.lower.vector + bounds.upper.vector) / 2
-        let distance = Double(max(clipboard.size.x, clipboard.size.y, clipboard.size.z)) + 12
-        return WorldLocation(position: center + SIMD3(distance * 0.65, distance * 0.65, distance * 0.65), yaw: 135, pitch: 35, name: file.lastPathComponent)
+        let framingPadding = 12.0
+        let distance = Double(max(clipboard.size.x, clipboard.size.y, clipboard.size.z)) + framingPadding
+        let diagonalOffset = SIMD3(repeating: distance * 0.65)
+        return WorldLocation(position: center + diagonalOffset, yaw: 135, pitch: 35, name: file.lastPathComponent)
     }
 
     package func source(_ address: ColumnAddress) -> ChunkSource? {

@@ -465,5 +465,165 @@
     },
     "patch_retention": "Local pre-test diff snapshot, not tracked in Git; implementation and final diff are retained in source history."
   },
-  "patch_retention": "Local pre-test diff snapshot, not tracked in Git; implementation and final diff are retained in source history."
+  "patch_retention": "Local pre-test diff snapshot, not tracked in Git; implementation and final diff are retained in source history.",
+  "opening_readability": {
+    "base_commit": "3c9089b23c74a875dda2e7e6cab38229030e6247",
+    "scope": "WorldStart camera source selection and StructureSource initial origin/framing only. Preserve player/spawn/fallback priority, independent pitch fallback, exact thresholds and numeric types. No renderer, frame preparation or dense-loop changes.",
+    "source_sha256": {
+      "Modules/Engine/WorldFiles/Sources/WorldStart.swift": {
+        "before": "c6a260ba60425e781a3a9b8eec43485ad699ed0dc1347973e645b1969af718c3",
+        "after": "5b9054185bcaae2287cbea24ab7fc5877cc8427d7b823cdb3c9eb1c0ee6cd450"
+      },
+      "Modules/Engine/WorldFiles/Sources/StructureSource.swift": {
+        "before": "e69d245bd6464abe362d7d7906c0c2aa621217f9b056d6c96d4a938ca3990952",
+        "after": "1d34be8faf4ed2f958b4c201402f75901b11e226c9857cceb3ac7c52c48e064a"
+      }
+    },
+    "diff_sha256": "3ec1d760ae39a8aae92deb1b8bf4a16f9449ac6eef41da25f5fbf0521c549745",
+    "snapshot": "Current two-file diff against base_commit; final source changes are retained in Git, without an extra source-copy archive.",
+    "format": "Strict swift-format and git diff --check passed before tests.",
+    "tests": {
+      "command": "test JigsawCore StructureSpaceTests StructureMetadataTests ServerWorldTests/testSplitServerDimensionsAreListedFromEveryDimensionAndOpenTheirOwnMetadata ModernWorldTests/testReferencedLocalPlayerSetsCameraAndCatalogReadsTheNewDirectory ModernWorldTests/testNewSpawnIsUsedOnlyInItsDimensionAndPlayerPositionDoesNotCrossDimensions ModernWorldTests/testMissingOrMismatchedLocalProfileKeepsHealthyProfilesAndReportsItsFile InterfaceTests/testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions InterfaceTests/testOperationFormsKeepCommandsFixedAndShowOnlyCurrentParameters InterfaceTests/testPlacementAxisMenusRespectTheInspectorPaddingAtMinimumWidth InterfaceTests/testEditingPanelsFitTheSidePanel ReplacementFormInterfaceTests/testReplaceOriginAndPrepareStayFixedAcrossPropertiesMixturePreviewAndInvalidInput ReplacementFormInterfaceTests/testUnsupportedAndInvalidExpressionsRemainByteExactWhenFormsAreShownAgain PasteWorkflowTests/testExplicitOptionsRepeatOnlyThePreviewAndPreserveDestinationAirAndUndo WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen InterfaceTests/testTerrainOperationsAreVisibleAndKeepApplyFixedInTheMinimumInspector",
+      "pid": 35884,
+      "seconds": 92.198,
+      "source_sha256": "c302952007928ec8517b9d353f43d7639c127503264541dbcca64e328b3c03ae",
+      "sources_unchanged": true,
+      "status": "passed",
+      "scope": "All 5 package and 3 hosted opening tests passed. The shared run failed only its unrelated Paint width test.",
+      "selected_test_count": 8,
+      "shared_run_status": "failed",
+      "report": "build/dev/runs/20261111T210825.176373Z-734f97/run.json",
+      "unchanged_files": {
+        "Modules/Engine/WorldFiles/Sources/WorldStart.swift": true,
+        "Modules/Engine/WorldFiles/Sources/StructureSource.swift": true
+      },
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 35894,
+          "seconds": 27.964,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 70,
+            "passedTests": 69,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T210825.176373Z-734f97/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 36111,
+          "seconds": 63.783,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 12,
+            "passedTests": 11,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertGreaterThanOrEqual failed: (\"81.5\") is less than (\"96.0\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 12,
+                "testIdentifierString": "WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen",
+                "testName": "testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T210825.176373Z-734f97/tests.log"
+        }
+      ],
+      "attempts": [
+        {
+          "status": "changed",
+          "command": "test StructureSpaceTests StructureMetadataTests ServerWorldTests/testSplitServerDimensionsAreListedFromEveryDimensionAndOpenTheirOwnMetadata ModernWorldTests/testReferencedLocalPlayerSetsCameraAndCatalogReadsTheNewDirectory ModernWorldTests/testNewSpawnIsUsedOnlyInItsDimensionAndPlayerPositionDoesNotCrossDimensions ModernWorldTests/testMissingOrMismatchedLocalProfileKeepsHealthyProfilesAndReportsItsFile",
+          "pid": 33774,
+          "seconds": 49.287,
+          "source_sha256": "2ade87433ba2ebf0a720fb1f19193f05ae24479b0e70e7178d03662c5f16b094",
+          "sources_unchanged": false,
+          "changed_sources": [
+            "Modules/Engine/JigsawCore/Sources/JigsawPackImport.swift"
+          ],
+          "reason": "Sources changed during the run; results do not verify the current snapshot.",
+          "report": "build/dev/runs/20261111T204856.129507Z-02ed8c/run.json",
+          "steps": [
+            {
+              "name": "package-tests",
+              "status": "passed",
+              "pid": 33785,
+              "seconds": 36.168,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 5,
+                "passedTests": 5,
+                "failedTests": 0,
+                "skippedTests": 0,
+                "assertionFailures": 0,
+                "testFailures": []
+              },
+              "log": "<PROJECT>/build/dev/runs/20261111T204856.129507Z-02ed8c/package-tests.log"
+            },
+            {
+              "name": "tests",
+              "status": "passed",
+              "pid": 34769,
+              "seconds": 12.699,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 3,
+                "passedTests": 3,
+                "failedTests": 0,
+                "skippedTests": 0,
+                "testFailures": []
+              },
+              "log": "<PROJECT>/build/dev/runs/20261111T204856.129507Z-02ed8c/tests.log"
+            }
+          ]
+        },
+        {
+          "status": "failed",
+          "command": "test JigsawCore StructureSpaceTests StructureMetadataTests ServerWorldTests/testSplitServerDimensionsAreListedFromEveryDimensionAndOpenTheirOwnMetadata ModernWorldTests/testReferencedLocalPlayerSetsCameraAndCatalogReadsTheNewDirectory ModernWorldTests/testNewSpawnIsUsedOnlyInItsDimensionAndPlayerPositionDoesNotCrossDimensions ModernWorldTests/testMissingOrMismatchedLocalProfileKeepsHealthyProfilesAndReportsItsFile InterfaceTests/testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions InterfaceTests/testOperationFormsKeepCommandsFixedAndShowOnlyCurrentParameters InterfaceTests/testPlacementAxisMenusRespectTheInspectorPaddingAtMinimumWidth InterfaceTests/testEditingPanelsFitTheSidePanel ReplacementFormInterfaceTests/testReplaceOriginAndPrepareStayFixedAcrossPropertiesMixturePreviewAndInvalidInput ReplacementFormInterfaceTests/testUnsupportedAndInvalidExpressionsRemainByteExactWhenFormsAreShownAgain PasteWorkflowTests/testExplicitOptionsRepeatOnlyThePreviewAndPreserveDestinationAirAndUndo WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen InterfaceTests/testTerrainOperationsAreVisibleAndKeepApplyFixedInTheMinimumInspector",
+          "pid": 35566,
+          "seconds": 4.717,
+          "source_sha256": "3833351174ea1fb82c5e8b74a33af48c83065ee4bf04faf6e83882e9c67a9738",
+          "report": "build/dev/runs/20261111T210513.264576Z-0b5b1c/run.json",
+          "reason": "Compilation failed before tests in the concurrently added structure-write measurement test; owner notified by the common-run coordinator.",
+          "steps": [
+            {
+              "name": "package-tests",
+              "status": "failed",
+              "pid": 35582,
+              "seconds": 4.428,
+              "log": "<PROJECT>/build/dev/runs/20261111T210513.264576Z-0b5b1c/package-tests.log"
+            }
+          ]
+        }
+      ],
+      "shared_ui_followup": "Paint width was corrected and retested separately; see measurements/readable-operation-forms-2026-11-12.json."
+    },
+    "limits": [
+      "No new FPS, memory or full-application performance measurement.",
+      "No new classes, collections, I/O passes, data layouts or frame-loop work."
+    ],
+    "storage_before_tests": {
+      "free_bytes": 219545600000,
+      "build_bytes": 16849895424
+    },
+    "quick": {
+      "status": "passed",
+      "command": "check --quick",
+      "pid": 38820,
+      "seconds": 28.195,
+      "source_sha256": "0b98ea0b16c8d28a87ba9309363897fa3c71c5bd773cc1a4704cbd24f00bed1c",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261111T212049.601547Z-a65e0f/run.json",
+      "scope": "Shared quick after the operation-form fixes; both opening source files retain their tested hashes."
+    }
+  }
 }

@@ -22,6 +22,9 @@ package struct WorldStart: Sendable {
         let (environment, environmentIssues) = WorldEnvironmentReader.read(directoryInfo, data: data)
         self.environment = environment
         let localID = try WorldMetadata.singleplayerID(root)
+        let playerEyeHeight = 1.62
+        let defaultYaw = 135.0
+        let defaultPitch = 20.0
         var player: NBT?
         var readIssues = environmentIssues
         do {
@@ -31,7 +34,7 @@ package struct WorldStart: Sendable {
                 let rotation = player?["Rotation"]?.items.compactMap(\.number) ?? []
                 guard values.count == 3, values.allSatisfy(\.isFinite), abs(values[0]) <= Double(WorldLimits.horizontal.upperBound),
                     abs(values[2]) <= Double(WorldLimits.horizontal.upperBound),
-                    values[1] >= -2048, values[1] + 1.62 < 2048, rotation.count == 2, rotation.allSatisfy(\.isFinite)
+                    values[1] >= -2048, values[1] + playerEyeHeight < 2048, rotation.count == 2, rotation.allSatisfy(\.isFinite)
                 else {
                     throw WorldError.invalid("Invalid local player Pos or Rotation in its profile")
                 }
@@ -61,22 +64,39 @@ package struct WorldStart: Sendable {
         } else {
             spawn = SIMD3(data["SpawnX"]?.number ?? 0, data["SpawnY"]?.number ?? 96, data["SpawnZ"]?.number ?? 0)
             spawnDimension = "minecraft:overworld"
-            spawnYaw = 135
-            spawnPitch = 20
+            spawnYaw = defaultYaw
+            spawnPitch = defaultPitch
         }
         let playerDimension =
             player?["Dimension"]?.text ?? [0: "minecraft:overworld", -1: "minecraft:the_nether", 1: "minecraft:the_end"][player?["Dimension"]?.integer ?? 0]
-        let overworld = playerDimension == directoryInfo.dimension.id
-        let usePlayer = overworld && position.count == 3
-        let useSpawn = directoryInfo.dimension.id == spawnDimension
-        let point = usePlayer ? SIMD3<Double>(position[0], position[1] + 1.62, position[2]) : (useSpawn ? spawn + SIMD3(0, 8, 0) : SIMD3(0, 80, 0))
+        let usePlayer = playerDimension == directoryInfo.dimension.id && position.count == 3
+        let spawnInDimension = directoryInfo.dimension.id == spawnDimension
+        let point: SIMD3<Double>
+        let yaw: Double
+        if usePlayer {
+            point = SIMD3(position[0], position[1] + playerEyeHeight, position[2])
+            yaw = rotation.first ?? defaultYaw
+        } else if spawnInDimension {
+            let spawnClearance = 8.0
+            point = spawn + SIMD3(0, spawnClearance, 0)
+            yaw = spawnYaw
+        } else {
+            point = SIMD3(0, 80, 0)
+            yaw = defaultYaw
+        }
         guard point.x.isFinite, point.y.isFinite, point.z.isFinite, abs(point.x) < WorldLimits.serializedMagnitudeExclusive,
             abs(point.z) < WorldLimits.serializedMagnitudeExclusive, abs(point.y) < 2048, rotation.allSatisfy(\.isFinite)
         else {
             throw WorldError.invalid("Invalid player or spawn coordinates")
         }
-        let yaw = usePlayer ? rotation.first ?? 135 : (useSpawn ? spawnYaw : 135)
-        let pitch = usePlayer && rotation.count == 2 ? rotation[1] : (useSpawn ? spawnPitch : 20)
+        let pitch: Double
+        if usePlayer && rotation.count == 2 {
+            pitch = rotation[1]
+        } else if spawnInDimension {
+            pitch = spawnPitch
+        } else {
+            pitch = defaultPitch
+        }
         location = WorldLocation(
             position: point, yaw: yaw, pitch: min(89, max(-89, pitch)),
             name: (data["LevelName"]?.text ?? directoryInfo.root.lastPathComponent)
