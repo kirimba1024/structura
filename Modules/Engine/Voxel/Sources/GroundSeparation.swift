@@ -9,7 +9,7 @@ package struct GroundSeparation: Sendable {
 
     package static func build(
         _ source: BlockClipboard, guide: ResourceGuide?, wallThickness: Int = 1,
-        keep: String = "", remove: String = "", origin: BlockPosition = BlockPosition.zero,
+        keep: String = "", remove: String = "", origin: BlockPosition = BlockPosition.zero, asCopy: Bool = true,
         check: @Sendable () throws -> Void = {}
     ) throws -> Self {
         try source.validate()
@@ -125,10 +125,19 @@ package struct GroundSeparation: Sendable {
                 queue.append(neighborIndex)
             }
         }
+        var palette = source.palette
+        if !asCopy, !palette.contains(.air) { palette.append(.air) }
+        let removedState = asCopy ? BlockClipboard.omitted : UInt32(palette.firstIndex(of: .air)!)
         var indices = source.indices
-        for index in indices.indices where removedMask[index] || !grid.solid[index] && exteriorAir[index] { indices[index] = BlockClipboard.omitted }
+        for index in indices.indices {
+            if removedMask[index] {
+                indices[index] = removedState
+            } else if asCopy, !grid.solid[index], exteriorAir[index] {
+                indices[index] = BlockClipboard.omitted
+            }
+        }
         let result = BlockClipboard(
-            dataVersion: source.dataVersion, size: source.size, palette: source.palette, indices: indices,
+            dataVersion: source.dataVersion, size: source.size, palette: palette, indices: indices,
             objects: source.objects, entities: source.entities, entityScope: source.anchorScope)
         return Self(
             value: try result.compactingPalette(), removed: queue.count,

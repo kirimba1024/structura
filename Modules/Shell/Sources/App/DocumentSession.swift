@@ -101,6 +101,7 @@ struct TerrainRequestGate {
     private(set) var destination = WorkspaceDestination.scene
     var replacementShown = false
     var copyOptionsShown = false
+    var fileFragmentsShown = false
     let modelPlayback = ModelPlayback()
     let sceneAnimation = SceneEntityAnimation()
     private(set) var lastSceneTool = PointerTool.select

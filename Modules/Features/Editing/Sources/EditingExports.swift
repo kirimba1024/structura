@@ -125,11 +125,12 @@ extension EditingSession {
     }
 
     package func proposeMorphology(dilate: Bool) {
-        guard let selection else { return }
-        let radius = materialModel.morphologyRadius
-        let chosen = materialModel.blockIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let selection, selectedEntity == nil, selectedGroup == nil else { return }
+        let radius = groundModel.morphologyRadius
+        let chosen = groundModel.shapeMaterial.trimmingCharacters(in: .whitespacesAndNewlines)
         prepareClipboard("Preparing shape") { value, check in
-            var replacement = try SpatialAnalysis.morphology(value, radius: radius, dilate: dilate, material: BlockCatalog.resolve(chosen), check: check)
+            var replacement = try SpatialAnalysis.morphology(
+                value, radius: radius, dilate: dilate, material: dilate ? BlockCatalog.resolve(chosen) : .air, check: check)
             replacement.entities = nil
             return EditProposal.edit(
                 RegionEdit(selection: selection, pasting: replacement), label: dilate ? "Expand shape" : "Shrink shape")

@@ -203,7 +203,7 @@ import simd
             XCTAssertTrue(cutaway.contains(state.isAir ? "has no blocks" : "at least two block layers"))
             XCTAssertFalse(hints.contains { $0.hasPrefix("Cutaway boundary") })
             if state.isAir {
-                for layer in ["Envelope", "Aura", "Cavern", "Ground"] {
+                for layer in ["Envelope", "Aura", "Cavern", "Ground guide"] {
                     XCTAssertTrue(hints.contains { $0.hasPrefix(layer + "\n") && $0.contains("Unavailable:") && $0.contains("has no blocks") }, layer)
                 }
             } else {

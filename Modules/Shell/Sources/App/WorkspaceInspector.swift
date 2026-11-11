@@ -240,6 +240,8 @@ struct WorkspaceInspector: View {
                 if let result = editing.currentAnalysis {
                     inspectorSurface("analysis") { SelectionAnalysisPanel(result: result, materials: editing.exportMaterials) }
                 }
+            case .generation:
+                inspectorSurface("generation") { StructureGenerationPanel(editing: editing) }
             case .cleanup:
                 inspectorSurface("cleanup") { SelectionEditor(editing: editing, session: session) }
             }
@@ -412,6 +414,8 @@ struct SelectionActions: View {
     @Bindable var session: DocumentSession
     var columns = 7
     var contextual = false
+    enum Segment { case all, operations, exports }
+    var segment = Segment.all
     private enum Action: CaseIterable, Hashable {
         case move, copy, copyTrimmed, sample, isolate, inventory, fill, selection, extrude, duplicate, paste, frame, nbt, exportStructure, exportModel, delete
     }
@@ -421,7 +425,17 @@ struct SelectionActions: View {
     }
 
     var controls: some View {
-        ForEach(contextual ? contextActions : Action.allCases, id: \.self) { action($0) }
+        ForEach(actions, id: \.self) { action($0) }
+    }
+
+    private var actions: [Action] {
+        let values = contextual ? contextActions : Action.allCases
+        let ending: Set<Action> = [.nbt, .exportStructure, .exportModel, .delete]
+        switch segment {
+        case .all: return values
+        case .operations: return values.filter { !ending.contains($0) }
+        case .exports: return values.filter { ending.contains($0) }
+        }
     }
 
     private var contextActions: [Action] {
@@ -430,7 +444,7 @@ struct SelectionActions: View {
             result.append(contentsOf: editing.selection?.volume == 1 ? [.sample, .fill, .selection, .extrude] : [.fill, .selection, .extrude, .copyTrimmed])
             if editing.selectionHasInventory { result.append(.inventory) }
         }
-        return result + [.exportStructure, .exportModel, .nbt, .delete]
+        return result + [.nbt, .exportStructure, .exportModel, .delete]
     }
 
     @ViewBuilder private func action(_ action: Action) -> some View {

@@ -75,7 +75,6 @@ struct ReplacementContext: Equatable {
     package static let defaultIdentifier = "minecraft:stone"
     package var blockIdentifier = defaultIdentifier
     package var recentMaterials: [String] = []
-    package var morphologyRadius = 1
     package var replaceIdentifier = defaultIdentifier
     package var replaceAll = true
     package var replaceMatch = ReplaceMatchMode.allStates

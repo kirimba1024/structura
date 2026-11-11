@@ -276,7 +276,7 @@ struct WorkspaceToolDock: View {
             DataWorkspace(session: session, editing: editing, players: session.players, context: context, maximumHeight: height)
                 .id(context.id).frame(maxHeight: height)
         } else if jigsaw {
-            JigsawPanel(session: session).frame(height: height)
+            JigsawPanel(session: session, maximumHeight: height).frame(maxHeight: height)
         } else if let section = session.toolWorkspace {
             ToolWorkspace(session: session, editing: editing, section: section, maximumHeight: height).frame(maxHeight: height)
         } else if session.selectedPointerTool == .erase {

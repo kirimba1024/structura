@@ -11,9 +11,13 @@ import WorldModel
         let seed: Int
         let previewID: UUID
         let summary: String
+        let requestedGenerator: StructureGenerator
+        let requestedProfile: GenerationProfile
+        let requestedSeed: Int
     }
 
     package var profile = GenerationProfile()
+    package var selectedGenerator = StructureGenerator.ground
     package var seed = 0
     package private(set) var generator: StructureGenerator?
     package private(set) var previewID: UUID?
@@ -24,20 +28,24 @@ import WorldModel
 
     package init() {}
 
-    package var isCurrent: Bool { preparedProfile == profile && preparedSeed == seed }
+    package var isCurrent: Bool { generator == selectedGenerator && preparedProfile == profile && preparedSeed == seed }
 
     var snapshot: Snapshot? {
         guard let generator, let previewID, let profile = preparedProfile, let seed = preparedSeed else { return nil }
-        return Snapshot(generator: generator, profile: profile, seed: seed, previewID: previewID, summary: summary)
+        return Snapshot(
+            generator: generator, profile: profile, seed: seed, previewID: previewID, summary: summary,
+            requestedGenerator: selectedGenerator, requestedProfile: self.profile, requestedSeed: self.seed)
     }
 
     func restore(_ value: Snapshot) {
-        profile = value.profile
-        seed = value.seed
         presented(value.generator, profile: value.profile, seed: value.seed, id: value.previewID, summary: value.summary)
+        profile = value.requestedProfile
+        seed = value.requestedSeed
+        selectedGenerator = value.requestedGenerator
     }
 
     func presented(_ generator: StructureGenerator, profile: GenerationProfile, seed: Int, id: UUID, summary: String) {
+        selectedGenerator = generator
         self.generator = generator
         previewID = id
         self.summary = summary
@@ -51,8 +59,8 @@ extension EditingSession {
     package var hasGenerationPreview: Bool { preview != nil && generationModel.previewID == previewHistoryID }
 
     package func refreshGeneration() {
-        guard hasGenerationPreview, !generationModel.isCurrent, let generator = generationModel.generator else { return }
-        generateStructure(generator)
+        guard hasGenerationPreview, !generationModel.isCurrent else { return }
+        generateStructure(generationModel.selectedGenerator)
     }
 
     package func newGenerationVariation() {
@@ -65,6 +73,7 @@ extension EditingSession {
         guard !busy, !fileBusy, !retired, selectedEntity == nil, virtualStructure == nil,
             preview == nil || hasGenerationPreview, let request = selectionRequest
         else { return }
+        generationModel.selectedGenerator = generator
         let profile = generationModel.profile
         let seed = generationModel.seed
         let targetVersion = selectionModel.targetVersion
@@ -72,7 +81,9 @@ extension EditingSession {
         let files = files
         prepareAction(generator.rawValue) { document, _ in
             let source = try await document.readSelection(request)
-            let layout = try await files.runCancellable { check in try StructureGeneration.prepare(source.value, profile: profile, check: check) }
+            let layout = try await files.runCancellable { check in
+                try StructureGeneration.prepare(source.value, profile: profile.applicable(to: generator), check: check)
+            }
             let region = BlockSelection(request.selection.lower + layout.bounds.lower, request.selection.lower + layout.bounds.upper)
             try region.validateEdit()
             let contextRegion: BlockSelection
@@ -95,7 +106,7 @@ extension EditingSession {
             return result
         } receive: { [self] result in
             guard selectionModel.targetVersion == targetVersion, selectionRequest == request, virtualStructure == nil, profile == generationModel.profile,
-                seed == generationModel.seed,
+                seed == generationModel.seed, generator == generationModel.selectedGenerator,
                 preview == nil || hasGenerationPreview
             else { throw CancellationError() }
             let proposal = EditProposal.edit(result.edit(at: request.selection.lower), label: generator.rawValue)

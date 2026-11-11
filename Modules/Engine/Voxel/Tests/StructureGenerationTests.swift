@@ -99,6 +99,22 @@ final class StructureGenerationTests: XCTestCase {
         }
     }
 
+    func testDomeIgnoresGroundOnlySettingsAndValidatesInputs() throws {
+        let source = try structure(1)
+        let profile = GenerationProfile()
+        let first = try StructureGeneration.prepare(source, profile: profile.applicable(to: .dome)).build(.dome, seed: 17)
+        var changed = profile
+        changed.bulge = 12
+        changed.soil = 8
+        let next = try StructureGeneration.prepare(source, profile: changed.applicable(to: .dome)).build(.dome, seed: 17)
+        XCTAssertEqual(first.offset, next.offset)
+        XCTAssertEqual(first.patch.size, next.patch.size)
+        XCTAssertEqual(first.patch.palette, next.patch.palette)
+        XCTAssertEqual(first.patch.indices, next.patch.indices)
+        changed.soil = 0
+        XCTAssertThrowsError(try changed.applicable(to: .dome))
+    }
+
     func testSeparateGlassLayersHaveAnAirGapAndNoGlassFloor() throws {
         var profile = GenerationProfile()
         profile.glassLayers = 2

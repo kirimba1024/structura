@@ -286,6 +286,83 @@ import XCTest
             })
     }
 
+    func testOperationFormsKeepCommandsFixedAndShowOnlyCurrentParameters() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        editing.select(BlockSelection(.zero, .init(x: 7, y: 3, z: 7)))
+        await editing.waitForSelection()
+        let size = CGSize(width: 304, height: 320)
+        var cleanupFrame: CGRect?
+        for operation in [GroundCleanupOperation.ground, .foliage, .expand, .protectedSpace] {
+            editing.groundModel.cleanupOperation = operation
+            _ = try await loadedLayout(
+                GroundSeparationPanel(editing: editing, maximumHeight: size.height).hoverHints()
+                    .frame(width: size.width, height: size.height, alignment: .topLeading), size: size, name: "cleanup-mode-" + operation.rawValue,
+                inspect: { host in
+                    let hints = self.reviewHintTargets(host)
+                    let command = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(operation.rawValue + "\n") == true })
+                    let rect = command.convert(command.bounds, to: host)
+                    XCTAssertTrue(host.bounds.contains(rect))
+                    if let cleanupFrame { XCTAssertEqual(rect, cleanupFrame) } else { cleanupFrame = rect }
+                    XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Keep crops\n") == true }, operation == .foliage)
+                    XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Wall thickness · ") == true }, operation == .ground)
+                })
+        }
+        var generationFrame: CGRect?
+        for generator in StructureGenerator.allCases {
+            editing.generationModel.selectedGenerator = generator
+            _ = try await loadedLayout(
+                StructureGenerationPanel(editing: editing, maximumHeight: size.height).hoverHints()
+                    .frame(width: size.width, height: size.height, alignment: .topLeading), size: size, name: "generator-mode-" + generator.rawValue,
+                inspect: { host in
+                    let hints = self.reviewHintTargets(host)
+                    let command = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(generator.rawValue + "\n") == true })
+                    let rect = command.convert(command.bounds, to: host)
+                    XCTAssertTrue(host.bounds.contains(rect))
+                    if let generationFrame { XCTAssertEqual(rect, generationFrame) } else { generationFrame = rect }
+                    XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Glass · ") == true }, generator == .dome)
+                    XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Depth · ") == true }, generator == .ground)
+                    XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Terrain reach · ") == true }, generator == .dome)
+                })
+        }
+        var fileFrames: [CGRect] = []
+        for fragments in [false, true] {
+            session.fileFragmentsShown = fragments
+            _ = try await loadedLayout(
+                FilesWorkspace(editing: editing, session: session, maximumHeight: size.height).hoverHints()
+                    .frame(width: size.width, height: size.height, alignment: .topLeading), size: size, name: "files-mode-\(fragments)",
+                inspect: { host in
+                    let hints = self.reviewHintTargets(host)
+                    let frames = try ["Import structure", "Export structure", "Export 3D model"].map { title in
+                        let command = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true })
+                        return command.convert(command.bounds, to: host)
+                    }
+                    if fileFrames.isEmpty { fileFrames = frames } else { XCTAssertEqual(frames, fileFrames) }
+                    XCTAssertTrue(frames.allSatisfy(host.bounds.contains))
+                })
+        }
+        _ = try await loadedLayout(
+            JigsawPanel(session: session, maximumHeight: 320).hoverHints().frame(width: 320, height: 320, alignment: .topLeading),
+            size: CGSize(width: 320, height: 320), name: "jigsaw-fixed-commands",
+            inspect: { host in
+                for title in ["New variation", "Repeat seed", "Stop generation", "Copy result details"] {
+                    let command = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true })
+                    XCTAssertLessThan(command.convert(command.bounds, to: host).minY, 53)
+                }
+            })
+        _ = try await loadedLayout(
+            PerformanceMonitor(session: session).details.frame(width: 376, height: 420, alignment: .topLeading), size: CGSize(width: 376, height: 420),
+            name: "performance-fixed-copy",
+            inspect: { host in
+                let copy = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix("Copy performance report\n") == true })
+                XCTAssertLessThan(copy.convert(copy.bounds, to: host).minY, 44)
+            })
+        await session.shutdown()
+    }
+
     func testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

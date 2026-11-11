@@ -186,7 +186,7 @@ import WorldModel
         }
     }
 
-    func captureIsolation(from source: DocumentSession) {
+    func captureIsolation(from source: DocumentSession, ready: (@MainActor (DocumentSession) -> Void)? = nil) {
         guard !busy, !choosing, source.commandContext != .jigsaw, let editing = source.editing else { return }
         let request = editing.selectionRequest
         let virtual = editing.virtualStructure
@@ -245,6 +245,7 @@ import WorldModel
                 copy.isolation = copy.documentBounds
                 child.startSelecting()
                 child.modelPlayback.select(.still)
+                ready?(child)
                 child.frameSelection()
                 await copy.isolationWork.wait()
                 await child.waitForFraming()

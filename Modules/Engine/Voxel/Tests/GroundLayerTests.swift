@@ -49,4 +49,26 @@ final class GroundLayerTests: XCTestCase {
             try GroundLayer.build(
                 source, origin: .init(x: 0, y: 0, z: 0), minimum: 0, maximum: 2, filter: "", replacement: nil, check: { throw CancellationError() }))
     }
+
+    func testDocumentGroundRemovalWritesAirAndPreservesUnknownCellsAndStoredData() throws {
+        let object = BlockEntity(position: .init(x: 1, y: 0, z: 0), data: .compound(["id": .string("mod:stored"), "Foreign": .long(42)]))
+        let entity = NBT.compound(["id": .string("minecraft:pig"), "Pos": .list(type: 6, [.double(1.5), .double(0), .double(0.5)])])
+        let source = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(5, 1, 1), palette: [stone, .air], indices: [0, 0, 1, BlockClipboard.omitted, 0],
+            objects: [object], entities: [entity])
+        let copied = try GroundSeparation.build(source, guide: nil, remove: "stone")
+        let edited = try GroundSeparation.build(source, guide: nil, remove: "stone", asCopy: false)
+        XCTAssertEqual(edited.removed, copied.removed)
+        for x in [0, 4] {
+            let p = BlockPosition(x: x, y: 0, z: 0)
+            XCTAssertNil(copied.value.state(p))
+            XCTAssertEqual(edited.value.state(p), .air)
+        }
+        XCTAssertNil(edited.value.state(.init(x: 3, y: 0, z: 0)))
+        XCTAssertEqual(edited.value.state(.init(x: 2, y: 0, z: 0)), .air)
+        XCTAssertEqual(edited.value.state(object.position), stone)
+        XCTAssertEqual(edited.value.objects, source.objects)
+        XCTAssertEqual(edited.value.entities, source.entities)
+        XCTAssertEqual(source.state(.zero), stone)
+    }
 }

@@ -44,7 +44,7 @@ struct WorkspaceSelectionOverlay: View {
             .hoverHint(projections.status)
             .overlay(alignment: .topTrailing) {
                 PixelActionGroup {
-                    ForEach(InspectorPage.available(in: session, editing: editing).filter { $0 != .model }, id: \.self) { page in
+                    ForEach(InspectorPage.available(in: session, editing: editing).filter { $0 != .model && !$0.isOperation }, id: \.self) { page in
                         let selected = session.selectionInspectorPage == page
                         IconActionButton(
                             page.symbol, title: page.title, detail: selected ? "Click again to close these details." : page.detail,

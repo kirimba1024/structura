@@ -476,6 +476,10 @@ inventory → изменения Health → Undo теряются восстан
 Проверка: composed/decomposed строка в Raw, Fields и игроке; dirty, preview, Undo/Redo,
 кэш root и Save/reopen сохраняют именно введённые байты, поздний ввод не принимается.
 
+Остаток 11.11: [IndividualDraft и Quantity](#audit-2026-11-11-template-identity)
+ещё используют обычное равенство NBT-текста. Это продолжение 05; пройденные проверки
+PlayerSession/NBTDraftSession/NBTFieldSession не закрывают отдельный шаблон.
+
 ### AUD11-06 — строгая конверсия NBT → SNBT / WorldFiles, Formats
 
 [StructureConversion.convert](../../Modules/Engine/WorldFiles/Sources/StructureConversion.swift)
@@ -1413,3 +1417,243 @@ History по действующему 0446. Контракт уточнён в �
 Этот блок проверял границы recorder прямыми вызовами; путь NSEvent → viewport
 разобран отдельно в [последующем результате AUD11-35](#audit-2026-11-11-native-history-result).
 Живое окно, аппаратный ввод, TSan и весь проект не проверялись; Release не запускался.
+
+<a id="audit-2026-11-11-field-work"></a>
+
+## AUD11-40…41 и остаток 05 — лишняя подготовка форм и копии предмета
+
+Новый проход 11.11 по просьбе продолжать поиск и пополнять план. Добавлены два
+конечных блока и уточнён существующий 05. Общий NBTRootSession, независимая загрузка
+иконок, проверенные сущности и возврат A → B → A уже реализованы; здесь рассматриваются
+оставшиеся потребители. Изменения приложения этим проходом не выполнялись.
+
+<a id="audit-2026-11-11-template-identity"></a>
+
+### Остаток AUD11-05 — точность черновика отдельного шаблона / DataEditing, Shell
+
+В [IndividualDraft](../../Modules/Features/DataEditing/Composition/IndividualSession.swift)
+isModified, previewIsCurrent и matches используют обычное String-равенство.
+Замена U+00E9 на U+0065 U+0301 в Raw-поле Foreign при том же состоянии блока
+может оставить isModified=false, previewIsCurrent=true и matches(old)=true.
+canReplaceTemplate использует первый признак; modifiedDrafts поступает также в
+[выход](../../Modules/Shell/Sources/App/ApplicationExit.swift) и
+[список изменений](../../Modules/Shell/Sources/App/WorkspaceChanges.swift).
+В результате точная правка может не защитить шаблон от замены другим, а старый
+Preview/Place считается актуальным. [IndividualQuantityField](../../Modules/Features/DataEditing/Composition/IndividualQuantityField.swift)
+использует обычную строку и в task(id:), и при проверке позднего ответа.
+
+Применить уже принятый [0437](../decisions/0437-exact-nbt-text.md) к этим границам:
+точное UTF-8-равенство для baseline, снимка подготовки и ключа асинхронного чтения.
+Использовать существующее NBTString/сравнение байтов; подписи, поиск и resource ID
+этим изменением не затрагиваются. Приёмка: composed → decomposed в Raw делает
+шаблон изменённым, снимает актуальность Preview и не позволяет заменить его без
+явного Discard. Задержанные успешный результат и ошибка старой подготовки не
+подменяют новый ввод; после свежей проверки Place/Undo сохраняют введённые байты,
+typed empty lists и соседние поля. Дополнить IndividualCatalogWorkflowTests и
+IndividualWorkflowTests; Quantity сохраняет revision/focus-защиту ввода.
+Это остаток 05, отдельный новый номер для того же правила не создаётся.
+
+### AUD11-40 — Fields готовит плоский список только для поиска / DataEditing, DataUI
+
+[NBTFieldSession.refresh](../../Modules/Features/DataEditing/Sources/NBTFieldSession.swift)
+при пустом search вызывает NBTOutline.rows и удерживает его результат.
+Но [NBTTreePanel](../../Modules/UI/DataUI/Sources/NBTTreePanel.swift) в обычном режиме
+передаёт matches:nil: [NBTOutlineView](../../Modules/UI/DataUI/Sources/NBTOutlineView.swift)
+сам получает детей и строки по запросу NSOutlineView. fields.rows используется
+формой лишь при непустом поиске. Для compound с 6001 верхнеуровневым полем готовится
+лишний массив из 5000 NBTRow; даже малое дерево получает дополнительное задание worker.
+expanded/allExpanded у NBTFieldSession остались от прежнего плоского представления:
+единственный production-вызов refresh передаёт expanded:[], раскрытие хранит NBTTreeInput.
+
+При пустом поиске публиковать готовый root/revision/source без построения плоского
+списка и второго задания. Оставить в сеансе только результаты поиска и его границы;
+убрать неиспользуемые параметры раскрытия из этого API. Нативное раскрытие, выбранный
+путь и pending-поле сохраняют своих владельцев. Общий
+[NBTOutline.rows](../../Modules/Engine/Document/Sources/NBTOutline.swift) удалять нельзя:
+его использует [QuarantineReview](../../Modules/Features/Editing/Sources/QuarantineReview.swift).
+
+Приёмка: пустой поиск на малом root и compound с 6001 полем не строит вспомогательных
+NBTRow; поиск по-прежнему возвращает до 200 точных совпадений в заданных paths.
+Проверить фактический NSOutlineView: доступ к элементу после 6001 записей, сохранение
+раскрытия и typed-поля после изменения, scoped paths, поиск/очистка поиска и неверный Raw.
+Использовать NBTTreeEditingTests/NBTSectionTests/NBTExactDraftTests. Проверки старого
+fields.rows при пустом поиске заменить проверкой видимого дерева; самостоятельные
+NBTOutlineTests и карантин сохранить. Сравнить число заданий, готовность Fields и
+память; уменьшение вспомогательного массива не объявлять ускорением всего редактора.
+
+### AUD11-41 — одна подготовка NBT копии предмета для Quantity и Place / DataEditing, Document
+
+IndividualSession.prepare использует
+[IndividualCountInput.preparing и accept](../../Modules/Features/DataEditing/Sources/IndividualCountInput.swift),
+затем [IndividualTemplate.clipboard](../../Modules/Engine/Document/Sources/IndividualTemplate.swift).
+При изменённом Quantity текущий путь делает четыре полных decode: amount(in:),
+settingCount, accept(updated) и clipboard. Без нового количества остаются два —
+accept и clipboard. Отдельный task IndividualQuantityField тоже читает весь SNBT.
+Это разбор именно копии предмета перед Preview/Place, не исправленная проверка
+частей Jigsaw из 29 и не чтение форм из 30. Числа следуют из вызовов, время не измерено.
+
+Передавать подготовке текущий typed root существующего черновика, сохраняя его
+связь с точным текстом. DataEditing проверяет ввод Quantity, loaded и revision;
+Document получает значения, изменяет стек через прежний ItemStackSchema и строит
+clipboard из того же результата. Принятое количество брать из подготовленного
+значения, не из повторного decode; Raw кодировать один раз при реальном изменении.
+Quantity также читает общий root. При холодном входе нужен один разбор, при готовом
+root — ни одного дополнительного. Проверка версии/лимитов, конфликт с отдельно
+изменённым Count/count, восстановление типов по baseline и проверки изменённых
+координат остаются обязательными. Document не получает UI-контроллер или зависимость
+на DataEditing; отдельный кэш clipboard и новый слой всех шаблонов не требуются.
+
+Приёмка: малая копия и 64 KiB/1 MiB NBT с чужими полями и ограниченными строками;
+Quantity → Preview → Place, неизменное количество, неверное число и одновременный
+Raw Count. Счётчик различает decode, encode и подготовку clipboard. Проверить
+старую/новую схему Item/item и Count/count, типы чисел/пустых списков, поздний ввод,
+исходный предмет, количество в назначении и Undo. Опереться на IndividualCountInputTests,
+IndividualCatalogWorkflowTests, IndividualWorkflowTests и InventoryItemCopyTests.
+До изменения измерить всю подготовку и пик памяти; сравнить холодный и готовый root.
+Удержание прежних копий ради повторного Place не входит в предложение.
+
+Порядок: остаток 05 защищает ввод и свежесть; затем 40 убирает неиспользуемую работу;
+41 начинается со счётчиков и ограниченного baseline. Другие находки не дублируются:
+кодирование двоичного NBT только ради проверки SNBT уже описано как П52 в
+[разборе 11.10](structura-performance-2026-10-11.md); изменение кодеков в 41 не включено.
+
+Основание — статическое чтение владельцев, потребителей и существующих тестов;
+приложение, сборки и новые runtime-проверки в этом проходе не запускались.
+HEAD: `e97329f7a673f3c6fd0db8f4aa70944df613293a`; чужие изменения в рабочем дереве сохранены.
+SHA-256 манифеста 11 связанных здесь исходников (`путь<TAB>SHA-256<LF>`, сортировка по пути):
+`5ba74b0ff2e2c3f45843d333324da31a267659523ee76b1ee584c43cbc84232f`.
+
+
+<a id="audit-2026-11-11-formats-and-tests"></a>
+
+## AUD11-42…45 — сохранность формата и цена следующего изменения
+
+Исследование по просьбе пользователя 11.11.2026. Все четыре пункта открыты;
+production и тесты этим проходом не изменены. Основание — исходники, контракты,
+первоисточники ниже и dry-run маршрута проверок. Новый прогон приложения,
+тестов или профиля не выполнялся. 42 — потеря информации по цепочке кода;
+43–44 — предложения по поддерживаемости; 45 — гипотеза о цене памяти.
+
+### AUD11-42 — компактный reader сохраняет тип пустого blocks / Formats, WorldFiles
+
+[NBTReader.blockList](../../Modules/Engine/Formats/Sources/NBTReader.swift)
+принимает пустой список с тегом элемента 0…12, но возвращает
+[StructureBlocks](../../Modules/Engine/Formats/Sources/StructureBlocks.swift)
+только с positions/states/extras. Исходный тег в результате не представлен.
+[StructureFormat.fullRoot](../../Modules/Engine/Formats/Sources/StructureFormat.swift)
+восстанавливает blocks как `.list(type: 10, ...)` независимо от исходного типа.
+Например, пустой `.list(type: 4, [])` после этого пути становится type:10.
+Нативная ветка [StructureConversion](../../Modules/Engine/WorldFiles/Sources/StructureConversion.swift)
+использует fullRoot перед записью, хотя [0250](../decisions/0250-exact-geometry-and-conversion-contracts.md)
+требует сохранения typed NBT. Это потеря типа контейнера, не изменение блоков мира.
+
+Соседнее следствие: исходный blocks с type:0 после fullRoot получает type:10,
+и [textWarnings](../../Modules/Engine/Formats/Sources/StructureConversionLoss.swift)
+считает его потерей при строгом переводе в SNBT. Проверять этот случай на root
+без других типизированных пустых списков, иначе причина смешивается.
+[NBTStructureReaderTests](../../Modules/Engine/Formats/Tests/NBTStructureReaderTests.swift)
+сейчас сверяет успешное чтение и число элементов, но не тип после восстановления.
+
+Минимальный блок: сохранить тег пустого списка в компактном результате и учитывать
+его при восстановлении. Компактные массивы остаются. Приёмка: для тегов 0…12
+общий reader и быстрый reader → fullRoot дают одинаковый blocks; нативная копия
+маленькой полной структуры сохраняет тег; SNBT отказывает только при действительной
+потере. Сверить прежние StructureConversionLossTests и StructureDestinationTests.
+Дополнительное поле относится к списку целиком; новые обходы клеток, задачи и кэши
+для этого исправления не нужны.
+
+### AUD11-43 — проверки PlayerSession принадлежат DataEditing / DataEditing, TestSupport, Shell
+
+[PlayerLifetimeTests](../../Modules/Shell/Tests/PlayerLifetimeTests.swift) содержит
+4 проверки, [PlayerSaveRecoveryTests](../../Modules/Shell/Tests/PlayerSaveRecoveryTests.swift) — 7.
+Они проверяют модель игроков, NBT и реальные временные файлы через PlayerSaveScenario;
+обращений к DocumentSession, renderer или нативному интерфейсу в них не найдено.
+Оба файла лежат в Shell/Tests и импортируют Shell, Meshing и Voxel.
+`./dev test PlayerLifetimeTests PlayerSaveRecoveryTests --dry-run` выбирает
+`xcodebuild test` и общий StructuraTests, а не существующий DataEditingTests.
+
+Предложение: перенести эти два класса в существующий тестовый target DataEditing,
+явно подключить нужные Diagnostics/FileIO/TestSupport и убрать ненужные импорты.
+Общую fixture переиспользовать; настоящие проверки записи сохраняются.
+Сценарии закрытия окна и общего Save остаются у Shell, поскольку проверяют композицию.
+Новый модуль и подмена файловой записи mock-объектом не нужны.
+
+Граница выгоды: [runner](../../tools/dev.py) передаёт SwiftPM только `--filter`.
+Сохранённый package-tests.log прогона 20261111T150720.513409Z-91a044 показывает
+сборку PixelUI, DataUI, Shell и StructuraModules-product даже для пакетных тестов.
+Перенос убирает зависимость от общего hosted-набора, но сам по себе не доказывает,
+что GUI перестанет компилироваться или проверка ускорится в N раз. Приёмка — прежние
+11 проверок с реальными файлами и правильный dry-run; время инкрементальной проверки
+и прирост общего кэша сравнивать при следующем необходимом прогоне.
+[Package.swift](../../Modules/Package.swift) уже содержит подходящий target.
+Runtime приложения не меняется.
+
+### AUD11-44 — явный формат и читаемый маршрут конвертации / Formats, WorldFiles, DataUI
+
+Знание о шести расширениях повторяется в StructureFormat.extensions,
+[SaveFormat.structures](../../Modules/UI/DataUI/Sources/FormatSavePanel.swift),
+сравнениях строк [StructureSource](../../Modules/Engine/WorldFiles/Sources/StructureSource.swift)
+и StructureConversion. `load(text:bedrock:)` позволяет выразить оба признака;
+decode при этом отдаёт приоритет text. Выбор native содержит вложенные тернарные
+выражения, затем отдельно проверяются регион, палитра и версия. Для изменения
+маршрута приходится восстанавливать эти правила из нескольких мест.
+
+Предложение: небольшой тип формата в существующем Formats, разбор расширения
+на внешней границе и явные ветки выбора маршрута в WorldFiles. Названия и порядок
+пунктов остаются в UI. Распознанный по содержимому контейнер отличается от формата
+назначения: SNBT может содержать разные контейнеры. Объединять эти два понятия
+нельзя. Правила native/convert и предупреждения о потерях остаются у своих владельцев.
+
+Это предложение по читаемости, не новый дефект допуска формата: AUD11-23 уже
+исправлен. Приёмка — текущая матрица StructureDestinationTests, нативное сохранение
+чужих полей и прежние strict/allow-loss результаты. Не вводить реестр плагинов,
+протокол для каждого кодека или независимые флаги capabilities. Конкретные ветки
+должны оставаться исчерпывающими. Выигрыш CPU не заявляется.
+
+### AUD11-45 — цена восстановления полного дерева перед записью / Formats, WorldFiles
+
+NBTReader уже держит Java blocks в двух массивах Int32 и отдельных extras.
+При нативной конвертации fullRoot строит массив из N записей, для каждой —
+compound с pos/state и список трёх координат, затем
+[NBTWriter](../../Modules/Engine/Formats/Sources/NBTWriter.swift) создаёт Data,
+после чего Deflater создаёт сжатый результат. Само повторное построение видно
+в коде; его доля во времени и пике RSS пока не измерена. Copy-on-write массивов
+не устраняет создание этих новых записей.
+
+Первый шаг — ограниченный baseline на 10 000 и 100 000 блоков с повторением
+тех же данных и небольшими чужими typed-полями. Отдельно снять время полного
+действия, пик RSS и цену стадии кодирования; использовать общий runner/кэш,
+без нового большого мира и параллельного тяжёлого прогона. После baseline задать
+абсолютный порог пользы до прототипа по [0019](../decisions/0019-optimization-complexity.md).
+
+Если расширение дерева существенно для сценария, рассмотреть запись компактных
+blocks существующим writer без удержания всего списка NBT-записей. Это отдельный
+блок после AUD11-42, не косметическая уборка. Цена — более сложный путь кодека;
+нужно сохранить типы, extras, limits/depth и отказ до публикации. Не менять сразу
+SNBT, сжатие и все форматы. Если эффект мал, оставить текущую понятную реализацию.
+
+### Основания, порядок и границы проверки
+
+- [Ousterhout, Modular Design](https://web.stanford.edu/~ouster/cgi-bin/cs190-winter18/lecture.php?topic=modularDesign):
+  небольшая граница должна скрывать существенное решение. Применение к 44:
+  вызывающий код передаёт формат, а не повторяет правила его распознавания.
+  Деление по длине файла само по себе не даёт этой пользы.
+- [Software Engineering at Google, Testing Overview](https://abseil.io/resources/swe-book/html/ch11.html):
+  быстрые проверки поддерживают возможность менять код; охват и ресурсы проверки
+  различаются. Применение к 43 — убрать лишний host, сохранив настоящую запись.
+  Эти файловые проверки не называются small tests по терминологии книги.
+- [Apple, Explore Swift performance](https://developer.apple.com/videos/play/wwdc2024/10217/):
+  представление данных, allocations, копирование и вызовы имеют разные затраты;
+  начинать следует с измеренного сценария. Применение к 45 — проверить цену
+  полного дерева, а не объявлять struct или новый слой автоматически быстрым.
+- [Fowler, Opportunistic Refactoring](https://martinfowler.com/bliki/OpportunisticRefactoring.html):
+  готовить конкретное следующее изменение небольшим рефакторингом при зелёных
+  тестах. Рекомендуемый порядок — сохранность в 42, граница проверки в 43,
+  локальная ясность в 44; 45 начинается с замера. Все предложения остаются открыты.
+
+Исследованные 13 файлов: NBTReader, NBTWriter, StructureBlocks, StructureFormat,
+StructureConversionLoss, NBTStructureReaderTests, StructureSource, StructureConversion,
+FormatSavePanel, PlayerLifetimeTests, PlayerSaveRecoveryTests, Package.swift и tools/dev.py
+по ссылкам выше. HEAD: `e97329f7a673f3c6fd0db8f4aa70944df613293a`.
+SHA-256 манифеста этих файлов (`путь<TAB>SHA-256<LF>`, сортировка по пути):
+`cca7d27eb78f66f4be1e8c283bf9b92e79425dce3df291a01dcbf7979dcb818d`.

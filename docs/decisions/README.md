@@ -557,4 +557,5 @@
 | 0558 | [Повреждённый регион не становится отсутствующим](0558-anvil-region-input-and-catalog-failures.md) | реализовано; проверка — в \[отчёте\](../../measurements/anvil-region-boundaries-2026-11-11.json). |
 | 0559 | [Принадлежность операции сохранения игрока](0559-player-save-operation-ownership.md) | — |
 | 0560 | [Проверенный session.lock и порядок освобождения SaveLease](0560-save-lease-input-and-release-order.md) | реализовано; проверка — в \[отчёте\](../../measurements/save-lease-boundaries-2026-11-11.json). |
-| 0561 | [Цель данных, прямой инвентарь и ширина кистей](0561-selection-inventory-menus-and-brush-width.md) | код внесён; 12 пакетных и 66 hosted Debug/ASan прошли. Формальная приёмка |
+| 0561 | [Цель данных, прямой инвентарь и ширина кистей](0561-selection-inventory-menus-and-brush-width.md) | выбранный охват принят после повторной проверки на неизменном снимке 0562. |
+| 0562 | [Формы операций и устойчивые команды контекста](0562-operation-forms-and-stable-context-actions.md) | код внесён; общая приёмка UI открыта из-за двух падений широких тестов ASan. |

@@ -7,6 +7,8 @@ enum ToolSection: String, CaseIterable {
     case blocks = "Blocks"
     case selection = "Selection"
     case extrusion = "Extrude"
+    case generation = "Ground and dome"
+    case cleanup = "Cleanup"
     case objects = "Objects"
     case search = "Search"
     case wiki = "Wiki"
@@ -21,7 +23,16 @@ extension DocumentSession {
             openReplacement()
             return
         }
-        showWorkspace(.tools(section))
+        if section == .cleanup, !isIsolatedWorkspace {
+            openCleanupCopy()
+            return
+        }
+        showWorkspace(.tools(section), preservingPreview: section == .generation || section == .cleanup || section == .files)
+    }
+
+    func openCleanupCopy() {
+        guard canIsolateSelection else { return }
+        workshop.captureIsolation(from: self) { child in child.openTools(.cleanup) }
     }
 
     func openSearch() {
@@ -39,7 +50,7 @@ extension DocumentSession {
 
     func closeTools() {
         editing?.closeHistoryInspection()
-        if replacementShown { replacementShown = false } else { showScene() }
+        if replacementShown { replacementShown = false } else { showScene(preservingPreview: true) }
     }
 }
 
@@ -50,8 +61,8 @@ struct ToolWorkspace: View {
     var maximumHeight: CGFloat = 420
     @Environment(\.workspaceToolRailActive) private var toolRailActive
 
-    static func headerHeight(for section: ToolSection) -> CGFloat {
-        Appearance.controlHeight + Appearance.grid * 2 + (section == .search ? Appearance.grid * 2 : Appearance.panelPadding * 2)
+    static func headerHeight(for _: ToolSection) -> CGFloat {
+        Appearance.controlHeight + Appearance.panelPadding * 2
     }
 
     var body: some View {
@@ -59,55 +70,46 @@ struct ToolWorkspace: View {
             ReplaceSelectionPanel(session: session, editing: editing, maximumHeight: maximumHeight)
         } else if section == .wiki {
             WikiWorkspace(session: session, editing: editing, height: maximumHeight)
-        } else if section == .search {
+        } else {
             VStack(spacing: 0) {
                 if !toolRailActive {
-                    HStack {
-                        Text("Search").font(Appearance.note).frame(maxWidth: .infinity, alignment: .leading)
-                        IconActionButton("xmark", title: "Close search · Esc", detail: "Return to the scene. The query and results remain available.") {
-                            session.closeTools()
-                        }
+                    HStack(spacing: Appearance.grid) {
+                        Text(section.rawValue).font(Appearance.note).frame(maxWidth: .infinity, alignment: .leading)
+                        if section == .history { HistoryActionCount(count: editing.statusModel.history.entries.count) }
+                        IconActionButton(
+                            "xmark", title: "Close " + section.rawValue.lowercased() + " · Esc",
+                            detail: "Return to the scene. Pending input and accepted edits stay with this document."
+                        ) { session.closeTools() }
                     }.padding(Appearance.panelPadding)
                 }
-                ObjectSearchPanel(
-                    search: editing.search, editing: editing, session: session, expanded: true, standalone: true,
-                    maximumHeight: max(0, maximumHeight - Appearance.panelPadding * 2 - (toolRailActive ? 0 : Self.headerHeight(for: .search)))
-                ).padding(Appearance.panelPadding)
+                content(height: max(28, maximumHeight - (toolRailActive ? 0 : Self.headerHeight(for: section))))
             }.frame(width: Appearance.panelWidth).background(Appearance.paper)
-        } else {
-            compactTools
         }
     }
 
-    private var compactTools: some View {
-        VStack(spacing: 0) {
-            if section == .search && !toolRailActive {
-                PointerTools(editing: editing, session: session).buttons
-                    .padding(.horizontal, Appearance.panelPadding).padding(.vertical, Appearance.grid)
-            } else if !toolRailActive {
-                PixelActionGroup {
-                    Text(section.rawValue).lineLimit(1)
-                    if section == .history { HistoryActionCount(count: editing.statusModel.history.entries.count) }
-                    IconActionButton(
-                        "xmark", title: "Close " + section.rawValue.lowercased() + " · Esc",
-                        detail: "Return to the scene. Pending input and accepted edits are kept."
-                    ) { session.closeTools() }
-                }.padding(Appearance.panelPadding)
-            }
-            Rectangle().fill(Appearance.muted).frame(height: 1)
-            ContentSizedScrollView(maximumHeight: maximumHeight) {
-                switch section {
-                case .diagnostics: CrashReportPanel(session: session, editing: editing)
-                case .history:
-                    HistoryPanel(
-                        editing: editing,
-                        maximumRowsHeight: max(44, maximumHeight - Appearance.controlHeight - Appearance.grid * 3 - Appearance.panelPadding * 2),
-                        showsHeader: false, frame: { session.frameHistory($0) }
-                    ).padding(8)
-                default: EditingPanel(editing: editing, session: session, section: section)
+    @ViewBuilder private func content(height: CGFloat) -> some View {
+        switch section {
+        case .generation: StructureGenerationPanel(editing: editing, maximumHeight: height)
+        case .cleanup: SelectionEditor(editing: editing, session: session, maximumHeight: height)
+        case .files: FilesWorkspace(editing: editing, session: session, maximumHeight: height)
+        case .history:
+            HistoryPanel(
+                editing: editing, maximumRowsHeight: max(44, height - 56), showsHeader: false,
+                frame: { session.frameHistory($0) }
+            ).padding(Appearance.panelPadding)
+        case .search:
+            ObjectSearchPanel(
+                search: editing.search, editing: editing, session: session, expanded: true, standalone: true,
+                maximumHeight: max(28, height - Appearance.panelPadding * 2)
+            ).padding(Appearance.panelPadding)
+        default:
+            ContentSizedScrollView(maximumHeight: height) {
+                if section == .diagnostics {
+                    CrashReportPanel(session: session, editing: editing)
+                } else {
+                    EditingPanel(editing: editing, session: session, section: section)
                 }
             }
-        }.frame(width: Appearance.panelWidth).background(Appearance.paper).border(Appearance.muted, width: 1)
+        }
     }
-
 }

@@ -7,56 +7,75 @@ struct JigsawPanel: View {
     let session: DocumentSession
     @Bindable private var workspace: JigsawWorkspace
     private var busy: Bool { workspace.busy || session.application.jigsawCommandBusy }
+    var maximumHeight: CGFloat = 440
 
-    init(session: DocumentSession) {
+    init(session: DocumentSession, maximumHeight: CGFloat = 440) {
         self.session = session
         workspace = session.application.jigsaw
+        self.maximumHeight = maximumHeight
     }
 
     var body: some View {
-        ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Generator").font(Appearance.body)
-                PanelNote("Experimental · Minecraft 1.21.1 / Java 21. One local process, up to 1 GiB heap and 180 s.")
-                runtimeFile("Java 21", value: workspace.runtimeJava, kind: .java)
-                runtimeFile("Server JAR", value: workspace.runtimeServer, kind: .server)
-                runtimeFile("Accepted eula.txt", value: workspace.runtimeEula, kind: .eula)
-                HStack(spacing: 8) {
-                    Text("Seed").font(Appearance.note)
-                    TextField("", text: $workspace.runtimeSeed).modifier(PixelTextFieldAppearance()).accessibilityLabel("Next variation seed")
+                PixelActionGroup {
+                    IconActionButton(
+                        "dice", title: "New variation", detail: "Generate another layout and keep the accepted assembly until it is ready.",
+                        disabledReason: busy ? "Wait for the current request" : workspace.generationUnavailable
+                    ) { session.generateJigsawAssembly() }
                     IconActionButton(
                         "arrow.clockwise", title: "Repeat seed", detail: "Generate this pack using the entered 64-bit seed.",
-                        enabled: !busy && Int64(workspace.runtimeSeed) != nil, disabledReason: repeatSeedUnavailable
+                        disabledReason: busy ? "Wait for the current request" : repeatSeedUnavailable
                     ) {
                         guard let seed = Int64(workspace.runtimeSeed) else { return }
                         session.generateJigsawAssembly(seed: seed)
                     }
-                }.disabled(busy)
-                HStack(spacing: 8) {
-                    Text("Result details").font(Appearance.note)
                     IconActionButton(
-                        "doc.on.doc", title: "Copy result details", detail: "Copy the accepted seed, source fingerprint and available runtime details."
+                        "stop.fill", title: "Stop generation", detail: "Cancel this request and keep the previous assembly.",
+                        disabledReason: busy ? nil : "No generation is running"
                     ) {
+                        workspace.cancel()
+                        session.application.jigsawCommandTask?.cancel()
+                    }
+                    IconActionButton("doc.on.doc", title: "Copy result details", detail: "Copy the accepted seed, fingerprint and runtime details.") {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(resultDetails, forType: .string)
                     }
                 }
-                Text(resultDetails).font(Appearance.note).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-                if !workspace.findings.isEmpty {
-                    Text("Issues").font(Appearance.body)
-                    ForEach(Array(workspace.findings.enumerated()), id: \.offset) { _, finding in
-                        HStack(alignment: .top, spacing: 8) {
-                            if let part = finding.part, let instance = workspace.project?.assembly?.instances.first(where: { $0.part == part }) {
-                                IconActionButton("scope", title: "Focus affected part", detail: "Inspect the source of this issue without changing the pack.") {
-                                    session.workshop.activeEditor?.fitJigsawAssembly(part: instance.id)
+                HStack(spacing: 8) {
+                    Text("Seed").font(Appearance.note)
+                    TextField("", text: $workspace.runtimeSeed).modifier(PixelTextFieldAppearance()).accessibilityLabel("Next variation seed")
+                        .hoverHint(
+                            "Next variation seed\nA signed 64-bit integer. Repeat seed starts a request; the accepted result details keep their own seed.")
+                }.disabled(busy)
+            }.padding(Appearance.panelPadding)
+            Rectangle().fill(Appearance.muted).frame(height: 1)
+            ContentSizedScrollView(maximumHeight: max(28, maximumHeight - Appearance.controlHeight * 2 - Appearance.panelPadding * 2 - 9)) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Generator").font(Appearance.body)
+                    PanelNote("Experimental · Minecraft 1.21.1 / Java 21. One local process, up to 1 GiB heap and 180 s.")
+                    runtimeFile("Java 21", value: workspace.runtimeJava, kind: .java)
+                    runtimeFile("Server JAR", value: workspace.runtimeServer, kind: .server)
+                    runtimeFile("Accepted eula.txt", value: workspace.runtimeEula, kind: .eula)
+                    Text(resultDetails).font(Appearance.note).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    if !workspace.findings.isEmpty {
+                        Text("Issues").font(Appearance.body)
+                        ForEach(Array(workspace.findings.enumerated()), id: \.offset) { _, finding in
+                            HStack(alignment: .top, spacing: 8) {
+                                if let part = finding.part, let instance = workspace.project?.assembly?.instances.first(where: { $0.part == part }) {
+                                    IconActionButton(
+                                        "scope", title: "Focus affected part", detail: "Inspect the source of this issue without changing the pack."
+                                    ) {
+                                        session.workshop.activeEditor?.fitJigsawAssembly(part: instance.id)
+                                    }
                                 }
+                                Text(finding.message).font(Appearance.note).foregroundStyle(finding.severity == "error" ? Color.red : Appearance.secondaryInk)
                             }
-                            Text(finding.message).font(Appearance.note).foregroundStyle(finding.severity == "error" ? Color.red : Appearance.secondaryInk)
                         }
                     }
-                }
+                }.padding(Appearance.panelPadding)
             }
-        }.frame(maxHeight: 480)
+        }
     }
 
     private var resultDetails: String {

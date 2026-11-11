@@ -1,0 +1,342 @@
+{
+  "schema": 1,
+  "date": "2026-11-11",
+  "scope": "UX11 operation forms, stable context actions and independent cleanup parameters; NBT cached-root return follow-up",
+  "status": "implemented; functional and targeted form tests passed; acceptance of two broader layout scenarios remains open",
+  "implementation_base_commit": "aecee5407c8d5f4c131114ae7bbb1a282bbb6d5b",
+  "current_source_sha256": "b89a8c58814d047f52add6545df15f5655cdcf7bbecb5b041ea2fa44841be835",
+  "source_copy": false,
+  "source_provenance": {
+    "production_sources_unchanged_since_postfix_verification": true,
+    "changed_since_postfix": [
+      "Modules/Shell/Tests/WorkspaceToolDockTests.swift"
+    ],
+    "layout_test_restored_to_initial_source": true,
+    "all_runs_sources_unchanged": true
+  },
+  "sources": {
+    "Modules/Engine/Voxel/AGENTS.md": "5d51d263ef2b521753976b760d5b47ff5815e1be60d1d570bd3e0059d954d3bc",
+    "Modules/Engine/Voxel/Sources/GenerationProfile.swift": "f5726ee8caa9d391989cc5626ae3bae250235b7fdf99c8752a4748bb72ac76ae",
+    "Modules/Engine/Voxel/Sources/GroundSeparation.swift": "c737303c8a915d2ab828c1548424dcb1c3cf47d0621ce4f7b587c074e577357d",
+    "Modules/Engine/Voxel/Sources/SpatialAnalysis.swift": "dad5d5340269f93359c62b466d6c2d4d297de87c6a7bbacd974060c426562b6b",
+    "Modules/Engine/Voxel/Tests/GroundLayerTests.swift": "42d0364fae4ee6eb2130b0675937f9b66ac560bc39984129bd39d885a829bbcc",
+    "Modules/Engine/Voxel/Tests/StructureGenerationTests.swift": "88d8b72928eb1eaee83efec7e8e4fd150c9cb2af747b70273dba8e9d42b85d18",
+    "Modules/Features/Analysis/Composition/IsolateProjectionPanel.swift": "6cb4c7b52c1813d6169a0448d2715409b54004cd279eb58374fb3957b3b248b9",
+    "Modules/Features/Batch/Sources/BatchRequest.swift": "c3616884e76b82232e2bde2acc7b4b910badd4674a0f91355bc439c216c90988",
+    "Modules/Features/Batch/Sources/NativeBatch.swift": "93cf702a2cce18e212939da445cb0bf61db0e44b0d9909f57a912388b5a70aba",
+    "Modules/Features/DataEditing/AGENTS.md": "f9b705069f77276e95cddd5b219650cdfbb4744c29fc5c6763d20f23fd358456",
+    "Modules/Features/DataEditing/Sources/NBTRootSession.swift": "65bbe8003ba954fa6c62d25e745fe06961c1c92c5417b52610b069e9e0f98834",
+    "Modules/Features/DataEditing/Tests/NBTRootSessionTests.swift": "0cc3c4a3249d7c4c82d633e115542e3d4164e4057edb6cd174b9d80a80174eb3",
+    "Modules/Features/Editing/AGENTS.md": "eeafea0799ad9d4a47bb9726b37adb96005a3798703223fab2b478a2da840c7d",
+    "Modules/Features/Editing/Composition/ChangedFilesPanel.swift": "f11d32c82df1e1c883953de762c1bc61ec20619618c917faab568f756d6b8644",
+    "Modules/Features/Editing/Composition/EditingPanel.swift": "dd310cd4a725a27f9df266a8034923234dbf71a24783cc2723c9499f4f6d8722",
+    "Modules/Features/Editing/Composition/FilesWorkspace.swift": "1ad3dc1d266d2b03947e3d2892c1a1c27b661705dfaa8a4d7047e0c0eac3795f",
+    "Modules/Features/Editing/Composition/GroundLayerPanel.swift": "e18c8f2763d1336edd983ec73c02c52559573ddabbf881cfe6b304b1026d2357",
+    "Modules/Features/Editing/Composition/GroundSeparationPanel.swift": "7daa78f6209d6251669c9e6e49306523d639a6490cf60dd2585d4177060f020b",
+    "Modules/Features/Editing/Composition/HistoryPanel.swift": "932f34abcbf02cc049c774763204150a6995bee8afa0dabce9c1dad917ade702",
+    "Modules/Features/Editing/Composition/PointerTools.swift": "e70819158924c0af379ebbbde9d2d505a05c9079998371793448ce5b156f7473",
+    "Modules/Features/Editing/Composition/SelectionEditor.swift": "134d3e508574118946a574cddf48f64e050787214eb428ac51cb2fb70e305ea1",
+    "Modules/Features/Editing/Composition/StructureGenerationPanel.swift": "2fd61eb518269bb8f31f5efbdb853219447d70159411a739e2ea470138af32bb",
+    "Modules/Features/Editing/Composition/ToolWorkspace.swift": "2d493f0dbe931783f5d2b797ac4b31ee39d60f2b1cf5ad1d5e1cc8e0e54e7287",
+    "Modules/Features/Editing/Sources/EditingExports.swift": "416c1c5fc81e887f0eaae442e0b89c8ab3a5ece13f0c9f8e3492b3605151746f",
+    "Modules/Features/Editing/Sources/EditingGeneration.swift": "2915c9bfb7156a173cd06fae9aaa40182d37aeee75b7a44c9c40b3fb7d178b0a",
+    "Modules/Features/Editing/Sources/EditingGroundModel.swift": "d7b496112980f5f63f6c039bebffa23e7c8d65432a59a151bdce5733da9cf3e3",
+    "Modules/Features/Editing/Sources/EditingMaterialModel.swift": "dfdd2097b1115d7827b17480c2e9b0860122d7fdb893df12d2e9448f3108df2a",
+    "Modules/Features/Editing/Sources/VirtualStructure.swift": "24deff702e3e23ce7bf9076ae41a0189f9af348b0eec72f77ecea5a226b7d543",
+    "Modules/Features/Jigsaw/Composition/JigsawPanel.swift": "ebbcc4c7edb966ced5c860b8a32f19245440b2cc20dc6c3e238554bbbad55005",
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "9a099daa648383769eab609108422681c251a979fe1d445682fad5bf601ff153",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "1f1ed8f92f6e50193e2f5b7b2408a5b484133f3ef0d1b215f45b01a5d2eabcc5",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "51e3517ce6a34cab2bd2265a9a98366e7f86af52992d09db12968d93b1baf93f",
+    "Modules/Shell/Sources/App/EditorInteractionHistory.swift": "8c30a2d0f833b42bea948a249a4c1c7080c83aedbf8265e9581658991f499508",
+    "Modules/Shell/Sources/App/InspectorPage.swift": "689d4af94015e962ebeab9f808d46093bb7c6ce9c5ab76962442d450ff75d0aa",
+    "Modules/Shell/Sources/App/PerformanceMonitor.swift": "923c74b736121b72c2e2a2a23f35afed673bf9d2f314b5753d5c211ff3a25128",
+    "Modules/Shell/Sources/App/SceneLightingControls.swift": "31dab4760e61621f26f892e4f1822376ceb8e397040bc42071166a598905012e",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "7272960d6d0529e83a663cc3ac53443d900af1fad7d4c39c6699a5570d70e18a",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "2fb43c43d74637b7efda089dbf58834d5ca3ece34ff3370809ca99b1d19d1763",
+    "Modules/Shell/Sources/App/WorkspaceSelectionActions.swift": "92118a32cd62978b3fdc2998bbcdde854b7c031086c7290eeb802fa815bd0dc5",
+    "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift": "6879614ef69312e67b0a5e2e876af8520212be06b53c7345ea198667c184b5d9",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "5b0ab0f2da454311b20044d87ed59f366cb8a51eec4def0ca3bfb7e4c9ea39e5",
+    "Modules/Shell/Tests/CopyToIsolateDiscoveryTests.swift": "67f4993ac67a9fafac8a2524cb06332911786b77dc46feade5cf0b35583d7d81",
+    "Modules/Shell/Tests/EditingTargetTests.swift": "4611817e812c68c907311d82051b1cfd24c832eb90f81b09d3cb05f55ce384d0",
+    "Modules/Shell/Tests/GenerationWorkflowTests.swift": "693d01cb57a3b40afb947aec7856b8e891eacedb8378b6aec112b568186b689f",
+    "Modules/Shell/Tests/InterfaceTests.swift": "fffee9ec5f81b90996bc161f71922d0cce318fd080c52f372ccb2a2aedf7dcd2",
+    "Modules/Shell/Tests/NativeOperationsTests.swift": "8f63fa1b507b6a057b9ed95dd6080ce1e345e824897217cb86bbfa0329641ef6",
+    "Modules/Shell/Tests/VolumeOverlayRenderingTests.swift": "a05b1a95b4b03ee781d7be53ece964befcdabfe9a6be2fde5f25719b65d9c98c"
+  },
+  "result": {
+    "unique_package_tests_passed": 26,
+    "unique_hosted_tests_passed": 100,
+    "unique_hosted_tests_failing": 2,
+    "counting": "22 initial package tests plus 4 GroundLayer tests; 100 initial hosted tests plus 2 additional morphology/ground tests, with the two functional failures corrected in the 19-pass follow-up. Duplicate retries are not counted."
+  },
+  "changes": [
+    "Ground/Dome and Cleanup are separate left forms with fixed commands and a single parameter scroll. Closing and reopening retains Preview and requested inputs.",
+    "Dome ignores Ground-only bulge/soil through shared GUI/batch normalization. Ground exposes its dome seam; Dome shows terrain reach.",
+    "Cleanup owns fill, distance and operation. Shrink does not parse or require unused fill. Document ground removal writes air; a reusable copy retains omitted cells. Unknown cells and foreign data survive.",
+    "Clean a copy in Isolate opens only the new ordinary schematic. Preview/Immediate, Undo and Save keep their existing owners.",
+    "Selection actions use a list icon and one ordered matrix; exports and Raw NBT remain direct, delete is last. The panel scrolls from its opening position.",
+    "Files, History, Lighting, Performance and Jigsaw retain their commands above long content. Lighting help expands in its own popover. Projection Ground guide is distinguished from generation.",
+    "The reviewed cached NBT source-return fix keeps its root/revision and rejects the superseded success or error."
+  ],
+  "attempts": [
+    {
+      "command": "test InventoryChoiceTests InventoryPendingUpdateTests BrushFootprintTests TerrainWorkspaceTests WorkspaceNavigationTests WorkbenchRegressionTests CommandAvailabilityTests IsolatedWorkspaceChromeTests InventoryItemWorkflowTests SearchWorkspaceTests SearchCancellationTests ToolContextSurfaceTests InteractionCorrectionsTests/testDataEditorIdentifiesItsRealBlockEntityGroupAndTemplateAcrossViews InterfaceTests/testQuantityLimitsFitInventoryAndIndividualAtTheMinimumPanelWidth InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate InterfaceTests/testModernInventoryQuantityRefusalIsVisibleAndCorrectionKeepsTheOwner InterfaceTests/testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel InterfaceTests/testInventoryFieldsFollowANewInputOwnerWithTheSameStoredText InterfaceTests/testInventoryCellsAndResourceListsUseCompactVisualEntries InterfaceTests/testSearchQueryAndResultActionsKeepTheirPositionsWhenChoosingAMatch InterfaceTests/testSearchOnlyCoversItsCompactContextAndReleasesTheRestOfTheScene InterfaceTests/testTerrainOperationsAreVisibleAndKeepApplyFixedInTheMinimumInspector InterfaceTests/testPlacementAxisMenusRespectTheInspectorPaddingAtMinimumWidth InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible StructureGenerationTests/testDomeIgnoresGroundOnlySettingsAndValidatesInputs StructureGenerationTests/testSeedsRepeatAndChangeCoherentShapesWithTightBounds StructureGenerationTests/testSeparateGlassLayersHaveAnAirGapAndNoGlassFloor StructureGenerationTests/testUnknownContextCancellationInvalidProfilesAndOversizedDomainsFailExplicitly NBTRootSessionTests GenerationWorkflowTests EditingTargetTests CopyToIsolateDiscoveryTests SelectionActionsTests HistoryInspectionTests ChangedFilesTests JigsawRoomTests InterfaceTests/testOperationFormsKeepCommandsFixedAndShowOnlyCurrentParameters InterfaceTests/testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales VolumeOverlayRenderingTests/testUnavailableVolumeControlsExplainEmptyAndSingleBlockStructures --asan",
+      "status": "failed",
+      "pid": 83535,
+      "seconds": 415.566,
+      "source_sha256": "bd96e81908cb5557ae00db826ed06226f2b024cbf61fc986bbfca022b0a410d4",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261111T164553.600817Z-23faf0/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 83549,
+          "seconds": 82.304,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 22,
+            "passedTests": 22,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T164553.600817Z-23faf0/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 84403,
+          "seconds": 332.914,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 100,
+            "passedTests": 96,
+            "failedTests": 4,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 98,
+                "testIdentifierString": "WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+                "testName": "testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional(WorldModel.BlockState(name: \"minecraft:dirt\", properties: [:]))\") is not equal to (\"Optional(WorldModel.BlockState(name: \"minecraft:air\", properties: [:]))\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 24,
+                "testIdentifierString": "EditingTargetTests/testGroundRemovalEditsTheStructureWithPreviewSaveAndUndoInsteadOfCreatingAVirtualCopy()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EditingTargetTests/testGroundRemovalEditsTheStructureWithPreviewSaveAndUndoInsteadOfCreatingAVirtualCopy",
+                "testName": "testGroundRemovalEditsTheStructureWithPreviewSaveAndUndoInsteadOfCreatingAVirtualCopy()"
+              },
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 100,
+                "testIdentifierString": "WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls",
+                "testName": "testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()"
+              },
+              {
+                "failureText": "XCTAssertNotNil failed - Preparing shape · selection (16, -4, 0) to (20, 14, 0): Morphology requires a solid material and radius 1…32",
+                "targetName": "StructuraTests",
+                "testIdentifier": 27,
+                "testIdentifierString": "EditingTargetTests/testShapeCleanupHasItsOwnFillAndShrinkIgnoresTheUnusedMaterial()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EditingTargetTests/testShapeCleanupHasItsOwnFillAndShrinkIgnoresTheUnusedMaterial",
+                "testName": "testShapeCleanupHasItsOwnFillAndShrinkIgnoresTheUnusedMaterial()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T164553.600817Z-23faf0/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test GroundLayerTests EditingTargetTests FollowthroughTests/testGroundRemovalKeepsStoneBasementAndDoesNotMutateTheInput NativeOperationsTests/testConnectivityRoomsLeaksAndMorphology CopyToIsolateDiscoveryTests GenerationWorkflowTests InterfaceTests/testOperationFormsKeepCommandsFixedAndShowOnlyCurrentParameters WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls --asan",
+      "status": "failed",
+      "pid": 85121,
+      "seconds": 120.032,
+      "source_sha256": "e32b21cd4e41c96feb4d06f2703786a25d951348e8ef28084f6ae68a81cf43ab",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261111T165915.551026Z-80f3a8/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 85131,
+          "seconds": 33.637,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T165915.551026Z-80f3a8/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 85718,
+          "seconds": 86.071,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 21,
+            "passedTests": 19,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 20,
+                "testIdentifierString": "WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+                "testName": "testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()"
+              },
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 21,
+                "testIdentifierString": "WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls",
+                "testName": "testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T165915.551026Z-80f3a8/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls --asan",
+      "status": "failed",
+      "pid": 85949,
+      "seconds": 54.096,
+      "source_sha256": "8d2b4d2564e0d9428e071d128ec179150d3b3cdf5d0bf6be96191edbc31d7574",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261111T170404.232227Z-8a7120/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 85959,
+          "seconds": 53.778,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 2,
+            "passedTests": 0,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+                "testName": "testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()"
+              },
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls",
+                "testName": "testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T170404.232227Z-8a7120/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls --asan",
+      "status": "failed",
+      "pid": 86080,
+      "seconds": 54.101,
+      "source_sha256": "d126df31c13d5fc19fd684a004f36782cffb1f673b6a53f1c78080b2e2a14e5b",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261111T170822.617327Z-748ca7/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 86090,
+          "seconds": 53.786,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 2,
+            "passedTests": 0,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+                "testName": "testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()"
+              },
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls",
+                "testName": "testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T170822.617327Z-748ca7/tests.log"
+        }
+      ]
+    }
+  ],
+  "repeat_reasons": [
+    "Initial final batch exposed two functional cleanup errors. Ground deletion was skipped because the copy used omitted; Shrink incorrectly required a solid fill. Both were corrected together, then only the affected set was repeated.",
+    "Two broader WorkspaceToolDock scenarios crashed under ASan. Reducing async steps and changing the XCTest entry did not resolve them. Those experimental test-source changes were reverted; assertions and the original scenarios remain intact.",
+    "A direct run of the existing ASan binary also aborted; no new build was used for this diagnosis."
+  ],
+  "open_verification": {
+    "tests": [
+      "WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+      "WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls"
+    ],
+    "initial_diagnostic": "ASan heap-buffer-overflow in async test frames: write8 past a 4944-byte task region and write1 past a 1968-byte task region.",
+    "direct_diagnostic": {
+      "pid": 86026,
+      "command": "/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest StructuraTests.WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls <existing Debug/ASan bundle>",
+      "exit_code": -6,
+      "seconds": 19.248,
+      "stderr": "freed pointer was not the last allocation",
+      "asan_preloaded": true
+    },
+    "limit": "No diagnosis of the compiler/runtime as the cause is claimed. Broader UI acceptance remains pending; no fresh whole-app build should be repeated without a new specific cause."
+  },
+  "resources": {
+    "preflight": {
+      "free_bytes": 197560578048,
+      "build_bytes": 16208916480
+    },
+    "free_bytes_after": 196198400000,
+    "build_bytes_after": 16450981888,
+    "parallel_build_jobs": 2,
+    "shared_cache": true,
+    "release_runs": 0,
+    "new_source_archives": 0,
+    "exported_diagnostics_removed_bytes": 269418524
+  },
+  "limits": [
+    "Headless/offscreen only; no live focus or input-to-present claim.",
+    "No downloads, new dependencies or writes to user worlds.",
+    "Current implementation is committed with the two broader layout failures explicitly open."
+  ]
+}

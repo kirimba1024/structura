@@ -52,9 +52,10 @@ package struct NativeBatch {
         switch request.command {
         case .convert, .recoverDraft: break
         case .ground, .dome:
+            let generator: StructureGenerator = request.command == .ground ? .ground : .dome
             let value = try await selectionValue()
             let layout = try await pool.runCancellable { check in
-                try StructureGeneration.prepare(value, profile: request.generationProfile, check: check)
+                try StructureGeneration.prepare(value, profile: request.generationProfile.applicable(to: generator), check: check)
             }
             let region = BlockSelection(selection.lower + layout.bounds.lower, selection.lower + layout.bounds.upper)
             let contextRegion: BlockSelection
@@ -69,7 +70,7 @@ package struct NativeBatch {
             let generated = try await pool.runCancellable { check in
                 let environment = try layout.environment(
                     containing: contextValue, at: contextRegion.lower - region.lower, exteriorIsAir: source != nil, check: check)
-                return try layout.build(request.command == .ground ? .ground : .dome, seed: request.seed, environment: environment, check: check)
+                return try layout.build(generator, seed: request.seed, environment: environment, check: check)
             }
             let edit = generated.edit(at: selection.lower)
             _ = try await document.edit([edit], label: request.command.rawValue, id: UUID())

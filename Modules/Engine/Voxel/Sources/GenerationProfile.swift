@@ -22,6 +22,16 @@ package struct GenerationProfile: Equatable, Sendable {
     package var shellExtent: Int { glassThickness * glassLayers + (glassLayers - 1) * glassGap }
     package var margin: Int { clearance + shellExtent + rim + bulge + 5 }
 
+    package func applicable(to generator: StructureGenerator) throws -> Self {
+        try validate()
+        guard generator == .dome else { return self }
+        var result = self
+        let defaults = Self()
+        result.bulge = defaults.bulge
+        result.soil = defaults.soil
+        return result
+    }
+
     package func validate() throws {
         guard (4...96).contains(depth), (0...12).contains(rim), (0...12).contains(bulge), (1...8).contains(soil),
             (1...12).contains(clearance), (1...2).contains(glassThickness), (1...2).contains(glassLayers), (1...4).contains(glassGap)

@@ -20,7 +20,10 @@ import WorldModel
 
     package func read(_ text: String, worker: WorkPool) async throws -> NBT {
         try Task.checkCancellation()
-        if source?.utf8.elementsEqual(text.utf8) == true, let root { return root }
+        if source?.utf8.elementsEqual(text.utf8) == true, let root {
+            if reading != nil { cancelReading() }
+            return root
+        }
         if let prepared, prepared.text.utf8.elementsEqual(text.utf8) {
             clear()
             root = prepared.root

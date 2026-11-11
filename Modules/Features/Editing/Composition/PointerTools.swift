@@ -118,7 +118,7 @@ struct PointerTools: View {
                     IconActionButton(
                         tool == .select ? "cursorarrow" : tool == .paint ? "paintbrush" : "eraser", title: tool.rawValue,
                         detail: tool == .select
-                            ? "Choose blocks, regions or entities. Right-click, I or the i beside the target opens selection actions. Shift-click extends a block selection; triple-click frames the target."
+                            ? "Choose blocks, regions or entities. Right-click, press I or open the action list beside the target. Shift-click extends a block selection; triple-click frames the target."
                             : tool == .paint
                                 ? "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone. Switching tools cancels the unfinished edit."
                                 : "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke.",

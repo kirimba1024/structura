@@ -121,7 +121,7 @@ extension DocumentSession {
         guard workshop.documentCommandRestriction == nil else { return false }
         if workshop.isJigsawRoom, workshop.activeEditor == nil { return false }
         switch destination {
-        case .scene, .tools(.wiki), .tools(.search): return true
+        case .scene, .tools(.wiki), .tools(.search), .tools(.generation), .tools(.cleanup): return true
         default: return false
         }
     }

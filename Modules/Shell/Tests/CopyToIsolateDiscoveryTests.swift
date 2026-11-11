@@ -9,6 +9,43 @@ import XCTest
 @testable import Shell
 
 @MainActor final class CopyToIsolateDiscoveryTests: XCTestCase {
+    func testCleanupCopyOpensOnlyTheNewIsolateOperationForm() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let source = fixture.session
+        let editing = try XCTUnwrap(source.editing)
+        let bytes = try Data(contentsOf: fixture.file)
+        editing.select(BlockSelection(.zero, .init(x: 7, y: 2, z: 7)))
+        await editing.waitForSelection()
+        source.openTools(.cleanup)
+        await source.workshop.waitUntilReady()
+        let child = try XCTUnwrap(source.workshop.activeEditor)
+        XCTAssertTrue(child.isIsolatedWorkspace)
+        XCTAssertEqual(child.toolWorkspace, .cleanup)
+        XCTAssertTrue(child.showsScene)
+        XCTAssertNil(source.toolWorkspace)
+        XCTAssertNil(child.editing?.virtualStructure)
+        let copy = try XCTUnwrap(child.editing)
+        child.openTools(.generation)
+        copy.generateStructure(.ground)
+        await copy.waitForAction()
+        await copy.previewWork.wait()
+        XCTAssertTrue(copy.hasGenerationPreview, copy.statusModel.message)
+        XCTAssertTrue(copy.canApplyPreview, copy.previewDetail)
+        copy.generationModel.profile.depth = 19
+        child.closeTools()
+        child.openTools(.generation)
+        XCTAssertTrue(copy.hasGenerationPreview)
+        XCTAssertEqual(copy.generationModel.profile.depth, 19)
+        XCTAssertFalse(copy.canApplyPreview)
+        child.closeTools()
+        copy.cancel()
+        XCTAssertFalse(editing.statusModel.isDirty)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        await source.shutdown()
+    }
+
     func testSelectHasOneCopyIconWithTheSameIndependentResultAndRefusal() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

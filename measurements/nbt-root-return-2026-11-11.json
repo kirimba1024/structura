@@ -1,0 +1,61 @@
+{
+  "date": "2026-11-11",
+  "scope": "Follow-up to AUD11-30 and decision 0552: returning to the cached NBT source supersedes an in-flight read of a different source.",
+  "status": "passed",
+  "implementation_base_commit": "da8dca61094263a17c9198fee852a434e03c6f59",
+  "verified_source_sha256": "31584b0795ab4df8d0ab32cb1a25d20ecda66bb6a0418c33af14197049023653",
+  "changed_source_hashes": {
+    "Modules/Features/DataEditing/Sources/NBTRootSession.swift": "65bbe8003ba954fa6c62d25e745fe06961c1c92c5417b52610b069e9e0f98834",
+    "Modules/Features/DataEditing/Tests/NBTRootSessionTests.swift": "0cc3c4a3249d7c4c82d633e115542e3d4164e4057edb6cd174b9d80a80174eb3"
+  },
+  "change": "The cached-root path cancels an obsolete read using the existing generation. The published root and revision remain unchanged; no new parser, cache or state was added.",
+  "regressions": [
+    "NBTRootSessionTests/testReturningToCachedSourceRejectsTheSupersededRead",
+    "NBTRootSessionTests/testReturningToCachedSourceRejectsTheSupersededError"
+  ],
+  "assertions": [
+    "Late success and late failure cannot replace or clear the cached current root.",
+    "Returning to the published source keeps its revision and adds no decode.",
+    "Existing shared-reader cancellation, exact UTF-8, typed updates, owner lifetime and pending-input checks pass."
+  ],
+  "verification": {
+    "command": "./dev test NBTRootSessionTests NBTFieldSessionTests NBTExactDraftTests NBTPropertiesInputTests InventoryOwnerAuditTests InventoryPendingUpdateTests LatestProfileContractTests --asan",
+    "configuration": "Debug with AddressSanitizer",
+    "run": "build/dev/runs/20261111T150116.819890Z-bf5588/run.json",
+    "pid": 65068,
+    "step_pid": 65090,
+    "seconds": 56.116,
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 38,
+      "passedTests": 38,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "log": "build/dev/runs/20261111T150116.819890Z-bf5588/package-tests.log",
+    "source_snapshot_unchanged": true,
+    "format": "swift-format lint --strict passed for the two changed Swift files",
+    "owner_map": "python3 tools/agent-map.py --check passed",
+    "diff": "git diff --check passed for this change"
+  },
+  "repeat_reasons": [
+    "Initial sandboxed command stopped before tests because the existing Swift compiler cache was not writable; the same command was retried with access to that cache.",
+    "Package compilation then stopped on an unrelated weak-var diagnostic in the concurrently added SaveLeaseInputTests. Its author changed the declaration; this task did not edit that file.",
+    "One launch was refused by the shared runner lock and performed no build. The final run started after the active runner finished."
+  ],
+  "resources": {
+    "preflight": {
+      "free_bytes": 208168128512,
+      "build_bytes": 16116068352,
+      "minimum_free_bytes": 32212254720,
+      "maximum_build_bytes": 21474836480
+    },
+    "build_bytes_after": 16116809728,
+    "free_bytes_after": 207257600000,
+    "new_cache_or_tree_copy": false,
+    "parallel_build_jobs": 2
+  },
+  "limits": "This verifies the headless data-session change. No live UI, Release timing or FPS claim; no application build, Minecraft run, downloads or writes to user worlds were requested."
+}

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "scope": "UX11 Selection/Inventory/menu/brush width/Search",
-  "status": "implemented; selected tests passed; exact whole-checkout acceptance pending",
+  "status": "selected UX11 scope accepted by unchanged-source follow-up; broader layout acceptance remains open",
   "source_copy": false,
   "prior_ui_commit": "976b2fcf",
   "sources": {
@@ -360,5 +360,13 @@
     "Modules/UI/PixelUI/Sources/PixelIntegerStepper.swift": "f906938acbc754ef211043e7ed96b00c35b468f7193cba0e98e40a1ccff6207a",
     "Modules/Features/Inspection/AGENTS.md": "7c68ed46c98626acf5ea36c0f401ad94bff638fb5ded96dacf7ac83e1f0466b3",
     "Modules/UI/DataUI/AGENTS.md": "e73d5e2f4d3b07a419f474aa7a40700a8f626e7895a5e0152b134380fa4beae2"
+  },
+  "follow_up": {
+    "report": "measurements/operation-forms-2026-11-11.json",
+    "source_sha256": "bd96e81908cb5557ae00db826ed06226f2b024cbf61fc986bbfca022b0a410d4",
+    "selected_cohort_passed": true,
+    "sources_unchanged": true,
+    "broader_layout_failures": 2,
+    "original_attempts_retained": true
   }
 }

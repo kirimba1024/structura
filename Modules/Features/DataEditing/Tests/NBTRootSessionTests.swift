@@ -102,6 +102,50 @@ import XCTest
         XCTAssertNil(roots.source)
     }
 
+    func testReturningToCachedSourceRejectsTheSupersededRead() async throws {
+        try await returningToCachedSource(whileReading: "{value:2}")
+    }
+
+    func testReturningToCachedSourceRejectsTheSupersededError() async throws {
+        try await returningToCachedSource(whileReading: "{invalid")
+    }
+
+    private func returningToCachedSource(whileReading pending: String) async throws {
+        let source = "{value:1}"
+        let calls = Mutex(0)
+        let gate = DispatchSemaphore(value: 0)
+        let started = expectation(description: "Superseded decode held")
+        let roots = NBTRootSession { text, check in
+            calls.withLock { $0 += 1 }
+            if text == pending {
+                started.fulfill()
+                _ = gate.wait(timeout: .now() + 5)
+            }
+            return try SNBT.decode(text, check: check)
+        }
+        let worker = WorkPool(name: "Return to cached NBT", count: 1)
+        let published = try await roots.read(source, worker: worker)
+        let revision = roots.revision
+        let stale = Task { try await roots.read(pending, worker: worker) }
+        defer {
+            stale.cancel()
+            gate.signal()
+        }
+        await fulfillment(of: [started], timeout: 5)
+        let returned = try await roots.read(source, worker: worker)
+        XCTAssertEqual(returned, published)
+        XCTAssertEqual(roots.revision, revision)
+        XCTAssertEqual(calls.withLock { $0 }, 2)
+        gate.signal()
+        do {
+            _ = try await stale.value
+            XCTFail("A superseded read returned data")
+        } catch { XCTAssertTrue(error is CancellationError) }
+        XCTAssertEqual(roots.root, published)
+        XCTAssertEqual(roots.source, source)
+        XCTAssertEqual(roots.revision, revision)
+    }
+
     func testOnlyTheCurrentDraftRetainsItsPreparedRoot() async throws {
         let drafts = NBTDraftSession()
         let worker = WorkPool(name: "Root lifetime", count: 1)

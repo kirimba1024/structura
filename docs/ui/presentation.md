@@ -24,8 +24,10 @@ Hover-портрет 52 pt закреплён; block states — в Details.
 Имя сущности открывает все сведения; +N — только при скрытых статусах.
 Six sides показывает геометрию всей локальной комнаты, включая сущности, без
 шести одинаковых плоских значков.
-Галочки Cavern, Envelope, Aura и Ground управляют и основной 3D-сценой,
+Галочки Cavern, Envelope, Aura и Ground guide управляют и основной 3D-сценой,
 и проекциями справа; цвета и рассчитанные объёмы совпадают.
+Ground guide показывает границу грунта и не генерирует блоки; генерация находится
+в отдельной форме Ground and dome. [0562](../decisions/0562-operation-forms-and-stable-context-actions.md).
 [0406](../decisions/0406-whole-room-projections-and-stable-captions.md).
 
 Volume fog меняет плотность цветных объёмов только в 3D; шесть проекций сохраняют

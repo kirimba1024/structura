@@ -115,7 +115,7 @@ struct WorkspaceSelectionActions: View {
                 Button {
                     session.toggleSelectionActions()
                 } label: {
-                    Text("i").font(.system(size: 16, weight: .semibold, design: .serif))
+                    ActionIcon("list.bullet").font(.system(size: 14, weight: .medium))
                         .foregroundStyle(.white).shadow(color: .black, radius: 1)
                         .frame(width: 28, height: 28).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityLabel("Selection actions").accessibilityValue(session.currentSelectionActions == nil ? "Closed" : "Open")
@@ -124,8 +124,9 @@ struct WorkspaceSelectionActions: View {
                     .position(x: button.midX, y: button.midY)
             }
             if let context = session.currentSelectionActions {
+                let availableHeight = max(44, bounds.maxY - max(bounds.minY, context.origin.y))
                 let frame = SelectionActionsLayout.fitted(
-                    CGRect(origin: context.origin, size: CGSize(width: session.selectionActionsWidth, height: panelHeight)), in: bounds)
+                    CGRect(origin: context.origin, size: CGSize(width: session.selectionActionsWidth, height: min(panelHeight, availableHeight))), in: bounds)
                 if let target {
                     let end = CGPoint(x: max(frame.minX, min(target.midX, frame.maxX)), y: max(frame.minY, min(target.midY, frame.maxY)))
                     let start = CGPoint(x: max(target.minX, min(end.x, target.maxX)), y: max(target.minY, min(end.y, target.maxY)))
@@ -134,7 +135,7 @@ struct WorkspaceSelectionActions: View {
                         path.addLine(to: end)
                     }.stroke(Appearance.muted, lineWidth: 1).allowsHitTesting(false)
                 }
-                SelectionActionsPanel(session: session, editing: editing, target: context.target, maximumHeight: bounds.height)
+                SelectionActionsPanel(session: session, editing: editing, target: context.target, maximumHeight: availableHeight)
                     .id(context.target).frame(width: min(session.selectionActionsWidth, bounds.width)).fixedSize(horizontal: false, vertical: true)
                     .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { panelHeight = $0 }
                     .background(Appearance.paper).border(Appearance.muted).contentShape(Rectangle())
@@ -177,7 +178,10 @@ struct SelectionActionsPanel: View {
                 } else {
                     if editing.selectedEntity != nil { EntityTransformPanel(session: session, compact: true, target: target) }
                     PixelActionGroup {
-                        SelectionActions(editing: editing, session: session, contextual: true).controls
+                        SelectionActions(editing: editing, session: session, contextual: true, segment: .operations).controls
+                        ForEach(InspectorPage.available(in: session, editing: editing).filter(\.isOperation), id: \.self) { page in
+                            IconActionButton(page.symbol, title: page.title, detail: page.detail) { session.openSelectionInspector(page) }
+                        }
                         IconActionButton(
                             "slider.horizontal.3",
                             title: editing.selectedEntity == nil && (editing.selection?.volume ?? 0) > 1 ? "Data · Block at A" : "Properties and data",
@@ -196,9 +200,10 @@ struct SelectionActionsPanel: View {
                                 disabledReason: WorkspaceCommand.editEntities.disabledReason(in: session)
                             ) { WorkspaceCommand.editEntities.perform(in: session) }
                         }
-                        ForEach(InspectorPage.available(in: session, editing: editing).filter { $0 != .model }, id: \.self) { page in
+                        ForEach(InspectorPage.available(in: session, editing: editing).filter { $0 != .model && !$0.isOperation }, id: \.self) { page in
                             IconActionButton(page.symbol, title: page.title, detail: page.detail) { session.openSelectionInspector(page) }
                         }
+                        SelectionActions(editing: editing, session: session, contextual: true, segment: .exports).controls
                     }
                 }
             }.padding(8).disabled(session.selectionActionsTarget != target)

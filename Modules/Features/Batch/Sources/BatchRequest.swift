@@ -29,8 +29,11 @@ package enum BatchCommand: String, CaseIterable, Sendable {
         case .components: return files.union(source).union(["--connectivity", "--minimum-part", "--maximum-parts"])
         case .setNBT: return files.union(source).union(["--nbt-path", "--nbt-value"])
         case .distance, .prepare, .cleanup, .trim: return files.union(source)
-        case .ground: return files.union(source).union(["--seed", "--depth", "--rim", "--bulge", "--soil", "--clearance"])
-        case .dome: return files.union(source).union(["--seed", "--clearance", "--glass-thickness", "--glass-layers", "--glass-gap"])
+        case .ground:
+            return files.union(source).union([
+                "--seed", "--depth", "--rim", "--bulge", "--soil", "--clearance", "--glass-thickness", "--glass-layers", "--glass-gap",
+            ])
+        case .dome: return files.union(source).union(["--seed", "--depth", "--rim", "--clearance", "--glass-thickness", "--glass-layers", "--glass-gap"])
         }
     }
 }

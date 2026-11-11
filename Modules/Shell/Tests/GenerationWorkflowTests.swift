@@ -40,6 +40,10 @@ import XCTest
         let originalPreview = editing.previewHistoryState
         editing.generationModel.profile.depth += 1
         XCTAssertFalse(editing.canApplyPreview)
+        let requestedPreview = editing.previewHistoryState
+        editing.restorePreviewHistory(requestedPreview)
+        XCTAssertEqual(editing.generationModel.profile.depth, 19)
+        XCTAssertFalse(editing.canApplyPreview)
         editing.refreshGeneration()
         await editing.waitForAction()
         await editing.previewWork.wait()
@@ -50,6 +54,19 @@ import XCTest
         XCTAssertEqual(editing.generationModel.seed, 0)
         XCTAssertTrue(editing.hasGenerationPreview)
         XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
+        editing.generationModel.selectedGenerator = .dome
+        XCTAssertFalse(editing.canApplyPreview)
+        editing.apply()
+        let beforeDome = await document.revision
+        XCTAssertEqual(beforeDome, initial)
+        editing.refreshGeneration()
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        XCTAssertEqual(editing.generationModel.generator, .dome)
+        XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
+        editing.restorePreviewHistory(originalPreview)
+        await editing.previewWork.wait()
+        XCTAssertEqual(editing.generationModel.selectedGenerator, .ground)
         editing.newGenerationVariation()
         await editing.waitForAction()
         await editing.previewWork.wait()
@@ -184,10 +201,15 @@ import XCTest
         let fixture = try fixture()
         defer { try? FileManager.default.removeItem(at: fixture.folder) }
         let source = fixture.source
-        let layout = try StructureGeneration.prepare(source.clipboard)
         for (command, generator) in [("generate-ground", StructureGenerator.ground), ("generate-dome", .dome)] {
             let output = fixture.folder.appendingPathComponent(command + ".nbt")
-            let request = try BatchRequest([command, "--input", source.file.path, "--output", output.path, "--seed", "17"])
+            var arguments = [
+                command, "--input", source.file.path, "--output", output.path, "--seed", "17",
+                "--depth", "12", "--rim", "1", "--clearance", "2", "--glass-thickness", "1", "--glass-layers", "2", "--glass-gap", "2",
+            ]
+            if generator == .ground { arguments += ["--bulge", "2", "--soil", "2"] }
+            let request = try BatchRequest(arguments)
+            let layout = try StructureGeneration.prepare(source.clipboard, profile: request.generationProfile.applicable(to: generator))
             _ = try await NativeBatch.run(request)
             let saved = try StructureSource(file: output)
             let expected = try layout.build(generator, seed: 17).overlay(on: source.clipboard)
@@ -204,7 +226,7 @@ import XCTest
         }
         XCTAssertThrowsError(try BatchRequest(["generate-ground", "--input", source.file.path, "--output", "x.nbt", "--depth", "0"]))
         XCTAssertThrowsError(try BatchRequest(["generate-dome", "--input", source.file.path, "--output", "x.nbt", "--seed", "nan"]))
-        XCTAssertThrowsError(try BatchRequest(["generate-dome", "--input", source.file.path, "--output", "x.nbt", "--depth", "12"]))
+        XCTAssertThrowsError(try BatchRequest(["generate-dome", "--input", source.file.path, "--output", "x.nbt", "--bulge", "2"]))
     }
 
     private func editor(

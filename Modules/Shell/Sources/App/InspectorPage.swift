@@ -2,11 +2,13 @@ import Editing
 import Foundation
 
 enum InspectorPage: CaseIterable {
-    case model, textures, info, analysis, cleanup
+    case model, textures, info, analysis, generation, cleanup
+    var isOperation: Bool { self == .generation || self == .cleanup }
     @MainActor static func available(in session: DocumentSession, editing: EditingSession) -> [Self] {
         var pages: [Self] = [.model, .textures, .info]
-        if editing.selectedEntity == nil, session.scenePlayer.selected == nil, editing.virtualStructure == nil {
+        if editing.selectedEntity == nil, editing.selectedGroup == nil, session.scenePlayer.selected == nil, editing.virtualStructure == nil {
             pages.append(.analysis)
+            pages.append(.generation)
             if session.isIsolatedWorkspace { pages.append(.cleanup) }
         }
         return pages
@@ -17,6 +19,7 @@ enum InspectorPage: CaseIterable {
         case .textures: "square.grid.2x2"
         case .info: "info.circle"
         case .analysis: "chart.bar"
+        case .generation: "oval.tophalf.filled"
         case .cleanup: "wand.and.stars"
         }
     }
@@ -26,6 +29,7 @@ enum InspectorPage: CaseIterable {
         case .textures: "Original textures"
         case .info: "About this selection"
         case .analysis: "Detailed analysis"
+        case .generation: "Ground and dome"
         case .cleanup: "Structure cleanup"
         }
     }
@@ -35,6 +39,7 @@ enum InspectorPage: CaseIterable {
         case .textures: "Inspect the original texture images from the selected client and resource packs, without rendering the object from six sides."
         case .info: "Read a description, inspect appearance settings and open the Minecraft Wiki. Regions show their material counts here."
         case .analysis: "Inspect material counts, connected parts and enclosed spaces. Analysis never changes blocks."
+        case .generation: "Choose ground or a dome, set its parameters and review the generated result before Apply."
         case .cleanup:
             "Process this isolated structure: remove unwanted parts, prepare a clean copy or reshape its occupied blocks. Review the preview before Apply."
         }
@@ -65,6 +70,11 @@ extension DocumentSession {
 
     func openSelectionInspector(_ page: InspectorPage) {
         guard canChangeEditorMode, let editing, InspectorPage.available(in: self, editing: editing).contains(page) else { return }
+        if page.isOperation {
+            let section: ToolSection = page == .generation ? .generation : .cleanup
+            if toolWorkspace == section { closeTools() } else { openTools(section) }
+            return
+        }
         let next = selectionInspectorPage == page ? InspectorPage.model : page
         selectionInspector = (SelectionInspectorTarget(editing: editing, player: scenePlayer.selected?.id), next)
     }

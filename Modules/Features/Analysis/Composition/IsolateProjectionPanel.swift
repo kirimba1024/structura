@@ -17,7 +17,7 @@ struct IsolateProjectionPanel: View {
         (.envelope, "Envelope", .purple, "Fill protected space with violet fog while keeping the structure visible."),
         (.aura, "Aura", .cyan, "Show the narrow clearance outside the envelope as cyan fog."),
         (.cavern, "Cavern", .blue, "Show the reserved exterior space as blue fog, cropped at its ground level."),
-        (.ground, "Ground", .orange, "Show the inferred local ground level."),
+        (.ground, "Ground guide", .orange, "Show the inferred local ground level. This guide does not generate or change blocks."),
     ]
 
     var body: some View {

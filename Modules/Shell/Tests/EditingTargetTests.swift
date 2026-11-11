@@ -154,6 +154,69 @@ import XCTest
         await editing.finish()
     }
 
+    func testGroundRemovalEditsTheStructureWithPreviewSaveAndUndoInsteadOfCreatingAVirtualCopy() async throws {
+        let fixture = try EditingTargetFixture()
+        defer { fixture.remove() }
+        let bytes = try Data(contentsOf: fixture.file)
+        let editing = try await fixture.editor()
+        editing.setApplyImmediately(false)
+        editing.select(fixture.bounds)
+        editing.groundModel.groundRemove = "dirt"
+        let original = try await editing.document.readSelection(SelectionRequest(selection: fixture.bounds))
+        editing.removeGround(asCopy: false)
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        XCTAssertNil(editing.virtualStructure)
+        XCTAssertNotNil(editing.preview, editing.statusModel.message)
+        let before = try await editing.document.readSelection(SelectionRequest(selection: fixture.bounds))
+        XCTAssertEqual(before.value.state(.zero), fixture.dirt)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        editing.apply()
+        await editing.waitForAction()
+        let after = try await editing.document.readSelection(SelectionRequest(selection: fixture.bounds))
+        XCTAssertEqual(after.value.state(.zero), .air)
+        XCTAssertEqual(after.value.objects, original.value.objects)
+        XCTAssertEqual(after.value.entities, original.value.entities)
+        editing.save()
+        await editing.waitForAcceptedWrites()
+        XCTAssertNotEqual(try Data(contentsOf: fixture.file), bytes)
+        XCTAssertEqual(try StructureSource(file: fixture.file).bounds.lower, fixture.origin)
+        editing.undo()
+        await editing.waitForAction()
+        let restored = try await editing.document.readSelection(SelectionRequest(selection: fixture.bounds))
+        XCTAssertEqual(restored.value.state(.zero), fixture.dirt)
+        XCTAssertEqual(restored.value.objects, original.value.objects)
+        XCTAssertEqual(restored.value.entities, original.value.entities)
+        await editing.finish()
+    }
+
+    func testShapeCleanupHasItsOwnFillAndShrinkIgnoresTheUnusedMaterial() async throws {
+        let fixture = try EditingTargetFixture()
+        defer { fixture.remove() }
+        let editing = try await fixture.editor()
+        editing.setApplyImmediately(false)
+        editing.select(fixture.bounds)
+        editing.materialModel.blockIdentifier = "invalid["
+        editing.groundModel.shapeMaterial = "minecraft:gold_block"
+        editing.proposeMorphology(dilate: true)
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        XCTAssertNotNil(editing.preview, editing.statusModel.message)
+        let edits = try XCTUnwrap(editing.preview).validatedEdits()
+        XCTAssertTrue(edits.contains { $0.clipboard?.palette.contains { $0.name == "minecraft:gold_block" } == true })
+        editing.cancel()
+        editing.groundModel.shapeMaterial = "unused["
+        editing.proposeMorphology(dilate: false)
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        XCTAssertNotNil(editing.preview, editing.statusModel.message)
+        XCTAssertEqual(editing.materialModel.blockIdentifier, "invalid[")
+        XCTAssertEqual(editing.groundModel.shapeMaterial, "unused[")
+        let status = await editing.document.status()
+        XCTAssertFalse(status.isDirty)
+        await editing.finish()
+    }
+
     func testCancellingVirtualCalculationReturnsBeforeWorkerAndKeepsNextTarget() async throws {
         let fixture = try EditingTargetFixture()
         defer { fixture.remove() }

@@ -86,9 +86,8 @@ package enum SpatialAnalysis {
     {
         try check()
         try value.validate()
-        guard (1...32).contains(radius), !material.isAir, !material.isOmitted else {
-            throw WorldError.invalid("Morphology requires a solid material and radius 1…32")
-        }
+        guard (1...32).contains(radius) else { throw WorldError.invalid("Shape distance must be between 1 and 32 blocks") }
+        guard !dilate || !material.isAir && !material.isOmitted else { throw WorldError.invalid("Expand requires a solid fill material") }
         let grid = try VoxelGrid(value, check: check)
         var distance = [Int16](repeating: .max, count: value.indices.count)
         var queue: [Int] = []

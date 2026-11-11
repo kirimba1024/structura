@@ -22,7 +22,6 @@ struct HistoryPanel: View {
     var body: some View {
         let history = editing.statusModel.history
         VStack(alignment: .leading, spacing: 4) {
-            if let warning = history.capacityWarning { PanelNote(warning) }
             if showsHeader {
                 HStack(spacing: 4) {
                     Text("History").font(Appearance.body).frame(maxWidth: .infinity, alignment: .leading)
@@ -45,14 +44,6 @@ struct HistoryPanel: View {
 
     private func contents(_ history: DocumentHistory) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            HistoryRows(history: history, enabled: editing.canNavigateHistory, chosen: Binding(get: { selectedIndex(history) }, set: { chosen = $0 })) {
-                index in
-                row(index, text: index == 0 ? "History start" : history.entries[index - 1].summary, history: history)
-                    .font(Appearance.body).frame(maxWidth: .infinity).frame(height: 44).hoverHints()
-            }
-            .frame(height: min(max(44, maximumRowsHeight - (editing.inspectedHistoryEntry == nil ? 0 : 76)), CGFloat(history.entries.count + 1) * 44))
-            .onChange(of: history.cursor) { _, _ in chosen = nil }
-            .onChange(of: history.entries) { _, _ in chosen = nil }
             PixelActionGroup {
                 commandButton(.undo, history: history)
                 commandButton(.redo, history: history)
@@ -90,6 +81,18 @@ struct HistoryPanel: View {
                 ) { clearing = history }
                 .disabled(!editing.canClearHistory)
             }
+            HistoryRows(history: history, enabled: editing.canNavigateHistory, chosen: Binding(get: { selectedIndex(history) }, set: { chosen = $0 })) {
+                index in
+                row(index, text: index == 0 ? "History start" : history.entries[index - 1].summary, history: history)
+                    .font(Appearance.body).frame(maxWidth: .infinity).frame(height: 44).hoverHints()
+            }
+            .frame(
+                height: min(
+                    max(44, maximumRowsHeight - (editing.inspectedHistoryEntry == nil ? 0 : 76) - (history.capacityWarning == nil ? 0 : 52)),
+                    CGFloat(history.entries.count + 1) * 44)
+            )
+            .onChange(of: history.cursor) { _, _ in chosen = nil }
+            .onChange(of: history.entries) { _, _ in chosen = nil }
             if let entry = editing.inspectedHistoryEntry {
                 HStack(alignment: .top, spacing: 4) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -101,6 +104,9 @@ struct HistoryPanel: View {
                         detail: "Close this read-only view. No edit is applied; the history cursor and Redo stay unchanged."
                     ) { editing.closeHistoryInspection() }
                 }.frame(height: 72, alignment: .top).background(Appearance.input)
+            }
+            if let warning = history.capacityWarning {
+                ContentSizedScrollView(maximumHeight: 48) { PanelNote(warning).hoverHint(warning) }
             }
         }
     }

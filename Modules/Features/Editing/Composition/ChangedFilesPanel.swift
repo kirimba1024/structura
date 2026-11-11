@@ -39,17 +39,19 @@ struct ChangedFilesList {
 struct DocumentChangedFilesPanel: View {
     @Bindable var editing: EditingSession
     @ObservedObject var players: PlayerSession
+    var scrolls = true
 
     var body: some View {
         ChangedFilesPanel(
             list: ChangedFilesList(
                 files: SavedFileChange.merging(editing.statusModel.savedFiles, with: players.savedFiles),
-                root: players.world ?? editing.structure?.file.deletingLastPathComponent()))
+                root: players.world ?? editing.structure?.file.deletingLastPathComponent()), scrolls: scrolls)
     }
 }
 
 struct ChangedFilesPanel: View {
     let list: ChangedFilesList
+    var scrolls = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -65,15 +67,17 @@ struct ChangedFilesPanel: View {
             if let root = list.root {
                 Text(root.path).font(Appearance.note).textSelection(.enabled).lineLimit(2).hoverHint(
                     root.path + "\nFiles saved in this document session. Paths are relative to this folder.")
-                ContentSizedScrollView(maximumHeight: 240) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        if !list.written.isEmpty { group("Written", paths: list.written) }
-                        if !list.removed.isEmpty { group("Deleted", paths: list.removed) }
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                }
+                if scrolls { ContentSizedScrollView(maximumHeight: 240) { paths } } else { paths }
                 if !list.removed.isEmpty { PanelNote("Remove deleted files from the server separately when transferring this world.") }
             }
         }.font(Appearance.body).buttonStyle(PixelButtonStyle()).padding(8).background(Appearance.paper).border(Appearance.muted, width: 1)
+    }
+
+    private var paths: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !list.written.isEmpty { group("Written", paths: list.written) }
+            if !list.removed.isEmpty { group("Deleted", paths: list.removed) }
+        }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func group(_ title: String, paths: [String]) -> some View {
