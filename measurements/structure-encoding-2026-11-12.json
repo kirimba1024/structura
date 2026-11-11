@@ -1,0 +1,575 @@
+{
+  "schema": 1,
+  "date": "2026-11-12",
+  "scope": "AUD11-45: compact Java structure encoding cost",
+  "status": "baseline accepted; implementation pending",
+  "implementation_base_commit": "3c9089b23c74a875dda2e7e6cab38229030e6247",
+  "fixture": {
+    "blocks": [
+      10000,
+      100000
+    ],
+    "dimensions": [
+      [
+        100,
+        1,
+        100
+      ],
+      [
+        100,
+        10,
+        100
+      ]
+    ],
+    "palette": [
+      "minecraft:stone"
+    ],
+    "foreign_root_fields": [
+      "long above 2^53",
+      "typed empty long-array list"
+    ],
+    "foreign_block_fields": "short, typed empty int-array list, decomposed Unicode every 997 records",
+    "repetitions": 3,
+    "fresh_process_per_sample": true,
+    "filesystem_state": "warm from fixture creation; no disk-cache eviction"
+  },
+  "baseline": {
+    "verified_source_sha256": "c8103a851ba734762523f455ff3a1f337fdab1673be0709c2f2bfaa50d0eea16",
+    "sources": {
+      "Modules/Engine/Formats/Sources/NBTWriter.swift": "a0f301ecb1bfa7f2286b20ab63198d892e886afaa1c216c5e1be5d27e7588c26",
+      "Modules/Engine/Formats/Sources/NBTReader.swift": "5a4f048ec85b0a1a4d7d1a4688a81eb698ec61d9a536115de65a21b7939d8063",
+      "Modules/Engine/Formats/Sources/StructureBlocks.swift": "a98f0d372dae75468281ef9e375a7ec4e8f8293e3814e05fd21b223785ea2258",
+      "Modules/Engine/Formats/Sources/StructureFormat.swift": "83d265d0b1f74b170980f5a9d18879aab3d0de01f1b7102c5df25f90048293c4",
+      "Modules/Engine/WorldFiles/Sources/StructureConversion.swift": "6e48d1b23be8d72c51c3f53ccf62057900ea6abc31b6d17363dd692e47bac548",
+      "Modules/Engine/WorldModel/Sources/NBTCompound.swift": "06187f666ef9f576cfd43f173f732ea6ece0195b38506bc38391b6890ed6ba0b",
+      "Modules/Engine/WorldModel/Sources/NBT.swift": "5527582f3efe2afe285a1517060fafd461913b0f7ef8c127d33ddffb41124d64",
+      "Modules/Engine/WorldModel/Sources/NBTChildCursor.swift": "c478fd7c5d054fa5c4739198601823c0f39ecf421ae0b9f45100439ef2e59d3c",
+      "Modules/Engine/Diagnostics/Sources/ProcessMemory.swift": "6b3f97d8400f36d8010fddf7da761eca6a97b7bcc958cdd3ab45502b30a65be5",
+      "Modules/Engine/WorldFiles/Tests/StructureEncodingMeasurementTests.swift": "0cf43f0e181e85345ae4a9de8b4b42693f119ebc70c0a41c20c5ad7fe39c7e88",
+      "Modules/Package.swift": "01362a4699a7a059e4b3ab90c92a2de389f0bb2c0c58b98700ec5cf618efce6b"
+    },
+    "command": "test StructureEncodingMeasurementTests --configuration Release",
+    "environment_overrides": {
+      "STRUCTURA_STRUCTURE_ENCODING": "1"
+    },
+    "run": "build/dev/runs/20261111T211429.000713Z-9cef83/run.json",
+    "pid": 36536,
+    "seconds": 236.189,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "WorldFilesTests\\.StructureEncodingMeasurementTests"
+        ],
+        "status": "passed",
+        "pid": 36556,
+        "seconds": 235.711,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261111T211429.000713Z-9cef83/package-tests.log"
+      }
+    ],
+    "medians": [
+      {
+        "blocks": 10000,
+        "stages_ms": {
+          "load_ms": 5.523333,
+          "full_root_ms": 3.439541,
+          "encode_ms": 4.083208,
+          "compress_ms": 0.48425,
+          "total_ms": 13.573458
+        },
+        "native_total_ms": 19.874333,
+        "native_peak_rss_bytes": 32653312,
+        "full_root_extra_resident_bytes": 4587520,
+        "encoded_bytes": 360774,
+        "compressed_bytes": 29014
+      },
+      {
+        "blocks": 100000,
+        "stages_ms": {
+          "load_ms": 49.460292,
+          "full_root_ms": 29.256959,
+          "encode_ms": 40.1565,
+          "compress_ms": 4.638416,
+          "total_ms": 123.6365
+        },
+        "native_total_ms": 143.515083,
+        "native_peak_rss_bytes": 84295680,
+        "full_root_extra_resident_bytes": 45940736,
+        "encoded_bytes": 3605814,
+        "compressed_bytes": 290368
+      }
+    ],
+    "samples": [
+      {
+        "compress_ms": 0.48425,
+        "compressed_bytes": 29014,
+        "count": 10000,
+        "encode_ms": 4.044375,
+        "encoded_bytes": 360774,
+        "full_root_ms": 3.499625,
+        "load_ms": 5.523333,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32342016,
+          "physical_footprint_bytes": 11567728,
+          "rss_bytes": 32342016,
+          "virtual_bytes": 500629798912
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 25772032,
+          "physical_footprint_bytes": 5538416,
+          "rss_bytes": 25772032,
+          "virtual_bytes": 500629798912
+        },
+        "memory_encoded": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32047104,
+          "physical_footprint_bytes": 11305584,
+          "rss_bytes": 32047104,
+          "virtual_bytes": 500629798912
+        },
+        "memory_full_root": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 31981568,
+          "physical_footprint_bytes": 11256432,
+          "rss_bytes": 31981568,
+          "virtual_bytes": 500629798912
+        },
+        "memory_loaded": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27394048,
+          "physical_footprint_bytes": 6685296,
+          "rss_bytes": 27394048,
+          "virtual_bytes": 500629798912
+        },
+        "phase": "stages",
+        "pid": 38532,
+        "repetition": 0,
+        "total_ms": 13.573458
+      },
+      {
+        "count": 10000,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32653312,
+          "physical_footprint_bytes": 11616880,
+          "rss_bytes": 32653312,
+          "virtual_bytes": 500629307392
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 25788416,
+          "physical_footprint_bytes": 5554800,
+          "rss_bytes": 25788416,
+          "virtual_bytes": 500629307392
+        },
+        "phase": "conversion",
+        "pid": 38533,
+        "repetition": 0,
+        "total_ms": 20.319125
+      },
+      {
+        "compress_ms": 0.483125,
+        "compressed_bytes": 29014,
+        "count": 10000,
+        "encode_ms": 4.083208,
+        "encoded_bytes": 360774,
+        "full_root_ms": 3.312417,
+        "load_ms": 5.536542,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32342016,
+          "physical_footprint_bytes": 11567728,
+          "rss_bytes": 32342016,
+          "virtual_bytes": 500629569536
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 25788416,
+          "physical_footprint_bytes": 5554800,
+          "rss_bytes": 25788416,
+          "virtual_bytes": 500629569536
+        },
+        "memory_encoded": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32047104,
+          "physical_footprint_bytes": 11305584,
+          "rss_bytes": 32047104,
+          "virtual_bytes": 500629569536
+        },
+        "memory_full_root": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 31981568,
+          "physical_footprint_bytes": 11256432,
+          "rss_bytes": 31981568,
+          "virtual_bytes": 500629569536
+        },
+        "memory_loaded": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27394048,
+          "physical_footprint_bytes": 6685296,
+          "rss_bytes": 27394048,
+          "virtual_bytes": 500629569536
+        },
+        "phase": "stages",
+        "pid": 38534,
+        "repetition": 1,
+        "total_ms": 13.433125
+      },
+      {
+        "count": 10000,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32636928,
+          "physical_footprint_bytes": 11600496,
+          "rss_bytes": 32636928,
+          "virtual_bytes": 500629618688
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 25804800,
+          "physical_footprint_bytes": 5571184,
+          "rss_bytes": 25804800,
+          "virtual_bytes": 500629618688
+        },
+        "phase": "conversion",
+        "pid": 38535,
+        "repetition": 1,
+        "total_ms": 18.821042
+      },
+      {
+        "compress_ms": 0.489791,
+        "compressed_bytes": 29014,
+        "count": 10000,
+        "encode_ms": 4.221417,
+        "encoded_bytes": 360774,
+        "full_root_ms": 3.439541,
+        "load_ms": 5.493792,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32358400,
+          "physical_footprint_bytes": 11567728,
+          "rss_bytes": 32358400,
+          "virtual_bytes": 500629635072
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 25788416,
+          "physical_footprint_bytes": 5538416,
+          "rss_bytes": 25788416,
+          "virtual_bytes": 500629635072
+        },
+        "memory_encoded": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32063488,
+          "physical_footprint_bytes": 11305584,
+          "rss_bytes": 32063488,
+          "virtual_bytes": 500629635072
+        },
+        "memory_full_root": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 31997952,
+          "physical_footprint_bytes": 11256432,
+          "rss_bytes": 31997952,
+          "virtual_bytes": 500629635072
+        },
+        "memory_loaded": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27410432,
+          "physical_footprint_bytes": 6685296,
+          "rss_bytes": 27410432,
+          "virtual_bytes": 500629635072
+        },
+        "phase": "stages",
+        "pid": 38536,
+        "repetition": 2,
+        "total_ms": 13.65675
+      },
+      {
+        "count": 10000,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32653312,
+          "physical_footprint_bytes": 11616880,
+          "rss_bytes": 32653312,
+          "virtual_bytes": 500629241856
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 25804800,
+          "physical_footprint_bytes": 5571184,
+          "rss_bytes": 25804800,
+          "virtual_bytes": 500629241856
+        },
+        "phase": "conversion",
+        "pid": 38537,
+        "repetition": 2,
+        "total_ms": 19.874333
+      },
+      {
+        "compress_ms": 4.638416,
+        "compressed_bytes": 290368,
+        "count": 100000,
+        "encode_ms": 39.454667,
+        "encoded_bytes": 3605814,
+        "full_root_ms": 29.256959,
+        "load_ms": 50.76125,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 83738624,
+          "physical_footprint_bytes": 62980768,
+          "rss_bytes": 83738624,
+          "virtual_bytes": 500637253632
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 25788416,
+          "physical_footprint_bytes": 5538416,
+          "rss_bytes": 25788416,
+          "virtual_bytes": 500629569536
+        },
+        "memory_encoded": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 83623936,
+          "physical_footprint_bytes": 62898848,
+          "rss_bytes": 83623936,
+          "virtual_bytes": 500637253632
+        },
+        "memory_full_root": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 83509248,
+          "physical_footprint_bytes": 62800544,
+          "rss_bytes": 83509248,
+          "virtual_bytes": 500637089792
+        },
+        "memory_loaded": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 37568512,
+          "physical_footprint_bytes": 16843376,
+          "rss_bytes": 37568512,
+          "virtual_bytes": 500637089792
+        },
+        "phase": "stages",
+        "pid": 38538,
+        "repetition": 0,
+        "total_ms": 124.155875
+      },
+      {
+        "count": 100000,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84295680,
+          "physical_footprint_bytes": 35635848,
+          "rss_bytes": 77070336,
+          "virtual_bytes": 500629929984
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 25788416,
+          "physical_footprint_bytes": 5554800,
+          "rss_bytes": 25788416,
+          "virtual_bytes": 500629929984
+        },
+        "phase": "conversion",
+        "pid": 38539,
+        "repetition": 0,
+        "total_ms": 143.515083
+      },
+      {
+        "compress_ms": 4.630583,
+        "compressed_bytes": 290368,
+        "count": 100000,
+        "encode_ms": 40.28375,
+        "encoded_bytes": 3605814,
+        "full_root_ms": 29.209459,
+        "load_ms": 49.452333,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 83787776,
+          "physical_footprint_bytes": 63029896,
+          "rss_bytes": 83787776,
+          "virtual_bytes": 500637597696
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 25788416,
+          "physical_footprint_bytes": 5538392,
+          "rss_bytes": 25788416,
+          "virtual_bytes": 500629913600
+        },
+        "memory_encoded": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 83673088,
+          "physical_footprint_bytes": 62947976,
+          "rss_bytes": 83673088,
+          "virtual_bytes": 500637597696
+        },
+        "memory_full_root": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 83558400,
+          "physical_footprint_bytes": 62849672,
+          "rss_bytes": 83558400,
+          "virtual_bytes": 500637433856
+        },
+        "memory_loaded": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 37584896,
+          "physical_footprint_bytes": 16859736,
+          "rss_bytes": 37584896,
+          "virtual_bytes": 500637433856
+        },
+        "phase": "stages",
+        "pid": 38540,
+        "repetition": 1,
+        "total_ms": 123.61375
+      },
+      {
+        "count": 100000,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84295680,
+          "physical_footprint_bytes": 35635848,
+          "rss_bytes": 77070336,
+          "virtual_bytes": 500629520384
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 25788416,
+          "physical_footprint_bytes": 5554800,
+          "rss_bytes": 25788416,
+          "virtual_bytes": 500629520384
+        },
+        "phase": "conversion",
+        "pid": 38541,
+        "repetition": 1,
+        "total_ms": 143.577375
+      },
+      {
+        "compress_ms": 4.665958,
+        "compressed_bytes": 290368,
+        "count": 100000,
+        "encode_ms": 40.1565,
+        "encoded_bytes": 3605814,
+        "full_root_ms": 29.310125,
+        "load_ms": 49.460292,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 83722240,
+          "physical_footprint_bytes": 62947952,
+          "rss_bytes": 83722240,
+          "virtual_bytes": 500637253632
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 25772032,
+          "physical_footprint_bytes": 5522008,
+          "rss_bytes": 25772032,
+          "virtual_bytes": 500629569536
+        },
+        "memory_encoded": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 83607552,
+          "physical_footprint_bytes": 62866032,
+          "rss_bytes": 83607552,
+          "virtual_bytes": 500637253632
+        },
+        "memory_full_root": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 83492864,
+          "physical_footprint_bytes": 62767728,
+          "rss_bytes": 83492864,
+          "virtual_bytes": 500637089792
+        },
+        "memory_loaded": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 37552128,
+          "physical_footprint_bytes": 16826968,
+          "rss_bytes": 37552128,
+          "virtual_bytes": 500637089792
+        },
+        "phase": "stages",
+        "pid": 38542,
+        "repetition": 2,
+        "total_ms": 123.6365
+      },
+      {
+        "count": 100000,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84295680,
+          "physical_footprint_bytes": 35635848,
+          "rss_bytes": 77070336,
+          "virtual_bytes": 500629422080
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 25804800,
+          "physical_footprint_bytes": 5571184,
+          "rss_bytes": 25804800,
+          "virtual_bytes": 500629422080
+        },
+        "phase": "conversion",
+        "pid": 38543,
+        "repetition": 2,
+        "total_ms": 142.137042
+      }
+    ]
+  },
+  "pre_prototype_gate": {
+    "recorded_before_production_changes": true,
+    "scenario": "native .nbt to .nbt conversion of the same generated inputs",
+    "minimum_peak_rss_saving_at_100000_blocks_bytes": 33554432,
+    "native_latency_budget": "No increase versus the corresponding baseline median at either size; strict comparison kept distinct from the memory result.",
+    "correctness": "Exact encoded bytes, unknown typed fields, limits/depth, empty-list tags, and failure before destination publication.",
+    "implementation_scope": "Reuse the existing NBTWriter traversal for one compact block record at a time; retain SNBT, compression and other format routes.",
+    "stop_conditions": [
+      "Less than the required absolute peak RSS reduction",
+      "Native conversion time regresses or comparison remains inconclusive",
+      "A second codec, persistent cache, or whole-tree layer is required",
+      "Loss of exact NBT bytes or existing rejection/publication rules"
+    ]
+  },
+  "resources": {
+    "free_bytes": 219682676736,
+    "build_bytes": 16855891968,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "diagnostics": [
+    {
+      "run": "build/dev/runs/20261111T210513.264576Z-0b5b1c/run.json",
+      "reason": "The shared Debug build caught the new fixture assigning a dictionary literal to NBTCompound. An explicit NBTCompound initializer fixed it before tests ran.",
+      "repeat": "No additional measurement run: the fixed test compiled in the shared Debug run, then the single optimized baseline above ran."
+    }
+  ],
+  "limits": [
+    "The 236.189 s runner time includes incremental package Release compilation; actual conversion medians are reported separately.",
+    "Each stage sample intentionally keeps the reconstructed root alive through compression; native conversion samples use the real production lifetime independently.",
+    "Kernel peak RSS belongs to each fresh child process; per-stage resident/footprint readings are endpoints, not sampled peaks.",
+    "Byte equality is checked after timing and the final memory reading.",
+    "No GUI/application run, new source checkout, external dependency or user-world changes.",
+    "One parent XCTest driver passed and validated twelve child processes; this is not thirteen independently selected runner cases."
+  ]
+}

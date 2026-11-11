@@ -42,7 +42,9 @@ let package = Package(
             path: "Engine/MapsCore/Tests"),
         .testTarget(
             name: "WorldFilesTests",
-            dependencies: ["Concurrency", "Document", "FileIO", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldFiles", "WorldModel"],
+            dependencies: [
+                "Concurrency", "Diagnostics", "Document", "FileIO", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldFiles", "WorldModel",
+            ],
             path: "Engine/WorldFiles/Tests"),
         .testTarget(
             name: "DocumentTests", dependencies: ["Document", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"],
