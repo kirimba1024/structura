@@ -1,0 +1,155 @@
+{
+  "date": "2026-11-11",
+  "scope": "AUD11-35: mounted native input monitor, gesture ownership and exact cancelled-preview restoration",
+  "status": "passed_with_targeted_followup",
+  "source_snapshot": {
+    "base_head": "1ad4b599ab5957ef7701b7df8cc30e3bce7a0502",
+    "sha256": "4527d8aed623b94e13fbe2084c778a3c287bef0adabcb419e7655ebfd435f20a",
+    "files": {
+      "Modules/Features/Editing/Composition/EntityDragSession.swift": "366df1e57fb17d0f32a259325488cf1abafc0a550b3d6caafd92919035eaffd6",
+      "Modules/Features/Editing/Sources/BlockTransformSession.swift": "22526a9701fd83c5bbfeb163965c339f24c6a9179537c74bc2fb31fa59260c7f",
+      "Modules/Shell/Sources/App/EditorInteractionHistory.swift": "186effbba3f60ccbb21e4e9468ab9befee40b9916afd03e1834f81f7468b8020",
+      "Modules/Shell/Sources/App/MetalViewport.swift": "5613d00580ad13dad226be9c6a202c9e2cc51b76b1bc445488352411554f4b2b",
+      "Modules/Shell/Tests/NativeEditorHistoryTests.swift": "d4a92a11ccf1b5842ce4135673885e32f7d62e327bb49d9c9c9badcfc4bc01f5",
+      "Modules/Shell/Tests/ToolGestureCancellationTests.swift": "7d78932c8dae0eb5d75302281d012b3c2b09049fe578bd6ab9e0c7f1eacad2ed",
+      "Modules/Shell/Tests/TransientInteractionTests.swift": "5e6ce633c713779c3343ef219331c1f2c3c352fbb7d0b3da3d31de5c631a6489"
+    }
+  },
+  "verification": {
+    "distinct_tests": 36,
+    "main_run_passed": 34,
+    "main_run_failed": 2,
+    "followup_passed": 2,
+    "followup_failed": 0,
+    "skipped": 0,
+    "production_unchanged_between_runs": true,
+    "changed_between_runs": [
+      "Modules/Shell/Tests/NativeEditorHistoryTests.swift",
+      "Modules/Shell/Tests/TransientInteractionTests.swift"
+    ]
+  },
+  "runs": [
+    {
+      "command": "test NativeEditorHistoryTests EditorInteractionHistoryTests EditorHistoryBoundaryTests ToolGestureCancellationTests TransformPreviewTests ViewportSelectionClickTests TransientInteractionTests --asan",
+      "status": "failed",
+      "pid": 78744,
+      "head": "e97329f7a673f3c6fd0db8f4aa70944df613293a",
+      "source_sha256": "f210511314137bb3f107c5a592fde5207bc2d729f941231897e1f454f8319e81",
+      "sources_unchanged": true,
+      "seconds": 102.458,
+      "directory": "<PROJECT>/build/dev/runs/20261111T153912.486612Z-7c9596",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 78758,
+          "status": "failed",
+          "seconds": 102.126,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 36,
+            "passedTests": 34,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 19,
+                "testIdentifierString": "NativeEditorHistoryTests/testControlTrackingFinishesWithoutADispatchedMouseUp()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeEditorHistoryTests/testControlTrackingFinishesWithoutADispatchedMouseUp",
+                "testName": "testControlTrackingFinishesWithoutADispatchedMouseUp()"
+              },
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"QuarterTurn\" - right click: false, axes: [WorldModel.BlockAxis.y, WorldModel.BlockAxis.x, WorldModel.BlockAxis.z]",
+                "targetName": "StructuraTests",
+                "testIdentifier": 32,
+                "testIdentifierString": "TransientInteractionTests/testEscapeAndRightClickCancelTheGestureBeforeClosingLightingAndIgnoreLateRelease()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/TransientInteractionTests/testEscapeAndRightClickCancelTheGestureBeforeClosingLightingAndIgnoreLateRelease",
+                "testName": "testEscapeAndRightClickCancelTheGestureBeforeClosingLightingAndIgnoreLateRelease()"
+              }
+            ]
+          },
+          "storage": {
+            "free_bytes": 197744443392,
+            "build_bytes": 16358821888,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T153912.486612Z-7c9596/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test NativeEditorHistoryTests/testControlTrackingFinishesWithoutADispatchedMouseUp TransientInteractionTests --asan",
+      "status": "passed",
+      "pid": 80355,
+      "head": "1ad4b599ab5957ef7701b7df8cc30e3bce7a0502",
+      "source_sha256": "4527d8aed623b94e13fbe2084c778a3c287bef0adabcb419e7655ebfd435f20a",
+      "sources_unchanged": true,
+      "seconds": 23.349,
+      "directory": "<PROJECT>/build/dev/runs/20261111T154321.689499Z-81d09f",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 80367,
+          "status": "passed",
+          "seconds": 23.025,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 197565366272,
+            "build_bytes": 16284495872,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T154321.689499Z-81d09f/tests.log"
+        }
+      ]
+    }
+  ],
+  "followup_reason": "Test-only fixes: rename the Objective-C action selector to invoke to avoid NSObject.perform overload selection; select the rotation axis required by the current gizmo UI in TransientInteractionTests.",
+  "covered": [
+    "A/B selection and repeated no-op; one resize drag; Move, Rotate, Mirror previews; Apply; all steps Undo/Redo; branch after Undo; camera/hover exclusion.",
+    "Exact selection, preview applicability, history cursor, world state digest, dirty state and unchanged source bytes.",
+    "Return/Tab finish ordinary bound text; coordinate Return commits while Tab/Escape discard according to the existing UI contract.",
+    "Unmatched key-up and foreign-window text/focus notifications do not finish the active gesture.",
+    "Own-window focus loss, menu completion, application deactivation and dismantle finish input; late release after document replacement leaves the new recorder unchanged.",
+    "Escape before release restores both empty and existing Preview without a history entry; body dragging restores exact preview identity.",
+    "A controlled NSControl consumes queued mouse-up via eventTracking without dispatching it; subsequent default-runloop completion and consecutive presses create one history entry each."
+  ],
+  "limits": [
+    "Hidden AppKit windows only; ordering is disabled and isKeyWindow/isMainWindow are supplied by the fixture.",
+    "NSEvent goes through NSApplication.sendEvent and the mounted production monitor. The hidden fixture explicitly forwards undelivered keys to NSWindow.sendEvent and mouse events through hit-test to native view handlers.",
+    "Menus use real NSApplication.sendAction but completion/focus notifications are posted by the test. The tracking control is a test model; stock NSButton/sliders and WindowServer routing are not verified.",
+    "No visible-window focus acceptance, hardware input, OS event routing, TSan, Release or full-project matrix. No claim that every possible interaction is bug-free."
+  ],
+  "earlier_attempts": [
+    {
+      "run": "20261111T152652.755863Z-5ee411",
+      "result": "29 of 35 passed",
+      "reason": "Hidden NSApplication routing did not deliver input to the window; recorder monitoring worked. Fixture gained explicit headless forwarding."
+    },
+    {
+      "run": "20261111T153012.572003Z-7c65b6",
+      "result": "2 of 6 passed; shared snapshot changed",
+      "reason": "Mouse delivery still required explicit hit-test dispatch; coordinate Tab expectation conflicted with the existing Return-only contract."
+    },
+    {
+      "run": "20261111T153350.055746Z-1b221b",
+      "result": "4 of 6 passed",
+      "reason": "Reproduced extra history entry after cancelled drag; hidden stock button did not track. Fixed exact preview restoration and introduced a controlled tracking model."
+    },
+    {
+      "run": "20261111T153912.486612Z-7c9596",
+      "result": "34 of 36 passed",
+      "reason": "Test target selector collided with NSObject.perform; diagnostic reported NSForwarding selector mismatch. The added legacy rotation test did not select an axis. Both corrected in the targeted follow-up."
+    }
+  ],
+  "storage": "Shared Debug/ASan cache, at most two build jobs. Temporary diagnostic export removed after extracting the selector mismatch; no additional project tree or retained archive."
+}

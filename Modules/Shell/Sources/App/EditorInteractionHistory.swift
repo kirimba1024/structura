@@ -413,58 +413,134 @@ import WorldModel
 struct EditorHistoryInput: NSViewRepresentable {
     let session: DocumentSession
     final class InputView: NSView {
-        weak var history: EditorInteractionHistory?
+        weak var session: DocumentSession?
+        var history: EditorInteractionHistory? { session?.interactionHistory }
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
     }
-    final class Coordinator {
+    @MainActor final class Coordinator {
         var monitor: Any?
-        var observer: NSObjectProtocol?
         var inputObservers: [NSObjectProtocol] = []
+        private weak var history: EditorInteractionHistory?
+        private var mouseGesture: UUID?
+        private var pressedKeys = Set<UInt16>()
+
+        func bind(_ next: EditorInteractionHistory?) {
+            guard history !== next else { return }
+            finish()
+            history = next
+        }
+
+        func finish() {
+            mouseGesture = nil
+            pressedKeys.removeAll()
+            history?.finishInput()
+        }
+
+        func receive(_ event: NSEvent, in view: InputView) {
+            guard let window = view.window, event.window === window else { return }
+            bind(view.history)
+            guard let history else { return }
+            switch event.type {
+            case .leftMouseDown:
+                endMouse()
+                let gesture = UUID()
+                mouseGesture = gesture
+                history.beginGesture()
+                if tracksMouse(in: window, at: event.locationInWindow) {
+                    RunLoop.main.perform(inModes: [.default]) { [weak self] in
+                        MainActor.assumeIsolated {
+                            guard self?.mouseGesture == gesture else { return }
+                            self?.endMouse()
+                        }
+                    }
+                }
+            case .leftMouseUp:
+                endMouse()
+            case .keyDown:
+                if event.modifierFlags.contains(.command) {
+                    finish()
+                    history.flush()
+                } else if let text = window.firstResponder as? NSTextView {
+                    if text.isFieldEditor && (event.keyCode == 36 || event.keyCode == 48) { history.endText() } else { history.beginText() }
+                } else if !event.isARepeat, pressedKeys.insert(event.keyCode).inserted {
+                    history.beginGesture()
+                }
+            case .keyUp:
+                if pressedKeys.remove(event.keyCode) != nil { history.endGesture() }
+            default: break
+            }
+        }
+
+        private func endMouse() {
+            guard mouseGesture != nil else { return }
+            mouseGesture = nil
+            history?.endGesture()
+        }
+
+        private func tracksMouse(in window: NSWindow, at point: CGPoint) -> Bool {
+            guard let content = window.contentView else { return false }
+            var target = content.hitTest(content.superview?.convert(point, from: nil) ?? point)
+            while let view = target {
+                if view is NSControl { return true }
+                target = view.superview
+            }
+            return false
+        }
+
+        func receive(_ name: Notification.Name, sourceView: NSView?, sourceWindow: NSWindow?, in view: InputView) {
+            guard let window = view.window else { return }
+            switch name {
+            case NSText.didEndEditingNotification:
+                guard sourceView?.window === window else { return }
+                bind(view.history)
+                history?.endText()
+                return
+            case NSWindow.didResignKeyNotification:
+                guard sourceWindow === window else { return }
+            case NSMenu.didEndTrackingNotification:
+                guard window.isKeyWindow || window.isMainWindow else { return }
+            default: break
+            }
+            bind(view.history)
+            finish()
+        }
     }
     func makeCoordinator() -> Coordinator { Coordinator() }
     func makeNSView(context: Context) -> InputView {
         let view = InputView()
-        view.history = session.interactionHistory
-        context.coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp, .keyDown, .keyUp]) { [weak view] event in
+        view.session = session
+        let coordinator = context.coordinator
+        coordinator.bind(view.history)
+        coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp, .keyDown, .keyUp]) {
+            [weak view, weak coordinator] event in
             MainActor.assumeIsolated {
-                guard let view, let window = view.window, event.window === window, let history = view.history else { return }
-                switch event.type {
-                case .leftMouseDown: history.beginGesture()
-                case .leftMouseUp: history.endGesture()
-                case .keyDown:
-                    if event.modifierFlags.contains(.command) {
-                        history.finishInput()
-                        history.flush()
-                    } else if let text = window.firstResponder as? NSTextView {
-                        if text.isFieldEditor && (event.keyCode == 36 || event.keyCode == 48) { history.endText() } else { history.beginText() }
-                    } else if !event.isARepeat {
-                        history.beginGesture()
-                    }
-                case .keyUp: history.endGesture()
-                default: break
-                }
+                if let view { coordinator?.receive(event, in: view) }
             }
             return event
         }
-        context.coordinator.observer = NotificationCenter.default.addObserver(forName: NSText.didEndEditingNotification, object: nil, queue: .main) {
-            [weak view] _ in
-            MainActor.assumeIsolated {
-                view?.history?.endText()
-            }
-        }
-        for name in [NSMenu.didEndTrackingNotification, NSWindow.didResignKeyNotification, NSApplication.didResignActiveNotification] {
-            context.coordinator.inputObservers.append(
-                NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak view] _ in
-                    MainActor.assumeIsolated { view?.history?.finishInput() }
+        for name in [
+            NSText.didEndEditingNotification, NSMenu.didEndTrackingNotification, NSWindow.didResignKeyNotification, NSApplication.didResignActiveNotification,
+        ] {
+            coordinator.inputObservers.append(
+                NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak view, weak coordinator] notification in
+                    let name = notification.name
+                    let sourceView = notification.object as? NSView
+                    let sourceWindow = notification.object as? NSWindow
+                    MainActor.assumeIsolated {
+                        if let view { coordinator?.receive(name, sourceView: sourceView, sourceWindow: sourceWindow, in: view) }
+                    }
                 })
         }
         return view
     }
-    func updateNSView(_ view: InputView, context: Context) { view.history = session.interactionHistory }
+    func updateNSView(_ view: InputView, context: Context) {
+        view.session = session
+        context.coordinator.bind(view.history)
+    }
     static func dismantleNSView(_ view: InputView, coordinator: Coordinator) {
         if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
-        if let observer = coordinator.observer { NotificationCenter.default.removeObserver(observer) }
         for observer in coordinator.inputObservers { NotificationCenter.default.removeObserver(observer) }
-        view.history?.endText()
+        coordinator.finish()
+        view.session = nil
     }
 }

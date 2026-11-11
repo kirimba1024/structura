@@ -33,18 +33,12 @@ import simd
         guard editing.brushModel.pointerTool == .select, !editing.busy else { return }
         self.editing = editing
         self.session = session
-        let preview = editing.preview
+        let preview = editing.previewHistoryState
         let checkpoint = session.map { session in session.entityTransform.checkpoint(in: session) }
-        let transform = editing.blockTransform.checkpoint
         restore = { [weak editing] in
             guard let editing else { return }
-            if let transform {
-                editing.blockTransform.restore(transform, in: editing)
-                return
-            }
-            editing.blockTransform.cancel()
             checkpoint?()
-            editing.replacePreview(preview, accepting: editing.pendingNBTDraft)
+            editing.restorePreviewHistory(preview)
         }
         if let placed = editing.preview?.placement {
             let bounds = placed.selection

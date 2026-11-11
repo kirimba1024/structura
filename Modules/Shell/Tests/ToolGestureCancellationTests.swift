@@ -116,6 +116,7 @@ import simd
         editing.copy(.move)
         await editing.waitForAction()
         let initial = try XCTUnwrap(editing.preview?.placement)
+        let preview = editing.previewHistoryState
         let revision = await editing.document.revision
         session.entityDrag.begin(BlockRay(origin: SIMD3(4.5, 5, 4.5), direction: SIMD3(0, -1, 0)), editing: editing, session: session)
         session.entityDrag.move(BlockRay(origin: SIMD3(12.5, 5, 4.5), direction: SIMD3(0, -1, 0)))
@@ -128,6 +129,7 @@ import simd
         XCTAssertEqual(editing.preview?.placement?.origin, initial.origin)
         XCTAssertEqual(editing.preview?.placement?.clipboard.indices, initial.clipboard.indices)
         XCTAssertEqual(editing.preview?.placement?.clipboard.entities, initial.clipboard.entities)
+        XCTAssertEqual(editing.previewHistoryState, preview)
         let after = await editing.document.revision
         XCTAssertEqual(after, revision)
         await session.shutdown()

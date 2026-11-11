@@ -328,12 +328,6 @@ import WorldModel
         return true
     }
 
-    package func restore(_ checkpoint: GridTransform, in editing: EditingSession) {
-        guard reference != nil else { return }
-        freeze()
-        render(checkpoint, in: editing)
-    }
-
     package func freeze() {
         finishing?.cancel()
         finishing = nil

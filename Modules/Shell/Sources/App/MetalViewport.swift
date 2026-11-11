@@ -157,19 +157,13 @@ private struct SceneBackdropState: Equatable {
             trackpadRotation.cancel()
             selectionHandles.cancelGesture()
             gizmoRotation = editing.blockTransform.rotation
-            let preview = editing.preview
-            let checkpoint = editing.blockTransform.checkpoint
+            let preview = editing.previewHistoryState
             let restoreEntity = session.entityTransform.checkpoint(in: session)
             restoreGizmo = { [weak editing] in
                 guard let editing else { return }
                 editing.cancelGroupMovement()
-                if let checkpoint {
-                    editing.blockTransform.restore(checkpoint, in: editing)
-                    return
-                }
-                editing.blockTransform.cancel()
                 restoreEntity()
-                editing.replacePreview(preview, accepting: editing.pendingNBTDraft)
+                editing.restorePreviewHistory(preview)
             }
             session.startSelecting()
         }
@@ -290,9 +284,11 @@ private struct SceneBackdropState: Equatable {
         }
         for name in [NSWindow.didResignKeyNotification, NSApplication.willResignActiveNotification, NSApplication.willTerminateNotification] {
             notifications.append(
-                NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
+                    let applicationEvent = notification.name != NSWindow.didResignKeyNotification
+                    let source = notification.object as? NSWindow
                     Task { @MainActor in
-                        guard let self, self.ownsInput else { return }
+                        guard let self, self.ownsInput, let window = self.window, applicationEvent || source === window else { return }
                         self.clearViewportHover()
                         self.session.releaseInput()
                         self.trackpadRotation.cancel()

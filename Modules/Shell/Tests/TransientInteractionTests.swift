@@ -32,6 +32,7 @@ import simd
         for rightClick in [false, true] {
             await editing.rotationWork.wait()
             view.updateGizmo(camera: camera)
+            view.gizmo.selectAxis(.y)
             let turn = try XCTUnwrap(view.gizmo.quarterTurns.first, "right click: \(rightClick), axes: \(editing.rotationAxes)")
             view.gizmo.mouseDown(with: try mouse(.leftMouseDown, point: turn.point))
             XCTAssertTrue(view.gizmo.isDragging)
