@@ -154,6 +154,88 @@ import simd
         }
     }
 
+    func testBrushGrowthThroughAllSixFacesInBothModes() async throws {
+        for immediately in [false, true] {
+            let fixture = try EditorFeedbackFixture()
+            defer { fixture.remove() }
+            await fixture.open()
+            fixture.session.editing?.clear()
+            fixture.session.showIsolate()
+            await fixture.session.workshop.waitUntilReady()
+            let room = try XCTUnwrap(fixture.session.workshop.activeEditor)
+            let editing = try XCTUnwrap(room.editing)
+            let before = try XCTUnwrap(editing.documentBounds)
+            room.choosePointerTool(.paint)
+            editing.brushModel.brushRadius = 0
+            editing.brushModel.placeBlocks = true
+            editing.materialModel.blockIdentifier = "minecraft:stone"
+            editing.setApplyImmediately(immediately)
+            for axis in 0..<3 {
+                for direction in [-1, 1] {
+                    var coordinate = SIMD3(before.lower.x, before.lower.y, before.lower.z)
+                    coordinate[axis] = direction < 0 ? coordinate[axis] - 2 : [before.upper.x, before.upper.y, before.upper.z][axis] + 2
+                    let point = BlockPosition(x: coordinate.x, y: coordinate.y, z: coordinate.z)
+                    let expected = before.union(BlockSelection(point, point))
+                    editing.brushModel.planeY = point.y
+                    editing.hoverBrush(at: point)
+                    await editing.brushHoverWork.wait()
+                    XCTAssertEqual(editing.schematicExpansion, expected)
+                    XCTAssertEqual(editing.documentBounds, before)
+                    let ray = BlockRay(origin: point.vector + SIMD3(0.5, 10, 0.5), direction: SIMD3(0, -1, 0))
+                    editing.beginStroke(ray)
+                    editing.releaseStroke(ray)
+                    await editing.waitForStroke()
+                    await editing.waitForAction()
+                    if !immediately {
+                        XCTAssertEqual(editing.documentBounds, before)
+                        XCTAssertEqual(editing.schematicExpansion, expected)
+                        editing.apply()
+                        await editing.waitForAction()
+                    }
+                    XCTAssertEqual(editing.documentBounds, expected)
+                    XCTAssertNil(editing.schematicExpansion)
+                    let value = try await editing.document.readSelection(BlockSelection(point, point))
+                    XCTAssertEqual(value.state(.zero)?.name, "minecraft:stone")
+                    editing.hoverBrush(at: nil)
+                    editing.undo()
+                    await editing.waitForAction()
+                    XCTAssertEqual(editing.documentBounds, before)
+                }
+            }
+            await fixture.session.shutdown()
+        }
+    }
+
+    func testMixedSchematicKeepsItsBoundsAcrossSelectPaintAndErase() async throws {
+        let fixture = try EditorFeedbackFixture(entityID: "minecraft:pig")
+        defer { fixture.remove() }
+        await fixture.open()
+        let source = try XCTUnwrap(fixture.session.editing)
+        source.select(try XCTUnwrap(source.documentBounds))
+        fixture.session.isolateSelection()
+        await fixture.session.workshop.waitUntilReady()
+        let room = try XCTUnwrap(fixture.session.workshop.activeEditor)
+        let editing = try XCTUnwrap(room.editing)
+        let bounds = try XCTUnwrap(editing.documentBounds)
+        let copied = try await editing.document.readSelection(bounds)
+        XCTAssertFalse(copied.entities?.isEmpty ?? true)
+        XCTAssertTrue(copied.indices.contains { $0 != BlockClipboard.omitted && !copied.palette[Int($0)].isAir })
+        let viewport = MetalViewport(session: room)
+        viewport.frame = CGRect(x: 0, y: 0, width: 512, height: 384)
+        let texture = try SceneCapture.texture(in: room, width: 512, height: 384)
+        let camera = CameraSnapshot(position: SIMD3(20, 12, -10), forward: simd_normalize(SIMD3<Float>(-12, -10, 14)), aspect: 4 / 3, inputAt: nil)
+        for tool: PointerTool in [.select, .paint, .erase] {
+            room.choosePointerTool(tool)
+            let frame = viewport.sceneFrame(texture: texture, camera: camera)
+            XCTAssertEqual(frame.guides?.structureBounds, bounds)
+            XCTAssertNil(frame.guides?.expansion)
+            XCTAssertNil(frame.bounds)
+        }
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        await fixture.session.shutdown()
+    }
+
     func testBoundsAndExpansionHaveDistinctPixelsFromSelectionAndClearWithoutResidue() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let renderer = try MetalRenderer(device: device, materials: TestResources.java1211Materials(), openedAt: 0)

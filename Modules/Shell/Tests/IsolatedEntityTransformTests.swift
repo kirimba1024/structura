@@ -62,6 +62,9 @@ import XCTest
         let beforeApply = await editing.document.snapshot()
         XCTAssertEqual(beforeApply.stateDigest, before.stateDigest)
         XCTAssertEqual(editing.documentBounds, originalBounds)
+        let target = try BlockPosition.containing(pose.position)
+        let grown = originalBounds.union(BlockSelection(target, target))
+        XCTAssertEqual(editing.schematicExpansion, grown)
         if immediately {
             room.entityTransform.finishGesture(in: room)
         } else {
@@ -75,9 +78,8 @@ import XCTest
             editing.apply()
         }
         await editing.waitForAction()
-        let target = try BlockPosition.containing(pose.position)
-        let grown = originalBounds.union(BlockSelection(target, target))
         XCTAssertEqual(editing.documentBounds, grown)
+        XCTAssertNil(editing.schematicExpansion)
         XCTAssertEqual(editing.selectedEntity?.position, pose.position)
         let moved = try XCTUnwrap(editing.selectedEntity)
         XCTAssertEqual(moved.data["UUID"], ghast.data["UUID"])
