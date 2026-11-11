@@ -27,6 +27,11 @@ struct TargetMiniInspector: View {
                     model: preview.model != nil && !preview.running && preview.message.isEmpty
                         ? AnyView(TargetModelView(session: session, preview: preview).id(preview.modelID).allowsHitTesting(false)) : nil,
                     retainTarget: { inspection.presentingDetails = $0 })
+            } else if !inspection.label.isEmpty {
+                Text(inspection.label).font(Appearance.note).lineLimit(3).multilineTextAlignment(.center)
+                    .padding(6).frame(width: Self.width).modifier(SceneReadoutAppearance())
+                    .hoverHint(inspection.label).accessibilityLabel(inspection.label).accessibilityIdentifier("inspectionStatus")
+                    .allowsHitTesting(false)
             }
         }
     }

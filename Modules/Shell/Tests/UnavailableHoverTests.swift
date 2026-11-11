@@ -1,6 +1,9 @@
+import AppKit
 import Document
 import Inspection
 import Meshing
+import PixelUI
+import SwiftUI
 import Voxel
 import WorldModel
 import XCTest
@@ -52,6 +55,42 @@ import XCTest
             XCTAssertNil(inspection.block)
         }
     }
+
+    func testUnavailableStatusIsVisibleInTheCursorHUDAndClearsWithTheTarget() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        session.startSelecting()
+        session.maps.shown = false
+        XCTAssertTrue(session.cursorMode)
+        let inspection = session.inspection
+        inspection.connect(WorldDocument(world: URL(fileURLWithPath: "/in-memory/unavailable-hud")) { _ in nil })
+        inspection.update(ray(17.5), entities: false)
+        await inspection.waitUntilIdle()
+        let host = NSHostingView(rootView: TargetMiniInspector(session: session, inspection: inspection, preview: inspection.preview))
+        host.frame = CGRect(x: 0, y: 0, width: TargetMiniInspector.width, height: TargetMiniInspector.maximumHeight)
+        func hints(_ view: NSView) -> [HoverHintTarget] {
+            ([view] + view.subviews.flatMap(descendants)).compactMap { $0 as? HoverHintTarget }
+        }
+        await waitForLayout(host, until: { _ in hints(host).contains { $0.accessibilityHelp() == "Terrain is unavailable here" } })
+        let status = try XCTUnwrap(hints(host).first { $0.accessibilityHelp() == "Terrain is unavailable here" })
+        let frame = status.convert(status.bounds, to: host)
+        XCTAssertGreaterThan(frame.width, 0)
+        XCTAssertGreaterThan(frame.height, 0)
+        XCTAssertTrue(host.bounds.insetBy(dx: -1, dy: -1).contains(frame))
+        if let path = ProcessInfo.processInfo.environment["STRUCTURA_HOVER_CAPTURE"] {
+            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: bitmap)
+            try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to: URL(fileURLWithPath: path))
+        }
+        inspection.clear()
+        await waitForLayout(host, until: { _ in hints(host).allSatisfy { $0.accessibilityHelp() != "Terrain is unavailable here" } })
+        XCTAssertFalse(hints(host).contains { $0.accessibilityHelp() == "Terrain is unavailable here" })
+        await session.shutdown()
+    }
+
+    private func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
 
     func testLateUnavailableReadCannotReplaceTheTargetFromANewDocument() async throws {
         let began = expectation(description: "Old read started")
