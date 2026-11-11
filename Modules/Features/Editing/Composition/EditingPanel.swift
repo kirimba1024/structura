@@ -88,23 +88,23 @@ struct EditingPanel: View {
                     )
             }
             Text("To block state and ID").font(Appearance.note)
-            TextField("Target block", text: $editing[dynamicMember: \.materialModel.blockIdentifier]).modifier(PixelTextFieldAppearance())
+            TextField("Target block", text: $editing[dynamicMember: \.materialModel.replacement.blockIdentifier]).modifier(PixelTextFieldAppearance())
             Text(editing.previewDetail).font(Appearance.note).foregroundStyle(editing.previewFailure == nil ? Appearance.ink : .red)
                 .frame(maxWidth: .infinity, minHeight: 36, alignment: .topLeading).fixedSize(horizontal: false, vertical: true)
             Section("Block state") {
                 IconActionButton(
                     "eyedropper", title: "Pick selected block",
-                    detail: "Use the block at corner A as the brush material. The middle mouse button samples the block under the pointer. No blocks change."
-                ) { editing.sampleBlock() }
+                    detail: "Use the block at corner A as the replacement destination. Paint keeps its own material. No blocks change."
+                ) { editing.sampleBlock(forReplacement: true) }
                 HStack {
                     if !editing.materialModel.recentMaterials.isEmpty {
                         Menu("Recent") {
-                            ForEach(editing.materialModel.recentMaterials, id: \.self) { name in Button(name) { editing.chooseMaterial(name) } }
+                            ForEach(editing.materialModel.recentMaterials, id: \.self) { name in Button(name) { editing.chooseReplacementMaterial(name) } }
                         }
                     }
                     if let result = editing.currentAnalysis, !result.usedMaterials.isEmpty {
                         Menu("Used here") {
-                            ForEach(result.usedMaterials, id: \.self) { name in Button(name.minecraftPath) { editing.chooseMaterial(name) } }
+                            ForEach(result.usedMaterials, id: \.self) { name in Button(name.minecraftPath) { editing.chooseReplacementMaterial(name) } }
                         }.hoverHint("Blocks found by the last Analyze selection, most used first")
                     }
                 }
@@ -152,15 +152,20 @@ struct EditingPanel: View {
                     ) { editing.proposeExtrude() }
                 }
                 .hoverHint("Extrude\nRepeat a one-block-thick selection along the chosen axis.")
-                TextField("Only: stone | dirt & y=0..64", text: $editing[dynamicMember: \.materialModel.filterExpression]).modifier(PixelTextFieldAppearance())
-                    .hoverHint("Conditions\nair, solid, nbt, @property=value; ! excludes, & combines, | accepts either.")
-                TextField(text: $editing[dynamicMember: \.materialModel.mixture], prompt: Text(verbatim: "Mix: 3*stone; 1*dirt")) { Text("Mixture") }.modifier(
+                TextField("Only: stone | dirt & y=0..64", text: $editing[dynamicMember: \.materialModel.replacement.filterExpression]).modifier(
+                    PixelTextFieldAppearance()
+                )
+                .hoverHint("Conditions\nair, solid, nbt, @property=value; ! excludes, & combines, | accepts either.")
+                TextField(text: $editing[dynamicMember: \.materialModel.replacement.mixture], prompt: Text(verbatim: "Mix: 3*stone; 1*dirt")) {
+                    Text("Mixture")
+                }.modifier(
                     PixelTextFieldAppearance())
                 HStack {
                     PixelPicker(
-                        title: "Material distribution", selection: $editing[dynamicMember: \.materialModel.gradient], values: ["Random", "X", "Y", "Z"],
+                        title: "Material distribution", selection: $editing[dynamicMember: \.materialModel.replacement.gradient],
+                        values: ["Random", "X", "Y", "Z"],
                         label: { $0 })
-                    TextField("", value: $editing[dynamicMember: \.materialModel.mixtureSeed], formatter: Formatter.blockCoordinate).modifier(
+                    TextField("", value: $editing[dynamicMember: \.materialModel.replacement.mixtureSeed], formatter: Formatter.blockCoordinate).modifier(
                         PixelTextFieldAppearance()
                     ).frame(width: 72).hoverHint("Mixture seed\nUse the same number to repeat a random material distribution.")
                 }

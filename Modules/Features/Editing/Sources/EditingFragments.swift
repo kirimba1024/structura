@@ -33,9 +33,9 @@ extension EditingSession {
         }
     }
 
-    package func refreshFragments() {
+    package func refreshFragments(at directory: URL = FragmentLibrary.directory, legacy: URL = FragmentLibrary.legacyDirectory) {
         fileAction("Reading fragments…", kind: .preparation) {
-            let catalog = try await self.files.runCancellable { check in try FragmentLibrary.catalog(check: check) }
+            let catalog = try await self.files.runCancellable { check in try FragmentLibrary.catalog(at: directory, legacy: legacy, check: check) }
             guard !self.retired, !Task.isCancelled else { throw CancellationError() }
             self.installFragments(catalog, message: "\(catalog.items.count) saved fragments, including compatible legacy fragments")
         }
@@ -76,6 +76,6 @@ extension EditingSession {
         fragments = catalog.items
         statusModel.fileMessage = message
         if !catalog.issues.isEmpty { statusModel.fileMessage += " · \(catalog.issues.count) unreadable files" }
-        for issue in catalog.issues { issues?.report("Unable to read fragment: " + issue.description) }
+        for issue in catalog.issues { issues?.report("Unable to read fragment: " + issue.file.path + ": " + issue.message) }
     }
 }

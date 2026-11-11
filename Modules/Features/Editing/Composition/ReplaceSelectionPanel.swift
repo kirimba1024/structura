@@ -52,17 +52,17 @@ struct ReplaceSelectionPanel: View {
                 HStack(spacing: Appearance.grid) {
                     ResourcePicker(
                         identifier: Binding(
-                            get: { editing.materialModel.blockIdentifier },
+                            get: { editing.materialModel.replacement.blockIdentifier },
                             set: {
-                                editing.materialModel.blockIdentifier = $0
-                                editing.materialModel.mixture = ""
+                                editing.materialModel.replacement.blockIdentifier = $0
+                                editing.materialModel.replacement.mixture = ""
                             }), materials: editing.exportMaterials, kind: "block", catalogFirst: true, showsIdentifier: false)
                     IconActionButton(
                         "eraser", title: "Air", detail: "Clear matching blocks in the selected area.",
-                        selected: editing.materialModel.blockIdentifier == "minecraft:air"
+                        selected: editing.materialModel.replacement.blockIdentifier == "minecraft:air"
                     ) {
-                        editing.materialModel.blockIdentifier = "minecraft:air"
-                        editing.materialModel.mixture = ""
+                        editing.materialModel.replacement.blockIdentifier = "minecraft:air"
+                        editing.materialModel.replacement.mixture = ""
                     }.accessibilityLabel("Replace with Air")
                 }
             }.disabled(reason: unavailable)

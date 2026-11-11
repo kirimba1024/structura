@@ -34,7 +34,7 @@ import XCTest
         let original = try await editing.document.readSelection(value.selection(at: point))
         editing.projections.shown = true
         editing.materialModel.replaceIdentifier = "oak_sign"
-        editing.materialModel.blockIdentifier = "spruce_sign"
+        editing.materialModel.replacement.blockIdentifier = "spruce_sign"
         editing.materialModel.replaceMatch = .material
         editing.propose(erase: false, replace: true)
         await editing.previewWork.wait()
@@ -70,8 +70,8 @@ import XCTest
         await editing.waitForSelection()
         editing.projections.shown = true
         editing.materialModel.replaceIdentifier = "stone"
-        editing.materialModel.blockIdentifier = "glass"
-        editing.materialModel.mixture = "1 * dirt; 1 * gold_block"
+        editing.materialModel.replacement.blockIdentifier = "glass"
+        editing.materialModel.replacement.mixture = "1 * dirt; 1 * gold_block"
         editing.materialModel.replaceMatch = .exactState
         editing.propose(erase: false, replace: true)
         await editing.previewWork.wait()
@@ -109,6 +109,7 @@ import XCTest
         XCTAssertEqual(editing.projections.composition?.materials.map(\.id), ["minecraft:stone"])
         for mode in ReplaceMatchMode.allCases {
             editing.materialModel.replaceIdentifier = "stone"
+            editing.materialModel.replacement.blockIdentifier = "gold_block"
             editing.materialModel.blockIdentifier = "gold_block"
             editing.materialModel.replaceMatch = mode
             for replace in [false, true] {

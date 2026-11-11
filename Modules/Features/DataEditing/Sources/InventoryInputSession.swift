@@ -5,7 +5,8 @@ import Observation
 import WorldModel
 
 @Observable @MainActor package final class InventoryInputSession {
-    package init() {}
+    package let roots: NBTRootSession
+    package init(roots: NBTRootSession = NBTRootSession()) { self.roots = roots }
     package struct Target: Hashable, Sendable {
         package let key: String
         package let path: [NBTPath.Component]
@@ -41,7 +42,7 @@ import WorldModel
     package func editor(key: String, path: [NBTPath.Component], dataVersion: Int, equipment: Bool = false) -> InventorySlotSession {
         let target = Target(key: key, path: path, dataVersion: dataVersion, equipment: equipment)
         if let editor = editors[target] { return editor }
-        let editor = InventorySlotSession(worker: Self.worker, equipment: equipment)
+        let editor = InventorySlotSession(worker: Self.worker, equipment: equipment, roots: roots)
         editor.changed = { [weak self] in self?.changed?() }
         editors[target] = editor
         return editor
@@ -66,17 +67,17 @@ import WorldModel
         for target in editors.keys.sorted(by: { $0.name < $1.name }) {
             guard let editor = editors[target], editor.hasInputChanges else { continue }
             try Task.checkCancellation()
-            guard current() == expected else { throw WorldError.invalid("The inventory source changed; review it and try again.") }
+            guard current().utf8.elementsEqual(expected.utf8) else { throw WorldError.invalid("The inventory source changed; review it and try again.") }
             editor.acceptInput(
                 source: expected, key: target.key, path: target.path, dataVersion: target.dataVersion, acceptance: "", current: current,
                 accept: { value in
-                    guard current() == expected else { return }
+                    guard current().utf8.elementsEqual(expected.utf8) else { return }
                     accept(value)
                     expected = value
                 })
             await editor.waitUntilIdle()
             try Task.checkCancellation()
-            guard current() == expected else { throw WorldError.invalid("The inventory source changed; review it and try again.") }
+            guard current().utf8.elementsEqual(expected.utf8) else { throw WorldError.invalid("The inventory source changed; review it and try again.") }
             guard !editor.hasInputChanges else {
                 throw WorldError.invalid(
                     target.name + " · " + (editor.message.isEmpty ? "New input is waiting; review this slot and try again." : editor.message))

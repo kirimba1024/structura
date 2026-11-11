@@ -13,7 +13,7 @@ package struct NBTPropertiesPanel: View {
     package var focusPath: [NBTPath.Component]?
     package var scrolls = true
     private struct Request: Equatable {
-        let text: String
+        let text: NBTString
         let entities: Bool
         let player: Bool
         let version: Int
@@ -25,7 +25,7 @@ package struct NBTPropertiesPanel: View {
         Group {
             if scrolls { ScrollView { content } } else { content }
         }.disabled(input.busy)
-            .task(id: Request(text: text, entities: entities, player: player, version: dataVersion, path: focusPath)) {
+            .task(id: Request(text: NBTString(text), entities: entities, player: player, version: dataVersion, path: focusPath)) {
                 await input.refresh(text, entities: entities, player: player, dataVersion: dataVersion, focusPath: focusPath)
             }
     }

@@ -1,0 +1,683 @@
+{
+  "date": "2026-11-11",
+  "phase": "AUD11-26..32 and independent Paint/Replace settings",
+  "status": "passed",
+  "implementation_base_commit": "c051795cab6eb954bb438b4f3526b5eaea470354",
+  "final_source_sha256": "15d3a39b7ddf67a36948aeaa97f39b22d3e469d29a9efc92cbf9ad14a9347e80",
+  "coverage": {
+    "AUD11-26": "Reject conflicting normal source dimensions before scene indexing; all four turns; Open preserves previous result; historical rendered geometry keeps its baseline.",
+    "AUD11-27": "Nonblocking collection lock held by another Python process; marks and notes unchanged on busy; worker remains usable; manual retry succeeds; stale digest rejected.",
+    "AUD11-28": "Malformed legacy pointer and missing record report exact absolute paths through Issues while valid and foreign records remain independent; inputs unchanged.",
+    "AUD11-29": "Immutable validated JigsawPart constructors and decoder; forged derived fields cannot suppress findings; no repeat construction in project verification; 5/32 paired template scenarios.",
+    "AUD11-30": "One exact UTF8 root per current draft/profile/template; shared in-flight reads; typed updates; invalid Raw; late/cancelled consumers; 64KiB/1MiB and 20 form/inventory switches; only current root retained across 20 targets; native tree expansion survives publication.",
+    "AUD11-31": "Validated grid data published before icon work; batches of two on existing worker; bounded 256 ID cache; missing icons preserve slots; cold/warm 27 items; material replacement retains Count/ID; cancelled result discarded.",
+    "AUD11-32": "Validated ordered entity list reused by edit preparation and EntityNBTEdit; passengers, duplicates, anonymous roots, storage owners, NBT types and rejection limits preserved; 0/100/5000 paired scenarios.",
+    "UX11-00_partial": "Independent Paint and Replace destinations/conditions/mixtures, existing independent Paste predicate, selecting a single Paint block clears only its mixture; active Paint condition has visible clear action; shared history and actual edited cells verified."
+  },
+  "checks": {
+    "package": {
+      "unique_passed": 154,
+      "unique_skipped": 1,
+      "skipped": [
+        "JigsawCoreTests.JigsawMeasurementsTests/testHundredPartsThousandConnectors"
+      ],
+      "skip_reason": "Existing opt-in Release measurement STRUCTURA_JIGSAW_MEASURE was intentionally not enabled.",
+      "classes": {
+        "DataEditingTests.InventoryChoiceTests": 5,
+        "DataEditingTests.InventoryItemCopySessionTests": 4,
+        "DataEditingTests.InventoryOwnerAuditTests": 6,
+        "DataEditingTests.InventoryPendingUpdateTests": 7,
+        "DataEditingTests.InventorySlotSessionTests": 18,
+        "DataEditingTests.LatestProfileContractTests": 4,
+        "DataEditingTests.NBTDraftLifetimeTests": 6,
+        "DataEditingTests.NBTExactDraftTests": 5,
+        "DataEditingTests.NBTFieldSessionTests": 5,
+        "DataEditingTests.NBTPropertiesInputTests": 5,
+        "DataEditingTests.NBTRootSessionTests": 4,
+        "DataEditingTests.PlayerSupportSnapshotTests": 3,
+        "DocumentTests.PassengerStorageTests": 3,
+        "JigsawCoreTests.ConnectorOrientationTests": 2,
+        "JigsawCoreTests.JigsawAnchorAndNameTests": 9,
+        "JigsawCoreTests.JigsawAssemblyTests": 6,
+        "JigsawCoreTests.JigsawCoreTests": 8,
+        "JigsawCoreTests.JigsawExportProfileTests": 5,
+        "JigsawCoreTests.JigsawFinalStateTests": 2,
+        "JigsawCoreTests.JigsawGraphTests": 6,
+        "JigsawCoreTests.JigsawImportTests": 6,
+        "JigsawCoreTests.JigsawNamesTests": 4,
+        "JigsawCoreTests.JigsawPartValidationTests": 2,
+        "JigsawCoreTests.JigsawTemplateCompressionTests": 3,
+        "JigsawCoreTests.MinecraftJigsawExampleTests": 6,
+        "JigsawTests.JigsawSceneTests": 7,
+        "WorkshopTests.StructureCollectionDemandTests": 4,
+        "WorkshopTests.StructureCollectionIndexTests": 6,
+        "WorldModelTests.WorldEntityValidationTests": 3
+      }
+    },
+    "hosted": {
+      "unique_passed": 120,
+      "unique_total": 120,
+      "skipped": 0,
+      "classes": {
+        "BrushPreviewWorkflowTests": 11,
+        "CompactPaintContextTests": 1,
+        "CompletionTests": 21,
+        "EditProposalTests": 5,
+        "EditorInteractionHistoryTests": 15,
+        "EntityNBTTargetTests": 4,
+        "InventoryChoiceWorkflowTests": 3,
+        "InventoryImagesTests": 3,
+        "InventoryItemWorkflowTests": 5,
+        "LeafReplacementWorkflowTests": 1,
+        "NBTEditingTests": 8,
+        "NBTPreviewAcceptanceTests": 3,
+        "NBTSectionTests": 7,
+        "NBTTreeEditingTests": 12,
+        "PassengerEditingTests": 3,
+        "PendingInventorySaveTests": 2,
+        "PreparedPreviewInspectionTests": 4,
+        "ReplaceSelectionTests": 4,
+        "UserConvenienceTests": 8
+      }
+    },
+    "final_direct_bundle": {
+      "passed": 4,
+      "failed": 0,
+      "log": "build/dev/runs/20261111T123108.997165Z-8c412f/import-and-inventory-metrics.log",
+      "command": [
+        "/usr/bin/env",
+        "DYLD_INSERT_LIBRARIES=<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib",
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/xctest",
+        "-XCTest",
+        "StructuraTests.UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo,StructuraTests.InventoryImagesTests",
+        "<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest"
+      ]
+    }
+  },
+  "measurements": {
+    "configuration": "Debug with AddressSanitizer; already loaded client materials; no live window or Minecraft server",
+    "rows": [
+      "AUD11-29 5 templates × 4258 bytes: two old reparse passes 0.110364625 seconds, reuse 0.000268958 seconds, eliminated parses 10, before [\"virtual_bytes\": 22491136278528, \"physical_footprint_bytes\": 816291592, \"peak_rss_bytes\": 953139200, \"rss_bytes\": 883245056, \"compressed_bytes\": 0], baseline memory [\"compressed_bytes\": 0, \"physical_footprint_bytes\": 785161920, \"rss_bytes\": 852164608, \"virtual_bytes\": 22491091746816, \"peak_rss_bytes\": 953139200], after [\"rss_bytes\": 853360640, \"physical_footprint_bytes\": 786341568, \"peak_rss_bytes\": 953139200, \"virtual_bytes\": 22491091746816, \"compressed_bytes\": 0]",
+      "AUD11-29 32 templates × 4258 bytes: two old reparse passes 0.723353917 seconds, reuse 0.002255208 seconds, eliminated parses 64, before [\"rss_bytes\": 880803840, \"physical_footprint_bytes\": 813801176, \"compressed_bytes\": 0, \"virtual_bytes\": 22491080015872, \"peak_rss_bytes\": 953139200], baseline memory [\"peak_rss_bytes\": 1003667456, \"compressed_bytes\": 0, \"physical_footprint_bytes\": 936714016, \"rss_bytes\": 1003667456, \"virtual_bytes\": 22490981908480], after [\"rss_bytes\": 1004175360, \"peak_rss_bytes\": 1004175360, \"physical_footprint_bytes\": 937221920, \"compressed_bytes\": 0, \"virtual_bytes\": 22490982350848]",
+      "AUD11-30 65536 bytes: data ready 0.002899333 seconds, 20 form/path switches 0.223315708 seconds, decodes 1, before [\"physical_footprint_bytes\": 130521448, \"virtual_bytes\": 22490920648704, \"rss_bytes\": 160153600, \"compressed_bytes\": 0, \"peak_rss_bytes\": 160153600], after [\"physical_footprint_bytes\": 135322320, \"virtual_bytes\": 22490920943616, \"rss_bytes\": 164872192, \"peak_rss_bytes\": 164872192, \"compressed_bytes\": 0]",
+      "AUD11-30 1048576 bytes: data ready 0.039442458 seconds, 20 form/path switches 3.304600666 seconds, decodes 1, before [\"peak_rss_bytes\": 170016768, \"rss_bytes\": 170016768, \"compressed_bytes\": 0, \"physical_footprint_bytes\": 140466896, \"virtual_bytes\": 22490925203456], after [\"rss_bytes\": 204226560, \"peak_rss_bytes\": 204226560, \"compressed_bytes\": 0, \"virtual_bytes\": 22490937245696, \"physical_footprint_bytes\": 174676688]",
+      "AUD11-32 0 entities: validation + second read 6.95e-05 seconds, validation result 1.166e-06 seconds, retained entities 0",
+      "AUD11-32 100 entities: validation + second read 0.001657625 seconds, validation result 0.00092825 seconds, retained entities 100",
+      "AUD11-32 5000 entities: validation + second read 0.081644709 seconds, validation result 0.049666709 seconds, retained entities 5000",
+      "AUD11-31 27 icons: cold 0.001473667 seconds, queued input wait 0.00035875 seconds, icons ahead of input 2, warm extra calls 0, before [\"compressed_bytes\": 0, \"rss_bytes\": 1440202752, \"virtual_bytes\": 22491193720832, \"peak_rss_bytes\": 1483227136, \"physical_footprint_bytes\": 1372282632], after [\"physical_footprint_bytes\": 1372577544, \"compressed_bytes\": 0, \"rss_bytes\": 1440940032, \"peak_rss_bytes\": 1483227136, \"virtual_bytes\": 22491193786368]",
+      "AUD11-31 real 27 items: data ready 0.001476625 seconds, last icon 0.029030291 seconds, warm 1.7208e-05 seconds, CPU seconds 0.031476, images 0, before [\"peak_rss_bytes\": 1483227136, \"rss_bytes\": 1441267712, \"physical_footprint_bytes\": 1372692232, \"virtual_bytes\": 22491193786368, \"compressed_bytes\": 0], after [\"peak_rss_bytes\": 1483227136, \"compressed_bytes\": 0, \"virtual_bytes\": 22491193786368, \"rss_bytes\": 1443250176, \"physical_footprint_bytes\": 1373527816]"
+    ],
+    "interpretation": [
+      "Jigsaw baseline explicitly reconstructs the removed two validation passes using the same input; input construction and scene geometry are outside the timed pair.",
+      "NBT counters separate root decode from derived rows; 20 cycles alternate Items/EnderItems and Properties/Fields/sections. Before/after memory and whole-process RSS high water are descriptive, not a per-form isolated peak.",
+      "The inventory queue test uses a gated loader to prove at most two icons precede queued input. Its wait timing is a controlled scheduler scenario, not a user event-to-present measurement.",
+      "The real 27-item timing uses a cold InventoryImages cache with already loaded materials. Last-icon means all requested IDs attempted; missing images keep placeholders. The final images=0 is after an intentionally empty replacement texture set.",
+      "No claim about full application FPS, energy, broad game semantics or live focus/input is made."
+    ]
+  },
+  "verification_runs": [
+    {
+      "command": "AUD11-26..32 and independent Paint/Replace Debug ASan",
+      "status": "failed",
+      "pid": 21688,
+      "head": "c051795cab6eb954bb438b4f3526b5eaea470354",
+      "source_sha256": "9e8577e3a3b15d0ff0484bea82b96d756148e2312b15570a1edd4877bb016a41",
+      "seconds": 45.568,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 21696,
+          "seconds": 45.379,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests|DocumentTests\\.PassengerStorageTests|JigsawCoreTests|JigsawTests\\.JigsawSceneTests|WorkshopTests\\.StructureCollectionDemandTests|WorkshopTests\\.StructureCollectionIndexTests|WorldModelTests\\.WorldEntityValidationTests",
+            "--sanitize",
+            "address"
+          ],
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "AUD11-26..32 resume after missing try in new fixture; cached Debug ASan",
+      "status": "failed",
+      "pid": 22464,
+      "head": "c051795cab6eb954bb438b4f3526b5eaea470354",
+      "source_sha256": "22714058ab6085f554d3b70f9f71f97c772260ec68984dc5d9b3a49aad91ab60",
+      "seconds": 146.12,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 22472,
+          "seconds": 145.921,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests|DocumentTests\\.PassengerStorageTests|JigsawCoreTests|JigsawTests\\.JigsawSceneTests|WorkshopTests\\.StructureCollectionDemandTests|WorkshopTests\\.StructureCollectionIndexTests|WorldModelTests\\.WorldEntityValidationTests",
+            "--sanitize",
+            "address"
+          ],
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "0552 resume seven failed or unexecuted package cases, then hosted Debug ASan",
+      "status": "failed",
+      "pid": 23453,
+      "head": "c051795cab6eb954bb438b4f3526b5eaea470354",
+      "source_sha256": "bd96bde47484bcdab5f35c633a1e71a8b2c06b300216e352f5fef132de4d11c2",
+      "seconds": 15.383,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 23461,
+          "seconds": 15.2,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.NBTRootSessionTests/testFormsAndPathsShareOneDecodeAndAcceptedTypedChangesReuseTheirResult|JigsawCoreTests\\.JigsawImportTests/testCorruptConnectorMetadataCannotBypassExportChecks|JigsawTests\\.JigsawSceneTests/testOldCustomizedLayoutKeepsProcessedBlocksWhenOpenedForViewing|JigsawTests\\.JigsawSceneTests/testOnePreparedAssemblyProducesAllFiveRoomsAndReplacesOnlyDisplayConnectors|JigsawTests\\.JigsawSceneTests/testOpeningContradictoryDimensionsKeepsThePreviousAssembly|JigsawTests\\.JigsawSceneTests/testSavedGeometryKeepsItsHistoricalDimensionsAfterATemplateChanges|JigsawTests\\.JigsawSceneTests/testSavedMinecraftPlacementsReadBothPositionEncodingsAndOnlyActualMatchingJoints",
+            "--sanitize",
+            "address"
+          ],
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "0552 remaining Jigsaw and exact UTF8 inventory acceptance, then hosted Debug ASan",
+      "status": "failed",
+      "pid": 23750,
+      "head": "c051795cab6eb954bb438b4f3526b5eaea470354",
+      "source_sha256": "859f6e922644c07267f2170aeb70065b9c397f7471194271db6b344305f88f75",
+      "seconds": 75.986,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 23758,
+          "seconds": 14.453,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.InventoryChoiceTests|DataEditingTests\\.InventoryItemCopySessionTests|DataEditingTests\\.InventoryOwnerAuditTests|DataEditingTests\\.InventoryPendingUpdateTests|DataEditingTests\\.InventorySlotSessionTests|DataEditingTests\\.NBTExactDraftTests|JigsawTests\\.JigsawSceneTests/testOldCustomizedLayoutKeepsProcessedBlocksWhenOpenedForViewing|JigsawTests\\.JigsawSceneTests/testOnePreparedAssemblyProducesAllFiveRoomsAndReplacesOnlyDisplayConnectors|JigsawTests\\.JigsawSceneTests/testOpeningContradictoryDimensionsKeepsThePreviousAssembly|JigsawTests\\.JigsawSceneTests/testSavedGeometryKeepsItsHistoricalDimensionsAfterATemplateChanges|JigsawTests\\.JigsawSceneTests/testSavedMinecraftPlacementsReadBothPositionEncodingsAndOnlyActualMatchingJoints",
+            "--sanitize",
+            "address"
+          ],
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 50,
+            "passedTests": 50,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 23945,
+          "seconds": 61.286,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T121347.095436Z-69e09e/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/CompactPaintContextTests",
+            "-only-testing:StructuraTests/CompletionTests",
+            "-only-testing:StructuraTests/EditProposalTests",
+            "-only-testing:StructuraTests/EditorInteractionHistoryTests",
+            "-only-testing:StructuraTests/EntityNBTTargetTests",
+            "-only-testing:StructuraTests/InventoryChoiceWorkflowTests",
+            "-only-testing:StructuraTests/InventoryImagesTests",
+            "-only-testing:StructuraTests/InventoryItemWorkflowTests",
+            "-only-testing:StructuraTests/LeafReplacementWorkflowTests",
+            "-only-testing:StructuraTests/NBTEditingTests",
+            "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+            "-only-testing:StructuraTests/NBTSectionTests",
+            "-only-testing:StructuraTests/NBTTreeEditingTests",
+            "-only-testing:StructuraTests/PassengerEditingTests",
+            "-only-testing:StructuraTests/PendingInventorySaveTests",
+            "-only-testing:StructuraTests/PreparedPreviewInspectionTests",
+            "-only-testing:StructuraTests/ReplaceSelectionTests",
+            "-only-testing:StructuraTests/UserConvenienceTests",
+            "test"
+          ],
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "0552 corrected shared-root presentation and six hosted failures only",
+      "status": "failed",
+      "pid": 24925,
+      "head": "c051795cab6eb954bb438b4f3526b5eaea470354",
+      "source_sha256": "d7e904fb65af4beeed0988a41c0809271dfc6b213d0d81049edbfeca3080a532",
+      "seconds": 63.194,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.InventoryOwnerAuditTests|DataEditingTests\\.InventoryPendingUpdateTests|DataEditingTests\\.NBTExactDraftTests|DataEditingTests\\.NBTFieldSessionTests|DataEditingTests\\.NBTPropertiesInputTests|DataEditingTests\\.NBTRootSessionTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "pid": 24931,
+          "seconds": 19.93,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 32,
+            "passedTests": 32,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T122514.082458Z-49aab1/debug-asan.xcresult",
+            "-only-testing:StructuraTests/CompletionTests/testLegacyFragmentCatalogReportsTheExactDamagedRecordAndKeepsOtherRecords",
+            "-only-testing:StructuraTests/CompletionTests/testLegacyFragmentFailuresReachIssuesWithTheirFullPaths",
+            "-only-testing:StructuraTests/NBTEditingTests",
+            "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+            "-only-testing:StructuraTests/NBTSectionTests",
+            "-only-testing:StructuraTests/NBTTreeEditingTests",
+            "-only-testing:StructuraTests/PreparedPreviewInspectionTests/testReplacementMixtureNamesAndInspectsTheActualPattern",
+            "-only-testing:StructuraTests/UserConvenienceTests/testHiddenPanelsExpandTheFrameAndControlsWithoutMovingTheCameraOrLosingInput",
+            "-only-testing:StructuraTests/UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo",
+            "test"
+          ],
+          "status": "failed",
+          "pid": 25116,
+          "seconds": 43.018,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 35,
+            "passedTests": 33,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 35,
+                "testIdentifierString": "UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo",
+                "testName": "testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"[\"<LOCAL>/local-id-a9aa708f483a/legacy/bad-pointer/current.json\", \"<LOCAL>/local-id-a9aa708f483a/legacy/bad-record/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/record.json\"]\") is not equal to (\"[\"<LOCAL>/local-id-a9aa708f483a/legacy/bad-record/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/record.json\", \"<LOCAL>/local-id-a9aa708f483a/legacy/bad-pointer/current.json\"]\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "CompletionTests/testLegacyFragmentCatalogReportsTheExactDamagedRecordAndKeepsOtherRecords()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/CompletionTests/testLegacyFragmentCatalogReportsTheExactDamagedRecordAndKeepsOtherRecords",
+                "testName": "testLegacyFragmentCatalogReportsTheExactDamagedRecordAndKeepsOtherRecords()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "0552 final two corrected legacy fixture and current imported-placement route",
+      "status": "failed",
+      "pid": 25329,
+      "head": "c051795cab6eb954bb438b4f3526b5eaea470354",
+      "source_sha256": "92b95f9a419a8543e3754fec30c280b271cbeabd4637322c17cb58a013f70ba3",
+      "seconds": 30.925,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T122809.136296Z-26b17f/debug-asan.xcresult",
+            "-only-testing:StructuraTests/CompletionTests/testLegacyFragmentCatalogReportsTheExactDamagedRecordAndKeepsOtherRecords",
+            "-only-testing:StructuraTests/UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo",
+            "test"
+          ],
+          "status": "failed",
+          "pid": 25335,
+          "seconds": 30.687,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 2,
+            "passedTests": 1,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional(SIMD3<Int>(32, 8, 8))\") is not equal to (\"Optional(SIMD3<Int>(8, 8, 32))\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo",
+                "testName": "testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "0552 final imported-copy regression and inventory measurements in one existing ASan bundle",
+      "status": "passed",
+      "pid": 25426,
+      "head": "c051795cab6eb954bb438b4f3526b5eaea470354",
+      "source_sha256": "15d3a39b7ddf67a36948aeaa97f39b22d3e469d29a9efc92cbf9ad14a9347e80",
+      "seconds": 20.471,
+      "steps": [
+        {
+          "name": "build-corrected-fixture",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "build-for-testing"
+          ],
+          "status": "passed",
+          "pid": 25434,
+          "seconds": 7.122,
+          "tests": null
+        },
+        {
+          "name": "import-and-inventory-metrics",
+          "command": [
+            "/usr/bin/env",
+            "DYLD_INSERT_LIBRARIES=<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib",
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/xctest",
+            "-XCTest",
+            "StructuraTests.UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo,StructuraTests.InventoryImagesTests",
+            "<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest"
+          ],
+          "status": "passed",
+          "pid": 25477,
+          "seconds": 13.154,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "0552 final imported-copy regression and inventory measurements in one existing ASan bundle",
+      "status": "passed",
+      "pid": 25426,
+      "source_sha256": "15d3a39b7ddf67a36948aeaa97f39b22d3e469d29a9efc92cbf9ad14a9347e80",
+      "seconds": 20.471,
+      "steps": [
+        {
+          "name": "build-corrected-fixture",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "build-for-testing"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261111T123108.997165Z-8c412f/build-corrected-fixture.log",
+          "storage": {
+            "free_bytes": 224316190720,
+            "build_bytes": 16044052480,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 25434,
+          "seconds": 7.122,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "import-and-inventory-metrics",
+          "command": [
+            "/usr/bin/env",
+            "DYLD_INSERT_LIBRARIES=<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib",
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/xctest",
+            "-XCTest",
+            "StructuraTests.UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo,StructuraTests.InventoryImagesTests",
+            "<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261111T123108.997165Z-8c412f/import-and-inventory-metrics.log",
+          "pid": 25477,
+          "seconds": 13.154,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "0552 final two corrected legacy fixture and current imported-placement route",
+      "status": "failed",
+      "pid": 25329,
+      "source_sha256": "92b95f9a419a8543e3754fec30c280b271cbeabd4637322c17cb58a013f70ba3",
+      "seconds": 30.925,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T122809.136296Z-26b17f/debug-asan.xcresult",
+            "-only-testing:StructuraTests/CompletionTests/testLegacyFragmentCatalogReportsTheExactDamagedRecordAndKeepsOtherRecords",
+            "-only-testing:StructuraTests/UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261111T122809.136296Z-26b17f/tests.log",
+          "storage": {
+            "free_bytes": 224548876288,
+            "build_bytes": 15970111488,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 25335,
+          "seconds": 30.687,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 2,
+            "passedTests": 1,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional(SIMD3<Int>(32, 8, 8))\") is not equal to (\"Optional(SIMD3<Int>(8, 8, 32))\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo",
+                "testName": "testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo()"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "verification_note": "One planned final Debug/ASan set, resumed only for failures, unfinished scopes or production changes affecting that scope. Successful independent tests were retained. The full source snapshot was unchanged during each run; final source includes later test-only corrections.",
+  "repeat_reasons": [
+    "Missing try and missing test import were corrected after compile diagnostics.",
+    "The new Jigsaw decoder now rejects forged findings immediately; its old assertion was updated while preserving export rejection.",
+    "The first large SNBT fixture incorrectly used one >65535-byte string; valid arrays of bounded strings replace it.",
+    "An ASan write beyond a Swift-generated async test frame was removed by preparing its large fixture synchronously; assertions and ASan remain enabled.",
+    "A real shared-root presentation regression briefly unmounted NSOutlineView; publication now retains the valid current presentation until replacement and preserves expansion.",
+    "Legacy fixture comparisons account for macOS /var and /private/var aliases and wait for the file operation.",
+    "Existing imported-copy and native viewport tests were aligned with accepted pinned-copy and separate native pane contracts; their Apply/Undo/input/source-preservation assertions remain.",
+    "The exact UTF8 freshness review added a regression preventing late inventory updates from overwriting canonically equivalent but byte-distinct Raw NBT.",
+    "Inventory metrics were collected with the already compiled ASan xctest bundle because xcodebuild xcresult had no console log; this added no application rebuild."
+  ],
+  "resources": {
+    "build_limit_bytes": 21474836480,
+    "free_minimum_bytes": 32212254720,
+    "compile_jobs": 2,
+    "runner_count": 1,
+    "clones_or_code_archives_created": false,
+    "release_run": false,
+    "downloads": false,
+    "source_world_modified": false
+  },
+  "remaining": "Other UX11 criteria including task forms, menu simplification, focus and Escape; AUD11-09/10 measurements and AUD11-11 local reuse; broader game versions and live/energy measurements remain separate."
+}

@@ -21,7 +21,7 @@ package struct NBTTreePanel: View {
     package let player: Bool
     package let paths: [[NBTPath.Component]]?
     private struct Request: Hashable {
-        let text: String
+        let text: NBTString
         let search: String
         let paths: [[NBTPath.Component]]?
     }
@@ -51,7 +51,7 @@ package struct NBTTreePanel: View {
                 content
             }
         }
-        .task(id: Request(text: text, search: input.search, paths: paths)) {
+        .task(id: Request(text: NBTString(text), search: input.search, paths: paths)) {
             await fields.refresh(text, expanded: [], search: input.search, paths: paths)
             guard !Task.isCancelled else { return }
             updateSelection()
@@ -136,7 +136,7 @@ package struct NBTTreePanel: View {
     }
 
     private func choose(_ row: NBTRow, inline: Bool = false) {
-        guard fields.source == text, let root, let value = NBTPath(components: row.path).value(in: root) else { return }
+        guard fields.source?.utf8.elementsEqual(text.utf8) == true, let root, let value = NBTPath(components: row.path).value(in: root) else { return }
         cancelWriting()
         valueFocused = false
         input.choose(row, value: value, source: text, inline: inline)
@@ -144,14 +144,17 @@ package struct NBTTreePanel: View {
     }
 
     private func set(_ row: NBTRow, id fieldID: UUID?) {
-        guard let field = input.field, field.id == fieldID, field.row.path == row.path, field.row.editable, field.source == text, writing == nil else { return }
+        guard let field = input.field, field.id == fieldID, field.row.path == row.path, field.row.editable, field.source.utf8.elementsEqual(text.utf8),
+            writing == nil
+        else { return }
         let source = text
         let id = UUID()
         writeID = id
         writing = Task {
             defer { if writeID == id { writing = nil } }
             do {
-                guard let updated = try await input.replacing(field, using: fields, player: player), !Task.isCancelled, text == source else { return }
+                guard let updated = try await input.replacing(field, using: fields, player: player), !Task.isCancelled, text.utf8.elementsEqual(source.utf8)
+                else { return }
                 text = updated
                 input.accept(field, source: updated)
                 valueFocused = false

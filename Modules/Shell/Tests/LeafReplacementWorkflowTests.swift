@@ -51,7 +51,7 @@ import simd
         await editing.waitForSelection()
         editing.materialModel.replaceAll = false
         editing.materialModel.replaceIdentifier = "minecraft:dark_oak_leaves"
-        editing.materialModel.blockIdentifier = "minecraft:air"
+        editing.materialModel.replacement.blockIdentifier = "minecraft:air"
         let inspection = SceneInspection(waitForUpdate: {})
         inspection.connect(document, materials: materials)
         let ray = BlockRay(origin: .init(13.5, 8.5, 8.5), direction: .init(1, 0, 0))

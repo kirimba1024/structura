@@ -137,23 +137,21 @@ import XCTest
             }
         }
         let deadline = ContinuousClock.now.advanced(by: .seconds(2))
-        while progress.withLock({ $0.started }) < 2, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(5)) }
+        while progress.withLock({ $0.finished }) < 2, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(5)) }
         XCTAssertEqual(progress.withLock { $0.started }, 2)
-        try await Task.sleep(for: .milliseconds(50))
-        XCTAssertEqual(progress.withLock { $0.finished }, 0)
+        XCTAssertEqual(progress.withLock { $0.finished }, 2)
         XCTAssertEqual(try Data(contentsOf: file), before)
         XCTAssertEqual(Darwin.close(lock), 0)
         lock = -1
-        var succeeded = 0
-        var failed = 0
         for job in jobs {
             switch await job.value {
-            case .success: succeeded += 1
-            case .failure: failed += 1
+            case .success: XCTFail("A busy store wrote marks")
+            case .failure(let error): XCTAssertTrue(error is CollectionNotesBusy)
             }
         }
-        XCTAssertEqual(succeeded, 1)
-        XCTAssertEqual(failed, 1)
+        let saved = try store.save(base.merging(["first.nbt": CollectionNote(review: .needsFix)]) { _, new in new }, root: fixture.folder, expected: snapshot)
+        XCTAssertThrowsError(try store.save(base, root: fixture.folder, expected: snapshot))
+        XCTAssertEqual(try store.load(fixture.folder).notes, saved.notes)
         let final = try store.load(fixture.folder).notes
         XCTAssertEqual(final.count, 2)
         XCTAssertEqual(final["base.nbt"], base["base.nbt"])
@@ -161,6 +159,53 @@ import XCTest
 }
 
 @MainActor final class StructureCollectionDemandTests: XCTestCase {
+    func testBusyMarksReleaseTheWorkerKeepDataAndAllowRetry() async throws {
+        let fixture = try CollectionFixture(count: 1)
+        defer { fixture.remove() }
+        let store = CollectionNotesStore(directory: fixture.notes)
+        let collection = StructureCollection(store: store, work: .inventory)
+        collection.load(fixture.folder)
+        await collection.waitUntilIdle()
+        let entry = try XCTUnwrap(collection.pageEntries.first)
+        let file = try XCTUnwrap(store.location(for: fixture.folder))
+        try FileManager.default.createDirectory(at: fixture.notes, withIntermediateDirectories: true)
+        let process = Process()
+        let inputPipe = Pipe()
+        let outputPipe = Pipe()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
+        process.environment = ["PATH": "/usr/bin:/bin"]
+        process.arguments = [
+            "-c", "import fcntl,sys\nf=open(sys.argv[1], 'a')\nfcntl.flock(f, fcntl.LOCK_EX)\nprint('locked', flush=True)\nsys.stdin.read(1)\n",
+            file.path + ".lock",
+        ]
+        process.standardInput = inputPipe
+        process.standardOutput = outputPipe
+        try process.run()
+        defer {
+            try? inputPipe.fileHandleForWriting.close()
+            process.waitUntilExit()
+        }
+        XCTAssertEqual(try outputPipe.fileHandleForReading.read(upToCount: 7), Data("locked\n".utf8))
+        let note = CollectionNote(review: .needsFix, inPack: true)
+        collection.mark(note, for: entry.id)
+        await collection.waitUntilIdle()
+        XCTAssertFalse(collection.saving)
+        XCTAssertTrue(collection.canMark)
+        XCTAssertFalse(collection.notesFailure.isEmpty)
+        XCTAssertTrue(collection.notes.isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        let input = try await WorkPool.inventory.run { 42 }
+        XCTAssertEqual(input, 42)
+        try inputPipe.fileHandleForWriting.write(contentsOf: Data([10]))
+        process.waitUntilExit()
+        XCTAssertEqual(process.terminationStatus, 0)
+        collection.mark(note, for: entry.id)
+        await collection.waitUntilIdle()
+        XCTAssertTrue(collection.notesFailure.isEmpty)
+        XCTAssertEqual(collection.note(for: entry.id), note)
+        XCTAssertEqual(try store.load(fixture.folder).notes[entry.id], note)
+    }
+
     func testThousandEntrySearchAndPagingOnlyDecodeDemandedCardsAndBoundTheCache() async throws {
         let fixture = try CollectionFixture(count: 1000)
         defer { fixture.remove() }

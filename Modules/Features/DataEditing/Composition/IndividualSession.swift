@@ -24,9 +24,9 @@ enum IndividualPlacementTarget { case current, world, structure }
     var message = ""
     var failure: String?
     var count: IndividualCountInput
-    let inventory = InventoryInputSession()
-    let properties = NBTPropertiesInputSession()
-    let tree = NBTTreeInput()
+    let inventory: InventoryInputSession
+    let properties: NBTPropertiesInputSession
+    let tree: NBTTreeInput
     private let initialText: String
     private let initialState: BlockState
     private var previewedText: String?
@@ -56,6 +56,10 @@ enum IndividualPlacementTarget { case current, world, structure }
         self.identifier = identifier
         initialText = value.text
         initialState = value.state
+        let roots = NBTRootSession()
+        inventory = InventoryInputSession(roots: roots)
+        properties = NBTPropertiesInputSession(roots: roots)
+        tree = NBTTreeInput(roots: roots)
         let stack = value.baseline?["Item"] ?? value.baseline?["item"]
         count = IndividualCountInput(ItemStackSchema.countTag(in: stack)?.integer ?? 1)
     }

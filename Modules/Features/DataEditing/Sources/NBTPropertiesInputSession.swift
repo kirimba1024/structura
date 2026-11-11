@@ -30,7 +30,11 @@ import WorldModel
     private var generation: UInt64 = 0
     private var waiters: [CheckedContinuation<Void, Never>] = []
     private let worker: WorkPool
-    package init(worker: WorkPool = InventoryInputSession.worker) { self.worker = worker }
+    package let roots: NBTRootSession
+    package init(worker: WorkPool = InventoryInputSession.worker, roots: NBTRootSession = NBTRootSession()) {
+        self.worker = worker
+        self.roots = roots
+    }
     package var hasChanges: Bool { !edits.isEmpty }
     package var snapshot: Snapshot { Snapshot(baseline: baseline, edits: edits) }
     package func restoreHistory(_ value: Snapshot?) {
@@ -61,10 +65,11 @@ import WorldModel
         generation &+= 1
         let ticket = generation
         do {
+            let root = try await roots.read(text, worker: worker)
             let fields = try await worker.runCancellable { check in
                 try check()
                 return NBTProperties.read(
-                    try SNBT.decode(text, check: check), entities: entities, player: player, dataVersion: dataVersion, focusPath: focusPath)
+                    root, entities: entities, player: player, dataVersion: dataVersion, focusPath: focusPath)
             }
             guard !Task.isCancelled, generation == ticket else { return }
             self.fields = fields
@@ -96,26 +101,28 @@ import WorldModel
             for waiter in waiting { waiter.resume() }
         }
         do {
+            let original = try await roots.read(text, worker: worker)
             let updated = try await worker.runCancellable { check in
-                var root = try SNBT.decode(text, check: check)
+                var root = original
                 for id in captured.edits.keys.sorted() {
                     try check()
                     let edit = captured.edits[id]!
                     root = try NBTProperties.replacing(root, property: edit.property, text: edit.text)
                 }
-                return try SNBT.encode(root)
+                return (try SNBT.encode(root), root)
             }
             try Task.checkCancellation()
             guard snapshot == captured, current().utf8.elementsEqual(text.utf8) else {
                 throw WorldError.invalid("New input arrived. Review it and try again; your values are kept.")
             }
-            accept(updated)
-            guard current().utf8.elementsEqual(updated.utf8) else {
+            accept(updated.0)
+            guard current().utf8.elementsEqual(updated.0.utf8) else {
                 throw WorldError.invalid("The object changed before the update was accepted; your input is kept.")
             }
             edits = [:]
             baseline = nil
-            source = updated
+            source = updated.0
+            roots.remember(updated.1, text: updated.0, replacing: text)
             message = "Fields updated"
             changed?()
         } catch {

@@ -32,7 +32,7 @@ import XCTest
         await editing.refreshStatus()
         editing.select(selection)
         editing.materialModel.replaceIdentifier = "oak_leaves"
-        editing.materialModel.blockIdentifier = "spruce_leaves"
+        editing.materialModel.replacement.blockIdentifier = "spruce_leaves"
         editing.materialModel.replaceMatch = .material
         editing.propose(erase: false, replace: true)
         await editing.previewWork.wait()
@@ -131,13 +131,20 @@ import XCTest
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         let source = try Data(contentsOf: fixture.file)
-        editing.setApplyImmediately(true)
+        editing.setApplyImmediately(false)
         editing.importStructure(from: fixture.file)
-        await editing.settleCurrentAction()
+        await editing.waitForDataChange()
+        XCTAssertTrue(editing.isStamping)
+        XCTAssertNil(editing.preview)
+        let ray = fixture.ray(8.5)
+        XCTAssertTrue(editing.beginStructureStroke(ray))
+        editing.releaseStructureStroke(ray)
+        await editing.placement.waitForStamping()
+        await editing.waitForAction()
         await editing.rotationWork.wait()
         await editing.previewWork.wait()
         XCTAssertTrue(editing.rotationAxes.contains(.y))
-        XCTAssertTrue(editing.placement.followsCursor)
+        XCTAssertFalse(editing.placement.followsCursor)
         let viewport = MetalViewport(session: session)
         session.input.active = true
         session.input.prefersLook = false
@@ -145,8 +152,8 @@ import XCTest
         await editing.waitForAction()
         await editing.rotationWork.wait()
         XCTAssertEqual(editing.preview?.placement?.clipboard.size, SIMD3(8, 8, 32))
-        XCTAssertEqual(editing.virtualStructure?.value.size, SIMD3(8, 8, 32))
-        XCTAssertTrue(editing.placement.followsCursor)
+        XCTAssertEqual(editing.virtualStructure?.value.size, fixture.value.size, "Adjusting a pinned copy keeps the source brush unchanged")
+        XCTAssertFalse(editing.placement.followsCursor)
         editing.mirrorAxis = .x
         let anchor = try XCTUnwrap(editing.preview?.placement).origin + editing.clipboardAnchor
         editing.transform(mirror: true)
@@ -194,9 +201,9 @@ import XCTest
         }
         await editing.refreshStatus()
         editing.select(BlockSelection(first, filtered))
-        editing.materialModel.filterExpression = "y=1..1"
+        editing.materialModel.replacement.filterExpression = "y=1..1"
         editing.materialModel.replaceIdentifier = "oak_log"
-        editing.materialModel.blockIdentifier = "glass"
+        editing.materialModel.replacement.blockIdentifier = "glass"
         editing.materialModel.replaceMatch = .allStates
         editing.propose(erase: false, replace: true)
         editing.apply()
@@ -272,7 +279,7 @@ import XCTest
         let texture = try XCTUnwrap(
             device.makeTexture(descriptor: MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: 1040, height: 480, mipmapped: false)))
         let view = CameraSnapshot(position: camera.position, forward: camera.forward, aspect: 1040.0 / 480, inputAt: nil)
-        XCTAssertEqual(viewport.sceneFrame(texture: texture, camera: view).visibleArea, SIMD4(0, 0, 720, 480))
+        XCTAssertEqual(viewport.sceneFrame(texture: texture, camera: view).visibleArea, SIMD4(0, 0, 1040, 480))
         session.toggleSidePanels()
         XCTAssertFalse(session.sidePanelsShown)
         XCTAssertEqual(focused, 1)

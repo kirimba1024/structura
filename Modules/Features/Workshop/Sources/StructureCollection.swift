@@ -31,6 +31,7 @@ import WorldModel
     private let scan = LatestTask()
     private let marks = LatestTask()
     private var snapshot = CollectionNotesSnapshot(notes: [:], digest: nil)
+    private var marksBusy = false
     private var materials: MaterialLibrary?
     private var visible: [String] = []
     private var recent: [String] = []
@@ -54,7 +55,7 @@ import WorldModel
     package var cachedPixelBytes: Int { previews.values.reduce(0) { $0 + ($1.image?.pixels.count ?? 0) } }
     package var persistentMarks: Bool { store.directory != nil }
     package var isReady: Bool { listing != nil && !loading && failure.isEmpty }
-    package var canMark: Bool { isReady && !saving && notesFailure.isEmpty }
+    package var canMark: Bool { isReady && !saving && (notesFailure.isEmpty || marksBusy) }
 
     package func accepts(_ entry: CollectionEntry, revision: UUID) -> Bool {
         self.revision == revision && isReady && listing?.entries.contains(where: { $0 == entry }) == true
@@ -71,6 +72,7 @@ import WorldModel
         matches = []
         notes = [:]
         notesFailure = ""
+        marksBusy = false
         stopPreviews()
         visible = []
         previews = [:]
@@ -131,6 +133,8 @@ import WorldModel
         let store = store
         let files = files
         saving = true
+        notesFailure = ""
+        marksBusy = false
         marks.start { [self] ticket in
             defer { if marks.accepts(ticket) { saving = false } }
             do {
@@ -142,6 +146,7 @@ import WorldModel
             } catch {
                 guard marks.accepts(ticket) else { return }
                 notesFailure = error.localizedDescription
+                marksBusy = error is CollectionNotesBusy
                 report("Unable to save collection marks: " + notesFailure)
             }
         }
@@ -188,7 +193,7 @@ import WorldModel
     }
 
     private func refilter(resetPage: Bool = true) {
-        matches = listing?.matching(query: query, filter: notesFailure.isEmpty ? filter : .all, format: format, order: order, notes: notes) ?? []
+        matches = listing?.matching(query: query, filter: notesFailure.isEmpty || marksBusy ? filter : .all, format: format, order: order, notes: notes) ?? []
         pageIndex = resetPage ? 0 : min(pageIndex, pageCount - 1)
         retainVisiblePage()
     }

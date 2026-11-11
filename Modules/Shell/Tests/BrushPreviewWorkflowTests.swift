@@ -141,7 +141,7 @@ private actor StairPreviewCapture {
             editing.select(bounds)
             editing.materialModel.replaceIdentifier = "minecraft:stone"
             editing.materialModel.replaceMatch = .exactState
-            editing.materialModel.blockIdentifier = "minecraft:glass"
+            editing.materialModel.replacement.blockIdentifier = "minecraft:glass"
             editing.propose(erase: false, replace: true)
             XCTAssertEqual(editing.previewDetail, "Preparing exact preview…")
             XCTAssertFalse(editing.statusModel.message.contains("616"))

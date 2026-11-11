@@ -96,7 +96,8 @@ final class JigsawImportTests: XCTestCase {
         parts[0]["findings"] = []
         encoded["parts"] = parts
         let forged = try JSONDecoder().decode(JigsawProject.self, from: JSONSerialization.data(withJSONObject: encoded))
-        XCTAssertTrue(forged.parts[0].findings.isEmpty)
+        XCTAssertFalse(forged.parts[0].findings.isEmpty)
+        XCTAssertEqual(forged.parts[0].findings, project.parts[0].findings)
         XCTAssertThrowsError(try forged.resources())
     }
 

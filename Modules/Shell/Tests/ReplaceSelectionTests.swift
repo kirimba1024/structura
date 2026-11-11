@@ -2,6 +2,7 @@ import AppKit
 import Document
 import Editing
 import Formats
+import Meshing
 import Voxel
 import WorldModel
 import XCTest
@@ -9,6 +10,61 @@ import XCTest
 @testable import Shell
 
 @MainActor final class ReplaceSelectionTests: XCTestCase {
+    func testReplacementConditionsAndMixturesDoNotLeakIntoPaintAndBothToolsKeepTheirSettings() async throws {
+        try await independentPaintAndReplacement()
+    }
+
+    private func independentPaintAndReplacement() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let point = BlockPosition(x: 8, y: 0, z: 4)
+        let region = BlockSelection(point, point + SIMD3(1, 1, 0))
+        let source = try Data(contentsOf: fixture.file)
+        let replacement = editing.materialModel.replacement
+        replacement.filterExpression = "y=0..0"
+        replacement.mixture = "1*gold_block;1*diamond_block"
+        replacement.mixtureSeed = 37
+        replacement.gradient = "X"
+        replacement.blockIdentifier = "minecraft:dirt"
+        editing.materialModel.mixture = "1*stone;1*dirt"
+        editing.chooseMaterial("minecraft:glass")
+        XCTAssertEqual(editing.materialModel.mixture, "")
+        XCTAssertEqual(editing.materialModel.filterExpression, "")
+        XCTAssertEqual(replacement.mixture, "1*gold_block;1*diamond_block")
+        editing.choosePointerTool(.paint)
+        editing.brushModel.placeBlocks = false
+        editing.setApplyImmediately(true)
+        let ray = BlockRay(origin: SIMD3(8.5, 10, 4.5), direction: SIMD3(0, -1, 0))
+        editing.beginStroke(ray)
+        editing.releaseStroke(ray)
+        await editing.waitForStroke()
+        await editing.waitForAction()
+        let painted = try await editing.document.readSelection(BlockSelection(point, point))
+        XCTAssertEqual(painted.state(.zero)?.name, "minecraft:glass", editing.statusModel.message)
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count, 1)
+        editing.undo()
+        await editing.waitForAction()
+        let undone = try await editing.document.readSelection(BlockSelection(point, point))
+        XCTAssertEqual(undone.state(.zero)?.name, "minecraft:stone")
+        editing.choosePointerTool(.select)
+        editing.select(region)
+        editing.materialModel.replaceAll = true
+        editing.proposeReplacement()
+        await editing.waitForAction()
+        let replaced = try await editing.document.readSelection(region)
+        XCTAssertTrue(["minecraft:gold_block", "minecraft:diamond_block"].contains(replaced.state(.zero)?.name ?? ""))
+        XCTAssertEqual(replaced.state(BlockPosition(x: 0, y: 1, z: 0)), .air)
+        XCTAssertEqual(editing.materialModel.blockIdentifier, "minecraft:glass")
+        XCTAssertEqual(replacement.filterExpression, "y=0..0")
+        XCTAssertEqual(replacement.mixtureSeed, 37)
+        XCTAssertEqual(replacement.gradient, "X")
+        XCTAssertEqual(try Data(contentsOf: fixture.file), source)
+        await fixture.session.shutdown()
+    }
+
     func testAllAndAirUseTheSharedPreviewImmediateAndSingleUndoWithoutWritingTheSource() async throws {
         for immediate in [false, true] {
             let fixture = try EditorFeedbackFixture()
@@ -22,7 +78,7 @@ import XCTest
             let before = try await editing.document.readSelection(SelectionRequest(selection: area))
             editing.materialModel.replaceAll = true
             editing.materialModel.replaceIdentifier = "invalid[source"
-            editing.materialModel.blockIdentifier = "minecraft:gold_block"
+            editing.materialModel.replacement.blockIdentifier = "minecraft:gold_block"
             editing.setApplyImmediately(immediate)
             editing.proposeReplacement()
             if !immediate {
@@ -49,7 +105,7 @@ import XCTest
             XCTAssertEqual(restored.value.entities, before.value.entities)
             editing.redo()
             await editing.waitForAction()
-            editing.materialModel.blockIdentifier = "minecraft:air"
+            editing.materialModel.replacement.blockIdentifier = "minecraft:air"
             editing.setApplyImmediately(true)
             editing.proposeReplacement()
             await editing.waitForAction()
@@ -76,7 +132,7 @@ import XCTest
         let before = try await editing.document.readSelection(SelectionRequest(selection: area))
         editing.materialModel.replaceAll = false
         editing.materialModel.replaceIdentifier = "minecraft:stone"
-        editing.materialModel.blockIdentifier = "minecraft:gold_block"
+        editing.materialModel.replacement.blockIdentifier = "minecraft:gold_block"
         editing.setApplyImmediately(true)
         editing.proposeReplacement()
         await editing.waitForAction()
@@ -91,7 +147,7 @@ import XCTest
             }
         }
         XCTAssertEqual(after.value.objects, before.value.objects)
-        editing.materialModel.blockIdentifier = "minecraft:stone[not_a_property=true]"
+        editing.materialModel.replacement.blockIdentifier = "minecraft:stone[not_a_property=true]"
         editing.proposeReplacement()
         await editing.waitForAction()
         let unchanged = try await editing.document.readSelection(SelectionRequest(selection: area))

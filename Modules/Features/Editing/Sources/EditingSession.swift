@@ -136,7 +136,12 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         clipboardTicket &+= 1
         if preview != nil { replacePreview(nil, accepting: nil) }
         materialModel.blockIdentifier = name
+        materialModel.mixture = ""
         hoverBrush(at: brushHoverPoint, surface: brushHoverSurface)
+    }
+    package func chooseReplacementMaterial(_ name: String) {
+        materialModel.replacement.blockIdentifier = name
+        materialModel.replacement.mixture = ""
     }
     package let brushHoverWork = LatestTask()
     @ObservationIgnored package var brushHoverPoint: BlockPosition?
@@ -472,11 +477,18 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
 
     package func proposeReplacement() {
         guard preview == nil, virtualStructure == nil else { return }
-        propose(erase: false, replace: !materialModel.replaceAll, label: materialModel.replaceAll ? "Replace All → " + materialModel.blockIdentifier : nil)
+        propose(
+            erase: false, replace: !materialModel.replaceAll,
+            label: materialModel.replaceAll ? "Replace All → " + materialModel.replacement.blockIdentifier : nil,
+            material: materialModel.replacement.editInput)
         if brushModel.applyImmediately { apply() }
     }
 
     package func propose(erase: Bool, replace: Bool = false, label suppliedLabel: String? = nil) {
+        propose(erase: erase, replace: replace, label: suppliedLabel, material: replace ? materialModel.replacement.editInput : materialModel.editInput)
+    }
+
+    private func propose(erase: Bool, replace: Bool, label suppliedLabel: String?, material: MaterialEditInput) {
         guard selectedEntity == nil else {
             statusModel.message = "Select blocks to fill, replace or erase; open Objects to edit entity data"
             return
@@ -485,7 +497,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         do {
             try selection.validateEdit()
             selectionModel.picking.cancel()
-            var edit = try materialModel.editInput.edit(in: selection, erase: erase, manual: erase)
+            var edit = try material.edit(in: selection, erase: erase, manual: erase)
             edit.shape = selectionModel.shape
             edit.cells = selectedCells
             edit.thickness = selectionModel.thickness
@@ -499,7 +511,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
                 let match = try BlockCatalog.resolve(materialModel.replaceIdentifier)
                 if materialModel.replaceMatch == .exactState { edit.matching = match } else { edit.predicate = .all([edit.predicate, .name(match.name)]) }
                 if materialModel.replaceMatch == .material {
-                    edit = try edit.replacingMaterial(with: BlockState(identifier: materialModel.editInput.identifier))
+                    edit = try edit.replacingMaterial(with: BlockState(identifier: material.identifier))
                 }
                 func name(_ state: BlockState) -> String {
                     let title = state.name.hasPrefix("minecraft:") ? ObjectNames.display(state.name) : state.name
@@ -509,7 +521,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
                 let source =
                     materialModel.replaceMatch == .exactState
                     ? try BlockState(identifier: materialModel.replaceIdentifier) : BlockState(name: match.name, properties: [:])
-                let target = try BlockState(identifier: materialModel.editInput.identifier)
+                let target = try BlockState(identifier: material.identifier)
                 let destination = edit.pattern.map { $0.entries.map { "\($0.weight) × " + name($0.state) }.joined(separator: "; ") } ?? name(target)
                 label = "Replace \(name(source)) → \(destination) · \(materialModel.replaceMatch.rawValue)"
             }
@@ -1029,12 +1041,12 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         }
     }
 
-    package func sampleBlock() {
+    package func sampleBlock(forReplacement: Bool = false) {
         guard !busy, let p = cornerA else { return }
         prepareAction("Sample material") { document, id in
             try await Self.material(at: p, document: document, id: id)
         } receive: { state in
-            self.adoptMaterial(state)
+            if forReplacement { self.chooseReplacementMaterial(state.identifier) } else { self.adoptMaterial(state) }
             self.statusModel.message = "Picked \(ObjectNames.display(state.name)) at A · \(p.x), \(p.y), \(p.z)"
         }
     }

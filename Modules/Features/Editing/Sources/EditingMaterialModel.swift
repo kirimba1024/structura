@@ -53,6 +53,22 @@ package enum ReplaceMatchMode: String, CaseIterable {
     package var mixture = ""
     package var mixtureSeed = 1
     package var gradient = "Random"
+    package let replacement = ReplacementMaterialModel()
+
+    var editInput: MaterialEditInput {
+        MaterialEditInput(
+            identifier: blockIdentifier.trimmingCharacters(in: .whitespacesAndNewlines),
+            filter: filterExpression, mixture: mixture, seed: mixtureSeed, gradient: gradient)
+    }
+}
+
+@Observable @MainActor package final class ReplacementMaterialModel {
+    package init() {}
+    package var blockIdentifier = EditingMaterialModel.defaultIdentifier
+    package var filterExpression = ""
+    package var mixture = ""
+    package var mixtureSeed = 1
+    package var gradient = "Random"
 
     var editInput: MaterialEditInput {
         MaterialEditInput(

@@ -11,7 +11,11 @@ import WorldModel
     @Published package private(set) var players: [PlayerData] = []
     @Published package private(set) var profiles: [PlayerReference] = []
     @Published package private(set) var readIssues: [FileReadIssue] = []
-    @Published package private(set) var chosen: String?
+    @Published package private(set) var chosen: String? {
+        didSet {
+            if chosen != oldValue { for (id, input) in treeInputs where id != chosen { input.roots.clear() } }
+        }
+    }
     @Published package var text = "" {
         didSet {
             guard let chosen, var value = drafts[chosen], !value.text.utf8.elementsEqual(text.utf8) else { return }

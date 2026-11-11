@@ -41,11 +41,11 @@ package final class EntityNBTEdit: Sendable {
         let root = remove ? NBT.compound(["Entities": .list(type: 10, [])]) : try SNBT.decode(text, check: check).preservingEmptyListTypes(from: previous)
         guard let list = root["Entities"] else { throw WorldError.invalid("Keep the Entities list in the root compound") }
         let nodes = try list.compounds("Creatures")
-        try WorldEntity.validateRoots(nodes, dataVersion: dataVersion)
+        let validated = try WorldEntity.validateRoots(nodes, dataVersion: dataVersion)
         try check()
         if let entity = request.entity {
             guard nodes.count <= 1 else { throw WorldError.invalid("Keep one selected entity; use Add to create another") }
-            if let node = nodes.first, let after = try WorldEntity.read(.list(type: 10, [node]), dataVersion: dataVersion).first {
+            if let after = validated.first {
                 let plan = EntityTransformPlan(before: entity, after: after, label: "Edit entity data")
                 _ = try plan.edits()
                 proposal = .entity(plan)

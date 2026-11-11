@@ -22,14 +22,16 @@ package struct InventoryGridPanel: View {
     package var input: InventoryInputSession? = nil
     package var properties: NBTPropertiesInputSession? = nil
     package var tree: NBTTreeInput? = nil
+    package var sharedRoots: NBTRootSession? = nil
     package let entityEquipment: Bool
     @State private var entries: [Int: NBT] = [:]
     @State private var slots = Array(0..<27)
     @State private var localEditor = InventorySlotSession(worker: Self.worker)
     private var editor: InventorySlotSession { input?.editor(key: key, path: path, dataVersion: dataVersion, equipment: entityEquipment) ?? localEditor }
     @State private var problem = ""
-    @State private var icons: [String: CGImage] = [:]
-    @State private var iconFingerprint: Data?
+    @State private var images = InventoryImages()
+    @State private var localRoots = NBTRootSession()
+    private var roots: NBTRootSession { sharedRoots ?? input?.roots ?? tree?.roots ?? localRoots }
     @State private var loot = false
     @State private var ready = false
     @State private var equipmentIsSeparate = false
@@ -52,12 +54,17 @@ package struct InventoryGridPanel: View {
         let materials: Data?
     }
     private struct Request: Hashable {
-        let text: String
+        let text: NBTString
         let editor: ObjectIdentifier
         let key: String
         let path: [NBTPath.Component]
         let player: Bool
         let equipment: Bool
+        let dataVersion: Int
+        let owner: ObjectIdentifier
+    }
+    private struct ImagesRequest: Hashable {
+        let names: [String]
         let materials: Data?
     }
     private static let worker = InventoryInputSession.worker
@@ -72,9 +79,12 @@ package struct InventoryGridPanel: View {
             }
         }.task(
             id: Request(
-                text: text, editor: ObjectIdentifier(editor), key: key, path: path,
-                player: player, equipment: entityEquipment, materials: materials?.fingerprint)
+                text: NBTString(text), editor: ObjectIdentifier(editor), key: key, path: path,
+                player: player, equipment: entityEquipment, dataVersion: dataVersion, owner: ObjectIdentifier(roots))
         ) { await refresh() }
+        .task(id: ImagesRequest(names: entries.values.compactMap { $0["id"]?.text }.sorted(), materials: materials?.fingerprint)) {
+            await images.refresh(entries.values.compactMap { $0["id"]?.text }, materials: materials)
+        }
         .task(id: ItemIconRequest(item: editor.item, materials: materials?.fingerprint)) { await refreshPendingIcon() }
         .onAppear { slotNumber = String(editor.selected) }
         .onChange(of: editor.selected) { _, slot in
@@ -199,7 +209,7 @@ package struct InventoryGridPanel: View {
             } label: {
                 Group {
                     if let name = shownItem(slot) {
-                        if let icon = icons[name] ?? (slot == editor.selected && pendingIconID == name ? pendingIcon : nil) {
+                        if let icon = images.images[name] ?? (slot == editor.selected && pendingIconID == name ? pendingIcon : nil) {
                             PixelArtImage(icon).padding(2)
                         } else {
                             ActionIcon("shippingbox").font(.system(size: 16)).foregroundStyle(Appearance.secondaryInk)
@@ -371,7 +381,7 @@ package struct InventoryGridPanel: View {
                 try check()
                 return try InventoryItemIcon.image(ResourceIdentifier(item).identifier, materials: materials)
             }
-            guard !Task.isCancelled, editor.item == item, let icon else { return }
+            guard !Task.isCancelled, editor.item == item, self.materials?.fingerprint == materials.fingerprint, let icon else { return }
             pendingIconID = ResourceIdentifier(item).identifier
             pendingIcon = PixelImage.rgba(Data(icon.pixels), width: icon.width, height: icon.height)
         } catch {}
@@ -382,60 +392,32 @@ package struct InventoryGridPanel: View {
         let source = text
         let key = key
         let player = player
-        let materials = materials
-        let path = NBTPath(components: path)
+        let path = path
         let entityEquipment = entityEquipment
         let dataVersion = dataVersion
-        let cachedNames = iconFingerprint == materials?.fingerprint ? Set(icons.keys) : []
         do {
+            let document = try await roots.read(source, worker: Self.worker)
             let result = try await Self.worker.runCancellable { check in
-                let document = try SNBT.decode(source, check: check)
-                guard let root = path.value(in: document) else { throw WorldError.invalid("This inventory no longer exists") }
-                let values = try entityEquipment ? EntityEquipmentEditing.items(root, dataVersion: dataVersion) : InventoryEditing.items(root, key: key)
-                let entries = Dictionary(uniqueKeysWithValues: values.map { ($0["Slot"]!.integer!, $0) })
-                let slots = try entityEquipment ? EntityEquipmentSlot.allCases.map(\.rawValue) : InventoryEditing.visibleSlots(root, key: key, player: player)
-                var images: [String: RasterImage] = [:]
-                if let materials {
-                    for name in Set(values.compactMap { $0["id"]?.text }).subtracting(cachedNames) {
-                        try check()
-                        if let image = try? InventoryItemIcon.image(name, materials: materials) { images[name] = image }
-                    }
-                }
-                let paths = Dictionary(
-                    uniqueKeysWithValues: values.enumerated().compactMap { offset, item -> (Int, [NBTPath.Component])? in
-                        let slot = item["Slot"]!.integer!
-                        if entityEquipment {
-                            guard let value = EntityEquipmentSlot(rawValue: slot),
-                                let suffix = EntityEquipmentEditing.path(for: value, in: root, dataVersion: dataVersion)
-                            else { return nil }
-                            return (slot, path.components + suffix)
-                        }
-                        return (slot, path.components + [.key(key), .index(offset)])
-                    })
-                return (
-                    entries, slots, images, root["LootTable"]?.text != nil, paths, root["equipment"] != nil,
-                    try InventoryOwner(root: document, path: path.components)
-                )
+                try InventoryGridData(
+                    document: document, key: key, path: path, player: player, equipment: entityEquipment, dataVersion: dataVersion, check: check)
             }
-            guard !Task.isCancelled, text == source else { return }
-            entries = result.0
-            slots = result.1
-            loot = result.3
-            itemPaths = result.4
-            equipmentIsSeparate = result.5
+            guard !Task.isCancelled, text.utf8.elementsEqual(source.utf8) else { return }
+            entries = result.entries
+            slots = result.slots
+            loot = result.loot
+            itemPaths = result.paths
+            equipmentIsSeparate = result.equipmentIsSeparate
             ready = true
             problem = ""
-            if iconFingerprint != materials?.fingerprint || icons.count > 256 { icons = [:] }
-            iconFingerprint = materials?.fingerprint
-            for (name, value) in result.2 { icons[name] = PixelImage.rgba(Data(value.pixels), width: value.width, height: value.height) }
-            editor.reconcile(entries: entries, owner: result.6)
-        } catch is CancellationError {} catch { if !Task.isCancelled, text == source { problem = error.localizedDescription } }
+            editor.reconcile(entries: entries, owner: result.owner)
+        } catch is CancellationError {} catch { if !Task.isCancelled, text.utf8.elementsEqual(source.utf8) { problem = error.localizedDescription } }
     }
     package init(
         text: Binding<String>, dataVersion: Int, key: String = "Items", player: Bool = false, materials: MaterialLibrary? = nil,
         acceptance: String = InventoryGridPanel.documentAcceptance, path: [NBTPath.Component] = [],
         copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil,
-        input: InventoryInputSession? = nil, entityEquipment: Bool = false, properties: NBTPropertiesInputSession? = nil, tree: NBTTreeInput? = nil
+        input: InventoryInputSession? = nil, entityEquipment: Bool = false, properties: NBTPropertiesInputSession? = nil, tree: NBTTreeInput? = nil,
+        roots: NBTRootSession? = nil
     ) {
         self._text = text
         self.dataVersion = dataVersion
@@ -449,8 +431,11 @@ package struct InventoryGridPanel: View {
         self.input = input
         self.properties = properties
         self.tree = tree
+        sharedRoots = roots
         self.entityEquipment = entityEquipment
-        _localEditor = State(initialValue: InventorySlotSession(worker: Self.worker, equipment: entityEquipment))
+        let ownerRoots = roots ?? input?.roots ?? tree?.roots ?? NBTRootSession()
+        _localRoots = State(initialValue: ownerRoots)
+        _localEditor = State(initialValue: InventorySlotSession(worker: Self.worker, equipment: entityEquipment, roots: ownerRoots))
     }
 }
 

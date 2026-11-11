@@ -32,6 +32,16 @@ struct PointerTools: View {
                                 .disabled(reason: editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil)
                         }
                     }
+                    if !editing.materialModel.filterExpression.isEmpty {
+                        HStack(spacing: 4) {
+                            Text(editing.materialModel.filterExpression).font(Appearance.note).lineLimit(1)
+                                .hoverHint("Paint condition\n" + editing.materialModel.filterExpression)
+                            IconActionButton(
+                                "xmark", title: "Clear Paint condition", detail: "Paint without restricting the destination blocks.",
+                                disabledReason: settingsUnavailable
+                            ) { editing.materialModel.filterExpression = "" }
+                        }
+                    }
                 }
                 if settingsTool == .erase {
                     HStack(spacing: 4) {

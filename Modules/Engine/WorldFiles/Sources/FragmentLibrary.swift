@@ -58,12 +58,24 @@ package enum FragmentLibrary {
         result.issues += previous.issues
         for folder in previous.items {
             try check()
-            guard let pointer = try? json(folder.appendingPathComponent("current.json")), let current = pointer["current"] as? String,
-                current.count == 32, current.allSatisfy({ $0.isHexDigit })
-            else { continue }
-            let bundle = folder.appendingPathComponent(current)
-            guard let metadata = try? json(bundle.appendingPathComponent("record.json")), let name = metadata["name"] as? String else { continue }
-            result.items.append(FragmentItem(file: bundle, name: name, legacy: true))
+            var file = folder.appendingPathComponent("current.json")
+            do {
+                guard try folder.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true else { continue }
+                do { _ = try FileManager.default.attributesOfItem(atPath: file.path) } catch let error as CocoaError
+                    where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile
+                { continue }
+                let pointer = try json(file)
+                guard let current = pointer["current"] as? String, current.utf8.count == 32,
+                    current.utf8.allSatisfy({ (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0) })
+                else { throw WorldError.invalid("Invalid legacy fragment pointer") }
+                let bundle = folder.appendingPathComponent(current)
+                file = bundle.appendingPathComponent("record.json")
+                let metadata = try json(file)
+                guard metadata["schema"] as? Int == 1, let name = metadata["name"] as? String,
+                    !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, name.count <= 120
+                else { throw WorldError.invalid("Invalid legacy fragment record") }
+                result.items.append(FragmentItem(file: bundle, name: name, legacy: true))
+            } catch { result.issues.append(FileReadIssue(file: file, message: error.localizedDescription)) }
         }
         try check()
         result.items.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }

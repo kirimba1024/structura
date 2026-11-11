@@ -1,6 +1,7 @@
 import Assets
 import CoreGraphics
 import Document
+import Editing
 import Formats
 import ImageIO
 import MapsCore
@@ -15,6 +16,59 @@ import XCTest
 @testable import WorldModel
 
 final class CompletionTests: XCTestCase {
+    func testLegacyFragmentCatalogReportsTheExactDamagedRecordAndKeepsOtherRecords() throws {
+        let root = try folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let legacy = root.appendingPathComponent("legacy")
+        let version = String(repeating: "a", count: 32)
+        for name in ["good", "bad-pointer", "bad-record", "foreign"] {
+            try FileManager.default.createDirectory(at: legacy.appendingPathComponent(name), withIntermediateDirectories: true)
+        }
+        let pointer = Data(("{\"current\":\"" + version + "\"}").utf8)
+        for name in ["good", "bad-record"] { try pointer.write(to: legacy.appendingPathComponent(name + "/current.json")) }
+        let valid = legacy.appendingPathComponent("good/" + version)
+        try FileManager.default.createDirectory(at: valid, withIntermediateDirectories: true)
+        let metadata = Data(#"{"schema":1,"name":"Legacy chest","foreign":42}"#.utf8)
+        try metadata.write(to: valid.appendingPathComponent("record.json"))
+        let broken = legacy.appendingPathComponent("bad-pointer/current.json")
+        let badBytes = Data(#"{"current":"../outside"}"#.utf8)
+        try badBytes.write(to: broken)
+        let catalog = try FragmentLibrary.catalog(at: root.appendingPathComponent("absent"), legacy: legacy)
+        XCTAssertEqual(catalog.items.map(\.name), ["Legacy chest"])
+        XCTAssertTrue(catalog.items.allSatisfy(\.legacy))
+        XCTAssertEqual(
+            Set(catalog.issues.map { Array($0.file.pathComponents.suffix(5)) }),
+            Set([broken, legacy.appendingPathComponent("bad-record/" + version + "/record.json")].map { Array($0.pathComponents.suffix(5)) }))
+        XCTAssertEqual(try Data(contentsOf: broken), badBytes)
+        XCTAssertEqual(try Data(contentsOf: valid.appendingPathComponent("record.json")), metadata)
+        XCTAssertThrowsError(try FragmentLibrary.catalog(at: root, legacy: legacy) { throw CancellationError() }) { XCTAssertTrue($0 is CancellationError) }
+    }
+
+    @MainActor func testLegacyFragmentFailuresReachIssuesWithTheirFullPaths() async throws {
+        let root = try folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let legacy = root.appendingPathComponent("legacy")
+        let broken = legacy.appendingPathComponent("broken/current.json")
+        try FileManager.default.createDirectory(at: broken.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let bytes = Data("broken".utf8)
+        try bytes.write(to: broken)
+        let missing = legacy.appendingPathComponent("missing")
+        try FileManager.default.createDirectory(at: missing, withIntermediateDirectories: true)
+        let version = String(repeating: "a", count: 32)
+        try Data(("{\"current\":\"" + version + "\"}").utf8).write(to: missing.appendingPathComponent("current.json"))
+        let log = IssueLog(directory: nil)
+        let document = WorldDocument(world: root) { _ in throw WorldError.notGenerated }
+        let editing = EditingSession(document: document) { _ in XCTFail("Listing fragments changed the document") }
+        editing.issues = log
+        editing.refreshFragments(at: root.appendingPathComponent("absent"), legacy: legacy)
+        await editing.waitForDataChange()
+        XCTAssertEqual(log.occurrenceCount, 2)
+        XCTAssertTrue(log.details.contains(broken.resolvingSymlinksInPath().path))
+        XCTAssertTrue(log.details.contains(missing.appendingPathComponent(version + "/record.json").resolvingSymlinksInPath().path))
+        XCTAssertEqual(try Data(contentsOf: broken), bytes)
+        await editing.finish(drainRendering: false)
+    }
+
     func testDamagedFragmentIsReportedWithoutHidingValidRecords() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }

@@ -16,9 +16,9 @@ import WorldModel
         package var revision: UInt64
         package var baseline: String
         package var text: String
-        package let inventory = InventoryInputSession()
-        package let properties = NBTPropertiesInputSession()
-        package let tree = NBTTreeInput()
+        package let inventory: InventoryInputSession
+        package let properties: NBTPropertiesInputSession
+        package let tree: NBTTreeInput
         package var isDirty: Bool { !text.utf8.elementsEqual(baseline.utf8) || inventory.hasChanges || properties.hasChanges || tree.hasChanges }
         package func snapshot() -> Snapshot {
             Snapshot(
@@ -33,6 +33,10 @@ import WorldModel
             self.revision = revision
             self.baseline = baseline
             self.text = text
+            let roots = NBTRootSession()
+            inventory = InventoryInputSession(roots: roots)
+            properties = NBTPropertiesInputSession(roots: roots)
+            tree = NBTTreeInput(roots: roots)
         }
     }
 
@@ -130,6 +134,7 @@ import WorldModel
 
     package func install(_ target: Target, revision: UInt64, text: String, reload: Bool) -> Draft {
         self.revision &+= 1
+        for draft in drafts where draft.target != target { draft.tree.roots.clear() }
         if let index = drafts.firstIndex(where: { $0.target == target }) {
             if reload || !drafts[index].isDirty && drafts[index].revision != revision {
                 let replacement = Draft(target: target, revision: revision, baseline: text, text: text)
@@ -159,6 +164,7 @@ import WorldModel
     package func capture(_ target: Target) -> Snapshot? { current(target)?.snapshot() }
     package func matches(_ snapshot: Snapshot) -> Bool { capture(snapshot.target) == snapshot }
     package func deactivate() {
+        for draft in drafts { draft.tree.roots.clear() }
         block = nil
         entities = nil
         drafts.removeAll { !$0.isDirty }

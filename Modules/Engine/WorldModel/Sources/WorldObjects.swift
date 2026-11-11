@@ -21,12 +21,13 @@ package struct WorldEntity: Codable, Equatable, Sendable {
         return (data["Item"] ?? data["item"])?["id"]?.text ?? id
     }
 
-    package static func validateRoots(_ nodes: [NBT], dataVersion: Int? = nil) throws {
+    @discardableResult package static func validateRoots(_ nodes: [NBT], dataVersion: Int? = nil) throws -> [Self] {
         let entities = try WorldEntity.read(.list(type: 10, nodes), dataVersion: dataVersion)
         guard entities.allSatisfy({ !["minecraft:player", "Player", "player"].contains($0.id) }) else {
             throw WorldError.invalid("Players cannot be included in an entity operation")
         }
         guard nodes.reduce(0, { $0 + $1.byteCount }) <= 16 << 20 else { throw WorldError.invalid("Entity data exceeds 16 MiB") }
+        return entities
     }
 
     package static func read(_ list: NBT?, dataVersion: Int? = nil, containerColumn: ColumnAddress? = nil) throws -> [Self] {

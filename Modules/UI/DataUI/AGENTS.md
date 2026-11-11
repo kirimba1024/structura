@@ -4,6 +4,7 @@
 
 Исходники: `Modules/UI/DataUI/Sources`.
 InventoryWorkspace/InventoryGridPanel — формы; состояние ввода принадлежит DataEditing.
+Слоты доступны после InventoryGridData; InventoryImages выдаёт по две иконки через прежний worker, между порциями доступен ввод. Смена материалов не перечитывает NBT и не сбрасывает готовность слотов; кэш не больше 256 ID.
 WikiArticleCard/WikiRecipeView получают проверенные Assets-значения и действия; адрес/история принадлежат Shell, чтение — Assets.
 Каноны: [UI](../../../docs/ui.md).
 

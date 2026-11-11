@@ -120,6 +120,28 @@ package struct JigsawAssembly: Codable, Equatable, Sendable {
     }
 
     package func verified(in project: JigsawProject) throws {
+        try verifyLayout(in: project)
+        if let sourceDimensions {
+            for (id, dimensions) in sourceDimensions {
+                let expected =
+                    rendered.flatMap { saved in
+                        saved.sourceFingerprints[id] == sourceFingerprints[id] ? saved.sourceDimensions[id] : nil
+                    } ?? project.parts.first(where: { $0.id == id })?.dimensions
+                guard dimensions == expected else { throw WorldError.invalid("The assembly source dimensions do not match its templates") }
+            }
+        }
+        if let rendered {
+            guard !rendered.id.isEmpty, rendered.id.utf8.count <= 128 else { throw WorldError.invalid("Invalid rendered assembly identity") }
+            var baseline = Self(instances: rendered.instances, sourceFingerprints: rendered.sourceFingerprints)
+            baseline.sourceDimensions = rendered.sourceDimensions
+            guard rendered.instances.allSatisfy({ rendered.sourceDimensions[$0.part] != nil }) else {
+                throw WorldError.invalid("The saved assembly is missing its source dimensions")
+            }
+            try baseline.verifyLayout(in: project)
+        }
+    }
+
+    private func verifyLayout(in project: JigsawProject) throws {
         guard !instances.isEmpty, instances.count <= 1024, connections.count <= 10_000,
             (rendered?.template.count ?? 0) <= 8 << 20, (sourceDimensions?.count ?? 0) <= 256,
             Set(instances.map(\.id)).count == instances.count, Set(connections.map(\.id)).count == connections.count,
@@ -137,12 +159,6 @@ package struct JigsawAssembly: Codable, Equatable, Sendable {
             guard sourceDimensions.values.allSatisfy({ $0.count == 3 && $0.allSatisfy { (1...128).contains($0) } }) else {
                 throw WorldError.invalid("The assembly has invalid source dimensions")
             }
-        }
-        if let rendered {
-            guard !rendered.id.isEmpty, rendered.id.utf8.count <= 128 else { throw WorldError.invalid("Invalid rendered assembly identity") }
-            var baseline = Self(instances: rendered.instances, sourceFingerprints: rendered.sourceFingerprints)
-            baseline.sourceDimensions = rendered.sourceDimensions
-            try baseline.verified(in: project)
         }
         let lookup = Dictionary(uniqueKeysWithValues: instances.map { ($0.id, $0) })
         for connection in connections {

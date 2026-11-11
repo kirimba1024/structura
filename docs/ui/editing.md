@@ -62,6 +62,9 @@ Finish и Keep placing не нужны: следующую правку начи
 открывает большой Selected region, панель XYZ или безымянные repeat/step.
 Точные XYZ принадлежат цели Select. Постоянной сводки `1 copy · Include air · No filter`
 в обычном Paint нет; сложные параметры вставки доступны в осмысленном контексте.
+Paint, Replace и Paste сохраняют собственные условия. Выбор одиночного блока
+снимает только смесь Paint; смесь Replace остаётся в его форме. Непустое условие
+Paint видно рядом с материалом и имеет прямую очистку. [0552](../decisions/0552-shared-validated-inputs-and-independent-tools.md).
 [Уточнение 0539](../decisions/0539-compact-paint-and-schematic-isolate.md). Esc отменяет
 текущий жест или Preview, сохраняя содержимое Paint; возврат к Paint продолжает
 работу той же кистью. Apply подтверждает результат, Save пишет документ.

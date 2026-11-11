@@ -50,6 +50,9 @@ package struct JigsawScene: Sendable {
                 var ports = Set<BlockPosition>()
                 for connector in part.connectors {
                     let local = instance.world(connector.point) - area.lower
+                    guard (0..<turned.size.x).contains(local.x), (0..<turned.size.y).contains(local.y), (0..<turned.size.z).contains(local.z) else {
+                        throw WorldError.invalid("An assembly connector extends beyond its source template")
+                    }
                     let state = try transform.state(JigsawFinalState.parse(connector.finalState))
                     let paletteIndex: Int
                     if let index = palette.firstIndex(of: state) {

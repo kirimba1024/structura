@@ -13,7 +13,7 @@ extension PlayerSession {
     package func propertyInput(for id: String?) -> NBTPropertiesInputSession {
         guard let id else { return NBTPropertiesInputSession(worker: worker) }
         if let input = propertyInputs[id] { return input }
-        let input = NBTPropertiesInputSession(worker: worker)
+        let input = NBTPropertiesInputSession(worker: worker, roots: treeInput(for: id).roots)
         input.changed = { [weak self] in self?.inventoryInputChanged() }
         propertyInputs[id] = input
         return input
@@ -22,7 +22,7 @@ extension PlayerSession {
     package func inventoryInput(for id: String?) -> InventoryInputSession {
         guard let id else { return InventoryInputSession() }
         if let input = inventoryInputs[id] { return input }
-        let input = InventoryInputSession()
+        let input = InventoryInputSession(roots: treeInput(for: id).roots)
         input.changed = { [weak self] in
             self?.inventoryInputChanged()
         }

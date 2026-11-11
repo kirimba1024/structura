@@ -24,6 +24,13 @@ package struct InventoryWorkspace: View {
     @State private var names: [String: String] = [:]
     @State private var chosen = ""
     @State private var message = ""
+    @State private var localRoots = NBTRootSession()
+    private var roots: NBTRootSession { input?.roots ?? tree?.roots ?? localRoots }
+    private struct Request: Hashable {
+        let text: NBTString
+        let owner: ObjectIdentifier
+        let entities: Bool
+    }
 
     package var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -35,26 +42,27 @@ package struct InventoryWorkspace: View {
                     InventoryGridPanel(
                         text: $text, dataVersion: dataVersion, key: target.key, materials: materials, acceptance: acceptance, path: target.path,
                         copyBaseline: copyBaseline, copyItem: target.equipment ? nil : copyItem, input: input, entityEquipment: target.equipment,
-                        properties: properties, tree: tree
+                        properties: properties, tree: tree, roots: roots
                     ).id(target.id)
                 }
             } else {
                 PanelNote(message.isEmpty ? "This object has no supported inventory. Fields and Raw NBT keep all of its stored data available." : message)
             }
-        }.task(id: text) {
+        }.task(id: Request(text: NBTString(text), owner: ObjectIdentifier(roots), entities: entities)) {
             let source = text
             do {
+                let root = try await roots.read(source, worker: worker)
                 let values = try await worker.runCancellable { check in
-                    let values = try InventoryTargets.read(SNBT.decode(source, check: check), entities: entities, includeEquipment: true, check: check)
+                    let values = try InventoryTargets.read(root, entities: entities, includeEquipment: true, check: check)
                     return (values, Self.targetNames(values))
                 }
-                guard !Task.isCancelled, text == source else { return }
+                guard !Task.isCancelled, text.utf8.elementsEqual(source.utf8) else { return }
                 targets = values.0
                 names = values.1
                 message = ""
                 if !targets.contains(where: { $0.id == chosen }) { chosen = targets.first?.id ?? "" }
             } catch is CancellationError {} catch {
-                if !Task.isCancelled {
+                if !Task.isCancelled, text.utf8.elementsEqual(source.utf8) {
                     targets = []
                     names = [:]
                     message = error.localizedDescription

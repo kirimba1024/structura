@@ -549,3 +549,4 @@
 | 0549 | [Значения NBT-команды отделены от живого ввода](0549-value-snapshots-for-nbt-commands.md) | принято; целевые Debug/ASan-регрессии прошли, \[охват и снимки\](../../measurements/reliability-semantics-maps-final-2026-11-11.json). |
 | 0550 | [Подготовленная классификация сохраняет текущего владельца](0550-prepared-classification-keeps-current-owner.md) | оценка AUD11-12 завершена; перенос не выбран. |
 | 0551 | [Принадлежность экспорта и новые batch-выходы](0551-export-ownership-and-new-batch-outputs.md) | принято; целевые Debug/ASan 38 + 35 прошли, \[охват и замер\](../../measurements/export-search-batch-2026-11-11.json). |
+| 0552 | [Проверенные входы и независимые настройки инструментов](0552-shared-validated-inputs-and-independent-tools.md) | принято; 154 пакетных и 120 hosted Debug/ASan, один opt-in Release-замер не включался. \[Проверки, повторы и границы\](../../measurements/validated-inputs-tools-2026-11-11.json). |

@@ -15,6 +15,11 @@ package struct JigsawPart: Codable, Equatable, Sendable, Identifiable {
 
     package static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id && lhs.fingerprint == rhs.fingerprint }
 
+    package init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(id: fields.decode(String.self, forKey: .id), template: fields.decode(Data.self, forKey: .template))
+    }
+
     package init(id: String, template: Data, check: () throws -> Void = {}) throws {
         try JigsawProfile.validate()
         self.id = try JigsawID.canonical(id)
@@ -153,7 +158,7 @@ package struct JigsawProject: Codable, Equatable, Sendable {
         result.parts = []
         for part in parts {
             try check()
-            try result.put(JigsawPart(id: part.id, template: part.template, check: check))
+            try result.put(part)
         }
         try result.assembly?.verified(in: result)
         return result

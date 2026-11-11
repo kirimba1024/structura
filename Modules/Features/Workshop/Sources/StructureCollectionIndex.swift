@@ -157,6 +157,10 @@ package struct CollectionNotesSnapshot: Sendable {
     let digest: Data?
 }
 
+package struct CollectionNotesBusy: LocalizedError {
+    package var errorDescription: String? { "Collection marks are being saved by another process. Try again when it finishes." }
+}
+
 package struct CollectionNotesStore: Sendable {
     package let directory: URL?
     private static let byteLimit = 4 << 20
@@ -213,8 +217,12 @@ package struct CollectionNotesStore: Sendable {
             }
         }
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let lock = Darwin.open(file.path + ".lock", O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW | O_EXLOCK, 0o600)
-        guard lock >= 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
+        let lock = Darwin.open(file.path + ".lock", O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW | O_EXLOCK | O_NONBLOCK, 0o600)
+        guard lock >= 0 else {
+            let code = errno
+            if code == EWOULDBLOCK || code == EAGAIN { throw CollectionNotesBusy() }
+            throw NSError(domain: NSPOSIXErrorDomain, code: Int(code))
+        }
         defer { _ = Darwin.close(lock) }
         let current = try existing(file).map { Data(SHA256.hash(data: $0)) }
         guard current == expected.digest else {

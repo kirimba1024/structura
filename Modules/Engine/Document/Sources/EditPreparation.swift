@@ -123,11 +123,10 @@ package enum EditPreparation {
             }
             roots += inputs.entities[i][address] ?? []
         }
-        try WorldEntity.validateRoots(roots)
+        let afterEntities = try WorldEntity.validateRoots(roots)
         guard try roots.allSatisfy({ try EntityTree.block($0).column == address }) else {
             throw WorldError.invalid("Creature changes extend beyond their destination chunk")
         }
-        let afterEntities = try WorldEntity.read(.list(type: 10, roots))
         var entityChange: EntityChange?
         if originalColumn.entities != afterEntities {
             count += max(1, abs(originalColumn.entities.count - afterEntities.count))

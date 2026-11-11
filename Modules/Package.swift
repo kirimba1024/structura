@@ -16,7 +16,8 @@ let package = Package(
             path: "Features/Workshop/Tests"),
         .target(name: "JigsawCore", dependencies: ["FileIO", "Formats", "Minecraft", "WorldModel"], path: "Engine/JigsawCore/Sources"),
         .testTarget(
-            name: "JigsawCoreTests", dependencies: ["JigsawCore", "FileIO", "Formats", "WorldModel", "TestSupport"], path: "Engine/JigsawCore/Tests",
+            name: "JigsawCoreTests", dependencies: ["JigsawCore", "Diagnostics", "FileIO", "Formats", "WorldModel", "TestSupport"],
+            path: "Engine/JigsawCore/Tests",
             resources: [.copy("Fixtures")]),
         .target(
             name: "Jigsaw", dependencies: ["JigsawCore", "Concurrency", "FileIO", "Formats", "Voxel", "WorldFiles", "WorldModel"],
@@ -71,7 +72,7 @@ let package = Package(
         .target(name: "Concurrency", path: "Engine/Concurrency/Sources"),
         .testTarget(name: "ConcurrencyTests", dependencies: ["Concurrency"], path: "Engine/Concurrency/Tests"),
         .testTarget(
-            name: "DataEditingTests", dependencies: ["DataEditing", "Concurrency", "Document", "Formats", "WorldFiles", "WorldModel"],
+            name: "DataEditingTests", dependencies: ["DataEditing", "Concurrency", "Diagnostics", "Document", "Formats", "WorldFiles", "WorldModel"],
             path: "Features/DataEditing/Tests"),
         .testTarget(
             name: "AnalysisTests", dependencies: ["Analysis", "Assets", "Document", "MapsCore", "Meshing", "Streaming", "TestSupport", "Voxel", "WorldModel"],

@@ -18,9 +18,10 @@ import XCTest
     func testLateSectionFailureAndCancellationCannotReplaceNewerMetadata() async throws {
         for cancelled in [false, true] {
             let sections = NBTSectionSession()
+            let roots = NBTRootSession()
             let slow = WorkPool(name: "Held section metadata", count: 1)
             let fast = WorkPool(name: "Current section metadata", count: 1)
-            await sections.refresh("{id:'minecraft:stone'}", entities: false, worker: fast)
+            await sections.refresh("{id:'minecraft:stone'}", entities: false, worker: fast, roots: roots)
             XCTAssertTrue(sections.sections.isEmpty)
             let gate = DispatchSemaphore(value: 0)
             let began = expectation(description: "Section worker held")
@@ -35,10 +36,10 @@ import XCTest
             let queued = expectation(description: "Older metadata request queued")
             let older = Task {
                 queued.fulfill()
-                await sections.refresh("{not-valid", entities: false, worker: slow)
+                await sections.refresh("{not-valid", entities: false, worker: slow, roots: roots)
             }
             await fulfillment(of: [queued], timeout: 5)
-            await sections.refresh("{id:'minecraft:cow',CustomName:'Current'}", entities: false, worker: fast)
+            await sections.refresh("{id:'minecraft:cow',CustomName:'Current'}", entities: false, worker: fast, roots: roots)
             let current = sections.sections
             XCTAssertEqual(current.map(\.kind), [.text])
             if cancelled { older.cancel() }

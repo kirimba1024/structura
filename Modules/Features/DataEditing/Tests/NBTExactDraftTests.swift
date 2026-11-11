@@ -49,6 +49,34 @@ import XCTest
         XCTAssertTrue(tree.hasChanges)
     }
 
+    func testLateInventoryUpdateCannotReplaceNewRawWithCanonicalUnicodeDifferences() async throws {
+        let worker = WorkPool(name: "Exact inventory source", count: 1)
+        let editor = InventorySlotSession(worker: worker)
+        var text = "{Foreign:'\u{e9}',Items:[{Slot:0b,id:'minecraft:stone',count:1}]}"
+        let document = try SNBT.decode(text)
+        editor.reconcile(entries: [0: try XCTUnwrap(document["Items"]?.items.first)], owner: try InventoryOwner(root: document, path: []))
+        editor.countText = "9"
+        let gate = DispatchSemaphore(value: 0)
+        let started = expectation(description: "Inventory worker held")
+        let holding = Task {
+            try await worker.run {
+                started.fulfill()
+                _ = gate.wait(timeout: .now() + 5)
+            }
+        }
+        await fulfillment(of: [started], timeout: 5)
+        editor.acceptInput(source: text, key: "Items", path: [], dataVersion: 3955, acceptance: "", current: { text }, accept: { text = $0 })
+        let newer = "{Foreign:'e\u{301}',Items:[{Slot:0b,id:'minecraft:stone',count:1}]}"
+        text = newer
+        gate.signal()
+        try await holding.value
+        await editor.waitUntilIdle()
+        XCTAssertTrue(text.utf8.elementsEqual(newer.utf8))
+        XCTAssertEqual(editor.countText, "9")
+        XCTAssertTrue(editor.hasInputChanges)
+        XCTAssertTrue(editor.message.contains("changed"), editor.message)
+    }
+
     func testPlayerHistoryRestoresTypedInputWithoutReplacingTheCurrentFileBaseline() async throws {
         let (session, id) = try await playerSession()
         let original = session.text

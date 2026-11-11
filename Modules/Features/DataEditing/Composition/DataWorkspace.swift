@@ -246,7 +246,7 @@ struct DataWorkspace: View {
         panel.task(id: PreviewRequest(revision: editing.objectModel.drafts.revision, ready: !busy)) {
             let requested = text.wrappedValue
             if context.target == .player {
-                await sections.refresh(requested, entities: false, worker: players.worker)
+                await sections.refresh(requested, entities: false, worker: players.worker, roots: players.treeInput(for: context.playerID).roots)
                 return
             }
             session.refreshDataPreview(context)

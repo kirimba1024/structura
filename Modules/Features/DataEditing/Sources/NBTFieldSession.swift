@@ -6,53 +6,50 @@ import Observation
 import WorldModel
 
 @Observable @MainActor package final class NBTFieldSession {
-    package private(set) var root: NBT?
+    package var root: NBT? { roots.root }
     package private(set) var rows: [NBTRow] = []
     package private(set) var problem = ""
     package private(set) var source: String?
     package private(set) var rootID = UUID()
-    private var prepared: (text: String, root: NBT)?
+    private let roots: NBTRootSession
     private var generation: UInt64 = 0
     private let worker: WorkPool
 
-    package init(worker: WorkPool) { self.worker = worker }
+    package init(worker: WorkPool, roots: NBTRootSession = NBTRootSession()) {
+        self.worker = worker
+        self.roots = roots
+    }
 
     package func refresh(_ text: String, expanded: Set<[NBTPath.Component]>, search: String, paths: [[NBTPath.Component]]? = nil, allExpanded: Bool = false)
         async
     {
         generation &+= 1
         let ticket = generation
-        let cached = source?.utf8.elementsEqual(text.utf8) == true ? root : prepared?.text.utf8.elementsEqual(text.utf8) == true ? prepared?.root : nil
         do {
+            let root = try await roots.read(text, worker: worker)
             let result = try await worker.runCancellable { check in
-                let root = try cached ?? SNBT.decode(text, check: check)
                 let rows =
                     try search.isEmpty
                     ? NBTOutline.rows(root, expanded: expanded, paths: paths, allExpanded: allExpanded, check: check)
                     : NBTOutline.matches(root, text: search, paths: paths, check: check)
-                return (root, rows)
+                return rows
             }
-            guard generation == ticket, !Task.isCancelled else { return }
-            if source?.utf8.elementsEqual(text.utf8) != true { rootID = UUID() }
+            guard generation == ticket, !Task.isCancelled, roots.source?.utf8.elementsEqual(text.utf8) == true else { return }
+            rootID = roots.revision
             source = text
-            root = result.0
-            rows = result.1
+            rows = result
             problem = ""
-            prepared = nil
         } catch is CancellationError {} catch {
             guard generation == ticket, !Task.isCancelled else { return }
             source = nil
-            root = nil
             rows = []
-            prepared = nil
             problem = text.isEmpty ? "Inspect a block or find creatures to see their fields." : "The NBT text has an error: \(error.localizedDescription)"
         }
     }
 
     package func replacing(_ text: String, at path: [NBTPath.Component], with draft: String, player: Bool) async throws -> String {
-        let cached = source?.utf8.elementsEqual(text.utf8) == true ? root : nil
+        let root = try await roots.read(text, worker: worker)
         let result = try await worker.runCancellable { check in
-            let root = try cached ?? SNBT.decode(text, check: check)
             if player, let rule = NBTFieldRule.player(path), let value = NBTPath(components: path).value(in: root) {
                 try rule.validate(NBTOutline.value(draft, like: value))
             }
@@ -61,7 +58,7 @@ import WorldModel
             return (try SNBT.encode(updated), updated)
         }
         try Task.checkCancellation()
-        prepared = (result.0, result.1)
+        roots.prepare(result.1, text: result.0, replacing: text)
         return result.0
     }
 }
@@ -87,15 +84,16 @@ import WorldModel
     package var changed: (@MainActor () -> Void)?
     package private(set) var busy = false
     private var fields: NBTFieldSession?
+    package let roots: NBTRootSession
     private var generation: UInt64 = 0
     private var waiters: [CheckedContinuation<Void, Never>] = []
     package var hasChanges: Bool { field.map { !$0.draft.utf8.elementsEqual($0.original.utf8) } ?? false }
 
-    package init() {}
+    package init(roots: NBTRootSession = NBTRootSession()) { self.roots = roots }
 
     package func fieldSession(worker: WorkPool) -> NBTFieldSession {
         if let fields { return fields }
-        let fields = NBTFieldSession(worker: worker)
+        let fields = NBTFieldSession(worker: worker, roots: roots)
         self.fields = fields
         return fields
     }

@@ -75,9 +75,11 @@ import WorldModel
     private var pendingUpdate: Update?
     private let work = LatestTask()
     private let worker: WorkPool
+    private let roots: NBTRootSession
     private let equipment: Bool
 
-    package init(worker: WorkPool, equipment: Bool = false) {
+    package init(worker: WorkPool, equipment: Bool = false, roots: NBTRootSession = NBTRootSession()) {
+        self.roots = roots
         self.worker = worker
         self.equipment = equipment
     }
@@ -191,8 +193,8 @@ import WorldModel
                 }
             }
             do {
+                let root = try await roots.read(source, worker: worker)
                 let updated = try await worker.runCancellable { check in
-                    let root = try SNBT.decode(source, check: check)
                     try InventoryOwner.check(owner, root: root, path: path)
                     guard let container = path.value(in: root) else { throw WorldError.invalid("This inventory no longer exists") }
                     try Self.checkInput(
@@ -206,18 +208,19 @@ import WorldModel
                     let replacement = try path.replacing(in: root, with: updated)
                     return (
                         try SNBT.encode(replacement), Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!, $0) }),
-                        try InventoryOwner(root: replacement, path: path.components)
+                        try InventoryOwner(root: replacement, path: path.components), replacement
                     )
                 }
                 guard work.accepts(ticket) else { return }
-                guard current() == source else {
+                guard current().utf8.elementsEqual(source.utf8) else {
                     throw WorldError.invalid("The NBT draft changed. Review this slot and use Set slot again.")
                 }
                 accept(updated.0)
-                guard current() == updated.0 else {
+                guard current().utf8.elementsEqual(updated.0.utf8) else {
                     throw WorldError.invalid("This source is no longer active. Open its inventory and try again.")
                 }
                 loadedOwner = updated.2
+                roots.remember(updated.3, text: updated.0, replacing: source)
                 if selected == slot {
                     let value = Self.value(updated.1[slot])
                     self.loadedItem = value.item
@@ -292,8 +295,8 @@ import WorldModel
             do {
                 let original = try await baseline()
                 try Task.checkCancellation()
+                let document = try await roots.read(source, worker: worker)
                 let copy = try await worker.runCancellable { check in
-                    let document = try SNBT.decode(source, check: check)
                     let containerPath = NBTPath(components: path)
                     guard var container = containerPath.value(in: document) else { throw WorldError.invalid("This inventory no longer exists") }
                     if pending {
@@ -311,11 +314,11 @@ import WorldModel
                     let entries = try InventoryEditing.items(container, key: key)
                     return (
                         copied, text, Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!, $0) }),
-                        try InventoryOwner(root: replacement, path: path)
+                        try InventoryOwner(root: replacement, path: path), replacement
                     )
                 }
                 guard work.accepts(ticket) else { return }
-                guard current() == source else {
+                guard current().utf8.elementsEqual(source.utf8) else {
                     message = "The NBT draft changed. Review this slot and use Edit item copy again."
                     return
                 }
@@ -325,11 +328,12 @@ import WorldModel
                 }
                 if pending {
                     updateSource?(copy.1)
-                    guard current() == copy.1 else {
+                    guard current().utf8.elementsEqual(copy.1.utf8) else {
                         message = "This source is no longer active. Open its inventory and try again."
                         return
                     }
                     loadedOwner = copy.3
+                    roots.remember(copy.4, text: copy.1, replacing: source)
                     choose(slot, entries: copy.2)
                 }
                 message =

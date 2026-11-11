@@ -27,7 +27,7 @@ import XCTest
         fixture.editing.materialModel.replaceIdentifier = horizontal.identifier
         XCTAssertEqual(fixture.editing.materialModel.replaceMatch, .allStates)
         fixture.editing.materialModel.replaceMatch = .exactState
-        fixture.editing.materialModel.blockIdentifier = "glass"
+        fixture.editing.materialModel.replacement.blockIdentifier = "glass"
         fixture.editing.propose(erase: false, replace: true)
         XCTAssertNotNil(fixture.editing.preview)
         fixture.editing.apply()
@@ -62,7 +62,7 @@ import XCTest
         await editing.refreshStatus()
         editing.select(BlockSelection(BlockPosition(x: 1, y: 1, z: 1), BlockPosition(x: states.count, y: 1, z: 1)))
         editing.materialModel.replaceIdentifier = "oak_stairs"
-        editing.materialModel.blockIdentifier = "spruce_stairs"
+        editing.materialModel.replacement.blockIdentifier = "spruce_stairs"
         XCTAssertEqual(editing.materialModel.replaceMatch, .allStates)
         editing.materialModel.replaceMatch = .exactState
         editing.propose(erase: false, replace: true)
