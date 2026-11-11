@@ -427,4 +427,4 @@
 | 0543 | [Terrain следует слою первого попадания](0543-terrain-follows-the-pointed-layer.md) | принято; \[результаты\](../../measurements/terrain-local-layer-2026-11-11.json). |
 | 0544 | [Недоступная колонка — состояние наведения](0544-unavailable-hover-is-availability.md) | принято; проверки — \[результат\](../../measurements/unavailable-hover-2026-11-11.json). |
 | 0545 | [Граница схематика и показ расширения](0545-schematic-bounds-and-growth-preview.md) | принято; \[проверки и границы охвата\](../../measurements/schematic-boundaries-2026-11-11.json). |
-| 0546 | [Начальное рабочее пространство Isolate](0546-minimum-isolate-workspace.md) | принято. |
+| 0546 | [Начальное рабочее пространство Isolate](0546-minimum-isolate-workspace.md) | принято; \[проверки и границы охвата\](../../measurements/minimum-isolate-workspace-2026-11-11.json). |

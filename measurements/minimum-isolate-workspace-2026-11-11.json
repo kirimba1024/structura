@@ -1,0 +1,228 @@
+{
+  "date": "2026-11-11",
+  "phase": "LIVE10-15 minimum Isolate voxel workspace",
+  "status": "verified",
+  "implementation_commit": "bc1650405172ffaaf2837c13d348f1d3ac1f46e1",
+  "final_source_sha256": "903ec7127b98622f57024c7aa8d5f83dbdfdf3ccdfbfed9475faec5801dfd30e",
+  "behavior": [
+    "New empty rooms and small captures use at least 8x8x8 known voxel space.",
+    "Padding goes in positive XYZ directions without moving the captured cells, block data or entity payloads.",
+    "Only the selected content is captured; surrounding world blocks are not added for entity model bounds.",
+    "Large captures are not cropped; opening an existing file keeps its saved size.",
+    "Existing omitted cells remain omitted in mixed content; entity-only data keeps the existing ordinary-air-container conversion.",
+    "Cell and palette limits preserve the valid original input rather than rejecting it or allocating oversized padding."
+  ],
+  "verification": {
+    "distinct_package_cases": 7,
+    "distinct_editor_cases": 15,
+    "debug": "Seven package cases passed. Fourteen editor cases initially passed; the incorrect Escape expectation was corrected and that case passed separately. The changed twenty-cycle snapshot test also passed in Debug.",
+    "release": "Fourteen editor cases passed. The twenty-cycle test crashed reproducibly in Swift async-frame deallocation. Existing AsyncTestCheckpoint holders for camera and captured clipboard resolved the crash; the failed case passed separately with all twenty cycles and assertions retained.",
+    "scope": "Green coverage is combined across the listed source snapshots; this is not a claim that all cases passed together on the final snapshot. Production IsolateSpace and its wiring did not change after the initial tests.",
+    "not_run": "Full application suite, new GPU captures and ASan; this phase changes initial value preparation, not the existing mutation/Undo/Save implementation."
+  },
+  "checks": [
+    {
+      "command": "test IsolateSpaceTests EmptyIsolateTests IsolatedStructureTests IsolateIndependenceTests IsolatedEntityTransformTests",
+      "status": "failed",
+      "source_sha256": "f5e2d584fc2b9af347839b4f119cd06f10c7a7ea8b26f7abff522597fbee1ae2",
+      "seconds": 4.053,
+      "run": "20261111T040713.209890Z-103a83",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "seconds": 3.764
+        }
+      ]
+    },
+    {
+      "command": "test IsolateSpaceTests EmptyIsolateTests IsolatedStructureTests IsolateIndependenceTests IsolatedEntityTransformTests",
+      "status": "failed",
+      "source_sha256": "f5e2d584fc2b9af347839b4f119cd06f10c7a7ea8b26f7abff522597fbee1ae2",
+      "seconds": 254.235,
+      "run": "20261111T040749.120039Z-d45417",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "seconds": 99.783,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 154.051,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 15,
+            "passedTests": 14,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 11,
+                "testIdentifierString": "IsolatedStructureTests/testIsolatingAnUnsavedWorkshopPreservesItsSourceAndReturnAddress()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolatedStructureTests/testIsolatingAnUnsavedWorkshopPreservesItsSourceAndReturnAddress",
+                "testName": "testIsolatingAnUnsavedWorkshopPreservesItsSourceAndReturnAddress()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test IsolatedStructureTests/testIsolatingAnUnsavedWorkshopPreservesItsSourceAndReturnAddress",
+      "status": "passed",
+      "source_sha256": "1f0ed57a365ba484855e6fbd0cb3dffc691d3aa1079741bf151a6ee08fabeba3",
+      "seconds": 14.03,
+      "run": "20261111T041324.704141Z-fdc97d",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 13.736,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test EmptyIsolateTests IsolatedStructureTests IsolateIndependenceTests IsolatedEntityTransformTests --configuration Release",
+      "status": "failed",
+      "source_sha256": "1f0ed57a365ba484855e6fbd0cb3dffc691d3aa1079741bf151a6ee08fabeba3",
+      "seconds": 348.418,
+      "run": "20261111T041351.765645Z-1d3da5",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 347.982,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 15,
+            "passedTests": 14,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 13,
+                "testIdentifierString": "IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields",
+                "testName": "testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields --configuration Release",
+      "status": "failed",
+      "source_sha256": "1f0ed57a365ba484855e6fbd0cb3dffc691d3aa1079741bf151a6ee08fabeba3",
+      "seconds": 11.21,
+      "run": "20261111T042130.129532Z-475b91",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 10.923,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields",
+                "testName": "testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields --configuration Release",
+      "status": "passed",
+      "source_sha256": "903ec7127b98622f57024c7aa8d5f83dbdfdf3ccdfbfed9475faec5801dfd30e",
+      "seconds": 122.202,
+      "run": "20261111T042430.546405Z-1e58df",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 121.777,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields",
+      "status": "passed",
+      "source_sha256": "903ec7127b98622f57024c7aa8d5f83dbdfdf3ccdfbfed9475faec5801dfd30e",
+      "seconds": 14.379,
+      "run": "20261111T042641.196594Z-50e2d7",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 14.082,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "release_diagnosis": {
+    "run": "20261111T042304.485678Z-9d505b",
+    "signal": "SIGABRT",
+    "runtime_message": "freed pointer was not the last allocation",
+    "frames": [
+      "libswift_Concurrency: _swift_task_dealloc_specific",
+      "libswift_Concurrency: swift_task_dealloc",
+      "specialized IsolatedStructureTests.testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields at IsolatedStructureTests.swift:170:23"
+    ],
+    "change": "Keep the camera and captured clipboard in existing AsyncTestCheckpoint reference holders; all assertions and twenty cycles remain."
+  },
+  "limitations": [
+    "The group Select workflow is part of an uncompleted broader selection-context phase; these package tests preserve multiple entity payloads without claiming to validate that unpublished UI entry point.",
+    "Hover hints, native header layout and delayed volume controls are not resolved by this phase."
+  ],
+  "environment_failure": "The first package run stopped before compilation: the sandbox blocked the existing Clang cache and Swift selected the CLT SDK. Subsequent checks selected the installed Xcode SDK explicitly and used the existing compiler cache with the required sandbox permission."
+}
