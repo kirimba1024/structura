@@ -245,6 +245,9 @@ enum IndividualPlacementTarget { case current, world, structure }
                     !draft.properties.hasChanges, !draft.tree.hasChanges, session.editing === editing, session.templateFieldsShown,
                     session.workspaceRevision == navigation, editing.exportMaterials?.identity == materials?.identity
                 else { return }
+                if let root = prepared.root, !prepared.value.text.utf8.elementsEqual(value.text.utf8) {
+                    draft.properties.roots.remember(root, text: prepared.value.text, replacing: value.text)
+                }
                 draft.value = prepared.value
                 draft.count = prepared.count
                 draft.acceptPreview(prepared.value)
@@ -278,7 +281,7 @@ enum IndividualPlacementTarget { case current, world, structure }
     private func prepare(
         _ draft: IndividualDraft, in session: DocumentSession, editing: EditingSession, ticket: LatestTask.Ticket, count: IndividualCountInput,
         catalog: Result<BlockCatalog, Error>?, expected: inout IndividualTemplate
-    ) async throws -> (value: IndividualTemplate, clipboard: BlockClipboard, count: IndividualCountInput)? {
+    ) async throws -> (value: IndividualTemplate, clipboard: BlockClipboard, count: IndividualCountInput, root: NBT?)? {
         guard work.accepts(ticket), self.draft === draft, draft.matches(expected), draft.count.revision == count.revision, session.editing === editing,
             session.templateFieldsShown
         else { return nil }
@@ -294,11 +297,20 @@ enum IndividualPlacementTarget { case current, world, structure }
         else { return nil }
         expected = draft.value
         let value = expected
+        if value.kind != .item {
+            return try await editing.files.run {
+                (value, try value.clipboard(catalog: catalog), count, nil)
+            }
+        }
+        if count.hasChanges, let problem = count.problem(dataVersion: value.dataVersion) {
+            return try await editing.files.run { throw WorldError.invalid(problem) }
+        }
+        let root = try await draft.properties.roots.read(value.text, worker: editing.files)
         return try await editing.files.run {
-            let updated = try count.preparing(value)
+            let updated = try count.preparing(value, root: root)
             var accepted = count
-            try accepted.accept(updated)
-            return (value: updated, clipboard: try updated.clipboard(catalog: catalog), count: accepted)
+            if let amount = IndividualCountInput.amount(in: updated.root) { accepted.accept(amount) }
+            return (updated.value, try updated.value.clipboard(root: updated.root, catalog: catalog), accepted, updated.root)
         }
     }
 
@@ -365,6 +377,9 @@ enum IndividualPlacementTarget { case current, world, structure }
                     !target.entityTransform.hasPlayerPreview
                 else { throw WorldError.invalid("Apply or cancel the destination preview before placing an individual") }
                 try target.placeCopy(prepared.clipboard, blocks: !prepared.clipboard.isEntityOnly, creatures: prepared.clipboard.isEntityOnly)
+                if let root = prepared.root, !prepared.value.text.utf8.elementsEqual(value.text.utf8) {
+                    draft.properties.roots.remember(root, text: prepared.value.text, replacing: value.text)
+                }
                 draft.value = prepared.value
                 draft.count = prepared.count
                 if target !== session {

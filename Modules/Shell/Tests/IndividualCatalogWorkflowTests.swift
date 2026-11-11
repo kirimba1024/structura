@@ -11,6 +11,60 @@ import XCTest
 @testable import Shell
 
 @MainActor final class IndividualCatalogWorkflowTests: XCTestCase {
+    func testQuantityPreviewAndPlacementKeepOneAcceptedRootAndIndependentUndo() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let bytes = try Data(contentsOf: fixture.file)
+        session.openTemplateFields()
+        let individual = session.individual
+        individual.choose("minecraft:diamond", kind: .item, in: session)
+        await individual.waitUntilIdle()
+        let draft = try XCTUnwrap(individual.draft)
+        guard case .compound(var fields) = try SNBT.decode(draft.value.text) else { return XCTFail("Item root") }
+        fields["ForeignEmpty"] = .list(type: 12, [])
+        fields["ForeignLong"] = .long(9_007_199_254_740_993)
+        let source = NBT.compound(fields)
+        draft.value = IndividualTemplate(kind: .item, state: .air, text: try SNBT.encode(source), dataVersion: 3955, baseline: source)
+        draft.count.edit(64)
+        individual.refresh(in: session)
+        await individual.waitUntilIdle()
+        XCTAssertNil(draft.failure)
+        XCTAssertTrue(draft.previewIsCurrent)
+        let roots = draft.properties.roots
+        XCTAssertTrue(roots.source?.utf8.elementsEqual(draft.value.text.utf8) == true)
+        XCTAssertEqual(IndividualCountInput.amount(in: roots.root), 64)
+        XCTAssertEqual(roots.root?["ForeignEmpty"], .list(type: 12, []))
+        let revision = roots.revision
+        individual.refresh(in: session)
+        await individual.waitUntilIdle()
+        XCTAssertEqual(roots.revision, revision)
+        individual.place(in: session)
+        await individual.waitUntilIdle()
+        XCTAssertNil(draft.failure)
+        XCTAssertEqual(roots.revision, revision)
+        let copied = try XCTUnwrap(editing.placement.stamp?.clipboard.entities?.first)
+        XCTAssertEqual(IndividualCountInput.amount(in: copied), 64)
+        XCTAssertEqual(copied["ForeignEmpty"], .list(type: 12, []))
+        XCTAssertEqual(copied["ForeignLong"], source["ForeignLong"])
+        XCTAssertEqual(draft.value.baseline, source)
+        editing.setApplyImmediately(false)
+        try editing.stamp(at: .init(x: 10, y: 1, z: 3))
+        await editing.previewWork.wait()
+        editing.apply()
+        await editing.waitForAction()
+        let column = try await editing.document.column(.init(x: 0, z: 0))
+        XCTAssertEqual(IndividualCountInput.amount(in: column?.entities.last?.data), 64)
+        XCTAssertTrue(editing.hasUnsavedChanges)
+        editing.undo()
+        await editing.waitForAction()
+        XCTAssertFalse(editing.hasUnsavedChanges)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        await session.shutdown()
+    }
+
     func testTemplateDirtyPreviewAndSnapshotsCompareExactTextBytes() throws {
         let value = IndividualTemplate(kind: .item, state: .air, text: "{Foreign:'\u{e9}'}", dataVersion: 3955)
         let draft = IndividualDraft(value: value, source: "Fixture", name: "Item", identifier: "minecraft:diamond")

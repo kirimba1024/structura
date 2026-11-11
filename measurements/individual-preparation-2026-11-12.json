@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2026-11-12",
   "scope": "AUD11-41: one typed root for individual Quantity, Preview and Place",
-  "status": "baseline accepted; implementation pending",
+  "status": "accepted within the selected preparation and placement scope",
   "baseline": {
     "run": "build/dev/runs/20261111T223027.619094Z-a120b3/run.json",
     "command": "test IndividualPreparationMeasurementTests --configuration Release",
@@ -354,7 +354,9 @@
         "text_utf8_bytes": 1070252,
         "warm_root": true
       }
-    ]
+    ],
+    "git_commit": "e508b69987fee90eb8a8c6d5e43333cbb1c371d0",
+    "production_head": "b484d5910c545190115631f75e1af78d32a33c47"
   },
   "acceptance": {
     "cold_decode_calls": 1,
@@ -372,10 +374,663 @@
     ]
   },
   "limits": [
-    "Twelve bounded fresh-process baseline cases, one sample per size/count/cache combination; descriptive times and peak process RSS, not a latency comparison.",
-    "Version 3955 baseline; old/new schemas and alternate Item/item and Count/count are functional acceptance cases.",
-    "The baseline profiles the existing value preparation twice (Preview then Place), after pending fields are accepted; it excludes GUI delay and document placement.",
-    "Baseline decode/encode counts are explicitly derived from the existing call graph, not claimed as dynamic codec instrumentation.",
-    "No new cache or saved clipboard; reuse the current draft NBTRootSession."
+    "Twelve fresh-process cases in baseline and twelve in candidate, one per size/count/root-state combination. Times and peak RSS are descriptive samples, not statistical latency or FPS evidence.",
+    "Version 3955 measurement; versions 3700/3955, Item/item, Count/count, integer types and typed empty lists are functional acceptance cases.",
+    "The measured value pipeline is Preview then Place after pending fields are accepted. GUI delay and document placement are excluded; destination quantity, source preservation and Undo are covered by hosted functional tests.",
+    "Baseline counts are derived from the original call graph. Candidate root decode and Raw encode calls are instrumented at their real operations; clipboard calls are counted separately.",
+    "The candidate cold read includes WorkPool dispatch, while the baseline value loop is synchronous. Small cold samples were 0.432–0.447 ms versus 0.155–0.223 ms; this is not a controlled input-to-present comparison.",
+    "Only the current draft root is reused. Previous clipboards are not retained.",
+    "Deferred UX11/0572 UI changes were not accepted by this block."
+  ],
+  "candidate": {
+    "run": "build/dev/runs/20261111T225321.829941Z-a61ca8/run.json",
+    "command": "AUD11-41 corrected Isolate assertion retest and bounded Release preparation measurement",
+    "pid": 52115,
+    "status": "passed",
+    "seconds": 194.862,
+    "source_sha256": "d99f2482999208c2c240cac0054446cd5c1bd3138f950b6388eec8fd1fc0721c",
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261111T225321.829941Z-a61ca8/debug-asan.xcresult",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testSelectionIsolationUsesIndependentLocalUndoWithoutChoosingASaveLocation",
+          "test"
+        ],
+        "pid": 52127,
+        "status": "passed",
+        "seconds": 20.441,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261111T225321.829941Z-a61ca8/tests.log"
+      },
+      {
+        "name": "preparation-measurement",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "DataEditingTests\\.IndividualPreparationMeasurementTests"
+        ],
+        "pid": 52169,
+        "status": "passed",
+        "seconds": 174.101,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261111T225321.829941Z-a61ca8/preparation-measurement.log"
+      }
+    ],
+    "samples": [
+      {
+        "clipboard_calls": 2,
+        "decode_calls": 1,
+        "encode_calls": 0,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27033600,
+          "physical_footprint_bytes": 5816944,
+          "rss_bytes": 27033600,
+          "virtual_bytes": 500625735680
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26329088,
+          "physical_footprint_bytes": 5702256,
+          "rss_bytes": 26329088,
+          "virtual_bytes": 500625735680
+        },
+        "milliseconds": 0.43175,
+        "payload_bytes": 0,
+        "pid": 52837,
+        "quantity_changed": false,
+        "text_utf8_bytes": 255,
+        "warm_root": false
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls": 1,
+        "encode_calls": 1,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27082752,
+          "physical_footprint_bytes": 5833328,
+          "rss_bytes": 27082752,
+          "virtual_bytes": 500625473536
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5718640,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500625473536
+        },
+        "milliseconds": 0.446875,
+        "payload_bytes": 0,
+        "pid": 52838,
+        "quantity_changed": true,
+        "text_utf8_bytes": 255,
+        "warm_root": false
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls": 0,
+        "encode_calls": 0,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27066368,
+          "physical_footprint_bytes": 5833328,
+          "rss_bytes": 27066368,
+          "virtual_bytes": 500624982016
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26689536,
+          "physical_footprint_bytes": 5751408,
+          "rss_bytes": 26689536,
+          "virtual_bytes": 500624982016
+        },
+        "milliseconds": 0.08325,
+        "payload_bytes": 0,
+        "pid": 52839,
+        "quantity_changed": false,
+        "text_utf8_bytes": 255,
+        "warm_root": true
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls": 0,
+        "encode_calls": 1,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27082752,
+          "physical_footprint_bytes": 5816920,
+          "rss_bytes": 27082752,
+          "virtual_bytes": 500625555456
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26673152,
+          "physical_footprint_bytes": 5735000,
+          "rss_bytes": 26673152,
+          "virtual_bytes": 500625555456
+        },
+        "milliseconds": 0.129791,
+        "payload_bytes": 0,
+        "pid": 52840,
+        "quantity_changed": true,
+        "text_utf8_bytes": 255,
+        "warm_root": true
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls": 1,
+        "encode_calls": 0,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27803648,
+          "physical_footprint_bytes": 6570584,
+          "rss_bytes": 27803648,
+          "virtual_bytes": 500625260544
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26689536,
+          "physical_footprint_bytes": 6046296,
+          "rss_bytes": 26689536,
+          "virtual_bytes": 500625260544
+        },
+        "milliseconds": 1.856875,
+        "payload_bytes": 65536,
+        "pid": 52841,
+        "quantity_changed": false,
+        "text_utf8_bytes": 67062,
+        "warm_root": false
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls": 1,
+        "encode_calls": 1,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28098560,
+          "physical_footprint_bytes": 6865520,
+          "rss_bytes": 28098560,
+          "virtual_bytes": 500625244160
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26673152,
+          "physical_footprint_bytes": 6062704,
+          "rss_bytes": 26673152,
+          "virtual_bytes": 500625244160
+        },
+        "milliseconds": 3.250416,
+        "payload_bytes": 65536,
+        "pid": 52842,
+        "quantity_changed": true,
+        "text_utf8_bytes": 67062,
+        "warm_root": false
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls": 0,
+        "encode_calls": 0,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27803648,
+          "physical_footprint_bytes": 6603376,
+          "rss_bytes": 27803648,
+          "virtual_bytes": 500625326080
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27426816,
+          "physical_footprint_bytes": 6521456,
+          "rss_bytes": 27426816,
+          "virtual_bytes": 500625326080
+        },
+        "milliseconds": 0.624375,
+        "payload_bytes": 65536,
+        "pid": 52843,
+        "quantity_changed": false,
+        "text_utf8_bytes": 67062,
+        "warm_root": true
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls": 0,
+        "encode_calls": 1,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28131328,
+          "physical_footprint_bytes": 6898288,
+          "rss_bytes": 28131328,
+          "virtual_bytes": 500625571840
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27475968,
+          "physical_footprint_bytes": 6570608,
+          "rss_bytes": 27475968,
+          "virtual_bytes": 500625571840
+        },
+        "milliseconds": 1.943625,
+        "payload_bytes": 65536,
+        "pid": 52844,
+        "quantity_changed": true,
+        "text_utf8_bytes": 67062,
+        "warm_root": true
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls": 1,
+        "encode_calls": 0,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 38977536,
+          "physical_footprint_bytes": 17777264,
+          "rss_bytes": 38977536,
+          "virtual_bytes": 500630290432
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32178176,
+          "physical_footprint_bytes": 11567728,
+          "rss_bytes": 32178176,
+          "virtual_bytes": 500625981440
+        },
+        "milliseconds": 22.731542,
+        "payload_bytes": 1048576,
+        "pid": 52845,
+        "quantity_changed": false,
+        "text_utf8_bytes": 1070251,
+        "warm_root": false
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls": 1,
+        "encode_calls": 1,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 41353216,
+          "physical_footprint_bytes": 20120176,
+          "rss_bytes": 41353216,
+          "virtual_bytes": 500629733376
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32161792,
+          "physical_footprint_bytes": 11551344,
+          "rss_bytes": 32161792,
+          "virtual_bytes": 500625424384
+        },
+        "milliseconds": 44.194125,
+        "payload_bytes": 1048576,
+        "pid": 52846,
+        "quantity_changed": true,
+        "text_utf8_bytes": 1070251,
+        "warm_root": false
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls": 0,
+        "encode_calls": 0,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 38977536,
+          "physical_footprint_bytes": 17760856,
+          "rss_bytes": 38977536,
+          "virtual_bytes": 500630290432
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 38567936,
+          "physical_footprint_bytes": 17646168,
+          "rss_bytes": 38567936,
+          "virtual_bytes": 500630290432
+        },
+        "milliseconds": 10.052417,
+        "payload_bytes": 1048576,
+        "pid": 52847,
+        "quantity_changed": false,
+        "text_utf8_bytes": 1070251,
+        "warm_root": true
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls": 0,
+        "encode_calls": 1,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 41385984,
+          "physical_footprint_bytes": 20152944,
+          "rss_bytes": 41385984,
+          "virtual_bytes": 500629766144
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 38600704,
+          "physical_footprint_bytes": 17695344,
+          "rss_bytes": 38600704,
+          "virtual_bytes": 500629766144
+        },
+        "milliseconds": 28.884875,
+        "payload_bytes": 1048576,
+        "pid": 52848,
+        "quantity_changed": true,
+        "text_utf8_bytes": 1070251,
+        "warm_root": true
+      }
+    ]
+  },
+  "verification": {
+    "functional_cases": 47,
+    "package_debug_asan_passed": 21,
+    "hosted_debug_asan_passed": 26,
+    "release_measurement_driver_passed": 1,
+    "fresh_process_samples": 12,
+    "prior_run": {
+      "run": "build/dev/runs/20261111T224841.407090Z-96d426/run.json",
+      "command": "AUD11-41 targeted Debug ASan workflows and bounded Release preparation measurement",
+      "pid": 50771,
+      "status": "failed",
+      "seconds": 163.458,
+      "source_sha256": "8ec421057238866cb705216958d3401c9d07531cae97f3d8c6a8b669b82a398d",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.IndividualPreparationTests|DataEditingTests\\.NBTRootSessionTests|DocumentTests\\.IndividualTemplateCatalogTests|DocumentTests\\.InventoryItemCopyTests|DocumentTests\\.ItemCountLimitsTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 50782,
+          "status": "passed",
+          "seconds": 65.147,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T224841.407090Z-96d426/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T224841.407090Z-96d426/debug-asan.xcresult",
+            "-only-testing:StructuraTests/IndividualCatalogWorkflowTests",
+            "-only-testing:StructuraTests/IndividualCountInputTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests",
+            "test"
+          ],
+          "pid": 51531,
+          "status": "failed",
+          "seconds": 97.747,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 26,
+            "passedTests": 25,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 0, y: 0, z: 0), upper: WorldModel.BlockPosition(x: 7, y: 7, z: 7)))\") is not equal to (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 0, y: 0, z: 0), upper: WorldModel.BlockPosition(x: 2, y: 2, z: 2)))\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 24,
+                "testIdentifierString": "IndividualWorkflowTests/testSelectionIsolationUsesIndependentLocalUndoWithoutChoosingASaveLocation()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IndividualWorkflowTests/testSelectionIsolationUsesIndependentLocalUndoWithoutChoosingASaveLocation",
+                "testName": "testSelectionIsolationUsesIndependentLocalUndoWithoutChoosingASaveLocation()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T224841.407090Z-96d426/tests.log"
+        }
+      ]
+    },
+    "reuse_reason": "The only source difference after the first functional run was the stale Isolate bounds assertion and its Workshop import. All production and other tests stayed byte-identical. The corrected single test passed with ASan.",
+    "changed_sources": [
+      "Modules/Shell/Tests/IndividualWorkflowTests.swift"
+    ],
+    "final_source_sha256": "dd1f81d27df7bc20c5c8fedc814d34b2d005f436260db290763aadfffd81aaec",
+    "checked_source_sha256": "d99f2482999208c2c240cac0054446cd5c1bd3138f950b6388eec8fd1fc0721c",
+    "post_verification_formatting": {
+      "path": "Modules/Shell/Tests/IndividualWorkflowTests.swift",
+      "change": "Only swapped Workshop and WorldFiles imports into lexicographic order; code and test bodies unchanged. No repeated compilation.",
+      "before_sha256": "d66effbe3243180a63bb3075b782986765bbcca565bd75d580b3d31b9ed6c352",
+      "after_sha256": "e1ce17982e6709b86fddeb46df0b7e22eedccc80c24f57639dbf06778dc4b13c"
+    }
+  },
+  "implementation": {
+    "sources": {
+      "Modules/Engine/Document/AGENTS.md": "a5ce4ebe9d902a532b389918a598750fd4b0f132396fde2d0c87767cf856bffe",
+      "Modules/Engine/Document/Sources/IndividualTemplate.swift": "f86f68a2bebdc11d0b5e3e7734f094c8ba21684b7f4e08a3917e6bf4ff6276d8",
+      "Modules/Features/DataEditing/AGENTS.md": "07222bf6f6e4ac18098ea0bb7cfef50ce9b345c7049a71023f66702999d96681",
+      "Modules/Features/DataEditing/Composition/IndividualQuantityField.swift": "0ed300eadd10e46fe91984a51794b849dabd34765106a7eef23a46310bc090b1",
+      "Modules/Features/DataEditing/Composition/IndividualSession.swift": "3cd3a0e30c6aa68cb05ebf492e114dd653545e6ba914466421a67a23af04762f",
+      "Modules/Features/DataEditing/Sources/IndividualCountInput.swift": "1be1deebc59564a03dde1de0a77895664e3f306ecc347e988b6b5dd37e434d89",
+      "Modules/Features/DataEditing/Sources/NBTRootSession.swift": "65bbe8003ba954fa6c62d25e745fe06961c1c92c5417b52610b069e9e0f98834",
+      "Modules/Features/DataEditing/Tests/IndividualPreparationMeasurementTests.swift": "e02b11da7f81d282e4e6771df95f1c6f9a5f8a23d022f0298a58b2a783377d6c",
+      "Modules/Features/DataEditing/Tests/IndividualPreparationTests.swift": "74fc32ca5e731df5130acbf575de68c1d41cd623c714eed5bf2321e0102c1161",
+      "Modules/Shell/Tests/IndividualCatalogWorkflowTests.swift": "261edf6a1f359208b6b8957e39c4fd927d9dfbf6a5a767f4fcec194dc20fc503",
+      "Modules/Shell/Tests/IndividualWorkflowTests.swift": "e1ce17982e6709b86fddeb46df0b7e22eedccc80c24f57639dbf06778dc4b13c"
+    },
+    "owner": "The current IndividualDraft NBTRootSession; Quantity, Preview and Place share its exact UTF-8 input.",
+    "publication": "The changed value and typed root are remembered only after existing current-input, count revision, navigation, resources and destination checks.",
+    "serialization": "No Raw rewrite for unchanged numeric count; one encode for an actual change.",
+    "retention": "No prior clipboard cache, new root owner or retained previous copy."
+  },
+  "diagnostics": [
+    {
+      "command": "AUD11-41 targeted Debug ASan workflows and bounded Release preparation measurement",
+      "pid": 50422,
+      "status": "failed",
+      "seconds": 20.468,
+      "source_sha256": "c188058b19f9470a8a961f44426dd9a1fa87eff01e8d3a67e7666ee5e02ed6e6",
+      "sources_unchanged": true,
+      "run": "build/dev/runs/20261111T224748.743009Z-25001e/run.json",
+      "reason": "A new invalid-count test passed Int to NBT.int; corrected to Int32 before the functional retry."
+    },
+    {
+      "run": "build/dev/runs/20261111T224841.407090Z-96d426/run.json",
+      "reason": "One pre-existing Isolate test expected a 3x3x3 document; the accepted IsolateSpace minimum is 8x8x8. Kept its copied 3x3x3 region and corrected only the document extent assertion.",
+      "failure": [
+        {
+          "failureText": "XCTAssertEqual failed: (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 0, y: 0, z: 0), upper: WorldModel.BlockPosition(x: 7, y: 7, z: 7)))\") is not equal to (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 0, y: 0, z: 0), upper: WorldModel.BlockPosition(x: 2, y: 2, z: 2)))\")",
+          "targetName": "StructuraTests",
+          "testIdentifier": 24,
+          "testIdentifierString": "IndividualWorkflowTests/testSelectionIsolationUsesIndependentLocalUndoWithoutChoosingASaveLocation()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IndividualWorkflowTests/testSelectionIsolationUsesIndependentLocalUndoWithoutChoosingASaveLocation",
+          "testName": "testSelectionIsolationUsesIndependentLocalUndoWithoutChoosingASaveLocation()"
+        }
+      ]
+    },
+    {
+      "run": "build/dev/runs/20261111T232051.247729Z-20e710/run.json",
+      "reason": "Pre-commit format check rejected the Workshop/WorldFiles import order in the corrected Isolate test. Only import order was changed; the normal hook is retried."
+    }
+  ],
+  "descriptive_comparison": [
+    {
+      "payload_bytes": 0,
+      "warm_root": false,
+      "quantity_changed": false,
+      "baseline_ms": 0.1545,
+      "candidate_ms": 0.43175,
+      "baseline_peak_rss_bytes": 26755072,
+      "candidate_peak_rss_bytes": 27033600
+    },
+    {
+      "payload_bytes": 0,
+      "warm_root": false,
+      "quantity_changed": true,
+      "baseline_ms": 0.222583,
+      "candidate_ms": 0.446875,
+      "baseline_peak_rss_bytes": 26738688,
+      "candidate_peak_rss_bytes": 27082752
+    },
+    {
+      "payload_bytes": 0,
+      "warm_root": true,
+      "quantity_changed": false,
+      "baseline_ms": 0.138166,
+      "candidate_ms": 0.08325,
+      "baseline_peak_rss_bytes": 27017216,
+      "candidate_peak_rss_bytes": 27066368
+    },
+    {
+      "payload_bytes": 0,
+      "warm_root": true,
+      "quantity_changed": true,
+      "baseline_ms": 0.218458,
+      "candidate_ms": 0.129791,
+      "baseline_peak_rss_bytes": 26968064,
+      "candidate_peak_rss_bytes": 27082752
+    },
+    {
+      "payload_bytes": 65536,
+      "warm_root": false,
+      "quantity_changed": false,
+      "baseline_ms": 3.859041,
+      "candidate_ms": 1.856875,
+      "baseline_peak_rss_bytes": 27541504,
+      "candidate_peak_rss_bytes": 27803648
+    },
+    {
+      "payload_bytes": 65536,
+      "warm_root": false,
+      "quantity_changed": true,
+      "baseline_ms": 7.233625,
+      "candidate_ms": 3.250416,
+      "baseline_peak_rss_bytes": 27901952,
+      "candidate_peak_rss_bytes": 28098560
+    },
+    {
+      "payload_bytes": 65536,
+      "warm_root": true,
+      "quantity_changed": false,
+      "baseline_ms": 3.881917,
+      "candidate_ms": 0.624375,
+      "baseline_peak_rss_bytes": 27852800,
+      "candidate_peak_rss_bytes": 27803648
+    },
+    {
+      "payload_bytes": 65536,
+      "warm_root": true,
+      "quantity_changed": true,
+      "baseline_ms": 7.7525,
+      "candidate_ms": 1.943625,
+      "baseline_peak_rss_bytes": 28213248,
+      "candidate_peak_rss_bytes": 28131328
+    },
+    {
+      "payload_bytes": 1048576,
+      "warm_root": false,
+      "quantity_changed": false,
+      "baseline_ms": 63.489791,
+      "candidate_ms": 22.731542,
+      "baseline_peak_rss_bytes": 38731776,
+      "candidate_peak_rss_bytes": 38977536
+    },
+    {
+      "payload_bytes": 1048576,
+      "warm_root": false,
+      "quantity_changed": true,
+      "baseline_ms": 108.2995,
+      "candidate_ms": 44.194125,
+      "baseline_peak_rss_bytes": 41041920,
+      "candidate_peak_rss_bytes": 41353216
+    },
+    {
+      "payload_bytes": 1048576,
+      "warm_root": true,
+      "quantity_changed": false,
+      "baseline_ms": 59.897083,
+      "candidate_ms": 10.052417,
+      "baseline_peak_rss_bytes": 40648704,
+      "candidate_peak_rss_bytes": 38977536
+    },
+    {
+      "payload_bytes": 1048576,
+      "warm_root": true,
+      "quantity_changed": true,
+      "baseline_ms": 108.672334,
+      "candidate_ms": 28.884875,
+      "baseline_peak_rss_bytes": 43008000,
+      "candidate_peak_rss_bytes": 41385984
+    }
   ]
 }

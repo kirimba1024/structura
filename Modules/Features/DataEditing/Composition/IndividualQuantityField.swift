@@ -26,11 +26,8 @@ struct IndividualQuantityField: View {
             .task(id: NBTString(draft.value.text)) {
                 let text = draft.value.text
                 let revision = draft.count.revision
-                let amount = try? await editing.files.run {
-                    let root = try SNBT.decode(text)
-                    let stack = root["Item"] ?? root["item"]
-                    return ItemStackSchema.countTag(in: stack)?.integer
-                }
+                let root = try? await draft.properties.roots.read(text, worker: editing.files)
+                let amount = IndividualCountInput.amount(in: root)
                 if !Task.isCancelled, session.templateFieldsShown, session.editing === editing, individual.draft === draft,
                     draft.value.text.utf8.elementsEqual(text.utf8), let amount
                 {

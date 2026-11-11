@@ -4,6 +4,7 @@ import Diagnostics
 import Document
 import Formats
 import Foundation
+import Synchronization
 import WorldModel
 import XCTest
 
@@ -70,30 +71,46 @@ import XCTest
         let baseline = try reader.read()
         let text = try String(contentsOf: file.appendingPathExtension("snbt"), encoding: .utf8)
         var template = IndividualTemplate(kind: .item, state: .air, text: text, dataVersion: 3955, baseline: baseline)
-        let roots = NBTRootSession()
+        let decodes = Mutex(0)
+        let roots = NBTRootSession { text, check in
+            decodes.withLock { $0 += 1 }
+            return try SNBT.decode(text, check: check)
+        }
         if warm { _ = try await roots.read(text, worker: .inventory) }
+        let loadedDecodes = decodes.withLock { $0 }
         var input = IndividualCountInput(1)
         if changed { input.edit(64) }
         let before = try XCTUnwrap(ProcessMemory.read()).fields
         let started = ContinuousClock.now
         var clips = 0
+        var encodes = 0
         for _ in 0..<2 {
-            let updated = try input.preparing(template)
-            try input.accept(updated)
-            let clipboard = try updated.clipboard()
+            let root = try await roots.read(template.text, worker: .inventory)
+            let updated = try input.preparing(template, root: root) {
+                encodes += 1
+                return try SNBT.encode($0)
+            }
+            input.accept(try XCTUnwrap(IndividualCountInput.amount(in: updated.root)))
+            let clipboard = try updated.value.clipboard(root: updated.root)
             XCTAssertEqual(ItemStackSchema.countTag(in: clipboard.entities?.first?["Item"])?.integer, changed ? 64 : 1)
-            template = updated
+            if !updated.value.text.utf8.elementsEqual(template.text.utf8) {
+                roots.remember(try XCTUnwrap(updated.root), text: updated.value.text, replacing: template.text)
+            }
+            template = updated.value
             clips += 1
         }
         let elapsed = started.duration(to: .now)
         let after = try XCTUnwrap(ProcessMemory.read()).fields
+        let decoded = decodes.withLock { $0 } - loadedDecodes
+        XCTAssertEqual(decoded, warm ? 0 : 1)
+        XCTAssertEqual(encodes, changed ? 1 : 0)
         withExtendedLifetime((template, roots, baseline)) {}
         try write(
             [
                 "warm_root": warm, "quantity_changed": changed, "text_utf8_bytes": text.utf8.count,
                 "milliseconds": Double(elapsed.components.seconds) * 1000 + Double(elapsed.components.attoseconds) / 1e15,
                 "memory_before": before, "memory_after": after, "clipboard_calls": clips,
-                "decode_calls_from_existing_call_graph": changed ? 6 : 4, "encode_calls_from_existing_call_graph": changed ? 1 : 0,
+                "decode_calls": decoded, "encode_calls": encodes,
             ], prefix: "STRUCTURA_INDIVIDUAL_RESULT ")
     }
 

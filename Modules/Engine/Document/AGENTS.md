@@ -9,6 +9,7 @@ DocumentView сохраняет исходные SkyLight/BlockLight для по
 DocumentView владеет согласованным отбором колонок для Save и совместным обновлением baselines/дайджестов; разные наборы ключей сохраняют свой смысл.
 EntityCreation задаёт новому известному мобу PersistenceRequired=1b при отсутствии явного значения; Copy и прежний NBT не меняет.
 IndividualTemplate получает подготовленный каталог для Create/Validate: известные свойства проверяются, custom ID сохраняется, отказ каталога передаётся с исходной причиной.
+Подготовка предмета принимает typed root; изменение количества возвращает значение и новый root, clipboard использует тот же результат. ItemStackSchema, baseline-типы, версия и координаты проверяются до размещения; GUI-контроллеров в Document нет.
 Подготовка clipboard проверяет payload до запросов высоты и колонок расширения; лёгкая граница EditLimits проверяет размер без сканирования данных в GUI.
 SelectionRequest.dependencyBounds включает контейнер пассажира; чтение и поздняя публикация используют одну область зависимостей. EntityTransformPlan сохраняет владельца и связь с транспортом.
 readEntities использует общий EntityCapture без массива блоков; список и замена сохраняют shape/cells/thickness. PlacementPlan передаёт выбранный Move тому же EntityTransformPlan. Неизменный смысл счётчика истории готовится один раз в DocumentCommand.

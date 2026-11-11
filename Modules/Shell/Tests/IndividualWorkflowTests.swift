@@ -6,6 +6,7 @@ import MapsCore
 import Meshing
 import TestSupport
 import Voxel
+import Workshop
 import WorldFiles
 import WorldModel
 import XCTest
@@ -39,7 +40,8 @@ import XCTest
         XCTAssertTrue(editing.isNewStructure)
         let bounds = BlockSelection(.zero, .init(x: 2, y: 2, z: 2))
         let point = BlockPosition.zero
-        XCTAssertEqual(editing.documentBounds, bounds)
+        let size = IsolateSpace.minimumSize
+        XCTAssertEqual(editing.documentBounds, BlockSelection(.zero, .init(x: size.x - 1, y: size.y - 1, z: size.z - 1)))
         let placeholder = try XCTUnwrap(editing.structure).file
         XCTAssertFalse(FileManager.default.fileExists(atPath: placeholder.path))
         child.chooseIsolateTool(.select)

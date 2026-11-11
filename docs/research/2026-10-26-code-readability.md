@@ -1566,6 +1566,15 @@ NBTOutlineTests и карантин сохранить. Сравнить чис�
 
 ### AUD11-41 — одна подготовка NBT копии предмета для Quantity и Place / DataEditing, Document
 
+Закрыто 12.11 по [0574](../decisions/0574-shared-item-preparation.md): Quantity,
+Preview и Place используют текущий NBTRootSession. Холодный путь разбирает текст
+один раз, готовый root — ни разу; реальное изменение числа кодирует Raw один раз,
+неизменное сохраняет точный текст. Приняты 47 функциональных сценариев Debug/ASan
+и пакетный Release-драйвер с 12 отдельными процессами. Один устаревший тест границ
+Isolate исправлен и повторён отдельно; прикладной код между прогонами не менялся.
+[Снимки, команды, PID, счётчики, время и RSS](../../measurements/individual-preparation-2026-11-12.json).
+Ниже сохранены исходная находка и условия; ускорение всего редактора не заявляется.
+
 IndividualSession.prepare использует
 [IndividualCountInput.preparing и accept](../../Modules/Features/DataEditing/Sources/IndividualCountInput.swift),
 затем [IndividualTemplate.clipboard](../../Modules/Engine/Document/Sources/IndividualTemplate.swift).

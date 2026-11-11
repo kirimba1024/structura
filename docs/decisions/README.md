@@ -568,3 +568,4 @@
 | 0570 | [Разрешение ссылок при импорте Jigsaw](0570-jigsaw-import-resource-references.md) | принято; AUD11-52 закрыт. Исправлено 11.11, проверено 12.11.2026. |
 | 0571 | [Читаемые формы операций](0571-readable-operation-forms.md) | реализовано; целевые offscreen-проверки пройдены. |
 | 0573 | [Прямая запись компактных блоков Java NBT](0573-compact-java-structure-writing.md) | принято; AUD11-45 закрыт в сценарии native-конверсии Java NBT. \[Проверка\](../../measurements/structure-encoding-2026-11-12.json), 12.11.2026. |
+| 0574 | [Общий NBT предмета для Quantity, Preview и Place](0574-shared-item-preparation.md) | принято; AUD11-41 закрыт. \[Проверки и замер\](../../measurements/individual-preparation-2026-11-12.json), 12.11.2026. |

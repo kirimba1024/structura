@@ -49,17 +49,33 @@ package struct IndividualCountInput: Sendable {
     package func preparing(_ template: IndividualTemplate) throws -> IndividualTemplate {
         guard template.kind == .item, hasChanges else { return template }
         if let problem = problem(dataVersion: template.dataVersion) { throw WorldError.invalid(problem) }
-        let amount = Int(text.trimmingCharacters(in: .whitespacesAndNewlines))!
-        let current = try Self.amount(in: template)
+        return try preparing(template, root: SNBT.decode(template.text)).value
+    }
+
+    package func preparing(
+        _ template: IndividualTemplate, root: NBT?, encode: (NBT) throws -> String = { try SNBT.encode($0) }
+    ) throws -> (value: IndividualTemplate, root: NBT?) {
+        guard template.kind == .item, hasChanges else { return (template, root) }
+        if let problem = problem(dataVersion: template.dataVersion) { throw WorldError.invalid(problem) }
+        guard let amount = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            throw WorldError.invalid("Item count must be a whole number")
+        }
+        let current = Self.amount(in: root)
         guard current == loaded || current == amount else {
             throw WorldError.invalid("Item count also changed in NBT. Match the count field to the NBT value before placing.")
         }
-        return try template.settingCount(amount)
+        guard let root else { throw WorldError.invalid("Item stack is missing") }
+        let updated = try template.settingCount(amount, root: root, encode: encode)
+        return (updated.value, updated.root)
     }
 
     private static func amount(in template: IndividualTemplate) throws -> Int? {
         let root = try SNBT.decode(template.text)
-        let stack = root["Item"] ?? root["item"]
+        return amount(in: root)
+    }
+
+    package static func amount(in root: NBT?) -> Int? {
+        let stack = root?["Item"] ?? root?["item"]
         return ItemStackSchema.countTag(in: stack)?.integer
     }
 }
