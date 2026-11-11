@@ -4,16 +4,17 @@ import Formats
 import Foundation
 import MapsCore
 import Meshing
+import RenderStyle
 import Voxel
 import WorldModel
 import simd
 
 package struct ProjectionLayers: OptionSet, Hashable, Codable, Sendable {
     package let rawValue: Int
-    package static let envelope = ProjectionLayers(rawValue: 1)
-    package static let aura = ProjectionLayers(rawValue: 2)
-    package static let cavern = ProjectionLayers(rawValue: 4)
-    package static let ground = ProjectionLayers(rawValue: 8)
+    package static let envelope = ProjectionLayers(rawValue: Int(RenderVolumeEnvelope))
+    package static let aura = ProjectionLayers(rawValue: Int(RenderVolumeAura))
+    package static let cavern = ProjectionLayers(rawValue: Int(RenderVolumeCavern))
+    package static let ground = ProjectionLayers(rawValue: Int(RenderVolumeGround))
     package static let volumes: ProjectionLayers = [.envelope, .aura, .cavern]
     package init(rawValue: Int) {
         self.rawValue = rawValue

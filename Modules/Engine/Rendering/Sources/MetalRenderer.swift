@@ -1106,9 +1106,10 @@ package actor MetalRenderer: TerrainDestination {
         }
         frame.viewport = SIMD4(Float(submission.texture.width), Float(submission.texture.height), 0, 0)
         if let bounds = submission.isolation, submission.isolatedTerrain == nil {
-            frame.isolationLower = SIMD4(SIMD3<Float>(bounds.lower.vector - camera.position) - 0.001, 0)
+            let isolationBoundaryPadding: Float = 0.001
+            frame.isolationLower = SIMD4(SIMD3<Float>(bounds.lower.vector - camera.position) - isolationBoundaryPadding, 0)
             frame.isolationEnabled = 1
-            frame.isolationUpper = SIMD4(SIMD3<Float>(bounds.upper.vector + 1 - camera.position) + 0.001, 0)
+            frame.isolationUpper = SIMD4(SIMD3<Float>(bounds.upper.vector + 1 - camera.position) + isolationBoundaryPadding, 0)
         }
         if let section = submission.volumeSection, (0..<3).contains(section.axis) {
             if frame.isolationEnabled == 0 {
@@ -1117,10 +1118,11 @@ package actor MetalRenderer: TerrainDestination {
                 frame.isolationEnabled = 1
             }
             let plane = Float(Double(section.position) - camera.position[section.axis])
+            let sectionBoundaryPadding: Float = 0.0001
             if section.reversed {
-                frame.isolationLower[section.axis] = max(frame.isolationLower[section.axis], plane - 0.0001)
+                frame.isolationLower[section.axis] = max(frame.isolationLower[section.axis], plane - sectionBoundaryPadding)
             } else {
-                frame.isolationUpper[section.axis] = min(frame.isolationUpper[section.axis], plane + 0.0001)
+                frame.isolationUpper[section.axis] = min(frame.isolationUpper[section.axis], plane + sectionBoundaryPadding)
             }
         }
         if let daylight, frame.fog.w > 0 {

@@ -1,4 +1,5 @@
 import Meshing
+import RenderStyle
 import Voxel
 import WorldModel
 
@@ -32,7 +33,17 @@ package struct ProjectionVolumeData: Sendable {
             var cells = [UInt8](repeating: 0, count: envelope.envelope.count)
             for i in cells.indices {
                 if i & 4095 == 0 { try check() }
-                cells[i] = envelope.envelope[i] ? 1 : envelope.aura[i] ? 2 : envelope.cavern[i] ? 4 : 0
+                let kind: UInt8
+                if envelope.envelope[i] {
+                    kind = UInt8(RenderVolumeEnvelope)
+                } else if envelope.aura[i] {
+                    kind = UInt8(RenderVolumeAura)
+                } else if envelope.cavern[i] {
+                    kind = UInt8(RenderVolumeCavern)
+                } else {
+                    kind = 0
+                }
+                cells[i] = kind
             }
             let occupied = value.palette.map { !$0.isAir }
             for i in value.indices.indices {
@@ -42,7 +53,7 @@ package struct ProjectionVolumeData: Sendable {
                 let x = i % value.size.x + offset.x
                 let z = i / value.size.x % value.size.z + offset.z
                 let y = i / (value.size.x * value.size.z) + offset.y
-                cells[x + z * size.x + y * size.x * size.z] |= 16
+                cells[x + z * size.x + y * size.x * size.z] |= UInt8(RenderVolumeOccupied)
             }
             field = .init(size: size, cells: cells)
         } else {
@@ -86,7 +97,7 @@ extension SelectionProjections {
             let b = SIMD4<Float>(x1, y, z0, 3)
             let c = SIMD4<Float>(x1, y, z1, 3)
             let d = SIMD4<Float>(x0, y, z1, 3)
-            parts.insert(.init(points: [a, b, c, a, c, d], color: SIMD4(1, 0.45, 0.03, 0.3), kind: 8), at: 0)
+            parts.insert(.init(points: [a, b, c, a, c, d], color: SIMD4(1, 0.45, 0.03, 0.3), kind: UInt32(RenderVolumeGround)), at: 0)
         }
         return parts.isEmpty ? nil : VolumeOverlay(origin: data.origin, parts: parts, field: data.field)
     }

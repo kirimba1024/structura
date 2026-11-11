@@ -114,7 +114,7 @@ package struct ResourceGuide: Sendable {
         let tags = terms.filter { $0.hasPrefix("#") }.map { String($0.dropFirst()) }
         let query = Self.normalized(terms.filter { !$0.hasPrefix("#") }.joined(separator: " "))
         let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
-        return searchEntries.compactMap { entry -> (Int, Int)? in
+        return searchEntries.compactMap { entry -> (index: Int, rank: Int)? in
             if let kind, !entries[entry.index].kinds.contains(kind) { return nil }
             let matchingTags = kind.map { entries[entry.index].tags(for: $0) } ?? entry.tags
             guard
@@ -127,13 +127,20 @@ package struct ResourceGuide: Sendable {
                 })
             else { return nil }
             guard words.allSatisfy({ entry.primary.contains($0) || entry.information.contains($0) }) else { return nil }
-            let rank =
-                entry.names.contains(query) || entry.id == query
-                ? 0
-                : entry.names.contains(where: { $0.hasPrefix(query) }) || entry.path.hasPrefix(query)
-                    ? 1 : entry.primary.contains(query) ? 2 : words.allSatisfy({ entry.primary.contains($0) }) ? 3 : 4
+            let rank: Int
+            if entry.names.contains(query) || entry.id == query {
+                rank = 0
+            } else if entry.names.contains(where: { $0.hasPrefix(query) }) || entry.path.hasPrefix(query) {
+                rank = 1
+            } else if entry.primary.contains(query) {
+                rank = 2
+            } else if words.allSatisfy({ entry.primary.contains($0) }) {
+                rank = 3
+            } else {
+                rank = 4
+            }
             return (entry.index, rank)
-        }.sorted { ($0.1, $0.0) < ($1.1, $1.0) }.prefix(limit).map { entries[$0.0] }
+        }.sorted { ($0.rank, $0.index) < ($1.rank, $1.index) }.prefix(limit).map { entries[$0.index] }
     }
 
     private static func normalized(_ value: String) -> String {

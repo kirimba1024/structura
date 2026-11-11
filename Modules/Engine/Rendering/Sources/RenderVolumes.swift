@@ -1,6 +1,7 @@
 import Foundation
 import Meshing
 import Metal
+import RenderStyle
 import WorldModel
 import simd
 
@@ -98,7 +99,7 @@ final class RenderVolumes {
         var parts: [Part] = []
         for part in overlay.parts {
             var buffer: (any MTLBuffer)?
-            if !part.points.isEmpty, contours || part.kind == 8 {
+            if !part.points.isEmpty, contours || part.kind == UInt32(RenderVolumeGround) {
                 buffer = part.points.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
                 guard buffer != nil else { throw WorldError.invalid("Unable to allocate 3D volume geometry") }
             }
@@ -172,7 +173,7 @@ final class RenderVolumes {
                 envelope: .zero, aura: .zero, cavern: .zero,
                 settings: SIMD4(Float(opacity), 0.18, 0, Float(field.size.x + field.size.y + field.size.z)),
                 lower: .zero, upper: SIMD4(Float(field.size.x), Float(field.size.y), Float(field.size.z), 0))
-            let volumes = overlay.parts.filter { $0.kind & 7 != 0 }
+            let volumes = overlay.parts.filter { $0.kind & UInt32(RenderVolumeFogMask) != 0 }
             if !volumes.isEmpty, volumes.allSatisfy({ $0.bounds != nil }) {
                 let lower = volumes.compactMap(\.bounds).reduce(SIMD3<Float>(repeating: .infinity)) { simd_min($0, $1.lower) }
                 let upper = volumes.compactMap(\.bounds).reduce(SIMD3<Float>(repeating: -.infinity)) { simd_max($0, $1.upper) }
@@ -181,9 +182,9 @@ final class RenderVolumes {
             }
             for part in geometry.parts {
                 switch part.kind {
-                case 1: style.envelope = fogColor(part.color, density: 0.55)
-                case 2: style.aura = fogColor(part.color, density: 0.85)
-                case 4: style.cavern = fogColor(part.color, density: 0.30)
+                case UInt32(RenderVolumeEnvelope): style.envelope = fogColor(part.color, density: 0.55)
+                case UInt32(RenderVolumeAura): style.aura = fogColor(part.color, density: 0.85)
+                case UInt32(RenderVolumeCavern): style.cavern = fogColor(part.color, density: 0.30)
                 default: continue
                 }
                 style.size.w |= part.kind
@@ -204,7 +205,7 @@ final class RenderVolumes {
         guard let normals, let nearestDepth else { return (calls, quads) }
         var style = Style(origin: origin, tint: .zero, size: .zero, appearance: .zero)
         for part in surfaces {
-            for back in contours && part.kind != 8 ? [false, true] : [false] {
+            for back in contours && part.kind != UInt32(RenderVolumeGround) ? [false, true] : [false] {
                 let pass = MTLRenderPassDescriptor()
                 pass.colorAttachments[0].texture = normals
                 pass.colorAttachments[0].loadAction = .clear
@@ -225,10 +226,19 @@ final class RenderVolumes {
                 encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: part.count)
                 encoder.endEncoding()
                 let compositeEncoder = try compositeEncoder()
-                let strength: Float = geometry.parts.count == 1 || part.kind == 1 ? 1 : part.kind == 8 ? 0.8 : part.kind == 2 ? 0.65 : 0.42
+                let strength: Float
+                if geometry.parts.count == 1 || part.kind == UInt32(RenderVolumeEnvelope) {
+                    strength = 1
+                } else if part.kind == UInt32(RenderVolumeGround) {
+                    strength = 0.8
+                } else if part.kind == UInt32(RenderVolumeAura) {
+                    strength = 0.65
+                } else {
+                    strength = 0.42
+                }
                 style.tint = part.color
                 style.appearance = SIMD4(
-                    part.kind == 8 ? 0.045 : 0, contours ? 0.7 * strength : 0,
+                    part.kind == UInt32(RenderVolumeGround) ? 0.045 : 0, contours ? 0.7 * strength : 0,
                     contours ? 0.12 * strength : 0, back ? -strength : strength)
                 compositeEncoder.setRenderPipelineState(composite)
                 compositeEncoder.setFragmentTexture(normals, index: 0)

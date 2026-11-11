@@ -241,8 +241,10 @@ struct BlendOrder: @unchecked Sendable {
         var keyed = selected.map { entry -> UInt64 in
             let depth = depths[Int(entry)]
             let bits = depth == 0 ? UInt32(0) : depth.bitPattern
-            let key = ~(bits & 0x8000_0000 == 0 ? bits ^ 0x8000_0000 : ~bits)
-            return UInt64(key) << 32 | UInt64(entry)
+            let signMask: UInt32 = 0x8000_0000
+            let ascendingDepthKey = bits & signMask == 0 ? bits ^ signMask : ~bits
+            let descendingDepthKey = ~ascendingDepthKey
+            return UInt64(descendingDepthKey) << 32 | UInt64(entry)
         }
         var scratch = [UInt64](repeating: 0, count: keyed.count)
         if let hurt {

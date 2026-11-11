@@ -17,8 +17,9 @@ package final class TerrainDiskCache: Sendable {
 
     package init(directory: URL, byteLimit: Int, retainingEntries: Bool = false) {
         self.directory = directory
-        pageLimit = retainingEntries ? 536_870_911 : max(16, byteLimit / 2 / 4096)
-        payloadLimit = retainingEntries ? Int.max / 2 : pageLimit * 4096 * 3 / 4
+        let pageBytes = 4096
+        pageLimit = retainingEntries ? 536_870_911 : max(16, byteLimit / 2 / pageBytes)
+        payloadLimit = retainingEntries ? Int.max / 2 : pageLimit * pageBytes * 3 / 4
     }
 
     deinit { connection.withLock { if let db = $0.database { sqlite3_close(db) } } }
@@ -30,15 +31,18 @@ package final class TerrainDiskCache: Sendable {
                 guard step != SQLITE_DONE else { return nil }
                 guard step == SQLITE_ROW else { throw failure(db) }
                 let count = Int(sqlite3_column_bytes(query, 0))
-                guard count > 0, count <= TerrainPacketCodec.maximumBytes + 41, let bytes = sqlite3_column_blob(query, 0) else {
+                guard count > 0, count <= TerrainPacketCodec.maximumBytes + TerrainPacketCodec.recordOverheadBytes,
+                    let bytes = sqlite3_column_blob(query, 0)
+                else {
                     return Data()
                 }
                 return Data(bytes: bytes, count: count)
             }
             if record != nil {
-                if pending.count >= 128 { try flush(db, pending: &pending) }
+                let pendingUseLimit = 128
+                if pending.count >= pendingUseLimit { try flush(db, pending: &pending) }
                 pending[key] = now()
-                if pending.count >= 128 { try flush(db, pending: &pending) }
+                if pending.count >= pendingUseLimit { try flush(db, pending: &pending) }
             }
             return record
         }

@@ -24,7 +24,11 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
     package func sizeThatFits(_ proposal: ProposedViewSize, nsView: PixelPopUpButton, context: Context) -> CGSize? {
         let natural = nsView.intrinsicContentSize.width
         let chosen = nsView.width(fitting: [nsView.titleOfSelectedItem ?? ""])
-        let width = proposal.width.flatMap { $0.isFinite ? expands ? max(chosen, $0) : min(natural, max(chosen, $0)) : nil } ?? natural
+        let width =
+            proposal.width.flatMap { proposed -> CGFloat? in
+                guard proposed.isFinite else { return nil }
+                return expands ? max(chosen, proposed) : min(natural, max(chosen, proposed))
+            } ?? natural
         return CGSize(width: width, height: Appearance.controlHeight)
     }
 

@@ -9,6 +9,10 @@ import WorldModel
 
 package enum TerrainPacketCodec {
     package static let maximumBytes = 16 << 20
+    private static let recordHeaderBytes = 9
+    private static let checksumBytes = 32
+    static let recordOverheadBytes = recordHeaderBytes + checksumBytes
+    private static let maximumHeaderBytes = 1 << 20
     private static let quadStride = MemoryLayout<TerrainQuad>.stride
     private struct Billboard: Codable {
         let value: EntityPartMotion.Billboard
@@ -44,7 +48,7 @@ package enum TerrainPacketCodec {
                 entityRanges: packet.entityRanges, overlays: packet.overlays.count, issues: packet.issues.isEmpty ? nil : packet.issues.sorted(),
                 weather: packet.weather.isEmpty ? nil : packet.weather, effects: packet.effects.isEmpty ? nil : packet.effects,
                 billboards: packet.motions.isEmpty ? nil : packet.motions.map { Billboard(value: $0.billboard!, placement: $0.placement) }))
-        guard header.count <= 1 << 20 else { return nil }
+        guard header.count <= maximumHeaderBytes else { return nil }
         var raw = Data()
         append(UInt32(header.count), to: &raw)
         raw.append(header)
@@ -76,13 +80,13 @@ package enum TerrainPacketCodec {
 
     package static func decode(_ record: Data, address: ColumnAddress, layerCount: Int, modelCount: Int = 0) throws -> TerrainPacket {
         func invalid() -> WorldError { .invalid("Invalid terrain cache record") }
-        guard record.count >= 41, record.count <= maximumBytes + 41,
+        guard record.count >= recordOverheadBytes, record.count <= maximumBytes + recordOverheadBytes,
             record.prefix(4) == Data("STQ7".utf8),
-            Data(SHA256.hash(data: record.dropLast(32))) == record.suffix(32)
+            Data(SHA256.hash(data: record.dropLast(checksumBytes))) == record.suffix(checksumBytes)
         else { throw invalid() }
         let size = Int(integer(record, at: 5))
         guard size >= 4, size <= maximumBytes else { throw invalid() }
-        let body = Data(record[9..<(record.count - 32)])
+        let body = Data(record[recordHeaderBytes..<(record.count - checksumBytes)])
         let raw: Data
         switch record[4] {
         case 0:
@@ -103,7 +107,7 @@ package enum TerrainPacketCodec {
         default: throw invalid()
         }
         let headerSize = Int(integer(raw, at: 0))
-        guard headerSize <= 1 << 20, headerSize <= raw.count - 4 else { throw invalid() }
+        guard headerSize <= maximumHeaderBytes, headerSize <= raw.count - 4 else { throw invalid() }
         let h = try JSONDecoder().decode(Header.self, from: raw.subdata(in: 4..<(4 + headerSize)))
         guard (h.weather?.count ?? 0) <= 256, h.weather?.allSatisfy(\.valid) != false else { throw invalid() }
         guard (h.effects?.count ?? 0) <= EntityEffect.columnLimit, h.effects?.allSatisfy(\.valid) != false else { throw invalid() }

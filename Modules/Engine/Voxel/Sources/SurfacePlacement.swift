@@ -132,15 +132,24 @@ package enum SurfacePlacement {
             self.upper = upper
         }
         package var heading: BlockDirection {
-            abs(look.x) > abs(look.z) ? look.x > 0 ? .east : .west : look.z > 0 ? .south : .north
+            if abs(look.x) > abs(look.z) {
+                return look.x > 0 ? .east : .west
+            }
+            return look.z > 0 ? .south : .north
         }
         package var direction: BlockDirection {
-            abs(look.y) > max(abs(look.x), abs(look.z)) ? look.y > 0 ? .up : .down : heading
+            if abs(look.y) > max(abs(look.x), abs(look.z)) {
+                return look.y > 0 ? .up : .down
+            }
+            return heading
         }
         package var vertical: BlockDirection { look.y > 0 ? .up : .down }
         package var rotation: Int {
             guard look.x.isFinite, look.z.isFinite else { return 0 }
-            return Int(floor((atan2(-look.x, look.z) * 180 / Double.pi + 180) / 22.5 + 0.5)) & 15
+            let degreesPerStep = 22.5
+            let rotationStepMask = 15
+            let steps = (atan2(-look.x, look.z) * 180 / Double.pi + 180) / degreesPerStep
+            return Int(floor(steps + 0.5)) & rotationStepMask
         }
         package static func == (lhs: Self, rhs: Self) -> Bool {
             lhs.normal == rhs.normal && lhs.upper == rhs.upper && lhs.heading == rhs.heading && lhs.direction == rhs.direction && lhs.rotation == rhs.rotation

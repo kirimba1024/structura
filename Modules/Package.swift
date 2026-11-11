@@ -127,7 +127,8 @@ let package = Package(
             dependencies: ["Diagnostics", "WorldFiles", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "Document", "Concurrency"],
             path: "Features/Inspection/Sources"),
         .target(
-            name: "Analysis", dependencies: ["FileIO", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "Document", "Concurrency", "MapsCore"],
+            name: "Analysis",
+            dependencies: ["FileIO", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "Document", "Concurrency", "MapsCore", "RenderStyle"],
             path: "Features/Analysis/Sources"),
         .target(
             name: "Editing",

@@ -29,6 +29,15 @@ typedef enum STRUCTURA_CLOSED_ENUM RenderMaterialKind : unsigned int {
 
 enum { RenderHurtOriginalAlpha = 178 };
 
+enum {
+    RenderVolumeEnvelope = 1,
+    RenderVolumeAura = 2,
+    RenderVolumeCavern = 4,
+    RenderVolumeGround = 8,
+    RenderVolumeOccupied = 16,
+    RenderVolumeFogMask = RenderVolumeEnvelope | RenderVolumeAura | RenderVolumeCavern
+};
+
 typedef struct {
     unsigned int position;
     unsigned int surface;

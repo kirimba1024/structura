@@ -775,7 +775,7 @@ fragment float4 volumeFogFragment(float4 position [[position]], const device uch
         int3 owner = int3(floor(point + direction * 0.004 - style.origin.xyz));
         if (all(owner >= 0) && all(uint3(owner) < style.size.xyz)) {
             uint index = uint(owner.x) + uint(owner.z) * style.size.x + uint(owner.y) * style.size.x * style.size.z;
-            if ((cells[index] & 16) != 0) {
+            if ((cells[index] & RenderVolumeOccupied) != 0) {
                 hiddenWeight = style.settings.y;
             }
         }
@@ -807,13 +807,13 @@ fragment float4 volumeFogFragment(float4 position [[position]], const device uch
         float length = visible + (segment - visible) * hiddenWeight;
         uint index = uint(cell.x) + uint(cell.z) * style.size.x + uint(cell.y) * style.size.x * style.size.z;
         uint kind = uint(cells[index]) & style.size.w;
-        if ((kind & 1) != 0) {
+        if ((kind & RenderVolumeEnvelope) != 0) {
             lengths.x += length;
         }
-        if ((kind & 2) != 0) {
+        if ((kind & RenderVolumeAura) != 0) {
             lengths.y += length;
         }
-        if ((kind & 4) != 0) {
+        if ((kind & RenderVolumeCavern) != 0) {
             lengths.z += length;
         }
         if (end >= last) {
