@@ -1,0 +1,103 @@
+{
+  "date": "2026-11-11",
+  "phase": "LIVE10-01 shared native tooltip mechanism",
+  "status": "native registration verified; physical tooltip appearance remains open",
+  "implementation_commit": "e5e4a33c9069b507404b52ac1e9f3cbfa1f90c8e",
+  "source_sha256": "2fcb401f3c93cba45fe60c590d08402c61668f4059117799d9e2a25e82ac2cdf",
+  "implementation": [
+    "NSView.toolTip owns normal macOS hover delay, placement and dismissal.",
+    "Removed the custom target registry, priority, task timer, tracking areas, event monitor and drawn tooltip card.",
+    "Covered controls clear their toolTip while retaining accessibilityHelp; removal clears both.",
+    "Equal tooltip text is not assigned again on unrelated SwiftUI redraws.",
+    "The passive adapter does not take hit tests and keeps each control rectangle."
+  ],
+  "coverage": {
+    "distinct_cases": 12,
+    "debug": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    "release": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cases": [
+      "Adjacent controls retain separate tooltips and pass hit tests.",
+      "Moving a control keeps native help on its rectangle.",
+      "Reusing a control replaces tooltip and accessibility text.",
+      "Disabling hint coverage and removing controls clear registrations.",
+      "Short and long texts preserve control dimensions.",
+      "Scrolling clips the registered view region.",
+      "Independent scopes retain separate enabled state.",
+      "KVO observes zero repeated toolTip assignments across eight unrelated redraws, then one assignment when text changes.",
+      "Integer fields, picker, unavailable toggle and slider keep native tooltip text and reasons.",
+      "A covered scene clears old help while retaining the current control.",
+      "Button and container retain separate registered rectangles.",
+      "Unavailable action icons retain reasons without intercepting input."
+    ]
+  },
+  "checks": [
+    {
+      "command": "test HoverHintLifetimeTests InterfaceTests/testCoveredControlsClearNativeHintsAndKeepTheCurrentControl InterfaceTests/testButtonAndContainerKeepNativeHelpOnTheirOwnRectangles InterfaceTests/testNativeHelpExplainsUnavailableIconsWithoutInterceptingInput",
+      "status": "passed",
+      "source_sha256": "2fcb401f3c93cba45fe60c590d08402c61668f4059117799d9e2a25e82ac2cdf",
+      "seconds": 101.553,
+      "head": "e5e4a33c9069b507404b52ac1e9f3cbfa1f90c8e",
+      "run": "20261111T044227.083233Z-5797f2",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 101.23,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test HoverHintLifetimeTests InterfaceTests/testCoveredControlsClearNativeHintsAndKeepTheCurrentControl InterfaceTests/testButtonAndContainerKeepNativeHelpOnTheirOwnRectangles InterfaceTests/testNativeHelpExplainsUnavailableIconsWithoutInterceptingInput --configuration Release",
+      "status": "passed",
+      "source_sha256": "2fcb401f3c93cba45fe60c590d08402c61668f4059117799d9e2a25e82ac2cdf",
+      "seconds": 331.182,
+      "head": "e5e4a33c9069b507404b52ac1e9f3cbfa1f90c8e",
+      "run": "20261111T044428.637002Z-eccebd",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 330.784,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "scope_limits": [
+    "No visible windows, live pointer, VoiceOver, focus, popover tooltip appearance or actual system delay were observed.",
+    "These checks do not establish tooltip coverage of every control in all editor contexts. LIVE10-01 remains open for that broader acceptance.",
+    "Map coverage was inspected: side maps do not toggle MapSession.shown; full Map/Atlas correctly suppress underlying scene hints. No map visibility behavior changed."
+  ],
+  "resources_before": {
+    "free_gib": 211.7,
+    "build_kib": 14233492
+  },
+  "tests_not_run": [
+    "Full InterfaceTests and full application matrix",
+    "GPU render suite",
+    "ASan: no document, storage, renderer or unsafe memory path changed"
+  ]
+}
