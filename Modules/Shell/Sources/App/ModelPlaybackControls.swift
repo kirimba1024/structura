@@ -47,7 +47,7 @@ struct ModelPlaybackControls: View {
         editing.selectedEntity.map { ResourceKnowledge.entity($0).health != nil || ResourceKnowledge.entity($0).maximumHealth != nil } ?? false
     }
     private var available: [ModelPlayback.Clip] {
-        [.still] + (!reduceMotion && idleAvailable ? [.idle] : []) + (!reduceMotion && canHurt ? [.hurt] : [])
+        [.still] + (!reduceMotion && idleAvailable && editing.selectedEntity != nil ? [.idle] : []) + (!reduceMotion && canHurt ? [.hurt] : [])
     }
     var availabilityText: String {
         if reduceMotion { return "Reduce Motion is on. The saved pose stays still. Idle and Hurt previews are unavailable." }

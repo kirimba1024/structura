@@ -360,7 +360,6 @@ private struct SceneBackdropState: Equatable {
         let options = session.sceneViewOptions
         let animated =
             options.animatedTextures || options.effectiveWeather != .clear || options.clouds != false
-            || editing.isolation != nil && session.modelPlayback.clip == .idle && !session.modelPlayback.paused
         return session.showsScene && animated ? .animation : .onDemand
     }
 
@@ -539,7 +538,6 @@ private struct SceneBackdropState: Equatable {
         frame.isolatesSceneObjects = session.editing?.isolationEntity?.id == "minecraft:player"
         frame.isolatedTerrain = session.editing?.isolatedTerrain
         if session.editing?.isolation != nil {
-            frame.animatedEntities = session.modelPlayback.clip == .idle
             frame.entityTime = session.modelPlayback.time()
             if let editing = session.editing {
                 frame.hurtEntityKey = session.modelPlayback.hurtKey(in: editing)

@@ -1,9 +1,9 @@
 import Analysis
 import AppKit
-import CoreText
 import Document
 import Editing
 import Formats
+import MapsCore
 import Meshing
 import PixelUI
 import SwiftUI
@@ -13,15 +13,9 @@ import XCTest
 @testable import Shell
 
 @MainActor final class IsolateAnimationEntryTests: XCTestCase {
-    func testWorkspaceMapsExposesAnimationsAndSceneSelectionUpdatesThePlaybackContent() async throws {
+    func testSchematicPanelsHaveNoRoomPlaybackBeforeOrAfterSelectingAnEntity() async throws {
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:cow")
         defer { fixture.remove() }
-        var value = fixture.value
-        guard case .compound(var fields)? = value.entities?.first else { return XCTFail("Expected a saved creature") }
-        fields["Health"] = .float(20)
-        fields["Foreign"] = .long(99)
-        value.entities?[0] = .compound(fields)
-        try StructureFormat.write(value, to: fixture.file)
         let bytes = try Data(contentsOf: fixture.file)
         await fixture.open()
         let parent = fixture.session
@@ -37,43 +31,26 @@ import XCTest
         let projections = try XCTUnwrap(editing.roomProjectionSession())
         projections.shown = true
         await projections.waitUntilIdle()
-        XCTAssertNil(editing.selectedEntity)
+        let bounds = projections.requestedBounds
         let maps = host(WorkspaceMaps(session: session, height: 600), height: 600)
-        let panel = host(IsolateAnimationPanel(session: session, editing: editing), height: 240)
-        try await settle(maps)
-        try await settle(panel)
-        let animations = try XCTUnwrap(
-            descendants(maps).compactMap { $0 as? HoverHintTarget }.first {
-                $0.accessibilityHelp()?.hasPrefix("Animations\n") == true
-            })
-        let frame = animations.convert(animations.bounds, to: maps)
-        XCTAssertEqual(frame.height, 28, accuracy: 0.5)
-        XCTAssertGreaterThanOrEqual(frame.minX, 0)
-        XCTAssertLessThanOrEqual(frame.maxX, 304)
-        XCTAssertLessThanOrEqual(frame.maxY, 56)
-        XCTAssertEqual(try XCTUnwrap(menus(panel).first).itemTitles, ["Still"])
+        let inspector = host(WorkspaceInspector(session: session, editing: editing, height: 480), height: 480)
+        XCTAssertNil(editing.selectedEntity)
+        for view in [maps, inspector] {
+            await waitForLayout(view)
+            assertNoRoomPlayback(view)
+        }
         let content = try await editing.document.readSelection(try XCTUnwrap(editing.documentBounds))
         let expected = try XCTUnwrap(WorldEntity.read(.list(type: 10, content.entities ?? [])).first)
         session.selectMapEntity(MapEntity(name: expected.id, position: try EntityTree.block(expected.data), entity: expected))
         await editing.waitForSelection()
-        try await settle(panel)
-        XCTAssertEqual(editing.selectedEntity, expected)
-        let menu = try XCTUnwrap(menus(panel).first)
-        XCTAssertEqual(menus(panel).count, 1)
-        XCTAssertEqual(menu.itemTitles, ["Still", "Hurt"])
-        menu.selectItem(withTitle: "Hurt")
-        menu.sendAction(menu.action, to: menu.target)
-        await session.modelPlayback.preparation.wait()
-        XCTAssertEqual(session.modelPlayback.clip, .hurt)
-        XCTAssertEqual(session.modelPlayback.hurtKey(in: editing), try EntityTree.digest(EntityTree.renderNode(expected.data)))
-        session.modelPlayback.seek(0.25)
-        XCTAssertEqual(session.modelPlayback.time(), 0.25, accuracy: 0.001)
-        XCTAssertTrue(session.modelPlayback.paused)
-        menu.selectItem(withTitle: "Still")
-        menu.sendAction(menu.action, to: menu.target)
-        XCTAssertEqual(session.modelPlayback.clip, .still)
+        for view in [maps, inspector] {
+            await waitForLayout(view)
+            assertNoRoomPlayback(view)
+        }
         XCTAssertEqual(editing.selectedEntity?.data, expected.data)
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(projections.requestedBounds, bounds)
+        let localHistory = await editing.document.history()
+        XCTAssertTrue(localHistory.entries.isEmpty)
         let afterRevision = await source.document.revision
         let afterHistory = await source.document.history()
         XCTAssertEqual(afterRevision, revision)
@@ -82,8 +59,7 @@ import XCTest
         await parent.shutdown()
     }
 
-    func testIdleCanStillBePausedAndStoppedThroughTheEntryAfterClearingTheSelectedCreature() async throws {
-        try XCTSkipIf(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion, "Interactive playback respects the system Reduce Motion setting")
+    func testPlaybackWithoutAnEntityTargetCannotAnimateTheSchematic() async throws {
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:skeleton")
         defer { fixture.remove() }
         let bytes = try Data(contentsOf: fixture.file)
@@ -95,61 +71,39 @@ import XCTest
         await parent.workshop.waitUntilReady()
         let session = try XCTUnwrap(parent.workshop.activeEditor)
         let editing = try XCTUnwrap(session.editing)
-        let projections = try XCTUnwrap(editing.roomProjectionSession())
-        projections.shown = true
-        await projections.waitUntilIdle()
-        await editing.isolationWork.wait()
-        XCTAssertTrue(editing.isolatedTerrain?.hasAnimatedEntities == true)
-        let content = try await editing.document.readSelection(try XCTUnwrap(editing.documentBounds))
-        let selected = try XCTUnwrap(WorldEntity.read(.list(type: 10, content.entities ?? [])).first)
-        session.selectMapEntity(MapEntity(name: selected.id, position: try EntityTree.block(selected.data), entity: selected))
-        await editing.waitForSelection()
-        await editing.isolationWork.wait()
-        XCTAssertNotNil(editing.selectedEntity)
-        let panel = host(IsolateAnimationPanel(session: session, editing: editing), height: 240)
-        try await settle(panel)
-        let menu = try XCTUnwrap(menus(panel).first)
-        XCTAssertTrue(menu.itemTitles.contains("Idle"))
-        menu.selectItem(withTitle: "Idle")
-        menu.sendAction(menu.action, to: menu.target)
-        XCTAssertEqual(session.modelPlayback.clip, .idle)
-        session.clearSelection()
-        await editing.waitForSelection()
-        try await settle(panel)
+        let before = await editing.document.snapshot().stateDigest
         XCTAssertNil(editing.selectedEntity)
-        XCTAssertEqual(session.modelPlayback.clip, .idle)
-        XCTAssertEqual(menus(panel).count, 1)
-        let remaining = try XCTUnwrap(menus(panel).first)
-        XCTAssertEqual(remaining.itemTitles, ["Still", "Idle"])
-        XCTAssertTrue(hints(panel).contains { $0.accessibilityHelp()?.hasPrefix("Pause animation\n") == true })
-        session.modelPlayback.toggle()
-        try await settle(panel)
-        XCTAssertTrue(session.modelPlayback.paused)
-        XCTAssertTrue(hints(panel).contains { $0.accessibilityHelp()?.hasPrefix("Play animation\n") == true })
-        remaining.selectItem(withTitle: "Still")
-        remaining.sendAction(remaining.action, to: remaining.target)
+        session.modelPlayback.select(.idle, at: 0)
+        let viewport = MetalViewport(session: session)
+        let frame = viewport.sceneFrame(
+            texture: try SceneCapture.texture(in: session),
+            camera: CameraSnapshot(position: .zero, forward: SIMD3(0, 0, 1), aspect: 1, inputAt: nil))
+        XCTAssertFalse(frame.animatedEntities)
+        session.selectModelClip(.idle)
+        await session.modelPlayback.preparation.wait()
         XCTAssertEqual(session.modelPlayback.clip, .still)
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        let after = await editing.document.snapshot().stateDigest
+        XCTAssertEqual(after, before)
+        let localHistory = await editing.document.history()
+        XCTAssertTrue(localHistory.entries.isEmpty)
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
         await parent.shutdown()
     }
 
     private func host(_ view: some View, height: CGFloat) -> NSHostingView<AnyView> {
-        if let font = PixelUI.bundle.url(forResource: "Monocraft", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil) }
         let host = NSHostingView(rootView: AnyView(view.font(Appearance.body).foregroundStyle(Appearance.ink).hoverHints()))
-        host.frame = CGRect(x: 0, y: 0, width: 304, height: height)
-        host.layoutSubtreeIfNeeded()
+        host.frame = CGRect(x: 0, y: 0, width: 320, height: height)
         return host
     }
 
+    private func assertNoRoomPlayback(_ view: NSView, file: StaticString = #filePath, line: UInt = #line) {
+        let descendants = descendants(view)
+        let hints = descendants.compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }
+        for prefix in ["Animations\n", "Animation\n", "Play animation\n", "Pause animation\n"] {
+            XCTAssertFalse(hints.contains { $0.hasPrefix(prefix) }, prefix, file: file, line: line)
+        }
+        XCTAssertFalse(descendants.compactMap { $0 as? NSPopUpButton }.contains { $0.itemTitles.first == "Still" }, file: file, line: line)
+    }
+
     private func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
-    private func hints(_ view: NSView) -> [HoverHintTarget] { descendants(view).compactMap { $0 as? HoverHintTarget } }
-    private func menus(_ view: NSView) -> [NSPopUpButton] {
-        descendants(view).compactMap { $0 as? NSPopUpButton }.filter { $0.itemTitles.first == "Still" }
-    }
-    private func settle(_ view: NSView) async throws {
-        view.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(100))
-        view.layoutSubtreeIfNeeded()
-    }
 }

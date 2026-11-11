@@ -1,0 +1,15 @@
+{
+  "status": "preparing_exact_commit",
+  "scope": "LIVE10-06: Isolate is a schematic, with no room-wide animation entry or untargeted Idle playback. Explicit selected-model/scene inspection remains independent.",
+  "baseline_head": "ea655c9c3689b166f1fc0c3f8217691f7353230d",
+  "working_source_sha256": "b5db0a4b645d79327aa644ee97a0972622a953dfeb55f080457a59ab25e50006",
+  "working_evidence": {
+    "source_sha256": "5a5d03adead6677413889e4437867116307fb02d93ee4031560452659817926b",
+    "command": "test IsolateAnimationEntryTests ModelPlaybackControlsTests SceneEntityAnimationTests HurtTargetTests PaintContentWorkflowTests PalettePlacementTests PasteWorkflowTests WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen SelectionActionsTests",
+    "passed": 36,
+    "skipped": 0,
+    "note": "Recorded in compact-paint-and-schematic-isolate-2026-11-11.json; predates the final Paint layout carry-over and is separate from exact-commit evidence."
+  },
+  "verification_plan": "One exact-commit Debug run: IsolateAnimationEntryTests, ModelPlaybackControlsTests, EmptyIsolateTests and IsolateDataCopyTests. No write owner, format, Metal buffer or shader changes.",
+  "remaining_goal": "Other LIVE10 findings and the broader open plan remain active."
+}

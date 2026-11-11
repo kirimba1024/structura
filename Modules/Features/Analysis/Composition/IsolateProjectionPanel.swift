@@ -9,7 +9,6 @@ struct IsolateProjectionPanel: View {
     @Bindable var projections: ProjectionSession
     let height: CGFloat
     var active = true
-    var animationAction: AnyView? = nil
     @State private var viewports: [MapProjection: ProjectionViewport] = [:]
     private var bounds: BlockSelection? { projections.requestedBounds }
 
@@ -70,7 +69,6 @@ struct IsolateProjectionPanel: View {
                 Text("\(dimensions.x)×\(dimensions.y)×\(dimensions.z)").font(Appearance.note).lineLimit(1)
                     .hoverHint("Whole Isolate dimensions\nLocal X × Y × Z in blocks. Selecting a block does not change these views.")
             }
-            if let animationAction { animationAction }
             IconActionButton(
                 "arrow.up.left.and.down.right.magnifyingglass", title: "Fit all six views",
                 detail: "Restore the full view and its true proportions. Document contents and history stay unchanged."

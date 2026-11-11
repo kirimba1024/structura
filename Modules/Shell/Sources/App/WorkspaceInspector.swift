@@ -53,11 +53,6 @@ struct WorkspaceInspector: View {
                         WorkspaceCancelAction(session: session, editing: editing)
                     }.padding(.horizontal, Appearance.panelPadding)
                 }
-                if session.isIsolatedWorkspace, session.selectedPointerTool == .select {
-                    IsolateToolsPanel(session: session, editing: editing, showsPlayback: !externalModel || selectionOverlay).padding(
-                        .horizontal, Appearance.panelPadding
-                    ).padding(.vertical, 4)
-                }
                 if editing.selectionModel.region != nil || session.canOrbitScene && !externalModel && !toolRailActive
                     || !toolRailActive && hasEquipment
                 {
