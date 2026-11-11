@@ -15,6 +15,7 @@ import WorldModel
 
 @MainActor final class EditorInteractionHistory: EditorHistoryRecording {
     private struct Field {
+        let recordsDuringOperation: Bool
         let observe: () -> Void
         let capture: () -> EditorHistoryChange?
         let rebase: () -> Void
@@ -53,6 +54,7 @@ import WorldModel
 
     private func watch<Value: Equatable>(
         _ key: String, _ label: String, read: @escaping @MainActor () -> Value?, write: @escaping @MainActor (Value) -> Void,
+        recordsDuringOperation: Bool = false,
         cost: @escaping @MainActor (Value) -> Int = { ($0 as? String).map { 512 + $0.utf8.count * 2 } ?? 512 },
         playerTexts: @escaping @MainActor (Value) -> [String: String] = { _ in [:] },
         affectsPlayers: @escaping @MainActor (Value) -> Bool = { _ in false }
@@ -68,6 +70,7 @@ import WorldModel
         var previous = currentValue()
         fields.append(
             Field(
+                recordsDuringOperation: recordsDuringOperation,
                 observe: { _ = currentValue() },
                 capture: {
                     let current = currentValue()
@@ -86,9 +89,11 @@ import WorldModel
     }
 
     private func watch<Owner: AnyObject, Value: Equatable>(
-        _ owner: Owner, _ path: ReferenceWritableKeyPath<Owner, Value>, _ key: String, _ label: String
+        _ owner: Owner, _ path: ReferenceWritableKeyPath<Owner, Value>, _ key: String, _ label: String, recordsDuringOperation: Bool = false
     ) {
-        watch(key, label, read: { [weak owner] in owner.map { $0[keyPath: path] } }, write: { [weak owner] in owner?[keyPath: path] = $0 })
+        watch(
+            key, label, read: { [weak owner] in owner.map { $0[keyPath: path] } }, write: { [weak owner] in owner?[keyPath: path] = $0 },
+            recordsDuringOperation: recordsDuringOperation)
     }
 
     private func observe() {
@@ -152,11 +157,15 @@ import WorldModel
             rebase()
             return
         }
-        guard !editing.busy, !editing.editHistory.running, !isPending,
+        guard !editing.editHistory.running, !editing.navigatingHistory else { return }
+        guard !editing.busy, !isPending,
             !session.players.inputBusy, !editing.objectModel.drafts.inputBusy, !editing.blockTransform.isRunning,
             !editing.placement.reading,
             !editing.brushModel.strokeActive, !editing.placement.drawingStructureStroke
-        else { return }
+        else {
+            record(fields.filter(\.recordsDuringOperation).compactMap { $0.capture() }, in: editing)
+            return
+        }
         let changes = fields.compactMap { $0.capture() }
         if let command = editing.editHistory.currentContentCommand,
             editing.editHistory.currentWorldCursor != worldCursor || command != contentCommand
@@ -164,14 +173,22 @@ import WorldModel
             if !editing.editHistory.recordEditorState(changes, for: command) {
                 editing.statusModel.showActionError("The content change is in history. Its editor preview exceeded the history memory limit and was released.")
             }
-        } else if !editing.editHistory.recordEditor(changes, label: label(for: changes), preservingRedo: preservesRedo(changes)) {
-            for change in changes { change.apply(forward: false) }
-            editing.statusModel.showActionError("This action exceeds the editor history memory limit. The previous editor state was kept.")
-            rebase()
+        } else {
+            record(changes, in: editing)
         }
         worldCursor = editing.editHistory.currentWorldCursor
         contentCommand = editing.editHistory.currentContentCommand
         historyVisible = session.toolWorkspace == .history
+        editing.updateHistoryStatus()
+    }
+
+    private func record(_ changes: [EditorHistoryChange], in editing: EditingSession) {
+        guard !changes.isEmpty else { return }
+        if !editing.editHistory.recordEditor(changes, label: label(for: changes), preservingRedo: preservesRedo(changes)) {
+            for change in changes { change.apply(forward: false) }
+            editing.statusModel.showActionError("This action exceeds the editor history memory limit. The previous editor state was kept.")
+            rebase()
+        }
         editing.updateHistoryStatus()
     }
 
@@ -325,7 +342,7 @@ import WorldModel
         watch(editing.projections, \.mode, "editing.projections.mode", "Selection preview mode")
         watch(editing.projections, \.layers, "editing.projections.layers", "Selection preview layers")
         watch(editing.projections, \.coloring, "editing.projections.coloring", "Selection preview coloring")
-        watch(session, \.viewOptions, "session.viewOptions", "View settings")
+        watch(session, \.viewOptions, "session.viewOptions", "View settings", recordsDuringOperation: true)
         watch(session, \.clipMode, "session.clipMode", "Clipping mode")
         watch(session, \.paletteTab, "session.paletteTab", "Palette tab")
         watch(session, \.replacementShown, "session.replacementShown", "Replacement settings")

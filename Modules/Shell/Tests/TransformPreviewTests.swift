@@ -7,7 +7,7 @@ import XCTest
 @testable import Shell
 
 @MainActor final class TransformPreviewTests: XCTestCase {
-    func testIdentityRestoresOriginalMetadataAndKeepsLocalRedoAndDocumentHistory() async throws {
+    func testIdentityRestoresOriginalMetadataAndKeepsRedoAndDocumentHistory() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -17,12 +17,16 @@ import XCTest
         editing.setApplyImmediately(false)
         let original = try await editing.document.readSelection(try XCTUnwrap(editing.selectionRequest))
         let before = await editing.document.history()
+        await settle(fixture.session)
+        let start = editing.editHistory.cursor
         for _ in 0..<4 {
+            fixture.session.interactionHistory?.beginGesture()
             editing.blockTransform.turn(around: .x, quarters: 1, in: editing)
             editing.blockTransform.finish(in: editing)
+            fixture.session.interactionHistory?.endGesture()
+            await settle(fixture.session)
         }
-        await editing.waitForAction()
-        await editing.previewWork.wait()
+        XCTAssertEqual(editing.editHistory.cursor, start + 4)
         XCTAssertTrue(editing.blockTransform.isUnchanged)
         let restored = try XCTUnwrap(editing.preview?.placement?.clipboard)
         XCTAssertEqual(restored.palette, original.value.palette)
@@ -30,22 +34,21 @@ import XCTest
         XCTAssertEqual(restored.objects, original.value.objects)
         XCTAssertEqual(restored.entities, original.value.entities)
         editing.undo()
-        await editing.waitForAction()
+        await settle(fixture.session)
         XCTAssertNotEqual(editing.blockTransform.rotation, .identity)
-        XCTAssertTrue(editing.blockTransform.canRedo)
+        XCTAssertTrue(editing.statusModel.canRedo)
         editing.redo()
-        await editing.waitForAction()
-        await editing.previewWork.wait()
+        await settle(fixture.session)
         XCTAssertTrue(editing.blockTransform.isUnchanged)
         editing.apply()
-        await editing.waitForAction()
+        await settle(fixture.session)
         XCTAssertNil(editing.preview)
         let after = await editing.document.history()
         XCTAssertEqual(after, before)
         await fixture.session.shutdown()
     }
 
-    func testMirrorMoveBranchAndApplyHaveLocalStepsAndOneDocumentUndo() async throws {
+    func testMirrorMoveBranchAndApplyHaveSeparateStepsAndOneDocumentUndo() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -55,32 +58,36 @@ import XCTest
         editing.setApplyImmediately(false)
         let before = await editing.document.snapshot().stateDigest
         let history = await editing.document.history()
+        await settle(fixture.session)
+        let start = editing.editHistory.cursor
         for _ in 0..<2 {
+            fixture.session.interactionHistory?.beginGesture()
             editing.blockTransform.mirror(around: .x, in: editing)
             editing.blockTransform.finish(in: editing)
+            fixture.session.interactionHistory?.endGesture()
+            await settle(fixture.session)
         }
-        await editing.waitForAction()
+        XCTAssertEqual(editing.editHistory.cursor, start + 2)
         XCTAssertTrue(editing.blockTransform.isUnchanged)
         editing.undo()
-        await editing.waitForAction()
+        await settle(fixture.session)
         XCTAssertTrue(editing.blockTransform.rotation.reflected)
         editing.blockTransform.move(selection.lower + SIMD3(5, 0, 0), in: editing)
         editing.blockTransform.finish(in: editing)
-        await editing.waitForAction()
-        await editing.previewWork.wait()
-        XCTAssertFalse(editing.blockTransform.canRedo)
+        await settle(fixture.session)
+        XCTAssertFalse(editing.statusModel.canRedo)
         editing.apply()
-        await editing.waitForAction()
+        await settle(fixture.session)
         let accepted = await editing.document.snapshot().stateDigest
         let appliedHistory = await editing.document.history()
         XCTAssertNotEqual(accepted, before)
         XCTAssertEqual(appliedHistory.entries.count, history.entries.count + 1)
         editing.undo()
-        await editing.waitForAction()
+        await settle(fixture.session)
         let undone = await editing.document.snapshot().stateDigest
         XCTAssertEqual(undone, before)
         editing.redo()
-        await editing.waitForAction()
+        await settle(fixture.session)
         let redone = await editing.document.snapshot().stateDigest
         XCTAssertEqual(redone, accepted)
         await fixture.session.shutdown()
@@ -135,5 +142,14 @@ import XCTest
         XCTAssertTrue(editing.blockTransform.canApply)
         editing.cancel()
         await fixture.session.shutdown()
+    }
+
+    private func settle(_ session: DocumentSession) async {
+        guard let editing = session.editing else { return }
+        await editing.waitForAction()
+        await editing.waitForSelection()
+        await editing.previewWork.wait()
+        for _ in 0..<4 { await Task.yield() }
+        session.interactionHistory?.flush()
     }
 }

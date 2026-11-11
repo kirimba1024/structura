@@ -127,6 +127,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     package let acceptPreview: @Sendable (PreparedPreview, DocumentChange, Bool) async -> Void
     package let acceptBounds: @Sendable ([BlockSelection], DocumentChange, Bool) async -> Void
     package var busy: Bool { operations.busy }
+    package var navigatingHistory: Bool { operations.active?.kind == .history }
     package var fileBusy: Bool { operations.fileBusy }
     package var preparingFile: Bool { operations.preparingFile }
     package var hasAcceptedWrites: Bool { operations.hasAcceptedWrites }
@@ -807,13 +808,17 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     private func runHistory(
         _ command: String, message: String, cancelled: String, work: @escaping @MainActor (UUID) async throws -> Void
     ) {
+        let initialCursor = editHistory.cursor
         statusModel.message = message
         operations.start(
             kind: .history, command: command, screen: structure == nil ? "World" : "Structure", revision: documentRevision,
             work: { _, id in try await work(id) }
         ) { [self] result in
             if case .failure(let error) = result {
-                if error is CancellationError { statusModel.message = cancelled } else { fail(error) }
+                let interruption =
+                    editHistory.cursor == initialCursor
+                    ? nil : "History stopped at action \(editHistory.cursor) of \(editHistory.presentation.entries.count); completed steps were kept"
+                if error is CancellationError { statusModel.message = interruption ?? cancelled } else { fail(error, interruption) }
             }
             updateHistoryStatus()
             interactionHistory?.rebase()

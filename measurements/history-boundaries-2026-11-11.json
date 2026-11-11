@@ -1,0 +1,125 @@
+{
+  "date": "2026-11-11",
+  "scope": "AUD11-36…39: interrupted mixed history, independent View input, combined attachment budget and unreachable state release",
+  "status": "passed",
+  "source_snapshot": {
+    "base_head": "da8dca61094263a17c9198fee852a434e03c6f59",
+    "working_tree": "Current shared worktree includes concurrent editor UI changes; exact tested file hashes are recorded below. Only history changes are part of this block.",
+    "sha256": "23b4707fbbffee98a1d8af9b497d211b9d02b8ac463b5b499e2557b2124c2ca0",
+    "files": {
+      "Modules/Features/Editing/Sources/EditingHistory.swift": "e7430cb0f7267ef9f6de8d5bf0077e0af64cf9d6192adb70628887d571fa7651",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "f3366dbde3510f04510c762935c17e6c6c65dfd8470ba6997c6969394b8b2d0e",
+      "Modules/Shell/Sources/App/ApplicationMenu.swift": "199cc438a264c1af90189e3310d81cbfafe2a2acef0e6c13be3716691929511e",
+      "Modules/Shell/Sources/App/EditorInteractionHistory.swift": "0df45551d5e8807c7148fbd6ea2fea815ffafc841abf2a41be2d392c022382aa",
+      "Modules/Shell/Sources/App/SceneLightingControls.swift": "1d14f8022ec249750e2c8a7748152a293e0c48367d6a240846a94a63c4ad063a",
+      "Modules/Shell/Tests/EditingHistoryRetentionTests.swift": "28a6f8e8d3814a42818385967dbcd6b30371414039521b763e0ab517436760ac",
+      "Modules/Shell/Tests/EditorHistoryBoundaryTests.swift": "b901ddad3b8930fd04dfe902bee3de43a8b78a6666a1b182cb35eb1aaafe0d5b",
+      "Modules/Shell/Tests/TransformPreviewTests.swift": "b5be33950227b593389f34b7097aaa93efd60c5607a8bdaf12739029177085e0"
+    }
+  },
+  "accepted_runs": [
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261111T145047.388679Z-c4e1d4",
+      "command": "test EditingHistoryRetentionTests EditorHistoryBoundaryTests EditorInteractionHistoryTests EditingCancellationTests DocumentHistoryTests SelectivePlayerHistoryTests TransformPreviewTests ToolGestureCancellationTests --asan",
+      "status": "passed",
+      "pid": 59202,
+      "head": "da8dca61094263a17c9198fee852a434e03c6f59",
+      "source_sha256": "88c47eefe4ac3c84fb63a441e31e43d44479ae61fd97908eecf2357049782a41",
+      "sources_unchanged": true,
+      "seconds": 51.664,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 59212,
+          "status": "passed",
+          "seconds": 51.173,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 43,
+            "passedTests": 43,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 213886328832,
+            "build_bytes": 16191033344,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T145047.388679Z-c4e1d4/tests.log"
+        }
+      ]
+    },
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261111T145307.709096Z-b343dd",
+      "command": "test EditorHistoryBoundaryTests/testInterruptedMixedTravelKeepsTheCompletedWorldSelectionAndPreviewInBothDirections --asan",
+      "status": "passed",
+      "pid": 60131,
+      "head": "da8dca61094263a17c9198fee852a434e03c6f59",
+      "source_sha256": "23b4707fbbffee98a1d8af9b497d211b9d02b8ac463b5b499e2557b2124c2ca0",
+      "sources_unchanged": true,
+      "seconds": 26.761,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 60141,
+          "status": "passed",
+          "seconds": 26.245,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 212692217856,
+            "build_bytes": 16191324160,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T145307.709096Z-b343dd/tests.log"
+        }
+      ]
+    }
+  ],
+  "change_between_accepted_runs": [
+    "Modules/Shell/Tests/EditorHistoryBoundaryTests.swift"
+  ],
+  "reason_for_targeted_followup": "Only the interruption test gained direct assertions for the two world cells; production was unchanged. The test covers forward/backward travel with failure/cancellation.",
+  "earlier_attempts": [
+    {
+      "run": "20261111T144618.712406Z-cca262",
+      "result": "compile failure before tests",
+      "reason": "New test accessed internal EditorPreviewState.id; changed to public snapshot equality."
+    },
+    {
+      "run": "20261111T144714.044919Z-fd0ef4",
+      "result": "40/43 passed",
+      "reason": "Mixed travel continuation and two legacy transform tests failed. Removed an unnecessary await before recorder rebase in failure completion; transform tests now delimit each completed gesture and assert unified Redo per 0446."
+    }
+  ],
+  "coverage": [
+    "View menu actions during a pending edit: success, failure, cancellation; repeated input within one gesture; independent undo/redo and unchanged source file",
+    "View action after command publication preserves pending selection/editor attachment ownership",
+    "Mixed editor/world/player traversal stops at the completed cursor with correct cells, player draft, selection, applicable Preview, dirty state and resumable Undo/Redo in both directions",
+    "Combined world selection/editor and player text/editor costs; exact limit; rejected replacement keeps old attachments",
+    "Weak owners released after editor/player branching, budget trim and selective world undo; reachable Redo retains attachments",
+    "Existing document history, cancellation, player history, selection, Preview and gesture-cancellation regression classes"
+  ],
+  "limits": [
+    "AUD11-35 remains open: complete native NSEvent/first-responder/viewport flow was not exercised",
+    "Headless tests only; no visible window, hardware input, Release, TSan or full project matrix",
+    "Memory assertions use estimated sizes and small weak probes, not process RSS benchmarks"
+  ],
+  "resource_policy": {
+    "jobs": 2,
+    "shared_cache": "build/dev/derived/debug-asan",
+    "no_source_copy": true,
+    "no_downloads": true,
+    "successful_xcresult_removed_by_runner": true,
+    "successful_log_limit_bytes": 262144
+  }
+}

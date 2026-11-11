@@ -41,8 +41,16 @@ import WorldModel
             if case .world(let entry) = self { return entry.index }
             return nil
         }
+        var contentID: UUID? {
+            switch self {
+            case .world(let entry): entry.commandID
+            case .player(let action): action.identifier
+            case .editor: nil
+            }
+        }
     }
 
+    private static let byteLimit = 256 << 20
     private var actions: [Action] = []
     private struct WorldSelection {
         let before: EditingSelectionModel.Snapshot
@@ -56,12 +64,10 @@ import WorldModel
     package private(set) var recordingEpoch: UInt64 = 0
     package var currentWorldCursor: Int { world.cursor }
     package var currentContentCommand: UUID? {
-        guard cursor > 0 else { return nil }
-        switch actions[cursor - 1] {
-        case .world(let entry): return entry.commandID
-        case .player(let action): return action.identifier
-        case .editor: return nil
+        for action in actions.prefix(cursor).reversed() {
+            if let id = action.contentID { return id }
         }
+        return nil
     }
     package private(set) var cursor = 0
     package private(set) var running = false
@@ -108,6 +114,7 @@ import WorldModel
         baseWorldIndex = 0
         world = history
         recordingEpoch &+= 1
+        trim()
     }
 
     package func reconcile(_ history: DocumentHistory) {
@@ -126,19 +133,21 @@ import WorldModel
             let incoming = history.entries.filter { $0.index > world.cursor }
             actions += incoming.map(Action.world)
             cursor = applied + incoming.filter { $0.index <= history.cursor }.count
-            trim()
         } else if history.cursor < world.cursor {
             cursor = actions.firstIndex { ($0.worldIndex ?? 0) > history.cursor } ?? actions.count
         }
+        trim()
     }
 
     @discardableResult package func recordSelection(
         before: EditingSelectionModel.Snapshot, after: EditingSelectionModel.Snapshot,
         restore: @escaping @MainActor (EditingSelectionModel.Snapshot) -> Void
     ) -> Bool {
-        guard let command = world.entries.first(where: { $0.index == world.cursor })?.commandID else { return false }
+        guard let command = world.entries.first(where: { $0.index == world.cursor })?.commandID,
+            let action = actions.prefix(cursor).first(where: { $0.contentID == command })
+        else { return false }
         let bytes = editorHistorySelectionBytes(before) + editorHistorySelectionBytes(after)
-        guard bytes <= 256 << 20 else { return false }
+        guard cost(action) - (selections[command]?.estimatedBytes ?? 0) + bytes <= Self.byteLimit else { return false }
         selections[command] = WorldSelection(before: before, after: after, restore: restore, estimatedBytes: bytes)
         trim()
         return true
@@ -162,7 +171,7 @@ import WorldModel
 
     @discardableResult package func recordEditor(_ changes: [EditorHistoryChange], label: String? = nil, preservingRedo: Bool = false) -> Bool {
         guard !running, !changes.isEmpty else { return true }
-        guard changes.reduce(0, { $0 + $1.estimatedBytes }) <= 256 << 20 else { return false }
+        guard changes.reduce(0, { $0 + $1.estimatedBytes }) <= Self.byteLimit else { return false }
         let added = EditorAction(label: label ?? changes[0].label, changes: changes)
         if preservingRedo {
             actions.insert(.editor(added), at: cursor)
@@ -191,14 +200,8 @@ import WorldModel
 
     @discardableResult package func recordEditorState(_ changes: [EditorHistoryChange], for command: UUID) -> Bool {
         guard !changes.isEmpty else { return true }
-        guard changes.reduce(0, { $0 + $1.estimatedBytes }) <= 256 << 20,
-            actions.prefix(cursor).contains(where: { action in
-                switch action {
-                case .world(let entry): entry.commandID == command
-                case .player(let player): player.identifier == command
-                case .editor: false
-                }
-            })
+        guard let action = actions.prefix(cursor).first(where: { $0.contentID == command }),
+            cost(action) - self.changes(action).reduce(0, { $0 + $1.estimatedBytes }) + changes.reduce(0, { $0 + $1.estimatedBytes }) <= Self.byteLimit
         else { return false }
         editorStates[command] = changes
         trim()
@@ -213,34 +216,32 @@ import WorldModel
         }
     }
 
+    private func cost(_ action: Action) -> Int {
+        var state = changes(action).reduce(0) { $0 + $1.estimatedBytes }
+        if case .world(let entry) = action, let id = entry.commandID { state += selections[id]?.estimatedBytes ?? 0 }
+        if case .player(let player) = action { state += player.before.utf8.count + player.after.utf8.count }
+        return state
+    }
+
+    private func releaseUnreachableStates() {
+        let retained = Set(actions.compactMap(\.contentID))
+        selections = selections.filter { retained.contains($0.key) }
+        editorStates = editorStates.filter { retained.contains($0.key) }
+    }
+
     private func trim() {
-        func cost(_ action: Action) -> Int {
-            var state = changes(action).reduce(0) { $0 + $1.estimatedBytes }
-            if case .world(let entry) = action, let id = entry.commandID { state += selections[id]?.estimatedBytes ?? 0 }
-            if case .player(let player) = action { return state + player.before.utf8.count + player.after.utf8.count }
-            return state
-        }
         var bytes = actions.reduce(0) { $0 + cost($1) }
-        while cursor > 1, actions.count > 8192 || bytes > 256 << 20 {
+        while cursor > 1, actions.count > 8192 || bytes > Self.byteLimit {
             let first = actions.removeFirst()
             bytes -= cost(first)
             if let index = first.worldIndex { baseWorldIndex = index }
-            if case .world(let entry) = first, let id = entry.commandID {
-                selections[id] = nil
-                editorStates[id] = nil
-            }
-            if case .player(let player) = first { editorStates[player.identifier] = nil }
             cursor -= 1
         }
-        while actions.count > cursor, actions.count > 8192 || bytes > 256 << 20 {
+        while actions.count > cursor, actions.count > 8192 || bytes > Self.byteLimit {
             let last = actions.removeLast()
             bytes -= cost(last)
-            if case .world(let entry) = last, let id = entry.commandID {
-                selections[id] = nil
-                editorStates[id] = nil
-            }
-            if case .player(let player) = last { editorStates[player.identifier] = nil }
         }
+        releaseUnreachableStates()
     }
 
     package func discardPlayerActions() {
@@ -261,6 +262,7 @@ import WorldModel
         }
         let commands = Set(actions.compactMap { action -> UUID? in if case .world(let entry) = action { entry.commandID } else { nil } })
         editorStates = editorStates.filter { commands.contains($0.key) }.mapValues { $0.filter { !$0.affectsPlayers } }
+        releaseUnreachableStates()
         recordingEpoch &+= 1
     }
 
@@ -313,6 +315,7 @@ import WorldModel
             actions = Array(actions.prefix(cursor)) + [.world(added)]
             cursor = actions.count
             world = next
+            trim()
             await changed(result)
         case .player(let action):
             let reverse = action.selectiveChange ?? action.change

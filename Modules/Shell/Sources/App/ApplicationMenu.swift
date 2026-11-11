@@ -310,7 +310,10 @@ import Voxel
                 session.showScene()
                 session.lightingShown = true
             }
-            add("Water and lava fog", to: menu, checked: session.viewOptions.waterFogEnabled || session.viewOptions.lavaFogEnabled) {
+            add(
+                "Water and lava fog", to: menu, enabled: session.editing?.navigatingHistory != true,
+                disabledReason: "Wait for history navigation to finish", checked: session.viewOptions.waterFogEnabled || session.viewOptions.lavaFogEnabled
+            ) {
                 session.viewOptions.setFluidFog(!(session.viewOptions.waterFogEnabled || session.viewOptions.lavaFogEnabled))
             }
         }
@@ -318,11 +321,17 @@ import Voxel
             ("Face shading", \ViewOptions.faceShading), ("Ambient occlusion", \.ambientOcclusion), ("Animate textures", \.animatedTextures),
             ("Show creatures", \.showsCreatures),
         ] {
-            add(title, to: menu, checked: session.viewOptions[keyPath: path]) { session.viewOptions[keyPath: path].toggle() }
+            add(
+                title, to: menu, enabled: session.editing?.navigatingHistory != true,
+                disabledReason: "Wait for history navigation to finish", checked: session.viewOptions[keyPath: path]
+            ) { session.viewOptions[keyPath: path].toggle() }
         }
         if !session.isLocalWorkspace {
             for (title, path) in [("Chunk columns", \ViewOptions.chunkColumns), ("Section grid", \.sectionGrid)] {
-                add(title, to: menu, checked: session.viewOptions[keyPath: path]) { session.viewOptions[keyPath: path].toggle() }
+                add(
+                    title, to: menu, enabled: session.editing?.navigatingHistory != true,
+                    disabledReason: "Wait for history navigation to finish", checked: session.viewOptions[keyPath: path]
+                ) { session.viewOptions[keyPath: path].toggle() }
             }
         }
     }

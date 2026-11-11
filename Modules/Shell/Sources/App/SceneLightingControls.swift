@@ -141,6 +141,7 @@ struct SceneLightingControls: View {
                 }
             }.padding(12)
         }.frame(width: 328).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
+            .disabled(reason: session.editing?.navigatingHistory == true ? "Wait for history navigation to finish." : nil)
     }
 
     private func preset(_ title: String, _ symbol: String, _ time: Int) -> some View {
