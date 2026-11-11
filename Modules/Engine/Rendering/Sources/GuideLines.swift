@@ -58,9 +58,9 @@ package struct GuideLines: Equatable, Sendable {
             }
         }
         if let structureBounds {
-            box(structureBounds, kind: RenderGuideGrid)
+            box(structureBounds, kind: RenderGuideStructure)
             if let expansion, structureBounds.union(expansion) != structureBounds {
-                box(structureBounds.union(expansion), kind: RenderGuideSection, excluding: structureBounds)
+                box(structureBounds.union(expansion), kind: RenderGuideExpansion, excluding: structureBounds)
             }
         }
         if let bounds = buildPlane, bounds.lower.x <= 0, bounds.upper.x >= 0, bounds.lower.z <= 0, bounds.upper.z >= 0 {
