@@ -1,0 +1,192 @@
+{
+  "status": "in_progress",
+  "scope": "LIVE10-12: Terrain must follow the pointed local layer instead of the highest ground of the whole column.",
+  "baseline_head": "ef10d49c0f7ba6067ce1db3fed2c8424e38caaa7",
+  "baseline_working_source_sha256": "4673e55d7844317e4822de2c258f6d70f07fefe9fa444202ed25628ce892701c",
+  "regression": {
+    "command": "test TerrainLayerRayTests",
+    "status": "failed",
+    "seconds": 137.647,
+    "source_sha256": "aba68f9de3f5d0997b530530cadc858d045b1cbccafa81c4ccc04b71ea9f8bda",
+    "directory": "<PROJECT>/build/dev/runs/20261110T234526.107587Z-fea0bd",
+    "pid": 78277,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "MeshingTests\\.TerrainLayerRayTests"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T234526.107587Z-fea0bd/package-tests.log",
+        "storage": {
+          "free_bytes": 183765442560,
+          "build_bytes": 14355853312,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 78287,
+        "seconds": 137.093,
+        "exit_code": 1,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 2,
+          "passedTests": 0,
+          "failedTests": 2,
+          "skippedTests": 0,
+          "assertionFailures": 2,
+          "testFailures": [
+            {
+              "testIdentifierString": "-[MeshingTests.TerrainLayerRayTests testPointingAtAnAttachmentUsesItsLocalSupportBelowTheCeiling]",
+              "failureText": "Test case failed; see full log"
+            },
+            {
+              "testIdentifierString": "-[MeshingTests.TerrainLayerRayTests testTerrainRayKeepsThePointedFloorBelowAnotherGroundLayer]",
+              "failureText": "Test case failed; see full log"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "reproduced": [
+    "A terrain ray pointing at netherrack floor Y=4 under another layer returns Y=12.",
+    "A terrain ray pointing at a crimson stem supported by floor Y=4 also returns Y=12."
+  ],
+  "cause": "BlockRay.hit remaps the actual hit through TerrainProfile.ground, whose profile scans from the top of the column. EditingTerrain then drops hit heights and builds another whole-column profile.",
+  "finite_block": [
+    "Preserve the local layer selected from the first actual terrain hit across one stroke.",
+    "Select compatible local ground surfaces under the same overhead space, preserving ceilings and other layers; keep unknown barriers and fluid/collision refusals.",
+    "Retain local attachments, typed NBT, preview/immediate and one Undo; keep the global profile behavior for callers without a local anchor."
+  ],
+  "verification_plan": "Verify the exact publishable source: package BrushStrokeTests/TerrainLayerRayTests/TerrainLocalLayerTests/TerrainBrushTests/CurrentTerrainTests in Debug, Release and ASan; hosted TerrainLocalLayerWorkflowTests/TerrainMovingTests in Debug. The async operation owner, write and cancellation lifetimes remain unchanged.",
+  "remaining_goal": "Other LIVE10 findings and the broader authorized plan remain open.",
+  "targeted_package_after_fix": {
+    "command": "test TerrainLayerRayTests TerrainLocalLayerTests TerrainBrushTests",
+    "status": "passed",
+    "seconds": 46.687,
+    "source_sha256": "c18629a7f30c7596c951184cacc5f65e79bffe745e77cc3edd7d66fe51eeb28f",
+    "directory": "<PROJECT>/build/dev/runs/20261110T235239.813504Z-92da08",
+    "pid": 79998,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "MeshingTests\\.TerrainBrushTests|MeshingTests\\.TerrainLayerRayTests|MeshingTests\\.TerrainLocalLayerTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T235239.813504Z-92da08/package-tests.log",
+        "storage": {
+          "free_bytes": 183675981824,
+          "build_bytes": 14434545664,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 80006,
+        "seconds": 46.234,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 12,
+          "passedTests": 12,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      }
+    ]
+  },
+  "previous_goal_turn": {
+    "classification": "progress",
+    "evidence": "Published clean Isolate capture/normal close cancellation through 13c37886 and Erase pending feedback through ef10d49c; restored 3662 paths exactly. Reproduced two terrain rays returning Y=12 instead of the pointed Y=4."
+  },
+  "targeted_gesture_after_fix": {
+    "command": "test TerrainLocalLayerWorkflowTests TerrainMovingTests",
+    "status": "passed",
+    "seconds": 151.953,
+    "source_sha256": "2e7d35a0ddd6f7f0f804bc09c8fd815d3486286398f2f1bd1eedfd4ff47c4d63",
+    "directory": "<PROJECT>/build/dev/runs/20261110T235722.624743Z-50b7d6",
+    "pid": 80763,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T235722.624743Z-50b7d6/debug.xcresult",
+          "-only-testing:StructuraTests/TerrainLocalLayerWorkflowTests",
+          "-only-testing:StructuraTests/TerrainMovingTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T235722.624743Z-50b7d6/tests.log",
+        "storage": {
+          "free_bytes": 183653298176,
+          "build_bytes": 14450872320,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 80791,
+        "seconds": 151.459,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 8,
+          "passedTests": 8,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T235722.624743Z-50b7d6/debug.xcresult"
+      }
+    ]
+  },
+  "implemented": "TerrainProfile has an explicit local anchor: surfaces are chosen under overhead-space intervals compatible with the first hit, retaining legacy behavior when no anchor is supplied. The ray uses its hit height; BrushStroke.first carries the first accepted point directly to TerrainBrush.build after release.",
+  "review_remaining": [
+    "Record first-hit layer behavior in the active product/owner contracts and the short decision.",
+    "Review missing edge cases and cancellation of the local profile; freeze the completed block and run the necessary final sets once.",
+    "Commit and push the coherent phase; preserve the remaining working changes and test the exact publishable code."
+  ],
+  "review_change": "Keep the first point in the brush value itself, avoiding a separate anchor in EditingStrokeState. Add cancellation and clipped-input tests before final verification.",
+  "final_working_source_sha256": "7d29b5b74fd3a8e8e77fe30708ce40f367d6c36c19946ace32fbb676b92ad866",
+  "earlier_evidence_scope": "The earlier 12 package and 8 hosted passes precede the final review moving the anchor into BrushStroke.first and the added boundary/cancellation regressions. Final source is verified separately."
+}

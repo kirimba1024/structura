@@ -13,6 +13,8 @@ BlockRayProjection пересекает луч с известной грань�
 Контракты: [значения и вычисления](../../../docs/architecture/values.md).
 Временные Map* в Meshing остаются до отдельной перестройки карты из очереди.
 
+TerrainProfile с anchor выбирает поверхность в пространстве первого попадания; неизвестные клетки и жидкости разрывают диапазон. Без anchor сохраняется глобальный профиль.
+
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Meshing`; тесты — `./dev test Meshing ModelInspectionTests EntityPreviewTests`.
 EntityAppearance владеет native-этапами renderer: `scale()`, собственные setupRotations кальмаров/фантома и сон по кровати (LivingRootPose). RendererScaleTests/RendererRootTests сверяют с отражённым native — это общий разворот 180° (находка 0389); LivingRootPoseTests сверяет без отражения.
