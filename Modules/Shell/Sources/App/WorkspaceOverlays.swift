@@ -24,10 +24,14 @@ struct WorkspaceOverlays: View {
         }
         .onChange(of: WorkspaceSelectionOverlay.hasSelection(in: session, editing: editing), initial: true) { _, _ in updateProjectionVisibility() }
         .onChange(of: session.sidePanelsShown) { _, _ in updateProjectionVisibility() }
+        .onChange(of: session.paintCatalogShown) { _, _ in updateProjectionVisibility() }
+        .onChange(of: session.selectionInspectorPage) { _, _ in updateProjectionVisibility() }
     }
 
     private func updateProjectionVisibility() {
-        editing.projections.shown = session.sidePanelsShown && WorkspaceSelectionOverlay.hasSelection(in: session, editing: editing)
+        editing.projections.shown =
+            session.sidePanelsShown && WorkspaceSelectionOverlay.hasSelection(in: session, editing: editing)
+            && (!session.paintCatalogShown || session.selectionInspectorPage != .model)
     }
 }
 
@@ -40,7 +44,8 @@ struct WorkspaceSceneControls: View {
         GeometryReader { geometry in
             let compassSize = WorkspaceOverlays.compassSize
             let hasSelection = WorkspaceSelectionOverlay.hasSelection(in: session, editing: editing)
-            let selectionShown = hasSelection && session.sidePanelsShown && session.showsScene && !session.maps.shown && !session.atlasShown
+            let selectionShown =
+                hasSelection && !session.paintCatalogShown && session.sidePanelsShown && session.showsScene && !session.maps.shown && !session.atlasShown
             let layout = WorkspaceSelectionLayout(size: geometry.size, rightInset: session.sceneRightPanelWidth, selectionShown: selectionShown)
             let selectionArea = selectionShown ? layout.model : nil
             ZStack {
