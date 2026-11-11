@@ -1,0 +1,78 @@
+{
+  "date_local": "2026-11-12",
+  "timezone": "Europe/Moscow",
+  "decision": "0570",
+  "audit": "AUD11-52",
+  "scope": "Jigsaw resource references at import/export; saved assembly lookup and structure-set ownership",
+  "base_commit": "3c9089b23c74a875dda2e7e6cab38229030e6247",
+  "owned_source_sha256": "8d2399dcfc5ca0e2aff07ed32904d889d66e0a5ad3f6cd9685dfbc0b44c66d96",
+  "owned_files_sha256": {
+    "Modules/Engine/JigsawCore/Sources/JigsawPackImport.swift": "1043cab57736689ea86300082f4d92d717cb78f007db94a49168772ec17db81b",
+    "Modules/Engine/JigsawCore/Tests/JigsawResourceReferenceTests.swift": "53a6ab786c5cb88827677bab9565386c88f0fce19feb85afabe71410fa42bc0e"
+  },
+  "verification": {
+    "status": "passed",
+    "suite": "JigsawCoreTests.xctest",
+    "tests": 65,
+    "passed": 64,
+    "failed": 0,
+    "skipped": 1,
+    "seconds": 92.198,
+    "skip": "JigsawMeasurementsTests: opt-in Release measurement",
+    "new_suite": {
+      "name": "JigsawResourceReferenceTests",
+      "tests": 5,
+      "passed": 5,
+      "seconds": 0.095
+    },
+    "shared_run": "build/dev/runs/20261111T210825.176373Z-734f97/run.json",
+    "command": "./dev test JigsawCore StructureSpaceTests StructureMetadataTests ServerWorldTests/testSplitServerDimensionsAreListedFromEveryDimensionAndOpenTheirOwnMetadata ModernWorldTests/testReferencedLocalPlayerSetsCameraAndCatalogReadsTheNewDirectory ModernWorldTests/testNewSpawnIsUsedOnlyInItsDimensionAndPlayerPositionDoesNotCrossDimensions ModernWorldTests/testMissingOrMismatchedLocalProfileKeepsHealthyProfilesAndReportsItsFile InterfaceTests/testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions InterfaceTests/testOperationFormsKeepCommandsFixedAndShowOnlyCurrentParameters InterfaceTests/testPlacementAxisMenusRespectTheInspectorPaddingAtMinimumWidth InterfaceTests/testEditingPanelsFitTheSidePanel ReplacementFormInterfaceTests/testReplaceOriginAndPrepareStayFixedAcrossPropertiesMixturePreviewAndInvalidInput ReplacementFormInterfaceTests/testUnsupportedAndInvalidExpressionsRemainByteExactWhenFormsAreShownAgain PasteWorkflowTests/testExplicitOptionsRepeatOnlyThePreviewAndPreserveDestinationAirAndUndo WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen InterfaceTests/testTerrainOperationsAreVisibleAndKeepApplyFixedInTheMinimumInspector",
+    "pid": 35884,
+    "started_utc": "20261111T210825.176373Z",
+    "source_sha256": "c302952007928ec8517b9d353f43d7639c127503264541dbcca64e328b3c03ae",
+    "sources_unchanged": true,
+    "shared_status": "failed",
+    "shared_failure": "Hosted Paint layout assertion in WorkspaceToolDockTests: width 81.5 < 96; outside JigsawCore scope",
+    "package_pid": 35894,
+    "package_seconds": 27.964,
+    "package_tests": {
+      "result": "Passed",
+      "totalTestCount": 70,
+      "passedTests": 69,
+      "failedTests": 0,
+      "skippedTests": 1,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "package_log": "<PROJECT>/build/dev/runs/20261111T210825.176373Z-734f97/package-tests.log",
+    "initial_attempt": {
+      "run": "build/dev/runs/20261111T210513.264576Z-0b5b1c/run.json",
+      "pid": 35566,
+      "status": "compile failed before tests",
+      "reason": "Unrelated new StructureEncodingMeasurementTests used a Dictionary literal where NBTCompound was required; fixed by its owner before retry"
+    }
+  },
+  "covered": [
+    "Short and qualified prepared-assembly keys select the same saved layout; other layouts and source templates survive export/reopen",
+    "Canonical key collisions reject import and export without replacing layouts",
+    "Short structure references keep natural placement, spacing/separation/salt, weighted entries and foreign Decimal JSON fields",
+    "Short references do not bypass multiple-set and unsupported set-name refusals",
+    "Omitted namespace means minecraft, not the selected project namespace; unrelated sets and assemblies remain available",
+    "Existing JigsawCore suite retains literal connector names/targets and orientation behavior"
+  ],
+  "resources": {
+    "build_before_kib": 16456356,
+    "build_after_kib": 16534948,
+    "free_before_kib": 214400000,
+    "free_after_kib": 214400000,
+    "shared_cache": "build/dev/derived/swift-debug",
+    "separate_clone_or_cache": false,
+    "note": "Build deltas include the shared UI and WorldFiles work; not attributed to Jigsaw alone"
+  },
+  "limits": [
+    "No Jigsaw live window or Minecraft runtime was launched for this block",
+    "No Release, ASan, FPS, latency or RSS comparison",
+    "Canonical lookup runs at import/export; render and geometry loops are unchanged",
+    "Shared hosted test failure is recorded separately; this report verifies only the completed JigsawCore suite"
+  ]
+}

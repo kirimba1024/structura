@@ -9,8 +9,13 @@ package enum JigsawPackImport {
         guard data.count <= 16 << 20 else { throw WorldError.invalid("The prepared assemblies exceed 16 MiB") }
         let values = try JSONDecoder().decode([String: JigsawAssembly].self, from: data)
         guard values.count <= 256 else { throw WorldError.invalid("The pack contains too many prepared assemblies") }
-        for id in values.keys { _ = try JigsawID.canonical(id) }
-        return values
+        var assemblies: [String: JigsawAssembly] = [:]
+        for (id, assembly) in values {
+            let id = try JigsawID.canonical(id)
+            guard assemblies[id] == nil else { throw WorldError.invalid("Duplicate canonical structure IDs in prepared assemblies") }
+            assemblies[id] = assembly
+        }
+        return assemblies
     }
 
     package static func contents(_ file: URL, check: () throws -> Void = {}) throws -> (resources: [String: Data], structures: [String], sha256: Data) {
@@ -121,7 +126,10 @@ package enum JigsawPackImport {
         files.removeValue(forKey: "pack.mcmeta")
         files.removeValue(forKey: structurePath)
         let setCandidates = try files.keys.filter { resourceID($0, directory: "worldgen/structure_set", suffix: ".json") != nil }.sorted().filter { path in
-            try json(path)["structures"]?.items?.contains { $0.fields?["structure"]?.text == id } == true
+            try json(path)["structures"]?.items?.contains {
+                guard let reference = $0.fields?["structure"]?.text else { return false }
+                return (try? JigsawID.canonical(reference)) == id
+            } == true
         }
         guard setCandidates.count <= 1 else {
             throw WorldError.invalid("This structure belongs to multiple structure sets; select one placement before importing")
