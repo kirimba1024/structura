@@ -14,6 +14,10 @@ import WorldModel
         get { brushRadius + 1 }
         set { brushRadius = min(16, max(0, newValue - 1)) }
     }
+    package var brushWidth: Int {
+        get { brushRadius * 2 + 1 }
+        set { brushRadius = min(16, max(0, newValue / 2)) }
+    }
     package var brushShape = BrushShape.sphere
     package var brushAxis = BlockAxis.y
     package var brushHeight = 1

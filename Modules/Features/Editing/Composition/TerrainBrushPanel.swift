@@ -23,26 +23,26 @@ struct TerrainBrushPanel: View {
                     symbol: { $0 == .disk ? "circle" : "square" }, title: { $0.rawValue },
                     detail: {
                         $0 == .disk
-                            ? "A round footprint on the ground. Brush radius controls its horizontal reach."
-                            : "A square footprint on the ground. Brush radius controls its horizontal reach."
+                            ? "A round footprint on the ground. Brush size is its width in blocks."
+                            : "A square footprint on the ground. Brush size is its width in blocks."
                     })
             }
             HStack(spacing: Appearance.grid * 2) {
                 number(
-                    "arrow.left.and.right", title: "Brush radius", value: $editing[dynamicMember: \.brushModel.brushRadius], range: 0...16,
+                    "arrow.left.and.right", title: "Brush size", value: $editing[dynamicMember: \.brushModel.brushWidth], range: 1...33, step: 2,
                     detail:
-                        "Horizontal reach in blocks from the pointed column. 0 affects one column; 2 reaches two blocks in each direction. This does not set the height change."
+                        "Width in blocks: 1, 3, 5…33. 1 affects one column; even widths round up. Height change is separate."
                 )
                 if editing.brushModel.brushOperation == .level {
                     number(
                         "arrow.up.to.line", title: "Target height", value: $editing[dynamicMember: \.brushModel.terrainTargetY],
                         range: editing.height.minimum...editing.height.maximum - 1,
-                        detail: "World Y of the ground surface after Level. Brush radius controls the horizontal area.")
+                        detail: "World Y of the ground surface after Level. Brush size controls the horizontal area.")
                 } else {
                     number(
                         "arrow.up.and.down", title: "Height change", value: $editing[dynamicMember: \.brushModel.terrainAmount], range: 1...16,
                         detail:
-                            "Vertical change in blocks per completed stroke. Smooth uses this as its maximum change. Brush radius controls the horizontal area."
+                            "Vertical change in blocks per completed stroke. Smooth uses this as its maximum change. Brush size controls the horizontal area."
                     )
                 }
             }
@@ -69,13 +69,13 @@ struct TerrainBrushPanel: View {
         }.disabled(editing.busy || editing.fileBusy || editing.preview != nil || editing.brushModel.strokeActive)
     }
 
-    private func number(_ symbol: String, title: String, value: Binding<Int>, range: ClosedRange<Int>, detail: String) -> some View {
+    private func number(_ symbol: String, title: String, value: Binding<Int>, range: ClosedRange<Int>, step: Int = 1, detail: String) -> some View {
         HStack(spacing: Appearance.grid) {
             ActionIcon(symbol).font(.system(size: 14, weight: .medium)).frame(width: Appearance.controlHeight, height: Appearance.controlHeight).background(
                 Appearance.paper
             )
             .accessibilityHidden(true).hoverHint(title + "\n" + detail)
-            PixelIntegerStepper(title, value: value, range: range, detail: detail)
+            PixelIntegerStepper(title, value: value, range: range, step: step, detail: detail)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 

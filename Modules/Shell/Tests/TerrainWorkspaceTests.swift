@@ -70,7 +70,8 @@ import simd
             counts.append(changed.count)
         }
         XCTAssertGreaterThan(counts[1], counts[0] * 2, "Radius two must visibly cover more ground than the single-column brush")
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
         await session.shutdown()
     }
 
@@ -98,7 +99,8 @@ import simd
         XCTAssertNotNil(editing.preview)
         XCTAssertNotNil(editing.presentedPreview?.render)
         XCTAssertNil(editing.selection)
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        let beforeHistory = await editing.document.history()
+        XCTAssertTrue(beforeHistory.entries.isEmpty)
         let before = try await editing.document.column(.init(x: 0, z: 0))
         XCTAssertEqual(before?.sections[0]?.state(8, 2, 3), .air)
         editing.apply()
@@ -107,7 +109,9 @@ import simd
         XCTAssertEqual(raised?.sections[0]?.state(8, 2, 3).name, "minecraft:stone")
         XCTAssertEqual(raised?.sections[0]?.state(10, 2, 3).name, "minecraft:stone")
         XCTAssertEqual(raised?.sections[0]?.state(10, 2, 5), .air)
-        XCTAssertEqual(editing.statusModel.history.entries.count, 1)
+        let appliedHistory = await editing.document.history()
+        XCTAssertEqual(appliedHistory.entries.count, 1)
+        XCTAssertEqual(appliedHistory.entries.first?.label, "Raise terrain")
         editing.undo()
         await editing.waitForAction()
         let restored = try await editing.document.column(.init(x: 0, z: 0))
@@ -131,7 +135,7 @@ import simd
             try await Task.sleep(for: .milliseconds(150))
             host.layoutSubtreeIfNeeded()
             let hints = targets(host)
-            for name in ["Raise", "Lower", "Level", "Smooth", "Disk", "Square"] {
+            for name in ["Raise", "Lower", "Level", "Smooth", editing.brushModel.terrainShape.rawValue] {
                 let target = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true })
                 XCTAssertEqual(target.bounds.size, CGSize(width: 28, height: 28))
                 let rect = target.convert(target.bounds, to: host)
@@ -142,7 +146,7 @@ import simd
             let steppers = descendants(host).compactMap { $0 as? NSStepper }
             XCTAssertEqual(fields.count, 2)
             XCTAssertEqual(steppers.count, 2)
-            for name in ["Brush radius", operation == .level ? "Target height" : "Height change"] {
+            for name in ["Brush size", operation == .level ? "Target height" : "Height change"] {
                 let fieldHint = hints.filter { $0.accessibilityHelp()?.hasPrefix(name + " · ") == true }
                 XCTAssertEqual(fieldHint.count, 1, name)
                 XCTAssertEqual(fieldHint.first?.bounds.height, Appearance.controlHeight)

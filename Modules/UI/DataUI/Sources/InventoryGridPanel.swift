@@ -47,6 +47,7 @@ package struct InventoryGridPanel: View {
     @State private var pendingOverlay: SlotRequest?
     @State private var browser: ResourceBrowserSession?
     @State private var quantityBaseline = "1"
+    @State private var detailsShown = false
     @State private var pendingIcon: CGImage?
     @State private var pendingIconID = ""
     private struct ItemIconRequest: Equatable {
@@ -72,11 +73,21 @@ package struct InventoryGridPanel: View {
     package var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if loot { PanelNote("Loot has not been generated in this container. The stored slots below are empty until Minecraft opens it.") }
-            slotPanel
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 8) {
+                    slotPanel.frame(width: 286)
+                    slotControls.frame(width: 224)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    slotPanel
+                    slotControls
+                }
+            }
             if !problem.isEmpty { PanelNote(problem) }
-            if !editor.busy, editor.hasInputChanges, !editor.message.isEmpty {
+            if !editor.message.isEmpty {
                 PanelNote(editor.message).hoverHint(editor.message)
             }
+            if detailsShown { slotDetails }
         }.task(
             id: Request(
                 text: NBTString(text), editor: ObjectIdentifier(editor), key: key, path: path,
@@ -95,8 +106,9 @@ package struct InventoryGridPanel: View {
             overlay = nil
             pendingOverlay = nil
             browser = nil
+            detailsShown = false
         }
-        .onDisappear { editor.cancel() }
+        .onDisappear { if input == nil { localEditor.cancel() } }
         .onChange(of: key) { _, _ in
             input?.cancel()
             localEditor.cancel()
@@ -120,20 +132,42 @@ package struct InventoryGridPanel: View {
         }
     }
 
-    private var slotDetails: some View {
+    private var slotControls: some View {
         VStack(alignment: .leading, spacing: 8) {
+            Text(slotName(editor.selected)).font(Appearance.note)
             HStack(spacing: 4) {
-                ResourcePicker(identifier: Binding(get: { editor.item }, set: { editor.item = $0 }), materials: materials)
-                IconActionButton(
-                    "checkmark", title: "Update item", detail: "Validate the item ID and quantity in this inventory draft.",
-                    disabledReason: editor.item.isEmpty ? "Choose an item first" : nil
-                ) { acceptInput() }
+                ResourcePicker(
+                    identifier: Binding(
+                        get: { editor.item },
+                        set: {
+                            editor.item = $0
+                            if pendingAmount == 0, !$0.isEmpty { editor.countText = "1" }
+                        }), materials: materials)
+            }
+            HStack(spacing: 4) {
+                Text("Quantity").font(Appearance.note)
+                TextField("1", text: Binding(get: { editor.countText }, set: { editor.countText = $0 }))
+                    .modifier(PixelTextFieldAppearance()).frame(width: 64).onSubmit { acceptInput() }
+                    .hoverHint(
+                        "Quantity · 0…\(ItemStackSchema(dataVersion: dataVersion).maximumCount)\n0 removes this stack. Apply or Save accepts the current item and quantity."
+                    )
+                    .accessibilityLabel("Quantity")
+                Text("0…\(ItemStackSchema(dataVersion: dataVersion).maximumCount)").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
+            }
+            PixelActionGroup {
+                ForEach([1, 16, 64], id: \.self) { amount in
+                    Button {
+                        editor.countText = String(amount)
+                    } label: {
+                        Text(String(amount))
+                    }
+                    .hoverHint("Quantity \(amount)\nSet this stack to \(amount) items. Apply or Save accepts the change.")
+                }
                 IconActionButton(
                     "trash", title: "Remove item", detail: "Remove this stack from the inventory draft. " + acceptance,
                     disabledReason: entries[editor.selected] == nil && !editor.hasInputChanges ? "This slot is empty" : nil
                 ) {
                     update(0)
-                    overlay = nil
                 }
                 if copyItem != nil {
                     IconActionButton(
@@ -142,10 +176,18 @@ package struct InventoryGridPanel: View {
                         disabledReason: entries[editor.selected] == nil ? "Choose a stored item to copy" : nil
                     ) {
                         copySelectedItem()
-                        overlay = nil
                     }
                 }
-            }.disabled(reason: editor.busy ? "Wait for the current inventory update to finish" : nil)
+                IconActionButton(
+                    "curlybraces", title: "Item data", detail: "Show this slot's properties, complete stored data and custom slot number below.",
+                    selected: detailsShown
+                ) { detailsShown.toggle() }
+            }.buttonStyle(PixelButtonStyle())
+        }.disabled(reason: slotUnavailable)
+    }
+
+    private var slotDetails: some View {
+        VStack(alignment: .leading, spacing: 8) {
             if !entityEquipment { otherSlot }
             if let properties, let path = itemPaths[editor.selected] {
                 NBTPropertiesPanel(text: $text, input: properties, dataVersion: dataVersion, focusPath: path).frame(minHeight: 120, maxHeight: 280)
@@ -155,13 +197,13 @@ package struct InventoryGridPanel: View {
                     NBTTreePanel(text: $text, expanded: true, showsHeader: false, paths: [path], worker: Self.worker, input: tree).id(path)
                 }
             }
-            if !note.isEmpty { PanelNote(note) }
-        }.padding(8).frame(width: 320).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
+        }.font(Appearance.body).foregroundStyle(Appearance.ink)
     }
 
     private var otherSlot: some View {
         HStack(spacing: 4) {
             TextField("−128…127", text: $slotNumber).modifier(PixelTextFieldAppearance()).frame(width: 88).onSubmit { selectSlotNumber() }
+                .hoverHint("Slot number · −128…127\nSelect a stored or empty slot, including custom inventory slots.")
             IconActionButton(
                 "scope", title: "Select slot", detail: "Select the entered slot number. Pending input remains with its current slot until validated.",
                 disabledReason: slotUnavailable
@@ -187,7 +229,8 @@ package struct InventoryGridPanel: View {
         let name = id.map { $0.hasPrefix("minecraft:") ? ObjectNames.display($0) : $0 } ?? "Empty"
         let title = slotName(slot) + ": " + name + (slot == editor.selected && editor.hasInputChanges ? " · Pending changes" : "")
         return [
-            title, "Click to choose an item. Click its number to change quantity; right-click for item data and removal.", slot == editor.selected ? note : "",
+            title, "Click to select this slot. Empty slots open the item catalog; the selected item, quantity and actions are shown beside the inventory.",
+            slot == editor.selected ? note : "",
         ].filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
@@ -205,7 +248,7 @@ package struct InventoryGridPanel: View {
     private func slotButton(_ slot: Int) -> some View {
         ZStack(alignment: .bottomTrailing) {
             Button {
-                select(slot, action: .item)
+                select(slot, action: shownItem(slot) == nil ? .item : nil)
             } label: {
                 Group {
                     if let name = shownItem(slot) {
@@ -265,7 +308,7 @@ package struct InventoryGridPanel: View {
                         }
                     }
                 case .quantity: EmptyView()
-                case .details: slotDetails
+                case .details: EmptyView()
                 }
             }
         }.disabled(reason: slotUnavailable)
@@ -279,6 +322,12 @@ package struct InventoryGridPanel: View {
 
     private func present(_ request: SlotRequest) {
         guard request.owner == ObjectIdentifier(editor), editor.selected == request.slot, !editor.busy else {
+            pendingOverlay = nil
+            return
+        }
+        if request.action == .details {
+            detailsShown = true
+            overlay = nil
             pendingOverlay = nil
             return
         }

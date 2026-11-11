@@ -84,7 +84,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testWorldAndObjectsUseTheSameAvailabilityAndRejectAPreview() async throws {
+    func testEditSearchAndSelectionPropertiesKeepTheirOwnAvailability() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -92,11 +92,10 @@ import XCTest
         let editing = try XCTUnwrap(session.editing)
         editing.clear()
         let menus = ApplicationMenu(session: session)
-        let world = try XCTUnwrap(menus.root.item(withTitle: "World")?.submenu)
-        let objects = try XCTUnwrap(menus.root.item(withTitle: "Objects")?.submenu)
-        let first = try XCTUnwrap(world.item(withTitle: "Find objects…"))
-        let second = try XCTUnwrap(objects.item(withTitle: WorkspaceCommand.findObjects.title))
-        for item in [first, second] {
+        let edit = try XCTUnwrap(menus.root.item(withTitle: "Edit")?.submenu)
+        let objects = try XCTUnwrap(menus.root.item(withTitle: "Selection")?.submenu)
+        let first = try XCTUnwrap(edit.item(withTitle: WorkspaceCommand.findObjects.title))
+        for item in [first] {
             XCTAssertTrue(try available(item))
             try invoke(item)
             XCTAssertEqual(session.toolWorkspace, .search)
@@ -113,7 +112,7 @@ import XCTest
         XCTAssertNil(session.dataEditor)
         XCTAssertNotNil(editing.preview)
         session.sheet = .exit
-        for item in [first, second] {
+        for item in [first] {
             XCTAssertFalse(try available(item))
             try invoke(item)
         }
@@ -196,11 +195,10 @@ import XCTest
         await old.waitForSelection()
         let menus = ApplicationMenu(session: session)
         let edit = try XCTUnwrap(menus.root.item(withTitle: "Edit")?.submenu)
-        let objects = try XCTUnwrap(menus.root.item(withTitle: "Objects")?.submenu)
         let clear = try XCTUnwrap(edit.item(withTitle: "Deselect"))
         XCTAssertEqual(clear.keyEquivalent, "a")
         XCTAssertEqual(clear.keyEquivalentModifierMask, [.command, .shift])
-        let find = try XCTUnwrap(objects.item(withTitle: WorkspaceCommand.findObjects.title))
+        let find = try XCTUnwrap(edit.item(withTitle: WorkspaceCommand.findObjects.title))
         XCTAssertTrue(try available(clear))
         XCTAssertTrue(try available(find))
         let oldSelection = old.selection
@@ -217,8 +215,8 @@ import XCTest
         XCTAssertEqual(old.selection, oldSelection)
         XCTAssertEqual(current.selection, currentSelection)
         XCTAssertNil(session.toolWorkspace)
-        menus.refresh(objects)
-        let refreshed = try XCTUnwrap(objects.item(withTitle: WorkspaceCommand.findObjects.title))
+        menus.refresh(edit)
+        let refreshed = try XCTUnwrap(edit.item(withTitle: WorkspaceCommand.findObjects.title))
         XCTAssertTrue(try available(refreshed))
         try invoke(refreshed)
         XCTAssertEqual(session.toolWorkspace, .search)
@@ -234,7 +232,7 @@ import XCTest
         editing.choose(.zero, extending: false)
         await editing.waitForSelection()
         let menus = ApplicationMenu(session: session)
-        let objects = try XCTUnwrap(menus.root.item(withTitle: "Objects")?.submenu)
+        let objects = try XCTUnwrap(menus.root.item(withTitle: "Selection")?.submenu)
         let original = try XCTUnwrap(objects.item(withTitle: WorkspaceCommand.editData.title))
         try StructureFormat.write(fixture.value, to: fixture.root.appendingPathComponent("workspace.nbt"))
         try await session.workshop.openForEditing(fixture.root.appendingPathComponent("workspace.nbt"))

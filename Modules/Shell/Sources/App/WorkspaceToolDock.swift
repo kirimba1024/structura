@@ -165,7 +165,7 @@ struct WorkspaceToolDock: View {
     }
 
     private var rail: some View {
-        VStack(spacing: Self.gap) {
+        VStack(spacing: Self.gap * 2) {
             IconActionButton(
                 "airplane", title: "Fly · Tab",
                 detail:
@@ -175,30 +175,33 @@ struct WorkspaceToolDock: View {
                 session.chooseFly()
             }.accessibilityLabel("Fly").accessibilityAddTraits(session.isFlying ? .isSelected : [])
                 .workspaceToolFrame("anchor.Fly")
-            PointerTools(editing: editing, session: session, columns: 1, activated: { session.toolControlsShown = true }).buttons
+            PointerTools(editing: editing, session: session, columns: 1, activated: { session.toolControlsShown = true }, includesNavigation: false).buttons
                 .environment(\.workspaceToolRailActive, false)
-            PixelActionGroup(columns: 1) {
-                IconActionButton(
-                    "clock.arrow.circlepath", title: "History", detail: "Review the document's accepted actions and Undo or Redo.",
-                    enabled: session.canNavigateWorkspace, selected: session.toolWorkspace == .history
-                ) {
-                    session.openTools(.history)
-                    session.toolControlsShown = true
-                }.workspaceToolFrame("anchor.History")
-                IconActionButton(
-                    "folder", title: "Files", detail: "Inspect the document's files and available exports.",
-                    enabled: session.canNavigateWorkspace, selected: session.toolWorkspace == .files
-                ) {
-                    session.openTools(.files)
-                    session.toolControlsShown = true
-                }.workspaceToolFrame("anchor.Files")
-                if jigsaw {
+            VStack(spacing: Self.gap) {
+                PointerTools(editing: editing, session: session, columns: 1, activated: { session.toolControlsShown = true }).navigationButtons
+                PixelActionGroup(columns: 1) {
                     IconActionButton(
-                        "puzzlepiece.extension", title: "Jigsaw project", detail: "Inspect this pack and configure its local generator.",
-                        selected: session.toolControlsShown
+                        "clock.arrow.circlepath", title: "History", detail: "Review the document's accepted actions and Undo or Redo.",
+                        enabled: session.canNavigateWorkspace, selected: session.toolWorkspace == .history
                     ) {
+                        session.openTools(.history)
                         session.toolControlsShown = true
-                    }.workspaceToolFrame("anchor.Jigsaw")
+                    }.workspaceToolFrame("anchor.History")
+                    IconActionButton(
+                        "folder", title: "Files", detail: "Inspect the document's files and available exports.",
+                        enabled: session.canNavigateWorkspace, selected: session.toolWorkspace == .files
+                    ) {
+                        session.openTools(.files)
+                        session.toolControlsShown = true
+                    }.workspaceToolFrame("anchor.Files")
+                    if jigsaw {
+                        IconActionButton(
+                            "puzzlepiece.extension", title: "Jigsaw project", detail: "Inspect this pack and configure its local generator.",
+                            selected: session.toolControlsShown
+                        ) {
+                            session.toolControlsShown = true
+                        }.workspaceToolFrame("anchor.Jigsaw")
+                    }
                 }
             }
         }.buttonStyle(PixelButtonStyle(expands: true))
@@ -260,7 +263,7 @@ struct WorkspaceToolDock: View {
                     closeButton
                 }.padding(Appearance.panelPadding)
                 panelContents(height: max(44, height - 44))
-            }.environment(\.pixelOverlayControls, false)
+            }.environment(\.pixelOverlayControls, false).environment(\.workspaceToolRailActive, true)
         }
     }
 

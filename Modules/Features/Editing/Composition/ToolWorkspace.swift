@@ -59,6 +59,21 @@ struct ToolWorkspace: View {
             ReplaceSelectionPanel(session: session, editing: editing, maximumHeight: maximumHeight)
         } else if section == .wiki {
             WikiWorkspace(session: session, editing: editing, height: maximumHeight)
+        } else if section == .search {
+            VStack(spacing: 0) {
+                if !toolRailActive {
+                    HStack {
+                        Text("Search").font(Appearance.note).frame(maxWidth: .infinity, alignment: .leading)
+                        IconActionButton("xmark", title: "Close search · Esc", detail: "Return to the scene. The query and results remain available.") {
+                            session.closeTools()
+                        }
+                    }.padding(Appearance.panelPadding)
+                }
+                ObjectSearchPanel(
+                    search: editing.search, editing: editing, session: session, expanded: true, standalone: true,
+                    maximumHeight: max(0, maximumHeight - Appearance.panelPadding * 2 - (toolRailActive ? 0 : Self.headerHeight(for: .search)))
+                ).padding(Appearance.panelPadding)
+            }.frame(width: Appearance.panelWidth).background(Appearance.paper)
         } else {
             compactTools
         }
@@ -83,21 +98,6 @@ struct ToolWorkspace: View {
             ContentSizedScrollView(maximumHeight: maximumHeight) {
                 switch section {
                 case .diagnostics: CrashReportPanel(session: session, editing: editing)
-                case .search:
-                    VStack(alignment: .leading, spacing: Appearance.grid) {
-                        PixelActionGroup {
-                            SearchScopeActions(search: editing.search, editing: editing)
-
-                            if !toolRailActive {
-                                IconActionButton("xmark", title: "Close search · Esc", detail: "Return to the scene. The query and results remain available.") {
-                                    session.closeTools()
-                                }
-                            }
-                        }
-                        ObjectSearchPanel(
-                            search: editing.search, editing: editing, session: session, expanded: true, standalone: true,
-                            resultHeight: max(100, maximumHeight - 252))
-                    }.padding(Appearance.panelPadding)
                 case .history:
                     HistoryPanel(
                         editing: editing,

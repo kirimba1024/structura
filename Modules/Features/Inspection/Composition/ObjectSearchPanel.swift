@@ -16,13 +16,16 @@ struct ObjectSearchPanel: View {
     let fillsSpace: Bool
     let standalone: Bool
     let resultHeight: CGFloat?
+    let maximumHeight: CGFloat?
+    @State private var controlsHeight: CGFloat = 0
+    @State private var actionsHeight: CGFloat = 0
     @State private var expanded: Bool
     @State private var catalog: ResourceBrowserSession?
     @State private var catalogKind = ResourceCatalogKind.block
 
     init(
         search: ObjectSearchSession, editing: EditingSession, session: DocumentSession, expanded: Bool = false, fillsSpace: Bool = false,
-        standalone: Bool = false, resultHeight: CGFloat? = nil
+        standalone: Bool = false, resultHeight: CGFloat? = nil, maximumHeight: CGFloat? = nil
     ) {
         self.search = search
         self.editing = editing
@@ -30,6 +33,7 @@ struct ObjectSearchPanel: View {
         self.fillsSpace = fillsSpace
         self.standalone = standalone
         self.resultHeight = resultHeight
+        self.maximumHeight = maximumHeight
         _expanded = State(initialValue: expanded)
     }
 
@@ -44,7 +48,6 @@ struct ObjectSearchPanel: View {
                     HStack {
                         Text("Search")
                         Spacer(minLength: 4)
-                        SearchScopeActions(search: search, editing: editing)
                     }
                 }
             }
@@ -53,10 +56,19 @@ struct ObjectSearchPanel: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 6) {
+            controls.fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { controlsHeight = $0 }
+            results(search.result ?? ObjectSearchResult())
+        }.frame(maxHeight: maximumHeight, alignment: .top)
+    }
+
+    private var controls: some View {
+        VStack(alignment: .leading, spacing: 6) {
             HStack {
                 TextField(session.players.world == nil ? "Name, ID or UUID" : "Name, ID or player UUID", text: $search.text).modifier(
                     PixelTextFieldAppearance()
                 ).onSubmit(find)
+                    .hoverHint("Search query\nEnter a name, ID or UUID, or choose a target by picture. Find starts the search.")
                 IconActionButton(
                     "square.grid.2x2", title: "Choose search target",
                     detail: "Choose a block, entity, item or world effect by picture. The exact ID fills this query; Find starts the search."
@@ -110,17 +122,26 @@ struct ObjectSearchPanel: View {
                     ) { search.includesPlayers.toggle() }
                 }
             }
+            SearchScopeActions(search: search, editing: editing)
+            PanelNote(currentArea)
             if let target = search.target { PanelNote("Exact \(target.kind.rawValue) ID · \(target.id)") }
-            PanelNote(
-                search.resultQuery.isEmpty
-                    ? (search.inSelection
-                        ? "Search in selection" : editing.structure == nil ? "Search " + search.scope.rawValue.lowercased() : "Search this structure")
-                    : search.status)
-            if search.stale { PanelNote("The document changed after this search; Find again for current results.") }
-            if let result = search.result, !result.matches.isEmpty {
-                results(result)
+            if !search.resultQuery.isEmpty {
+                ContentSizedScrollView(maximumHeight: 48) { PanelNote(search.status).hoverHint(search.status) }
             }
+            if search.stale { PanelNote("The document changed after this search; Find again for current results.") }
         }
+    }
+
+    private var currentArea: String {
+        if search.kinds == [.players] { return "Saved player profiles" }
+        if search.inSelection { return editing.selection.map { "Selection · " + $0.description } ?? "Select an area before searching" }
+        if editing.structure != nil { return "This structure" }
+        return search.scope == .wholeWorld ? "Saved chunks · current dimension" : "Within 8 chunks of the camera"
+    }
+
+    private var rowsHeight: CGFloat {
+        if let maximumHeight { return max(0, maximumHeight - controlsHeight - actionsHeight - 12) }
+        return resultHeight ?? (fillsSpace ? 420 : 160)
     }
 
     private func openCatalog(_ kind: ResourceCatalogKind) {
@@ -148,6 +169,22 @@ struct ObjectSearchPanel: View {
 
     private func results(_ result: ObjectSearchResult) -> some View {
         VStack(alignment: .leading, spacing: 6) {
+            ContentSizedScrollView(maximumHeight: rowsHeight) {
+                VStack(alignment: .leading, spacing: 4) {
+                    if !search.resultArea.isEmpty {
+                        Text(search.resultArea).font(Appearance.note).lineLimit(2).hoverHint("Results area\n" + search.resultArea)
+                    }
+                    resultNavigation(result)
+                    ForEach(search.rows) { match in row(match) }
+                }
+            }.frame(height: maximumHeight == nil ? nil : rowsHeight)
+            resultActions.fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { actionsHeight = $0 }
+        }
+    }
+
+    private func resultNavigation(_ result: ObjectSearchResult) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
             if result.matches.contains(where: { $0.entity != nil && $0.playerID == nil }) {
                 PixelActionGroup {
                     IconActionButton(
@@ -165,11 +202,6 @@ struct ObjectSearchPanel: View {
                     Text("\(search.marked.count) marked").font(Appearance.note)
                 }
             }
-            ContentSizedScrollView(maximumHeight: resultHeight ?? (fillsSpace ? 420 : 160)) {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(search.rows) { match in row(match) }
-                }
-            }
             if search.pageCount > 1 {
                 HStack {
                     IconActionButton(
@@ -184,37 +216,46 @@ struct ObjectSearchPanel: View {
                     ) { search.turnPage(1) }
                 }
             }
-            if let match = search.chosen {
-                Text(match.identity).font(Appearance.note).lineLimit(3).textSelection(.enabled)
-                if let dimension = match.dimension { Text(dimension).font(Appearance.note) }
-                if let item = match.item { Text(item.pathText + (item.slot.map { " · Slot \($0)" } ?? "")).font(Appearance.note).textSelection(.enabled) }
-                PixelActionGroup {
-                    IconActionButton(
-                        "location", title: "Go to result",
-                        detail: "Move the camera to this result. A saved player opens its dimension; document data stays unchanged.",
-                        disabledReason: search.stale ? "Search again for current results." : nil
-                    ) { go(match) }
-                    IconActionButton(
-                        "cursorarrow", title: "Select result", detail: "Select this object in the active document without changing its data.",
-                        disabledReason: search.stale
+        }
+    }
+
+    private var resultActions: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            let match = search.chosen
+            PixelActionGroup {
+                IconActionButton(
+                    "location", title: "Go to result",
+                    detail: "Move the camera to this result. A saved player opens its dimension; document data stays unchanged.",
+                    disabledReason: match == nil ? "Choose a result first." : search.stale ? "Search again for current results." : nil
+                ) { if let match { go(match) } }
+                IconActionButton(
+                    "cursorarrow", title: "Select result", detail: "Select this object in the active document without changing its data.",
+                    disabledReason: match == nil
+                        ? "Choose a result first."
+                        : search.stale
                             ? "Search again for current results."
-                            : match.playerID != nil
+                            : match?.playerID != nil
                                 ? "Use Inspect result to open this saved player profile."
                                 : editing.busy ? "Wait for the current operation." : editing.preview != nil ? "Apply or cancel the current preview first." : nil
-                    ) {
-                        let generation = search.generation
-                        Task { _ = await session.selectSearchResult(match, editing: editing, generation: generation) }
-                    }
-                    IconActionButton(
-                        "slider.horizontal.3", title: "Inspect result",
-                        detail: "Open the shared data editor for this object or saved player. An inventory match opens its exact item field.",
-                        disabledReason: search.stale
+                ) {
+                    guard let match else { return }
+                    let generation = search.generation
+                    Task { _ = await session.selectSearchResult(match, editing: editing, generation: generation) }
+                }
+                IconActionButton(
+                    "slider.horizontal.3", title: "Inspect result",
+                    detail: "Open the shared data editor for this object or saved player. An inventory match opens its exact item field.",
+                    disabledReason: match == nil
+                        ? "Choose a result first."
+                        : search.stale
                             ? "Search again for current results."
                             : editing.busy || editing.fileBusy
                                 ? "Wait for the current operation." : editing.preview != nil ? "Apply or cancel the current preview first." : nil
-                    ) { inspect(match) }
-                }
+                ) { if let match { inspect(match) } }
             }
+            Text(match?.identity ?? "Choose a result").font(Appearance.note).lineLimit(1).frame(height: 16).textSelection(.enabled).hoverHint(
+                [match?.identity, match?.dimension, match?.item.map { $0.pathText + ($0.slot.map { " · Slot \($0)" } ?? "") }].compactMap { $0 }.joined(
+                    separator: "\n"))
         }
     }
 

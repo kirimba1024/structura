@@ -52,6 +52,7 @@ import WorldModel
     @Published package private(set) var running = false
     @Published package private(set) var stale = false
     @Published package private(set) var resultQuery = ""
+    @Published package private(set) var resultArea = ""
     private var unavailableProfiles = 0
     private var unavailableRegions = 0
     private var checkedColumns = 0
@@ -121,6 +122,9 @@ import WorldModel
             ? ObjectSearchKind.all.rawValue : ObjectSearchKind.selectable.filter(kinds.contains).map(\.rawValue).joined(separator: " + ")
         resultQuery = title + " · " + (target.map { "Exact \($0.kind.rawValue) ID · \($0.id)" } ?? (query.isEmpty ? "all names" : "“" + query + "”"))
         result = ObjectSearchResult()
+        resultArea =
+            request.region.map { "Selection · " + $0.description }
+            ?? (request.scope == .wholeWorld ? "Saved chunks · current dimension" : "Within 8 chunks of the camera")
         page = 0
         chosen = nil
         marked.removeAll()
@@ -175,8 +179,10 @@ import WorldModel
             let scope: String
             if profilesOnly {
                 scope = "in saved player profiles"
+                resultArea = "Saved player profiles"
             } else if request.scope == .wholeWorld, request.region == nil, bounds == nil {
                 scope = "in the current dimension"
+                resultArea = "Saved chunks · current dimension"
                 guard let context = await document.context, context.isWorld else {
                     throw WorldError.invalid("Whole world search needs an open Java world")
                 }
@@ -184,6 +190,7 @@ import WorldModel
             } else {
                 let (columns, description) = try Self.localScope(region: request.region, bounds: bounds, center: request.center)
                 scope = description
+                if request.region == nil { resultArea = description }
                 try await findColumns(columns, progress: "of \(columns.count.formatted()) chunks", request: request, ticket: ticket, issues: issues)
             }
             try await findProfiles(request, ticket: ticket, issues: issues)

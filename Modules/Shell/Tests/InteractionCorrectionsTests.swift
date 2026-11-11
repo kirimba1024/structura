@@ -30,7 +30,7 @@ import simd
         let context = try XCTUnwrap(session.dataEditor)
         let identity = context.identity(in: session)
         XCTAssertEqual(identity.title, "Chest")
-        XCTAssertEqual(identity.kind, "Corner A block")
+        XCTAssertEqual(identity.kind, "Block at A")
         XCTAssertTrue(identity.detail.contains("Only the block at X 5, Y 1, Z 5"))
         XCTAssertTrue(context.source(in: session).contains("source.nbt"))
         session.closeDataEditor()

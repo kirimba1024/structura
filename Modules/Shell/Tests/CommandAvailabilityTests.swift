@@ -115,7 +115,7 @@ import XCTest
     func testNativeMainCommandsExplainTheirMissingDocument() async throws {
         let session = DocumentSession(options: try LaunchOptions([]))
         let menu = ApplicationMenu(session: session)
-        for (section, title) in [("File", "Save"), ("Edit", "Undo"), ("Edit", "Redo"), ("Edit", "Delete selection"), ("History", "Undo"), ("History", "Redo")] {
+        for (section, title) in [("File", "Save"), ("Edit", "Undo"), ("Edit", "Redo"), ("Edit", "Delete selection")] {
             let item = try XCTUnwrap(menu.root.item(withTitle: section)?.submenu?.item(withTitle: title))
             let validator = try XCTUnwrap(item.target as? NSMenuItemValidation)
             XCTAssertFalse(validator.validateMenuItem(item))

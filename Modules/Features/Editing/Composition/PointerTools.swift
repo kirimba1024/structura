@@ -12,6 +12,7 @@ struct PointerTools: View {
     var session: DocumentSession? = nil
     var columns: Int? = nil
     var activated: (() -> Void)? = nil
+    var includesNavigation = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -46,9 +47,10 @@ struct PointerTools: View {
                 if settingsTool == .erase {
                     HStack(spacing: 4) {
                         PixelIntegerField(
-                            "Brush size", value: $editing[dynamicMember: \.brushModel.brushSize], range: 1...17,
-                            detail: "1 affects one block. Each step adds one layer around the center."
+                            "Brush size", value: $editing[dynamicMember: \.brushModel.brushWidth], range: 1...33,
+                            detail: "Width in blocks: 1, 3, 5…33. 1 affects one block; even widths round up to keep the brush centered."
                         ).frame(width: 64)
+                        Text("blocks").font(Appearance.note)
                         PixelIconToggle(
                             "cube", title: "Erase blocks", detail: "Remove blocks touched by the eraser.",
                             isOn: $editing[dynamicMember: \.brushModel.eraseBlocks])
@@ -138,29 +140,38 @@ struct PointerTools: View {
                     (session.map { !$0.isFlying && $0.editorMode == .terrain } ?? editing.usesTerrainBrush) ? .isSelected : []
                 )
                 .workspaceToolFrame("anchor.Terrain")
-                if let session {
-                    IconActionButton(
-                        "magnifyingglass", title: "Search", detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",
-                        selected: !session.isFlying && session.editorMode == .search, disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)
-                    ) {
-                        session.openSearch()
-                        session.startSelecting()
-                        activated?()
-                    }
-                    .accessibilityLabel("Search").accessibilityAddTraits(!session.isFlying && session.editorMode == .search ? .isSelected : [])
-                    .workspaceToolFrame("anchor.Search")
-                    IconActionButton(
-                        "book", title: "Wiki", detail: "Read useful Minecraft reference articles here. Opening the website is a separate action.",
-                        selected: !session.isFlying && session.editorMode == .wiki
-                    ) {
-                        session.openWiki()
-                        session.startSelecting()
-                        activated?()
-                    }
-                    .accessibilityLabel("Wiki").accessibilityAddTraits(!session.isFlying && session.editorMode == .wiki ? .isSelected : [])
-                    .workspaceToolFrame("anchor.Wiki")
-                }
+                if includesNavigation { navigationControls }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(reason: toolUnavailable).frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    var navigationButtons: some View {
+        PixelActionGroup(columns: columns) { navigationControls }
+            .buttonStyle(PixelButtonStyle(expands: true)).disabled(reason: toolUnavailable)
+    }
+
+    @ViewBuilder private var navigationControls: some View {
+        if let session {
+            IconActionButton(
+                "magnifyingglass", title: "Search", detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",
+                selected: !session.isFlying && session.editorMode == .search, disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)
+            ) {
+                session.openSearch()
+                session.startSelecting()
+                activated?()
+            }
+            .accessibilityLabel("Search").accessibilityAddTraits(!session.isFlying && session.editorMode == .search ? .isSelected : [])
+            .workspaceToolFrame("anchor.Search")
+            IconActionButton(
+                "book", title: "Wiki", detail: "Read useful Minecraft reference articles here. Opening the website is a separate action.",
+                selected: !session.isFlying && session.editorMode == .wiki
+            ) {
+                session.openWiki()
+                session.startSelecting()
+                activated?()
+            }
+            .accessibilityLabel("Wiki").accessibilityAddTraits(!session.isFlying && session.editorMode == .wiki ? .isSelected : [])
+            .workspaceToolFrame("anchor.Wiki")
         }
     }
 

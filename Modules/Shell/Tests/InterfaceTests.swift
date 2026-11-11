@@ -46,6 +46,41 @@ import XCTest
         await session.shutdown()
     }
 
+    func testSearchQueryAndResultActionsKeepTheirPositionsWhenChoosingAMatch() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let search = editing.search
+        search.kind = .blocks
+        search.text = "stone"
+        search.find(selection: nil, cells: nil, center: .zero)
+        await search.waitUntilIdle()
+        let match = try XCTUnwrap(search.rows.first)
+        for size in [CGSize(width: 304, height: 340), CGSize(width: 448, height: 440)] {
+            var before: [CGRect] = []
+            for chosen in [false, true] {
+                search.chosen = chosen ? match : nil
+                _ = try await loadedLayout(
+                    ObjectSearchPanel(search: search, editing: editing, session: session, standalone: true, maximumHeight: size.height)
+                        .hoverHints().frame(width: size.width, height: size.height),
+                    size: size, name: "search-fixed-controls-\(Int(size.width))-\(chosen)",
+                    inspect: { host in
+                        let hints = self.reviewHintTargets(host)
+                        let frames = try ["Find objects · Return", "Go to result", "Select result", "Inspect result"].map { name in
+                            let target = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true }, name)
+                            let rect = target.convert(target.bounds, to: host)
+                            XCTAssertTrue(host.bounds.contains(rect), name + " · " + rect.debugDescription)
+                            return rect
+                        }
+                        if before.isEmpty { before = frames } else { XCTAssertEqual(frames, before) }
+                    }, contentReady: true)
+            }
+        }
+        await session.shutdown()
+    }
+
     func testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -212,8 +247,10 @@ import XCTest
         editing.paste(followCursor: false)
         editing.movePreview(to: .init(x: 3, y: 1, z: 3))
         await editing.previewWork.wait()
+        session.openCopyOptions()
         _ = try await loadedLayout(
-            WorkspaceInspector(session: session, editing: editing, height: 360).background(Appearance.paper), size: CGSize(width: 320, height: 360),
+            CopyPlacementOptionsPanel(session: session, editing: editing, maximumHeight: 360).background(Appearance.paper),
+            size: CGSize(width: 320, height: 360),
             name: "placement-axis-safe-inset",
             inspect: { host in
                 var menus = 0
@@ -228,7 +265,7 @@ import XCTest
                     for child in view.subviews { inspect(child) }
                 }
                 inspect(host)
-                XCTAssertEqual(menus, 1)
+                XCTAssertEqual(menus, 2)
             })
         await session.shutdown()
     }
@@ -1077,7 +1114,14 @@ import XCTest
             let size = CGSize(width: 320, height: 480)
             _ = try await loadedLayout(
                 InventoryGridPanel(text: .constant(text), dataVersion: version, materials: editing.exportMaterials).padding(8).background(Appearance.paper)
-                    .frame(width: size.width, height: size.height), size: size, name: "quantity-inventory-\(version)")
+                    .frame(width: size.width, height: size.height), size: size, name: "quantity-inventory-\(version)",
+                inspect: { host in
+                    let hints = self.reviewHintTargets(host)
+                    XCTAssertTrue(hints.contains { $0.accessibilityHelp()?.hasPrefix("Quantity · 0…") == true })
+                    XCTAssertTrue(hints.contains { $0.accessibilityHelp()?.hasPrefix("Quantity 16\n") == true })
+                    XCTAssertTrue(hints.contains { $0.accessibilityHelp()?.hasPrefix("Remove item\n") == true })
+                    XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix("Update item\n") == true })
+                })
         }
         session.openTemplateFields()
         session.individual.choose("minecraft:diamond", kind: .item, in: session)
@@ -2181,7 +2225,7 @@ import XCTest
                     if operation == .paint {
                         XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix("Brush size\n") == true }.count, 1)
                     } else {
-                        for title in ["Brush radius", operation == .level ? "Target height" : "Height change"] {
+                        for title in ["Brush size", operation == .level ? "Target height" : "Height change"] {
                             XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix(title + " · ") == true }.count, 1, title)
                         }
                     }
@@ -2393,7 +2437,7 @@ import XCTest
             InventoryGridPanel(text: .constant(try SNBT.encode(root)), dataVersion: 3955, materials: materials).frame(width: 304),
             size: CGSize(width: 304, height: 180), name: "inventory-direct-cells")
         XCTAssertEqual(grid.width, 304)
-        XCTAssertLessThanOrEqual(grid.height, 100)
+        XCTAssertLessThanOrEqual(grid.height, 260)
         _ = try await loadedLayout(
             InventoryStackCount(value: .constant("64"), editing: true, begin: {}, accept: {}, cancel: {}), size: CGSize(width: 30, height: 18),
             name: "inventory-direct-quantity")
@@ -2689,7 +2733,7 @@ import XCTest
         var text = original
         var hosts: [NSView] = []
         defer { withExtendedLifetime(hosts) {} }
-        let size = CGSize(width: 304, height: 200)
+        let size = CGSize(width: 304, height: 320)
         for (index, value) in ["100", "bad", "−1"].enumerated() {
             editor.countText = value
             editor.acceptInput(source: text, key: "Items", path: [], dataVersion: 3955, acceptance: "", current: { text }, accept: { text = $0 })
@@ -3163,7 +3207,7 @@ import XCTest
         let grid = try layout(
             InventoryGridPanel(text: .constant(nbt), dataVersion: 3955, materials: materials).frame(width: Appearance.panelWidth - 16), name: "inventory-chest")
         XCTAssertEqual(grid.width, Appearance.panelWidth - 16)
-        XCTAssertLessThanOrEqual(grid.height, 100)
+        XCTAssertLessThanOrEqual(grid.height, 260)
         let entry = try XCTUnwrap(guide.entry("minecraft:sculk_sensor"))
         let card = try layout(ResourceGuideCard(entry: entry).frame(width: Appearance.panelWidth - 16), name: "reference-card")
         XCTAssertEqual(card.width, Appearance.panelWidth - 16)

@@ -108,6 +108,8 @@ import XCTest
         await gate.waitUntilHeld()
         let activity = try XCTUnwrap(probe.started.first)
         search.cancel()
+        let searchedArea = search.resultArea
+        XCTAssertEqual(searchedArea, "Saved chunks · current dimension")
         XCTAssertEqual(search.result?.total, 1)
         XCTAssertTrue(search.status.hasPrefix("Stopped · partial"))
         search.text = "diamond"
@@ -307,6 +309,7 @@ private struct SearchContractState: Equatable {
     let inSelection: Bool
     let includesPlayers: Bool
     let resultQuery: String
+    let resultArea: String
     let status: String
     let running: Bool
     let stale: Bool
@@ -326,6 +329,7 @@ private struct SearchContractState: Equatable {
         inSelection = search.inSelection
         includesPlayers = search.includesPlayers
         resultQuery = search.resultQuery
+        resultArea = search.resultArea
         status = search.status
         running = search.running
         stale = search.stale

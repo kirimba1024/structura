@@ -121,7 +121,7 @@ import XCTest
         let menus = ApplicationMenu(session: parent)
         let view = try XCTUnwrap(menus.root.item(withTitle: "View")?.submenu)
         let world = try XCTUnwrap(menus.root.item(withTitle: "World")?.submenu)
-        let blocks = try XCTUnwrap(menus.root.item(withTitle: "Blocks")?.submenu)
+        let blocks = try XCTUnwrap(menus.root.item(withTitle: "Tools")?.submenu)
         let previous = try XCTUnwrap(view.item(withTitle: "Open map (M)"))
         let previousAction = try XCTUnwrap(previous.action)
         source.select(.init(.zero, .init(x: 7, y: 2, z: 7)))

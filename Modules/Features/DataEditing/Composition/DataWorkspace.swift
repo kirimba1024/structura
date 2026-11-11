@@ -57,7 +57,7 @@ struct DataEditorContext: Equatable {
         let identity = editing.blockIdentity(state: state, at: point, unavailable: editing.selectionModel.informationUnavailable || !inspected && !editing.busy)
         if (editing.selection?.volume ?? 0) > 1 {
             return SelectionIdentity(
-                title: identity.title, kind: "Corner A block",
+                title: identity.title, kind: "Block at A",
                 detail: "Only the block at X \(point.x), Y \(point.y), Z \(point.z) is edited here. Other blocks in the region stay unchanged.")
         }
         return SelectionIdentity(title: identity.title, kind: identity.kind, detail: "X \(point.x) · Y \(point.y) · Z \(point.z)\n" + identity.detail)
@@ -260,7 +260,7 @@ struct DataWorkspace: View {
 
     private var contentHeight: CGFloat {
         let footer = context.target == .player ? Appearance.controlHeight + Appearance.panelPadding * 2 + 1 : 0
-        return max(0, maximumHeight - headerHeight - 1 - Appearance.panelPadding * 2 - footer - (feedbackMessage.isEmpty ? 0 : 20))
+        return max(0, maximumHeight - headerHeight - 1 - Appearance.panelPadding * 2 - footer - feedbackHeight)
     }
 
     private var panel: some View {
@@ -401,12 +401,17 @@ struct DataWorkspace: View {
     }
 
     private var feedbackMessage: String { context.target == .player ? players.status : feedback }
+    @State private var feedbackHeight: CGFloat = 0
 
     @ViewBuilder private var feedbackView: some View {
         let message = feedbackMessage
         if !message.isEmpty {
-            Text(message).font(Appearance.note).lineLimit(1).truncationMode(.tail).hoverHint(message)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 8).frame(height: 20, alignment: .topLeading)
+            ContentSizedScrollView(maximumHeight: min(96, maximumHeight / 4)) {
+                Text(message).font(Appearance.note).textSelection(.enabled).hoverHint(message)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 8).padding(.vertical, 4)
+            }.onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { feedbackHeight = $0 }
+        } else {
+            Color.clear.frame(height: 0).onAppear { feedbackHeight = 0 }
         }
     }
 

@@ -13,7 +13,7 @@ enum WorkspaceCommand: CaseIterable, Hashable {
         case .findObjects: "Find objects…"
         case .players: "Players…"
         case .diagnostics: "Inspect crash report…"
-        case .editData: "Edit selected data"
+        case .editData: "Properties of selected object…"
         case .editEntities: "Edit entities in selection…"
         case .studySelection: "Study selection…"
         case .individual: "Edit selected object"
@@ -58,6 +58,7 @@ enum WorkspaceCommand: CaseIterable, Hashable {
         case .studySelection:
             return editing.selection != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil ? nil : "Select an object or region first"
         case .individual, .editData, .editEntities:
+            if editing.selectedGroup != nil { return "Choose one entity or a block region to edit its data" }
             if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
             if editing.preview != nil || session.entityTransform.hasPlayerPreview { return "Apply or cancel the current preview first" }
             if editing.brushModel.strokeActive { return "Finish or cancel the brush stroke first" }

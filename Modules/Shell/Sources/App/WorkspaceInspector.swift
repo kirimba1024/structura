@@ -313,9 +313,10 @@ struct WorkspaceInspector: View {
                             })
                         Text("Size").font(Appearance.note)
                         PixelIntegerStepper(
-                            "Brush size", value: $editing[dynamicMember: \.brushModel.brushSize], range: 1...17,
-                            detail: "Size in blocks. 1 changes one block. Larger values extend the brush around the pointed block."
+                            "Brush size", value: $editing[dynamicMember: \.brushModel.brushWidth], range: 1...33, step: 2,
+                            detail: "Width in blocks: 1, 3, 5…33. 1 changes one block; even widths round up to keep the brush centered."
                         ).frame(width: 96)
+                        Text("blocks").font(Appearance.note)
                     }
                     IconActionButton(
                         "slider.horizontal.3", title: "Paint material and conditions",

@@ -5,18 +5,20 @@ package struct PixelIntegerStepper: View {
     @Binding private var value: Int
     private let range: ClosedRange<Int>
     private let detail: String
+    private let step: Int
 
-    package init(_ title: String, value: Binding<Int>, range: ClosedRange<Int>, detail: String) {
+    package init(_ title: String, value: Binding<Int>, range: ClosedRange<Int>, step: Int = 1, detail: String) {
         self.title = title
         _value = value
         self.range = range
         self.detail = detail
+        self.step = step
     }
 
     package var body: some View {
         HStack(spacing: Appearance.grid) {
             PixelIntegerField(title, value: $value, range: range, detail: detail).frame(minWidth: 40)
-            Stepper(title, value: $value, in: range).labelsHidden().fixedSize()
+            Stepper(title, value: $value, in: range, step: step).labelsHidden().fixedSize()
                 .modifier(WorkspaceToolControlFrame())
                 .accessibilityLabel(title).accessibilityHint(detail).hoverHint(title + "\n" + detail)
         }.frame(height: Appearance.controlHeight)

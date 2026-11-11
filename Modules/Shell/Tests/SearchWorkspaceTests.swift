@@ -23,6 +23,7 @@ import XCTest
         await search.waitUntilIdle()
         let total = search.result?.total
         let query = search.resultQuery
+        let searchedArea = search.resultArea
         let generation = search.generation
         let source = try Data(contentsOf: fixture.file)
         let revision = await editing.document.revision
@@ -55,6 +56,7 @@ import XCTest
         XCTAssertEqual(search.kinds, [.items])
         XCTAssertEqual(search.result?.total, total)
         XCTAssertEqual(search.resultQuery, query)
+        XCTAssertEqual(search.resultArea, searchedArea)
         XCTAssertEqual(search.generation, generation)
         XCTAssertFalse(search.running)
         XCTAssertNil(editing.preview)

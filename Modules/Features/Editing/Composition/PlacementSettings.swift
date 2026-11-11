@@ -25,6 +25,7 @@ struct PlacementSettings: View {
             Text(editing.placementName).font(Appearance.note).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .hoverHint(editing.placementName + "\n" + placementHint)
+            Text(placementHint).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(2)
             if let clipboard = editing.paintClipboard ?? editing.preview?.placement?.clipboard, !clipboard.isEntityOnly {
                 IconActionButton(
                     "slider.horizontal.3", title: "Copy placement options",
@@ -76,17 +77,21 @@ struct PlacementSettings: View {
 
     var transforms: some View {
         let unavailable = editing.preview?.isPlacement == true && !editing.isStamping && !editing.rotationAxes.contains(editing.transformAxis)
-        return HStack(spacing: 4) {
-            PixelPicker(title: "", selection: $editing.transformAxis, values: BlockAxis.allCases)
-                .hoverHint("Rotation axis\nChoose the axis for a quarter turn.")
-            IconActionButton(
-                "rotate.right", title: "Rotate copy 90°", detail: "Turn the clipboard copy around the chosen axis.",
-                disabledReason: unavailable ? "This copy cannot rotate around this axis" : nil
-            ) { editing.transform(mirror: false) }
-            PixelPicker(title: "", selection: $editing.mirrorAxis, values: BlockAxis.allCases)
-                .hoverHint("Mirror axis\nChoose the axis to reflect the clipboard copy.")
-            IconActionButton("arrow.left.and.right", title: "Mirror copy", detail: "Reflect the clipboard copy around the chosen axis.") {
-                editing.transform(mirror: true)
+        return HStack(spacing: 8) {
+            HStack(spacing: 4) {
+                PixelPicker(title: "Rotation axis", selection: $editing.transformAxis, values: BlockAxis.allCases)
+                    .hoverHint("Rotation axis\nChoose the axis for a quarter turn.")
+                IconActionButton(
+                    "rotate.right", title: "Rotate copy 90°", detail: "Turn the clipboard copy around the chosen axis.",
+                    disabledReason: unavailable ? "This copy cannot rotate around this axis" : nil
+                ) { editing.transform(mirror: false) }
+            }
+            HStack(spacing: 4) {
+                PixelPicker(title: "Mirror axis", selection: $editing.mirrorAxis, values: BlockAxis.allCases)
+                    .hoverHint("Mirror axis\nChoose the axis to reflect the clipboard copy.")
+                IconActionButton("arrow.left.and.right", title: "Mirror copy", detail: "Reflect the clipboard copy around the chosen axis.") {
+                    editing.transform(mirror: true)
+                }
             }
         }.fixedSize(horizontal: true, vertical: false).buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
     }

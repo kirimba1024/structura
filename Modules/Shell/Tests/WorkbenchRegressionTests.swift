@@ -83,13 +83,20 @@ final class WorkbenchRegressionTests: XCTestCase {
         let session = DocumentSession(options: try LaunchOptions([]))
         let menus = ApplicationMenu(session: session)
         XCTAssertEqual(
-            menus.root.items.map(\.title), ["Structura", "File", "Edit", "Blocks", "Objects", "History", "World", "View", "Resources", "Window", "Help"])
+            menus.root.items.map(\.title), ["Structura", "File", "Edit", "Tools", "Selection", "World", "View", "Resources", "Window", "Help"])
         let file = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
         XCTAssertTrue(file.items.contains { $0.title == "Open…" && $0.keyEquivalent == "o" })
         XCTAssertTrue(file.items.contains { $0.title == "Save" && $0.keyEquivalent == "s" })
+        let tools = try XCTUnwrap(menus.root.item(withTitle: "Tools")?.submenu)
+        XCTAssertEqual(tools.items.map(\.title), ["Select", "Paint", "Erase", "Terrain"])
+        let edit = try XCTUnwrap(menus.root.item(withTitle: "Edit")?.submenu)
+        for title in ["Find objects…", "Document history…", "Apply immediately"] { XCTAssertNotNil(edit.item(withTitle: title)) }
+        let selection = try XCTUnwrap(menus.root.item(withTitle: "Selection")?.submenu)
+        for title in ["Replace selected blocks…", "Copy to Isolate…", WorkspaceCommand.editData.title] { XCTAssertNotNil(selection.item(withTitle: title)) }
+        XCTAssertNil(tools.item(withTitle: "Apply immediately"))
     }
 
-    @MainActor func testHistoryMenuCannotUndoOrRedoWhileAPreviewIsActive() async throws {
+    @MainActor func testEditMenuUndoesAndRedoesThePreviewWithoutChangingAcceptedBlocks() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(3955), "SpawnX": .int(8), "SpawnY": .int(30), "SpawnZ": .int(8)])])
@@ -109,30 +116,22 @@ final class WorkbenchRegressionTests: XCTestCase {
         XCTAssertTrue(editing.statusModel.canUndo)
         XCTAssertTrue(editing.statusModel.canRedo)
         let menu = ApplicationMenu(session: session)
-        let history = try XCTUnwrap(menu.root.item(withTitle: "History")?.submenu)
-        let original = try [
-            XCTUnwrap(history.item(withTitle: EditorCommand.undo.title(in: session))),
-            XCTUnwrap(history.item(withTitle: EditorCommand.redo.title(in: session))),
-        ]
-        for item in original {
-            let validation = try XCTUnwrap(item.target as? NSMenuItemValidation)
-            XCTAssertTrue(validation.validateMenuItem(item))
-        }
+        let edit = try XCTUnwrap(menu.root.item(withTitle: "Edit")?.submenu)
         let revision = await editing.document.status().revision
         editing.replacePreview(.edit(RegionEdit(selection: selection, state: .air), label: "Remove"), accepting: editing.pendingNBTDraft)
-        menu.refresh(history)
-        for item in history.items.prefix(2) {
+        for undo in [true, false] {
+            menu.refresh(edit)
+            let command: EditorCommand = undo ? .undo : .redo
+            let item = try XCTUnwrap(edit.item(withTitle: command.title(in: session)))
             let validation = try XCTUnwrap(item.target as? NSMenuItemValidation)
-            XCTAssertFalse(validation.validateMenuItem(item))
-        }
-        for item in original {
+            XCTAssertTrue(validation.validateMenuItem(item))
             let target = try XCTUnwrap(item.target as? NSObject)
             let action = try XCTUnwrap(item.action)
             _ = target.perform(action, with: item)
             await editing.waitForAction()
             let current = await editing.document.status().revision
             XCTAssertEqual(current, revision)
-            XCTAssertNotNil(editing.preview)
+            XCTAssertEqual(editing.preview != nil, !undo)
         }
         await session.shutdown()
     }

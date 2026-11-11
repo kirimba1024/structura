@@ -26,9 +26,8 @@ import Voxel
         }
         section("File") { [weak self] in self?.file($0) }
         section("Edit") { [weak self] in self?.edit($0) }
-        section("Blocks") { [weak self] in self?.blocks($0) }
-        section("Objects") { [weak self] in self?.objects($0) }
-        section("History") { [weak self] in self?.history($0) }
+        section("Tools") { [weak self] in self?.tools($0) }
+        section("Selection") { [weak self] in self?.selection($0) }
         section("World") { [weak self] in self?.world($0) }
         section("View") { [weak self] in self?.view($0) }
         section("Resources") { [weak self] in self?.resources($0) }
@@ -39,6 +38,7 @@ import Voxel
         section("Help") { [weak self] menu in
             guard let self else { return }
             let session = self.session
+            self.add("Minecraft reference…", to: menu, enabled: session.editing?.exportMaterials?.guide != nil) { session.openWiki() }
             self.add("Controls and keys…", to: menu, allowInCollection: true) { session.sheet = .controls }
             self.add("Issues…", to: menu, allowInCollection: true) { session.sheet = .issues }
             self.add("Copy performance report", to: menu, allowInCollection: true) { session.copyPerformanceReport() }
@@ -165,28 +165,40 @@ import Voxel
             ] {
                 menu.addItem(withTitle: title, action: NSSelectorFromString(selector), keyEquivalent: key)
             }
-            return
+        } else {
+            let editing = session.editing
+            let ready = { editing != nil && editing?.busy == false }
+            let primary = EditorCommand.primary(in: session)
+            let origin = session
+            command(primary, to: menu, title: primary == .cancel ? "Cancel preview" : nil, key: "z")
+            command(.redo, to: menu, key: "Z")
+            if session.commandContext == .jigsaw { return }
+            menu.addItem(.separator())
+            add("Copy selection", to: menu, key: "c", enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) {
+                origin.copySelection()
+            }
+            add("Move selection…", to: menu, key: "x", enabled: ready() && editing?.selection != nil) { origin.copySelection(.move) }
+            add("Paste", to: menu, key: "v", enabled: ready() && editing?.clipboard != nil) { origin.pasteClipboard() }
+            command(.delete, to: menu, key: "\u{8}")
+            let deselect = add("Deselect", to: menu, key: "a", enabled: ready() && origin.hasSelection) { origin.clearSelection() }
+            deselect.keyEquivalentModifierMask = [.command, .shift]
         }
-        let editing = session.editing
-        let ready = { editing != nil && editing?.busy == false }
-        let primary = EditorCommand.primary(in: session)
-        let origin = session
-        command(primary, to: menu, title: primary == .cancel ? "Cancel preview" : nil, key: "z")
-        command(.redo, to: menu, key: "Z")
         if session.commandContext == .jigsaw { return }
+        let session = session
+        let editing = session.editing
         menu.addItem(.separator())
-        add("Copy selection", to: menu, key: "c", enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) {
-            origin.copySelection()
-        }
-        add("Move selection…", to: menu, key: "x", enabled: ready() && editing?.selection != nil) { origin.copySelection(.move) }
-        add("Paste", to: menu, key: "v", enabled: ready() && editing?.clipboard != nil) { origin.pasteClipboard() }
-        command(.delete, to: menu, key: "\u{8}")
-        let deselect = add("Deselect", to: menu, key: "a", enabled: ready() && origin.hasSelection) { origin.clearSelection() }
-        deselect.keyEquivalentModifierMask = [.command, .shift]
+        command(.findObjects, to: menu)
+        add("Document history…", to: menu, enabled: editing != nil) { session.openTools(.history) }
+        menu.addItem(.separator())
+        add(
+            "Apply immediately", to: menu, enabled: editing != nil && session.applyModeDisabledReason == nil,
+            disabledReason: session.applyModeDisabledReason, checked: editing?.brushModel.applyImmediately ?? false
+        ) { session.setApplyImmediately(!(editing?.brushModel.applyImmediately ?? false)) }
     }
 
     private func world(_ menu: NSMenu) {
         let session = session
+        if !session.isIsolatedWorkspace, session.commandContext != .jigsaw { command(.structure, to: menu) }
         if session.isLocalWorkspace || session.workshop.isJigsawRoom {
             add(
                 session.returnDocumentTitle, to: menu, enabled: session.canChangeEditorMode,
@@ -209,7 +221,6 @@ import Voxel
         }
         command(.diagnostics, to: menu)
         command(.players, to: menu)
-        command(.findObjects, to: menu)
         if let editing = session.editing, editing.structure == nil {
             add(
                 "Create empty columns in selection", to: menu, enabled: !editing.busy && !editing.fileBusy && editing.preview == nil && editing.selection != nil
@@ -243,14 +254,14 @@ import Voxel
         }
     }
 
-    private func blocks(_ menu: NSMenu) {
+    private func tools(_ menu: NSMenu) {
         let session = session
         if session.commandContext == .jigsaw { return }
         let editing = session.editing
         for tool in PointerTool.allCases {
             add(
                 tool.rawValue, to: menu, enabled: editing != nil && editing?.preview == nil && editing?.busy == false,
-                checked: editing != nil && session.selectedPointerTool == tool
+                checked: editing != nil && session.selectedPointerTool == tool && (tool != .paint || editing?.usesTerrainBrush == false)
             ) {
                 if session.isIsolatedWorkspace {
                     session.chooseIsolateTool(tool)
@@ -259,33 +270,33 @@ import Voxel
                 }
             }
         }
-        add("Replace selected blocks…", to: menu, enabled: editing?.selection != nil && editing?.selectedEntity == nil) { session.openTools(.blocks) }
-        add("Selection shape and connectivity…", to: menu, enabled: editing?.selection != nil && editing?.selectedEntity == nil) {
+        add(
+            "Terrain", to: menu, enabled: editing != nil && editing?.preview == nil && editing?.busy == false,
+            checked: editing?.usesTerrainBrush == true
+        ) { session.choosePointerTool(.paint, terrain: true) }
+    }
+
+    private func selection(_ menu: NSMenu) {
+        let session = session
+        if session.commandContext == .jigsaw { return }
+        let editing = session.editing
+        command(.selectionActions, to: menu)
+        menu.addItem(.separator())
+        let blocks = editing?.selection != nil && editing?.selectedEntity == nil && editing?.selectedGroup == nil && editing?.virtualStructure == nil
+        add("Replace selected blocks…", to: menu, enabled: blocks) { session.openTools(.blocks) }
+        add("Selection shape and connectivity…", to: menu, enabled: blocks) {
             session.openTools(.selection)
         }
-        add("Extrude and nudge…", to: menu, enabled: editing?.selection != nil && editing?.selectedEntity == nil) { session.openTools(.extrusion) }
-        add(
-            "Apply immediately", to: menu, enabled: editing != nil && session.applyModeDisabledReason == nil,
-            checked: editing?.brushModel.applyImmediately ?? false
-        ) {
-            session.setApplyImmediately(!(editing?.brushModel.applyImmediately ?? false))
-        }
-    }
-
-    private func objects(_ menu: NSMenu) {
-        if session.commandContext == .jigsaw { return }
-        command(.structure, to: menu)
+        add("Extrude and nudge…", to: menu, enabled: blocks) { session.openTools(.extrusion) }
         menu.addItem(.separator())
-        for value in [WorkspaceCommand.selectionActions, .findObjects, .editData, .editEntities, .players] { command(value, to: menu) }
-    }
-
-    private func history(_ menu: NSMenu) {
-        let session = session
-        let editing = session.editing
-        command(.undo, to: menu)
-        command(.redo, to: menu)
-        if session.commandContext == .jigsaw { return }
-        add("Document history…", to: menu, enabled: editing != nil) { session.openTools(.history) }
+        command(
+            .editData, to: menu,
+            title: blocks && (editing?.selection?.volume ?? 0) > 1 ? "Properties of block at A…" : WorkspaceCommand.editData.title)
+        if editing?.selectedEntity == nil { command(.editEntities, to: menu) }
+        menu.addItem(.separator())
+        add("Copy to Isolate…", to: menu, enabled: session.canIsolateSelection, disabledReason: session.isolateSelectionUnavailable) {
+            session.isolateSelection()
+        }
     }
 
     private func view(_ menu: NSMenu) {
@@ -298,7 +309,6 @@ import Voxel
         add(session.sidePanelsShown ? "Hide side panels" : "Show side panels", to: menu, key: "\\", enabled: ready && !session.maps.shown) {
             session.toggleSidePanels()
         }
-        command(.studySelection, to: menu)
         if !session.isLocalWorkspace {
             add(session.maps.shown || session.atlasShown ? "Close map (M)" : "Open map (M)", to: menu, enabled: ready) { session.toggleMap() }
         }
@@ -338,8 +348,6 @@ import Voxel
 
     private func resources(_ menu: NSMenu) {
         let session = session
-        add("Minecraft reference…", to: menu, enabled: session.editing?.exportMaterials?.guide != nil) { session.sheet = .reference }
-        menu.addItem(.separator())
         add(session.client.map { "Textures: Minecraft " + MinecraftClient.version(of: $0) } ?? "Minecraft textures not found", to: menu, enabled: false) {}
         add("Choose Minecraft client…", to: menu) { session.chooseClient() }
         add("Use installed Minecraft", to: menu, enabled: session.chosenClient != nil) { session.useInstalledClient() }
