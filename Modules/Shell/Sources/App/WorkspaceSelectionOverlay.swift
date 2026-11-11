@@ -6,13 +6,12 @@ import SwiftUI
 @MainActor struct WorkspaceSelectionLayout {
     static let hudWidth: CGFloat = 160
     let model: CGRect
-    let toolbarWidth: CGFloat
 
-    init(size: CGSize, rightInset: CGFloat, selectionShown: Bool = true) {
+    init(size: CGSize, rightInset: CGFloat) {
         let right = max(8, size.width - rightInset - 8)
-        let width = min(240, max(36, right - 8 - Self.hudWidth - 16 - ActionBar.width))
+        let available = right - Self.hudWidth - 24
+        let width = min(240, max(36, max(min(164, available), available - 720)))
         model = CGRect(x: right - Self.hudWidth - 8 - width, y: 8, width: width, height: min(180, max(96, width * 0.85)))
-        toolbarWidth = max(1, selectionShown ? model.minX - 16 : right - Self.hudWidth - 16)
     }
 }
 

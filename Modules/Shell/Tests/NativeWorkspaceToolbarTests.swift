@@ -1,0 +1,305 @@
+import AppKit
+import Editing
+import Formats
+import PixelUI
+import SwiftUI
+import TestSupport
+import WorldModel
+import XCTest
+
+@testable import Shell
+
+@MainActor final class NativeWorkspaceToolbarTests: XCTestCase {
+
+    func testReusingTheAttachmentRebindsItsSessionAndRetiresThePreviousMenu() async throws {
+        let first = try EditorFeedbackFixture()
+        let second = try EditorFeedbackFixture()
+        defer {
+            first.remove()
+            second.remove()
+        }
+        await first.open()
+        await second.open()
+        let firstEditing = try XCTUnwrap(first.session.editing)
+        let secondEditing = try XCTUnwrap(second.session.editing)
+        for editing in [firstEditing, secondEditing] {
+            editing.perform { document, id in
+                try await document.fill(.init(.zero, .zero), with: .init(name: "minecraft:gold_block", properties: [:]), id: id)
+            }
+            await editing.waitForAction()
+            XCTAssertTrue(editing.hasUnsavedChanges)
+        }
+        let window = window()
+        defer {
+            window.contentView = nil
+            window.close()
+        }
+        let host = NSHostingView(rootView: AnyView(WorkspaceToolbarAttachment(session: first.session)))
+        window.contentView = host
+        await settle()
+        let previous = try XCTUnwrap(window.toolbar?.items.first { $0.itemIdentifier.rawValue == "editing" }?.menuFormRepresentation?.submenu)
+        let oldUndo = try item(starting: "Undo", in: previous)
+        XCTAssertTrue(available(oldUndo))
+        host.rootView = AnyView(WorkspaceToolbarAttachment(session: second.session))
+        await settle()
+        let current = try XCTUnwrap(window.toolbar?.items.first { $0.itemIdentifier.rawValue == "editing" }?.menuFormRepresentation?.submenu)
+        let newUndo = try item(starting: "Undo", in: current)
+        XCTAssertFalse(available(oldUndo))
+        XCTAssertTrue(available(newUndo))
+        current.performActionForItem(at: current.index(of: newUndo))
+        await secondEditing.waitForAction()
+        XCTAssertFalse(secondEditing.hasUnsavedChanges)
+        XCTAssertTrue(firstEditing.hasUnsavedChanges)
+        await first.session.shutdown()
+        await second.session.shutdown()
+    }
+
+    func testRetiringAnAnchorBeforeLayoutPreventsLateToolbarInstallation() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let window = window()
+        defer {
+            window.contentView = nil
+            window.close()
+        }
+        let controller = WorkspaceWindowToolbar(session: fixture.session)
+        let anchor = WorkspaceToolbarAnchor()
+        anchor.toolbar = controller
+        anchor.session = fixture.session
+        window.contentView = anchor
+        anchor.attachToolbar()
+        XCTAssertNil(window.toolbar)
+        anchor.cancelAttachment()
+        anchor.toolbar = nil
+        anchor.session = nil
+        await settle()
+        XCTAssertNil(window.toolbar)
+        XCTAssertTrue(window.titlebarAccessoryViewControllers.isEmpty)
+        controller.detach()
+        await fixture.session.shutdown()
+    }
+
+    func testAttachmentFollowsTheHostedWorkspaceAndRemovesItsChrome() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let window = window()
+        defer {
+            window.contentView = nil
+            window.close()
+        }
+        let host = NSHostingView(rootView: AnyView(WorkspaceToolbarAttachment(session: fixture.session)))
+        window.contentView = host
+        await settle()
+        let toolbar = try XCTUnwrap(window.toolbar)
+        XCTAssertEqual(toolbar.items.map(\.itemIdentifier.rawValue), ["editing", "rooms", "view"])
+        XCTAssertEqual(window.toolbarStyle, .unifiedCompact)
+        XCTAssertEqual(window.titlebarAccessoryViewControllers.count, 1)
+        host.rootView = AnyView(EmptyView())
+        await settle()
+        XCTAssertNil(window.toolbar)
+        XCTAssertTrue(window.titlebarAccessoryViewControllers.isEmpty)
+        await fixture.session.shutdown()
+    }
+
+    func testOverflowUsesTheSameUndoRedoApplyModeAndSaveOperations() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let window = window(width: 680)
+        let controller = WorkspaceWindowToolbar(session: session)
+        controller.attach(to: window)
+        defer {
+            controller.detach()
+            window.close()
+        }
+        let point = BlockPosition(x: 1, y: 0, z: 1)
+        let state = BlockState(name: "minecraft:gold_block", properties: [:])
+        editing.perform { document, id in try await document.fill(BlockSelection(point, point), with: state, id: id) }
+        await editing.waitForAction()
+        controller.refresh()
+        var menu = try commands(controller)
+        let undo = try item(starting: "Undo", in: menu)
+        XCTAssertTrue(available(undo))
+        menu.performActionForItem(at: menu.index(of: undo))
+        await editing.waitForAction()
+        XCTAssertFalse(editing.hasUnsavedChanges)
+        controller.refresh()
+        menu = try commands(controller)
+        let redo = try item(starting: "Redo", in: menu)
+        XCTAssertTrue(available(redo))
+        menu.performActionForItem(at: menu.index(of: redo))
+        await editing.waitForAction()
+        XCTAssertTrue(editing.hasUnsavedChanges)
+        controller.refresh()
+        menu = try commands(controller)
+        let mode = try item(starting: "Apply immediately", in: menu)
+        let immediate = editing.brushModel.applyImmediately
+        menu.performActionForItem(at: menu.index(of: mode))
+        XCTAssertEqual(editing.brushModel.applyImmediately, !immediate)
+        controller.refresh()
+        menu = try commands(controller)
+        let save = try item(starting: "Save structure", in: menu)
+        XCTAssertTrue(available(save))
+        menu.performActionForItem(at: menu.index(of: save))
+        await editing.waitForAcceptedWrites()
+        XCTAssertEqual(try StructureFormat.read(fixture.file).state(point), state)
+        XCTAssertFalse(editing.hasUnsavedChanges)
+        await session.shutdown()
+    }
+
+    func testJigsawRemovesEditingCommandsAndRetainedOverflowStaysRetiredAfterReturning() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let window = window()
+        let controller = WorkspaceWindowToolbar(session: session)
+        controller.attach(to: window)
+        defer {
+            controller.detach()
+            window.close()
+        }
+        let menu = try commands(controller)
+        let mode = try item(starting: "Apply immediately", in: menu)
+        let immediate = try XCTUnwrap(session.editing).brushModel.applyImmediately
+        session.showJigsaw()
+        await settle()
+        XCTAssertTrue(session.workshop.isJigsawRoom)
+        XCTAssertNil(window.toolbar)
+        XCTAssertTrue(window.titlebarAccessoryViewControllers.isEmpty)
+        XCTAssertFalse(available(mode))
+        menu.performActionForItem(at: menu.index(of: mode))
+        XCTAssertEqual(session.editing?.brushModel.applyImmediately, immediate)
+        session.showWorld()
+        await settle()
+        XCTAssertNotNil(window.toolbar)
+        XCTAssertFalse(available(mode))
+        await session.shutdown()
+    }
+
+    func testRetainedSaveCannotWriteAfterItsOwnerOrDocumentChanges() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let player = try PlayerSaveScenario(nested: false, rich: true)
+        defer { player.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let window = window()
+        let controller = WorkspaceWindowToolbar(session: session)
+        controller.attach(to: window)
+        defer {
+            controller.detach()
+            window.close()
+        }
+        editing.perform { document, id in
+            try await document.fill(.init(.zero, .zero), with: .init(name: "minecraft:gold_block", properties: [:]), id: id)
+        }
+        await editing.waitForAction()
+        controller.refresh()
+        let menu = try commands(controller)
+        let save = try item(starting: "Save structure", in: menu)
+        XCTAssertTrue(available(save))
+        let bytes = try Data(contentsOf: fixture.file)
+        session.players.world = player.world
+        await session.players.reload()
+        await session.players.choose(player.player.id)
+        session.openPlayerDataEditor()
+        session.players.text = try SNBT.encode(player.updated)
+        await settle()
+        XCTAssertEqual(session.saveOwner, .player(player.player.id))
+        XCTAssertFalse(available(save))
+        menu.performActionForItem(at: menu.index(of: save))
+        await editing.waitForAcceptedWrites()
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        XCTAssertEqual(try Data(contentsOf: player.file), player.original)
+        XCTAssertTrue(available(try item(starting: "Save player", in: commands(controller))))
+        session.open(fixture.file)
+        await session.waitForOpening()
+        await settle()
+        XCTAssertFalse(available(save))
+        menu.performActionForItem(at: menu.index(of: save))
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        await session.shutdown()
+    }
+
+    private func window(width: CGFloat = 1040) -> NSWindow {
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: width, height: 480), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        return window
+    }
+
+    private func settle() async {
+        for _ in 0..<10 {
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+    }
+
+    private func commands(_ controller: WorkspaceWindowToolbar) throws -> NSMenu {
+        try XCTUnwrap(controller.toolbar.items.first { $0.itemIdentifier.rawValue == "editing" }?.menuFormRepresentation?.submenu)
+    }
+
+    private func item(starting title: String, in menu: NSMenu) throws -> NSMenuItem {
+        try XCTUnwrap(menu.items.first { $0.title.hasPrefix(title) })
+    }
+
+    private func available(_ item: NSMenuItem) -> Bool {
+        (item as? NSMenuItemValidation)?.validateMenuItem(item) == true
+    }
+}
+
+@MainActor final class NativeWorkspaceToolbarLifetimeTests: XCTestCase {
+    private var fixture: EditorFeedbackFixture?
+
+    override func setUp() async throws {
+        fixture = try EditorFeedbackFixture()
+        await fixture?.open()
+    }
+
+    override func tearDown() async throws {
+        await fixture?.session.shutdown()
+        fixture?.remove()
+        fixture = nil
+    }
+
+    func testBorderlessHostsDoNotInstallWindowCommands() throws {
+        let session = try XCTUnwrap(fixture).session
+        XCTAssertNotNil(session.editing)
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 300, height: 200), styleMask: .borderless, backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        let controller = WorkspaceWindowToolbar(session: session)
+        controller.attach(to: window)
+        XCTAssertNil(window.toolbar)
+        controller.detach()
+        window.close()
+    }
+
+    func testReplacementRetiresTheOldMenuAndPreservesTheNewToolbar() throws {
+        let session = try XCTUnwrap(fixture).session
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 1040, height: 480), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        weak var released: WorkspaceWindowToolbar?
+        var first: WorkspaceWindowToolbar? = WorkspaceWindowToolbar(session: session)
+        autoreleasepool { released = first }
+        first?.attach(to: window)
+        let menu = try XCTUnwrap(first?.toolbar.items.first { $0.itemIdentifier.rawValue == "editing" }?.menuFormRepresentation?.submenu)
+        let mode = try XCTUnwrap(menu.item(withTitle: "Apply immediately"))
+        let next = WorkspaceWindowToolbar(session: session)
+        next.attach(to: window)
+        first?.detach()
+        first = nil
+        XCTAssertNil(released)
+        XCTAssertTrue(window.toolbar === next.toolbar)
+        XCTAssertEqual(window.titlebarAccessoryViewControllers.count, 1)
+        XCTAssertFalse((mode as? NSMenuItemValidation)?.validateMenuItem(mode) == true)
+        next.detach()
+    }
+}

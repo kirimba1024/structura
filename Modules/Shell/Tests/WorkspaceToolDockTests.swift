@@ -21,6 +21,7 @@ import simd
 
 @MainActor final class WorkspaceToolDockTests: XCTestCase {
     private var windows: [NSWindow] = []
+    private var hostSizes: [ObjectIdentifier: CGSize] = [:]
 
     func testFrameDeliveryKeepsOnlyTheLatestGeometryAndCancelsRetiredViews() async {
         let delivery = WorkspaceToolFrameDelivery()
@@ -68,18 +69,16 @@ import simd
         func updateNSView(_ view: NSView, context: Context) {}
     }
 
-    func testSelectionModelLeavesTheToolbarVisibleAndSitsBesideTheHUD() {
+    func testSelectionModelSitsBesideTheHUD() {
         for width in [1040.0, 1280, 1600] {
             for height in [480.0, 900] {
                 for rightInset in [0.0, 320] {
                     let shown = WorkspaceSelectionLayout(size: CGSize(width: width, height: height), rightInset: rightInset)
                     let hud = CGRect(x: width - rightInset - 8 - WorkspaceSelectionLayout.hudWidth, y: 8, width: WorkspaceSelectionLayout.hudWidth, height: 112)
-                    let toolbar = CGRect(x: 8, y: 8, width: shown.toolbarWidth, height: Appearance.controlHeight + Appearance.grid * 2)
                     XCTAssertEqual(shown.model.minY, 8)
-                    XCTAssertGreaterThanOrEqual(shown.model.width, 196)
+                    XCTAssertGreaterThanOrEqual(shown.model.width, 156)
                     XCTAssertLessThanOrEqual(shown.model.width, 240)
                     XCTAssertLessThanOrEqual(shown.model.maxX + 8, hud.minX)
-                    XCTAssertFalse(toolbar.intersects(shown.model))
                     XCTAssertLessThanOrEqual(shown.model.maxY, height - 8)
                 }
             }
@@ -111,41 +110,78 @@ import simd
             editing.select(BlockSelection(.zero, .init(x: 7, y: 2, z: 7)))
             await editing.waitForSelection()
             let progress = LoadingProgress(name: "Save", step: LoadingStep(title: "Writing chunks", completed: 50, total: 100))
-            for width in [1040.0, 1280] {
-                let host = host(WorkspaceSceneControls(session: session, editing: editing), size: CGSize(width: width, height: 480))
-                var model: CGRect?
-                for saving in [false, true] {
-                    editing.statusModel.saveProgress = saving ? progress : nil
+            for width in [1040.0, 1280, 1440] {
+                for immediate in [true, false] {
+                    session.setApplyImmediately(immediate)
+                    let host = host(
+                        WorkspaceSceneControls(session: session, editing: editing).background(WorkspaceToolbarAttachment(session: session)),
+                        size: CGSize(width: width, height: 480), titled: true)
+                    host.window?.title = session.title
                     await settle(host)
-                    let toolbar = try XCTUnwrap(session.sceneOverlayFrames["overlay.toolbar"])
-                    let selected = try XCTUnwrap(session.sceneOverlayFrames["overlay.selection.model"])
-                    let rowHeight = Appearance.controlHeight + Appearance.grid * 2
-                    XCTAssertLessThanOrEqual(toolbar.height, width == 1040 ? rowHeight * 2 + Appearance.grid : rowHeight)
-                    XCTAssertFalse(toolbar.intersects(selected))
-                    XCTAssertEqual(selected.minY, 8, accuracy: 0.5)
-                    if let model { XCTAssertEqual(selected, model) } else { model = selected }
-                    let titles =
-                        [
-                            "Undo · ⌘Z", "Redo · ⇧⌘Z", "\(worldShown ? "Save world" : "Save structure") · ⌘S",
-                            "Isolate", "Jigsaw", "Document details", "Frame rate · FPS", "Loading and document status", "Hide side panels · ⌘\\",
-                        ]
-                        + (worldShown ? ["Lighting"] : [])
-                    var controls = try titles.map { try target($0, in: host) }
-                    controls += hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Issues · ") == true }
-                    XCTAssertEqual(controls.count, titles.count + 1)
-                    for control in controls {
-                        let frame = control.convert(control.bounds, to: host)
-                        XCTAssertTrue(toolbar.insetBy(dx: -0.5, dy: -0.5).contains(frame), control.accessibilityHelp() ?? "")
-                        XCTAssertEqual(control.visibleRect.size, control.bounds.size)
+                    host.window?.setContentSize(CGSize(width: width, height: 480))
+                    var model: CGRect?
+                    for saving in [false, true] {
+                        editing.statusModel.saveProgress = saving ? progress : nil
+                        await settle(host)
+                        let toolbar = try XCTUnwrap(host.window?.toolbar)
+                        let frameView = try XCTUnwrap(host.window?.contentView?.superview)
+                        let roots = toolbar.items.compactMap(\.view) + (host.window?.titlebarAccessoryViewControllers.map(\.view) ?? [])
+                        let nativeHints = roots.flatMap(hints)
+                        func nativeTarget(_ title: String) throws -> HoverHintTarget {
+                            try XCTUnwrap(
+                                nativeHints.first {
+                                    $0.accessibilityHelp()?.hasPrefix(title + "\n") == true || $0.accessibilityHelp()?.hasPrefix(title + " · ") == true
+                                }, title)
+                        }
+                        XCTAssertNil(session.sceneOverlayFrames["overlay.toolbar"])
+                        let selected = try XCTUnwrap(session.sceneOverlayFrames["overlay.selection.model"])
+                        XCTAssertEqual(host.window?.toolbarStyle, .unifiedCompact)
+                        XCTAssertEqual(selected.minY, 8, accuracy: 0.5)
+                        if let model { XCTAssertEqual(selected, model) } else { model = selected }
+                        let titles =
+                            [
+                                EditorCommand.undo.hint(in: editing).components(separatedBy: "\n")[0],
+                                EditorCommand.redo.hint(in: editing).components(separatedBy: "\n")[0], "\(worldShown ? "Save world" : "Save structure") · ⌘S",
+                                "Isolate", "Jigsaw", "Document details", "Frame rate · FPS", "Scene loading", "Hide side panels · ⌘\\",
+                            ]
+                            + (worldShown ? ["Lighting"] : [])
+                        var controls = try titles.map { try nativeTarget($0) }
+                        controls += nativeHints.filter { $0.accessibilityHelp()?.hasPrefix("Issues · ") == true }
+                        XCTAssertEqual(controls.count, titles.count + 1)
+                        for control in controls {
+                            let frame = control.convert(control.bounds, to: frameView)
+                            if control.window === host.window, !control.visibleRect.isEmpty {
+                                XCTAssertFalse(
+                                    frame.intersects(host.convert(host.bounds, to: frameView)),
+                                    "\(control.accessibilityHelp() ?? "Control") · \(frame) · scene \(host.convert(host.bounds, to: frameView)) · width \(width)"
+                                )
+                            }
+                            XCTAssertEqual(control.bounds.height, Appearance.controlHeight, accuracy: 0.5)
+                        }
+                        let status = try nativeTarget("Scene loading")
+                        XCTAssertTrue(status.window === host.window)
+                        XCTAssertEqual(status.visibleRect.size, status.bounds.size)
+                        XCTAssertEqual(status.bounds.height, Appearance.controlHeight, accuracy: 0.5)
+                        XCTAssertEqual(status.bounds.width, 152, accuracy: 0.5)
+                        XCTAssertEqual(try nativeTarget("Frame rate · FPS").bounds.width, 48, accuracy: 0.5)
+                        for item in toolbar.items { XCTAssertNotNil(item.menuFormRepresentation) }
+                        if worldShown, width == 1040, !immediate {
+                            XCTAssertLessThan(toolbar.visibleItems?.count ?? toolbar.items.count, toolbar.items.count)
+                        }
+                        if saving {
+                            XCTAssertFalse(status.accessibilityHelp()?.contains("Writing chunks") == true)
+                            let save = try nativeTarget("\(worldShown ? "Save world" : "Save structure") · ⌘S")
+                            XCTAssertTrue(save.accessibilityHelp()?.contains("Writing chunks") == true)
+                        }
+                        try snapshot(
+                            frameView,
+                            name:
+                                "toolbar-\(worldShown ? "world" : "structure")-\(Int(width))-\(immediate ? "immediate" : "preview")-\(saving ? "saving" : "ready")",
+                            scale: 1)
                     }
-                    let status = try target("Loading and document status", in: host)
-                    XCTAssertEqual(status.bounds.height, Appearance.controlHeight, accuracy: 0.5)
-                    if width == 1040 { XCTAssertLessThanOrEqual(status.bounds.width, Appearance.controlHeight) }
-                    if saving { XCTAssertTrue(status.accessibilityHelp()?.contains("Writing chunks") == true) }
-                    try snapshot(host, name: "toolbar-\(worldShown ? "world" : "structure")-\(Int(width))-\(saving ? "saving" : "ready")", scale: 1)
+                    editing.statusModel.saveProgress = nil
+                    host.rootView = AnyView(EmptyView())
                 }
-                editing.statusModel.saveProgress = nil
-                host.rootView = AnyView(EmptyView())
             }
         }
         await session.shutdown()
@@ -630,17 +666,18 @@ import simd
         }
     }
 
-    private func host(_ content: some View, size: CGSize) -> NSHostingView<AnyView> {
+    private func host(_ content: some View, size: CGSize, titled: Bool = false) -> NSHostingView<AnyView> {
         let host = NSHostingView(
             rootView: AnyView(
                 content.font(Appearance.body).foregroundStyle(Appearance.ink)
                     .preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle()).disclosureGroupStyle(PixelDisclosureStyle())
                     .hoverHints()))
         host.frame = CGRect(origin: .zero, size: size)
-        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: true)
+        let window = NSWindow(contentRect: host.frame, styleMask: titled ? [.titled, .resizable] : .borderless, backing: .buffered, defer: true)
         window.isReleasedWhenClosed = false
         window.contentView = host
         windows.append(window)
+        hostSizes[ObjectIdentifier(host)] = size
         host.layoutSubtreeIfNeeded()
         return host
     }
@@ -651,16 +688,23 @@ import simd
             window.close()
         }
         windows.removeAll()
+        hostSizes.removeAll()
     }
 
     private func settle(_ host: NSView) async {
         for _ in 0..<30 {
+            if let size = hostSizes[ObjectIdentifier(host)], host.frame.size != size { host.window?.setContentSize(size) }
             host.layoutSubtreeIfNeeded()
             try? await Task.sleep(for: .milliseconds(20))
         }
     }
 
-    private func hints(_ view: NSView) -> [HoverHintTarget] { descendants(view).compactMap { $0 as? HoverHintTarget } }
+    private func hints(_ view: NSView) -> [HoverHintTarget] {
+        let chrome =
+            view.window?.contentView === view
+            ? (view.window?.toolbar?.items.compactMap(\.view) ?? []) + (view.window?.titlebarAccessoryViewControllers.map(\.view) ?? []) : []
+        return (descendants(view) + chrome.flatMap(descendants)).compactMap { $0 as? HoverHintTarget }
+    }
     private func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
     private func target(_ title: String, in host: NSView) throws -> HoverHintTarget {
         try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true })

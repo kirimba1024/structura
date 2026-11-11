@@ -3,95 +3,87 @@ import Meshing
 import PixelUI
 import SwiftUI
 
+@MainActor struct SceneLoadingState {
+    let progress: LoadingProgress.Snapshot?
+    let title: String
+    let active: Bool
+    let failed: Bool
+    let fraction: Double?
+    let messages: [String]
+
+    init(session: DocumentSession) {
+        let opening = session.workshop.opening ?? session
+        let isolating = session.editing?.isolationWork.running == true
+        let terrain = session.editing?.isolation == nil && !session.isLocalWorkspace ? session.terrainLoading?.snapshot : nil
+        progress = opening.openingStage != nil ? opening.loading?.snapshot : isolating ? nil : terrain
+        active = opening.openingStage != nil || isolating || progress != nil && progress?.outcome == nil
+        failed = opening.openingFailure != nil || terrain?.outcome == .failed && session.terrainErrors > 0
+        if failed {
+            title = session.terrainErrors > 0 ? "Terrain incomplete" : "Loading failed"
+        } else if isolating {
+            title = "Preparing Isolate"
+        } else if active {
+            title = progress?.step.title ?? "Loading scene"
+        } else if progress?.outcome == .cancelled {
+            title = "Loading cancelled"
+        } else {
+            title = terrain != nil ? "Terrain ready" : session.isLocalWorkspace || session.editing?.structure != nil ? "Scene ready" : "Waiting for terrain"
+        }
+        let currentFraction = terrain == nil ? progress?.step.fraction : session.progress
+        fraction = progress?.outcome == .completed ? 1 : currentFraction ?? (title == "Scene ready" ? 1 : nil)
+        messages = [opening.openingFailure?.message, opening.details].compactMap { $0 }.reduce(into: []) {
+            if !$1.isEmpty, !$0.contains($1) { $0.append($1) }
+        }
+    }
+}
+
 struct LoadingStatusBar: View {
+    static let width: CGFloat = 152
     @Bindable var session: DocumentSession
-    var compact = false
     @State private var detailsShown = false
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.2)) { _ in
+        let state = SceneLoadingState(session: session)
+        TimelineView(.animation(minimumInterval: 0.2, paused: !state.active)) { _ in
+            let state = SceneLoadingState(session: session)
             let opening = session.workshop.opening ?? session
-            let savingProgress = session.editing?.statusModel.saveProgress?.snapshot
-            let saving = savingProgress?.outcome == nil && savingProgress != nil
-            let terrain = session.editing?.isolation == nil ? session.terrainLoading?.snapshot : nil
-            let isolating = session.editing?.isolationWork.running == true
-            let progress = saving ? savingProgress : opening.openingStage != nil ? opening.loading?.snapshot : isolating ? nil : terrain
-            let active = saving || opening.openingStage != nil || isolating || terrain?.outcome == nil && terrain != nil
-            let terrainFailed = terrain?.outcome == .failed && session.terrainErrors > 0
-            let saveNotice = session.editing?.saveNotice
-            let failed = session.openingFailure != nil || saveNotice != nil || terrainFailed
-            let title = isolating && !saving ? "Preparing Isolate" : progress?.step.title ?? "Working"
-            let now = ProcessInfo.processInfo.systemUptime
-            let status = failed ? "Needs attention" : session.editing?.hasUnsavedChanges == true ? "Unsaved changes" : "Saved"
-            let fraction = progress?.step.fraction.map { "\(Int(min(1,max(0,$0))*100))%" }
-            let width: CGFloat? = compact ? nil : 152
+            let retry = session.terrainErrors > 0 && !state.active
             HStack(spacing: 4) {
                 Button {
                     detailsShown.toggle()
                 } label: {
-                    if active, compact {
-                        ProgressView(value: progress?.step.fraction).progressViewStyle(.circular).controlSize(.small)
-                            .frame(width: Appearance.controlHeight, height: Appearance.controlHeight)
-                    } else if active {
-                        VStack(spacing: 3) {
-                            HStack(spacing: 4) {
-                                Text(title).lineLimit(1).truncationMode(.middle)
-                                Spacer(minLength: 0)
-                                if let fraction = progress?.step.fraction {
-                                    Text("\(Int(min(1,max(0,fraction))*100))%").monospacedDigit()
-                                } else {
-                                    ProgressView().controlSize(.mini).frame(width: 12, height: 12)
-                                }
-                            }.font(.system(size: 11, weight: .bold, design: .monospaced))
-                            SceneProgressBar(value: progress?.step.fraction)
-                        }.frame(width: 152, height: 28)
-                    } else if terrainFailed, !compact {
-                        Text("\(session.terrainErrors.formatted()) unavailable").font(.system(size: 11, weight: .bold, design: .monospaced)).foregroundStyle(
-                            .red
-                        ).lineLimit(1).frame(width: 100, height: 28)
-                    } else {
-                        HStack(spacing: 6) {
-                            ActionIcon(
-                                failed ? "exclamationmark.triangle" : session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle", size: 24
-                            )
-                            .frame(width: 28, height: 28).background(Appearance.paper).border(Appearance.muted)
-                            if !compact {
-                                Text(status).lineLimit(1).minimumScaleFactor(0.8)
-                                Spacer(minLength: 0)
+                    VStack(spacing: 3) {
+                        HStack(spacing: 4) {
+                            Text(state.title).lineLimit(1).truncationMode(.middle)
+                            Spacer(minLength: 0)
+                            if let fraction = state.fraction {
+                                Text("\(Int(min(1, max(0, fraction)) * 100))%").monospacedDigit()
+                            } else if state.active {
+                                ProgressView().controlSize(.mini).frame(width: 12, height: 12)
                             }
-                        }.foregroundStyle(.white).frame(width: width, height: 28)
+                        }.font(Appearance.note.monospacedDigit())
+                        SceneProgressBar(value: state.fraction)
+                    }.frame(width: retry ? Self.width - 32 : Self.width, height: 28)
+                        .foregroundStyle(state.failed ? Color.red : Appearance.ink)
+                }.buttonStyle(.plain)
+                    .hoverHint("Scene loading\n" + ([state.title] + state.messages).joined(separator: "\n") + " Click for progress, elapsed time and details.")
+                    .accessibilityLabel("Scene loading details")
+                    .accessibilityValue(state.title + (state.fraction.map { " · \(Int(min(1, max(0, $0)) * 100))%" } ?? ""))
+                    .hintPopover(isPresented: $detailsShown, arrowEdge: .bottom) {
+                        LoadingDetailsPanel(
+                            title: state.title, messages: state.messages, progress: state.progress, now: ProcessInfo.processInfo.systemUptime,
+                            cancelOpening: opening.openingStage == nil ? nil : { opening.cancelOpening() },
+                            reload: session.terrainErrors == 0 ? nil : { Task { await session.coordinator?.retry() } }, close: { detailsShown = false })
                     }
-                }.buttonStyle(.plain).hoverHint(
-                    "Loading and document status\n"
-                        + (active
-                            ? title
-                            : session.openingFailure?.message ?? saveNotice
-                                ?? (session.editing?.hasUnsavedChanges == true
-                                    ? "Accepted edits are in memory. Save writes them to the document." : session.status))
-                        + " Click for progress, elapsed time and details."
-                )
-                .accessibilityLabel("Document and loading details")
-                .accessibilityValue(active ? [title, fraction].compactMap { $0 }.joined(separator: " · ") : status)
-                .hintPopover(isPresented: $detailsShown, arrowEdge: .bottom) {
-                    LoadingDetailsPanel(
-                        title: saving ? "Saving" : opening.status,
-                        messages: [saveNotice, session.editing?.statusModel.fileMessage, session.editing?.statusModel.message, opening.details].compactMap {
-                            $0
-                        },
-                        progress: progress, now: now, cancelOpening: opening.openingStage == nil ? nil : { opening.cancelOpening() },
-                        reload: session.terrainErrors == 0 ? nil : { Task { await session.coordinator?.retry() } }, close: { detailsShown = false })
-                }
-                if !active, terrainFailed {
+                if retry {
                     IconActionButton(
                         "arrow.clockwise", title: "Retry unavailable terrain",
                         detail: "Retry loading terrain that failed. Accepted document edits stay unchanged. Check Issues if the same source cannot be read."
                     ) { Task { await session.coordinator?.retry() } }
                 }
-            }.frame(width: width, alignment: .trailing)
-        }.frame(width: compact ? nil : 152, height: Appearance.controlHeight).modifier(SceneReadoutAppearance())
-
+            }.frame(width: Self.width, alignment: .trailing)
+        }.frame(width: Self.width, height: Appearance.controlHeight).font(Appearance.note).foregroundStyle(Appearance.ink)
     }
-
 }
 
 struct LoadingDetailsPanel: View {
@@ -162,10 +154,10 @@ struct SceneProgressBar: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
-                Rectangle().fill(.white.opacity(0.25))
-                if let value { Rectangle().fill(.white).frame(width: geometry.size.width * min(1, max(0, value))) }
+                Rectangle().fill(Appearance.muted.opacity(0.3))
+                if let value { Rectangle().fill(Appearance.accent).frame(width: geometry.size.width * min(1, max(0, value))) }
             }
-        }.frame(height: 7).accessibilityLabel("Loading progress")
+        }.frame(height: 3).accessibilityLabel("Loading progress")
             .accessibilityValue(value.map { "\(Int(min(1,max(0,$0))*100)) percent" } ?? "In progress")
     }
 }

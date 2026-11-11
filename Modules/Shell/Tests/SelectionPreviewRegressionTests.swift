@@ -126,13 +126,13 @@ import XCTest
         await session.shutdown()
     }
 
-    func testToolbarKeepsAGapBeforeTheHUDWithoutASelection() {
+    func testSelectionModelKeepsAGapBeforeTheHUD() {
         for width in [1040.0, 1280, 1600] {
             for rightInset in [0.0, 320] {
                 let size = CGSize(width: width, height: 480)
-                let layout = WorkspaceSelectionLayout(size: size, rightInset: rightInset, selectionShown: false)
+                let layout = WorkspaceSelectionLayout(size: size, rightInset: rightInset)
                 let hudLeft = width - rightInset - 8 - WorkspaceSelectionLayout.hudWidth
-                XCTAssertEqual(8 + layout.toolbarWidth + 8, hudLeft, accuracy: 0.5)
+                XCTAssertEqual(layout.model.maxX + 8, hudLeft, accuracy: 0.5)
             }
         }
     }

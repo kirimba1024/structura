@@ -38,7 +38,6 @@ struct WorkspaceOverlays: View {
 struct WorkspaceSceneControls: View {
     @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
-    @State private var toolbarHeight: CGFloat = 36
 
     var body: some View {
         GeometryReader { geometry in
@@ -46,7 +45,7 @@ struct WorkspaceSceneControls: View {
             let hasSelection = WorkspaceSelectionOverlay.hasSelection(in: session, editing: editing)
             let selectionShown =
                 hasSelection && !session.paintCatalogShown && session.sidePanelsShown && session.showsScene && !session.maps.shown && !session.atlasShown
-            let layout = WorkspaceSelectionLayout(size: geometry.size, rightInset: session.sceneRightPanelWidth, selectionShown: selectionShown)
+            let layout = WorkspaceSelectionLayout(size: geometry.size, rightInset: session.sceneRightPanelWidth)
             let selectionArea = selectionShown ? layout.model : nil
             ZStack {
                 if session.lookMode, !session.isLocalWorkspace { Crosshair().allowsHitTesting(false) }
@@ -64,10 +63,6 @@ struct WorkspaceSceneControls: View {
                     .allowsHitTesting(session.sidePanelsShown).accessibilityHidden(!session.sidePanelsShown)
                 VStack(alignment: .center, spacing: 4) {
                     WorkspaceCompass(session: session).frame(width: compassSize, height: compassSize)
-                        .overlay(alignment: .trailing) {
-                            TerrainLoadingColumn(session: session)
-                                .offset(x: ((WorkspaceSelectionLayout.hudWidth - compassSize) / 2 + 8 + TerrainLoadingColumn.width) / 2)
-                        }
                     CameraCoordinates(session: session).frame(width: WorkspaceSelectionLayout.hudWidth)
                     TargetMiniInspector(session: session, inspection: session.inspection, preview: session.inspection.preview)
                         .workspaceToolFrame("overlay.target")
@@ -80,19 +75,8 @@ struct WorkspaceSceneControls: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                         .offset(x: layout.model.minX, y: layout.model.minY)
                 }
-                WorkspaceToolbar(session: session, editing: editing)
-                    .frame(width: layout.toolbarWidth, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .onGeometryChange(for: CGFloat.self) {
-                        $0.size.height
-                    } action: {
-                        toolbarHeight = $0
-                    }
-                    .workspaceToolFrame("overlay.toolbar")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .padding(.leading, session.scenePanelWidth + 8).padding(.top, 8)
                 if session.sidePanelsShown {
-                    WorkspaceToolDock(session: session, editing: editing, top: toolbarHeight + 16, selectionOverlay: hasSelection, selectionArea: selectionArea)
+                    WorkspaceToolDock(session: session, editing: editing, top: 8, selectionOverlay: hasSelection, selectionArea: selectionArea)
                         .hoverHintsEnabled(!session.maps.shown && !session.atlasShown)
                 }
                 if let message = session.framingMessage {
@@ -110,6 +94,7 @@ struct WorkspaceSceneControls: View {
 
 struct SceneModeControls: View {
     @Bindable var session: DocumentSession
+    var acceptsAction: () -> Bool = { true }
     var body: some View { PixelActionGroup { controls } }
     @ViewBuilder var controls: some View {
         Group {
@@ -119,7 +104,7 @@ struct SceneModeControls: View {
                     ? "Use the full room width, or restore the local inspector. The camera and pending input stay in place."
                     : "Use the full scene width, or restore the inspector and maps. The camera and pending input stay in place.",
                 selected: !session.sidePanelsShown
-            ) { session.toggleSidePanels() }.frame(width: 28)
+            ) { if acceptsAction() { session.toggleSidePanels() } }.frame(width: 28)
         }
     }
 }

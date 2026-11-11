@@ -11,9 +11,10 @@ import Voxel
     private var session: DocumentSession { rootSession.workshop.documentForPresentation ?? rootSession }
     private var contents: [String: (NSMenu) -> Void] = [:]
 
-    init(session: DocumentSession) {
+    init(session: DocumentSession, includesSections: Bool = true) {
         rootSession = session
         super.init()
+        guard includesSections else { return }
         section("Structura") { menu in
             let about = menu.addItem(withTitle: "About Structura", action: #selector(CommandArtworkCredits.show(_:)), keyEquivalent: "")
             about.target = CommandArtworkCredits.shared
@@ -66,7 +67,7 @@ import Voxel
         root.addItem(item)
     }
 
-    @discardableResult private func add(
+    @discardableResult func add(
         _ title: String, to menu: NSMenu, key: String = "", allowInCollection: Bool = false, enabled: @autoclosure @escaping () -> Bool = true,
         disabledReason: @autoclosure @escaping () -> String? = nil, checked: Bool? = nil, action: @escaping () -> Void
     ) -> NSMenuItem {
@@ -98,10 +99,12 @@ import Voxel
         add(title ?? command.title, to: menu, enabled: command.enabled(in: session)) { command.perform(in: session) }
     }
 
-    private func command(_ command: EditorCommand, to menu: NSMenu, title: String? = nil, key: String = "", saving requestedOwner: EditorSaveOwner? = nil) {
+    @discardableResult func command(
+        _ command: EditorCommand, to menu: NSMenu, title: String? = nil, key: String = "", saving requestedOwner: EditorSaveOwner? = nil
+    ) -> NSMenuItem {
         let origin = session
         let owner = requestedOwner ?? origin.saveOwner
-        add(
+        return add(
             title ?? command.title(in: origin), to: menu, key: key,
             enabled: (command != .save || requestedOwner != nil || origin.saveOwner == owner) && command.disabledReason(in: origin, saving: owner) == nil,
             disabledReason: command == .save && requestedOwner == nil && origin.saveOwner != owner
