@@ -1,0 +1,193 @@
+{
+  "date": "2026-11-12",
+  "decision": "0571",
+  "status": "passed_targeted_automatic_checks",
+  "base_commit": "3c9089b23c74a875dda2e7e6cab38229030e6247",
+  "scope": [
+    "Name primary actions and show matching/generator choices in text.",
+    "Label copy axes and content toggles; preserve Preview/Apply/Save and operation handlers.",
+    "Keep Paint Place/Replace at a constant natural width in the brush-size row.",
+    "Keep the 3D workspace and the existing single Projection/Slice navigation icon."
+  ],
+  "shared_worktree": "The common runner also covered frozen Jigsaw resource-reference and world-opening changes. Those source changes are outside this UI commit.",
+  "verification": [
+    {
+      "command": "test JigsawCore StructureSpaceTests StructureMetadataTests ServerWorldTests/testSplitServerDimensionsAreListedFromEveryDimensionAndOpenTheirOwnMetadata ModernWorldTests/testReferencedLocalPlayerSetsCameraAndCatalogReadsTheNewDirectory ModernWorldTests/testNewSpawnIsUsedOnlyInItsDimensionAndPlayerPositionDoesNotCrossDimensions ModernWorldTests/testMissingOrMismatchedLocalProfileKeepsHealthyProfilesAndReportsItsFile InterfaceTests/testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions InterfaceTests/testOperationFormsKeepCommandsFixedAndShowOnlyCurrentParameters InterfaceTests/testPlacementAxisMenusRespectTheInspectorPaddingAtMinimumWidth InterfaceTests/testEditingPanelsFitTheSidePanel ReplacementFormInterfaceTests/testReplaceOriginAndPrepareStayFixedAcrossPropertiesMixturePreviewAndInvalidInput ReplacementFormInterfaceTests/testUnsupportedAndInvalidExpressionsRemainByteExactWhenFormsAreShownAgain PasteWorkflowTests/testExplicitOptionsRepeatOnlyThePreviewAndPreserveDestinationAirAndUndo WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen InterfaceTests/testTerrainOperationsAreVisibleAndKeepApplyFixedInTheMinimumInspector",
+      "status": "failed",
+      "pid": 35566,
+      "seconds": 4.717,
+      "source_sha256": "3833351174ea1fb82c5e8b74a33af48c83065ee4bf04faf6e83882e9c67a9738",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261111T210513.264576Z-0b5b1c/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 35582,
+          "seconds": 4.428,
+          "log": "<PROJECT>/build/dev/runs/20261111T210513.264576Z-0b5b1c/package-tests.log"
+        }
+      ],
+      "failure": "Compilation stopped before scenarios: a concurrent StructureEncodingMeasurementTests fixture used a dictionary instead of NBTCompound. Its owner fixed the fixture."
+    },
+    {
+      "command": "test JigsawCore StructureSpaceTests StructureMetadataTests ServerWorldTests/testSplitServerDimensionsAreListedFromEveryDimensionAndOpenTheirOwnMetadata ModernWorldTests/testReferencedLocalPlayerSetsCameraAndCatalogReadsTheNewDirectory ModernWorldTests/testNewSpawnIsUsedOnlyInItsDimensionAndPlayerPositionDoesNotCrossDimensions ModernWorldTests/testMissingOrMismatchedLocalProfileKeepsHealthyProfilesAndReportsItsFile InterfaceTests/testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions InterfaceTests/testOperationFormsKeepCommandsFixedAndShowOnlyCurrentParameters InterfaceTests/testPlacementAxisMenusRespectTheInspectorPaddingAtMinimumWidth InterfaceTests/testEditingPanelsFitTheSidePanel ReplacementFormInterfaceTests/testReplaceOriginAndPrepareStayFixedAcrossPropertiesMixturePreviewAndInvalidInput ReplacementFormInterfaceTests/testUnsupportedAndInvalidExpressionsRemainByteExactWhenFormsAreShownAgain PasteWorkflowTests/testExplicitOptionsRepeatOnlyThePreviewAndPreserveDestinationAirAndUndo WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen InterfaceTests/testTerrainOperationsAreVisibleAndKeepApplyFixedInTheMinimumInspector",
+      "status": "failed",
+      "pid": 35884,
+      "seconds": 92.198,
+      "source_sha256": "c302952007928ec8517b9d353f43d7639c127503264541dbcca64e328b3c03ae",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261111T210825.176373Z-734f97/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 35894,
+          "seconds": 27.964,
+          "log": "<PROJECT>/build/dev/runs/20261111T210825.176373Z-734f97/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 70,
+            "passedTests": 69,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 36111,
+          "seconds": 63.783,
+          "log": "<PROJECT>/build/dev/runs/20261111T210825.176373Z-734f97/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 12,
+            "passedTests": 11,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertGreaterThanOrEqual failed: (\"81.5\") is less than (\"96.0\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 12,
+                "testIdentifierString": "WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen",
+                "testName": "testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen()"
+              }
+            ]
+          }
+        }
+      ],
+      "retry_reason": "Repeat the unchanged scenario selection after that compilation fix."
+    },
+    {
+      "command": "test WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+      "status": "passed",
+      "pid": 36299,
+      "seconds": 43.462,
+      "source_sha256": "22b279689e5eff382e230341a0f2867fbb1434f214e300779bb0f6bcb38c7118",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261111T211110.748130Z-6da556/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 36311,
+          "seconds": 43.134,
+          "log": "<PROJECT>/build/dev/runs/20261111T211110.748130Z-6da556/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "retry_reason": "The only UI failure exposed a Paint operation popup shrinking with its selected title; fixed its natural width and checked both window sizes."
+    },
+    {
+      "command": "test WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen",
+      "status": "passed",
+      "pid": 38633,
+      "seconds": 26.125,
+      "source_sha256": "0b98ea0b16c8d28a87ba9309363897fa3c71c5bd773cc1a4704cbd24f00bed1c",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261111T211949.244268Z-fdecaf/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 38652,
+          "seconds": 25.788,
+          "log": "<PROJECT>/build/dev/runs/20261111T211949.244268Z-fdecaf/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "retry_reason": "Resolve uncertainty during snapshot review: assert the entire Paint panel and catalog frames stay unchanged and Search remains visible after both native choices. Production code is unchanged from the preceding successful run."
+    }
+  ],
+  "review": [
+    "All 11 Cleanup operation titles and commands fit 304 pt.",
+    "Replace modes change through native segments without changing selection, document revision or creating a preview.",
+    "Ground/Dome segments work; commands remain fixed, and the seed keeps a complete row.",
+    "Copy options fit 320 pt; block/entity/air flags, spacing and separate transform axes are visible.",
+    "Paint Place/Replace changes the real operation while keeping its frame and catalog position; compact contexts fit both window sizes and pixel scales.",
+    "Reviewed actual offscreen snapshots of Replace, copying, generation, Cleanup and Paint.",
+    "Both Place and Replace preserve the full context and catalog rectangles; the real Search control remains visible inside the catalog."
+  ],
+  "limitations": [
+    "No live window, mouse/focus acceptance or user Play session was opened.",
+    "The optional Jigsaw Release measurement was skipped as designed; no Release build was needed for this UI block."
+  ],
+  "resources_before": {
+    "free_bytes": 219774046208,
+    "build_bytes": 16852062208
+  },
+  "source_files_sha256": {
+    "Modules/Features/Editing/Composition/ClipboardPanel.swift": "3fb4d013df84eafae4f71d2d39af307a83ead7eb9194c1a81e6c91a9b3f0ca9e",
+    "Modules/Features/Editing/Composition/GroundSeparationPanel.swift": "7a35ecb9882c35ddfeb2bb4e8cad47cb6bbcd881c33dee95e0df586f007e4006",
+    "Modules/Features/Editing/Composition/PlacementSettings.swift": "21e54ebb6c9e8996f52d7e1b7293b8113e30bbf2fe18d8ca37856a296c9dc579",
+    "Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift": "fe1411254a12c499e887ccb51bad8ba58872fd3aafb87eeb41d49f1b391f1e0f",
+    "Modules/Features/Editing/Composition/StructureGenerationPanel.swift": "bc73a22e84e7e166010004ef03eaeb851b8a687fe8cf59d6892262cc625292f8",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "31741d6aad17856a00e51ff7b84df5f19579f312c21aee3345b9a086ad1f0f7e",
+    "Modules/Shell/Tests/InterfaceTests.swift": "6dab9a1cbb581f4914a340722761523b52de20f0a21ef94c8a9eae913e5587d7",
+    "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "92be276b66e91eedfba7f5d733c740c02eb3d51aee5d13697a953c2efc9c4b57"
+  },
+  "retained_snapshots": [
+    {
+      "path": "<LOCAL>/attachment-14293d084244",
+      "bytes": 32282,
+      "sha256": "0d7971ada474b8b5b61f4ce657a552c54a89f5a7606cfa57e276c1afbfc73c60"
+    },
+    {
+      "path": "<LOCAL>/attachment-a6b356c6ed62",
+      "bytes": 26806,
+      "sha256": "a91475cbdb67b1156c2c1664a66732f79c6c7b08f286a8810f12381709734e86"
+    },
+    {
+      "path": "<LOCAL>/attachment-b58649e14adc",
+      "bytes": 30435,
+      "sha256": "49790e2c8a6245de85bbf2b109f1755ba7cfa2ec7230c562ff27124140ecbb60"
+    },
+    {
+      "path": "<LOCAL>/attachment-2c4053e9a64e",
+      "bytes": 83164,
+      "sha256": "0f233f3a4a2f056fa8a08b722e2eba73475ca1fe0df9d2c227f98f845c1495d9"
+    }
+  ],
+  "removed_temporary_bytes": {
+    "/private/tmp/structura-operation-review": 23929465,
+    "build/dev/runs/20261111T210825.176373Z-734f97/debug.xcresult": 68790188
+  }
+}

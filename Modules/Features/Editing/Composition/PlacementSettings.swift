@@ -39,19 +39,23 @@ struct PlacementSettings: View {
     }
 
     func copyControls(_ clipboard: BlockClipboard) -> some View {
-        VStack(alignment: .leading, spacing: Appearance.grid) {
+        VStack(alignment: .leading, spacing: Appearance.grid * 2) {
             transforms
             if clipboard.entities?.isEmpty == false {
-                PixelActionGroup {
-                    PixelIconToggle(
-                        "cube", title: "Place blocks", detail: "Include blocks and their saved data in this copy.",
+                HStack(spacing: Appearance.grid * 2) {
+                    Toggle(
+                        "Blocks",
                         isOn: Binding(get: { editing.preview?.placement?.blocks ?? placing.blocks }, set: { editing.setPlacement(blocks: $0) })
-                    ).disabled(reason: placing.creatures ? nil : "Keep blocks or entities enabled")
-                    PixelIconToggle(
-                        "pawprint", title: "Place entities", detail: "Include creatures, vehicles, dropped items and passengers from this copy.",
+                    ).accessibilityLabel("Place blocks").hoverHint("Place blocks\nInclude blocks and their saved data in this copy.")
+                        .disabled(reason: placing.creatures ? nil : "Keep blocks or entities enabled")
+                    Toggle(
+                        "Entities",
                         isOn: Binding(get: { editing.preview?.placement?.creatures ?? placing.creatures }, set: { editing.setPlacement(creatures: $0) })
-                    ).disabled(reason: placing.blocks ? nil : "Keep blocks or entities enabled")
-                }
+                    ).accessibilityLabel("Place entities").hoverHint(
+                        "Place entities\nInclude creatures, vehicles, dropped items and passengers from this copy."
+                    )
+                    .disabled(reason: placing.blocks ? nil : "Keep blocks or entities enabled")
+                }.toggleStyle(PixelToggleStyle())
             }
             if editing.isStamping {
                 HStack(spacing: Appearance.grid) {
@@ -61,7 +65,7 @@ struct PlacementSettings: View {
                         detail: "Distance in blocks between copies while dragging. Each click still places one copy."
                     ).frame(width: 64)
                     Text("blocks").font(Appearance.note)
-                }.padding(.horizontal, Appearance.panelPadding)
+                }
             }
         }.disabled(editing.busy || editing.fileBusy)
     }
@@ -79,6 +83,7 @@ struct PlacementSettings: View {
         let unavailable = editing.preview?.isPlacement == true && !editing.isStamping && !editing.rotationAxes.contains(editing.transformAxis)
         return HStack(spacing: 8) {
             HStack(spacing: 4) {
+                Text("Rotate").font(Appearance.note)
                 PixelPicker(title: "Rotation axis", selection: $editing.transformAxis, values: BlockAxis.allCases)
                     .hoverHint("Rotation axis\nChoose the axis for a quarter turn.")
                 IconActionButton(
@@ -87,6 +92,7 @@ struct PlacementSettings: View {
                 ) { editing.transform(mirror: false) }
             }
             HStack(spacing: 4) {
+                Text("Mirror").font(Appearance.note)
                 PixelPicker(title: "Mirror axis", selection: $editing.mirrorAxis, values: BlockAxis.allCases)
                     .hoverHint("Mirror axis\nChoose the axis to reflect the clipboard copy.")
                 IconActionButton("arrow.left.and.right", title: "Mirror copy", detail: "Reflect the clipboard copy around the chosen axis.") {

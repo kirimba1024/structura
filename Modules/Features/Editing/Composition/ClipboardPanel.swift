@@ -107,8 +107,8 @@ struct PasteOptionsEditor: View {
                 VStack(alignment: .leading, spacing: Appearance.grid * 2) {
                     if let copyControls { copyControls }
                     HStack(spacing: Appearance.grid) {
-                        PixelIconToggle(
-                            "square.dashed", title: "Include air", detail: "Clear destination blocks where the copy contains air.", isOn: $options.includeAir)
+                        Toggle("Include air", isOn: $options.includeAir).toggleStyle(PixelToggleStyle())
+                            .hoverHint("Include air\nClear destination blocks where the copy contains air.")
                         if !editing.isStamping {
                             Text("Copies").font(Appearance.note)
                             PixelIntegerField(
@@ -138,9 +138,9 @@ struct PasteOptionsEditor: View {
     }
 
     private var actions: some View {
-        PixelActionGroup {
-            IconActionButton(
-                "checkmark", title: editing.preview == nil ? "Use options" : "Update preview",
+        HStack(spacing: Appearance.grid) {
+            TextActionButton(
+                editing.preview == nil ? "Use options" : "Update preview",
                 detail: "Validate these clipboard options and update the preview. This changes no document blocks until placement is accepted."
             ) {
                 do {
@@ -159,7 +159,8 @@ struct PasteOptionsEditor: View {
                 options = editing.pasteOptions
                 error = nil
             }
-        }.disabled(reason: editing.busy || editing.fileBusy ? "Wait for the current operation to finish" : nil)
+        }.frame(maxWidth: .infinity, alignment: .leading)
+            .disabled(reason: editing.busy || editing.fileBusy ? "Wait for the current operation to finish" : nil)
             .hoverHint("Paste options\nOrdinary Paste (⌘V) starts with default options. Apply accepts only the preview shown in the scene.")
     }
 

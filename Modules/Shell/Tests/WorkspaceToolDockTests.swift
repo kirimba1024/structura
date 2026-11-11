@@ -932,6 +932,30 @@ private struct CapturedWorkspaceControls: View {
         let initial = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
         let material = try target("Paint material", in: host)
         XCTAssertTrue(initial.contains(material.convert(material.bounds, to: host)))
+        let operation = try XCTUnwrap(descendants(host).compactMap { $0 as? NSPopUpButton }.first { $0.itemTitles == ["Place", "Replace"] })
+        let operationFrame = operation.convert(operation.bounds, to: host)
+        let catalogFrame = try XCTUnwrap(session.sceneOverlayFrames["overlay.context.catalog"])
+        let brushSize = try target("Brush size", in: host)
+        for (title, places) in [("Replace", false), ("Place", true)] {
+            operation.selectItem(withTitle: title)
+            XCTAssertTrue(operation.sendAction(operation.action, to: operation.target))
+            await settle(host)
+            XCTAssertEqual(editing.brushModel.placeBlocks, places)
+            XCTAssertEqual(operation.titleOfSelectedItem, title)
+            XCTAssertEqual(operation.convert(operation.bounds, to: host), operationFrame)
+            XCTAssertGreaterThanOrEqual(operation.bounds.width + 0.5, try XCTUnwrap(operation.cell).cellSize.width)
+            for prefix in ["Paint operation", "Brush size", "Paint material and conditions"] {
+                let control = try target(prefix, in: host)
+                XCTAssertTrue(initial.insetBy(dx: 7, dy: 7).contains(control.convert(control.bounds, to: host)), prefix)
+            }
+            XCTAssertEqual(operation.convert(operation.bounds, to: host).midY, brushSize.convert(brushSize.bounds, to: host).midY, accuracy: 0.5)
+            XCTAssertEqual(session.sceneOverlayFrames["overlay.context"], initial)
+            XCTAssertEqual(session.sceneOverlayFrames["overlay.context.catalog"], catalogFrame)
+            let search = try target("Search resources", in: host)
+            XCTAssertFalse(search.isHiddenOrHasHiddenAncestor)
+            XCTAssertTrue(catalogFrame.contains(search.convert(search.bounds, to: host)))
+            try snapshot(host, name: "paint-operation-" + title.lowercased() + "-1x", scale: 1)
+        }
         let settings = try target("Paint material and conditions", in: host)
         XCTAssertGreaterThanOrEqual(settings.convert(settings.bounds, to: host).minY, initial.minY + 8)
         session.inspectorBrushSettingsShown = true

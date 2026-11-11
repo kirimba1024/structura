@@ -305,14 +305,14 @@ struct WorkspaceInspector: View {
             } else {
                 HStack(spacing: 4) {
                     if session.paletteTab == .blocks {
-                        PixelChoiceToggle(
-                            selection: $editing[dynamicMember: \.brushModel.placeBlocks], values: (true, false),
-                            symbol: { $0 ? "plus" : "paintbrush.pointed" }, title: { $0 ? "Place blocks" : "Replace blocks" },
-                            detail: {
-                                $0
-                                    ? "Add blocks against the pointed face, building outward from the existing surface."
-                                    : "Change the blocks under the pointer without adding a layer in front of the surface."
-                            })
+                        PixelPicker(
+                            title: "Paint operation", selection: $editing[dynamicMember: \.brushModel.placeBlocks], values: [true, false],
+                            label: { $0 ? "Place" : "Replace" }
+                        ).fixedSize().hoverHint(
+                            editing.brushModel.placeBlocks
+                                ? "Place blocks\nAdd blocks against the pointed face, building outward from the existing surface."
+                                : "Replace blocks\nChange the blocks under the pointer without adding a layer in front of the surface."
+                        )
                         Text("Size").font(Appearance.note)
                         PixelIntegerStepper(
                             "Brush size", value: $editing[dynamicMember: \.brushModel.brushWidth], range: 1...33, step: 2,

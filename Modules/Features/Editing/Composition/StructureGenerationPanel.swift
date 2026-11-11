@@ -26,21 +26,19 @@ struct StructureGenerationPanel: View {
 
     private var header: some View {
         @Bindable var generation = editing.generationModel
+        let previewDetail = "Prepare this generation for review. Apply accepts the result even in Immediate mode; Cancel keeps the structure unchanged."
         return VStack(alignment: .leading, spacing: 8) {
-            PixelActionGroup {
-                PixelChoiceToggle(
-                    selection: $generation.selectedGenerator, values: (StructureGenerator.ground, .dome),
-                    symbol: { $0 == .ground ? "mountain.2" : "oval.tophalf.filled" }, title: { $0 == .ground ? "Ground" : "Dome" },
-                    detail: {
-                        $0 == .ground ? "Generate a hanging island beneath this structure." : "Generate a glass shell and sealed base around this structure."
-                    })
-                IconActionButton(
-                    "eye", title: generation.selectedGenerator.rawValue,
-                    detail: "Prepare this generation for review. Apply accepts the result even in Immediate mode; Cancel keeps the structure unchanged."
-                ) { editing.generateStructure(generation.selectedGenerator) }
-                IconActionButton(
-                    "dice", title: "New variation", detail: "Change the seed and preview another shape. Apply accepts one result; Cancel discards it."
-                ) { editing.newGenerationVariation() }.disabled(!editing.hasGenerationPreview)
+            HStack(spacing: Appearance.grid) {
+                PixelSegmentedPicker(
+                    title: "Generator", selection: $generation.selectedGenerator, values: StructureGenerator.allCases,
+                    label: { $0 == .ground ? "Ground" : "Dome" })
+                TextActionButton(
+                    "Preview", detail: previewDetail, hint: generation.selectedGenerator.rawValue + "\n" + previewDetail
+                ) { editing.generateStructure(generation.selectedGenerator) }.fixedSize()
+                TextActionButton(
+                    "New variation", detail: "Change the seed and preview another shape. Apply accepts one result; Cancel discards it.",
+                    disabledReason: editing.hasGenerationPreview ? nil : "Preview this generator first"
+                ) { editing.newGenerationVariation() }.fixedSize()
             }
             HStack(spacing: 4) {
                 Text("Seed").font(Appearance.note)

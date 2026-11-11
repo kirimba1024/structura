@@ -109,6 +109,34 @@ import XCTest
         XCTAssertEqual(editing.selection, selection)
         XCTAssertTrue(editing.materialModel.replaceAll)
         XCTAssertNil(editing.preview)
+        editing.chooseReplacementSource("minecraft:stone")
+        for (index, mode) in ReplaceMatchMode.allCases.enumerated() {
+            editing.materialModel.replaceMatch = mode
+            _ = try await loadedLayout(
+                ReplaceSelectionPanel(session: session, editing: editing, maximumHeight: 360).hoverHints(), size: CGSize(width: 320, height: 360),
+                name: "replace-matching-" + mode.rawValue,
+                inspect: { host in
+                    let choices = try XCTUnwrap(self.reviewDescendants(host).compactMap { $0 as? NSSegmentedControl }.first)
+                    XCTAssertEqual((0..<choices.segmentCount).compactMap { choices.label(forSegment: $0) }, ["Exact state", "All states", "Material"])
+                    XCTAssertEqual(choices.selectedSegment, index)
+                    XCTAssertTrue(host.bounds.insetBy(dx: 7, dy: 7).contains(choices.convert(choices.bounds, to: host)))
+                    let command = try XCTUnwrap(
+                        self.reviewHintTargets(host).first {
+                            $0.accessibilityHelp()?.hasPrefix(editing.brushModel.applyImmediately ? "Replace selected blocks\n" : "Preview replacement\n")
+                                == true
+                        })
+                    XCTAssertGreaterThan(command.bounds.width, Appearance.controlHeight)
+                    XCTAssertEqual(command.bounds.height, Appearance.controlHeight)
+                    let next = (index + 1) % ReplaceMatchMode.allCases.count
+                    choices.selectedSegment = next
+                    XCTAssertTrue(NSApp.sendAction(try XCTUnwrap(choices.action), to: choices.target, from: choices))
+                    XCTAssertEqual(editing.materialModel.replaceMatch, ReplaceMatchMode.allCases[next])
+                    choices.selectedSegment = index
+                    XCTAssertTrue(NSApp.sendAction(try XCTUnwrap(choices.action), to: choices.target, from: choices))
+                    XCTAssertEqual(editing.selection, selection)
+                    XCTAssertNil(editing.preview)
+                })
+        }
         let after = await editing.document.revision
         XCTAssertEqual(after, revision)
         session.closeTools()
@@ -266,6 +294,26 @@ import XCTest
                 }
                 inspect(host)
                 XCTAssertEqual(menus, 2)
+                let action = try XCTUnwrap(
+                    self.reviewHintTargets(host).first {
+                        $0.accessibilityHelp()?.hasPrefix(editing.preview == nil ? "Use options\n" : "Update preview\n") == true
+                    })
+                XCTAssertGreaterThan(action.bounds.width, Appearance.controlHeight)
+                XCTAssertEqual(action.bounds.height, Appearance.controlHeight)
+            })
+        editing.cancel()
+        editing.retainClipboard(fixture.value)
+        editing.paste(stamping: true)
+        await editing.settleCurrentAction()
+        _ = try await loadedLayout(
+            CopyPlacementOptionsPanel(session: session, editing: editing, maximumHeight: 360).background(Appearance.paper),
+            size: CGSize(width: 320, height: 360), name: "copy-options-contents",
+            inspect: { host in
+                for title in ["Place blocks", "Place entities", "Include air", "Copy spacing", "Rotation axis", "Mirror axis"] {
+                    let control = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix(title) == true })
+                    XCTAssertTrue(host.bounds.insetBy(dx: 7, dy: 7).contains(control.convert(control.bounds, to: host)), title)
+                    XCTAssertEqual(control.bounds.height, Appearance.controlHeight, accuracy: 0.5)
+                }
             })
         await session.shutdown()
     }
@@ -296,7 +344,7 @@ import XCTest
         await editing.waitForSelection()
         let size = CGSize(width: 304, height: 320)
         var cleanupFrame: CGRect?
-        for operation in [GroundCleanupOperation.ground, .foliage, .expand, .protectedSpace] {
+        for operation in GroundCleanupOperation.allCases {
             editing.groundModel.cleanupOperation = operation
             _ = try await loadedLayout(
                 GroundSeparationPanel(editing: editing, maximumHeight: size.height).hoverHints()
@@ -306,7 +354,12 @@ import XCTest
                     let command = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(operation.rawValue + "\n") == true })
                     let rect = command.convert(command.bounds, to: host)
                     XCTAssertTrue(host.bounds.contains(rect))
+                    XCTAssertGreaterThan(rect.width, Appearance.controlHeight)
                     if let cleanupFrame { XCTAssertEqual(rect, cleanupFrame) } else { cleanupFrame = rect }
+                    let menu = try XCTUnwrap(
+                        self.reviewDescendants(host).compactMap { $0 as? NSPopUpButton }.first { $0.titleOfSelectedItem == operation.rawValue })
+                    XCTAssertGreaterThanOrEqual(menu.bounds.width + 0.5, try XCTUnwrap(menu.cell).cellSize.width)
+                    XCTAssertTrue(host.bounds.insetBy(dx: 7, dy: 7).contains(menu.convert(menu.bounds, to: host)))
                     XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Keep crops\n") == true }, operation == .foliage)
                     XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Wall thickness · ") == true }, operation == .ground)
                 })
@@ -322,7 +375,21 @@ import XCTest
                     let command = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(generator.rawValue + "\n") == true })
                     let rect = command.convert(command.bounds, to: host)
                     XCTAssertTrue(host.bounds.contains(rect))
+                    XCTAssertGreaterThan(rect.width, Appearance.controlHeight)
                     if let generationFrame { XCTAssertEqual(rect, generationFrame) } else { generationFrame = rect }
+                    let choices = try XCTUnwrap(self.reviewDescendants(host).compactMap { $0 as? NSSegmentedControl }.first)
+                    XCTAssertEqual((0..<choices.segmentCount).compactMap { choices.label(forSegment: $0) }, ["Ground", "Dome"])
+                    XCTAssertEqual(choices.selectedSegment, generator == .ground ? 0 : 1)
+                    let variation = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("New variation\n") == true })
+                    for control in [choices as NSView, command, variation] {
+                        XCTAssertTrue(host.bounds.insetBy(dx: 7, dy: 7).contains(control.convert(control.bounds, to: host)))
+                        XCTAssertEqual(control.bounds.height, Appearance.controlHeight)
+                    }
+                    choices.selectedSegment = generator == .ground ? 1 : 0
+                    XCTAssertTrue(NSApp.sendAction(try XCTUnwrap(choices.action), to: choices.target, from: choices))
+                    XCTAssertEqual(editing.generationModel.selectedGenerator, generator == .ground ? .dome : .ground)
+                    choices.selectedSegment = generator == .ground ? 0 : 1
+                    XCTAssertTrue(NSApp.sendAction(try XCTUnwrap(choices.action), to: choices.target, from: choices))
                     XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Glass · ") == true }, generator == .dome)
                     XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Depth · ") == true }, generator == .ground)
                     XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Terrain reach · ") == true }, generator == .dome)
@@ -607,6 +674,8 @@ import XCTest
             })
         await fixture.session.shutdown()
     }
+
+    private func reviewDescendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(reviewDescendants) }
 
     private func reviewHintTargets(_ view: NSView) -> [HoverHintTarget] {
         if let target = view as? HoverHintTarget { return [target] }

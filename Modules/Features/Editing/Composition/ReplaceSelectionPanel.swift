@@ -38,16 +38,19 @@ struct ReplaceSelectionPanel: View {
     }
 
     var body: some View {
+        let actionTitle = editing.brushModel.applyImmediately ? "Replace selected blocks" : "Preview replacement"
+        let actionDetail =
+            editing.brushModel.applyImmediately
+            ? "Accept this replacement in memory. Undo restores the previous contents; Save writes the file."
+            : "Prepare this replacement for review. Apply accepts it and Cancel discards it. Changing a parameter updates this preview."
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: Appearance.grid) {
-                IconActionButton(
-                    "arrow.triangle.2.circlepath", title: editing.brushModel.applyImmediately ? "Replace selected blocks" : "Preview replacement",
-                    detail: editing.brushModel.applyImmediately
-                        ? "Accept this replacement in memory. Undo restores the previous contents; Save writes the file."
-                        : "Prepare this replacement for review. Apply accepts it and Cancel discards it. Changing a parameter updates this preview.",
-                    disabledReason: unavailable
-                ) { editing.proposeReplacement() }.workspaceToolFrame("control.replace.prepare")
+                TextActionButton(
+                    editing.brushModel.applyImmediately ? "Replace" : "Preview",
+                    detail: actionDetail, disabledReason: unavailable, hint: actionTitle + "\n" + actionDetail
+                ) { editing.proposeReplacement() }.fixedSize().workspaceToolFrame("control.replace.prepare")
                 Text(editing.selection?.description ?? "Select a region").font(Appearance.note).lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .hoverHint("Replacement area\n" + (editing.selection?.description ?? "Choose blocks or a region in the scene."))
                 IconActionButton(
                     "curlybraces", title: "Block expressions", detail: "Show the exact source and destination identifiers without changing them.",
@@ -60,10 +63,10 @@ struct ReplaceSelectionPanel: View {
                     source
                     HStack(spacing: Appearance.grid) {
                         Text("To").font(Appearance.note)
-                        IconActionButton(
-                            "eraser", title: "Air", detail: "Clear matching blocks in the selected area.",
-                            selected: editing.materialModel.replacement.blockIdentifier == "minecraft:air" && editing.materialModel.replacement.mixture.isEmpty
-                        ) { editing.chooseReplacementMaterial("minecraft:air") }.accessibilityLabel("Replace with Air")
+                        Button("Air") { editing.chooseReplacementMaterial("minecraft:air") }
+                            .buttonStyle(PixelButtonStyle(selected: replacesWithAir))
+                            .hoverHint("Air\nClear matching blocks in the selected area.").accessibilityLabel("Replace with Air")
+                            .accessibilityAddTraits(replacesWithAir ? .isSelected : [])
                     }
                     BlockMixturePanel(
                         identifier: $editing[dynamicMember: \.materialModel.replacement.blockIdentifier],
@@ -107,10 +110,10 @@ struct ReplaceSelectionPanel: View {
         VStack(alignment: .leading, spacing: Appearance.grid) {
             Text("From").font(Appearance.note)
             HStack(spacing: Appearance.grid) {
-                IconActionButton(
-                    "square.stack.3d.up", title: "All blocks", detail: "Match every block in the selected area, including air.",
-                    selected: editing.materialModel.replaceAll
-                ) { editing.materialModel.replaceAll = true }.accessibilityLabel("Replace from All")
+                Button("All blocks") { editing.materialModel.replaceAll = true }
+                    .buttonStyle(PixelButtonStyle(selected: editing.materialModel.replaceAll))
+                    .hoverHint("All blocks\nMatch every block in the selected area, including air.")
+                    .accessibilityLabel("Replace from All").accessibilityAddTraits(editing.materialModel.replaceAll ? .isSelected : [])
                 ResourcePicker(
                     identifier: Binding(get: { editing.materialModel.replaceIdentifier }, set: { editing.chooseReplacementSource($0) }),
                     materials: editing.exportMaterials, kind: "block", catalogFirst: true, showsIdentifier: false,
@@ -122,11 +125,10 @@ struct ReplaceSelectionPanel: View {
             }
             if !editing.materialModel.replaceAll {
                 HStack(spacing: Appearance.grid) {
-                    ForEach(ReplaceMatchMode.allCases, id: \.self) { mode in
-                        IconActionButton(symbol(mode), title: mode.rawValue, detail: detail(mode), selected: editing.materialModel.replaceMatch == mode) {
-                            editing.materialModel.replaceMatch = mode
-                        }
-                    }
+                    PixelSegmentedPicker(
+                        title: "Source matching", selection: $editing[dynamicMember: \.materialModel.replaceMatch],
+                        values: ReplaceMatchMode.allCases, label: { $0.rawValue }
+                    ).fixedSize()
                     if editing.materialModel.replaceMatch == .exactState {
                         IconActionButton(
                             "slider.horizontal.3", title: "Source properties", detail: "Choose the saved properties that must match exactly.",
@@ -134,6 +136,8 @@ struct ReplaceSelectionPanel: View {
                         ) { sourceProperties.toggle() }
                     }
                 }
+                Text(matchSummary).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
+                    .hoverHint(detail(editing.materialModel.replaceMatch))
                 if sourceProperties, editing.materialModel.replaceMatch == .exactState {
                     BlockStateFields(identifier: $editing[dynamicMember: \.materialModel.replaceIdentifier], materials: editing.exportMaterials)
                 }
@@ -141,11 +145,15 @@ struct ReplaceSelectionPanel: View {
         }
     }
 
-    private func symbol(_ mode: ReplaceMatchMode) -> String {
-        switch mode {
-        case .exactState: "equal.square"
-        case .allStates: "square.stack"
-        case .material: "paintpalette"
+    private var replacesWithAir: Bool {
+        editing.materialModel.replacement.blockIdentifier == "minecraft:air" && editing.materialModel.replacement.mixture.isEmpty
+    }
+
+    private var matchSummary: String {
+        switch editing.materialModel.replaceMatch {
+        case .exactState: "Match the source block and its saved properties."
+        case .allStates: "Match this block with any properties."
+        case .material: "Preserve compatible properties and supported block data."
         }
     }
 

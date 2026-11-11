@@ -14,10 +14,10 @@ struct GroundSeparationPanel: View {
                 PixelPicker(
                     title: "Cleanup operation", selection: $editing[dynamicMember: \.groundModel.cleanupOperation], values: GroundCleanupOperation.allCases
                 ).frame(maxWidth: .infinity)
-                IconActionButton(
-                    createsCopy ? "doc.on.doc" : editing.brushModel.applyImmediately ? "checkmark" : "eye",
-                    title: editing.groundModel.cleanupOperation.rawValue, detail: actionDetail
-                ) { run() }
+                TextActionButton(
+                    actionTitle, detail: actionDetail, expands: true,
+                    hint: editing.groundModel.cleanupOperation.rawValue + "\n" + actionDetail
+                ) { run() }.frame(width: Appearance.controlHeight * 3)
             }.padding(Appearance.panelPadding)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             ContentSizedScrollView(maximumHeight: max(28, maximumHeight - Appearance.controlHeight - Appearance.panelPadding * 2 - 1)) {
@@ -45,8 +45,8 @@ struct GroundSeparationPanel: View {
             MaterialChoices(
                 title: "Also remove", symbol: "eraser", expression: $editing[dynamicMember: \.groundModel.groundRemove], materials: editing.exportMaterials)
         case .foliage:
-            PixelIconToggle(
-                "carrot", title: "Keep crops", detail: "Preserve crops when removing foliage.", isOn: $editing[dynamicMember: \.groundModel.keepCrops])
+            Toggle("Keep crops", isOn: $editing[dynamicMember: \.groundModel.keepCrops])
+                .toggleStyle(PixelToggleStyle()).hoverHint("Keep crops\nPreserve crops when removing foliage.")
         case .replaceLayer, .eraseLayer:
             GroundLayerPanel(editing: editing, showsActions: false, replacing: editing.groundModel.cleanupOperation == .replaceLayer)
         case .protectedSpace:
@@ -64,6 +64,11 @@ struct GroundSeparationPanel: View {
             }
         case .largestPart, .smallParts, .blockCleanup, .clipboardCleanup: EmptyView()
         }
+    }
+
+    private var actionTitle: String {
+        if createsCopy { return "Copy" }
+        return editing.brushModel.applyImmediately ? "Run" : "Preview"
     }
 
     private var unavailable: String? {
