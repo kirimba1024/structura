@@ -60,7 +60,7 @@ package enum LegacyDraftImport {
         }
         let bytes = try bounded(bundle.appendingPathComponent("base.nbt"))
         let root = try StructureFormat.decode(bytes, text: false)
-        try StructureFormat.writeRoot(recovered(root, record: record, patch: patch), to: output)
+        try StructureFormat.writeRoot(recovered(root, record: record, patch: patch), to: output, publication: .create)
     }
 
     package static func recovered(_ root: NBT, record: [String: Any], patch: [String: Any]) throws -> NBT {

@@ -32,7 +32,7 @@ package struct ObjectSearchTarget: Equatable, Sendable {
     func matches(_ entity: WorldEntity) -> Bool {
         switch kind {
         case .entity: entity.id == id
-        case .item: entity.id == "minecraft:item" && entity.data["Item"]?["id"]?.text == id
+        case .item: entity.id == "minecraft:item" && entity.referenceIdentifier == id
         case .block: false
         }
     }
@@ -202,7 +202,7 @@ package enum ObjectSearch {
                     guard kinds.contains(entity.id == "minecraft:item" ? .items : .creatures),
                         target?.matches(entity) ?? true,
                         matches(
-                            entity.id + " " + ObjectNames.label(entity) + " " + (entity.data["Item"]?["id"]?.text ?? "") + " "
+                            entity.id + " " + ObjectNames.label(entity) + " " + entity.referenceIdentifier + " "
                                 + (EntityIdentity(entity.data)?.uuid.uuidString ?? ""), words: words)
                     else { continue }
                     let block = BlockPosition(x: Int(floor(entity.position.x)), y: Int(floor(entity.position.y)), z: Int(floor(entity.position.z)))

@@ -10,6 +10,52 @@ import XCTest
 @testable import WorldModel
 
 final class ObjectSearchTests: XCTestCase {
+    @MainActor func testDroppedItemSchemaAndNamespaceMatchTheSameIDsInAlgorithmAndSession() async throws {
+        try await checkDroppedItemIdentifiers()
+    }
+
+    @MainActor private func checkDroppedItemIdentifiers() async throws {
+        let identifiers = ["minecraft:diamond", "example:diamond"]
+        var value = try column(.init(x: 0, z: 0), chests: [])
+        var roots: [NBT] = []
+        for identifier in identifiers {
+            for key in ["Item", "item"] {
+                roots.append(
+                    .compound([
+                        "id": .string("minecraft:item"), "Pos": .list(type: 6, [.double(Double(roots.count) + 1.5), .double(2), .double(3.5)]),
+                        key: .compound(["id": .string(identifier), "count": .int(1), "Foreign": .short(300)]),
+                    ]))
+            }
+        }
+        value.entities = try WorldEntity.read(.list(type: 10, roots))
+        let original = value
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/item-schema-search")) { address in
+            address == original.address ? DocumentSource(column: original, digest: Data([1])) : nil
+        }
+        let session = ObjectSearchSession(document: document)
+        session.inSelection = true
+        let region = BlockSelection(.zero, .init(x: 15, y: 15, z: 15))
+        for identifier in identifiers {
+            let expected = original.entities.filter { $0.referenceIdentifier == identifier }.map(\.data)
+            let target = ObjectSearchTarget(id: identifier, kind: .item)
+            let exact = try ObjectSearch.search([original], text: "", kind: .items, target: target)
+            let text = try ObjectSearch.search([original], text: identifier, kind: .items)
+            XCTAssertEqual(exact.matches.compactMap { $0.entity?.data }, expected)
+            XCTAssertEqual(text.matches.compactMap { $0.entity?.data }, expected)
+            XCTAssertEqual(try ObjectSearch.search([original], text: identifier, kind: .creatures).total, 0)
+            session.chooseTarget(target, kinds: [.items])
+            session.find(selection: region, cells: nil, center: .zero)
+            await session.waitUntilIdle()
+            XCTAssertEqual(session.result?.total, 2)
+            session.text = identifier
+            session.find(selection: region, cells: nil, center: .zero)
+            await session.waitUntilIdle()
+            XCTAssertEqual(session.result?.matches.compactMap { $0.entity?.data }, expected)
+        }
+        let revision = await document.revision
+        XCTAssertEqual(revision, 0)
+    }
+
     @MainActor func testCatalogFindUsesExactResourceIDsBeforeCountingAndManualTextOrUUIDRestoresTextSearch() async throws {
         var indices = [UInt16](repeating: 0, count: 4096)
         indices[0] = 1

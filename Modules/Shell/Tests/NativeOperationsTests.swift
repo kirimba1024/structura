@@ -209,15 +209,27 @@ final class NativeOperationsTests: XCTestCase {
         XCTAssertGreaterThan(MDLAsset(url: folder.appendingPathComponent("Stone.usdz")).count, 0)
 
         let obj = try export("My stone.obj")
-        XCTAssertEqual(obj.files.map(\.lastPathComponent), ["My-stone-textures", "My-stone.mtl", "My stone.obj"])
-        XCTAssertTrue(try String(contentsOf: folder.appendingPathComponent("My stone.obj"), encoding: .utf8).hasPrefix("mtllib My-stone.mtl\n"))
+        let companions = ModelExport.Companions(folder.appendingPathComponent("My stone.obj"))
+        XCTAssertEqual(obj.files.map(\.lastPathComponent), [companions.textures.lastPathComponent, companions.materials.lastPathComponent, "My stone.obj"])
         XCTAssertTrue(
-            try String(contentsOf: folder.appendingPathComponent("My-stone.mtl"), encoding: .utf8).contains("map_Kd My-stone-textures/texture-0.png\n"))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("My-stone-textures/texture-0.png").path))
-        XCTAssertGreaterThan(MDLAsset(url: folder.appendingPathComponent("My stone.obj")).count, 0)
+            try String(contentsOf: folder.appendingPathComponent("My stone.obj"), encoding: .utf8).contains(
+                "mtllib " + companions.materials.lastPathComponent + "\n"))
+        XCTAssertTrue(
+            try String(contentsOf: companions.materials, encoding: .utf8).contains("map_Kd " + companions.textures.lastPathComponent + "/texture-0.png\n"))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: companions.textures.appendingPathComponent("texture-0.png").path))
+        let imported = MDLAsset(url: folder.appendingPathComponent("My stone.obj"))
+        XCTAssertGreaterThan(imported.count, 0)
+        imported.loadTextures()
+        let meshes = imported.childObjects(of: MDLMesh.self).compactMap { $0 as? MDLMesh }
+        XCTAssertTrue(
+            meshes.contains { mesh in
+                (mesh.submeshes as? [MDLSubmesh] ?? []).contains { part in
+                    (part.material?.properties(with: .baseColor) ?? []).contains { $0.textureSamplerValue?.texture != nil }
+                }
+            })
         XCTAssertThrowsError(try export("My stone.obj"))
         XCTAssertNoThrow(try export("My stone.obj", replacing: true))
-        try Data("notes".utf8).write(to: folder.appendingPathComponent("My-stone-textures/notes.txt"))
+        try Data("notes".utf8).write(to: companions.textures.appendingPathComponent("notes.txt"))
         XCTAssertThrowsError(try export("My stone.obj", replacing: true)) { XCTAssertTrue($0.localizedDescription.contains("holds other files")) }
 
         _ = try export("Stone.glb")
@@ -238,7 +250,12 @@ final class NativeOperationsTests: XCTestCase {
         let empty = BlockClipboard(dataVersion: 3955, size: SIMD3(1, 1, 1), palette: [BlockState.air], indices: [0], objects: [])
         XCTAssertThrowsError(try ModelExport.write(empty, materials: materials, to: folder.appendingPathComponent("Air.glb"), strict: true, replacing: false))
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
-        XCTAssertEqual(names, ["My stone.obj", "My-stone-textures", "My-stone.mtl", "Stone.glb", "Stone.stl", "Stone.usdz", "Stone.vox"])
+        XCTAssertEqual(
+            names,
+            [
+                "My stone.obj", companions.textures.lastPathComponent, companions.materials.lastPathComponent, "Stone.glb", "Stone.stl", "Stone.usdz",
+                "Stone.vox",
+            ].sorted())
         XCTAssertThrowsError(try BatchRequest(["publish", "--input", "a.nbt", "--output", "b"]))
         XCTAssertThrowsError(try BatchRequest(["export", "--input", "a.nbt", "--output", "b.glb", "--formats", "complete"]))
     }

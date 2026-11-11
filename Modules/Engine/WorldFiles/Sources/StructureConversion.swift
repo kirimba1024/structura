@@ -17,7 +17,7 @@ package struct ConversionResult: Codable, Sendable {
 package enum StructureConversion {
     package static func convert(
         _ input: URL, to output: URL, strict: Bool = true, sourceDataVersion: Int? = nil, targetDataVersion: Int? = nil, region: String? = nil,
-        paletteIndex: Int = 0
+        paletteIndex: Int = 0, publication: DurableFile.Publication = .replace
     ) throws -> ConversionResult {
         guard targetDataVersion == nil || targetDataVersion == MinecraftTarget.dataVersion else {
             throw WorldError.invalid("Version upgrade currently targets Java \(MinecraftTarget.name) (DataVersion \(MinecraftTarget.dataVersion))")
@@ -33,14 +33,18 @@ package enum StructureConversion {
         if root["format_version"] != nil {
             let source = try BedrockDocument(root)
             if output.pathExtension.lowercased() == "mcstructure" {
-                try StructureFormat.writeRoot(root, to: output)
+                try StructureFormat.writeRoot(root, to: output, publication: publication)
                 return ConversionResult(warnings: [], output: output.path)
             }
             let value = try source.clipboard(allowLoss: !strict)
             let textRoot = textOutput ? try StructureFormat.root(value, spongeVersion: nil) : nil
             let warnings = source.warnings + (textRoot.map(StructureConversionLoss.textWarnings) ?? [])
             guard !strict || warnings.isEmpty else { throw WorldError.invalid("Strict conversion refused: " + warnings.joined(separator: "; ")) }
-            if let textRoot { try StructureFormat.writeRoot(textRoot, to: output) } else { try StructureFormat.write(value, to: output) }
+            if let textRoot {
+                try StructureFormat.writeRoot(textRoot, to: output, publication: publication)
+            } else {
+                try StructureFormat.write(value, to: output, publication: publication)
+            }
             return ConversionResult(warnings: warnings, output: output.path)
         }
         let sponge = root["Schematic"] ?? root
@@ -63,7 +67,7 @@ package enum StructureConversion {
             let fullRoot = StructureFormat.fullRoot(root, blocks: blocks)
             let warnings = textOutput ? StructureConversionLoss.textWarnings(fullRoot) : []
             guard !strict || warnings.isEmpty else { throw WorldError.invalid("Strict conversion refused: " + warnings.joined(separator: "; ")) }
-            try StructureFormat.writeRoot(fullRoot, to: output)
+            try StructureFormat.writeRoot(fullRoot, to: output, publication: publication)
             return ConversionResult(warnings: warnings, output: output.path)
         }
         var value = try StructureFormat.read(root, blocks: blocks, sourceDataVersion: sourceDataVersion, region: region, paletteIndex: paletteIndex)
@@ -85,11 +89,11 @@ package enum StructureConversion {
         if bedrock {
             let generated = try BedrockDocument.root(value, allowLoss: !strict)
             for warning in try BedrockDocument(generated).warnings where !warnings.contains(warning) { warnings.append(warning) }
-            try StructureFormat.writeRoot(generated, to: output)
+            try StructureFormat.writeRoot(generated, to: output, publication: publication)
         } else if let textRoot {
-            try StructureFormat.writeRoot(textRoot, to: output)
+            try StructureFormat.writeRoot(textRoot, to: output, publication: publication)
         } else {
-            try StructureFormat.write(value, to: output)
+            try StructureFormat.write(value, to: output, publication: publication)
         }
         return ConversionResult(warnings: warnings, output: output.path)
     }

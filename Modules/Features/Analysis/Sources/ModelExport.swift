@@ -1,4 +1,5 @@
 import Assets
+import CryptoKit
 import FileIO
 import Foundation
 import Meshing
@@ -35,15 +36,23 @@ package struct ModelExportResult: Sendable {
 }
 
 package enum ModelExport {
+    private static let ownerFile = ".structura-owner"
+
     package struct Companions {
         package let materials: URL
         package let textures: URL
+        let owner: Data
 
         package init(_ model: URL) {
-            let stem = model.deletingPathExtension().lastPathComponent
-            let base = String(stem.map { $0.isWhitespace || "#\\/".contains($0) ? "-" : $0 })
+            let name = model.lastPathComponent
+            let encoded = name.utf8.map { byte in
+                (48...57).contains(byte) || (65...90).contains(byte) || (97...122).contains(byte) || [45, 46].contains(byte)
+                    ? String(UnicodeScalar(byte)) : String(format: "_%02X", byte)
+            }.joined()
+            let base = encoded.utf8.count <= 200 ? encoded : "_long-" + SHA256.hash(data: Data(name.utf8)).map { String(format: "%02x", $0) }.joined()
             materials = model.deletingLastPathComponent().appendingPathComponent(base + ".mtl")
             textures = model.deletingLastPathComponent().appendingPathComponent(base + "-textures")
+            owner = Data(("# Structura OBJ owner " + Data(name.utf8).base64EncodedString() + "\n").utf8)
         }
     }
 
@@ -56,10 +65,22 @@ package enum ModelExport {
         let parent = file.deletingLastPathComponent()
         let companions = format == .obj ? Companions(file) : nil
         let targets = (companions.map { [$0.textures, $0.materials] } ?? []) + [file]
+        let modelExists = try fileType(file) != nil
+        let replacesModel = replacing && modelExists
+        var replacements: Set<URL> = replacesModel ? [file] : []
+        let allowsCompanionReplacement: Bool
+        if let companions, replacing {
+            allowsCompanionReplacement = modelExists ? try hasOwner(file, owner: companions.owner) : true
+            if allowsCompanionReplacement {
+                for target in [companions.textures, companions.materials] where try fileType(target) != nil { replacements.insert(target) }
+            }
+        } else {
+            allowsCompanionReplacement = false
+        }
         if !replacing, let existing = targets.first(where: { manager.fileExists(atPath: $0.path) }) {
             throw WorldError.invalid("\(existing.lastPathComponent) already exists; choose a new destination")
         }
-        if let folder = companions?.textures { try checkTextureFolder(folder) }
+        if let companions { try checkCompanions(companions, model: file, replacing: allowsCompanionReplacement) }
         let staging = parent.appendingPathComponent(".structura-export-" + UUID().uuidString)
         try manager.createDirectory(at: staging, withIntermediateDirectories: false)
         defer { try? manager.removeItem(at: staging) }
@@ -97,23 +118,57 @@ package enum ModelExport {
                 try writeOBJ(mesh, textures: textures, opacity: opacity, to: staged, companions: companions, staging: staging)
             }
         }
-        if let folder = companions?.textures { try checkTextureFolder(folder) }
-        try ExportPublication.install(targets, from: staging, replacing: replacing)
+        if let companions { try checkCompanions(companions, model: file, replacing: allowsCompanionReplacement) }
+        try ExportPublication.install(targets, from: staging, replacing: replacements)
         return ModelExportResult(files: targets, simplified: simplified, loss: format.loss)
     }
 
     package static func textureName(_ id: Int) -> String { id == -1 ? "objects.png" : "texture-\(id).png" }
     package static func opacityName(_ id: Int) -> String { id == -1 ? "objects-opacity.png" : "texture-\(id)-opacity.png" }
 
-    private static func checkTextureFolder(_ folder: URL) throws {
+    private static func fileType(_ file: URL) throws -> FileAttributeType? {
+        do { return try FileManager.default.attributesOfItem(atPath: file.path)[.type] as? FileAttributeType } catch let error as CocoaError
+            where error.code == .fileReadNoSuchFile
+        { return nil }
+    }
+
+    private static func hasOwner(_ file: URL, owner: Data) throws -> Bool {
+        guard try fileType(file) == .typeRegular else { return false }
+        let handle = try FileHandle(forReadingFrom: file)
+        defer { try? handle.close() }
+        return try handle.read(upToCount: owner.count) == owner
+    }
+
+    private static func checkCompanions(_ companions: Companions, model: URL, replacing: Bool) throws {
+        let modelMatches: Bool
+        if try fileType(model) == nil { modelMatches = true } else { modelMatches = try hasOwner(model, owner: companions.owner) }
+        for file in [companions.materials, companions.textures] where try fileType(file) != nil {
+            guard replacing, modelMatches else {
+                throw WorldError.invalid("\(file.lastPathComponent) belongs to another export; choose a new destination")
+            }
+            if file == companions.materials {
+                guard try hasOwner(file, owner: companions.owner) else {
+                    throw WorldError.invalid("\(file.lastPathComponent) is not owned by this model; choose a new destination")
+                }
+            } else {
+                try checkTextureFolder(file, owner: companions.owner)
+            }
+        }
+    }
+
+    private static func checkTextureFolder(_ folder: URL, owner: Data) throws {
         let manager = FileManager.default
         let conflict = WorldError.invalid("\(folder.lastPathComponent) holds other files or links; choose another name")
         let attributes: [FileAttributeKey: Any]
         do { attributes = try manager.attributesOfItem(atPath: folder.path) } catch let error as CocoaError where error.code == .fileReadNoSuchFile { return }
         guard attributes[.type] as? FileAttributeType == .typeDirectory else { throw conflict }
+        let marker = folder.appendingPathComponent(ownerFile)
+        guard try hasOwner(marker, owner: owner), try BoundedFile.read(marker, limit: owner.count, reason: conflict.localizedDescription) == owner else {
+            throw conflict
+        }
         for file in try manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) {
             let type = try manager.attributesOfItem(atPath: file.path)[.type] as? FileAttributeType
-            guard type == .typeRegular, isTextureFile(file.lastPathComponent) else { throw conflict }
+            guard type == .typeRegular, file.lastPathComponent == ownerFile || isTextureFile(file.lastPathComponent) else { throw conflict }
         }
     }
 
@@ -140,12 +195,13 @@ package enum ModelExport {
 
     private static func writeOBJ(_ mesh: SurfaceMesh, textures: [Int: Data], opacity: [Int: Data], to file: URL, companions: Companions, staging: URL) throws {
         let folder = companions.textures.lastPathComponent
+        try DurableFile.write(companions.owner, to: staging.appendingPathComponent(folder).appendingPathComponent(ownerFile))
         for (id, data) in textures { try DurableFile.write(data, to: staging.appendingPathComponent(folder).appendingPathComponent(textureName(id))) }
         for (id, data) in opacity { try DurableFile.write(data, to: staging.appendingPathComponent(folder).appendingPathComponent(opacityName(id))) }
         let obj = try ExportFile(file)
-        var mtl = ""
+        var mtl = String(decoding: companions.owner, as: UTF8.self)
         var names: [String: String] = [:]
-        try obj.write("mtllib \(companions.materials.lastPathComponent)\no Structura\n")
+        try obj.write(String(decoding: companions.owner, as: UTF8.self) + "mtllib \(companions.materials.lastPathComponent)\no Structura\n")
         for (index, face) in mesh.faces.enumerated() {
             let key = "\(face.texture):\(face.color):\(face.material.emissive):\(face.material.shaded)"
             let name: String

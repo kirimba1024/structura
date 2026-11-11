@@ -167,6 +167,6 @@ package enum LegacyProjectImport {
         }
         let entities = try LegacyProjectReader.json(entityBytes)
         let recovered = try LegacyDraftImport.recovered(.compound(root), record: record, patch: ["cells": cells, "entities": entities["entities"] ?? [:]])
-        try StructureFormat.writeRoot(recovered, to: output)
+        try StructureFormat.writeRoot(recovered, to: output, publication: .create)
     }
 }

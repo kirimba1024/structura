@@ -82,11 +82,11 @@ package struct StructureSource: Sendable {
         return ChunkSource(compression: 0, payload: digest + Data("\(address.x),\(address.z):\(region ?? "*"):\(paletteIndex)".utf8))
     }
 
-    package func export(_ value: BlockClipboard, to destination: URL, extent: BlockSelection? = nil) throws {
+    package func export(_ value: BlockClipboard, to destination: URL, extent: BlockSelection? = nil, publication: DurableFile.Publication = .replace) throws {
         guard destination.standardizedFileURL.resolvingSymlinksInPath() != file.standardizedFileURL.resolvingSymlinksInPath() else {
             throw WorldError.invalid("Choose a new file for Export")
         }
-        try DurableFile.write(encoded(value, to: destination, extent: extent, output: .game), to: destination)
+        try DurableFile.write(encoded(value, to: destination, extent: extent, output: .game), to: destination, publication: publication)
     }
 
     package func encoded(_ value: BlockClipboard, to destination: URL, extent: BlockSelection? = nil, output: StructureOutput = .document) throws -> Data {
@@ -158,8 +158,10 @@ package struct StructureSource: Sendable {
                     (extent?.lower.z ?? bounds.lower.z) - bounds.lower.z))
         }
         let originalSponge = (root["Schematic"] ?? root)["Version"] != nil
-        guard destination.pathExtension.lowercased() == "snbt" || originalSponge == (destination.pathExtension.lowercased() == "schem") else {
-            throw WorldError.invalid("Export preserves the original format. Use Copy and Export to convert selected blocks")
+        let destinations = originalSponge ? ["schem", "snbt"] : ["nbt", "snbt"]
+        guard destinations.contains(destination.pathExtension.lowercased()) else {
+            throw WorldError.invalid(
+                "This edit preserves its container; choose \(destinations.map { "." + $0 }.joined(separator: " or ")). Use convert to change formats")
         }
         let generated = try StructureFormat.root(value, spongeVersion: originalSponge ? (root["Schematic"] ?? root)["Version"]?.integer : nil)
         func merge(_ old: NBT, _ new: NBT) -> NBT {

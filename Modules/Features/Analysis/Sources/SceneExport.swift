@@ -7,7 +7,16 @@ import WorldModel
 import simd
 
 package enum SceneExport {
-    package static func glb(_ mesh: SurfaceMesh, textures: [Int: Data], to file: URL) throws {
+    package static func glbVertexBytes(_ faces: Int, limit: Int) throws -> Int {
+        let limit = min(limit, USDZArchive.limit)
+        guard limit >= 32, faces >= 0, faces <= (limit - 32) / 288 else { throw ExportTooLarge(format: "GLB", limit: limit) }
+        return faces * 288
+    }
+
+    package static func glb(_ mesh: SurfaceMesh, textures: [Int: Data], to file: URL, limit: Int = USDZArchive.limit) throws {
+        let limit = min(limit, USDZArchive.limit)
+        let vertexBytes = try glbVertexBytes(mesh.faces.count, limit: limit)
+        var remaining = limit - 32 - vertexBytes
         var bytes = Data()
         var views: [[String: Any]] = []
         var accessors: [[String: Any]] = []
@@ -26,6 +35,9 @@ package enum SceneExport {
         }
         for texture in Set(mesh.faces.map(\.texture)).sorted() {
             guard let data = textures[texture] else { throw WorldError.invalid("GLB texture is missing") }
+            let padding = (4 - data.count % 4) % 4
+            guard data.count <= remaining, padding <= remaining - data.count else { throw ExportTooLarge(format: "GLB", limit: limit) }
+            remaining -= data.count + padding
             imageIDs[texture] = images.count
             images.append(["bufferView": appendView(data), "mimeType": "image/png"])
         }
@@ -33,7 +45,6 @@ package enum SceneExport {
         for key in groups.keys.sorted() {
             let faces = groups[key]!
             let first = faces[0]
-            guard bytes.count + faces.count * 288 < USDZArchive.limit else { throw ExportTooLarge(format: "GLB", limit: USDZArchive.limit) }
             var vertices = Data()
             var minimum = SIMD3<Float>(repeating: .infinity)
             var maximum = SIMD3<Float>(repeating: -.infinity)
@@ -89,7 +100,7 @@ package enum SceneExport {
         if mesh.faces.contains(where: { $0.material.emissive || !$0.material.shaded }) { root["extensionsUsed"] = ["KHR_materials_unlit"] }
         var json = try JSONSerialization.data(withJSONObject: root, options: [.sortedKeys])
         while json.count % 4 != 0 { json.append(32) }
-        guard bytes.count + json.count < USDZArchive.limit else { throw ExportTooLarge(format: "GLB", limit: USDZArchive.limit) }
+        guard json.count <= limit - 28, bytes.count <= limit - 28 - json.count else { throw ExportTooLarge(format: "GLB", limit: limit) }
         var result = Data()
         for n: UInt32 in [0x4654_6c67, 2, UInt32(28 + json.count + bytes.count), UInt32(json.count), 0x4e4f_534a] { result.appendLittleEndian(n) }
         result.append(json)

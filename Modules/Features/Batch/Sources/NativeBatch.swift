@@ -29,7 +29,7 @@ package struct NativeBatch {
             let result = try await pool.run {
                 try StructureConversion.convert(
                     request.input, to: request.output, strict: request.strict, sourceDataVersion: request.sourceDataVersion,
-                    targetDataVersion: request.targetDataVersion, region: request.region, paletteIndex: request.paletteIndex)
+                    targetDataVersion: request.targetDataVersion, region: request.region, paletteIndex: request.paletteIndex, publication: .create)
             }
             return try encode(result)
         }
@@ -76,7 +76,11 @@ package struct NativeBatch {
             let extent = (source?.bounds ?? selection).union(edit.selection)
             let result = try await document.copy(extent, id: UUID())
             try await pool.run {
-                if let source { try source.export(result, to: request.output, extent: extent) } else { try StructureFormat.write(result, to: request.output) }
+                if let source {
+                    try source.export(result, to: request.output, extent: extent, publication: .create)
+                } else {
+                    try StructureFormat.write(result, to: request.output, publication: .create)
+                }
             }
         case .cleanup, .trim:
             let value = try await selectionValue()
@@ -86,9 +90,9 @@ package struct NativeBatch {
             try await pool.run {
                 if let source {
                     let extent = result.value.selection(at: selection.lower + result.offset)
-                    try source.export(result.value, to: request.output, extent: extent)
+                    try source.export(result.value, to: request.output, extent: extent, publication: .create)
                 } else {
-                    try StructureFormat.write(result.value, to: request.output)
+                    try StructureFormat.write(result.value, to: request.output, publication: .create)
                 }
             }
         case .analyze:
@@ -101,12 +105,12 @@ package struct NativeBatch {
                 return (value: report, issues: materials?.resourceIssues ?? [])
             }
             warnings = report.issues
-            try await pool.run { try DurableFile.write(Data(encode(report.value).utf8), to: request.output) }
+            try await pool.run { try DurableFile.write(Data(encode(report.value).utf8), to: request.output, publication: .create) }
         case .distance:
             let value = try await selectionValue()
             let distance = try await pool.runCancellable { check in try SpatialAnalysis.signedDistance(value, check: check) }
             let result = DistanceReport(size: [value.size.x, value.size.y, value.size.z], values: distance)
-            try await pool.run { try DurableFile.write(Data(encode(result).utf8), to: request.output) }
+            try await pool.run { try DurableFile.write(Data(encode(result).utf8), to: request.output, publication: .create) }
         case .export:
             let value = try await selectionValue()
             guard let assets = request.assets ?? MinecraftClient.automatic() else { throw WorldError.invalid(MinecraftClient.missing) }
@@ -153,10 +157,10 @@ package struct NativeBatch {
             _ = try await document.edit([edit], label: request.command.rawValue.capitalized, id: UUID())
             if let source {
                 let result = try await document.copy(source.bounds, id: UUID())
-                try await pool.run { try source.export(result, to: request.output) }
+                try await pool.run { try source.export(result, to: request.output, publication: .create) }
             } else {
                 let result = try await document.copy(selection, id: UUID())
-                try await pool.run { try StructureFormat.write(result, to: request.output) }
+                try await pool.run { try StructureFormat.write(result, to: request.output, publication: .create) }
             }
         }
         return try encode(ConversionResult(warnings: warnings, output: request.output.path))

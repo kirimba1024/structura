@@ -3,6 +3,10 @@ import Darwin
 import Foundation
 
 package enum DurableFile {
+    package enum Publication: Equatable, Sendable {
+        case replace, create
+    }
+
     package static func digest(_ file: URL) throws -> Data? {
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
         let handle = try FileHandle(forReadingFrom: file)
@@ -51,18 +55,18 @@ package enum DurableFile {
         try synchronize(parent, directory: true)
     }
 
-    package static func write(_ data: Data, to file: URL) throws {
+    package static func write(_ data: Data, to file: URL, publication: Publication = .replace) throws {
         let parent = file.deletingLastPathComponent()
         try createDirectory(parent)
         let temporary = parent.appendingPathComponent(".structura-write-\(getpid())-" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: temporary) }
         try data.write(to: temporary, options: .withoutOverwriting)
-        if FileManager.default.fileExists(atPath: file.path),
+        if publication == .replace, FileManager.default.fileExists(atPath: file.path),
             let mode = try FileManager.default.attributesOfItem(atPath: file.path)[.posixPermissions]
         {
             try FileManager.default.setAttributes([.posixPermissions: mode], ofItemAtPath: temporary.path)
         }
-        try publish(temporary, to: file)
+        try publish(temporary, to: file, publication: publication)
     }
 
     package static func remove(_ file: URL) throws {
@@ -92,15 +96,19 @@ package enum DurableFile {
         }
     }
 
-    private static func publish(_ temporary: URL, to target: URL) throws {
-        try synchronize(temporary)
-        guard rename(temporary.path, target.path) == 0 else {
+    package static func publish(_ temporary: URL, to target: URL, publication: Publication = .replace, directory: Bool = false) throws {
+        try synchronize(temporary, directory: directory)
+        let result =
+            publication == .create
+            ? renameatx_np(AT_FDCWD, temporary.path, AT_FDCWD, target.path, UInt32(RENAME_EXCL))
+            : rename(temporary.path, target.path)
+        guard result == 0 else {
             let code = errno
             throw NSError(
                 domain: NSPOSIXErrorDomain, code: Int(code),
                 userInfo: [
                     NSLocalizedDescriptionKey:
-                        "Unable to replace \(target.lastPathComponent): \(String(cString: strerror(code)))"
+                        "Unable to publish \(target.lastPathComponent): \(String(cString: strerror(code)))"
                 ])
         }
         try synchronize(target.deletingLastPathComponent(), directory: true)

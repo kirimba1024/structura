@@ -1,0 +1,233 @@
+{
+  "date": "2026-11-11",
+  "phase": "AUD11-21..25 export, batch, search and GLB budget",
+  "status": "targeted Debug ASan verification passed",
+  "implementation_base_commit": "a099c914c3047ea1a44a2161b926635b7b73cb6e",
+  "final_source_sha256": "c5c5f0c0e0c58f4b7e69d94ca5801ec2d49b32e3f6def88e5f50197e94c58e76",
+  "coverage": {
+    "package_passed": 38,
+    "hosted_passed": 35,
+    "skipped": 0,
+    "failed": 0,
+    "snapshot_scope": "Production sources were unchanged between successful package and hosted runs. Only the GLB test fixture changed (Corners-to-Array conversion); both snapshots remained unchanged during execution."
+  },
+  "evidence": {
+    "AUD11-21": "Full ModelExport collision cases, foreign MTL/folder rejection, owned partial retry, unused texture removal, legacy shared companion preservation and native ModelIO texture loading passed.",
+    "AUD11-22": "Concurrent fill/trim/analyze/distance/convert/recover-draft had one winner. Each branch preserved a dangling output link and source bytes. FileIO rejected publication after an external file, link or directory arrived. Default Save permission/retry checks passed.",
+    "AUD11-23": "Six containers checked against all supported extensions and .json. Native fill/trim rejected disguised .litematic/.json; typed foreign fields and explicit real Litematic conversion passed.",
+    "AUD11-24": "Item/item, vanilla/mod namespaces, exact targets, full-ID text and an ObjectSearchSession route passed without NBT rewriting.",
+    "AUD11-25": "Vertex-count overflow, refusal before missing texture lookup, exact file boundary, protected existing output, alpha/layer order and four-byte alignment passed."
+  },
+  "bounded_glb_measurement": {
+    "faces": 10000,
+    "footprint_after": 54761352,
+    "footprint_before": 54679432,
+    "limit_bytes": 262144,
+    "peak_rss_after": 118833152,
+    "peak_rss_before": 118554624,
+    "rss_after": 118833152,
+    "rss_before": 118554624,
+    "seconds": 0.000116917
+  },
+  "measurement_scope": "Fresh direct XCTest process using the existing ASan bundle after a ready 10000-face mesh. Time includes the assertion boundary; RSS/footprint are observed before/after values. This is not a Release latency, global peak or FPS claim.",
+  "measurement_environment": {
+    "DEVELOPER_DIR": "/Applications/Xcode.app/Contents/Developer",
+    "DYLD_INSERT_LIBRARIES": "<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib",
+    "other_environment": "allowlisted standard user/path, locale and SDK variables"
+  },
+  "repeat_reasons": [
+    "Hosted compilation required a test fixture correction; passing package tests were not repeated.",
+    "One measurement case ran without compilation to retain numerical output after xcresult compaction; xcrun stripped ASan preload, then direct Xcode xctest with preload passed."
+  ],
+  "limits": [
+    "OBJ/MTL publication remains sequential under 0420.",
+    "No full suite, Release build, GUI window or download was run.",
+    "AUD11-09/10 measurements, AUD11-11 local reuse, later AUD11-26..29 and UX11 remain open."
+  ],
+  "checks": [
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261111T111457.672304Z-ee3bf4",
+      "command": "AUD11-21..25 final targeted Debug ASan checks",
+      "source_sha256": "7f33bbbef4e798d3ddbb16f43555399f68351bbc2da866c9d845eba041439d5b",
+      "sources_unchanged": true,
+      "seconds": 130.777,
+      "status": "failed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 15425,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.CutoutExportTests|AnalysisTests\\.ExportDirectoryPublicationTests|AnalysisTests\\.OBJDestinationTests|FileIOTests\\.DirectoryStageTests|FileIOTests\\.DurableFilePublicationTests|WorldFilesTests\\.LegacyStructurePreservationTests|WorldFilesTests\\.StructureConversionLossTests|WorldFilesTests\\.StructureDestinationTests|WorldFilesTests\\.StructurePreservationTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "seconds": 86.593,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 38,
+            "passedTests": 38,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 16574,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T111457.672304Z-ee3bf4/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BatchOutputPublicationTests",
+            "-only-testing:StructuraTests/BatchPreservationTests",
+            "-only-testing:StructuraTests/ExportPublicationTests",
+            "-only-testing:StructuraTests/GLBBudgetTests",
+            "-only-testing:StructuraTests/MigrationParityTests/testLegacyProjectImportsOnlyItsCurrentContent",
+            "-only-testing:StructuraTests/NativeOperationsTests/testBatchAnalyzeRetainsTheCompleteReport",
+            "-only-testing:StructuraTests/NativeOperationsTests/testBatchEditsCopyAndLeavesInputUnchanged",
+            "-only-testing:StructuraTests/NativeOperationsTests/testBatchTrimAndCleanupKeepJavaMetadataAndAlternatePalettes",
+            "-only-testing:StructuraTests/NativeOperationsTests/testBatchTrimKeepsAllLitematicRegionsAndForeignMetadataWhenNoEdgeIsRemoved",
+            "-only-testing:StructuraTests/NativeOperationsTests/testEntityOnlySelectionsExportTexturedModelsAndRejectVOX",
+            "-only-testing:StructuraTests/NativeOperationsTests/testModelExportWritesTheChosenFormatOnly",
+            "-only-testing:StructuraTests/NativeOperationsTests/testSpongeOneVersionAndStrictConversionPreserveExistingOutput",
+            "-only-testing:StructuraTests/NativeOperationsTests/testUSDZEnlargesPixelTexturesWhileOBJAndGLBKeepNativeImages",
+            "-only-testing:StructuraTests/ObjectSearchTests",
+            "-only-testing:StructuraTests/SaveTests/testDurableReplacementKeepsPermissionsAndLeavesNoTemporaryFiles",
+            "-only-testing:StructuraTests/SaveTests/testFailedDurablePublicationPreservesExistingContentsAndCleansTheTemporaryFile",
+            "-only-testing:StructuraTests/SaveTests/testSourceConflictDoesNotOverwriteExternalEdit",
+            "-only-testing:StructuraTests/SaveTests/testStructureSaveDropsOldEditorHistoryAndPathsButKeepsContentMetadata",
+            "-only-testing:StructuraTests/SaveTests/testStructureSaveRetainsUndoOnlyInTheOpenSession",
+            "test"
+          ],
+          "status": "failed",
+          "seconds": 43.929,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261111T111845.135561Z-aa454f",
+      "command": "AUD11-21..25 remaining hosted checks; correct Corners fixture",
+      "source_sha256": "c5c5f0c0e0c58f4b7e69d94ca5801ec2d49b32e3f6def88e5f50197e94c58e76",
+      "sources_unchanged": true,
+      "seconds": 38.133,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 17004,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T111845.135561Z-aa454f/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BatchOutputPublicationTests",
+            "-only-testing:StructuraTests/BatchPreservationTests",
+            "-only-testing:StructuraTests/ExportPublicationTests",
+            "-only-testing:StructuraTests/GLBBudgetTests",
+            "-only-testing:StructuraTests/MigrationParityTests/testLegacyProjectImportsOnlyItsCurrentContent",
+            "-only-testing:StructuraTests/NativeOperationsTests/testBatchAnalyzeRetainsTheCompleteReport",
+            "-only-testing:StructuraTests/NativeOperationsTests/testBatchEditsCopyAndLeavesInputUnchanged",
+            "-only-testing:StructuraTests/NativeOperationsTests/testBatchTrimAndCleanupKeepJavaMetadataAndAlternatePalettes",
+            "-only-testing:StructuraTests/NativeOperationsTests/testBatchTrimKeepsAllLitematicRegionsAndForeignMetadataWhenNoEdgeIsRemoved",
+            "-only-testing:StructuraTests/NativeOperationsTests/testEntityOnlySelectionsExportTexturedModelsAndRejectVOX",
+            "-only-testing:StructuraTests/NativeOperationsTests/testModelExportWritesTheChosenFormatOnly",
+            "-only-testing:StructuraTests/NativeOperationsTests/testSpongeOneVersionAndStrictConversionPreserveExistingOutput",
+            "-only-testing:StructuraTests/NativeOperationsTests/testUSDZEnlargesPixelTexturesWhileOBJAndGLBKeepNativeImages",
+            "-only-testing:StructuraTests/ObjectSearchTests",
+            "-only-testing:StructuraTests/SaveTests/testDurableReplacementKeepsPermissionsAndLeavesNoTemporaryFiles",
+            "-only-testing:StructuraTests/SaveTests/testFailedDurablePublicationPreservesExistingContentsAndCleansTheTemporaryFile",
+            "-only-testing:StructuraTests/SaveTests/testSourceConflictDoesNotOverwriteExternalEdit",
+            "-only-testing:StructuraTests/SaveTests/testStructureSaveDropsOldEditorHistoryAndPathsButKeepsContentMetadata",
+            "-only-testing:StructuraTests/SaveTests/testStructureSaveRetainsUndoOnlyInTheOpenSession",
+            "test"
+          ],
+          "status": "passed",
+          "seconds": 37.886,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 35,
+            "passedTests": 35,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261111T112303.551217Z-4be21e",
+      "command": "Record bounded GLB refusal directly with existing ASan runtime; no compilation",
+      "source_sha256": "c5c5f0c0e0c58f4b7e69d94ca5801ec2d49b32e3f6def88e5f50197e94c58e76",
+      "sources_unchanged": true,
+      "seconds": 0.298,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "glb-measurement",
+          "pid": 17281,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/xctest",
+            "-XCTest",
+            "StructuraTests.GLBBudgetTests/testBoundedRejectionRecordsItsTimeAndMemoryAfterMeshPreparation",
+            "<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest"
+          ],
+          "status": "passed",
+          "seconds": 0.096,
+          "tests": null
+        }
+      ]
+    }
+  ]
+}

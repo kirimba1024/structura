@@ -7,6 +7,8 @@ read-only handle допускает try?. IOLimits.structureBytes — преде
 512 MiB decodedLimit и бюджеты кэшей являются другими контрактами.
 
 DurableFile владеет синхронизацией, F_FULLFSYNC, rename и durable unlink.
+Publication.create использует RENAME_EXCL: занятый файл, каталог или ссылка отклоняет
+публикацию на последнем файловом шаге. Replace остаётся политикой обычного Save.
 Временное имя содержит PID/UUID; уборка по явному Save касается только обычных
 файлов завершившегося процесса. Активные, legacy и symbolic links сохраняются.
 SQLiteStatement владеет prepare/bind/finalize. Соединения, mutex, транзакции,

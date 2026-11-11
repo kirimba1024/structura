@@ -6,6 +6,92 @@ import WorldModel
 import XCTest
 
 final class OBJDestinationTests: XCTestCase {
+    func testDistinctModelNamesKeepIndependentMaterialsAndTextures() throws {
+        for names in [
+            ["a b.obj", "a-b.obj"], ["a#b.obj", "a-b.obj"], ["a b.obj", "a%20b.obj"], ["a b.obj", "a_20b.obj"],
+            [String(repeating: "屋", count: 70) + ".obj", "long.obj"],
+        ] {
+            let root = try folder()
+            defer { try? FileManager.default.removeItem(at: root) }
+            let first = root.appendingPathComponent(names[0])
+            let second = root.appendingPathComponent(names[1])
+            let original = try existingExport(first)
+            _ = try export(second)
+            try assertUnchanged(original)
+            XCTAssertNotEqual(ModelExport.Companions(first).materials, ModelExport.Companions(second).materials)
+            XCTAssertNotEqual(ModelExport.Companions(first).textures, ModelExport.Companions(second).textures)
+            let obj = try String(contentsOf: first, encoding: .utf8)
+            XCTAssertTrue(obj.contains("mtllib " + ModelExport.Companions(first).materials.lastPathComponent + "\n"))
+        }
+    }
+
+    func testNewModelCannotReplaceForeignCompanionsEvenWithReplacementEnabled() throws {
+        for directory in [false, true] {
+            let root = try folder()
+            defer { try? FileManager.default.removeItem(at: root) }
+            let file = root.appendingPathComponent("model.obj")
+            let companions = ModelExport.Companions(file)
+            let foreign: URL
+            if directory {
+                try FileManager.default.createDirectory(at: companions.textures, withIntermediateDirectories: true)
+                foreign = companions.textures.appendingPathComponent("texture-0.png")
+            } else {
+                foreign = companions.materials
+            }
+            let bytes = Data("Foreign export".utf8)
+            try bytes.write(to: foreign)
+            XCTAssertThrowsError(try export(file))
+            XCTAssertEqual(try Data(contentsOf: foreign), bytes)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        }
+    }
+
+    func testLegacySharedCompanionsStayAvailableToTheOtherModel() throws {
+        let root = try folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let first = root.appendingPathComponent("a b.obj")
+        let other = root.appendingPathComponent("a-b.obj")
+        let legacy = Data("mtllib a-b.mtl\no Structura\n".utf8)
+        for file in [first, other] { try legacy.write(to: file) }
+        let mtl = root.appendingPathComponent("a-b.mtl")
+        let folder = root.appendingPathComponent("a-b-textures")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let texture = folder.appendingPathComponent("texture-0.png")
+        let bytes = Data("Shared legacy data".utf8)
+        for file in [mtl, texture] { try bytes.write(to: file) }
+        _ = try export(first)
+        XCTAssertEqual(try Data(contentsOf: other), legacy)
+        for file in [mtl, texture] { XCTAssertEqual(try Data(contentsOf: file), bytes) }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: ModelExport.Companions(first).materials.path))
+    }
+
+    func testForeignMaterialCannotBeAdoptedByAnExistingOwnedModel() throws {
+        let root = try folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("model.obj")
+        _ = try existingExport(file)
+        let material = ModelExport.Companions(file).materials
+        let foreign = Data("Replaced outside Structura".utf8)
+        try foreign.write(to: material)
+        let original = try Data(contentsOf: file)
+        XCTAssertThrowsError(try export(file))
+        XCTAssertEqual(try Data(contentsOf: material), foreign)
+        XCTAssertEqual(try Data(contentsOf: file), original)
+    }
+
+    func testOwnedPartialExportCanBeRetriedWithoutAnExistingOBJ() throws {
+        let root = try folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("model.obj")
+        _ = try existingExport(file)
+        try FileManager.default.removeItem(at: file)
+        _ = try export(file)
+        let companions = ModelExport.Companions(file)
+        let obj = try String(contentsOf: file, encoding: .utf8)
+        XCTAssertTrue(obj.contains("mtllib " + companions.materials.lastPathComponent + "\n"))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: companions.textures.appendingPathComponent("texture-0.png").path))
+    }
+
     func testDirectoriesWithTextureNamesKeepTheirContentsAndExistingExport() throws {
         for name in ["texture-7.png", "texture-7-opacity.png", "objects.png", "objects-opacity.png", ".DS_Store"] {
             let root = try folder()
@@ -94,7 +180,7 @@ final class OBJDestinationTests: XCTestCase {
         }
 
         XCTAssertEqual(try export(file).files.count, 3)
-        XCTAssertEqual(Set(try FileManager.default.contentsOfDirectory(atPath: textures.path)), ["texture-0.png", "texture-0-opacity.png"])
+        XCTAssertEqual(Set(try FileManager.default.contentsOfDirectory(atPath: textures.path)), ["texture-0.png", "texture-0-opacity.png", ".structura-owner"])
         let image = textures.appendingPathComponent("texture-0.png")
         XCTAssertNotEqual(try Data(contentsOf: image), original[image])
         XCTAssertFalse(try FileManager.default.contentsOfDirectory(atPath: root.path).contains { $0.hasPrefix(".structura-export-") })

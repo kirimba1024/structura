@@ -6,6 +6,28 @@ import WorldModel
 import XCTest
 
 final class BatchPreservationTests: XCTestCase {
+    func testNativeFillAndTrimRejectDisguisedContainersBeforeCreatingAnOutput() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let input = folder.appendingPathComponent("source.nbt")
+        try StructureFormat.write(
+            BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.init(name: "minecraft:stone", properties: [:])], indices: [0], objects: []),
+            to: input)
+        let original = try Data(contentsOf: input)
+        for command in ["fill", "trim"] {
+            for format in ["litematic", "json"] {
+                let output = folder.appendingPathComponent(command + "." + format)
+                do {
+                    _ = try await NativeBatch.run(BatchRequest([command, "--input", input.path, "--output", output.path]))
+                    XCTFail("Native editing must preserve its container")
+                } catch { XCTAssertTrue(error.localizedDescription.contains("convert"), error.localizedDescription) }
+                XCTAssertFalse(FileManager.default.fileExists(atPath: output.path))
+                XCTAssertEqual(try Data(contentsOf: input), original)
+            }
+        }
+    }
+
     func testAnalyzeRefusesUnknownLightPropertiesBeforeWritingAReport() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

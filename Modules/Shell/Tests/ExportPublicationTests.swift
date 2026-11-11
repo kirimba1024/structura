@@ -55,10 +55,12 @@ final class ExportPublicationTests: XCTestCase {
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: pixels)], layers: ["stone": 0])
         let value = BlockClipboard(
             dataVersion: 3955, size: SIMD3(repeating: 1), palette: [BlockState(name: "minecraft:stone", properties: [:])], indices: [0], objects: [])
-        _ = try ModelExport.write(value, materials: materials, to: root.appendingPathComponent("stone.obj"), strict: false, replacing: false)
-        let mtl = try String(contentsOf: root.appendingPathComponent("stone.mtl"), encoding: .utf8)
-        XCTAssertTrue(mtl.contains("map_d stone-textures/texture-0-opacity.png"))
-        let file = root.appendingPathComponent("stone-textures/texture-0-opacity.png")
+        let model = root.appendingPathComponent("stone.obj")
+        _ = try ModelExport.write(value, materials: materials, to: model, strict: false, replacing: false)
+        let companions = ModelExport.Companions(model)
+        let mtl = try String(contentsOf: companions.materials, encoding: .utf8)
+        XCTAssertTrue(mtl.contains("map_d " + companions.textures.lastPathComponent + "/texture-0-opacity.png"))
+        let file = companions.textures.appendingPathComponent("texture-0-opacity.png")
         let source = try XCTUnwrap(CGImageSourceCreateWithURL(file as CFURL, nil))
         let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
         let bytes = try XCTUnwrap(image.dataProvider?.data) as Data

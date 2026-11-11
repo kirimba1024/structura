@@ -43,8 +43,8 @@ package enum StructureFormat {
         return try format == "snbt" ? Data(SNBT.encode(root).utf8) : Deflater.encode(NBTWriter.encode(root), gzip: true)
     }
 
-    package static func writeRoot(_ root: NBT, to file: URL) throws {
-        try encodedRoot(root, extension: file.pathExtension).write(to: file, options: .atomic)
+    package static func writeRoot(_ root: NBT, to file: URL, publication: DurableFile.Publication = .replace) throws {
+        try DurableFile.write(encodedRoot(root, extension: file.pathExtension), to: file, publication: publication)
     }
 
     package static func read(_ root: NBT, blocks: StructureBlocks? = nil, sourceDataVersion: Int? = nil, region: String? = nil, paletteIndex: Int = 0) throws
@@ -104,7 +104,7 @@ package enum StructureFormat {
         return try result.compactingPalette()
     }
 
-    package static func write(_ clipboard: BlockClipboard, to file: URL) throws {
+    package static func write(_ clipboard: BlockClipboard, to file: URL, publication: DurableFile.Publication = .replace) throws {
         try LegacyBlockContext.validateGameOutput(clipboard)
         let format = file.pathExtension.lowercased()
         guard extensions.contains(format) else { throw WorldError.invalid("Choose NBT, SNBT, Sponge or Litematic output") }
@@ -115,7 +115,7 @@ package enum StructureFormat {
         case "litematic": value = try LitematicFormat.root(clipboard)
         default: value = try root(clipboard, spongeVersion: format == "schem" ? 3 : nil)
         }
-        try writeRoot(value, to: file)
+        try writeRoot(value, to: file, publication: publication)
     }
 
     package static func root(_ clipboard: BlockClipboard, spongeVersion: Int?) throws -> NBT {

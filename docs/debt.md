@@ -108,6 +108,8 @@ Quick и шесть Release-контрактов, Create/Check и негатив
 
 11.11: код AUD11-01…10 и 13…20 прошёл выбранные регрессии; [итог и границы](../measurements/reliability-semantics-maps-final-2026-11-11.json). Для 09/10 остаются измерения истории/64 колонок, для 11 — локальное повторное использование и замер; общая CLEAN03 не объявлена закрытой.
 
+**Экспорт/batch/поиск 11.11:** AUD11-21…25 закрыты по [0551](decisions/0551-export-ownership-and-new-batch-outputs.md): собственные OBJ-наборы, атомарный новый выход, явный контейнер, общий ID предмета и ранний бюджет GLB. [Целевые Debug/ASan и численные границы](../measurements/export-search-batch-2026-11-11.json).
+
 **read:K1–K5 — читаемость кода / Formats, Editing, Voxel, Document, Rendering.** [K1 закрыт сверкой по 0500](decisions/0500-plain-and-styled-text-components.md); основной K2 закрыт по 0470, [K2a закрыт по 0472](decisions/0472-explicit-preview-calls.md); K3 — оставшиеся проверенные варианты RegionEdit; [первый блок K4 закрыт по 0498](decisions/0498-document-column-state-owner.md); K5 — оставшиеся именованные этапы кадра. [Уточнение 07.11](research/2026-10-26-code-readability.md#plan-2026-11-07) не закрывает весь lifetime maint:M3. Физическая упаковка K4 требует отдельной измеренной пользы. Ошибки M1 и проверенный контракт M2 предшествуют перестройке; каждый блок сохраняет поведение и затронутые условия R1/R2. [Причины, проверки и кандидаты K6–K11](research/2026-10-26-code-readability.md). Мелкий стиль не расширяет текущий блок.
 10.11: [уточнённые replacement/entity-only/pairs отклоняются до I/O](decisions/0532-edit-inputs-and-player-operation-owner.md);
 [погода и захват выделены в этапы кадра](decisions/0533-weather-and-capture-frame-stages.md).
