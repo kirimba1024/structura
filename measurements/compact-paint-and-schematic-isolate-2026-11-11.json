@@ -1,5 +1,5 @@
 {
-  "status": "verified_in_working_tree",
+  "status": "paint_verified_isolate_verified_in_working_tree",
   "scope": [
     "LIVE10-02/03: compact named Paint content with stable catalog space; no always-visible placement XYZ, spacing or paste summary; explicit block-copy options keep transforms, content types, air and destination filters.",
     "LIVE10-06: remove the Isolate room animation entry/panel and untargeted whole-room playback; retain ordinary selected-entity scene playback."
@@ -33,7 +33,7 @@
     }
   ],
   "review": "Paint retains a fixed available height while the content row stays 28 pt. Thumbnail/name identifies the actual item; entity groups are named as groups. Selection-projection work is hidden during fresh copy placement. A separate compact-catalog regression was added afterward for exact-commit verification; production files did not change.",
-  "publication": "Preparing the coherent Paint phase separately from the remaining working changes; Isolate removal and the other LIVE10 work remain tracked.",
+  "publication": "Paint is verified and ready to push. The room-animation removal remains in the preserved working tree.",
   "remaining_goal": "All other unverified LIVE10 items and the broader open plan remain active.",
   "exact_commit_preparation": [
     {
@@ -52,5 +52,43 @@
       },
       "result": "The catalog regression exposed a legacy Finish duplication row in the published inspector, which displaced/shrank the catalog. Removed that obsolete row. The hint-text check now uses the common accessibilityHelp data owner; actual tooltip display remains outside this offscreen check."
     }
-  ]
+  ],
+  "published_paint_verification": {
+    "data_and_placement": {
+      "command": "test CompactPaintContextTests PalettePlacementTests PasteWorkflowTests",
+      "status": "failed",
+      "directory": "<PROJECT>/build/dev/runs/20261111T011817.738701Z-524ec9",
+      "pid": 881,
+      "source_sha256": "c425729814bdbdc5914c1ae2925845f17d0ff53e39f7956b8320e93f8875691c",
+      "sources_unchanged": true,
+      "seconds": 23.873,
+      "tests": {
+        "result": "Failed",
+        "totalTestCount": 18,
+        "passedTests": 17,
+        "failedTests": 1,
+        "skippedTests": 0
+      }
+    },
+    "catalog_geometry": {
+      "command": "test CompactPaintContextTests",
+      "status": "passed",
+      "directory": "<PROJECT>/build/dev/runs/20261111T012243.842961Z-5d516a",
+      "pid": 1109,
+      "source_sha256": "27fad476aa833b375e0a705a1d23948f23eae60bef9558586ad9db59cb216faa",
+      "sources_unchanged": true,
+      "seconds": 14.301,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    },
+    "scope": "The 17 PalettePlacement/PasteWorkflow tests passed. The remaining UI test initially observed the first layout cycle before deferred frame delivery. Only its waiting code changed afterward; it now passes after the panel reaches the real Paint anchor. Production source is unchanged between these two runs."
+  },
+  "published_source_sha256": "27fad476aa833b375e0a705a1d23948f23eae60bef9558586ad9db59cb216faa",
+  "catalog_fix": "Paint does not mount the large selection model, so choosing content does not change toolbar width or displace the catalog. Explicit selection-details state is preserved, and hidden default-model projection work is stopped. The legacy Finish duplication row is removed."
 }
