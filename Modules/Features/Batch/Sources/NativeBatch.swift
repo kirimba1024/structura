@@ -33,7 +33,7 @@ package struct NativeBatch {
             }
             return try encode(result)
         }
-        let isStructure = StructureFormat.extensions.contains(request.input.pathExtension.lowercased())
+        let isStructure = StructureFileFormat(fileExtension: request.input.pathExtension) != nil
         let source = try await pool.run {
             isStructure ? try StructureSource(file: request.input, region: request.region, paletteIndex: request.paletteIndex) : nil
         }

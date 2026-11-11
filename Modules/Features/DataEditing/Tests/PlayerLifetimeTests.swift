@@ -2,16 +2,14 @@ import Concurrency
 import DataEditing
 import Document
 import Formats
-import Meshing
+import Foundation
 import Synchronization
 import TestSupport
-import Voxel
 import WorldFiles
 import WorldModel
 import XCTest
 
 @testable import Concurrency
-@testable import Shell
 @testable import WorldModel
 
 @MainActor final class PlayerLifetimeTests: XCTestCase {

@@ -38,8 +38,7 @@ package struct StructureSource: Sendable {
         isStored = true
         self.file = file
         digest = Data(SHA256.hash(data: data))
-        (root, blocks) = try StructureFormat.load(
-            data, text: file.pathExtension.lowercased() == "snbt", bedrock: file.pathExtension.lowercased() == "mcstructure")
+        (root, blocks) = try StructureFormat.load(data, format: StructureFileFormat(fileExtension: file.pathExtension) ?? .nbt)
         clipboard = Self.structureSpace(try StructureFormat.read(root, blocks: blocks, region: region, paletteIndex: paletteIndex))
         let origin: BlockPosition
         if case .ints(let stored)? = root["StructuraOrigin"], stored.count == 3 {
@@ -60,7 +59,7 @@ package struct StructureSource: Sendable {
         self.file = file
         isStored = false
         root = try StructureFormat.root(value, spongeVersion: nil)
-        digest = Data(SHA256.hash(data: try StructureFormat.encodedRoot(root, extension: "nbt")))
+        digest = Data(SHA256.hash(data: try StructureFormat.encodedRoot(root, format: .nbt)))
         blocks = nil
         clipboard = value
         bounds = value.selection(at: .zero)
@@ -92,13 +91,14 @@ package struct StructureSource: Sendable {
     package func encoded(_ value: BlockClipboard, to destination: URL, extent: BlockSelection? = nil, output: StructureOutput = .document) throws -> Data {
         if output == .game { try LegacyBlockContext.validateGameOutput(value) }
         try extent?.validateDocument()
-        let updated = try updatedRoot(value, to: destination, extent: extent)
+        guard let format = StructureFileFormat(fileExtension: destination.pathExtension) else { throw WorldError.invalid("Unsupported structure destination") }
+        let updated = try updatedRoot(value, format: format, extent: extent)
         let root = StructureMetadata.applying(to: updated, origin: extent?.lower, output: output)
         if output == .game { try LegacyBlockContext.validateGameNBT([root]) }
-        return try StructureFormat.encodedRoot(root, extension: destination.pathExtension)
+        return try StructureFormat.encodedRoot(root, format: format)
     }
 
-    private func updatedRoot(_ value: BlockClipboard, to destination: URL, extent: BlockSelection?) throws -> NBT {
+    private func updatedRoot(_ value: BlockClipboard, format: StructureFileFormat, extent: BlockSelection?) throws -> NBT {
         guard extent?.dimensions == value.size || value.size == clipboard.size else { throw WorldError.invalid("Structure dimensions changed unexpectedly") }
         if isStored {
             guard try DurableFile.digest(file) == digest else {
@@ -106,7 +106,7 @@ package struct StructureSource: Sendable {
             }
         }
         if root["format_version"] != nil {
-            guard destination.pathExtension.lowercased() == "mcstructure" else {
+            guard format == .mcstructure else {
                 throw WorldError.invalid("Save preserves the Bedrock format; choose .mcstructure")
             }
             let generated = try BedrockDocument.root(value)
@@ -131,7 +131,7 @@ package struct StructureSource: Sendable {
             return .compound(fields)
         }
         if root["Materials"] != nil {
-            guard destination.pathExtension.lowercased() == "schematic" else {
+            guard format == .schematic else {
                 throw WorldError.invalid(
                     "This edit preserves the legacy format. Choose .schematic; use batch convert to review a separate format conversion and its losses")
             }
@@ -148,7 +148,7 @@ package struct StructureSource: Sendable {
             return .compound(fields)
         }
         if root["Regions"] != nil {
-            guard destination.pathExtension.lowercased() == "litematic" else {
+            guard format == .litematic else {
                 throw WorldError.invalid("Export preserves Litematic regions and metadata; choose .litematic")
             }
             return try LitematicFormat.updating(
@@ -158,10 +158,10 @@ package struct StructureSource: Sendable {
                     (extent?.lower.z ?? bounds.lower.z) - bounds.lower.z))
         }
         let originalSponge = (root["Schematic"] ?? root)["Version"] != nil
-        let destinations = originalSponge ? ["schem", "snbt"] : ["nbt", "snbt"]
-        guard destinations.contains(destination.pathExtension.lowercased()) else {
+        let destinations: [StructureFileFormat] = originalSponge ? [.schem, .snbt] : [.nbt, .snbt]
+        guard destinations.contains(format) else {
             throw WorldError.invalid(
-                "This edit preserves its container; choose \(destinations.map { "." + $0 }.joined(separator: " or ")). Use convert to change formats")
+                "This edit preserves its container; choose \(destinations.map { "." + $0.rawValue }.joined(separator: " or ")). Use convert to change formats")
         }
         let generated = try StructureFormat.root(value, spongeVersion: originalSponge ? (root["Schematic"] ?? root)["Version"]?.integer : nil)
         func merge(_ old: NBT, _ new: NBT) -> NBT {

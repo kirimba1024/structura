@@ -3,19 +3,22 @@ import Foundation
 import WorldModel
 
 package enum StructureFormat {
-    package static let extensions = ["nbt", "snbt", "schem", "litematic", "mcstructure", "schematic"]
+    package static let extensions = StructureFileFormat.allCases.map(\.rawValue)
     package static let decodedLimit = 512 << 20
 
     package static func read(_ file: URL) throws -> BlockClipboard {
         let bytes = try BoundedFile.read(file, limit: IOLimits.structureBytes, reason: "Structure file exceeds 64 MiB")
-        let loaded = try load(bytes, text: file.pathExtension.lowercased() == "snbt", bedrock: file.pathExtension.lowercased() == "mcstructure")
+        let loaded = try load(bytes, format: StructureFileFormat(fileExtension: file.pathExtension) ?? .nbt)
         return try read(loaded.root, blocks: loaded.blocks)
     }
 
-    package static func load(_ data: Data, text: Bool, bedrock: Bool = false) throws -> (root: NBT, blocks: StructureBlocks?) {
-        if text || bedrock { return (try decode(data, text: text, bedrock: bedrock), nil) }
-        var reader = NBTReader(data.starts(with: [0x1f, 0x8b]) ? try Inflater.decode(data, limit: decodedLimit) : data)
-        return try reader.readStructure()
+    package static func load(_ data: Data, format: StructureFileFormat) throws -> (root: NBT, blocks: StructureBlocks?) {
+        switch format {
+        case .snbt, .mcstructure: return (try decode(data, format: format), nil)
+        case .nbt, .schem, .litematic, .schematic:
+            var reader = NBTReader(data.starts(with: [0x1f, 0x8b]) ? try Inflater.decode(data, limit: decodedLimit) : data)
+            return try reader.readStructure()
+        }
     }
 
     package static func fullRoot(_ root: NBT, blocks: StructureBlocks?) -> NBT {
@@ -24,27 +27,26 @@ package enum StructureFormat {
         return .compound(fields)
     }
 
-    package static func decode(_ data: Data, text: Bool, bedrock: Bool = false) throws -> NBT {
-        if text {
+    package static func decode(_ data: Data, format: StructureFileFormat) throws -> NBT {
+        if format == .snbt {
             guard let value = String(data: data, encoding: .utf8) else { throw WorldError.invalid("SNBT must use UTF-8") }
             return try SNBT.decode(value)
         }
-        var reader = NBTReader(data.starts(with: [0x1f, 0x8b]) ? try Inflater.decode(data) : data, littleEndian: bedrock)
+        var reader = NBTReader(data.starts(with: [0x1f, 0x8b]) ? try Inflater.decode(data) : data, littleEndian: format == .mcstructure)
         return try reader.read()
     }
 
-    package static func encodedRoot(_ root: NBT, extension format: String) throws -> Data {
-        let format = format.lowercased()
-        if format == "schematic" { _ = try LegacySchematic.read(root) }
-        if format == "mcstructure" {
+    package static func encodedRoot(_ root: NBT, format: StructureFileFormat) throws -> Data {
+        if format == .schematic { _ = try LegacySchematic.read(root) }
+        if format == .mcstructure {
             _ = try BedrockDocument(root)
             return try NBTWriter.encode(root, littleEndian: true)
         }
-        return try format == "snbt" ? Data(SNBT.encode(root).utf8) : Deflater.encode(NBTWriter.encode(root), gzip: true)
+        return try format == .snbt ? Data(SNBT.encode(root).utf8) : Deflater.encode(NBTWriter.encode(root), gzip: true)
     }
 
     package static func writeRoot(_ root: NBT, to file: URL, publication: DurableFile.Publication = .replace) throws {
-        try DurableFile.write(encodedRoot(root, extension: file.pathExtension), to: file, publication: publication)
+        try DurableFile.write(encodedRoot(root, format: StructureFileFormat(fileExtension: file.pathExtension) ?? .nbt), to: file, publication: publication)
     }
 
     package static func read(_ root: NBT, blocks: StructureBlocks? = nil, sourceDataVersion: Int? = nil, region: String? = nil, paletteIndex: Int = 0) throws
@@ -106,14 +108,15 @@ package enum StructureFormat {
 
     package static func write(_ clipboard: BlockClipboard, to file: URL, publication: DurableFile.Publication = .replace) throws {
         try LegacyBlockContext.validateGameOutput(clipboard)
-        let format = file.pathExtension.lowercased()
-        guard extensions.contains(format) else { throw WorldError.invalid("Choose NBT, SNBT, Sponge or Litematic output") }
+        guard let format = StructureFileFormat(fileExtension: file.pathExtension) else {
+            throw WorldError.invalid("Choose NBT, SNBT, Sponge or Litematic output")
+        }
         let value: NBT
         switch format {
-        case "schematic": value = try LegacySchematic.root(clipboard)
-        case "mcstructure": value = try BedrockDocument.root(clipboard)
-        case "litematic": value = try LitematicFormat.root(clipboard)
-        default: value = try root(clipboard, spongeVersion: format == "schem" ? 3 : nil)
+        case .schematic: value = try LegacySchematic.root(clipboard)
+        case .mcstructure: value = try BedrockDocument.root(clipboard)
+        case .litematic: value = try LitematicFormat.root(clipboard)
+        case .nbt, .snbt, .schem: value = try root(clipboard, spongeVersion: format == .schem ? 3 : nil)
         }
         try writeRoot(value, to: file, publication: publication)
     }

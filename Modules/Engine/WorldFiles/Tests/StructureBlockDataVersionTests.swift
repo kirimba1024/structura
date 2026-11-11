@@ -29,7 +29,7 @@ final class StructureBlockDataVersionTests: XCTestCase {
                     dataVersion: version, size: SIMD3(17, 1, 1), palette: [stone, chest],
                     indices: [1] + Array(repeating: 0, count: 16), objects: [BlockEntity(position: .zero, data: data)])
                 try StructureFormat.write(clipboard, to: file)
-                let root = try StructureFormat.decode(Data(contentsOf: file), text: false)
+                let root = try StructureFormat.decode(Data(contentsOf: file), format: .nbt)
                 guard case .compound(var fields) = root else { return XCTFail("Missing structure root") }
                 fields["test:typed"] = foreign
                 try StructureFormat.writeRoot(.compound(fields), to: file)

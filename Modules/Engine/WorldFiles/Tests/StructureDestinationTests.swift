@@ -5,6 +5,32 @@ import WorldModel
 import XCTest
 
 final class StructureDestinationTests: XCTestCase {
+    func testTextContainingSpongeKeepsItsNativeSpongeRoute() throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.init(name: "minecraft:stone", properties: [:])], indices: [0], objects: [])
+        guard case .compound(var fields) = try StructureFormat.root(value, spongeVersion: 3) else { return XCTFail("Sponge root") }
+        fields["Foreign"] = .long(9_007_199_254_740_993)
+        let input = folder.appendingPathComponent("source.snbt")
+        let exported = folder.appendingPathComponent("copy.schem")
+        let converted = folder.appendingPathComponent("native.schem")
+        let refused = folder.appendingPathComponent("copy.nbt")
+        try StructureFormat.writeRoot(.compound(fields), to: input)
+        let bytes = try Data(contentsOf: input)
+        let source = try StructureSource(file: input)
+        try source.export(source.clipboard, to: exported)
+        XCTAssertTrue(try StructureConversion.convert(input, to: converted).warnings.isEmpty)
+        for file in [exported, converted] {
+            let saved = try StructureFormat.decode(Data(contentsOf: file), format: .schem)
+            XCTAssertEqual((saved["Schematic"] ?? saved)["Version"], .int(3))
+            XCTAssertEqual(saved["Foreign"], fields["Foreign"])
+        }
+        XCTAssertThrowsError(try source.export(source.clipboard, to: refused))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: refused.path))
+        XCTAssertEqual(try Data(contentsOf: input), bytes)
+    }
+
     func testEmptyBlockListTypesSurviveNativeCopiesAndStrictTextRefusesOnlyActualLoss() throws {
         let folder = try folder()
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -21,10 +47,10 @@ final class StructureDestinationTests: XCTestCase {
             try StructureFormat.writeRoot(root, to: input)
             let original = try Data(contentsOf: input)
             XCTAssertTrue(try StructureConversion.convert(input, to: native).warnings.isEmpty)
-            XCTAssertEqual(try StructureFormat.decode(Data(contentsOf: native), text: false), root)
+            XCTAssertEqual(try StructureFormat.decode(Data(contentsOf: native), format: .nbt), root)
             let source = try StructureSource(file: input)
             try source.export(source.clipboard, to: exported)
-            let saved = try StructureFormat.decode(Data(contentsOf: exported), text: false)
+            let saved = try StructureFormat.decode(Data(contentsOf: exported), format: .nbt)
             XCTAssertEqual(saved["blocks"], root["blocks"])
             XCTAssertEqual(saved["Foreign"], root["Foreign"])
             if tag == 0 {

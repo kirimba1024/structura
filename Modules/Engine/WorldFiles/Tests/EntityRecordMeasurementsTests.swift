@@ -66,7 +66,7 @@ final class EntityRecordMeasurementsTests: XCTestCase {
                     "wall_ms": Double(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) - wall) / 1e6,
                 ])
             }
-            let restored = try StructureFormat.decode(Data(contentsOf: target), text: false)
+            let restored = try StructureFormat.decode(Data(contentsOf: target), format: .nbt)
             for wrapper in restored["entities"]!.items {
                 let id = Int(try XCTUnwrap(wrapper["nbt"].flatMap(EntityIdentity.init)?.words.last))
                 XCTAssertEqual(wrapper["test:tag"], .long(Int64(id - 1) + 9_007_199_254_740_993))

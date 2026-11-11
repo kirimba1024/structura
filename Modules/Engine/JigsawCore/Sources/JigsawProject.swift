@@ -82,7 +82,7 @@ package struct JigsawPart: Codable, Equatable, Sendable, Identifiable {
     package init(id: String, clipboard: BlockClipboard, check: () throws -> Void = {}) throws {
         try clipboard.validate()
         let root = try StructureFormat.root(clipboard, spongeVersion: nil)
-        try self.init(id: id, template: StructureFormat.encodedRoot(root, extension: "nbt"), check: check)
+        try self.init(id: id, template: StructureFormat.encodedRoot(root, format: .nbt), check: check)
     }
 }
 

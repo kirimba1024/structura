@@ -70,7 +70,7 @@ final class StructurePreservationTests: XCTestCase {
     }
 
     private func verifyPalette(_ file: URL, edited: String) throws {
-        let root = try StructureFormat.decode(Data(contentsOf: file), text: false)
+        let root = try StructureFormat.decode(Data(contentsOf: file), format: .nbt)
         let stone = try XCTUnwrap(root["palette"]?.items.first { $0["Name"]?.text == "minecraft:stone" })
         XCTAssertEqual(stone["test:exact"], .long(9_007_199_254_740_993))
         XCTAssertEqual(stone["test:empty"], .list(type: 4, []))
@@ -166,7 +166,7 @@ final class StructurePreservationTests: XCTestCase {
             let result = try StructureConversion.convert(input, to: output, strict: false)
             XCTAssertTrue(result.warnings.contains { $0.contains("CustomPalette") && $0.contains("EmptyLongList") })
             XCTAssertTrue(try StructureConversion.convert(input, to: native).warnings.isEmpty)
-            let restored = try StructureFormat.decode(Data(contentsOf: native), text: false)
+            let restored = try StructureFormat.decode(Data(contentsOf: native), format: .nbt)
             XCTAssertEqual(restored[alternate ? "palettes" : "palette"], root[alternate ? "palettes" : "palette"])
             XCTAssertEqual(try Data(contentsOf: input), before)
         }
@@ -186,7 +186,7 @@ final class StructurePreservationTests: XCTestCase {
         moved.entities = try EntityTree.translated(moved.entities ?? [], by: SIMD3(2, 0, 0))
         let extent = BlockSelection(BlockPosition(x: -1, y: 0, z: 0), BlockPosition(x: 6, y: 1, z: 0))
         try source.export(moved, to: output, extent: extent)
-        let restored = try StructureFormat.decode(Data(contentsOf: output), text: false)
+        let restored = try StructureFormat.decode(Data(contentsOf: output), format: .nbt)
         XCTAssertEqual(restored["entities"]?.items.first?["CustomEntity"], .long(9_007_199_254_740_993))
         XCTAssertEqual(try StructureFormat.read(output).entities?.first?["UUID"], .ints([1, 2, 3, 4]))
         XCTAssertEqual(try EntityTree.position(StructureFormat.read(output).entities![0]), SIMD3(3.5, 0, 0.5))
@@ -221,7 +221,7 @@ final class StructurePreservationTests: XCTestCase {
         var changed = source.clipboard
         changed.entities = [pig(1.5, uuid: [5, 6, 7, 8]), pig(5.5, uuid: [1, 2, 3, 4])]
         try source.export(changed, to: output)
-        let restored = try StructureFormat.decode(Data(contentsOf: output), text: false)["entities"]!.items
+        let restored = try StructureFormat.decode(Data(contentsOf: output), format: .nbt)["entities"]!.items
         XCTAssertNil(restored[0]["CustomEntity"])
         XCTAssertEqual(restored[1]["CustomEntity"], .long(9_007_199_254_740_993))
         XCTAssertEqual(try StructureFormat.read(output).entities, changed.entities)

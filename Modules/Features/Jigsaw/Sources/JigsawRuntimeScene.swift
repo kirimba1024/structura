@@ -119,7 +119,7 @@ package enum JigsawRuntimeScene {
             columns[address] = column
         }
         let blocks = try ClipboardCapture.read(bounds, columns: columns, check: check)
-        let data = try StructureFormat.encodedRoot(StructureFormat.root(blocks, spongeVersion: nil), extension: "nbt")
+        let data = try StructureFormat.encodedRoot(StructureFormat.root(blocks, spongeVersion: nil), format: .nbt)
         guard data.count <= 8 << 20 else { throw WorldError.invalid("The generated preview exceeds 8 MiB of compressed geometry") }
         assembly.rendered = .init(
             template: data, instances: assembly.instances, sourceDimensions: assembly.sourceDimensions ?? [:], sourceFingerprints: assembly.sourceFingerprints)

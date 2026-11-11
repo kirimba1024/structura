@@ -485,7 +485,7 @@ private struct CollectionFixture: Sendable {
         root = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("Structura-CollectionTests-" + UUID().uuidString)
         let folder = root.appendingPathComponent("Collection")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let bytes = valid ? try StructureFormat.encodedRoot(StructureFormat.root(Self.value, spongeVersion: nil), extension: "nbt") : Data("not NBT".utf8)
+        let bytes = valid ? try StructureFormat.encodedRoot(StructureFormat.root(Self.value, spongeVersion: nil), format: .nbt) : Data("not NBT".utf8)
         var files: [URL] = []
         for i in 0..<count {
             let group = folder.appendingPathComponent("group-\(i%10)")

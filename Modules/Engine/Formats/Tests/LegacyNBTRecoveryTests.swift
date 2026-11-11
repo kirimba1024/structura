@@ -26,16 +26,16 @@ final class LegacyNBTRecoveryTests: XCTestCase {
         let alpha = Data([10, 0, 0]) + (try tag("Materials", .string("Alpha"))) + nested + Data([0])
         var strict = NBTReader(alpha)
         XCTAssertThrowsError(try strict.read())
-        let result = try StructureFormat.load(alpha, text: false).root
+        let result = try StructureFormat.load(alpha, format: .nbt).root
         let records = try XCTUnwrap(result["nested"]?["StructuraUnnamedFields"]?.items)
         XCTAssertEqual(records.compactMap { $0["Value"] }, [.int(3), .list(type: 5, [.float(0.085)]), .byte(1)])
         XCTAssertNil(result["nested"]?[""])
         var reread = NBTReader(try NBTWriter.encode(result))
         XCTAssertEqual(try reread.read(), result)
         let other = Data([10, 0, 0]) + nested + Data([0])
-        XCTAssertThrowsError(try StructureFormat.load(other, text: false))
+        XCTAssertThrowsError(try StructureFormat.load(other, format: .nbt))
         let named = Data([10, 0, 0]) + (try tag("Materials", .string("Alpha"))) + (try tag("same", .int(1))) + (try tag("same", .int(2))) + Data([0])
-        XCTAssertThrowsError(try StructureFormat.load(named, text: false))
+        XCTAssertThrowsError(try StructureFormat.load(named, format: .nbt))
     }
 
     private func tag(_ name: String, _ value: NBT) throws -> Data {

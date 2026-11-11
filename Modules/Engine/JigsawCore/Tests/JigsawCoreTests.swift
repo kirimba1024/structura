@@ -12,7 +12,7 @@ final class JigsawCoreTests: XCTestCase {
         XCTAssertEqual(project.parts.reduce(0) { $0 + $1.connectors.count }, 9)
         XCTAssertTrue(project.findings().isEmpty)
         for part in project.parts {
-            let loaded = try StructureFormat.load(part.template, text: false)
+            let loaded = try StructureFormat.load(part.template, format: .nbt)
             let source = try StructureFormat.read(loaded.root, blocks: loaded.blocks)
             XCTAssertEqual(source.size, SIMD3(7, 5, 7))
             XCTAssertGreaterThan(source.indices.filter { !source.palette[Int($0)].isAir }.count, 120)

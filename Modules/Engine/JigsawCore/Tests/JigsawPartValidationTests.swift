@@ -29,7 +29,7 @@ final class JigsawPartValidationTests: XCTestCase {
         let value = BlockClipboard(
             dataVersion: 3955, size: SIMD3(16, 4, 16), palette: [BlockState(name: "minecraft:stone", properties: [:]), .air],
             indices: (0..<1024).map { UInt32($0 % 2) }, objects: [])
-        let template = try StructureFormat.encodedRoot(StructureFormat.root(value, spongeVersion: nil), extension: "nbt")
+        let template = try StructureFormat.encodedRoot(StructureFormat.root(value, spongeVersion: nil), format: .nbt)
         for count in [5, 32] {
             var project = JigsawProject(id: "test:main")
             var entryChecks = 0

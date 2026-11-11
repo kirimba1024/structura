@@ -26,11 +26,11 @@ final class StructureConversionLossTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: output), sentinel)
         let result = try StructureConversion.convert(input, to: output, strict: false)
         XCTAssertEqual(result.warnings, ["SNBT does not retain the element types of empty NBT lists"])
-        let text = try StructureFormat.decode(Data(contentsOf: output), text: true)
+        let text = try StructureFormat.decode(Data(contentsOf: output), format: .snbt)
         XCTAssertEqual(text["Foreign"]?["empty"], .list(type: 0, []))
         XCTAssertEqual(text["Foreign"]?["exact"], foreign["exact"])
         XCTAssertTrue(try StructureConversion.convert(input, to: binary).warnings.isEmpty)
-        XCTAssertEqual(try StructureFormat.decode(Data(contentsOf: binary), text: false), root)
+        XCTAssertEqual(try StructureFormat.decode(Data(contentsOf: binary), format: .nbt), root)
     }
 
     func testEverySpongeVersionRefusesUnknownDocumentFieldsBeforeWritingAndNativeCopiesKeepThem() throws {
@@ -54,7 +54,7 @@ final class StructureConversionLossTests: XCTestCase {
             XCTAssertTrue(result.warnings.contains { $0.contains("Foreign") })
             XCTAssertEqual(try StructureFormat.read(output).indices, [0])
             XCTAssertTrue(try StructureConversion.convert(input, to: copy).warnings.isEmpty)
-            XCTAssertEqual(try StructureFormat.decode(Data(contentsOf: copy), text: false), root)
+            XCTAssertEqual(try StructureFormat.decode(Data(contentsOf: copy), format: .nbt), root)
             XCTAssertEqual(try Data(contentsOf: input), original)
         }
     }

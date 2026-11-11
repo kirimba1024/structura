@@ -33,7 +33,7 @@ import XCTest
             }
             fields["AuthorForeignField"] = .long(20_261_029)
             let root = NBT.compound(fields)
-            let bytes = try StructureFormat.encodedRoot(root, extension: "nbt")
+            let bytes = try StructureFormat.encodedRoot(root, format: .nbt)
             let files = try (0..<count).map { index in
                 let file = folder.appendingPathComponent(String(format: "house-%04d.nbt", index))
                 try bytes.write(to: file)
@@ -95,7 +95,7 @@ import XCTest
             let saveStart = ContinuousClock.now
             try await editing.saveAccepted()
             let saveTime = saveStart.duration(to: .now)
-            let saved = try StructureFormat.decode(Data(contentsOf: selected.file), text: false)
+            let saved = try StructureFormat.decode(Data(contentsOf: selected.file), format: .nbt)
             XCTAssertEqual(saved["AuthorForeignField"], .long(20_261_029))
             let loaded = try StructureFormat.read(selected.file)
             XCTAssertEqual(loaded.state(point), state)

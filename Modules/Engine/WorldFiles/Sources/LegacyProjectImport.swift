@@ -102,7 +102,7 @@ package enum LegacyProjectImport {
         guard record["schema"] as? Int == 1 else { throw WorldError.invalid("Unsupported project metadata") }
         let documents = try reader.records("document")
         guard let base = documents.first(where: { $0.0 as? [String] == ["base"] })?.1,
-            case .compound(var root) = try StructureFormat.decode(base, text: false)
+            case .compound(var root) = try StructureFormat.decode(base, format: .nbt)
         else { throw WorldError.invalid("Legacy project base is missing") }
         var objects: [[Int]: NBT] = [:]
         for (_, body) in try reader.records("base/nbt") {

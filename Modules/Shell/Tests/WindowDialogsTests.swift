@@ -17,6 +17,17 @@ import XCTest
 @testable import WorldModel
 
 final class WindowDialogsTests: XCTestCase {
+    func testStructureFormatsKeepTheirNamesOrderAndTypedExtensions() {
+        XCTAssertEqual(
+            SaveFormat.structures.map(\.title),
+            [
+                "Sponge schematic (.schem)", "Structure block (.nbt)", "Litematica (.litematic)",
+                "Bedrock structure (.mcstructure)", "SNBT text (.snbt)", "MCEdit legacy (.schematic)",
+            ])
+        XCTAssertEqual(SaveFormat.structures.map(\.fileExtension), ["schem", "nbt", "litematic", "mcstructure", "snbt", "schematic"])
+        XCTAssertEqual(Set(SaveFormat.structures.map(\.fileExtension)), Set(StructureFileFormat.allCases.map(\.rawValue)))
+    }
+
     @MainActor private final class Answer {
         var response = NSApplication.ModalResponse.alertThirdButtonReturn
         var presentations = 0

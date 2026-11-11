@@ -1533,8 +1533,8 @@ SHA-256 манифеста 11 связанных здесь исходников
 ## AUD11-42…45 — сохранность формата и цена следующего изменения
 
 Исходный исследовательский проход 11.11.2026 оставил четыре открытых пункта;
-production и тесты в нём не менялись. Затем 42 закрыт по 0563; 43–45 остаются
-открыты. Основание исследования — исходники, контракты,
+production и тесты в нём не менялись. Затем 42 закрыт по 0563, 43/44 — по 0564;
+45 остаётся открытым. Основание исследования — исходники, контракты,
 первоисточники ниже и dry-run маршрута проверок. Новый прогон приложения,
 тестов или профиля не выполнялся. 42 — потеря информации по цепочке кода;
 43–44 — предложения по поддерживаемости; 45 — гипотеза о цене памяти.
@@ -1571,8 +1571,13 @@ production и тесты в нём не менялись. Затем 42 закр
 
 ### AUD11-43 — проверки PlayerSession принадлежат DataEditing / DataEditing, TestSupport, Shell
 
-[PlayerLifetimeTests](../../Modules/Shell/Tests/PlayerLifetimeTests.swift) содержит
-4 проверки, [PlayerSaveRecoveryTests](../../Modules/Shell/Tests/PlayerSaveRecoveryTests.swift) — 7.
+Закрыто 11.11 по [0564](../decisions/0564-typed-structure-formats-and-player-test-owner.md):
+11 сценариев с 93 assertions и настоящей записью прошли в DataEditingTests;
+dry-run выбирает только SwiftPM. [Итоговый прогон](../../measurements/typed-formats-player-tests-2026-11-11.json)
+также проверил форматы. Ниже исходное наблюдение до переноса.
+
+[PlayerLifetimeTests](../../Modules/Features/DataEditing/Tests/PlayerLifetimeTests.swift) содержит
+4 проверки, [PlayerSaveRecoveryTests](../../Modules/Features/DataEditing/Tests/PlayerSaveRecoveryTests.swift) — 7.
 Они проверяют модель игроков, NBT и реальные временные файлы через PlayerSaveScenario;
 обращений к DocumentSession, renderer или нативному интерфейсу в них не найдено.
 Оба файла лежат в Shell/Tests и импортируют Shell, Meshing и Voxel.
@@ -1596,6 +1601,12 @@ production и тесты в нём не менялись. Затем 42 закр
 Runtime приложения не меняется.
 
 ### AUD11-44 — явный формат и читаемый маршрут конвертации / Formats, WorldFiles, DataUI
+
+Закрыто 11.11 по [0564](../decisions/0564-typed-structure-formats-and-player-test-owner.md):
+StructureFileFormat заменяет пару флагов и повторное сравнение расширений;
+кодек файла и контейнер данных различаются. Матрица назначений, сохранность typed
+полей, Strict/allow-loss и прежние названия/порядок UI проверены в общем блоке
+из 66 пакетных и одной hosted проверки с ASan. Ниже исходное предложение.
 
 Знание о шести расширениях повторяется в StructureFormat.extensions,
 [SaveFormat.structures](../../Modules/UI/DataUI/Sources/FormatSavePanel.swift),

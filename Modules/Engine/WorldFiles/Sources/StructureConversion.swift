@@ -25,14 +25,13 @@ package enum StructureConversion {
         guard input.resolvingSymlinksInPath().standardizedFileURL != output.resolvingSymlinksInPath().standardizedFileURL else {
             throw WorldError.invalid("Conversion needs a separate destination")
         }
-        guard StructureFormat.extensions.contains(output.pathExtension.lowercased()) else { throw WorldError.invalid("Unsupported structure destination") }
+        guard let destination = StructureFileFormat(fileExtension: output.pathExtension) else { throw WorldError.invalid("Unsupported structure destination") }
         let bytes = try BoundedFile.read(input, limit: IOLimits.structureBytes, reason: "Structure exceeds 64 MiB")
-        let (root, blocks) = try StructureFormat.load(
-            bytes, text: input.pathExtension.lowercased() == "snbt", bedrock: input.pathExtension.lowercased() == "mcstructure")
-        let textOutput = output.pathExtension.lowercased() == "snbt"
+        let (root, blocks) = try StructureFormat.load(bytes, format: StructureFileFormat(fileExtension: input.pathExtension) ?? .nbt)
+        let textOutput = destination == .snbt
         if root["format_version"] != nil {
             let source = try BedrockDocument(root)
-            if output.pathExtension.lowercased() == "mcstructure" {
+            if destination == .mcstructure {
                 try StructureFormat.writeRoot(root, to: output, publication: publication)
                 return ConversionResult(warnings: [], output: output.path)
             }
@@ -49,12 +48,16 @@ package enum StructureConversion {
         }
         let sponge = root["Schematic"] ?? root
         let isSponge = sponge["Version"] != nil && root["Regions"] == nil
-        let native =
-            root["Materials"] != nil
-            ? false
-            : root["Regions"] != nil
-                ? output.pathExtension.lowercased() == "litematic"
-                : isSponge ? output.pathExtension.lowercased() == "schem" : ["nbt", "snbt"].contains(output.pathExtension.lowercased())
+        let native: Bool
+        if root["Materials"] != nil {
+            native = false
+        } else if root["Regions"] != nil {
+            native = destination == .litematic
+        } else if isSponge {
+            native = destination == .schem
+        } else {
+            native = destination == .nbt || destination == .snbt
+        }
         if native, region == nil, paletteIndex == 0, targetDataVersion == nil {
             if root["Regions"] != nil {
                 _ = try LitematicFormat.regions(root)
@@ -73,12 +76,12 @@ package enum StructureConversion {
         var value = try StructureFormat.read(root, blocks: blocks, sourceDataVersion: sourceDataVersion, region: region, paletteIndex: paletteIndex)
         try LegacyBlockContext.validateGameOutput(value)
         var warnings = StructureConversionLoss.warnings(root, blocks: blocks, paletteIndex: paletteIndex) + LegacyBlockContext.warnings(root, value: value)
-        if targetDataVersion != nil || output.pathExtension.lowercased() == "mcstructure", value.dataVersion != MinecraftTarget.dataVersion {
+        if targetDataVersion != nil || destination == .mcstructure, value.dataVersion != MinecraftTarget.dataVersion {
             let upgraded = try JavaTranslation.upgrade(value, strict: strict)
             value = upgraded.value
             warnings += upgraded.warnings
         }
-        let bedrock = output.pathExtension.lowercased() == "mcstructure"
+        let bedrock = destination == .mcstructure
         if bedrock, !value.objects.isEmpty {
             warnings.append("Java block entity schemas require conversion; original typed NBT is retained in StructuraJavaNBT")
         }

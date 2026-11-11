@@ -118,7 +118,7 @@ final class CompletionTests: XCTestCase {
         XCTAssertEqual(restored.indices, value.indices)
         XCTAssertEqual(restored.palette, value.palette)
         _ = try StructureConversion.convert(input, to: output)
-        XCTAssertEqual(try StructureFormat.decode(Data(contentsOf: output), text: false, bedrock: true), root)
+        XCTAssertEqual(try StructureFormat.decode(Data(contentsOf: output), format: .mcstructure), root)
         XCTAssertThrowsError(try BedrockStates.java(.compound(["name": .string("unknown:block"), "states": .compound([:])])))
     }
     func testLegacyIDsAndExtendedIDsRejectWithoutGuessing() throws {
@@ -283,7 +283,7 @@ extension CompletionTests {
         try StructureFormat.writeRoot(.compound(fields), to: input)
         let source = try StructureSource(file: input)
         try source.export(source.clipboard, to: output)
-        let written = try StructureFormat.decode(Data(contentsOf: output), text: false)
+        let written = try StructureFormat.decode(Data(contentsOf: output), format: .nbt)
         let alternate = try StructureFormat.read(written, paletteIndex: 1)
         XCTAssertEqual(alternate.state(BlockPosition.zero), dirt)
         XCTAssertEqual(alternate.state(BlockPosition(x: 1, y: 0, z: 0)), gold)

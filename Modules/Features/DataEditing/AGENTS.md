@@ -16,6 +16,7 @@ SaveOperation связывает задачу с ID записи и игроко
 IndividualSession в Composition хранит один текущий шаблон; отдельного раздела Individual в UI нет. Изменённый ввод защищён до явного Discard, старые ссылки не восстанавливают копии.
 Create/Validate/Place используют каталог выбранных материалов; результат и ошибка принимаются только текущим редактором, вводом, навигацией и экземпляром ресурсов. Отказ сохраняет ввод и попадает в Issues.
 Sources компилируется DataEditing; Composition рядом компилируется Shell.
+PlayerLifetimeTests и PlayerSaveRecoveryTests находятся в DataEditingTests, используют общую PlayerSaveScenario и реальные временные файлы; оконная композиция проверяется Shell.
 Числовые операции — в Engine; связывание DocumentSession — в Composition.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).

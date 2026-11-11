@@ -188,10 +188,10 @@ final class MinecraftJigsawExampleTests: XCTestCase {
                     "nbt": .compound(["id": .string("minecraft:chest"), "pool": .string("minecraft:rooms"), "Exact": .long(9_007_199_254_740_993)]),
                 ])
             ])
-        return try StructureFormat.encodedRoot(.compound(root), extension: "nbt")
+        return try StructureFormat.encodedRoot(.compound(root), format: .nbt)
     }
 
-    private func root(_ data: Data) throws -> NBT { try StructureFormat.decode(data, text: false) }
+    private func root(_ data: Data) throws -> NBT { try StructureFormat.decode(data, format: .nbt) }
 
     private func fields(_ value: NBT) throws -> NBTCompound {
         guard case .compound(let fields) = value else { throw WorldError.invalid("Expected a compound fixture") }

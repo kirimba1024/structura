@@ -12,7 +12,7 @@ final class StructureInputValidationTests: XCTestCase {
         guard case .compound(var fields) = try StructureFormat.root(clipboard, spongeVersion: nil) else { return XCTFail() }
         for invalid in invalidLists {
             fields["blocks"] = invalid
-            let loaded = try StructureFormat.load(Data(SNBT.encode(.compound(fields)).utf8), text: true)
+            let loaded = try StructureFormat.load(Data(SNBT.encode(.compound(fields)).utf8), format: .snbt)
             XCTAssertThrowsError(try StructureFormat.read(loaded.root, blocks: loaded.blocks))
         }
     }

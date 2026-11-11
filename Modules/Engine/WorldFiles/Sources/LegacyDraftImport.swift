@@ -59,7 +59,7 @@ package enum LegacyDraftImport {
             else { throw WorldError.invalid("Legacy draft checksum mismatch") }
         }
         let bytes = try bounded(bundle.appendingPathComponent("base.nbt"))
-        let root = try StructureFormat.decode(bytes, text: false)
+        let root = try StructureFormat.decode(bytes, format: .nbt)
         try StructureFormat.writeRoot(recovered(root, record: record, patch: patch), to: output, publication: .create)
     }
 

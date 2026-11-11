@@ -187,7 +187,7 @@ final class NativeOperationsTests: XCTestCase {
         XCTAssertEqual(try StructureFormat.read(.compound(root), sourceDataVersion: 1343).dataVersion, 1343)
         let copy = folder.appendingPathComponent("copy.schem")
         _ = try StructureConversion.convert(input, to: copy)
-        let restored = try StructureFormat.decode(Data(contentsOf: copy), text: false)
+        let restored = try StructureFormat.decode(Data(contentsOf: copy), format: .nbt)
         XCTAssertEqual(restored, .compound(root))
         try Data([1, 2, 3]).write(to: output)
         XCTAssertThrowsError(try StructureConversion.convert(input, to: output, sourceDataVersion: 1343))

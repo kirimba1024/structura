@@ -18,7 +18,7 @@ final class StructureMetadataTests: XCTestCase {
         for format in ["nbt", "schem", "litematic", "mcstructure", "schematic"] {
             let input = folder.appendingPathComponent("input." + format)
             try StructureFormat.write(value, to: input)
-            var root = try StructureFormat.decode(Data(contentsOf: input), text: false, bedrock: format == "mcstructure")
+            var root = try StructureFormat.decode(Data(contentsOf: input), format: StructureFileFormat(fileExtension: format) ?? .nbt)
             guard case .compound(var fields) = root else { return XCTFail() }
             fields["StructuraUserData"] = userNBT
             fields["StructuraOrigin"] = .ints([Int32(extent.lower.x), Int32(extent.lower.y), Int32(extent.lower.z)])

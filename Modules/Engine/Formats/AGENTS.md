@@ -1,6 +1,7 @@
 # Formats
 
 NBT/SNBT, ZIP/LZ4 и самостоятельные форматы. Собственные таблицы версий/блоков и лицензия. Чтение мира и Save остаются в WorldFiles.
+StructureFileFormat задаёт шесть файловых вариантов и выбор кодека; контейнер внутри SNBT определяется по данным. load/decode/encodedRoot получают один формат вместо пары флагов.
 
 Исходники — [Modules/Engine/Formats/Sources](Sources).
 Доступ package, зависимости заданы в Package.swift; внешний вход только Launcher.

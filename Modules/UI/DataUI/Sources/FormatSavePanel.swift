@@ -1,4 +1,5 @@
 import AppKit
+import Formats
 import PixelUI
 import UniformTypeIdentifiers
 
@@ -7,12 +8,12 @@ package struct SaveFormat: Sendable {
     package let fileExtension: String
 
     package static let structures = [
-        SaveFormat(title: "Sponge schematic (.schem)", fileExtension: "schem"),
-        SaveFormat(title: "Structure block (.nbt)", fileExtension: "nbt"),
-        SaveFormat(title: "Litematica (.litematic)", fileExtension: "litematic"),
-        SaveFormat(title: "Bedrock structure (.mcstructure)", fileExtension: "mcstructure"),
-        SaveFormat(title: "SNBT text (.snbt)", fileExtension: "snbt"),
-        SaveFormat(title: "MCEdit legacy (.schematic)", fileExtension: "schematic"),
+        SaveFormat(.schem, title: "Sponge schematic"),
+        SaveFormat(.nbt, title: "Structure block"),
+        SaveFormat(.litematic, title: "Litematica"),
+        SaveFormat(.mcstructure, title: "Bedrock structure"),
+        SaveFormat(.snbt, title: "SNBT text"),
+        SaveFormat(.schematic, title: "MCEdit legacy"),
     ]
     package static let models = [
         SaveFormat(title: "USDZ for Quick Look (.usdz)", fileExtension: "usdz"),
@@ -24,6 +25,11 @@ package struct SaveFormat: Sendable {
     package init(title: String, fileExtension: String) {
         self.title = title
         self.fileExtension = fileExtension
+    }
+
+    private init(_ format: StructureFileFormat, title: String) {
+        self.title = title + " (." + format.rawValue + ")"
+        fileExtension = format.rawValue
     }
 }
 

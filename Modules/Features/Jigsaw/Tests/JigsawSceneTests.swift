@@ -188,7 +188,7 @@ import XCTest
         let processed = BlockClipboard(
             dataVersion: scene.blocks.dataVersion, size: scene.blocks.size, palette: palette, indices: indices,
             objects: scene.blocks.objects, entities: scene.blocks.entities)
-        let data = try StructureFormat.encodedRoot(StructureFormat.root(processed, spongeVersion: nil), extension: "nbt")
+        let data = try StructureFormat.encodedRoot(StructureFormat.root(processed, spongeVersion: nil), format: .nbt)
         let original = try XCTUnwrap(project.assembly)
         project.assembly?.rendered = .init(
             template: data, instances: original.instances,

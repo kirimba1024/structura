@@ -20,7 +20,7 @@ final class StructureSpaceTests: XCTestCase {
     func testLoadedEntityStructureUsesTheSameKnownSpaceAndKeepsTheOriginalRoot() throws {
         let value = entitySnapshot()
         let root = try StructureFormat.root(value, spongeVersion: nil)
-        let bytes = try StructureFormat.encodedRoot(root, extension: "nbt")
+        let bytes = try StructureFormat.encodedRoot(root, format: .nbt)
         let source = try StructureSource(file: URL(fileURLWithPath: "/in-memory/stored-entity.nbt"), data: bytes)
         XCTAssertEqual(StructureFormat.fullRoot(source.root, blocks: source.blocks), root)
         XCTAssertEqual(source.clipboard.indices, [0])

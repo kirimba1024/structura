@@ -134,8 +134,8 @@ final class LegacyCorpusAuditTests: XCTestCase {
                 for index in value.indices { counts[Int(index)] += 1 }
                 for index in numeric { unresolved[value.palette[index].identifier] = counts[index] }
             }
-            let encoded = try StructureFormat.encodedRoot(StructureFormat.root(value, spongeVersion: 3), extension: "schem")
-            let reopened = try StructureFormat.load(encoded, text: false)
+            let encoded = try StructureFormat.encodedRoot(StructureFormat.root(value, spongeVersion: 3), format: .schem)
+            let reopened = try StructureFormat.load(encoded, format: .nbt)
             let after = try StructureFormat.read(reopened.root, blocks: reopened.blocks)
             let same =
                 value.dataVersion == after.dataVersion && value.size == after.size && value.indices.count == after.indices.count

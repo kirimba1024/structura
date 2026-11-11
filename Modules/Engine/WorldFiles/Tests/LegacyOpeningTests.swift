@@ -18,7 +18,7 @@ final class LegacyOpeningTests: XCTestCase {
         ])
         fields["Entities"] = .list(type: 10, [entity])
         let file = URL(fileURLWithPath: "/recorded-corpus/unplaced.schematic")
-        let data = try StructureFormat.encodedRoot(.compound(fields), extension: "schematic")
+        let data = try StructureFormat.encodedRoot(.compound(fields), format: .schematic)
         let source = try StructureSource(file: file, data: data)
         let marker = try XCTUnwrap(source.clipboard.entities?.first)
         XCTAssertEqual(marker[LegacyBlockContext.unplacedField], entity)
@@ -58,7 +58,7 @@ final class LegacyOpeningTests: XCTestCase {
         let file = URL(fileURLWithPath: "/recorded-corpus/recovered.nbt")
         let source = try StructureSource(value: value, file: file)
         let saved = try source.encoded(value, to: file)
-        let loaded = try StructureFormat.load(saved, text: false)
+        let loaded = try StructureFormat.load(saved, format: .nbt)
         XCTAssertEqual(try StructureFormat.read(loaded.root, blocks: loaded.blocks).entities, [entity])
         XCTAssertThrowsError(try source.encoded(value, to: file, output: .game))
         XCTAssertThrowsError(try LegacyBlockContext.validateGameOutput(value))
@@ -93,7 +93,7 @@ final class LegacyOpeningTests: XCTestCase {
     }
     func testUnknownNumericBlocksOpenWithVisibleDataAndOpeningIssues() throws {
         let file = URL(fileURLWithPath: "/recorded-corpus/unknown.schematic")
-        let data = try StructureFormat.encodedRoot(root(), extension: "schematic")
+        let data = try StructureFormat.encodedRoot(root(), format: .schematic)
         let source = try StructureSource(file: file, data: data)
         let state = try XCTUnwrap(source.clipboard.state(.zero))
         XCTAssertEqual(state.name, LegacyBlockContext.unresolvedName)
@@ -117,7 +117,7 @@ final class LegacyOpeningTests: XCTestCase {
         fields["Data"] = .bytes(Data([0]))
         fields["AddBlocks"] = nil
         fields["BlockIDs"] = .compound(["1": .string("minecraft:planks"), "5": .string("minecraft:stone")])
-        let original = try StructureFormat.encodedRoot(.compound(fields), extension: "schematic")
+        let original = try StructureFormat.encodedRoot(.compound(fields), format: .schematic)
         try original.write(to: file)
         let source = try StructureSource(file: file)
         XCTAssertEqual(source.clipboard.state(.zero)?.name, "minecraft:oak_planks")

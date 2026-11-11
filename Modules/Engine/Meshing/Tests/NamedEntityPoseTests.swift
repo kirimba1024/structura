@@ -121,7 +121,7 @@ final class NamedEntityPoseTests: XCTestCase {
             XCTAssertEqual(saved.data["UUID"], .ints([1, 2, 3, 4]))
             XCTAssertEqual(saved.data["Foreign"]?["Empty"], .list(type: 4, []))
             XCTAssertEqual(
-                try StructureFormat.decode(StructureFormat.encodedRoot(.compound(["entity": saved.data]), extension: "nbt"), text: false)["entity"], saved.data)
+                try StructureFormat.decode(StructureFormat.encodedRoot(.compound(["entity": saved.data]), format: .nbt), format: .nbt)["entity"], saved.data)
         }
     }
 

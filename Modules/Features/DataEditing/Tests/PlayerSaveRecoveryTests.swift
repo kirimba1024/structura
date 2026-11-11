@@ -1,20 +1,27 @@
 import Concurrency
 import DataEditing
+import Diagnostics
 import Document
 import FileIO
 import Formats
-import MapsCore
-import Meshing
+import Foundation
 import Synchronization
 import TestSupport
-import Voxel
 import WorldFiles
 import WorldModel
 import XCTest
 
 @testable import Concurrency
-@testable import Shell
 @testable import WorldModel
+
+@MainActor private final class PlayerIssueProbe: IssueSink {
+    struct Entry { let text: String }
+    let enabled = true
+    private(set) var issues: [Entry] = []
+    func report(_ text: String, code: String, operation: String?) { issues.append(Entry(text: text)) }
+    func action(_ label: String, status: String, started: Double, details: @autoclosure () -> [String: String]) {}
+    func loading(_ progress: LoadingProgress) {}
+}
 
 @MainActor final class PlayerSaveRecoveryTests: XCTestCase {
     func testSaveAllKeepsASuccessfulWriteWhenCatalogReloadFails() async throws {
@@ -44,7 +51,7 @@ import XCTest
         for cancelled in [false, true] {
             let scenario = try PlayerSaveScenario(nested: false)
             defer { scenario.remove() }
-            let issues = IssueLog(directory: nil)
+            let issues = PlayerIssueProbe()
             let players = PlayerSession(
                 issues: issues,
                 write: { _, _ in

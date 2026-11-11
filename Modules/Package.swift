@@ -72,7 +72,8 @@ let package = Package(
         .target(name: "Concurrency", path: "Engine/Concurrency/Sources"),
         .testTarget(name: "ConcurrencyTests", dependencies: ["Concurrency"], path: "Engine/Concurrency/Tests"),
         .testTarget(
-            name: "DataEditingTests", dependencies: ["DataEditing", "Concurrency", "Diagnostics", "Document", "Formats", "WorldFiles", "WorldModel"],
+            name: "DataEditingTests",
+            dependencies: ["DataEditing", "Concurrency", "Diagnostics", "Document", "FileIO", "Formats", "TestSupport", "WorldFiles", "WorldModel"],
             path: "Features/DataEditing/Tests"),
         .testTarget(
             name: "AnalysisTests", dependencies: ["Analysis", "Assets", "Document", "MapsCore", "Meshing", "Streaming", "TestSupport", "Voxel", "WorldModel"],

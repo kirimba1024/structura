@@ -18,13 +18,13 @@ package struct DocumentOpening: Sendable {
     package let writeNotice: WorldWriteNotice?
 
     package static func storage(_ input: URL) throws -> URL {
-        StructureFormat.extensions.contains(input.pathExtension.lowercased()) ? input : try WorldDirectory(input).dimension.storage
+        StructureFileFormat(fileExtension: input.pathExtension) != nil ? input : try WorldDirectory(input).dimension.storage
     }
 
     package init(_ file: URL, region: String?, paletteIndex: Int, structure prepared: StructureSource? = nil) throws {
         let file = try prepared == nil ? Self.storage(file) : file
         world = file
-        let isStructure = prepared != nil || StructureFormat.extensions.contains(file.pathExtension.lowercased())
+        let isStructure = prepared != nil || StructureFileFormat(fileExtension: file.pathExtension) != nil
         structure = try prepared ?? (isStructure ? StructureSource(file: file, region: region, paletteIndex: paletteIndex) : nil)
         if let structure {
             profileWorld = nil

@@ -23,7 +23,7 @@ final class SaveBoundaryAuditTests: XCTestCase {
             if phase == 1 { _ = try await document.undo(id: UUID()) }
             if phase == 2 { _ = try await document.redo(id: UUID()) }
             _ = try await document.save()
-            let saved = try StructureFormat.decode(Data(contentsOf: file), text: false)
+            let saved = try StructureFormat.decode(Data(contentsOf: file), format: .nbt)
             let stone = try XCTUnwrap(saved["Regions"]?["Selection"]?["BlockStatePalette"]?.items.first { $0["Name"]?.text == "minecraft:stone" })
             XCTAssertEqual(stone["test:exact"], .long(9_007_199_254_740_993))
             XCTAssertEqual(stone["test:empty"], .list(type: 4, []))
@@ -52,7 +52,7 @@ final class SaveBoundaryAuditTests: XCTestCase {
         let point = BlockPosition(x: 1, y: 0, z: 0)
         _ = try await document.fill(BlockSelection(point, point), with: BlockState(name: "minecraft:glass", properties: [:]), id: UUID())
         _ = try await document.save()
-        let saved = try StructureFormat.decode(Data(contentsOf: file), text: false)["Schematic"]
+        let saved = try StructureFormat.decode(Data(contentsOf: file), format: .nbt)["Schematic"]
         XCTAssertEqual(saved?["Entities"]?.items.first?["test:record"], .long(101))
         XCTAssertEqual(saved?["Blocks"]?["BlockEntities"]?.items.first?["test:record"], .long(202))
         let status = await document.status()
@@ -164,7 +164,7 @@ final class SaveBoundaryAuditTests: XCTestCase {
         let extent = BlockSelection(.init(x: -1, y: 0, z: 0), .init(x: 2, y: 0, z: 0))
         _ = try await document.growStructure(to: extent, id: UUID())
         _ = try await document.save()
-        let saved = try StructureFormat.decode(Data(contentsOf: file), text: false)
+        let saved = try StructureFormat.decode(Data(contentsOf: file), format: .nbt)
         XCTAssertEqual(saved["Regions"]?["Selection"]?["BlockStatePalette"]?.items.first { $0["Name"]?.text == "minecraft:stone" }?["Foreign"], .long(42))
         XCTAssertEqual(try StructureSource(file: file).bounds, extent)
     }

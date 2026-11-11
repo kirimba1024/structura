@@ -576,7 +576,7 @@ struct TerrainRequestGate {
         guard
             let names = try? await setup.run({
                 let bytes = try BoundedFile.read(file, limit: IOLimits.structureBytes, reason: "Structure file exceeds 64 MiB")
-                return try LitematicFormat.regions(StructureFormat.decode(bytes, text: false)).map(\.name)
+                return try LitematicFormat.regions(StructureFormat.decode(bytes, format: .litematic)).map(\.name)
             }), names.count > 1, self.generation == generation, !closing, !Task.isCancelled
         else { return }
         let alert = NSAlert()
