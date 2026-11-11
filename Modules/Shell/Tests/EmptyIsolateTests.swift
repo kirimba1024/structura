@@ -29,6 +29,7 @@ import XCTest
         XCTAssertNil(editing.selectedEntity)
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
         let empty = try await editing.document.readSelection(try XCTUnwrap(editing.documentBounds))
+        XCTAssertEqual(empty.size, SIMD3(8, 8, 8))
         XCTAssertTrue(empty.indices.allSatisfy { empty.palette[Int($0)].isAir })
         XCTAssertTrue(empty.entities?.isEmpty ?? true)
         room.choosePointerTool(.paint)
@@ -108,7 +109,34 @@ import XCTest
     }
 
     func testExplicitEntityCopyKeepsOnlyTheSelectedInstanceAndItsTypedFields() async throws {
-        let fixture = try EditorFeedbackFixture(entityID: "minecraft:ender_dragon")
+        try await checkEntityCopy(identifier: "minecraft:ender_dragon")
+    }
+
+    func testGhastCopyHasEmptyVoxelSpaceWithoutCopyingSurroundingBlocks() async throws {
+        try await checkEntityCopy(identifier: "minecraft:ghast")
+    }
+
+    func testItemCopyHasEmptyVoxelSpaceWithoutCopyingSurroundingBlocks() async throws {
+        try await checkEntityCopy(identifier: "minecraft:item")
+    }
+
+    func testOpeningAnExistingSmallStructureKeepsItsSavedExtent() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let file = fixture.root.appendingPathComponent("small.nbt")
+        let value = BlockClipboard(dataVersion: 3955, size: SIMD3(2, 3, 4), palette: [.air], indices: Array(repeating: 0, count: 24), objects: [])
+        try StructureFormat.write(value, to: file)
+        let bytes = try Data(contentsOf: file)
+        await fixture.open()
+        try await fixture.session.workshop.openForEditing(file)
+        let editing = try XCTUnwrap(fixture.session.workshop.activeEditor?.editing)
+        XCTAssertEqual(editing.documentBounds, value.selection(at: .zero))
+        XCTAssertEqual(try Data(contentsOf: file), bytes)
+        await fixture.session.shutdown()
+    }
+
+    private func checkEntityCopy(identifier: String) async throws {
+        let fixture = try EditorFeedbackFixture(entityID: identifier)
         defer { fixture.remove() }
         await fixture.open()
         let root = fixture.session
@@ -130,7 +158,13 @@ import XCTest
         XCTAssertEqual(local.position.z.truncatingRemainder(dividingBy: 1), entity.position.z.truncatingRemainder(dividingBy: 1), accuracy: 0.00001)
         let value = try await copy.document.readSelection(try XCTUnwrap(copy.documentBounds))
         XCTAssertEqual(value.entities?.count, 1)
-        XCTAssertTrue(value.indices.allSatisfy { $0 != BlockClipboard.omitted && value.palette[Int($0)].isAir })
+        XCTAssertEqual(value.size, SIMD3(8, 8, 8))
+        XCTAssertTrue(value.indices.allSatisfy { $0 == BlockClipboard.omitted || value.palette[Int($0)].isAir })
+        let container = try XCTUnwrap(copy.structure).clipboard
+        XCTAssertEqual(container.size, SIMD3(8, 8, 8))
+        XCTAssertEqual(container.palette, [.air])
+        XCTAssertTrue(container.indices.allSatisfy { $0 == 0 })
+        XCTAssertTrue(container.objects.isEmpty)
         XCTAssertEqual(source.selectedEntity, entity)
         XCTAssertEqual(source.documentRevision, revision)
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)

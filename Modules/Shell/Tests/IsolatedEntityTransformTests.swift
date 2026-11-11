@@ -47,7 +47,8 @@ import XCTest
         let shape = try XCTUnwrap(editing.sceneEntityBox)
         let before = await editing.document.snapshot()
         var pose = EntityPose(ghast)
-        pose.position.x += 5
+        let distance = Double(originalBounds.upper.x - originalBounds.lower.x) + 5
+        pose.position.x += distance
         room.entityTransform.activate(.move, in: room)
         room.entityTransform.update(pose, in: room)
         await editing.previewWork.wait()
@@ -57,8 +58,8 @@ import XCTest
         XCTAssertNotNil(editing.presentedPreview?.render)
         XCTAssertEqual(editing.sceneEntity?.position, pose.position)
         let previewBox = try XCTUnwrap(editing.sceneEntityBox)
-        XCTAssertEqual(previewBox.lower.x - shape.lower.x, 5, accuracy: 0.001)
-        XCTAssertEqual(previewBox.upper.x - shape.upper.x, 5, accuracy: 0.001)
+        XCTAssertEqual(previewBox.lower.x - shape.lower.x, distance, accuracy: 0.001)
+        XCTAssertEqual(previewBox.upper.x - shape.upper.x, distance, accuracy: 0.001)
         let beforeApply = await editing.document.snapshot()
         XCTAssertEqual(beforeApply.stateDigest, before.stateDigest)
         XCTAssertEqual(editing.documentBounds, originalBounds)
