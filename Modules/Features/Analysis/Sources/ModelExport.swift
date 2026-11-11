@@ -185,12 +185,10 @@ package enum ModelExport {
         let text = work.appendingPathComponent("model.usda")
         let binary = work.appendingPathComponent("model.usdc")
         try SceneExport.usda(mesh, to: text)
-        guard try text.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 < USDZArchive.limit else {
-            throw ExportTooLarge(format: "USDZ", limit: USDZArchive.limit)
-        }
         let root = try USDConversion.binary(text, to: binary) ? binary : text
+        let bytes = try BoundedFile.read(root, limit: USDZArchive.limit, reason: ExportTooLarge(format: "USDZ", limit: USDZArchive.limit).localizedDescription)
         try USDZArchive.write(
-            [(root.lastPathComponent, try Data(contentsOf: root))] + textures.keys.sorted().map { (textureName($0), textures[$0]!) }, to: file)
+            [(root.lastPathComponent, bytes)] + textures.keys.sorted().map { (textureName($0), textures[$0]!) }, to: file)
     }
 
     private static func writeOBJ(_ mesh: SurfaceMesh, textures: [Int: Data], opacity: [Int: Data], to file: URL, companions: Companions, staging: URL) throws {

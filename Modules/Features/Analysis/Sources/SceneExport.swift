@@ -110,9 +110,9 @@ package enum SceneExport {
         try DurableFile.write(result, to: file)
     }
 
-    package static func usda(_ mesh: SurfaceMesh, to file: URL) throws {
+    package static func usda(_ mesh: SurfaceMesh, to file: URL, limit: Int = USDZArchive.limit) throws {
+        let usda = try ExportFile(file, limit: min(limit, USDZArchive.limit), format: "USDZ")
         let groups = Dictionary(grouping: mesh.faces) { "\(String(format: "%03d",$0.layer)):\($0.overlay):\($0.texture):\($0.color):\($0.material.flags)" }
-        let usda = try ExportFile(file)
         try usda.write("#usda 1.0\n(\n    defaultPrim = \"Structura\"\n    upAxis = \"Y\"\n    metersPerUnit = 1\n)\ndef Xform \"Structura\" {\n")
         func list<T>(_ values: some Sequence<T>, _ text: (T) -> String) throws {
             var line = ""

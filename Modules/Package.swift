@@ -76,7 +76,8 @@ let package = Package(
             dependencies: ["DataEditing", "Concurrency", "Diagnostics", "Document", "FileIO", "Formats", "TestSupport", "WorldFiles", "WorldModel"],
             path: "Features/DataEditing/Tests"),
         .testTarget(
-            name: "AnalysisTests", dependencies: ["Analysis", "Assets", "Document", "MapsCore", "Meshing", "Streaming", "TestSupport", "Voxel", "WorldModel"],
+            name: "AnalysisTests",
+            dependencies: ["Analysis", "Assets", "Document", "FileIO", "Formats", "MapsCore", "Meshing", "Streaming", "TestSupport", "Voxel", "WorldModel"],
             path: "Features/Analysis/Tests"),
         .target(name: "Diagnostics", dependencies: ["Minecraft", "WorldModel", "Concurrency"], path: "Engine/Diagnostics/Sources"),
         .target(

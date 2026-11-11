@@ -121,6 +121,23 @@ final class BoundedFileTests: XCTestCase {
         }
     }
 
+    func testCallerCanRefuseLinksWhileKeepingRegularInputNonblockingAndCloseOnExec() throws {
+        let file = try temporaryFile(Data([1, 2]))
+        let link = file.appendingPathExtension("link")
+        defer {
+            try? FileManager.default.removeItem(at: link)
+            try? FileManager.default.removeItem(at: file)
+        }
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: file)
+        XCTAssertThrowsError(try FileInput.open(link, followingSymlinks: false))
+        let input = try FileInput.open(file, followingSymlinks: false)
+        defer { try? input.handle.close() }
+        XCTAssertEqual(input.size, 2)
+        XCTAssertEqual(try input.handle.readToEnd(), Data([1, 2]))
+        XCTAssertNotEqual(fcntl(input.handle.fileDescriptor, F_GETFL) & O_NONBLOCK, 0)
+        XCTAssertNotEqual(fcntl(input.handle.fileDescriptor, F_GETFD) & FD_CLOEXEC, 0)
+    }
+
     func testNamedPipeIsRejectedAsAFileEvenWhenItHasReadableBytes() throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         XCTAssertEqual(mkfifo(file.path, 0o600), 0)

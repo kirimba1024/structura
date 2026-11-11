@@ -13,20 +13,26 @@ package struct ExportTooLarge: LocalizedError {
 
 package final class ExportFile {
     private let handle: FileHandle
+    private let limit: Int
+    private let format: String
     private var closed = false
     private var buffer = Data()
     package private(set) var written = 0
 
-    package init(_ url: URL) throws {
+    package init(_ url: URL, limit: Int = .max, format: String = "Export") throws {
+        guard limit >= 0 else { throw WorldError.invalid("Invalid export size limit") }
+        self.limit = limit
+        self.format = format
         guard FileManager.default.createFile(atPath: url.path, contents: nil) else { throw WorldError.invalid("Unable to create \(url.lastPathComponent)") }
         handle = try FileHandle(forWritingTo: url)
-        buffer.reserveCapacity(1 << 20)
+        buffer.reserveCapacity(min(limit, 1 << 20))
     }
 
     package func write(_ text: String) throws { try write(Data(text.utf8)) }
 
     package func write(_ data: Data) throws {
         guard !closed else { throw WorldError.invalid("The export file is closed") }
+        guard data.count <= limit - written else { throw ExportTooLarge(format: format, limit: limit) }
         buffer.append(data)
         written += data.count
         if buffer.count >= 1 << 20 { try flush() }

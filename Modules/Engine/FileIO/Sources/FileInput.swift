@@ -5,8 +5,11 @@ import WorldModel
 package enum FileInput {
     package enum Access { case readOnly, readWrite }
 
-    package static func open(_ file: URL, access: Access = .readOnly) throws -> (handle: FileHandle, size: Int64, modified: TimeInterval) {
-        let descriptor = Darwin.open(file.path, (access == .readOnly ? O_RDONLY : O_RDWR) | O_NONBLOCK | O_CLOEXEC)
+    package static func open(_ file: URL, access: Access = .readOnly, followingSymlinks: Bool = true) throws -> (
+        handle: FileHandle, size: Int64, modified: TimeInterval
+    ) {
+        let flags = (access == .readOnly ? O_RDONLY : O_RDWR) | O_NONBLOCK | O_CLOEXEC | (followingSymlinks ? 0 : O_NOFOLLOW)
+        let descriptor = Darwin.open(file.path, flags)
         guard descriptor >= 0 else {
             let code = errno
             if code == ENOENT {

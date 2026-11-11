@@ -1,0 +1,247 @@
+{
+  "schema": 1,
+  "date": "2026-11-11",
+  "scope": "AUD11-49–51: terrain-copy session lock ownership, regular input, early and complete USDZ byte budget",
+  "status": "passed",
+  "decision": "0567",
+  "implementation_base_commit": "6a7908ef1cca02821d1def5bce8c22075dd9d420",
+  "verified_source_sha256": "617bff7f5b26841b0e4af49f2e4a88e40187f27326ddbd71d37edfc1a8b37747",
+  "sources": {
+    "Modules/Engine/FileIO/AGENTS.md": "0ef9c15343c55a5426c5965d13761b1c925bba8642a5129d6173f141a475c494",
+    "Modules/Engine/FileIO/Sources/ExportFile.swift": "e681370710695ffb22b193b70976e88dc8a7033129d3e66639a2d974af011ae8",
+    "Modules/Engine/FileIO/Sources/FileInput.swift": "9b4653fa8dbfa6f0eb97932b65603641fd3d93f7b9497c015e14f3e98e975912",
+    "Modules/Engine/FileIO/Tests/BoundedFileTests.swift": "9f7ef29e6d4621cf9a24929bf669e389a634e581a46224049a2e37cc08075c7d",
+    "Modules/Engine/FileIO/Tests/ExportFileTests.swift": "2acc9c766c20e55fe5ff96f8a2035d56cd6696a07df81f3c6d403b2901f6fa77",
+    "Modules/Features/Analysis/AGENTS.md": "c8e6f60ec18d0dc67f3e99eb53b234df2e332c1ae0f7ebf3e5caffd689236efb",
+    "Modules/Features/Analysis/Sources/ModelExport.swift": "eedefbb3bec26ee65b7361580c166b92b412fd7c94a077370c2a93c06137f125",
+    "Modules/Features/Analysis/Sources/SceneExport.swift": "7cd794db1f90bc34d64d220eb0cad0bd729f0a76edc842508ec7207ffa6f61db",
+    "Modules/Features/Analysis/Sources/USDZArchive.swift": "07c1693e4a6cd0714dbaf0e579e5e149e484c8b1e5a8929ba93760164c083d5a",
+    "Modules/Features/Analysis/Tests/USDZBudgetTests.swift": "59dea6ce27b06bbdff300121984126041f743f7906965254e0f69b315dd01a79",
+    "Modules/Features/Jigsaw/AGENTS.md": "9dfab5530df4541f00ed14f55cd922a3f52d946ac67b4cfe8826e11173a2130d",
+    "Modules/Features/Jigsaw/Sources/JigsawWorldCopy.swift": "541de725731807b57f794e5c987bada54cb36b3fac1effad012367c4629ce26e",
+    "Modules/Features/Jigsaw/Tests/JigsawWorldCopyTests.swift": "cab73f96670f296548f623fb0c0dd072e636afb3a904ed2f1ada9a11714d5ba8",
+    "Modules/Package.swift": "5bc4ea3dfc5f79ce6dd58cbf85b7571cdee72d1d8205a014ed62284eea1413b9"
+  },
+  "package_scope": "Only AnalysisTests dependency hunk adds FileIO and Formats; Analysis RenderStyle dependency belongs to another chat.",
+  "verification": {
+    "command": "test ResourceBrowserKeyboardTests ResourceBrowserWorkflowTests ResourceSearchTests InventoryChoiceWorkflowTests InventoryItemWorkflowTests NativeResourceCatalogTests/testBrowserShowsOnlyFourKindsAboveOneNamedGridAt304And416Points InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid ToolContextSurfaceTests/testEveryToolContextHasAnOpaqueSurfaceAndKeepsItsPaddingOutOfTheScene InterfaceTests/testEditingPanelsFitTheSidePanel TerrainDiskRecencyTests DisplayCacheTests SurfacePlacementTests EndCrystalModelTests/testStaticAssemblyMatchesCapturedNativePositionsAndUVs ShulkerPoseTests/testEverySettledPeekAndSavedHeadPitchMatchesTheNativeModel CacheTests/testDiskBudgetEvictsOldestAndSurvivesReopen CacheTests/testCodecRejectsDamageWrongAddressAndUnknownTexture CacheTests/testEmptyCompressedRecordThrowsBeforeDecompression JigsawWorldCopyTests JigsawRuntimeTests BoundedFileTests SaveLeaseInputTests ExportFileTests USDZBudgetTests CutoutExportTests USDZPixelTextureTests OBJDestinationTests ExportDirectoryPublicationTests --asan",
+    "run": "build/dev/runs/20261111T200434.869099Z-95c386/run.json",
+    "pid": 22547,
+    "seconds": 249.855,
+    "sources_unchanged": true,
+    "mode": "Shared Debug with AddressSanitizer; no separate repeat for this block",
+    "owned_suite_results": [
+      {
+        "class": "JigsawWorldCopyTests",
+        "passed": 5,
+        "skipped": 0
+      },
+      {
+        "class": "JigsawRuntimeTests",
+        "passed": 3,
+        "skipped": 0
+      },
+      {
+        "class": "BoundedFileTests",
+        "passed": 11,
+        "skipped": 0
+      },
+      {
+        "class": "SaveLeaseInputTests",
+        "passed": 5,
+        "skipped": 0
+      },
+      {
+        "class": "ExportFileTests",
+        "passed": 3,
+        "skipped": 0
+      },
+      {
+        "class": "USDZBudgetTests",
+        "passed": 4,
+        "skipped": 0
+      },
+      {
+        "class": "CutoutExportTests",
+        "passed": 4,
+        "skipped": 0
+      },
+      {
+        "class": "USDZPixelTextureTests",
+        "passed": 6,
+        "skipped": 1
+      },
+      {
+        "class": "OBJDestinationTests",
+        "passed": 10,
+        "skipped": 0
+      },
+      {
+        "class": "ExportDirectoryPublicationTests",
+        "passed": 3,
+        "skipped": 0
+      }
+    ],
+    "owned_passed": 54,
+    "owned_skipped": 1,
+    "skip": "USDZPixelTextureTests.testMeasureTextureEncodingCost requires STRUCTURA_PERFORMANCE=1",
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "AnalysisTests\\.CutoutExportTests|AnalysisTests\\.ExportDirectoryPublicationTests|AnalysisTests\\.OBJDestinationTests|AnalysisTests\\.USDZBudgetTests|AnalysisTests\\.USDZPixelTextureTests|FileIOTests\\.BoundedFileTests|FileIOTests\\.ExportFileTests|JigsawTests\\.JigsawRuntimeTests|JigsawTests\\.JigsawWorldCopyTests|MeshingTests\\.EndCrystalModelTests/testStaticAssemblyMatchesCapturedNativePositionsAndUVs|MeshingTests\\.ShulkerPoseTests/testEverySettledPeekAndSavedHeadPitchMatchesTheNativeModel|StreamingTests\\.DisplayCacheTests|StreamingTests\\.TerrainDiskRecencyTests|VoxelTests\\.SurfacePlacementTests|WorldFilesTests\\.SaveLeaseInputTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "pid": 22566,
+        "seconds": 153.872,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 74,
+          "passedTests": 73,
+          "failedTests": 0,
+          "skippedTests": 1,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "log": "build/dev/runs/20261111T200434.869099Z-95c386/package-tests.log"
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261111T200434.869099Z-95c386/debug-asan.xcresult",
+          "-only-testing:StructuraTests/CacheTests/testCodecRejectsDamageWrongAddressAndUnknownTexture",
+          "-only-testing:StructuraTests/CacheTests/testDiskBudgetEvictsOldestAndSurvivesReopen",
+          "-only-testing:StructuraTests/CacheTests/testEmptyCompressedRecordThrowsBeforeDecompression",
+          "-only-testing:StructuraTests/InterfaceTests/testEditingPanelsFitTheSidePanel",
+          "-only-testing:StructuraTests/InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid",
+          "-only-testing:StructuraTests/InventoryChoiceWorkflowTests",
+          "-only-testing:StructuraTests/InventoryItemWorkflowTests",
+          "-only-testing:StructuraTests/NativeResourceCatalogTests/testBrowserShowsOnlyFourKindsAboveOneNamedGridAt304And416Points",
+          "-only-testing:StructuraTests/ResourceBrowserKeyboardTests",
+          "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+          "-only-testing:StructuraTests/ResourceSearchTests",
+          "-only-testing:StructuraTests/ToolContextSurfaceTests/testEveryToolContextHasAnOpaqueSurfaceAndKeepsItsPaddingOutOfTheScene",
+          "test"
+        ],
+        "status": "passed",
+        "pid": 24514,
+        "seconds": 95.648,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 43,
+          "passedTests": 43,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "build/dev/runs/20261111T200434.869099Z-95c386/tests.log"
+      }
+    ]
+  },
+  "checks": {
+    "source_snapshot": "unchanged",
+    "documentation_links": 26,
+    "diff_check": "passed",
+    "quick": {
+      "run": "build/dev/runs/20261111T201357.056222Z-e1ec5e/run.json",
+      "command": "check --quick",
+      "pid": 25178,
+      "seconds": 28.069,
+      "source_sha256": "617bff7f5b26841b0e4af49f2e4a88e40187f27326ddbd71d37edfc1a8b37747",
+      "sources_unchanged": true,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "seconds": 0.196,
+          "pid": 25189,
+          "log": "build/dev/runs/20261111T201357.056222Z-e1ec5e/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "seconds": 0.641,
+          "pid": 25228,
+          "log": "build/dev/runs/20261111T201357.056222Z-e1ec5e/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "seconds": 6.765,
+          "pid": 25271,
+          "log": "build/dev/runs/20261111T201357.056222Z-e1ec5e/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "seconds": 0.148,
+          "pid": 25275,
+          "log": "build/dev/runs/20261111T201357.056222Z-e1ec5e/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "seconds": 20.121,
+          "pid": 25281,
+          "log": "build/dev/runs/20261111T201357.056222Z-e1ec5e/tool-tests.log"
+        }
+      ]
+    },
+    "quick_scope": "Shared policy, architecture, module map and tool checks; each commit hook also checks its staged formatting."
+  },
+  "coverage": [
+    "POSIX lock held during source inventories, copy and destination verification, released on success/error/cancellation; independent process probes",
+    "Read-only source hashes unchanged; lock inode replacement and aliases refused; ordinary file hardlinks remain supported",
+    "FIFO, directory, symlink, broken symlink and pre-cancelled input refuse; missing and occupied locks retain behavior",
+    "Exact UTF-8/binary byte budget, failure after buffer flush, invalid and zero budgets",
+    "USDZ complete ZIP size, UTF-8 names, padding 0/1/2/3/4 cases, preserved destination on over-budget, readable small model and staging cleanup"
+  ],
+  "limits": [
+    "No Minecraft, live windows, Release matrix or extra cache",
+    "No application FPS, RSS or export speedup claim; budget/correctness tests are not a performance benchmark",
+    "Locks are advisory; arbitrary external path replacement and all thread interleavings are not proven safe"
+  ],
+  "prior_compile_fix": "A peer run stopped before tests because the new USDZBudgetTests pixel literal inferred [Any]; explicit [UInt8] fixed before the shared verified snapshot.",
+  "resources": {
+    "build_before_kib": 15989416,
+    "build_after_shared_run_kib": 16040004,
+    "free_after_kib": 190800000,
+    "build_limit_kib": 20971520,
+    "temporary_inputs": "Small generated fixtures, removed by test cleanup",
+    "scope": "Build delta covers all three shared work blocks, not this change alone"
+  }
+}

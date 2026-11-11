@@ -562,3 +562,4 @@
 | 0563 | [Точный ввод шаблона и тип пустого blocks](0563-exact-template-input-and-empty-block-lists.md) | исправлено и проверено 11.11.2026; 39 пакетных и 27 hosted Debug/ASan. |
 | 0564 | [Тип формата структуры и владелец проверок игрока](0564-typed-structure-formats-and-player-test-owner.md) | принято; AUD11-43/44 закрыты. |
 | 0566 | [Классические контролы в 3D-мастерской](0566-classic-controls-in-the-3d-workspace.md) | реализовано; автоматические проверки пройдены, приёмка в окне отдельно. |
+| 0567 | [Блокировка копии мира и ранний бюджет USDZ](0567-world-copy-lock-and-usdz-budget.md) | реализовано; AUD11-49–51 закрыты. \[Проверка\](../../measurements/world-copy-usdz-budget-2026-11-11.json), 11.11.2026. |
