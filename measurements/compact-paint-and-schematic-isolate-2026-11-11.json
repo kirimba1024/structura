@@ -39,6 +39,18 @@
     {
       "run": "20261111T005719.871766Z-f9caec",
       "result": "Compilation found two missing prerequisites in the scoped commit: stable placement content identity and the newer optional thumbnail-error API. Added only the stamp-content revision and a local error overlay/report using existing APIs; no broad UI resource rewrite was included."
+    },
+    {
+      "run": "<PROJECT>/build/dev/runs/20261111T010234.349681Z-83c18c",
+      "source_sha256": "b033d457cfb34e60985bf70466fd985e57462366668ace11d0e6cf480abd4be0",
+      "tests": {
+        "result": "Failed",
+        "totalTestCount": 18,
+        "passedTests": 17,
+        "failedTests": 1,
+        "skippedTests": 0
+      },
+      "result": "The catalog regression exposed a legacy Finish duplication row in the published inspector, which displaced/shrank the catalog. Removed that obsolete row. The hint-text check now uses the common accessibilityHelp data owner; actual tooltip display remains outside this offscreen check."
     }
   ]
 }

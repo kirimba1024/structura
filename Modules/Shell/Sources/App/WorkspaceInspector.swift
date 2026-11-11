@@ -58,16 +58,10 @@ struct WorkspaceInspector: View {
                         .horizontal, Appearance.panelPadding
                     ).padding(.vertical, 4)
                 }
-                if editing.isStamping || editing.selectionModel.region != nil || session.canOrbitScene && !externalModel && !toolRailActive
+                if editing.selectionModel.region != nil || session.canOrbitScene && !externalModel && !toolRailActive
                     || !toolRailActive && hasEquipment
                 {
                     PixelActionGroup {
-                        if editing.isStamping {
-                            IconActionButton(
-                                "flag.checkered", title: "Finish duplication",
-                                detail: "End repeated placement and return to Select. Copies already placed stay in the document and can be undone."
-                            ) { session.finishDuplication() }
-                        }
                         if let region = editing.selectionModel.region, let a = region.selected.a {
                             IconActionButton(
                                 "arrow.left", title: "Back to selection",

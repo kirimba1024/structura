@@ -47,7 +47,7 @@ import XCTest
             XCTAssertEqual(catalog.height, initial.height, accuracy: 0.5)
             XCTAssertNil(session.sceneOverlayFrames["overlay.selection.model"])
             let hints = hints(host)
-            XCTAssertNotNil(hints.first { $0.toolTip?.hasPrefix(name + "\n") == true })
+            XCTAssertNotNil(hints.first { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true })
             for prefix in ["Placement destination", "Copy spacing", "Current paste options", "Follow cursor", "Place blocks", "Place entities"] {
                 XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix(prefix) == true }, prefix)
             }
