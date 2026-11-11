@@ -423,4 +423,4 @@
 | 0452 | [Устойчивая камера боковых карт](0452-stable-map-navigation.md) | — |
 | 0541 | [Захват Isolate проверяет ввод, а не загрузку чистого инспектора](0541-isolate-captured-input-freshness.md) | принято; проверки — \[отчёт\](../../measurements/isolate-capture-freshness-2026-11-10.json). |
 | 0542 | [Принятый Erase сохраняет контур удаления до установки мешей](0542-erase-keeps-removal-feedback-until-mesh-install.md) | принято; целевая CPU/GPU-проверка пройдена; \[результат\](../../measurements/erase-pending-feedback-2026-11-11.json). |
-| 0543 | [Terrain следует слою первого попадания](0543-terrain-follows-the-pointed-layer.md) | в проверке; \[результаты\](../../measurements/terrain-local-layer-2026-11-11.json). |
+| 0543 | [Terrain следует слою первого попадания](0543-terrain-follows-the-pointed-layer.md) | принято; \[результаты\](../../measurements/terrain-local-layer-2026-11-11.json). |

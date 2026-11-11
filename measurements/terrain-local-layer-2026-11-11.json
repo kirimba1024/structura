@@ -1,5 +1,5 @@
 {
-  "status": "in_progress",
+  "status": "verified",
   "scope": "LIVE10-12: Terrain must follow the pointed local layer instead of the highest ground of the whole column.",
   "baseline_head": "ef10d49c0f7ba6067ce1db3fed2c8424e38caaa7",
   "baseline_working_source_sha256": "4673e55d7844317e4822de2c258f6d70f07fefe9fa444202ed25628ce892701c",
@@ -181,12 +181,201 @@
     ]
   },
   "implemented": "TerrainProfile has an explicit local anchor: surfaces are chosen under overhead-space intervals compatible with the first hit, retaining legacy behavior when no anchor is supplied. The ray uses its hit height; BrushStroke.first carries the first accepted point directly to TerrainBrush.build after release.",
-  "review_remaining": [
-    "Record first-hit layer behavior in the active product/owner contracts and the short decision.",
-    "Review missing edge cases and cancellation of the local profile; freeze the completed block and run the necessary final sets once.",
-    "Commit and push the coherent phase; preserve the remaining working changes and test the exact publishable code."
-  ],
+  "review_remaining": [],
   "review_change": "Keep the first point in the brush value itself, avoiding a separate anchor in EditingStrokeState. Add cancellation and clipped-input tests before final verification.",
   "final_working_source_sha256": "7d29b5b74fd3a8e8e77fe30708ce40f367d6c36c19946ace32fbb676b92ad866",
-  "earlier_evidence_scope": "The earlier 12 package and 8 hosted passes precede the final review moving the anchor into BrushStroke.first and the added boundary/cancellation regressions. Final source is verified separately."
+  "earlier_evidence_scope": "The earlier 12 package and 8 hosted passes precede the final review moving the anchor into BrushStroke.first and the added boundary/cancellation regressions. Final source is verified separately.",
+  "final_debug": {
+    "command": "test BrushStrokeTests TerrainLayerRayTests TerrainLocalLayerTests TerrainBrushTests CurrentTerrainTests TerrainLocalLayerWorkflowTests TerrainMovingTests",
+    "status": "passed",
+    "seconds": 260.6,
+    "source_sha256": "b99494e5ebc1d51212d74da6b8bec89e6187b1dc376aab8ad2e25723cc8dc80c",
+    "directory": "<PROJECT>/build/dev/runs/20261111T000822.679366Z-4aa145",
+    "pid": 82823,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "MeshingTests\\.CurrentTerrainTests|MeshingTests\\.TerrainBrushTests|MeshingTests\\.TerrainLayerRayTests|MeshingTests\\.TerrainLocalLayerTests|VoxelTests\\.BrushStrokeTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261111T000822.679366Z-4aa145/package-tests.log",
+        "storage": {
+          "free_bytes": 183583752192,
+          "build_bytes": 14514417664,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 82836,
+        "seconds": 126.789,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 24,
+          "passedTests": 24,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261111T000822.679366Z-4aa145/debug.xcresult",
+          "-only-testing:StructuraTests/TerrainLocalLayerWorkflowTests",
+          "-only-testing:StructuraTests/TerrainMovingTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261111T000822.679366Z-4aa145/tests.log",
+        "storage": {
+          "free_bytes": 183628050432,
+          "build_bytes": 14439669760,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 85338,
+        "seconds": 133.426,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 8,
+          "passedTests": 8,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261111T000822.679366Z-4aa145/debug.xcresult"
+      }
+    ]
+  },
+  "published_source_sha256": "b99494e5ebc1d51212d74da6b8bec89e6187b1dc376aab8ad2e25723cc8dc80c",
+  "final_release": {
+    "command": "test --configuration Release BrushStrokeTests TerrainLayerRayTests TerrainLocalLayerTests TerrainBrushTests CurrentTerrainTests",
+    "status": "passed",
+    "seconds": 251.311,
+    "source_sha256": "b99494e5ebc1d51212d74da6b8bec89e6187b1dc376aab8ad2e25723cc8dc80c",
+    "directory": "<PROJECT>/build/dev/runs/20261111T001311.521538Z-d1a5de",
+    "pid": 86597,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "MeshingTests\\.CurrentTerrainTests|MeshingTests\\.TerrainBrushTests|MeshingTests\\.TerrainLayerRayTests|MeshingTests\\.TerrainLocalLayerTests|VoxelTests\\.BrushStrokeTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261111T001311.521538Z-d1a5de/package-tests.log",
+        "storage": {
+          "free_bytes": 183664431104,
+          "build_bytes": 14392508416,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 86607,
+        "seconds": 251.051,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 24,
+          "passedTests": 24,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      }
+    ]
+  },
+  "final_asan": {
+    "command": "test --asan BrushStrokeTests TerrainLayerRayTests TerrainLocalLayerTests TerrainBrushTests CurrentTerrainTests",
+    "status": "passed",
+    "seconds": 125.152,
+    "source_sha256": "b99494e5ebc1d51212d74da6b8bec89e6187b1dc376aab8ad2e25723cc8dc80c",
+    "directory": "<PROJECT>/build/dev/runs/20261111T002020.322865Z-93e448",
+    "pid": 88435,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "MeshingTests\\.CurrentTerrainTests|MeshingTests\\.TerrainBrushTests|MeshingTests\\.TerrainLayerRayTests|MeshingTests\\.TerrainLocalLayerTests|VoxelTests\\.BrushStrokeTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261111T002020.322865Z-93e448/package-tests.log",
+        "storage": {
+          "free_bytes": 183623606272,
+          "build_bytes": 14402895872,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 88446,
+        "seconds": 124.899,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 24,
+          "passedTests": 24,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      }
+    ]
+  },
+  "validation": "The same publishable source passed 24 package and 8 hosted tests in Debug, 24 package tests in Release and 24 package tests under ASan, with no skips. Hosted gesture/Undo/Save integration was checked in Debug; no async owner, write lifetime, shader or buffer path changed."
 }
