@@ -409,6 +409,14 @@ struct WorkspaceInspector: View {
 
 }
 
+struct SelectionActionCommand {
+    let symbol: String
+    let title: String
+    let detail: String
+    let disabledReason: String?
+    let perform: () -> Void
+}
+
 struct SelectionActions: View {
     @Bindable var editing: EditingSession
     @Bindable var session: DocumentSession
@@ -416,7 +424,7 @@ struct SelectionActions: View {
     var contextual = false
     enum Segment { case all, operations, exports }
     var segment = Segment.all
-    private enum Action: CaseIterable, Hashable {
+    enum Action: CaseIterable, Hashable {
         case move, copy, copyTrimmed, sample, isolate, inventory, fill, selection, extrude, duplicate, paste, frame, nbt, exportStructure, exportModel, delete
     }
 
@@ -425,10 +433,14 @@ struct SelectionActions: View {
     }
 
     var controls: some View {
-        ForEach(actions, id: \.self) { action($0) }
+        ForEach(actions, id: \.self) { action in
+            let value = command(action)
+            IconActionButton(value.symbol, title: value.title, detail: value.detail, disabledReason: value.disabledReason, action: value.perform)
+                .workspaceToolFrame("control." + value.title)
+        }
     }
 
-    private var actions: [Action] {
+    var actions: [Action] {
         let values = contextual ? contextActions : Action.allCases
         let ending: Set<Action> = [.nbt, .exportStructure, .exportModel, .delete]
         switch segment {
@@ -447,7 +459,7 @@ struct SelectionActions: View {
         return result + [.nbt, .exportStructure, .exportModel, .delete]
     }
 
-    @ViewBuilder private func action(_ action: Action) -> some View {
+    func command(_ action: Action) -> SelectionActionCommand {
         switch action {
         case .selection:
             button(
@@ -501,7 +513,11 @@ struct SelectionActions: View {
                     ? "Select existing blocks or a region first" : editing.selectionCaptureUnavailable
             ) { editing.preparePlacementClipboard(trimOnly: true) }
         case .isolate:
-            SelectionCopyToIsolateButton(session: session).workspaceToolFrame("control.Copy to Isolate")
+            button(
+                "square.on.square.dashed", title: "Copy to Isolate",
+                detail: "Open an independent copy of this selection. The source stays unchanged; existing room changes are reviewed before replacement.",
+                reason: session.isolateSelectionUnavailable, allowsPreview: true
+            ) { SelectionCopyToIsolateButton(session: session).perform() }
         case .sample:
             button(
                 "eyedropper", title: "Use this block for painting",
@@ -550,16 +566,14 @@ struct SelectionActions: View {
     }
 
     private func button(
-        _ symbol: String, title: String, detail: String, reason: String? = nil, selected: Bool = false, allowsPreview: Bool = false,
+        _ symbol: String, title: String, detail: String, reason: String? = nil, allowsPreview: Bool = false,
         perform: @escaping () -> Void
     )
-        -> some View
+        -> SelectionActionCommand
     {
-        IconActionButton(
-            symbol, title: title, detail: detail, selected: selected,
-            disabledReason: allowsPreview ? reason : commonUnavailable ?? reason, action: perform
-        )
-        .workspaceToolFrame("control." + title)
+        SelectionActionCommand(
+            symbol: symbol, title: title, detail: detail,
+            disabledReason: allowsPreview ? reason : commonUnavailable ?? reason, perform: perform)
     }
 
     private var commonUnavailable: String? {

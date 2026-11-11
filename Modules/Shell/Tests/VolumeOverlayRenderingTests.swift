@@ -226,6 +226,8 @@ import simd
         await waitForLayout(host, until: { _ in self.controlHints(host).contains { $0.hasPrefix("Cutaway boundary · blocks\nKeep Y ≥ 3") } })
         let menu = try XCTUnwrap(controlDescendants(host).compactMap { $0 as? NSPopUpButton }.first)
         XCTAssertEqual(menu.itemTitles, ["X", "Y", "Z"])
+        XCTAssertGreaterThanOrEqual(menu.bounds.width + 0.5, try XCTUnwrap(menu.cell).cellSize.width)
+        XCTAssertTrue(host.bounds.contains(menu.convert(menu.bounds, to: host)))
         menu.selectItem(withTitle: "X")
         _ = menu.sendAction(menu.action, to: menu.target)
         XCTAssertEqual(projections.section?.axis, 0)

@@ -58,6 +58,8 @@ package struct PanelHelp: View {
 package struct PixelButtonStyle: ButtonStyle {
     package var expands = false
     package var selected = false
+    private let bordered: Bool
+    private let prominent: Bool
     private let horizontalPadding: CGFloat
     private let borderColor: Color?
     @Environment(\.isEnabled) private var enabled
@@ -65,28 +67,35 @@ package struct PixelButtonStyle: ButtonStyle {
     @State private var hovered = false
 
     package func makeBody(configuration: Configuration) -> some View {
-        let color = enabled ? Appearance.ink : Appearance.secondaryInk
+        let color = enabled && prominent ? Color.white : enabled ? Appearance.ink : Appearance.secondaryInk
         let shape = RoundedRectangle(cornerRadius: Appearance.cornerRadius, style: .continuous)
         configuration.label.foregroundStyle(color).font(Appearance.body).padding(.horizontal, horizontalPadding)
             .frame(maxWidth: expands ? .infinity : nil).frame(height: Appearance.controlHeight)
             .background {
-                shape.fill(Appearance.paper).overlay(shape.fill(Color(nsColor: .controlColor)))
+                shape.fill(Appearance.paper).overlay(shape.fill(bordered ? Color(nsColor: .controlColor) : .clear))
+                    .overlay(shape.fill(enabled && prominent ? Appearance.accent : .clear))
                     .overlay(shape.fill(selected ? Appearance.highlight : .clear))
             }
             .overlay(shape.fill(enabled && configuration.isPressed ? Appearance.pressed : enabled && hovered ? Appearance.hover : .clear))
             .overlay(
                 shape.strokeBorder(
-                    borderColor ?? (focused || selected ? Appearance.accent : Appearance.muted), lineWidth: borderColor != nil || focused ? 2 : 1)
+                    borderColor ?? (focused || selected ? Appearance.accent : bordered ? Appearance.muted : .clear),
+                    lineWidth: borderColor != nil || focused ? 2 : 1)
             )
             .contentShape(shape)
             .modifier(WorkspaceToolControlFrame())
             .onHover { hovered = $0 }
     }
-    package init(expands: Bool = false, selected: Bool = false, horizontalPadding: CGFloat = 8, borderColor: Color? = nil) {
+    package init(
+        expands: Bool = false, selected: Bool = false, horizontalPadding: CGFloat = 8, borderColor: Color? = nil,
+        bordered: Bool = true, prominent: Bool = false
+    ) {
         self.expands = expands
         self.selected = selected
         self.horizontalPadding = horizontalPadding
         self.borderColor = borderColor
+        self.bordered = bordered
+        self.prominent = prominent
     }
 }
 
@@ -205,25 +214,102 @@ package struct PixelPicker<Value: Hashable>: View {
     package let values: [Value]
     package let label: (Value) -> String
     package let prominent: Bool
+    package let expands: Bool
 
     package var body: some View {
-        PixelChoiceMenu(selection: $selection, values: values, label: label, prominent: prominent).frame(height: Appearance.controlHeight)
+        PixelChoiceMenu(selection: $selection, values: values, label: label, prominent: prominent, expands: expands).frame(height: Appearance.controlHeight)
             .background(Appearance.paper, in: RoundedRectangle(cornerRadius: Appearance.cornerRadius))
             .modifier(WorkspaceToolControlFrame())
             .accessibilityLabel(title.isEmpty ? label(selection) : title)
             .hoverHint((title.isEmpty ? "" : title + " · ") + label(selection))
     }
-    package init(title: String, selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String, prominent: Bool = false) {
+    package init(title: String, selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String, prominent: Bool = false, expands: Bool = false)
+    {
         self.title = title
         self._selection = selection
         self.values = values
         self.label = label
         self.prominent = prominent
+        self.expands = expands
     }
 }
 
 extension PixelPicker where Value: RawRepresentable, Value.RawValue == String {
     package init(title: String, selection: Binding<Value>, values: [Value]) {
         self.init(title: title, selection: selection, values: values, label: { $0.rawValue })
+    }
+}
+
+package struct PixelSegmentedPicker<Value: Hashable>: View {
+    private let title: String
+    @Binding private var selection: Value
+    private let values: [Value]
+    private let label: (Value) -> String
+
+    package init(title: String, selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String) {
+        self.title = title
+        self._selection = selection
+        self.values = values
+        self.label = label
+    }
+
+    package var body: some View {
+        PixelSegmentedControl(selection: $selection, values: values, label: label)
+            .frame(height: Appearance.controlHeight)
+            .background(Appearance.paper, in: RoundedRectangle(cornerRadius: Appearance.cornerRadius))
+            .modifier(WorkspaceToolControlFrame()).accessibilityLabel(title)
+            .hoverHint(title + "\n" + values.map(label).joined(separator: " · "))
+    }
+}
+
+private struct PixelSegmentedControl<Value: Hashable>: NSViewRepresentable {
+    @Binding var selection: Value
+    let values: [Value]
+    let label: (Value) -> String
+    @Environment(\.isEnabled) private var enabled
+
+    func makeCoordinator() -> Coordinator { Coordinator(selection: $selection, values: values) }
+
+    func makeNSView(context: Context) -> NSSegmentedControl {
+        let control = NSSegmentedControl()
+        control.target = context.coordinator
+        control.action = #selector(Coordinator.choose(_:))
+        control.trackingMode = .selectOne
+        control.segmentDistribution = .fillProportionally
+        control.segmentStyle = .rounded
+        control.font = .systemFont(ofSize: 12)
+        control.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        control.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        updateNSView(control, context: context)
+        return control
+    }
+
+    func updateNSView(_ control: NSSegmentedControl, context: Context) {
+        context.coordinator.selection = $selection
+        context.coordinator.values = values
+        control.segmentCount = values.count
+        for (index, value) in values.enumerated() {
+            control.setLabel(label(value), forSegment: index)
+            control.setToolTip(label(value), forSegment: index)
+        }
+        control.selectedSegment = values.firstIndex(of: selection) ?? -1
+        control.isEnabled = enabled && !values.isEmpty
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSSegmentedControl, context: Context) -> CGSize? {
+        CGSize(width: proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? nsView.intrinsicContentSize.width, height: Appearance.controlHeight)
+    }
+
+    @MainActor final class Coordinator: NSObject {
+        var selection: Binding<Value>
+        var values: [Value]
+        init(selection: Binding<Value>, values: [Value]) {
+            self.selection = selection
+            self.values = values
+        }
+        @objc func choose(_ control: NSSegmentedControl) {
+            guard control.isEnabled, values.indices.contains(control.selectedSegment) else { return }
+            selection.wrappedValue = values[control.selectedSegment]
+        }
     }
 }

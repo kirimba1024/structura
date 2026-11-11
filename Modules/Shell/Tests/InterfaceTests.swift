@@ -534,9 +534,9 @@ import XCTest
                             let c = cancel.convert(cancel.bounds, to: host)
                             XCTAssertEqual(a.minY, b.minY, accuracy: 1)
                             XCTAssertEqual(a.minY, c.minY, accuracy: 1)
-                            XCTAssertEqual(b.minX - a.maxX, 4, accuracy: 1)
+                            XCTAssertEqual(d.minX - a.maxX, 4, accuracy: 1)
+                            XCTAssertEqual(b.minX - d.maxX, 4, accuracy: 1)
                             XCTAssertEqual(c.minX - b.maxX, 4, accuracy: 1)
-                            XCTAssertEqual(d.minX - c.maxX, 4, accuracy: 1)
                         }
                     })
             }
@@ -2127,6 +2127,17 @@ import XCTest
                     XCTAssertTrue(hints.contains { $0.hasPrefix("Brush shape") })
                     XCTAssertTrue(hints.contains { $0.hasPrefix("Brush axis") })
                     XCTAssertTrue(hints.contains { $0.hasPrefix("Brush height") })
+                    @MainActor func choices(_ view: NSView) -> [NSPopUpButton] {
+                        (view as? NSPopUpButton).map { [$0] } ?? view.subviews.flatMap(choices)
+                    }
+                    let shape = try XCTUnwrap(choices(host).first { $0.titleOfSelectedItem == "Cylinder" })
+                    let measurement = NSPopUpButton(frame: .zero, pullsDown: false)
+                    measurement.font = shape.font
+                    measurement.bezelStyle = shape.bezelStyle
+                    measurement.controlSize = shape.controlSize
+                    measurement.addItem(withTitle: "Cylinder")
+                    XCTAssertGreaterThanOrEqual(shape.bounds.width, measurement.intrinsicContentSize.width)
+                    XCTAssertTrue(host.bounds.insetBy(dx: 7, dy: 7).contains(shape.convert(shape.bounds, to: host)))
                     if tool == .paint {
                         @MainActor func fields(_ view: NSView) -> [NSTextField] {
                             (view as? NSTextField).map { [$0] } ?? view.subviews.flatMap(fields)
@@ -2290,14 +2301,13 @@ import XCTest
                 WorkspaceView(session: session).frame(width: size.width, height: size.height), size: size, name: "brush-operation-" + name,
                 inspect: { host in
                     let targets = hints(host)
-                    for title in ["Raise", "Lower", "Level", "Smooth", "Disk", "Square"] {
-                        let buttons = targets.filter { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }
-                        let visible = operation != .paint && (title != "Disk" && title != "Square" || title == editing.brushModel.terrainShape.rawValue)
-                        XCTAssertEqual(buttons.count, visible ? 1 : 0, title)
-                        for button in buttons {
-                            XCTAssertEqual(button.bounds.size, CGSize(width: Appearance.controlHeight, height: Appearance.controlHeight))
-                            XCTAssertTrue(host.bounds.contains(button.convert(button.bounds, to: host)))
-                        }
+                    let modes = targets.filter { $0.accessibilityHelp()?.hasPrefix("Terrain operation\n") == true }
+                    XCTAssertEqual(modes.count, operation == .paint ? 0 : 1)
+                    if let mode = modes.first {
+                        XCTAssertTrue(host.bounds.contains(mode.convert(mode.bounds, to: host)))
+                        for title in ["Raise", "Lower", "Level", "Smooth"] { XCTAssertTrue(mode.accessibilityHelp()?.contains(title) == true) }
+                        let footprint = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Brush footprint · ") == true })
+                        XCTAssertTrue(host.bounds.contains(footprint.convert(footprint.bounds, to: host)))
                     }
                     if operation == .paint {
                         XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix("Brush size\n") == true }.count, 1)
@@ -3005,11 +3015,26 @@ import XCTest
         session.camera.position = position.value
         session.maps.update(position: position.value, sideVisible: true)
         await session.maps.waitUntilIdle()
-        _ = try layout(
-            VStack(spacing: 0) {
-                MapPanel(session: session)
-                ForEach(session.maps.crossSections, id: \.projection) { plane in MapCrossSection(session: session, plane: plane) }
-            }.frame(width: 320), name: "three-maps-loaded")
+        for width in [240.0, 320, 480] {
+            let size = CGSize(width: width, height: width * 2)
+            _ = try await loadedLayout(
+                VStack(spacing: 0) {
+                    MapPanel(session: session, height: width, width: width)
+                    ForEach(session.maps.crossSections, id: \.projection) { plane in
+                        MapCrossSection(session: session, plane: plane, imageHeight: width / 2, width: width)
+                    }
+                }.frame(width: width).hoverHints(), size: size, name: "three-maps-loaded-\(Int(width))",
+                inspect: { host in
+                    let modes = self.reviewHintTargets(host).filter {
+                        $0.accessibilityHelp()?.hasPrefix("Slice · S\n") == true || $0.accessibilityHelp()?.hasPrefix("Projection · P\n") == true
+                    }
+                    XCTAssertEqual(modes.count, 2)
+                    for mode in modes {
+                        XCTAssertEqual(mode.bounds.size, CGSize(width: 28, height: 28))
+                        XCTAssertTrue(host.bounds.contains(mode.convert(mode.bounds, to: host)))
+                    }
+                })
+        }
         let editing = EditingSession(document: document) { _ in }
         XCTAssertEqual(
             try layout(EntityCreationPanel(editing: editing, session: session, expanded: true).frame(width: Appearance.panelWidth - 16), name: "add-entity")

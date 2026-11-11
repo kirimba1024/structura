@@ -3,6 +3,7 @@ import PixelUI
 import SwiftUI
 
 struct ApplyModeToggle: View {
+    static let width: CGFloat = 112
     @Bindable var editing: EditingSession
     var session: DocumentSession?
     var includesApply = true
@@ -16,8 +17,8 @@ struct ApplyModeToggle: View {
     }
 
     var apply: some View {
-        IconActionButton(
-            EditorCommand.apply.symbol, hint: session.map { EditorCommand.apply.hint(in: $0) } ?? EditorCommand.apply.hint(in: editing),
+        TextActionButton(
+            "Apply", detail: "Accept the current preview. Save writes accepted changes to the file.",
             disabledReason: session.map { EditorCommand.apply.disabledReason(in: $0) } ?? EditorCommand.apply.disabledReason(in: editing)
         ) {
             guard acceptsAction() else { return }
@@ -26,22 +27,23 @@ struct ApplyModeToggle: View {
     }
 
     private var mode: some View {
-        IconActionButton(
-            editing.brushModel.applyImmediately ? "bolt.fill" : "eye",
-            hint: editing.brushModel.applyImmediately
-                ? "Apply immediately\nOne mode for the editor. Completed actions are accepted in memory. Click for Preview. Save writes the file."
-                : "Preview\nOne mode for the editor. Supported actions prepare a preview; Apply accepts it and Cancel discards it. Other actions apply immediately. Save writes accepted changes to the file.",
-            selected: true,
-            disabledReason: session?.applyModeDisabledReason ?? (editing.canChangeApplyMode ? nil : "Finish the current gesture or operation first")
-        ) {
-            guard acceptsAction() else { return }
-            if let session {
-                session.setApplyImmediately(!editing.brushModel.applyImmediately)
-            } else {
-                editing.setApplyImmediately(!editing.brushModel.applyImmediately)
-            }
-        }.accessibilityLabel(editing.brushModel.applyImmediately ? "Apply immediately" : "Preview").accessibilityValue(
-            editing.brushModel.applyImmediately ? "Immediate" : "Preview")
+        PixelPicker(
+            title: "Apply mode",
+            selection: Binding(
+                get: { editing.brushModel.applyImmediately },
+                set: { value in
+                    guard acceptsAction() else { return }
+                    if let session { session.setApplyImmediately(value) } else { editing.setApplyImmediately(value) }
+                }), values: [false, true], label: { $0 ? "Immediate" : "Preview" }, expands: true
+        ).frame(width: Self.width)
+            .hoverHint(
+                editing.brushModel.applyImmediately
+                    ? "Apply immediately\nCompleted actions are accepted immediately. Choose Preview to review edits before Apply. Save writes the file."
+                    : "Preview\nSupported actions prepare a preview; Apply accepts it and Cancel discards it. Other actions apply immediately. Save writes accepted changes to the file."
+            )
+            .disabled(reason: session?.applyModeDisabledReason ?? (editing.canChangeApplyMode ? nil : "Finish the current gesture or operation first"))
+            .accessibilityLabel("Apply mode").accessibilityValue(
+                editing.brushModel.applyImmediately ? "Immediate" : "Preview")
     }
 }
 

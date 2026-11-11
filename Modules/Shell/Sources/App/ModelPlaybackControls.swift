@@ -39,7 +39,7 @@ struct ModelPlaybackControls: View {
                     selection: Binding(get: { session.modelPlayback.speed }, set: { session.modelPlayback.setSpeed($0) }),
                     values: [0.25, 0.5, 1, 2], label: { "×" + String(format: "%g", $0) }
                 )
-                .workspaceToolControl().frame(width: 64).disabled(!enabled).accessibilityLabel("Animation speed")
+                .workspaceToolControl().disabled(!enabled).accessibilityLabel("Animation speed")
                 .hoverHint("Animation speed\nChange playback speed without changing the camera or textures.")
                 IconActionButton(
                     "repeat", title: "Loop animation", detail: "Repeat the selected clip.", enabled: enabled,

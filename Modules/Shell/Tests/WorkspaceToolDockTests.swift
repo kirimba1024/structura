@@ -465,12 +465,15 @@ private struct CapturedWorkspaceControls: View {
                         let toolbar = try XCTUnwrap(host.window?.toolbar)
                         let frameView = try XCTUnwrap(host.window?.contentView?.superview)
                         let roots = toolbar.items.compactMap(\.view) + (host.window?.titlebarAccessoryViewControllers.map(\.view) ?? [])
+                        for root in roots { await waitForLayout(root) }
                         let nativeHints = roots.flatMap(hints)
                         func nativeTarget(_ title: String) throws -> HoverHintTarget {
                             try XCTUnwrap(
                                 nativeHints.first {
                                     $0.accessibilityHelp()?.hasPrefix(title + "\n") == true || $0.accessibilityHelp()?.hasPrefix(title + " · ") == true
-                                }, title)
+                                },
+                                title + "\nAvailable: "
+                                    + nativeHints.compactMap { $0.accessibilityHelp()?.components(separatedBy: "\n").first }.joined(separator: ", "))
                         }
                         XCTAssertNil(session.sceneOverlayFrames["overlay.toolbar"])
                         let selected = try XCTUnwrap(session.sceneOverlayFrames["overlay.selection.model"])
@@ -615,9 +618,9 @@ private struct CapturedWorkspaceControls: View {
             session.toggleSelectionActions()
             await settle(host)
             let options = hints(host)
-            let copyInPanel = options.filter { $0.accessibilityHelp()?.hasPrefix("Copy to Isolate\n") == true }
-            XCTAssertEqual(copyInPanel.count, 1)
-            XCTAssertEqual(try XCTUnwrap(copyInPanel.first).bounds.size, CGSize(width: 28, height: 28))
+            let menu = SelectionActionMenu.make(in: session, context: try XCTUnwrap(session.currentSelectionActions))
+            XCTAssertEqual(menu.items.filter { $0.identifier?.rawValue == "isolate" }.count, 1)
+            XCTAssertFalse(options.contains { $0.accessibilityHelp()?.hasPrefix("Copy to Isolate\n") == true })
             XCTAssertFalse(options.contains { $0.accessibilityHelp()?.hasPrefix("Corner ") == true })
             XCTAssertFalse(options.contains { $0.accessibilityHelp()?.contains("90° around") == true })
             XCTAssertEqual(descendants(host).compactMap { $0 as? SelectionCornerLabels }.count, 1)
@@ -627,7 +630,7 @@ private struct CapturedWorkspaceControls: View {
             let caption = try XCTUnwrap(identities.first)
             XCTAssertTrue(fixedModel.insetBy(dx: -0.5, dy: -0.5).contains(caption.convert(caption.bounds, to: host)))
             XCTAssertEqual(options.filter { $0.accessibilityHelp()?.hasPrefix("Reset view\n") == true }.count, 1)
-            XCTAssertEqual(options.filter { $0.accessibilityHelp()?.hasPrefix("About this selection\n") == true }.count, 2)
+            XCTAssertEqual(options.filter { $0.accessibilityHelp()?.hasPrefix("About this selection\n") == true }.count, 1)
             try snapshot(host, name: "select-preview-\(Int(size.width))-options", scale: 2)
             session.openSelectionInspector(.info)
             await settle(host)
@@ -776,19 +779,19 @@ private struct CapturedWorkspaceControls: View {
                     XCTAssertNil(session.sceneOverlayFrames["overlay.context"])
                     session.toggleSelectionActions()
                     await settle(host)
-                    try verifyControlHit("Copy · ⌘C", in: host)
+                    try verifySelectionMenu(in: session)
                     session.closeSelectionActions()
                     await settle(host)
                     XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Close selection controls\n") == true })
                     session.choosePointerTool(.select)
                     session.toggleSelectionActions()
                     await settle(host)
-                    try verifyControlHit("Copy · ⌘C", in: host)
+                    try verifySelectionMenu(in: session)
                     session.toggleSidePanels()
                     await settle(host)
                     session.toggleSidePanels()
                     await settle(host)
-                    try verifyControlHit("Copy · ⌘C", in: host)
+                    try verifySelectionMenu(in: session)
                     session.closeSelectionActions()
                     await settle(host)
                 }
@@ -825,14 +828,12 @@ private struct CapturedWorkspaceControls: View {
                     XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("Corner ") == true })
                 }
                 if mode == "Paint" {
-                    let cells = targets.filter { abs($0.bounds.width - 48) < 0.5 && abs($0.bounds.height - 62) < 0.5 }
-                    let whole = cells.filter { $0.visibleRect.width >= 47.5 && $0.visibleRect.height >= 61.5 }
-                    XCTAssertGreaterThanOrEqual(whole.count, 10, "Paint must show at least two complete rows without shrinking the cards")
-                    for title in ["Frame selection · F", "Zoom in", "Zoom out"] {
-                        let button = try target(title, in: host)
-                        let panel = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
-                        XCTAssertTrue(panel.contains(button.convert(button.bounds, to: host)))
-                    }
+                    let cells = targets.filter { abs($0.bounds.width - 72) < 0.5 && abs($0.bounds.height - 80) < 0.5 }
+                    let whole = cells.filter { $0.visibleRect.width >= 71.5 && $0.visibleRect.height >= 79.5 }
+                    XCTAssertGreaterThanOrEqual(whole.count, 8, "Paint must show at least two complete rows without shrinking the cards")
+                    let material = try target("Paint material", in: host)
+                    let panel = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
+                    XCTAssertTrue(panel.contains(material.convert(material.bounds, to: host)))
                 }
                 for scale in [1, 2] {
                     try snapshot(host, name: "tool-dock-\(Int(size.width))x\(Int(size.height))-\(mode.lowercased())-\(scale)x", scale: scale)
@@ -931,12 +932,12 @@ private struct CapturedWorkspaceControls: View {
         let initial = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
         let material = try target("Paint material", in: host)
         XCTAssertTrue(initial.contains(material.convert(material.bounds, to: host)))
-        let settings = try target("Placement settings", in: host)
+        let settings = try target("Paint material and conditions", in: host)
         XCTAssertGreaterThanOrEqual(settings.convert(settings.bounds, to: host).minY, initial.minY + 8)
         session.inspectorBrushSettingsShown = true
         await settle(host)
         let expanded = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
-        for title in ["Brush shape", "Build plane Y", "Placement settings", "Zoom in", "Zoom out"] {
+        for title in ["Brush shape", "Build plane Y", "Paint material and conditions"] {
             let control = try target(title, in: host)
             XCTAssertTrue(expanded.insetBy(dx: 7, dy: 7).contains(control.convert(control.bounds, to: host)), title)
         }
@@ -1204,7 +1205,7 @@ private struct CapturedWorkspaceControls: View {
     private func settle(_ host: NSView) async {
         for _ in 0..<30 {
             if let size = hostSizes[ObjectIdentifier(host)], host.frame.size != size { host.window?.setContentSize(size) }
-            host.layoutSubtreeIfNeeded()
+            (host.window?.contentView?.superview ?? host).layoutSubtreeIfNeeded()
             try? await Task.sleep(for: .milliseconds(20))
         }
     }
@@ -1218,6 +1219,16 @@ private struct CapturedWorkspaceControls: View {
     private func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
     private func target(_ title: String, in host: NSView) throws -> HoverHintTarget {
         try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true || $0.accessibilityHelp()?.hasPrefix(title + " · ") == true })
+    }
+
+    private func verifySelectionMenu(in session: DocumentSession) throws {
+        let context = try XCTUnwrap(session.currentSelectionActions)
+        let menu = SelectionActionMenu.make(in: session, context: context)
+        let copy = try XCTUnwrap(menu.items.first { $0.identifier?.rawValue == "copy" })
+        XCTAssertEqual(copy.title, "Copy")
+        XCTAssertNotNil(copy.action)
+        XCTAssertNotNil(copy.target)
+        XCTAssertNil(session.sceneOverlayFrames["overlay.selection-actions.panel"])
     }
 
     private func verifyControlHit(_ title: String, in host: NSView, session: DocumentSession? = nil) throws {

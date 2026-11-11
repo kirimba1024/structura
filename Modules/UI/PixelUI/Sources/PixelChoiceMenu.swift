@@ -5,6 +5,7 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
     package let values: [Value]
     package let label: (Value) -> String
     package let prominent: Bool
+    package let expands: Bool
     @Environment(\.isEnabled) private var enabled
 
     package func makeCoordinator() -> Coordinator { Coordinator(selection: $selection, values: values) }
@@ -23,7 +24,7 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
     package func sizeThatFits(_ proposal: ProposedViewSize, nsView: PixelPopUpButton, context: Context) -> CGSize? {
         let natural = nsView.intrinsicContentSize.width
         let chosen = nsView.width(fitting: [nsView.titleOfSelectedItem ?? ""])
-        let width = proposal.width.flatMap { $0.isFinite ? min(natural, max(chosen, $0)) : nil } ?? natural
+        let width = proposal.width.flatMap { $0.isFinite ? expands ? max(chosen, $0) : min(natural, max(chosen, $0)) : nil } ?? natural
         return CGSize(width: width, height: Appearance.controlHeight)
     }
 
@@ -69,11 +70,12 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
             sender.updateCheckmark()
         }
     }
-    package init(selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String, prominent: Bool = false) {
+    package init(selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String, prominent: Bool = false, expands: Bool = false) {
         self._selection = selection
         self.values = values
         self.label = label
         self.prominent = prominent
+        self.expands = expands
     }
 }
 
@@ -84,13 +86,16 @@ extension PixelChoiceMenu where Value: RawRepresentable, Value.RawValue == Strin
 }
 
 package final class PixelPopUpButton: NSPopUpButton {
-    private static let titleInsets: CGFloat = 32
     package var prominent = false
-    package override var intrinsicContentSize: NSSize { NSSize(width: width(fitting: itemTitles), height: Appearance.controlHeight) }
+    package override var intrinsicContentSize: NSSize {
+        NSSize(width: max(Appearance.controlHeight, super.intrinsicContentSize.width), height: Appearance.controlHeight)
+    }
     package func width(fitting titles: [String]) -> CGFloat {
-        let titleFont = font ?? .systemFont(ofSize: Appearance.bodySize)
-        let text = titles.map { ($0 as NSString).size(withAttributes: [.font: titleFont]).width }.max() ?? 0
-        return max(Appearance.controlHeight, ceil(text) + Self.titleInsets)
+        guard let measurement = cell?.copy() as? NSPopUpButtonCell else { return intrinsicContentSize.width }
+        let menu = NSMenu()
+        for title in titles { menu.addItem(NSMenuItem(title: title, action: nil, keyEquivalent: "")) }
+        measurement.menu = menu
+        return max(Appearance.controlHeight, measurement.cellSize.width)
     }
     package func updateCheckmark() {
         for (index, item) in itemArray.enumerated() { item.state = index == indexOfSelectedItem ? .on : .off }

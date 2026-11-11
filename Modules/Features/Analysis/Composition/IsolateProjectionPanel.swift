@@ -113,7 +113,7 @@ struct IsolateProjectionPanel: View {
                     PixelChoiceMenu(
                         selection: Binding(get: { section.axis }, set: { projections.section = centeredSection(axis: $0) }),
                         values: sectionAxes, label: { ["X", "Y", "Z"][$0] }
-                    ).frame(width: 48).accessibilityLabel("Cutaway axis")
+                    ).accessibilityLabel("Cutaway axis")
                         .hoverHint("Cutaway axis\nChoose an axis with at least two block layers. The cut stays between blocks.")
                     if range.lowerBound < range.upperBound {
                         Slider(

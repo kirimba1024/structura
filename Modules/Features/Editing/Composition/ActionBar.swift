@@ -3,7 +3,7 @@ import PixelUI
 import SwiftUI
 
 struct ActionBar: View {
-    static let width = Appearance.controlHeight * 6 + Appearance.grid * 8 + EditorSaveButton.width
+    static let width = Appearance.controlHeight * 3 + ApplyModeToggle.width + 112 + Appearance.grid * 8 + EditorSaveButton.width
     @Bindable var session: DocumentSession
     var acceptsAction: () -> Bool = { true }
     var perform: ((EditorCommand) -> Void)?
@@ -58,6 +58,13 @@ struct ActionBar: View {
             EditorSaveButton(
                 session: session, title: command.title(in: session), baseHint: command.hint(in: session),
                 disabledReason: command.disabledReason(in: session), action: { run(command) })
+        } else if command == .apply || command == .cancel {
+            let hint = command.hint(in: session).split(separator: "\n", maxSplits: 1).map(String.init)
+            TextActionButton(
+                command == .apply ? "Apply" : "Cancel", detail: hint.dropFirst().joined(separator: "\n"),
+                disabledReason: command.disabledReason(in: session), prominent: command == .apply && command.enabled(in: session), expands: true,
+                hint: command.hint(in: session)
+            ) { run(command) }.frame(width: command == .apply ? 52 : 60)
         } else {
             IconActionButton(command.symbol, hint: command.hint(in: session), disabledReason: command.disabledReason(in: session)) {
                 run(command)
@@ -95,14 +102,18 @@ private struct EditorSaveButton: View {
                     ActionIcon(EditorCommand.save.symbol).font(.system(size: 16, weight: .medium)).frame(width: 20, height: 20)
                     Text(title).font(Appearance.note).lineLimit(1)
                 }.frame(width: Self.width - Appearance.grid * 2, height: Appearance.controlHeight)
-            }.buttonStyle(PixelButtonStyle(expands: true, borderColor: notice == nil ? nil : .red))
-                .frame(width: Self.width, height: Appearance.controlHeight).hoverHint(hint).disabled(reason: disabledReason).accessibilityLabel(title)
-                .overlay(alignment: .bottom) {
-                    if saving {
-                        ProgressView(value: snapshot?.step.fraction).controlSize(.mini).frame(width: Self.width - 12, height: 3).clipped()
-                            .padding(.bottom, 2).allowsHitTesting(false)
-                    }
+            }.buttonStyle(
+                PixelButtonStyle(
+                    expands: true, borderColor: notice == nil ? nil : .red,
+                    prominent: disabledReason == nil && !saving && !EditorCommand.apply.enabled(in: session))
+            )
+            .frame(width: Self.width, height: Appearance.controlHeight).hoverHint(hint).disabled(reason: disabledReason).accessibilityLabel(title)
+            .overlay(alignment: .bottom) {
+                if saving {
+                    ProgressView(value: snapshot?.step.fraction).controlSize(.mini).frame(width: Self.width - 12, height: 3).clipped()
+                        .padding(.bottom, 2).allowsHitTesting(false)
                 }
+            }
         }
     }
 }

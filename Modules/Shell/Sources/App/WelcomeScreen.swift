@@ -34,19 +34,17 @@ struct WelcomeScreen: View {
 
     private var actions: some View {
         VStack(alignment: .leading, spacing: 12) {
-            PixelActionGroup {
-                IconActionButton("plus.square", title: "New structure · ⌘N", detail: "Start an empty structure on a build grid.") {
+            HStack(spacing: 8) {
+                TextActionButton("New structure", symbol: "plus.square", detail: "Start an empty structure on a build grid. ⌘N") {
                     session.workshop.createEmpty()
                 }
-                IconActionButton("folder", title: "Open… · ⌘O", detail: "Choose a world folder or a structure file.") { session.chooseWorld() }
-                IconActionButton("square.grid.2x2", title: "Structure collection…", detail: "Browse your collection, then open a structure to edit.") {
-                    session.workshop.browseCollection()
-                }
+                TextActionButton("Open…", symbol: "folder", detail: "Choose a world folder or a structure file. ⌘O") { session.chooseWorld() }
             }.disabled(busy)
-            Button {
+            TextActionButton("Structure collection…", symbol: "square.grid.2x2", detail: "Browse your collection, then open a structure to edit.") {
+                session.workshop.browseCollection()
+            }.disabled(busy)
+            TextActionButton("Open Jigsaw…", symbol: "puzzlepiece.extension", detail: "Open a prepared pack and explore its variations.") {
                 session.openJigsawProject()
-            } label: {
-                ActionLabel("Open Jigsaw…", symbol: "puzzlepiece.extension").frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
             }.disabled(busy).accessibilityIdentifier("welcome.open-jigsaw")
             if let editor = session.workshop.editor {
                 Button {
@@ -64,7 +62,7 @@ struct WelcomeScreen: View {
             if session.client == nil {
                 Text("Minecraft textures are required. Choose an installed Java client to get started.")
                     .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
-                IconActionButton("slider.horizontal.3", title: "Choose Minecraft client…", detail: "Use textures and models from an installed client JAR.") {
+                TextActionButton("Choose Minecraft client…", symbol: "folder", detail: "Use textures and models from an installed client JAR.") {
                     session.chooseClient()
                 }.disabled(busy)
             }

@@ -8,8 +8,10 @@ import Voxel
 import WorldModel
 
 struct SelectionActionsContext {
+    let id = UUID()
     let target: SelectionInspectorTarget
     let origin: CGPoint
+    var showsTransform = false
 }
 
 enum SelectionActionsLayout {
@@ -123,7 +125,7 @@ struct WorkspaceSelectionActions: View {
                     .workspaceToolFrame("overlay.selection-actions.button")
                     .position(x: button.midX, y: button.midY)
             }
-            if let context = session.currentSelectionActions {
+            if let context = session.currentSelectionActions, context.showsTransform {
                 let availableHeight = max(44, bounds.maxY - max(bounds.minY, context.origin.y))
                 let frame = SelectionActionsLayout.fitted(
                     CGRect(origin: context.origin, size: CGSize(width: session.selectionActionsWidth, height: min(panelHeight, availableHeight))), in: bounds)
@@ -135,12 +137,15 @@ struct WorkspaceSelectionActions: View {
                         path.addLine(to: end)
                     }.stroke(Appearance.muted, lineWidth: 1).allowsHitTesting(false)
                 }
-                SelectionActionsPanel(session: session, editing: editing, target: context.target, maximumHeight: availableHeight)
+                SelectionPositionPanel(session: session, editing: editing, target: context.target, maximumHeight: availableHeight)
                     .id(context.target).frame(width: min(session.selectionActionsWidth, bounds.width)).fixedSize(horizontal: false, vertical: true)
                     .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { panelHeight = $0 }
                     .background(Appearance.paper).border(Appearance.muted).contentShape(Rectangle())
                     .workspaceToolFrame("overlay.selection-actions.panel")
                     .position(x: frame.midX, y: frame.midY)
+            } else if let context = session.currentSelectionActions {
+                SelectionMenuPresenter(session: session, context: context)
+                    .frame(width: 1, height: 1).position(context.origin).allowsHitTesting(false)
             }
         }.environment(\.pixelOverlayControls, true)
             .onGeometryChange(for: CGSize.self, of: { $0.size }) { session.sceneViewportSize = $0 }
@@ -151,63 +156,30 @@ struct WorkspaceSelectionActions: View {
     }
 }
 
-struct SelectionActionsPanel: View {
+struct SelectionPositionPanel: View {
     let session: DocumentSession
     let editing: EditingSession
     let target: SelectionInspectorTarget
     let maximumHeight: CGFloat
 
     var body: some View {
-        ContentSizedScrollView(maximumHeight: maximumHeight) {
-            VStack(alignment: .leading, spacing: 8) {
-                if editing.selectedGroup != nil {
-                    EntityGroupPanel(editing: editing, session: session, target: target, compact: true)
-                } else if session.scenePlayer.selected != nil {
-                    EntityTransformPanel(session: session, compact: true, target: target)
-                    PixelActionGroup {
-                        IconActionButton("camera.viewfinder", title: "Frame player · F", detail: "Find this player's saved position in the scene.") {
-                            session.frameSelection()
-                        }
-                        IconActionButton("slider.horizontal.3", title: "Player properties", detail: "Open this saved player's properties and data.") {
-                            session.editSelectedPlayer()
-                        }
-                        IconActionButton("shippingbox", title: "Player inventory", detail: "Open this saved player's held and stored items.") {
-                            session.editSelectedPlayer(tab: .inventory)
-                        }
-                    }
-                } else {
-                    if editing.selectedEntity != nil { EntityTransformPanel(session: session, compact: true, target: target) }
-                    PixelActionGroup {
-                        SelectionActions(editing: editing, session: session, contextual: true, segment: .operations).controls
-                        ForEach(InspectorPage.available(in: session, editing: editing).filter(\.isOperation), id: \.self) { page in
-                            IconActionButton(page.symbol, title: page.title, detail: page.detail) { session.openSelectionInspector(page) }
-                        }
-                        IconActionButton(
-                            "slider.horizontal.3",
-                            title: editing.selectedEntity == nil && (editing.selection?.volume ?? 0) > 1 ? "Data · Block at A" : "Properties and data",
-                            detail: "Open Properties, Inventory, Fields and Raw NBT for this object. A region opens its block at A.",
-                            disabledReason: WorkspaceCommand.editData.disabledReason(in: session)
-                        ) { WorkspaceCommand.editData.perform(in: session) }
-                        if let entity = editing.selectedEntity, EntityEquipmentEditing.supports(entity.data) {
-                            IconActionButton(
-                                "tshirt", title: "Equipment", detail: "Inspect and change this entity's held items and armor.",
-                                disabledReason: WorkspaceCommand.editEntities.disabledReason(in: session)
-                            ) { session.openDataEditor(entities: true, tab: .inventory) }
-                        }
-                        if editing.selectedEntity == nil, (editing.selection?.volume ?? 0) > 1 {
-                            IconActionButton(
-                                "person.3", title: "Entities in selection", detail: "Edit saved entities inside this region.",
-                                disabledReason: WorkspaceCommand.editEntities.disabledReason(in: session)
-                            ) { WorkspaceCommand.editEntities.perform(in: session) }
-                        }
-                        ForEach(InspectorPage.available(in: session, editing: editing).filter { $0 != .model && !$0.isOperation }, id: \.self) { page in
-                            IconActionButton(page.symbol, title: page.title, detail: page.detail) { session.openSelectionInspector(page) }
-                        }
-                        SelectionActions(editing: editing, session: session, contextual: true, segment: .exports).controls
-                    }
+        VStack(spacing: 0) {
+            HStack {
+                Text(editing.selectedGroup == nil ? "Position and rotation" : "Group position").font(Appearance.note)
+                Spacer(minLength: 4)
+                IconActionButton("xmark", title: "Close position controls", detail: "Keep the selected object and its pending changes.") {
+                    session.closeSelectionActions()
                 }
-            }.padding(8).disabled(session.selectionActionsTarget != target)
-        }.environment(\.workspaceToolFrameScope, "overlay.selection-actions.controls.")
-            .accessibilityElement(children: .contain).accessibilityLabel("Selection actions")
+            }.padding(8)
+            ContentSizedScrollView(maximumHeight: max(28, maximumHeight - 44)) {
+                if editing.selectedGroup != nil {
+                    EntityGroupPanel(editing: editing, session: session, target: target, compact: true).padding(8)
+                } else {
+                    EntityTransformPanel(session: session, compact: true, target: target).padding(8)
+                }
+            }
+        }.disabled(session.selectionActionsTarget != target)
+            .environment(\.workspaceToolFrameScope, "overlay.selection-actions.controls.")
+            .accessibilityElement(children: .contain).accessibilityLabel("Selection position")
     }
 }

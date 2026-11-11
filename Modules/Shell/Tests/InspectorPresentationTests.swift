@@ -88,22 +88,31 @@ import XCTest
         editing.brushModel.brushOperation = .smooth
         let terrain = makeHost(WorkspaceInspector(session: session, editing: editing, height: 720))
         try await settle(terrain)
-        let smooth = try frame("Smooth", in: terrain)
-        let footprint = try frame("Disk", in: terrain)
-        XCTAssertEqual(smooth.minY, footprint.minY, accuracy: 0.5)
-        for title in ["Raise", "Lower", "Level", "Smooth", "Disk"] {
-            XCTAssertEqual(try frame(title, in: terrain).size, CGSize(width: Appearance.controlHeight, height: Appearance.controlHeight))
+        let modes = try frame("Terrain operation", in: terrain)
+        let footprint = try frame("Brush footprint", in: terrain, exact: false)
+        func segments(_ view: NSView) -> [NSSegmentedControl] {
+            (view as? NSSegmentedControl).map { [$0] } ?? view.subviews.flatMap(segments)
         }
+        let choices = try XCTUnwrap(segments(terrain).first)
+        XCTAssertEqual((0..<choices.segmentCount).compactMap { choices.label(forSegment: $0) }, ["Raise", "Lower", "Level", "Smooth"])
+        XCTAssertEqual(choices.selectedSegment, 3)
+        choices.selectedSegment = 0
+        XCTAssertTrue(NSApp.sendAction(try XCTUnwrap(choices.action), to: choices.target, from: choices))
+        XCTAssertEqual(editing.brushModel.brushOperation, .raise)
+        XCTAssertEqual(modes.height, Appearance.controlHeight)
+        XCTAssertEqual(footprint.height, Appearance.controlHeight)
+        XCTAssertGreaterThan(footprint.minY, modes.maxY)
         editing.brushModel.terrainShape = .square
         try await settle(terrain)
-        XCTAssertEqual(try frame("Square", in: terrain), footprint)
-        XCTAssertFalse(hints(terrain).contains { $0.accessibilityHelp()?.hasPrefix("Disk\n") == true })
+        XCTAssertEqual(try frame("Brush footprint", in: terrain, exact: false), footprint)
+        XCTAssertTrue(hints(terrain).contains { $0.accessibilityHelp()?.hasPrefix("Brush footprint · Square") == true })
         editing.brushModel.terrainShape = .disk
         try await settle(terrain)
         for operation in BrushOperation.allCases where operation != .paint {
             editing.brushModel.brushOperation = operation
             try await settle(terrain)
-            XCTAssertEqual(try frame("Disk", in: terrain), footprint)
+            XCTAssertEqual(try frame("Terrain operation", in: terrain), modes)
+            XCTAssertEqual(try frame("Brush footprint", in: terrain, exact: false), footprint)
         }
         editing.brushModel.brushOperation = .smooth
         try snapshot(terrain, name: "inspector-terrain")

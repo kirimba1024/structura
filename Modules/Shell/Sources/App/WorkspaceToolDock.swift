@@ -208,30 +208,27 @@ struct WorkspaceToolDock: View {
     }
 
     @ViewBuilder private var sceneCommands: some View {
-        if session.canOrbitScene, !externalModel {
+        if session.canOrbitScene, !externalModel, session.paintCatalogShown, session.paletteTab == .blocks,
+            !editing.isStamping, editing.preview?.isPlacement != true
+        {
             HStack(spacing: Appearance.grid) {
-                if session.paintCatalogShown, session.paletteTab == .blocks, !editing.isStamping, editing.preview?.isPlacement != true {
-                    if editing.materialModel.mixture.isEmpty {
-                        let identifier = editing.materialModel.blockIdentifier
-                        ResourceIcon(identifier, kind: "block", materials: editing.exportMaterials, side: Appearance.controlHeight)
-                        Text(ObjectNames.display(identifier.components(separatedBy: "[")[0])).font(Appearance.note).lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .leading).hoverHint("Paint material\n" + identifier)
-                    } else {
-                        ActionIcon("square.grid.3x3.fill").frame(width: Appearance.controlHeight, height: Appearance.controlHeight)
-                        Text("Material mixture").font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-                            .hoverHint("Paint material mixture\n" + editing.materialModel.mixture)
-                    }
+                if editing.materialModel.mixture.isEmpty {
+                    let identifier = editing.materialModel.blockIdentifier
+                    ResourceIcon(identifier, kind: "block", materials: editing.exportMaterials, side: Appearance.controlHeight)
+                    Text(ObjectNames.display(identifier.components(separatedBy: "[")[0])).font(Appearance.note).lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading).hoverHint("Paint material\n" + identifier)
+                } else {
+                    ActionIcon("square.grid.3x3.fill").frame(width: Appearance.controlHeight, height: Appearance.controlHeight)
+                    Text("Material mixture").font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                        .hoverHint("Paint material mixture\n" + editing.materialModel.mixture)
                 }
-                if session.paintCatalogShown, session.paletteTab == .blocks, !editing.isStamping, editing.preview?.isPlacement != true,
-                    !editing.materialModel.filterExpression.isEmpty
-                {
+                if !editing.materialModel.filterExpression.isEmpty {
                     IconActionButton(
-                        "line.3.horizontal.decrease", title: "Clear Paint conditions",
+                        "xmark", title: "Clear Paint conditions",
                         detail: "Current condition: " + editing.materialModel.filterExpression + "\nClick to allow every destination block.", selected: true,
                         disabledReason: editing.busy || editing.preview != nil || editing.brushModel.strokeActive ? "Finish the current edit first" : nil
                     ) { editing.materialModel.filterExpression = "" }
                 }
-                PixelActionLayout { WorkspaceSceneNavigation(session: session) }.fixedSize()
             }
             .frame(maxWidth: .infinity).padding(.horizontal, Appearance.panelPadding).padding(.top, Appearance.panelPadding)
             .workspaceToolFrame("overlay.context.commands")

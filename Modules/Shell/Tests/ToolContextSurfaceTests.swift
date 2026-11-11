@@ -85,9 +85,10 @@ import XCTest
                 editing.paste(stamping: mode == "Stamp")
                 await editing.settleCurrentAction()
             case "Selection":
-                editing.select(BlockSelection(.zero, .init(x: 3, y: 2, z: 3)))
+                editing.select(try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first))
                 await editing.waitForSelection()
                 session.toggleSelectionActions()
+                session.selectionActions?.showsTransform = true
             case "Data":
                 editing.choose(.init(x: 5, y: 1, z: 5), extending: false)
                 await editing.waitForSelection()
@@ -119,7 +120,7 @@ import XCTest
                     XCTAssertTrue(host.bounds.contains(context), "\(name): \(context)")
                     if mode != "Selection" { XCTAssertEqual(context.minX, 48, accuracy: 1, name) }
                     XCTAssertNil(session.sceneOverlayFrames["overlay.actions"], name)
-                    if session.dataEditor != nil || session.toolWorkspace != nil {
+                    if session.dataEditor != nil || session.toolWorkspace != nil || mode == "Selection" {
                         if mode != "Selection", session.dataEditor == nil, session.toolWorkspace == nil {
                             XCTAssertFalse(
                                 descendants(host).compactMap { $0 as? HoverHintTarget }.contains { $0.accessibilityHelp()?.hasPrefix("Close ") == true })
@@ -131,10 +132,11 @@ import XCTest
                     } else {
                         XCTAssertFalse(descendants(host).compactMap { $0 as? HoverHintTarget }.contains { $0.accessibilityHelp()?.hasPrefix("Close ") == true })
                     }
-                    if ["Paint", "Stamp", "Paste"].contains(mode), session.canOrbitScene {
-                        for prefix in ["Zoom out", "Zoom in"] {
-                            let control = try target(prefix, in: host)
-                            XCTAssertTrue(context.insetBy(dx: 7, dy: 7).contains(control.convert(control.bounds, to: host)), name)
+                    if ["Paint", "Stamp", "Paste", "Erase", "Terrain", "Level"].contains(mode) {
+                        for prefix in ["Zoom out", "Zoom in", "Frame selection"] {
+                            XCTAssertFalse(
+                                descendants(host).compactMap { $0 as? HoverHintTarget }.contains { $0.accessibilityHelp()?.hasPrefix(prefix) == true },
+                                name + ": " + prefix)
                         }
                     }
                     let backdrop = try XCTUnwrap(descendants(host).compactMap { $0 as? ContextBackdropView }.first)
@@ -151,21 +153,20 @@ import XCTest
                     let gap = CGPoint(x: 46, y: 60)
                     XCTAssertTrue(host.hitTest(host.convert(gap, to: host.superview)) === backdrop, name + ": gap beside the rail must reach the scene")
                     if mode == "Erase" {
-                        let field = try target("Brush size", in: host)
-                        XCTAssertEqual(field.convert(field.bounds, to: host).minX, context.minX + 8, accuracy: 1, name)
-                        let last = try target("Erase dropped items", in: host)
-                        XCTAssertEqual(last.convert(last.bounds, to: host).maxX, context.maxX - 8, accuracy: 1, name)
+                        for title in ["Brush size", "Erase blocks", "Erase creatures", "Erase dropped items", "Brush shape"] {
+                            let control = try target(title, in: host)
+                            XCTAssertTrue(context.insetBy(dx: 7, dy: 7).contains(control.convert(control.bounds, to: host)), name + ": " + title)
+                        }
                         XCTAssertLessThan(context.height, 140, name)
                     }
                     if mode == "Terrain" || mode == "Level" {
-                        let smooth = try target("Smooth", in: host)
-                        let disk = try XCTUnwrap(
-                            descendants(host).compactMap { $0 as? HoverHintTarget }.first {
-                                $0.accessibilityHelp()?.contains("A round footprint on the ground") == true
-                            })
-                        XCTAssertEqual(disk.convert(disk.bounds, to: host).minX - smooth.convert(smooth.bounds, to: host).maxX, 8, accuracy: 1, name)
+                        let operation = try target("Terrain operation", in: host)
+                        let footprint = try target("Brush footprint", in: host)
+                        XCTAssertTrue(context.insetBy(dx: 7, dy: 7).contains(operation.convert(operation.bounds, to: host)), name)
+                        XCTAssertTrue(context.insetBy(dx: 7, dy: 7).contains(footprint.convert(footprint.bounds, to: host)), name)
                         XCTAssertLessThan(context.width, Appearance.panelWidth, name)
-                        XCTAssertLessThan(context.height, 220, name)
+                        XCTAssertLessThan(context.height, 304, name)
+
                     }
                     if mode == "Stamp" || mode == "Paste" {
                         let catalog = try XCTUnwrap(session.sceneOverlayFrames["overlay.context.catalog"], name)

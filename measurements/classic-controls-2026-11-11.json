@@ -1,0 +1,242 @@
+{
+  "date": "2026-11-11",
+  "decision": "0566",
+  "status": "passed_targeted_automatic_checks",
+  "scope": [
+    "Classic PixelUI controls, named Apply/Cancel, visible modes, readable resource cards, native selection menu and exact position form.",
+    "Keep the real 3D workspace and one 28-pt Projection/Slice icon in the map navigation row.",
+    "Label Paint/Erase settings; remove duplicated camera commands from brush panels; use native popup sizing including animation speed and cutaway axis."
+  ],
+  "base_commit": "fe75f264221f469dd4c4702e4561fc8c1e8b962c",
+  "shared_worktree": "The tested source snapshots include concurrent catalog-keyboard and readability work. Their changes, including the expanded popup width expression, remain outside the 0566 commit.",
+  "verification": [
+    {
+      "command": "test IsolatedWorkspaceChromeTests WorkspaceNavigationTests InspectorPresentationTests CommandAvailabilityTests SaveOwnerRoutingTests NativeWorkspaceToolbarTests NativeToolbarGeometryTests SelectionActionsTests ToolContextSurfaceTests ResourceBrowserWorkflowTests NativeResourceCatalogTests CompactPaintContextTests JigsawStartTests WorkspaceToolDockTests/testShortDataFormsFitTheirContentsAndKeepTheDraftAcrossFullHeightTabs WorkspaceToolDockTests/testHoverPortraitOnlyRepeatsWhenTheSelectedPreviewCannotRepresentItsTarget WorkspaceToolDockTests/testSuppressedHoverPortraitKeepsTheTargetDetailsAndReleasesItsSpace WorkspaceToolDockTests/testFrameDeliveryKeepsOnlyTheLatestGeometryAndCancelsRetiredViews WorkspaceToolDockTests/testHoverPictureStaysCenteredBelowItsCaptionWhenNamesAndPropertiesChange WorkspaceToolDockTests/testSelectionModelSitsBesideTheHUD WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testContextHitFramesKeepGapsAndClippedControlsInTheScene WorkspaceToolDockTests/testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning WorkspaceToolDockTests/testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput WorkspaceToolDockTests/testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows InterfaceTests/testGlobalApplyModeAndPreviewActionsLiveBesideSaveForEveryTool InterfaceTests/testOperationFormsKeepCommandsFixedAndShowOnlyCurrentParameters InterfaceTests/testNarrowDataEditorKeepsObjectIdentityAndPreviewAcceptanceVisible InterfaceTests/testTerrainOperationsAreVisibleAndKeepApplyFixedInTheMinimumInspector InterfaceTests/testEditingPanelsFitTheSidePanel InterfaceTests/testWorldMapRendersAfterOpeningAboveTheTerrain",
+      "status": "failed",
+      "pid": 8984,
+      "seconds": 247.448,
+      "source_sha256": "f7b961e97b090feea3ff0b307028ded488ac4fbf9106a591dd8afe0cf9548d80",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261111T190416.267318Z-aff229/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 8994,
+          "seconds": 246.905,
+          "log": "<PROJECT>/build/dev/runs/20261111T190416.267318Z-aff229/tests.log",
+          "tests": {
+            "totalTestCount": 90,
+            "passedTests": 88,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "failures": [
+              {
+                "testIdentifierString": "CompactPaintContextTests/testCatalogKeepsItsFrameWhenContentChangesWithoutOpeningSelectionOrNumericFields()",
+                "failureText": "XCTAssertEqualWithAccuracy failed: (\"372.0\") is not equal to (\"408.0\") +/- (\"0.5\")"
+              },
+              {
+                "testIdentifierString": "WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel()",
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"HoverHintTarget\" - Undo Select Selection · ⌘Z\nAvailable: Undo · ⌘Z, Redo · ⇧⌘Z, Apply immediately, Apply mode · Immediate, Save structure · ⌘S, Isolate, Jigsaw, Hide side panels · ⌘\\, Scene loading, Issues · 0, Lighting, Document details, Frame rate · FPS"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test CompactPaintContextTests NativeToolbarGeometryTests ToolContextSurfaceTests WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales InterfaceTests/testWorldMapRendersAfterOpeningAboveTheTerrain InterfaceTests/testCompactInspectorAndDirectPaletteFitOffscreen InterfaceTests/testEditingPanelsFitTheSidePanel",
+      "status": "failed",
+      "pid": 9804,
+      "seconds": 100.255,
+      "source_sha256": "0e31d206b2534756fa6171145e6a82a7a3910a8d813de24a9f75aa4e4611f8f7",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261111T191155.994287Z-64023e/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 9818,
+          "seconds": 99.905,
+          "log": "<PROJECT>/build/dev/runs/20261111T191155.994287Z-64023e/tests.log",
+          "tests": {
+            "totalTestCount": 11,
+            "passedTests": 9,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "failures": [
+              {
+                "testIdentifierString": "ToolContextSurfaceTests/testEveryToolContextHasAnOpaqueSurfaceAndKeepsItsPaddingOutOfTheScene()",
+                "failureText": "XCTAssertLessThan failed: (\"148.0\") is not less than (\"140.0\") - context-erase-light-1040"
+              },
+              {
+                "testIdentifierString": "WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel()",
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"HoverHintTarget\" - Undo Select Selection · ⌘Z\nAvailable: Undo · ⌘Z, Redo · ⇧⌘Z, Apply immediately, Apply mode · Immediate, Save structure · ⌘S, Isolate, Jigsaw, Hide side panels · ⌘\\, Scene loading, Issues · 0, Lighting, Document details, Frame rate · FPS"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test CompactPaintContextTests NativeToolbarGeometryTests ToolContextSurfaceTests WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales InterfaceTests/testWorldMapRendersAfterOpeningAboveTheTerrain InterfaceTests/testCompactInspectorAndDirectPaletteFitOffscreen InterfaceTests/testEditingPanelsFitTheSidePanel ModelPlaybackControlsTests/testCompactMenuSliderAndReducedMotionKeepTheSelectedEntityUnchanged VolumeOverlayRenderingTests/testCutawayAxisMenuUsesInternalBoundariesAndKeepsTheVisibleSide VolumeOverlayRenderingTests/testSectionControlsAndSixViewsFitWithoutAWindow",
+      "status": "failed",
+      "pid": 13559,
+      "seconds": 197.482,
+      "source_sha256": "737673c3aaf273aa209c6e8243083064e63a5f7caa229d8cd29b2d4da68a2752",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261111T192802.781792Z-152f53/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 13577,
+          "seconds": 197.055,
+          "log": "<PROJECT>/build/dev/runs/20261111T192802.781792Z-152f53/tests.log",
+          "tests": {
+            "totalTestCount": 14,
+            "passedTests": 13,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "failures": [
+              {
+                "testIdentifierString": "ModelPlaybackControlsTests/testCompactMenuSliderAndReducedMotionKeepTheSelectedEntityUnchanged()",
+                "failureText": "XCTAssertEqual failed: (\"1.0\") is not equal to (\"0.25\")"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test ModelPlaybackControlsTests/testCompactMenuSliderAndReducedMotionKeepTheSelectedEntityUnchanged",
+      "status": "passed",
+      "pid": 14524,
+      "seconds": 16.896,
+      "source_sha256": "d0d38f09402291bef9ff09c024b60d1974369f4e1ea6eb871590fa22178f3c43",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261111T193212.404618Z-2a647d/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 14534,
+          "seconds": 16.568,
+          "log": "<PROJECT>/build/dev/runs/20261111T193212.404618Z-2a647d/tests.log",
+          "tests": {
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 14781,
+      "seconds": 30.588,
+      "source_sha256": "d0d38f09402291bef9ff09c024b60d1974369f4e1ea6eb871590fa22178f3c43",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261111T193355.973813Z-1167c4/run.json",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 14788,
+          "seconds": 0.034,
+          "log": "<PROJECT>/build/dev/runs/20261111T193355.973813Z-1167c4/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 14792,
+          "seconds": 1.673,
+          "log": "<PROJECT>/build/dev/runs/20261111T193355.973813Z-1167c4/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 14845,
+          "seconds": 6.962,
+          "log": "<PROJECT>/build/dev/runs/20261111T193355.973813Z-1167c4/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 14849,
+          "seconds": 0.148,
+          "log": "<PROJECT>/build/dev/runs/20261111T193355.973813Z-1167c4/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 14851,
+          "seconds": 21.559,
+          "log": "<PROJECT>/build/dev/runs/20261111T193355.973813Z-1167c4/tool-tests.log"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "No live app windows were opened; mouse, focus and native popup tracking need live acceptance.",
+    "The optional testCapturePinnedPlacementWorkflow capture failed its frame.stampBounds.count assertion (0 instead of 1) before UI capture in run 20261111T185337.503193Z-11c4bb. It is excluded from the subsequent UI checks; no rendering change was made for it."
+  ],
+  "resources": {
+    "free_disk_gib_before_final": 183,
+    "build_gib_before_final": 15,
+    "parallel_build_jobs": 2,
+    "project_copies": 0
+  },
+  "resolved_checks": {
+    "CompactPaintContextTests": "Keep catalog origin and width; available height follows content.",
+    "WorkspaceToolDockTests/native toolbar": "Lay out and display every offscreen toolbar hosting root before querying dynamic hints.",
+    "ToolContextSurfaceTests/Erase": "Remove camera command header; readable controls fit within the original 140-pt limit.",
+    "ModelPlaybackControlsTests": "Choose an animation before trying to change its enabled speed control."
+  },
+  "result": "The 14 final selected UI scenarios pass across the integration run and a one-test repeat after correcting test setup only. Repository quick checks pass on the unchanged final source snapshot.",
+  "tested_source_sha256": "d0d38f09402291bef9ff09c024b60d1974369f4e1ea6eb871590fa22178f3c43",
+  "visual_review": [
+    "P/S: one 28×28 button, in the navigation row at map widths 240, 320 and 480.",
+    "Cylinder is fully visible in Paint and Erase at 320 pt. The Erase context is 112 pt high without camera commands.",
+    "The real 3D fixture, selection gizmo, readable resource cards and fixed map column remain intact."
+  ],
+  "artifacts": [
+    "<LOCAL>/attachment-286eaddf69db",
+    "<LOCAL>/attachment-3f2e3de804b6"
+  ],
+  "committed_swift_files_sha256": {
+    "Modules/Features/Analysis/Composition/IsolateProjectionPanel.swift": "65cfa9f4cddf67c21ae65da52e766c5e32423fcd13bb09bb4dfba52b0bc5845c",
+    "Modules/Features/DataEditing/Composition/NBTDataNavigation.swift": "4f1f983512df5adeacaa795adc805da32f3cee79df5258ef1f786ef17a51eafa",
+    "Modules/Features/Editing/Composition/ActionBar.swift": "21927b77eb603782ebe2246cb237170f55ef1bfa6bc4d2bdd0b3cb4bc44b2e94",
+    "Modules/Features/Editing/Composition/ApplyModeToggle.swift": "903e8897b92dbff0c2ab44bdfc5e2eaeb985fcada269df331e7663dfed6d8b38",
+    "Modules/Features/Editing/Composition/PointerTools.swift": "eea8fe899e9fbfc68dcf5be3e48d7b6f2d52f0d82d9547b632b9b6d6b64e5873",
+    "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "6e15992dd07bf0c547e85a272bd974a8d2f2d93fcdec648c22a7455a7695396c",
+    "Modules/Features/Jigsaw/Composition/JigsawPanel.swift": "a098894cde5ae3d19f40c2dd17ff79ca5ca60d61e0d39fe951ba2328228bcd93",
+    "Modules/Features/Jigsaw/Composition/JigsawRoomView.swift": "84247e16f3d96daf5fad2b49eeb9a726bb10be611ef97196f617219f53bf7052",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "c0e2311c70f32c444ffd3d7079271f7acc58f02705c2f6a08573e0cd83bdf776",
+    "Modules/Shell/Sources/App/ModelPlaybackControls.swift": "d4a454b98f632edad21de6aa0fc4512acbe3d58eefc7dae86f3b2f2bda059256",
+    "Modules/Shell/Sources/App/SelectionMenuPresenter.swift": "82a3e8e2541a327476e5c6f65e7d41e35a705afba08a42e182184b6b0df16d9c",
+    "Modules/Shell/Sources/App/WelcomeScreen.swift": "53c03d0819f87ef2172db6f38820e8355b21a6b236500c34c0fb942f2f5807ae",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "2c149cabe40c717c1e69b37a9714876b536e2649f6cb7a9b89ed188c34e2d62b",
+    "Modules/Shell/Sources/App/WorkspaceSelectionActions.swift": "4e45794e18eabce804f7e580cafdc04a986d3af3fa5ca7a1cae87254485aa11b",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "05c9ddab51e9ab51b3a68f0b6380bd2f636755b009f16043aaee41e95c3fd743",
+    "Modules/Shell/Sources/App/WorkspaceWindowToolbar.swift": "bb887abca2d724926e6f071948bb5cb8f75c8468d855f40e8a60537859437263",
+    "Modules/Shell/Tests/CompactPaintContextTests.swift": "fbe91b12360f4497f557cde24a20a718c489437d608b7a5777ccf287574fa6e3",
+    "Modules/Shell/Tests/InspectorPresentationTests.swift": "5d2d928c6d89559b801415a87532711ac316e7cf4cef6a14beb169a2b1294478",
+    "Modules/Shell/Tests/InterfaceTests.swift": "a3da585b390c6f751c8176d163e27232dd610d10f39f15e5fb72f5c04e6b48bd",
+    "Modules/Shell/Tests/JigsawStartTests.swift": "7e8c622bee1f39cb8410d3827cddb5e7b1bfc014a5b2b5ec0675e26a90dde0dd",
+    "Modules/Shell/Tests/ModelPlaybackControlsTests.swift": "40297c4d5553f6981604d55904c6978c3a6c13df9c9fd33bf8842bd22876e92c",
+    "Modules/Shell/Tests/NativeResourceCatalogTests.swift": "88f511b494482b44f492cbc92f2ab4fc2e837719931a2a68a132909afaf7852a",
+    "Modules/Shell/Tests/SelectionActionsTests.swift": "4573980897d96b00ed2f4d06dcc567147d292220bf7dd1c01bf1fd55c37532b3",
+    "Modules/Shell/Tests/ToolContextSurfaceTests.swift": "90db92977bb75456975c17994387c51f011a942d4aa15037f3fee2352157e2f2",
+    "Modules/Shell/Tests/VolumeOverlayRenderingTests.swift": "b749567b230548b35d6c105c71be6080e1999ead5697f2dd6c615a117f8b366e",
+    "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "611b45c57e7e0a7ad9954f604ce446de15b245f730b26a789ac4b979deee94b3",
+    "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "8f354e221f6192914ba2119d65bceceef5ef81cf84fc5b282fa524be1da341b8",
+    "Modules/UI/PixelUI/Sources/Appearance.swift": "e0fe7f343bf01a8d0221209c2a70c99f83716e88534a425c9f79e1a13bdf484d",
+    "Modules/UI/PixelUI/Sources/IconActionButton.swift": "c90657c10458c275ff73644c6f5fcafa1ca5f8dbf4fd16b98162880a4f38d96c",
+    "Modules/UI/PixelUI/Sources/PixelActionGroup.swift": "2196cb06c8ef62e1ed79044b6b451f205143989c49c42d76734a8b27e3d086c4",
+    "Modules/UI/PixelUI/Sources/PixelChoiceMenu.swift": "1f40c2332f596a4d8c71ba1175ebf5c8bb64d82a5c356b86a10e1f7ba2168f96"
+  }
+}

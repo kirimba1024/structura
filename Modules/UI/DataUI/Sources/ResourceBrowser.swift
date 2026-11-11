@@ -25,8 +25,9 @@ package struct ResourceBrowser: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var searching: Bool
     @Environment(\.dismiss) private var dismiss
+    private var cellWidth: CGFloat { showsNames ? 72 : 48 }
     private var columns: [GridItem] {
-        [GridItem(.adaptive(minimum: 48, maximum: 48), spacing: 4)]
+        [GridItem(.adaptive(minimum: cellWidth, maximum: cellWidth), spacing: 4)]
     }
     private var usesModels: Bool { allows3DPreviews && models && browser.kind != "player" }
     private var popupHeight: CGFloat { showsHeader ? 496 : 456 }
@@ -80,21 +81,8 @@ package struct ResourceBrowser: View {
                 }
             }
             if let typeSelection, !types.isEmpty {
-                PixelActionGroup {
-                    if types.count == 2 {
-                        PixelChoiceToggle(
-                            selection: typeSelection, values: (types[0], types[1]), symbol: { $0.symbol }, title: { $0.title },
-                            detail: { "Browse " + $0.title.lowercased() + " in this catalog." }
-                        ).disabled(!canChangeType)
-                    } else {
-                        ForEach(types) { type in
-                            IconActionButton(
-                                type.symbol, title: type.title, detail: "Browse " + type.title.lowercased() + " in this catalog.", enabled: canChangeType,
-                                selected: typeSelection.wrappedValue == type
-                            ) { typeSelection.wrappedValue = type }
-                        }
-                    }
-                }
+                PixelSegmentedPicker(title: "Resource type", selection: typeSelection, values: types, label: { $0.title })
+                    .disabled(!canChangeType)
             }
             HStack(spacing: 4) {
                 if allows3DPreviews, browser.kind != "player" {
@@ -147,14 +135,12 @@ package struct ResourceBrowser: View {
                                 problem: preview.identifier == entry.identifier ? preview.problem : nil
                             )
                             .frame(width: usesModels ? 44 : 32, height: usesModels ? 44 : 32)
-                            .frame(width: 48, height: 48)
+                            .frame(width: cellWidth, height: 48)
                             if showsNames {
-                                Text(entry.name).font(.system(size: 10)).lineLimit(1).truncationMode(.tail)
-                                    .frame(width: 48, height: 14).clipped()
-                                    .background(entry.identifier == selected ? Appearance.highlight : Appearance.paper)
-                                    .overlay(alignment: .top) { Rectangle().fill(Appearance.muted.opacity(0.5)).frame(height: 1) }
+                                Text(entry.name).font(Appearance.note).lineLimit(2).multilineTextAlignment(.center)
+                                    .frame(width: cellWidth - 8, height: 32, alignment: .top).padding(.horizontal, 4)
                             }
-                        }.frame(width: 48)
+                        }.frame(width: cellWidth)
                             .background(entry.identifier == selected ? Appearance.highlight : Appearance.input)
                             .border(entry.identifier == selected ? Appearance.accent : Appearance.muted, width: 1)
                             .contentShape(Rectangle())
@@ -220,8 +206,8 @@ package struct ResourceBrowser: View {
     private func capacity(for size: CGSize) -> Int {
         guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else { return ResourceCatalogPage.size }
         let limit = CGFloat(ResourceCatalogPage.maximumSize)
-        let columns = max(1, Int(min(limit, (size.width + 4) / 52)))
-        let rows = max(1, Int(min(limit, ceil((size.height + 4) / (showsNames ? 66 : 52)))))
+        let columns = max(1, Int(min(limit, (size.width + 4) / (cellWidth + 4))))
+        let rows = max(1, Int(min(limit, floor((size.height + 4) / (showsNames ? 84 : 52)))))
         return min(ResourceCatalogPage.maximumSize, columns * rows)
     }
 

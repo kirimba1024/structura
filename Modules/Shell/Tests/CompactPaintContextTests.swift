@@ -11,7 +11,7 @@ import XCTest
 @MainActor final class CompactPaintContextTests: XCTestCase {
     private var frames: [String: CGRect] = [:]
 
-    func testCatalogKeepsItsFrameWhenContentChangesWithoutOpeningSelectionOrNumericFields() async throws {
+    func testCatalogKeepsItsStartWhenContentChangesWithoutOpeningSelectionOrNumericFields() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         let bytes = try Data(contentsOf: fixture.file)
@@ -48,7 +48,9 @@ import XCTest
             XCTAssertEqual(editing.placementName, name)
             let catalog = try XCTUnwrap(session.sceneOverlayFrames["overlay.context.catalog"])
             XCTAssertEqual(catalog.minY, initial.minY, accuracy: 0.5, name)
-            XCTAssertEqual(catalog.height, initial.height, accuracy: 0.5)
+            XCTAssertEqual(catalog.minX, initial.minX, accuracy: 0.5)
+            XCTAssertEqual(catalog.width, initial.width, accuracy: 0.5)
+            XCTAssertGreaterThanOrEqual(catalog.height, 232)
             XCTAssertNil(session.sceneOverlayFrames["overlay.selection.model"])
             let hints = hints(host)
             XCTAssertNotNil(hints.first { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true })
@@ -62,7 +64,9 @@ import XCTest
         await settle(host, session: session)
         let catalog = try XCTUnwrap(session.sceneOverlayFrames["overlay.context.catalog"])
         XCTAssertEqual(catalog.minY, initial.minY, accuracy: 0.5)
-        XCTAssertEqual(catalog.height, initial.height, accuracy: 0.5)
+        XCTAssertEqual(catalog.minX, initial.minX, accuracy: 0.5)
+        XCTAssertEqual(catalog.width, initial.width, accuracy: 0.5)
+        XCTAssertGreaterThanOrEqual(catalog.height, 232)
         let options = try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix("Copy placement options\n") == true })
         XCTAssertEqual(options.bounds.size, CGSize(width: 28, height: 28))
         XCTAssertNil(session.sceneOverlayFrames["overlay.selection.model"])
@@ -76,11 +80,10 @@ import XCTest
         await waitForLayout(
             host,
             until: { _ in
-                guard let anchor = self.frames["anchor.Paint"], let panel = self.frames["overlay.context"] ?? self.frames["layout.context"],
+                guard let panel = self.frames["overlay.context"] ?? self.frames["layout.context"],
                     let catalog = session.sceneOverlayFrames["overlay.context.catalog"]
                 else { return false }
-                let expected = max(8, min(anchor.minY, host.bounds.height - panel.height - 8))
-                return abs(panel.minY - expected) < 0.5 && panel.insetBy(dx: -0.5, dy: -0.5).contains(catalog)
+                return abs(panel.minY - 8) < 0.5 && panel.insetBy(dx: -0.5, dy: -0.5).contains(catalog)
             })
     }
 

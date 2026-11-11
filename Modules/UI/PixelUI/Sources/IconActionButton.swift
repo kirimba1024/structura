@@ -40,7 +40,7 @@ package struct IconActionButton: View {
         Button(action: action) {
             ActionIcon(symbol).font(.system(size: 16, weight: .medium)).frame(width: 20, height: 20).frame(maxWidth: .infinity)
         }
-        .buttonStyle(PixelButtonStyle(expands: true, selected: selected, horizontalPadding: Appearance.grid, borderColor: borderColor)).frame(
+        .buttonStyle(PixelButtonStyle(expands: true, selected: selected, horizontalPadding: Appearance.grid, borderColor: borderColor, bordered: false)).frame(
             width: Appearance.controlHeight, height: Appearance.controlHeight
         )
         .hoverHint(title + "\n" + detail).accessibilityLabel(title).accessibilityHint(explanation)
@@ -50,6 +50,42 @@ package struct IconActionButton: View {
 
     private var explanation: String {
         detail + ((inheritedReason ?? disabledReason).map { "\nUnavailable: " + $0 } ?? "")
+    }
+}
+
+package struct TextActionButton: View {
+    private let title: String
+    private let symbol: String?
+    private let detail: String
+    private let disabledReason: String?
+    private let prominent: Bool
+    private let expands: Bool
+    private let hint: String?
+    private let action: () -> Void
+    @Environment(\.controlDisabledReason) private var inheritedReason
+
+    package init(
+        _ title: String, symbol: String? = nil, detail: String, disabledReason: String? = nil, prominent: Bool = false, expands: Bool = false,
+        hint: String? = nil,
+        action: @escaping () -> Void
+    ) {
+        self.title = title
+        self.symbol = symbol
+        self.detail = detail
+        self.disabledReason = disabledReason
+        self.prominent = prominent
+        self.expands = expands
+        self.hint = hint
+        self.action = action
+    }
+
+    package var body: some View {
+        Button(action: action) {
+            if let symbol { ActionLabel(title, symbol: symbol) } else { Text(title) }
+        }.buttonStyle(PixelButtonStyle(expands: expands, prominent: prominent))
+            .hoverHint(hint ?? title + "\n" + detail).accessibilityLabel(title)
+            .accessibilityHint(detail + ((inheritedReason ?? disabledReason).map { "\nUnavailable: " + $0 } ?? ""))
+            .disabled(reason: disabledReason)
     }
 }
 

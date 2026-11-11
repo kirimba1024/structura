@@ -50,7 +50,7 @@ import XCTest
         await root.shutdown()
     }
 
-    func testViewerCommandsUseIconCellsAndHintsAtSmallAndLargeSizes() async throws {
+    func testViewerCommandsKeepNamedVariationAndCompactViewControlsAtSmallAndLargeSizes() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -62,7 +62,7 @@ import XCTest
         for size in [CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
             let view = host(root, size: size)
             await waitForLayout(view)
-            XCTAssertFalse(descendants(view).compactMap { $0 as? NSTextField }.contains { ["New variation", "Edit source", "Save"].contains($0.stringValue) })
+            XCTAssertFalse(descendants(view).compactMap { $0 as? NSTextField }.contains { ["Edit source", "Save"].contains($0.stringValue) })
             for title in ["New variation", "3D", "Top", "Isometric", "Focus part", "Inspect connection"] {
                 let targets = descendants(view).compactMap { $0 as? HoverHintTarget }.filter { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }
                 XCTAssertFalse(targets.isEmpty, title)
@@ -70,7 +70,7 @@ import XCTest
                     let frame = target.convert(target.bounds, to: view)
                     XCTAssertTrue(view.bounds.contains(frame), "\(title): \(frame) in \(view.bounds)")
                     XCTAssertGreaterThanOrEqual(frame.height, 24, title)
-                    XCTAssertEqual(frame.width, 28, accuracy: 1, title)
+                    if title == "New variation" { XCTAssertGreaterThan(frame.width, 80) } else { XCTAssertEqual(frame.width, 28, accuracy: 1, title) }
                 }
             }
             try snapshot(view, name: "jigsaw-viewer-\(Int(size.width))")

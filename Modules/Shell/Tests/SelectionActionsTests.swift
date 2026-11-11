@@ -162,6 +162,23 @@ import XCTest
                 session.sceneViewportSize = size
                 session.closeSelectionActions()
                 session.toggleSelectionActions()
+                let context = try XCTUnwrap(session.currentSelectionActions)
+                let menu = SelectionActionMenu.make(in: session, context: context)
+                let items = menu.items.filter { !$0.isSeparatorItem }
+                let titles = items.map(\.title)
+                XCTAssertFalse(titles.contains("More"))
+                XCTAssertTrue(items.allSatisfy { !$0.title.isEmpty && $0.identifier != nil })
+                XCTAssertEqual(Set(items.compactMap(\.identifier)).count, items.count)
+                if kind == "entity" { XCTAssertTrue(titles.contains("Equipment…")) }
+                if kind == "container" { XCTAssertTrue(titles.contains("Inventory…")) }
+                if kind == "region" { XCTAssertTrue(titles.contains("Properties of block at A…")) }
+                if kind == "group" {
+                    XCTAssertFalse(titles.contains("Equipment…") || titles.contains("Properties and data…"))
+                } else {
+                    for name in ["Export structure…", "Export 3D model…", "Raw NBT…"] {
+                        XCTAssertEqual(titles.filter { $0 == name }.count, 1, kind + " · " + name)
+                    }
+                }
                 let host = NSHostingView(
                     rootView: WorkspaceOverlays(session: session, editing: editing).font(Appearance.body)
                         .buttonStyle(PixelButtonStyle()).hoverHints())
@@ -175,77 +192,66 @@ import XCTest
                 }
                 host.frame = CGRect(origin: .zero, size: size)
                 try await settle(host)
+                XCTAssertFalse(window.isVisible)
                 XCTAssertNil(session.sceneOverlayFrames["overlay.context"])
-                let frame = try XCTUnwrap(session.sceneOverlayFrames["overlay.selection-actions.panel"], kind)
-                XCTAssertTrue(host.bounds.contains(frame), "\(kind) · \(frame)")
-                let titles = descendants(host).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }
-                XCTAssertFalse(titles.contains { $0.hasPrefix("Close selection actions") })
-                if kind == "entity" { XCTAssertTrue(titles.contains { $0.hasPrefix("Equipment\n") }) }
-                if kind == "container" { XCTAssertTrue(titles.contains { $0.hasPrefix("Inventory\n") }) }
-                if kind == "region" { XCTAssertTrue(titles.contains { $0.hasPrefix("Data · Block at A\n") }) }
-                if kind == "group" { XCTAssertFalse(titles.contains { $0.hasPrefix("Equipment\n") || $0.hasPrefix("Properties and data\n") }) }
-                if kind != "group" {
-                    let hints = descendants(host).compactMap { $0 as? HoverHintTarget }
-                    XCTAssertFalse(titles.contains { $0.hasPrefix("More selection actions\n") })
-                    for name in ["Export structure", "Export 3D model", "Raw NBT"] {
-                        let matches = hints.filter { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true }
-                        XCTAssertEqual(matches.count, 1, "\(kind) · \(name)")
-                        let hint = try XCTUnwrap(matches.first)
-                        XCTAssertEqual(hint.toolTip, hint.accessibilityHelp())
-                    }
-                    let first = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Move\n") == true })
-                    func top(_ rect: CGRect) -> CGFloat { host.isFlipped ? rect.minY : host.bounds.height - rect.maxY }
-                    let firstTop = top(first.convert(first.bounds, to: host))
-                    let cells = hints.map { $0.convert($0.bounds, to: host) }.filter {
-                        frame.contains($0) && abs($0.width - 28) < 0.5 && abs($0.height - 28) < 0.5 && top($0) >= firstTop - 0.5
-                    }
-                    let rows = Dictionary(grouping: cells) { Int((top($0) - firstTop).rounded()) }
-                    let offsets = rows.keys.sorted()
-                    for (a, b) in zip(offsets, offsets.dropFirst()) { XCTAssertEqual(b - a, 32, kind) }
-                    for row in rows.values {
-                        let ordered = row.sorted { $0.minX < $1.minX }
-                        for (a, b) in zip(ordered, ordered.dropFirst()) { XCTAssertEqual(b.minX - a.maxX, 4, accuracy: 0.5, kind) }
-                    }
-                }
-                if kind == "entity", size.width == 1040 {
-                    let selected = editing.selectionRequest
-                    let target = session.selectionActionsTarget
-                    session.closeSelectionActions()
+                XCTAssertNil(session.sceneOverlayFrames["overlay.selection-actions.panel"])
+                if kind == "entity" || kind == "group" {
+                    let position = try XCTUnwrap(items.first { $0.identifier?.rawValue == "position" })
+                    XCTAssertTrue(NSApp.sendAction(try XCTUnwrap(position.action), to: position.target, from: position))
                     try await settle(host)
-                    try verifyActionsButtonHit(in: host, session: session)
-                    session.toggleSelectionActions()
-                    try await settle(host)
-                    XCTAssertEqual(session.currentSelectionActions?.target, target)
-                    let button = try XCTUnwrap(session.sceneOverlayFrames["overlay.selection-actions.button"])
-                    let menu = try XCTUnwrap(session.sceneOverlayFrames["overlay.selection-actions.panel"])
-                    XCTAssertEqual(button.size, CGSize(width: 28, height: 28))
-                    XCTAssertFalse(button.intersects(menu))
-                    try verifyActionsButtonHit(in: host, session: session)
-                    session.toggleSelectionActions()
-                    try await settle(host)
-                    XCTAssertNil(session.currentSelectionActions)
-                    XCTAssertEqual(editing.selectionRequest, selected)
-                    session.toggleSelectionActions()
-                    try await settle(host)
-                }
-                for scale in [1, 2] {
-                    let bitmap = NSBitmapImageRep(
-                        bitmapDataPlanes: nil, pixelsWide: Int(size.width) * scale, pixelsHigh: Int(size.height) * scale,
-                        bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
-                    let image = try XCTUnwrap(bitmap)
-                    image.size = size
-                    host.cacheDisplay(in: host.bounds, to: image)
-                    XCTAssertEqual(image.pixelsWide, Int(size.width) * scale)
-                    if kind == "entity", size.width == 1040, scale == 1 {
-                        try XCTUnwrap(image.representation(using: .png, properties: [:])).write(
+                    XCTAssertEqual(session.currentSelectionActions?.id, context.id)
+                    XCTAssertEqual(session.currentSelectionActions?.showsTransform, true)
+                    let frame = try XCTUnwrap(session.sceneOverlayFrames["overlay.selection-actions.panel"])
+                    XCTAssertTrue(host.bounds.contains(frame), "\(kind) · \(frame)")
+                    let hints = descendants(host).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }
+                    XCTAssertTrue(hints.contains { $0.hasPrefix("Close position controls\n") })
+                    XCTAssertFalse(descendants(host).compactMap { $0 as? NSTextField }.filter(\.isEditable).isEmpty)
+                    if kind == "entity", size.width == 1040 {
+                        try verifyActionsButtonHit(in: host, session: session)
+                        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                        host.cacheDisplay(in: host.bounds, to: bitmap)
+                        try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
                             to: URL(fileURLWithPath: "/private/tmp/structura-selection-actions.png"))
                     }
                 }
+
             }
         }
         let after = await editing.document.revision
         XCTAssertEqual(after, revision)
         XCTAssertEqual(try Data(contentsOf: fixture.file), source)
+        await session.shutdown()
+    }
+
+    func testNativeMenuRejectsClosedAndChangedTargetsBeforeInvokingCommands() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.choosePointerTool(.select)
+        editing.select(BlockSelection(.zero, .zero))
+        await editing.waitForSelection()
+        session.toggleSelectionActions()
+        let menu = SelectionActionMenu.make(in: session, context: try XCTUnwrap(session.currentSelectionActions))
+        let item = try XCTUnwrap(menu.items.first { $0.identifier?.rawValue == "delete" })
+        let validator = try XCTUnwrap(item as? NSMenuItemValidation)
+        XCTAssertTrue(validator.validateMenuItem(item))
+        session.closeSelectionActions()
+        session.toggleSelectionActions()
+        XCTAssertFalse(validator.validateMenuItem(item), "An old menu must not act after reopening for the same target")
+        editing.select(BlockSelection(.init(x: 2, y: 0, z: 0), .init(x: 2, y: 0, z: 0)))
+        await editing.waitForSelection()
+        let selected = editing.selection
+        let revision = await editing.document.revision
+        XCTAssertFalse(validator.validateMenuItem(item))
+        XCTAssertNotNil(item.toolTip)
+        XCTAssertTrue(NSApp.sendAction(try XCTUnwrap(item.action), to: item.target, from: item))
+        await editing.settleCurrentAction()
+        let after = await editing.document.revision
+        XCTAssertEqual(after, revision)
+        XCTAssertEqual(editing.selection, selected)
+        XCTAssertNil(editing.preview)
         await session.shutdown()
     }
 

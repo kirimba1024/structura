@@ -28,7 +28,7 @@ struct WorkspaceToolbarAttachment: NSViewRepresentable {
         view.session = nil
         view.cancelAttachment()
         coordinator.retire()
-        afterWorkspaceToolbarLayout { coordinator.detach() }
+        afterWorkspaceLayout { coordinator.detach() }
     }
 }
 
@@ -48,7 +48,7 @@ final class WorkspaceToolbarAnchor: NSView {
     func attachToolbar() {
         cancelAttachment()
         let generation = generation
-        attachment = afterWorkspaceToolbarLayout { [weak self] in
+        attachment = afterWorkspaceLayout { [weak self] in
             guard let self, self.generation == generation else { return }
             self.attachment = nil
             guard let session = self.session else { return }
@@ -63,7 +63,7 @@ final class WorkspaceToolbarAnchor: NSView {
     }
 }
 
-@MainActor @discardableResult private func afterWorkspaceToolbarLayout(_ action: @escaping @MainActor () -> Void) -> CFRunLoopObserver? {
+@MainActor @discardableResult func afterWorkspaceLayout(_ action: @escaping @MainActor () -> Void) -> CFRunLoopObserver? {
     let observer = CFRunLoopObserverCreateWithHandler(kCFAllocatorDefault, CFRunLoopActivity.beforeWaiting.rawValue, false, Int.max) { _, _ in
         MainActor.assumeIsolated { action() }
     }
@@ -158,7 +158,7 @@ final class WorkspaceToolbarAnchor: NSView {
     private func scheduleUpdate() {
         guard update == nil, window != nil else { return }
         let generation = generation
-        update = afterWorkspaceToolbarLayout { [weak self] in
+        update = afterWorkspaceLayout { [weak self] in
             guard let self, self.generation == generation else { return }
             self.update = nil
             self.refresh()

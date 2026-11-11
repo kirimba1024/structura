@@ -45,21 +45,26 @@ struct PointerTools: View {
                     }
                 }
                 if settingsTool == .erase {
-                    HStack(spacing: 4) {
-                        PixelIntegerField(
-                            "Brush size", value: $editing[dynamicMember: \.brushModel.brushWidth], range: 1...33,
-                            detail: "Width in blocks: 1, 3, 5…33. 1 affects one block; even widths round up to keep the brush centered."
-                        ).frame(width: 64)
-                        Text("blocks").font(Appearance.note)
-                        PixelIconToggle(
-                            "cube", title: "Erase blocks", detail: "Remove blocks touched by the eraser.",
-                            isOn: $editing[dynamicMember: \.brushModel.eraseBlocks])
-                        PixelIconToggle(
-                            "pawprint", title: "Erase creatures", detail: "Remove creatures touched by the eraser. Players are kept.",
-                            isOn: $editing[dynamicMember: \.brushModel.eraseCreatures])
-                        PixelIconToggle(
-                            "structura.items", title: "Erase dropped items", detail: "Remove dropped item stacks touched by the eraser.",
-                            isOn: $editing[dynamicMember: \.brushModel.eraseItems])
+                    VStack(alignment: .leading, spacing: Appearance.grid * 2) {
+                        HStack(spacing: Appearance.grid * 2) {
+                            Text("Brush size").font(Appearance.note)
+                            PixelIntegerField(
+                                "Brush size", value: $editing[dynamicMember: \.brushModel.brushWidth], range: 1...33,
+                                detail: "Width in blocks: 1, 3, 5…33. 1 affects one block; even widths round up to keep the brush centered."
+                            ).frame(width: 64)
+                            Text("blocks").font(Appearance.note)
+                        }
+                        HStack(spacing: Appearance.grid * 2) {
+                            Toggle("Blocks", isOn: $editing[dynamicMember: \.brushModel.eraseBlocks])
+                                .accessibilityLabel("Erase blocks")
+                                .hoverHint("Erase blocks\nRemove blocks touched by the eraser.")
+                            Toggle("Creatures", isOn: $editing[dynamicMember: \.brushModel.eraseCreatures])
+                                .accessibilityLabel("Erase creatures")
+                                .hoverHint("Erase creatures\nRemove creatures touched by the eraser. Players are kept.")
+                            Toggle("Dropped items", isOn: $editing[dynamicMember: \.brushModel.eraseItems])
+                                .accessibilityLabel("Erase dropped items")
+                                .hoverHint("Erase dropped items\nRemove dropped item stacks touched by the eraser.")
+                        }.toggleStyle(PixelToggleStyle())
                     }.disabled(reason: editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil)
                 }
                 VStack(alignment: .leading, spacing: 4) {
@@ -78,18 +83,26 @@ struct PointerTools: View {
     }
 
     var brushGeometry: some View {
-        HStack(spacing: Appearance.grid) {
-            PixelPicker(title: "Brush shape", selection: $editing[dynamicMember: \.brushModel.brushShape], values: BrushShape.allCases)
-            if [.cylinder, .disk, .square].contains(editing.brushModel.brushShape) {
-                PixelPicker(title: "Brush axis", selection: $editing[dynamicMember: \.brushModel.brushAxis], values: BlockAxis.allCases)
-                if editing.brushModel.brushShape == .cylinder {
+        VStack(alignment: .leading, spacing: Appearance.grid) {
+            HStack(spacing: Appearance.grid * 2) {
+                Text("Shape").font(Appearance.note)
+                PixelPicker(title: "Brush shape", selection: $editing[dynamicMember: \.brushModel.brushShape], values: BrushShape.allCases)
+                if [.cylinder, .disk, .square].contains(editing.brushModel.brushShape) {
+                    Text("Axis").font(Appearance.note)
+                    PixelPicker(title: "Brush axis", selection: $editing[dynamicMember: \.brushModel.brushAxis], values: BlockAxis.allCases)
+                }
+            }.frame(height: Appearance.controlHeight)
+            if editing.brushModel.brushShape == .cylinder {
+                HStack(spacing: Appearance.grid * 2) {
+                    Text("Height").font(Appearance.note)
                     PixelIntegerField(
                         "Brush height", value: $editing[dynamicMember: \.brushModel.brushHeight], range: 1...33,
                         detail: "Cylinder height in blocks along the selected axis."
                     ).frame(width: 56)
-                }
+                    Text("blocks").font(Appearance.note)
+                }.frame(height: Appearance.controlHeight)
             }
-        }.frame(height: Appearance.controlHeight).disabled(reason: settingsUnavailable)
+        }.disabled(reason: settingsUnavailable)
     }
 
     private var settingsTool: PointerTool { session?.selectedPointerTool ?? editing.brushModel.pointerTool }

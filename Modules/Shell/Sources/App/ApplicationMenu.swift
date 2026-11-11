@@ -360,7 +360,7 @@ import Voxel
     }
 }
 
-@MainActor private final class CommandMenuItem: NSMenuItem, NSMenuItemValidation {
+@MainActor final class CommandMenuItem: NSMenuItem, NSMenuItemValidation {
     private let availability: () -> (enabled: Bool, reason: String?)
     private let perform: () -> Void
 

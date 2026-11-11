@@ -134,9 +134,11 @@ import XCTest
                 (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
             }
             let targets = hints(host)
+            let kinds = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Resource type\n") == true })
             for title in ["Blocks", "Items", "Creatures", "World effects"] {
-                XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }.count, 1, title)
+                XCTAssertTrue(kinds.accessibilityHelp()?.contains(title) == true, title)
             }
+            XCTAssertLessThanOrEqual(kinds.convert(kinds.bounds, to: host).maxX, CGFloat(width))
             XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("All categories\n") == true })
             for tab in materials.creativeCatalog?.tabs ?? [] {
                 XCTAssertFalse(targets.contains { $0.accessibilityLabel() == tab.name }, tab.name)

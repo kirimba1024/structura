@@ -7,21 +7,24 @@ struct JigsawPanel: View {
     let session: DocumentSession
     @Bindable private var workspace: JigsawWorkspace
     private var busy: Bool { workspace.busy || session.application.jigsawCommandBusy }
+    @State private var setupExpanded = false
+    @State private var detailsExpanded = false
     var maximumHeight: CGFloat = 440
 
     init(session: DocumentSession, maximumHeight: CGFloat = 440) {
         self.session = session
         workspace = session.application.jigsaw
         self.maximumHeight = maximumHeight
+        _setupExpanded = State(initialValue: workspace.runtimeJava == nil || workspace.runtimeServer == nil || workspace.runtimeEula == nil)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
                 PixelActionGroup {
-                    IconActionButton(
-                        "dice", title: "New variation", detail: "Generate another layout and keep the accepted assembly until it is ready.",
-                        disabledReason: busy ? "Wait for the current request" : workspace.generationUnavailable
+                    TextActionButton(
+                        "New variation", symbol: "dice", detail: "Generate another layout and keep the accepted assembly until it is ready.",
+                        disabledReason: busy ? "Wait for the current request" : workspace.generationUnavailable, prominent: true
                     ) { session.generateJigsawAssembly() }
                     IconActionButton(
                         "arrow.clockwise", title: "Repeat seed", detail: "Generate this pack using the entered 64-bit seed.",
@@ -52,12 +55,17 @@ struct JigsawPanel: View {
             Rectangle().fill(Appearance.muted).frame(height: 1)
             ContentSizedScrollView(maximumHeight: max(28, maximumHeight - Appearance.controlHeight * 2 - Appearance.panelPadding * 2 - 9)) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Generator").font(Appearance.body)
-                    PanelNote("Experimental · Minecraft 1.21.1 / Java 21. One local process, up to 1 GiB heap and 180 s.")
-                    runtimeFile("Java 21", value: workspace.runtimeJava, kind: .java)
-                    runtimeFile("Server JAR", value: workspace.runtimeServer, kind: .server)
-                    runtimeFile("Accepted eula.txt", value: workspace.runtimeEula, kind: .eula)
-                    Text(resultDetails).font(Appearance.note).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    DisclosureGroup("Generator setup", isExpanded: $setupExpanded) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            PanelNote("Experimental · Minecraft 1.21.1 / Java 21. One local process, up to 1 GiB heap and 180 s.")
+                            runtimeFile("Java 21", value: workspace.runtimeJava, kind: .java)
+                            runtimeFile("Server JAR", value: workspace.runtimeServer, kind: .server)
+                            runtimeFile("Accepted eula.txt", value: workspace.runtimeEula, kind: .eula)
+                        }.padding(.top, 4)
+                    }
+                    DisclosureGroup("Result details", isExpanded: $detailsExpanded) {
+                        Text(resultDetails).font(Appearance.note).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    }
                     if !workspace.findings.isEmpty {
                         Text("Issues").font(Appearance.body)
                         ForEach(Array(workspace.findings.enumerated()), id: \.offset) { _, finding in

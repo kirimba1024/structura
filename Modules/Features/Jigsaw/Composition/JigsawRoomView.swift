@@ -55,7 +55,7 @@ struct JigsawRoomView: View {
                     VStack(spacing: 12) {
                         if workspace.project?.assembly == nil {
                             Text("This pack needs a generated layout.").font(Appearance.body)
-                            Text(workspace.generationUnavailable ?? "Roll the dice to generate a variation.")
+                            Text(workspace.generationUnavailable ?? "Choose New variation to generate a layout.")
                                 .font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
                         } else {
                             Text("The prepared assembly is ready to view.").font(Appearance.body)
@@ -91,10 +91,10 @@ struct JigsawRoomView: View {
                 IconActionButton("folder", title: "Open Jigsaw…", detail: "Open one prepared project or datapack ZIP.", enabled: !busy) {
                     session.applicationRoot.openJigsawProject()
                 }
-                IconActionButton(
-                    "dice", title: "New variation",
-                    detail: "Generate another layout of this pack with a new seed. The previous result stays visible until it is ready.", enabled: !busy,
-                    disabledReason: workspace.generationUnavailable
+                TextActionButton(
+                    "New variation", symbol: "dice",
+                    detail: "Generate another layout of this pack with a new seed. The previous result stays visible until it is ready.",
+                    disabledReason: busy ? "Wait for the current request" : workspace.generationUnavailable, prominent: true
                 ) {
                     session.generateJigsawAssembly()
                 }.accessibilityIdentifier("jigsaw.roll")

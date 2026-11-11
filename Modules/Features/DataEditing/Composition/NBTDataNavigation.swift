@@ -6,45 +6,15 @@ struct NBTDataNavigation: View {
     var details = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            PixelActionGroup {
-                ForEach(DataEditorTab.allCases, id: \.self) { value in button(value) }
-                help
-            }.font(Appearance.note)
-
+        HStack(spacing: 4) {
+            PixelSegmentedPicker(
+                title: "Data view", selection: $tab, values: DataEditorTab.allCases,
+                label: { $0 == .nbt ? "Raw NBT" : $0.rawValue })
+            help
         }.padding(8).fixedSize(horizontal: false, vertical: true)
     }
 
     private var help: some View { PanelHelp([guidance, details].filter { !$0.isEmpty }.joined(separator: "\n\n")) }
-
-    private func button(_ value: DataEditorTab) -> some View {
-        Button {
-            tab = value
-        } label: {
-            ActionIcon(symbol(value))
-        }
-        .buttonStyle(PixelButtonStyle(expands: true, selected: tab == value))
-        .frame(width: Appearance.controlHeight, height: Appearance.controlHeight)
-        .accessibilityLabel(value == .nbt ? "Raw NBT" : value.rawValue).hoverHint(hint(value)).accessibilityAddTraits(tab == value ? .isSelected : [])
-    }
-
-    private func symbol(_ value: DataEditorTab) -> String {
-        switch value {
-        case .properties: "slider.horizontal.3"
-        case .inventory: "shippingbox"
-        case .fields: "list.bullet"
-        case .nbt: "curlybraces"
-        }
-    }
-
-    private func hint(_ value: DataEditorTab) -> String {
-        switch value {
-        case .properties: "Properties\nEdit common settings with named fields. The complete saved data remains available in Fields and Raw NBT."
-        case .inventory: "Inventory\nChoose a slot, item and quantity. The actions below accept the current input together with the other properties."
-        case .fields: "All fields\nInspect and edit every stored field, including unknown and mod data."
-        case .nbt: "Raw NBT\nEdit the original typed representation. This changes the same object as Properties, Inventory and Fields."
-        }
-    }
 
     private var guidance: String {
         switch tab {
