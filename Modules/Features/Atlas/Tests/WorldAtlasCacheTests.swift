@@ -11,6 +11,36 @@ final class WorldAtlasCacheTests: XCTestCase {
     private let c = String(repeating: "c", count: 64)
     private let quota = 32 << 20
 
+    func testClearAndQuotaPressurePreserveTilesWhoseMatchingNamesContainInvalidKeys() throws {
+        let (base, root, world) = try fixture()
+        defer { try? FileManager.default.removeItem(at: base) }
+        for (x, z, level, side) in [(0, 0, 2, Int.max), (0, 0, 17, 256), (4_000_000, 0, 2, 256)] {
+            let key = ["x": x, "z": z, "level": level, "side": side]
+            try write(a, root: root, world: world)
+            let directory = root.appendingPathComponent(b)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let name = "\(side)-\(level)-\(x)-\(z).atlas"
+            let file = directory.appendingPathComponent(name)
+            let tile: [String: Any] = [
+                "key": key, "sourceKey": b, "rgba": Data(), "known": Data(), "heightBytes": Data(), "linear": Data(), "weights": Data(),
+                "columns": 0, "notGenerated": 0, "failed": 0, "knownSourceCells": 0, "issues": [], "checksum": Data(),
+            ]
+            let bytes = try PropertyListSerialization.data(fromPropertyList: tile, format: .binary, options: 0)
+            try bytes.write(to: file)
+            var cache: WorldAtlasCache? = try WorldAtlasCache(root: root, world: world, limit: quota, sourceKey: c)
+            XCTAssertThrowsError(try XCTUnwrap(cache).reserve(quota, at: root.appendingPathComponent(c).appendingPathComponent("large.atlas")))
+            XCTAssertEqual(try Data(contentsOf: file), bytes)
+            cache = nil
+            XCTAssertNil(cache)
+            try write(a, root: root, world: world)
+            try WorldAtlasCache.clear(root: root, world: world)
+            XCTAssertEqual(try Data(contentsOf: file), bytes)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(a).path))
+            XCTAssertNil(try WorldAtlasCache.latest(root: root, world: world))
+            try FileManager.default.removeItem(at: file)
+        }
+    }
+
     func testClearRecoversOwnedEmptyGenerationsBeyondTheOrdinaryScanLimit() throws {
         let (base, root, world) = try fixture()
         defer { try? FileManager.default.removeItem(at: base) }

@@ -5,6 +5,31 @@ import Foundation
 import XCTest
 
 final class WorldAtlasProcessTests: XCTestCase {
+    func testInvalidTileKeysAreRejectedInEveryWorkerEventThatCarriesThem() async throws {
+        let (root, request) = try fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let key = try AtlasTileKey(x: 0, z: 0, level: 2, side: 256)
+        let manifest = WorldAtlasManifest(
+            world: request.world, sourceFingerprint: String(repeating: "a", count: 64), sourceKey: String(repeating: "b", count: 64),
+            level: 2, bounds: [0, 0, 15, 15], tiles: [key], columns: 1)
+        for event in [WorldAtlasEvent.tile(key), .removed([key]), .completed(manifest)] {
+            let json = String(decoding: try JSONEncoder().encode(event), as: UTF8.self)
+            XCTAssertTrue(json.contains("\"side\":256"))
+            let damaged = json.replacingOccurrences(of: "\"side\":256", with: "\"side\":\(Int.max)")
+            let payload = Data(("STRUCTURA_ATLAS " + damaged).utf8).base64EncodedString()
+            let executable = try script("import base64\nprint(base64.b64decode('\(payload)').decode(),flush=True)\n", root: root)
+            do {
+                for try await _ in WorldAtlasProcess.events(request: request, executable: executable) {
+                    XCTFail("An invalid tile key reached the atlas consumer")
+                }
+                XCTFail("The worker accepted an invalid tile key")
+            } catch {
+                XCTAssertTrue(error.localizedDescription.contains("Invalid atlas tile coordinates or scale"), error.localizedDescription)
+            }
+        }
+        await WorldAtlasProcess.waitUntilIdle()
+    }
+
     func testViewportRequestsReachTheRunningWorkerAndIdleCancellationReleasesIt() async throws {
         let (root, request) = try fixture()
         defer { try? FileManager.default.removeItem(at: root) }

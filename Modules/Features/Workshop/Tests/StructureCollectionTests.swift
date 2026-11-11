@@ -159,6 +159,100 @@ import XCTest
 }
 
 @MainActor final class StructureCollectionDemandTests: XCTestCase {
+    func testResourceWarningsAreReportedOnceAndNewReasonsReuseReadyPictures() async throws {
+        let fixture = try CollectionFixture(count: 1)
+        defer { fixture.remove() }
+        let probe = PreviewProbe()
+        var issues: [String] = []
+        let collection = StructureCollection(
+            store: CollectionNotesStore(directory: fixture.notes), work: .inventory, report: { issues.append($0) }, loader: probe.render)
+        collection.load(fixture.folder)
+        await collection.waitUntilIdle()
+        let first = warningMaterials(["Missing texture uses a fallback", "Missing texture uses a fallback"])
+        collection.setMaterials(first)
+        let entry = try XCTUnwrap(collection.pageEntries.first)
+        collection.show(entry.id)
+        await collection.waitUntilIdle()
+        let thumbnail = try XCTUnwrap(collection.previews[entry.id])
+        XCTAssertNotNil(thumbnail.image)
+        XCTAssertEqual(issues, ["Collection textures: Missing texture uses a fallback"])
+        XCTAssertEqual(probe.calls, 1)
+        collection.setMaterials(first)
+        let updated = warningMaterials(["Missing texture uses a fallback", "Native surface rules are unavailable"])
+        XCTAssertEqual(first.fingerprint, updated.fingerprint)
+        XCTAssertNotEqual(first.identity, updated.identity)
+        collection.setMaterials(updated)
+        collection.show(entry.id)
+        await collection.waitUntilIdle()
+        XCTAssertEqual(issues, ["Collection textures: Missing texture uses a fallback", "Collection textures: Native surface rules are unavailable"])
+        XCTAssertEqual(probe.calls, 1)
+        XCTAssertEqual(collection.previews[entry.id]?.id, thumbnail.id)
+        collection.suspend()
+    }
+
+    func testResourceWarningsAreBoundedWithoutSuppressingSuccessfulPictures() async throws {
+        let fixture = try CollectionFixture(count: 1)
+        defer { fixture.remove() }
+        var issues: [String] = []
+        let probe = PreviewProbe()
+        let collection = StructureCollection(
+            store: CollectionNotesStore(directory: fixture.notes), work: .inventory, report: { issues.append($0) }, loader: probe.render)
+        collection.load(fixture.folder)
+        await collection.waitUntilIdle()
+        let materials = warningMaterials((0..<200).map { "Resource warning \($0)" })
+        collection.setMaterials(materials)
+        collection.setMaterials(materials)
+        collection.show(try XCTUnwrap(collection.pageEntries.first?.id))
+        await collection.waitUntilIdle()
+        XCTAssertEqual(issues.count, 128)
+        XCTAssertEqual(issues.first, "Collection textures: Resource warning 0")
+        XCTAssertEqual(issues.last, "Collection textures: Resource warning 127")
+        XCTAssertEqual(probe.calls, 1)
+        XCTAssertNotNil(collection.previews.values.first?.image)
+        collection.suspend()
+    }
+
+    func testPagingAndFilteringRejectLatePicturesFromThePreviousPage() async throws {
+        let fixture = try CollectionFixture(count: 121)
+        defer { fixture.remove() }
+        let gate = DispatchSemaphore(value: 0)
+        let calls = Mutex<[String]>([])
+        let collection = StructureCollection(
+            store: CollectionNotesStore(directory: fixture.notes), work: .inventory,
+            loader: { entry, _, _ in
+                calls.withLock { $0.append(entry.id) }
+                if calls.withLock({ $0.count }) == 1 { _ = gate.wait(timeout: .now() + 3) }
+                return CollectionThumbnail(image: nil, size: SIMD3(1, 1, 1), message: "")
+            })
+        collection.setMaterials(try TestResources.materials())
+        collection.load(fixture.folder)
+        await collection.waitUntilIdle()
+        let old = try XCTUnwrap(collection.pageEntries.first)
+        collection.show(old.id)
+        try await waitFor { calls.withLock { !$0.isEmpty } }
+        collection.page(1)
+        collection.show(old.id)
+        let next = try XCTUnwrap(collection.pageEntries.first)
+        collection.show(next.id)
+        gate.signal()
+        await collection.waitUntilIdle()
+        XCTAssertEqual(calls.withLock { $0 }, [old.id, next.id])
+        XCTAssertNil(collection.previews[old.id])
+        XCTAssertNotNil(collection.previews[next.id])
+        collection.query = old.name
+        collection.show(next.id)
+        collection.show(old.id)
+        await collection.waitUntilIdle()
+        XCTAssertEqual(calls.withLock { $0 }, [old.id, next.id, old.id])
+        XCTAssertNotNil(collection.previews[old.id])
+        collection.suspend()
+    }
+
+    private func warningMaterials(_ issues: [String]) -> MaterialLibrary {
+        MaterialLibrary(
+            textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0], resourceIssues: issues)
+    }
+
     func testBusyMarksReleaseTheWorkerKeepDataAndAllowRetry() async throws {
         let fixture = try CollectionFixture(count: 1)
         defer { fixture.remove() }

@@ -34,6 +34,15 @@ package struct AtlasTileKey: Codable, Hashable, Sendable, Comparable {
         self.side = side
     }
 
+    private enum CodingKeys: String, CodingKey { case x, z, level, side }
+
+    package init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(
+            x: values.decode(Int.self, forKey: .x), z: values.decode(Int.self, forKey: .z),
+            level: values.decode(Int.self, forKey: .level), side: values.decode(Int.self, forKey: .side))
+    }
+
     package static func < (a: Self, b: Self) -> Bool {
         (a.level, a.side, a.z, a.x) < (b.level, b.side, b.z, b.x)
     }

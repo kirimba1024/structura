@@ -151,7 +151,7 @@ package enum WorldAtlasProcess {
                     case .indexed(let index): try index.validate()
                     case .footprint(let footprint): try footprint.validate()
                     case .overview(let overview): try overview.validate()
-                    case .tile(let key): _ = try AtlasTileKey(x: key.x, z: key.z, level: key.level, side: key.side)
+                    case .tile: break
                     case .progress(let value): try value.validate()
                     case .statistics(let value): try value.validate()
                     case .failed(let reason): failure = reason
@@ -159,7 +159,6 @@ package enum WorldAtlasProcess {
                     case .issue: break
                     case .removed(let keys):
                         guard keys.count <= 64 else { throw WorldError.invalid("Too many evicted atlas tiles") }
-                        for key in keys { _ = try AtlasTileKey(x: key.x, z: key.z, level: key.level, side: key.side) }
                     }
                     return event
                 }

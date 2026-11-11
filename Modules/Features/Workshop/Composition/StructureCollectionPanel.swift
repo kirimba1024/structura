@@ -203,7 +203,7 @@ struct StructureCollectionPanel: View {
         }
     }
 
-    private func prepareResources() async {
+    func prepareResources() async {
         resourcesLoading = true
         resourceFailure = ""
         defer { if !Task.isCancelled { resourcesLoading = false } }

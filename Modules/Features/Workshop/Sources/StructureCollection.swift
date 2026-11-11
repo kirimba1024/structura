@@ -50,7 +50,11 @@ import WorldModel
     }
 
     package var pageCount: Int { max(1, (matches.count + Self.pageSize - 1) / Self.pageSize) }
-    package var pageEntries: [CollectionEntry] { Array(matches.dropFirst(pageIndex * Self.pageSize).prefix(Self.pageSize)) }
+    private var pageRange: Range<Int> {
+        let start = min(pageIndex * Self.pageSize, matches.count)
+        return start..<min(start + Self.pageSize, matches.count)
+    }
+    package var pageEntries: [CollectionEntry] { Array(matches[pageRange]) }
     package var pendingPreviewCount: Int { visible.filter { previews[$0] == nil }.count }
     package var cachedPixelBytes: Int { previews.values.reduce(0) { $0 + ($1.image?.pixels.count ?? 0) } }
     package var persistentMarks: Bool { store.directory != nil }
@@ -113,9 +117,14 @@ import WorldModel
     package func refresh() { if let requestedFolder { load(requestedFolder) } }
 
     package func setMaterials(_ materials: MaterialLibrary?) {
-        guard self.materials?.fingerprint != materials?.fingerprint else { return }
-        stopPreviews()
+        let previous = self.materials
         self.materials = materials
+        var seen = Set((previous?.resourceIssues ?? []).prefix(128))
+        for issue in (materials?.resourceIssues ?? []).prefix(128) where seen.insert(issue).inserted {
+            report("Collection textures: " + issue)
+        }
+        guard previous?.fingerprint != materials?.fingerprint else { return }
+        stopPreviews()
         previews = [:]
         recent = []
         reported = []
@@ -233,7 +242,7 @@ import WorldModel
             }
             while !Task.isCancelled, workerID == ticket,
                 let id = visible.first(where: { previews[$0] == nil }),
-                let entry = listing?.entries.first(where: { $0.id == id })
+                let entry = matches[pageRange].first(where: { $0.id == id })
             {
                 inFlight = id
                 let result: CollectionThumbnail

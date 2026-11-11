@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "date": "2026-11-11",
+  "scope": "AUD11-46–48: decoded atlas keys, collection resource warnings, page-bounded preview demand",
+  "status": "passed",
+  "decision": "0568",
+  "implementation_base_commit": "77462f72fd2f1f05c8fb1de1da8c34841e1c666f",
+  "verified_source_sha256": "95019693282384d5ee0bb9b41b87ff6ca7a39b7318c31bc1dfcfd8fcacb41592",
+  "sources": {
+    "Modules/Engine/AtlasCore/AGENTS.md": "8ce8f14104c90b3e1708a6629e413178f19b746db09dcb664a1122aa7fdd413c",
+    "Modules/Engine/AtlasCore/Sources/AtlasCatalog.swift": "fc0f87de986e5343109d7c7f90a5548fa2d09249469c885b7f22b111b80a8779",
+    "Modules/Engine/AtlasCore/Tests/AtlasTileKeyTests.swift": "9d6d969138145c56106ec470eae73ae58c5784a3d2dafdb0b17aa51fc9b8c638",
+    "Modules/Features/Atlas/Sources/WorldAtlasModel.swift": "613dac051a38423740005dd9aae5757ecbff0f8b7867ba157ccd1ebf763c04c4",
+    "Modules/Features/Atlas/Sources/WorldAtlasProcess.swift": "38ff316be6d9fe5ba3da6231b8cf1567a9a4a7c230481d039a7b4bd03fa47300",
+    "Modules/Features/Atlas/Tests/WorldAtlasCacheTests.swift": "ac7d48f0f78b69014adff2df1812cf31408448954d84a8f0c544b8b6379f19cf",
+    "Modules/Features/Atlas/Tests/WorldAtlasProcessTests.swift": "9e61af9fe7729b60f80f39d8a278bb73fa134720248f6957fc55c9bbe0b410b5",
+    "Modules/Features/Workshop/AGENTS.md": "10786656a21dde3bdb6cd766adfd5a6e65981dd4e6e23e22d4d1ebcd317a4471",
+    "Modules/Features/Workshop/Composition/StructureCollectionPanel.swift": "67a0af4afbddbc38f4332930d78a10bdfc917d599348c8e08074ecd664e18c66",
+    "Modules/Features/Workshop/Sources/StructureCollection.swift": "1fc2e86bb8066f8715af1d9e0edd42f362679a2c5c0112608bb209b569f22d68",
+    "Modules/Features/Workshop/Tests/StructureCollectionTests.swift": "ce41809b2b0637de9fb77a8abfb79b0be0f43da5ca12b7633cf94b6c7a694af5",
+    "Modules/Shell/Tests/StructureCollectionWorkflowTests.swift": "9b47c96cbb3398e727c865d24860dc659a7cb4843d7ebd11e5752f83b89ac45a"
+  },
+  "verification": {
+    "run": "build/dev/runs/20261111T203751.115438Z-f88858/run.json",
+    "command": "test AtlasTileKeyTests WorldAtlasCacheTests WorldAtlasModelTests WorldAtlasProcessTests StructureCollectionDemandTests StructureCollectionWorkflowTests/testCollectionPublishesResourceWarningsBeforeAnyDocumentIsOpened StructureCollectionWorkflowTests/testCancelledCollectionResourcePreparationDoesNotPublishLateWarnings",
+    "pid": 29519,
+    "seconds": 82.318,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "AtlasCoreTests\\.AtlasTileKeyTests|AtlasTests\\.WorldAtlasCacheTests|AtlasTests\\.WorldAtlasModelTests|AtlasTests\\.WorldAtlasProcessTests|WorkshopTests\\.StructureCollectionDemandTests"
+        ],
+        "pid": 29531,
+        "status": "passed",
+        "seconds": 64.617,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 34,
+          "passedTests": 34,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261111T203751.115438Z-f88858/package-tests.log"
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261111T203751.115438Z-f88858/debug.xcresult",
+          "-only-testing:StructuraTests/StructureCollectionWorkflowTests/testCancelledCollectionResourcePreparationDoesNotPublishLateWarnings",
+          "-only-testing:StructuraTests/StructureCollectionWorkflowTests/testCollectionPublishesResourceWarningsBeforeAnyDocumentIsOpened",
+          "test"
+        ],
+        "pid": 30542,
+        "status": "passed",
+        "seconds": 17.382,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 2,
+          "passedTests": 2,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261111T203751.115438Z-f88858/tests.log"
+      }
+    ]
+  },
+  "new_cases": [
+    "AtlasTileKeyTests/testJSONAndPropertyListsRejectEveryInvalidKeyBeforeDerivedArithmetic",
+    "AtlasTileKeyTests/testValidBoundaryKeysKeepTheirJSONAndPropertyListFormat",
+    "WorldAtlasCacheTests/testClearAndQuotaPressurePreserveTilesWhoseMatchingNamesContainInvalidKeys",
+    "WorldAtlasProcessTests/testInvalidTileKeysAreRejectedInEveryWorkerEventThatCarriesThem",
+    "StructureCollectionDemandTests/testResourceWarningsAreReportedOnceAndNewReasonsReuseReadyPictures",
+    "StructureCollectionDemandTests/testResourceWarningsAreBoundedWithoutSuppressingSuccessfulPictures",
+    "StructureCollectionDemandTests/testPagingAndFilteringRejectLatePicturesFromThePreviousPage",
+    "StructureCollectionWorkflowTests/testCollectionPublishesResourceWarningsBeforeAnyDocumentIsOpened",
+    "StructureCollectionWorkflowTests/testCancelledCollectionResourcePreparationDoesNotPublishLateWarnings"
+  ],
+  "preflight": {
+    "resources": {
+      "free_bytes": 195652136960,
+      "build_bytes": 16424935424,
+      "minimum_free_bytes": 32212254720,
+      "maximum_build_bytes": 21474836480
+    },
+    "live_compilers_or_runners": 0,
+    "excluded_old_orphan_xctest_pid": 1779,
+    "launch_setup_correction": "The initial preflight script imported the helper under the wrong name; no build or tests started until require_storage_budget was used."
+  },
+  "limits": [
+    "One selected Debug verification; no Release, ASan, dependency downloads, source copies, or visible windows.",
+    "World and resource inputs are generated temporary fixtures; no user world was modified.",
+    "Cancellation is tested before accepting prepared materials, not as an end-to-end interruption of a real client archive load.",
+    "Worker count remains one, page size 60, raster cache 64; warning publication is capped at the first 128 provided reasons.",
+    "No measured claim about full-action speed, FPS, peak process memory, or energy."
+  ]
+}

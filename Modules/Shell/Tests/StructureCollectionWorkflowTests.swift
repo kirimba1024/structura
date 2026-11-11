@@ -1,4 +1,5 @@
 import AppKit
+import Assets
 import CryptoKit
 import Diagnostics
 import Document
@@ -16,6 +17,46 @@ import XCTest
 @testable import Shell
 
 @MainActor final class StructureCollectionWorkflowTests: XCTestCase {
+    func testCollectionPublishesResourceWarningsBeforeAnyDocumentIsOpened() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let session = fixture.session
+        XCTAssertNil(session.editing)
+        session.workshop.browseCollection()
+        let collection = session.workshop.collection
+        collection.load(fixture.root)
+        await collection.waitUntilIdle()
+        let warning = "Collection test texture uses a fallback"
+        let materials = MaterialLibrary(
+            textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0], resourceIssues: [warning])
+        let panel = StructureCollectionPanel(session: session, materials: materials)
+        await panel.prepareResources()
+        let entry = try XCTUnwrap(collection.pageEntries.first)
+        collection.show(entry.id)
+        await collection.waitUntilIdle()
+        XCTAssertNotNil(collection.previews[entry.id]?.image)
+        XCTAssertTrue(session.issues.issues.contains { $0.text == "Collection textures: " + warning && $0.occurrences == 1 })
+        await panel.prepareResources()
+        XCTAssertTrue(session.issues.issues.contains { $0.text == "Collection textures: " + warning && $0.occurrences == 1 })
+        XCTAssertNil(session.editing)
+        await session.shutdown()
+    }
+
+    func testCancelledCollectionResourcePreparationDoesNotPublishLateWarnings() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let session = fixture.session
+        let warning = "Cancelled collection resources must stay unpublished"
+        let materials = MaterialLibrary(textures: [], layers: [:], resourceIssues: [warning])
+        let panel = StructureCollectionPanel(session: session, materials: materials)
+        let preparation = Task { await panel.prepareResources() }
+        preparation.cancel()
+        await preparation.value
+        XCTAssertFalse(session.issues.issues.contains { $0.text.contains(warning) })
+        XCTAssertNil(session.editing)
+        await session.shutdown()
+    }
+
     func testCollectionRoutesOneOfHundredAndThousandFilesThroughEditUndoRedoAndSave() async throws {
         for count in [100, 1000] {
             let fixture = try EditorFeedbackFixture(size: SIMD3(8, 4, 8))

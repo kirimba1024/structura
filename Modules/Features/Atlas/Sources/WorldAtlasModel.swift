@@ -95,7 +95,6 @@ package struct WorldAtlasManifest: Codable, Sendable {
             throw WorldError.invalid("Invalid atlas material fingerprint")
         }
         for tile in tiles {
-            _ = try AtlasTileKey(x: tile.x, z: tile.z, level: tile.level, side: tile.side)
             guard tile.side == side else { throw WorldError.invalid("Incompatible world atlas tile scale") }
         }
     }

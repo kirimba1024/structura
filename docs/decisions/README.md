@@ -564,3 +564,4 @@
 | 0565 | [Клавиатура каталога и адресат выбора](0565-catalog-keyboard-and-selection-context.md) | принято в автоматическом охвате; весь UX11 остаётся в работе. |
 | 0566 | [Классические контролы в 3D-мастерской](0566-classic-controls-in-the-3d-workspace.md) | реализовано; автоматические проверки пройдены, приёмка в окне отдельно. |
 | 0567 | [Блокировка копии мира и ранний бюджет USDZ](0567-world-copy-lock-and-usdz-budget.md) | реализовано; AUD11-49–51 закрыты. \[Проверка\](../../measurements/world-copy-usdz-budget-2026-11-11.json), 11.11.2026. |
+| 0568 | [Проверенный ключ атласа и границы коллекции](0568-atlas-key-and-collection-boundaries.md) | принято; AUD11-46–48 закрыты. \[Проверка\](../../measurements/atlas-collection-boundaries-2026-11-11.json), 11.11.2026. |
