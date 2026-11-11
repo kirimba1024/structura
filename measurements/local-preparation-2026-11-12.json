@@ -1,0 +1,234 @@
+{
+  "schema": 1,
+  "date": "2026-11-12",
+  "scope": "AUD11-09/10 history and sparse entity measurements; AUD11-11 local Isolate geometry reuse",
+  "status": "baseline recorded; final contracts and incremental Isolate implementation pending",
+  "head_before_implementation": "cdc9e4ca54302ee1cba9ccae338ac0618af04595",
+  "acceptance_before_prototype": {
+    "maximum_mesh_rebuilds_for_one_paint_in_64_columns": 9,
+    "mesh_rebuilds_for_unchanged_input": 0,
+    "maximum_retained_cpu_cache_bytes_for_this_fixture": 8388608,
+    "preserve": [
+      "full reference geometry and mask",
+      "face budget and cancellation",
+      "unknown source rejection",
+      "material identity",
+      "Undo/Redo and retirement"
+    ],
+    "claims": "Structural reuse acceptance; one readiness/RSS sample is descriptive, not a statistical latency or FPS claim. Source freshness reads and GPU upload remain required.",
+    "maximum_current_cpu_cache_bytes": 16777216
+  },
+  "document_measurements": {
+    "run": "build/dev/runs/20261111T233808.758277Z-87e224/run.json",
+    "pid": 55415,
+    "command": "AUD11-09/10 document measurements and AUD11-11 full isolation baseline",
+    "seconds": 121.302,
+    "source_sha256": "202920a0f6514c5f27dbcf4c3796f75a79874c721d2c13d69d7c3166eba33883",
+    "sources_unchanged": true,
+    "step": {
+      "name": "document-measurement",
+      "command": [
+        "swift",
+        "test",
+        "--jobs",
+        "2",
+        "--package-path",
+        "<PROJECT>/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/derived/swift-release",
+        "--configuration",
+        "release",
+        "--filter",
+        "DocumentTests\\.DocumentPreparationMeasurementTests"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261111T233808.758277Z-87e224/document-measurement.log",
+      "storage": {
+        "free_bytes": 216534544384,
+        "build_bytes": 17686978560,
+        "minimum_free_bytes": 32212254720,
+        "maximum_build_bytes": 21474836480
+      },
+      "pid": 55426,
+      "seconds": 64.112,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    },
+    "samples": [
+      {
+        "edits": 1000,
+        "edits_and_presentation_ms": 6588.411167,
+        "entries": 1000,
+        "last_presentation_ms": 12.957125,
+        "legacy_reference": true,
+        "memory_after": {
+          "peak_rss_bytes": 33112064
+        },
+        "memory_before": {
+          "peak_rss_bytes": 26329088
+        },
+        "pid": 55563,
+        "presentation_total_ms": 6371.616354000001,
+        "reference_cell_comparisons": 2045952000,
+        "reference_geometry_checks": 499500,
+        "scenario": "history"
+      },
+      {
+        "edits": 1000,
+        "edits_and_presentation_ms": 233.306375,
+        "entries": 1000,
+        "last_presentation_ms": 0.059125,
+        "legacy_reference": false,
+        "memory_after": {
+          "peak_rss_bytes": 31866880
+        },
+        "memory_before": {
+          "peak_rss_bytes": 26312704
+        },
+        "pid": 55564,
+        "presentation_total_ms": 30.759994000000006,
+        "reference_cell_comparisons": 0,
+        "reference_geometry_checks": 0,
+        "scenario": "history"
+      },
+      {
+        "cells": 4194304,
+        "columns": 64,
+        "dense_index_bytes": 16777216,
+        "entities": 64,
+        "legacy_reference": true,
+        "memory_after": {
+          "peak_rss_bytes": 44875776
+        },
+        "memory_before": {
+          "peak_rss_bytes": 26804224
+        },
+        "pid": 55565,
+        "ready_ms": 170.236167,
+        "scenario": "entities",
+        "source_reads": 64
+      },
+      {
+        "cells": 4194304,
+        "columns": 64,
+        "dense_index_bytes": 0,
+        "entities": 64,
+        "legacy_reference": false,
+        "memory_after": {
+          "peak_rss_bytes": 27656192
+        },
+        "memory_before": {
+          "peak_rss_bytes": 26804224
+        },
+        "pid": 55566,
+        "ready_ms": 0.372625,
+        "scenario": "entities",
+        "source_reads": 64
+      }
+    ]
+  },
+  "isolation_baseline": {
+    "run": "build/dev/runs/20261111T234133.665394Z-36c589/run.json",
+    "pid": 56151,
+    "command": "AUD11-11 isolation baseline with retained JSON metrics",
+    "seconds": 9.054,
+    "source_sha256": "c704ef858c2b598ee25cb6afda0aff23beec56ad42b085925a1b90f7ba4138ad",
+    "sources_unchanged": true,
+    "step": {
+      "name": "isolation-baseline",
+      "command": [
+        "xcodebuild",
+        "-jobs",
+        "2",
+        "-quiet",
+        "-project",
+        "<PROJECT>/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/derived/debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261111T234133.665394Z-36c589/debug.xcresult",
+        "-only-testing:StructuraTests/IsolationLocalMeasurementTests",
+        "test"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261111T234133.665394Z-36c589/isolation-baseline.log",
+      "storage": {
+        "free_bytes": 216615546880,
+        "build_bytes": 17612451840,
+        "minimum_free_bytes": 32212254720,
+        "maximum_build_bytes": 21474836480
+      },
+      "pid": 56161,
+      "seconds": 8.816,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "result_bundle_removed": "<PROJECT>/build/dev/runs/20261111T234133.665394Z-36c589/debug.xcresult"
+    },
+    "sample": {
+      "cells": 262144,
+      "columns": 64,
+      "gpu_allocated_bytes": 2785280,
+      "gpu_isolation_bytes": 3540,
+      "initial_ready_ms": 273.614042,
+      "memory_after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 57851904,
+        "physical_footprint_bytes": 19170072,
+        "rss_bytes": 57851904,
+        "virtual_bytes": 500796506112
+      },
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 57524224,
+        "physical_footprint_bytes": 18924312,
+        "rss_bytes": 57524224,
+        "virtual_bytes": 500796506112
+      },
+      "mesh_calls_from_full_path": 64,
+      "packet_bytes": 3540,
+      "paint_ready_ms": 266.316583,
+      "source_reads": 65,
+      "upload_packets": 64,
+      "upload_ready_ms": 0.324042
+    }
+  },
+  "drivers": {
+    "Modules/Engine/Document/Tests/DocumentPreparationMeasurementTests.swift": "ad5f64fbbe6dcca18a648c3165ae22434dc5915da9bbaf15485a090b9cb6d6b0",
+    "Modules/Shell/Tests/IsolationLocalMeasurementTests.swift": "1187d7f50d7fa8d47ee741c6863c45369167c8cffd559a73d19326126ac9bb6a"
+  },
+  "diagnostics": [
+    {
+      "run": "build/dev/runs/20261111T233808.758277Z-87e224/run.json",
+      "reason": "The first Isolate test passed but its stdout metrics were only in the success xcresult, removed by normal retention. Only this test was repeated with direct JSON output; the document measurements were not repeated."
+    }
+  ],
+  "limits": [
+    "One fresh process per history/entity mode; legacy history is an explicit value reference, not a historical executable. Entity comparison calls current dense and sparse APIs on the same bounded fixture.",
+    "History presentation counters cover the reference summary geometry work, not geometry preparation during the edits themselves.",
+    "One isolated Debug XCTest-host process for the 64-column Paint baseline; memory includes its synthetic materials and Metal setup. No visible windows or World A writes.",
+    "Readiness/RSS samples are descriptive, not statistical latency or FPS evidence. Source freshness reads and GPU upload remain required.",
+    "Unrelated UX11/0572 work is preserved and is not accepted by these measurements."
+  ]
+}
