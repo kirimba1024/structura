@@ -1,0 +1,322 @@
+diff --git a/Modules/Engine/FileIO/AGENTS.md b/Modules/Engine/FileIO/AGENTS.md
+index b80a7dc7..a721fdc0 100644
+--- a/Modules/Engine/FileIO/AGENTS.md
++++ b/Modules/Engine/FileIO/AGENTS.md
+@@ -5,0 +6,2 @@ BoundedFile, DurableFile.digest и выборочное чтение Anvil от
++Открытие по умолчанию readOnly; readWrite нужен SaveLease для существующего
++session.lock. Ни один режим FileInput не создаёт и не обрезает файл.
+diff --git a/Modules/Engine/FileIO/Sources/FileInput.swift b/Modules/Engine/FileIO/Sources/FileInput.swift
+index d887e965..6f19deb2 100644
+--- a/Modules/Engine/FileIO/Sources/FileInput.swift
++++ b/Modules/Engine/FileIO/Sources/FileInput.swift
+@@ -6,2 +6,4 @@ package enum FileInput {
+-    package static func open(_ file: URL) throws -> (handle: FileHandle, size: Int64, modified: TimeInterval) {
+-        let descriptor = Darwin.open(file.path, O_RDONLY | O_NONBLOCK | O_CLOEXEC)
++    package enum Access { case readOnly, readWrite }
++
++    package static func open(_ file: URL, access: Access = .readOnly) throws -> (handle: FileHandle, size: Int64, modified: TimeInterval) {
++        let descriptor = Darwin.open(file.path, (access == .readOnly ? O_RDONLY : O_RDWR) | O_NONBLOCK | O_CLOEXEC)
+diff --git a/Modules/Engine/WorldFiles/AGENTS.md b/Modules/Engine/WorldFiles/AGENTS.md
+index 0ac03a84..91ad68c6 100644
+--- a/Modules/Engine/WorldFiles/AGENTS.md
++++ b/Modules/Engine/WorldFiles/AGENTS.md
+@@ -10,0 +11,3 @@ AnvilReader и подготовка AnvilWriter отличают отсутст
++SaveLease принимает отсутствие session.lock, но отклоняет недоступный или не обычный
++файл и оборванную ссылку. Игровой handle закрывается до локального замка документа;
++отказ получения, release и deinit освобождают принадлежащие lease handles один раз.
+diff --git a/Modules/Engine/WorldFiles/Sources/SaveLease.swift b/Modules/Engine/WorldFiles/Sources/SaveLease.swift
+index d156ff24..25145e8d 100644
+--- a/Modules/Engine/WorldFiles/Sources/SaveLease.swift
++++ b/Modules/Engine/WorldFiles/Sources/SaveLease.swift
+@@ -2,0 +3 @@ import Darwin
++import FileIO
+@@ -5 +5,0 @@ import Synchronization
+-import Voxel
+@@ -9 +9 @@ package final class SaveLease: Sendable {
+-    private let descriptors: Mutex<[Int32]>
++    private let handles: Mutex<[FileHandle]>
+@@ -17 +17 @@ package final class SaveLease: Sendable {
+-        let descriptor = open(lock.path, O_CREAT | O_RDWR, 0o600)
++        let descriptor = open(lock.path, O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
+@@ -19,11 +19,4 @@ package final class SaveLease: Sendable {
+-        guard flock(descriptor, LOCK_EX | LOCK_NB) == 0 else {
+-            close(descriptor)
+-            throw WorldError.invalid("Another window is saving this document")
+-        }
+-        var opened = [descriptor]
+-        let session = worldRoot.appendingPathComponent("session.lock")
+-        if isWorld && manager.fileExists(atPath: session.path) {
+-            let game = open(session.path, O_RDWR)
+-            guard game >= 0 else {
+-                close(descriptor)
+-                throw WorldError.invalid("Unable to check the Minecraft session lock")
++        var opened = [FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)]
++        do {
++            guard flock(descriptor, LOCK_EX | LOCK_NB) == 0 else {
++                throw WorldError.invalid("Another window is saving this document")
+@@ -31,5 +24,8 @@ package final class SaveLease: Sendable {
+-            var lock = flock(l_start: 0, l_len: 0, l_pid: 0, l_type: Int16(F_WRLCK), l_whence: Int16(SEEK_SET))
+-            guard fcntl(game, F_SETLK, &lock) != -1 else {
+-                close(game)
+-                close(descriptor)
+-                throw WorldError.invalid("Close this world in Minecraft before saving")
++            if isWorld, let game = try Self.sessionFile(worldRoot.appendingPathComponent("session.lock")) {
++                opened.append(game)
++                var lock = flock(l_start: 0, l_len: 0, l_pid: 0, l_type: Int16(F_WRLCK), l_whence: Int16(SEEK_SET))
++                guard fcntl(game.fileDescriptor, F_SETLK, &lock) != -1 else {
++                    let code = errno
++                    if code == EACCES || code == EAGAIN { throw WorldError.invalid("Close this world in Minecraft before saving") }
++                    throw WorldError.invalid("Unable to check the Minecraft session lock: " + String(cString: strerror(code)))
++                }
+@@ -37 +33,4 @@ package final class SaveLease: Sendable {
+-            opened.append(game)
++            handles = Mutex(opened)
++        } catch {
++            for handle in opened.reversed() { try? handle.close() }
++            throw error
+@@ -39 +37,0 @@ package final class SaveLease: Sendable {
+-        descriptors = Mutex(opened)
+@@ -43,2 +41,2 @@ package final class SaveLease: Sendable {
+-        descriptors.withLock { values in
+-            for descriptor in values { close(descriptor) }
++        handles.withLock { values in
++            for handle in values.reversed() { try? handle.close() }
+@@ -49,0 +48,6 @@ package final class SaveLease: Sendable {
++
++    private static func sessionFile(_ file: URL) throws -> FileHandle? {
++        do { return try FileInput.open(file, access: .readWrite).handle } catch CocoaError.fileReadNoSuchFile {
++            return nil
++        } catch { throw WorldError.invalid("Unable to check the Minecraft session lock: " + error.localizedDescription) }
++    }
+diff --git a/docs/architecture/storage.md b/docs/architecture/storage.md
+index 42721cdc..31bf59a6 100644
+--- a/docs/architecture/storage.md
++++ b/docs/architecture/storage.md
+@@ -15,0 +16,4 @@ SaveLease сериализует писателей через временны
++Игровой lock открывается через FileInput с readWrite, без создания или изменения
++байтов. Отсутствие допустимо; ошибка доступа, типа или оборванной ссылки запрещает
++Save. Lease владеет FileHandle обоих замков; закрывает игровой handle перед локальным,
++чтобы следующий Save не получил локальный замок до освобождения прежнего session.lock.
+diff --git a/docs/product/save-and-export.md b/docs/product/save-and-export.md
+index 084d4c28..7a22fe87 100644
+--- a/docs/product/save-and-export.md
++++ b/docs/product/save-and-export.md
+@@ -63,0 +64,6 @@ digest. [Контракт отказов](../decisions/0053-save-all-failures-an
++Отсутствующий session.lock допустим и не создаётся редактором. Оборванная ссылка,
++неподходящий тип файла или отказ доступа означают невозможность проверить блокировку:
++Save отклоняется до записи, сохраняя правки и Undo. После исправления источника
++можно повторить Save в том же документе; исправные ссылки на обычный lock поддерживаются.
++[Уточнение проверки](../decisions/0560-save-lease-input-and-release-order.md).
++
+diff --git a/Modules/Engine/WorldFiles/Tests/SaveLeaseInputTests.swift b/Modules/Engine/WorldFiles/Tests/SaveLeaseInputTests.swift
+new file mode 100644
+index 00000000..5fdc3c16
+--- /dev/null
++++ b/Modules/Engine/WorldFiles/Tests/SaveLeaseInputTests.swift
+@@ -0,0 +1,167 @@
++import Darwin
++import Formats
++import TestSupport
++import Voxel
++import WorldFiles
++import WorldModel
++import XCTest
++
++final class SaveLeaseInputTests: XCTestCase {
++    func testBrokenSessionLinkRefusesLeaseAndAvailabilityProbeUntilRepaired() throws {
++        let world = try world()
++        defer { try? FileManager.default.removeItem(at: world) }
++        let session = world.appendingPathComponent("session.lock")
++        let target = world.appendingPathComponent("game-lock")
++        try FileManager.default.createSymbolicLink(at: session, withDestinationURL: target)
++        for _ in 0..<2 {
++            XCTAssertThrowsError(try SaveLease(document: world, isWorld: true)) { XCTAssertTrue($0.localizedDescription.contains("session.lock")) }
++            let notice = WorldWriteNotice.read(try WorldDirectory(world), position: .zero)
++            XCTAssertTrue(try XCTUnwrap(notice.saveNotice).contains("session.lock"))
++        }
++        XCTAssertFalse(FileManager.default.fileExists(atPath: target.path))
++        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: session.path), target.path)
++        let bytes = Data([1, 2, 3])
++        try bytes.write(to: target)
++        let lease = try SaveLease(document: world, isWorld: true)
++        defer { lease.release() }
++        XCTAssertTrue(try lockedByAnotherProcess(target))
++        lease.release()
++        XCTAssertNil(WorldWriteNotice.read(try WorldDirectory(world), position: .zero).saveNotice)
++        XCTAssertEqual(try Data(contentsOf: target), bytes)
++        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: session.path), target.path)
++    }
++
++    func testNonregularSessionPathsRefuseWithoutHoldingTheDocumentLease() throws {
++        for directory in [true, false] {
++            let world = try world()
++            defer { try? FileManager.default.removeItem(at: world) }
++            let session = world.appendingPathComponent("session.lock")
++            if directory {
++                try FileManager.default.createDirectory(at: session, withIntermediateDirectories: false)
++            } else {
++                XCTAssertEqual(mkfifo(session.path, 0o600), 0)
++            }
++            XCTAssertThrowsError(try SaveLease(document: world, isWorld: true)) { XCTAssertTrue($0.localizedDescription.contains("session.lock")) }
++            try FileManager.default.removeItem(at: session)
++            try Data().write(to: session)
++            let lease = try SaveLease(document: world, isWorld: true)
++            lease.release()
++            XCTAssertEqual(try Data(contentsOf: session), Data())
++        }
++    }
++
++    func testReadOnlySessionRefusesLeaseUntilWriteAccessReturns() throws {
++        if geteuid() == 0 { throw XCTSkip("Root bypasses the fixture's file permissions") }
++        let world = try world()
++        defer { try? FileManager.default.removeItem(at: world) }
++        let session = world.appendingPathComponent("session.lock")
++        let bytes = Data([4, 5, 6])
++        try bytes.write(to: session)
++        try FileManager.default.setAttributes([.posixPermissions: 0o400], ofItemAtPath: session.path)
++        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: session.path) }
++        XCTAssertThrowsError(try SaveLease(document: world, isWorld: true)) { XCTAssertTrue($0.localizedDescription.contains("session.lock")) }
++        XCTAssertEqual(try Data(contentsOf: session), bytes)
++        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: session.path)
++        let lease = try SaveLease(document: world, isWorld: true)
++        lease.release()
++        XCTAssertEqual(try Data(contentsOf: session), bytes)
++    }
++
++    func testProbesAliasesAndRepeatedReleaseCannotUnlockTheCurrentWriter() throws {
++        let world = try world()
++        let alias = world.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
++        defer {
++            try? FileManager.default.removeItem(at: alias)
++            try? FileManager.default.removeItem(at: world)
++        }
++        try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: world)
++        let session = world.appendingPathComponent("session.lock")
++        let bytes = Data([7, 8, 9])
++        try bytes.write(to: session)
++        let first = try SaveLease(document: world, isWorld: true)
++        defer { first.release() }
++        XCTAssertThrowsError(try SaveLease(document: alias, isWorld: true))
++        XCTAssertNotNil(WorldWriteNotice.read(try WorldDirectory(world), position: .zero).saveNotice)
++        XCTAssertTrue(try lockedByAnotherProcess(session))
++        first.release()
++        let second = try SaveLease(document: alias, isWorld: true)
++        defer { second.release() }
++        first.release()
++        XCTAssertTrue(try lockedByAnotherProcess(session))
++        second.release()
++        XCTAssertFalse(try lockedByAnotherProcess(session))
++        var last: SaveLease? = try SaveLease(document: world, isWorld: true)
++        weak let retained = last
++        XCTAssertTrue(try lockedByAnotherProcess(session))
++        last = nil
++        XCTAssertNil(retained)
++        XCTAssertFalse(try lockedByAnotherProcess(session))
++        XCTAssertEqual(try Data(contentsOf: session), bytes)
++    }
++
++    func testBrokenSessionKeepsDirtyEditsAndWorldBytesUntilSaveCanBeRetried() async throws {
++        let fixture = try SaveWorldFixture()
++        defer { fixture.remove() }
++        let paths = ["region/r.0.0.mca", "region/r.1.0.mca", "entities/r.0.0.mca", "poi/r.0.0.mca"]
++        let before = try paths.map { try Data(contentsOf: fixture.world.appendingPathComponent($0)) }
++        let document = fixture.document()
++        _ = try await document.fill(BlockSelection(SaveWorldFixture.point, SaveWorldFixture.point), with: SaveWorldFixture.glass, id: UUID())
++        let session = fixture.world.appendingPathComponent("session.lock")
++        let missing = fixture.world.appendingPathComponent("missing")
++        try FileManager.default.createSymbolicLink(at: session, withDestinationURL: missing)
++        do {
++            _ = try await document.save()
++            XCTFail("A broken session lock allowed a world save")
++        } catch { XCTAssertTrue(error.localizedDescription.contains("session.lock")) }
++        let failed = await document.status()
++        XCTAssertTrue(failed.isDirty)
++        XCTAssertTrue(failed.canUndo)
++        for (path, bytes) in zip(paths, before) { XCTAssertEqual(try Data(contentsOf: fixture.world.appendingPathComponent(path)), bytes) }
++        XCTAssertEqual(try Data(contentsOf: fixture.profile), fixture.profileBytes)
++        XCTAssertFalse(FileManager.default.fileExists(atPath: missing.path))
++        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: session.path), missing.path)
++        try FileManager.default.removeItem(at: session)
++        let lockBytes = Data([1, 2, 3])
++        try lockBytes.write(to: session)
++        _ = try await document.save()
++        let saved = await document.status()
++        XCTAssertFalse(saved.isDirty)
++        XCTAssertTrue(saved.canUndo)
++        XCTAssertEqual(try AnvilReader(world: fixture.world).read(SaveWorldFixture.first)?.sections[0]?.state(1, 1, 1), SaveWorldFixture.glass)
++        XCTAssertEqual(try Data(contentsOf: fixture.world.appendingPathComponent(paths[1])), before[1])
++        XCTAssertEqual(try Data(contentsOf: fixture.profile), fixture.profileBytes)
++        XCTAssertEqual(try Data(contentsOf: session), lockBytes)
++        XCTAssertFalse(try lockedByAnotherProcess(session))
++    }
++
++    private func world() throws -> URL {
++        let world = try makeTestWorld()
++        let level: NBT = .compound(["Data": .compound(["DataVersion": .int(3955)])])
++        try Deflater.encode(NBTWriter.encode(level), gzip: true).write(to: world.appendingPathComponent("level.dat"))
++        return world
++    }
++
++    private func lockedByAnotherProcess(_ file: URL) throws -> Bool {
++        let process = Process()
++        process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
++        process.arguments = [
++            "python3", "-c",
++            """
++            import errno, fcntl, sys
++            with open(sys.argv[1], 'r+b') as file:
++                try:
++                    fcntl.lockf(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
++                except OSError as error:
++                    if error.errno not in (errno.EACCES, errno.EAGAIN):
++                        raise
++                    sys.exit(73)
++            """, file.path,
++        ]
++        try process.run()
++        process.waitUntilExit()
++        guard process.terminationReason == .exit, [0, 73].contains(process.terminationStatus) else {
++            throw WorldError.invalid("Unable to probe the fixture's session lock")
++        }
++        return process.terminationStatus == 73
++    }
++}
+diff --git a/docs/decisions/0560-save-lease-input-and-release-order.md b/docs/decisions/0560-save-lease-input-and-release-order.md
+new file mode 100644
+index 00000000..48fb8a25
+--- /dev/null
++++ b/docs/decisions/0560-save-lease-input-and-release-order.md
+@@ -0,0 +1,33 @@
++# 0560. Проверенный session.lock и порядок освобождения SaveLease
++
++Статус: реализовано; проверка — в [отчёте](../../measurements/save-lease-boundaries-2026-11-11.json).
++
++11.11.2026. Продолжение 0558 выявило fileExists перед session.lock: оборванная
++ссылка пропускала игровую проверку. Отсутствие файла допустимо по 0160, ошибка
++открытия не должна становиться разрешением Save. FileInput теперь имеет явный
++readWrite для этой операции; обычные читатели сохраняют readOnly. Оба режима
++проверяют открытый обычный файл и не создают/обрезают его.
++
++SaveLease хранит FileHandle под прежним Mutex. Отказ получения, release и deinit
++закрывают свои handles и не оставляют локальный замок после отказа session.lock.
++Локальный flock по каноническому пути по-прежнему берётся до открытия игрового
++lock: повторная проверка не открывает и не закрывает session.lock активного Save.
++
++Закрытие теперь идёт в обратном порядке: session.lock, затем локальный замок.
++Прежний порядок позволял следующему Save получить локальный замок, пока старый
++игровой дескриптор ещё открыт. Его последующее закрытие могло снять новый
++POSIX-lock того же процесса. Основание — семантика закрытия и требования доступа
++из [Apple fcntl(2)](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/fcntl.2.html).
++Оба дескриптора имеют close-on-exec. Конфликт F_SETLK с другим процессом сохраняет
++сообщение о необходимости закрыть Minecraft; другой отказ показывает причину
++невозможности проверить lock.
++
++Проверки охватывают отсутствующий, пустой, обычный, read-only session.lock,
++рабочую/оборванную ссылку, каталог/FIFO, алиас мира, повторный release и deinit.
++Отдельный процесс пробует настоящий POSIX-lock; отказ Save сохраняет bytes,
++dirty и Undo, исправление позволяет повторить Save в том же документе.
++Проверка Open использует тот же SaveLease и показывает причину через saveNotice.
++
++Это уточняет 0160 и файловую границу 0555/0558. Не вводит монитор Minecraft,
++удалённого сервера или атомарную защиту от внешней замены пути session.lock.
++Проверка не является перебором всех расписаний конкурирующих потоков.

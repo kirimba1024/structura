@@ -1,0 +1,21 @@
+--- a/Modules/Shell/Sources/App/EditorInteractionHistory.swift
++++ b/Modules/Shell/Sources/App/EditorInteractionHistory.swift
+@@ -469 +469 @@
+-        func receive(_ notification: Notification, in view: InputView) {
++        func receive(_ name: Notification.Name, sourceView: NSView?, sourceWindow: NSWindow?, in view: InputView) {
+@@ -471 +471 @@
+-            switch notification.name {
++            switch name {
+@@ -473 +473 @@
+-                guard (notification.object as? NSView)?.window === window else { return }
++                guard sourceView?.window === window else { return }
+@@ -478 +478 @@
+-                guard notification.object as? NSWindow === window else { return }
++                guard sourceWindow === window else { return }
+@@ -501,0 +502,3 @@
++                    let name = notification.name
++                    let sourceView = notification.object as? NSView
++                    let sourceWindow = notification.object as? NSWindow
+@@ -503 +506 @@
+-                        if let view { coordinator?.receive(notification, in: view) }
++                        if let view { coordinator?.receive(name, sourceView: sourceView, sourceWindow: sourceWindow, in: view) }

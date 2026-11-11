@@ -3,8 +3,10 @@ import Foundation
 import WorldModel
 
 package enum FileInput {
-    package static func open(_ file: URL) throws -> (handle: FileHandle, size: Int64, modified: TimeInterval) {
-        let descriptor = Darwin.open(file.path, O_RDONLY | O_NONBLOCK | O_CLOEXEC)
+    package enum Access { case readOnly, readWrite }
+
+    package static func open(_ file: URL, access: Access = .readOnly) throws -> (handle: FileHandle, size: Int64, modified: TimeInterval) {
+        let descriptor = Darwin.open(file.path, (access == .readOnly ? O_RDONLY : O_RDWR) | O_NONBLOCK | O_CLOEXEC)
         guard descriptor >= 0 else {
             let code = errno
             if code == ENOENT {

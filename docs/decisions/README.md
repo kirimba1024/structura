@@ -556,3 +556,4 @@
 | 0557 | [Состояние принадлежит запросу открытия](0557-opening-request-owns-its-state.md) | — |
 | 0558 | [Повреждённый регион не становится отсутствующим](0558-anvil-region-input-and-catalog-failures.md) | реализовано; проверка — в \[отчёте\](../../measurements/anvil-region-boundaries-2026-11-11.json). |
 | 0559 | [Принадлежность операции сохранения игрока](0559-player-save-operation-ownership.md) | — |
+| 0560 | [Проверенный session.lock и порядок освобождения SaveLease](0560-save-lease-input-and-release-order.md) | реализовано; проверка — в \[отчёте\](../../measurements/save-lease-boundaries-2026-11-11.json). |

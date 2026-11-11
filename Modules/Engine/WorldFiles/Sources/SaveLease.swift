@@ -1,12 +1,12 @@
 import CryptoKit
 import Darwin
+import FileIO
 import Foundation
 import Synchronization
-import Voxel
 import WorldModel
 
 package final class SaveLease: Sendable {
-    private let descriptors: Mutex<[Int32]>
+    private let handles: Mutex<[FileHandle]>
 
     package init(document: URL, isWorld: Bool) throws {
         let manager = FileManager.default
@@ -14,37 +14,41 @@ package final class SaveLease: Sendable {
         let key = SHA256.hash(data: Data(worldRoot.resolvingSymlinksInPath().standardizedFileURL.path.utf8)).map { String(format: "%02x", $0) }.joined()
         let lock = manager.temporaryDirectory.appendingPathComponent("Structura-save-locks").appendingPathComponent(key + ".lock")
         try manager.createDirectory(at: lock.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let descriptor = open(lock.path, O_CREAT | O_RDWR, 0o600)
+        let descriptor = open(lock.path, O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
         guard descriptor >= 0 else { throw WorldError.invalid("Unable to lock this document for saving") }
-        guard flock(descriptor, LOCK_EX | LOCK_NB) == 0 else {
-            close(descriptor)
-            throw WorldError.invalid("Another window is saving this document")
-        }
-        var opened = [descriptor]
-        let session = worldRoot.appendingPathComponent("session.lock")
-        if isWorld && manager.fileExists(atPath: session.path) {
-            let game = open(session.path, O_RDWR)
-            guard game >= 0 else {
-                close(descriptor)
-                throw WorldError.invalid("Unable to check the Minecraft session lock")
+        var opened = [FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)]
+        do {
+            guard flock(descriptor, LOCK_EX | LOCK_NB) == 0 else {
+                throw WorldError.invalid("Another window is saving this document")
             }
-            var lock = flock(l_start: 0, l_len: 0, l_pid: 0, l_type: Int16(F_WRLCK), l_whence: Int16(SEEK_SET))
-            guard fcntl(game, F_SETLK, &lock) != -1 else {
-                close(game)
-                close(descriptor)
-                throw WorldError.invalid("Close this world in Minecraft before saving")
+            if isWorld, let game = try Self.sessionFile(worldRoot.appendingPathComponent("session.lock")) {
+                opened.append(game)
+                var lock = flock(l_start: 0, l_len: 0, l_pid: 0, l_type: Int16(F_WRLCK), l_whence: Int16(SEEK_SET))
+                guard fcntl(game.fileDescriptor, F_SETLK, &lock) != -1 else {
+                    let code = errno
+                    if code == EACCES || code == EAGAIN { throw WorldError.invalid("Close this world in Minecraft before saving") }
+                    throw WorldError.invalid("Unable to check the Minecraft session lock: " + String(cString: strerror(code)))
+                }
             }
-            opened.append(game)
+            handles = Mutex(opened)
+        } catch {
+            for handle in opened.reversed() { try? handle.close() }
+            throw error
         }
-        descriptors = Mutex(opened)
     }
 
     package func release() {
-        descriptors.withLock { values in
-            for descriptor in values { close(descriptor) }
+        handles.withLock { values in
+            for handle in values.reversed() { try? handle.close() }
             values.removeAll()
         }
     }
 
     deinit { release() }
+
+    private static func sessionFile(_ file: URL) throws -> FileHandle? {
+        do { return try FileInput.open(file, access: .readWrite).handle } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        } catch { throw WorldError.invalid("Unable to check the Minecraft session lock: " + error.localizedDescription) }
+    }
 }

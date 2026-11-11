@@ -1,0 +1,263 @@
+{
+  "date": "2026-11-11",
+  "scope": "Verified session.lock input and reverse-order SaveLease release",
+  "status": "Core implementation complete: 52 package tests passed with verified unchanged transitive inputs; four hosted Save scenarios passed, but their repository-wide source snapshots changed concurrently.",
+  "decision": "docs/decisions/0560-save-lease-input-and-release-order.md",
+  "boundaries": [
+    "No session.lock creation, truncation or contents update",
+    "Absent session.lock remains allowed; valid regular-file links remain supported",
+    "No protection against external replacement of the lock pathname or remote servers",
+    "The cross-process probe verifies real POSIX locking, not every concurrent release schedule",
+    "No cache budget, game schema, renderer or dependency graph changes"
+  ],
+  "verification": [
+    {
+      "command": "test FileIO SaveLeaseInputTests WorldWriteNoticeTests AnvilWriterTests MultiFileSaveFailureTests PlayerStorageTests WorldSaveFeedbackTests SaveTests/testReleasedSaveLeaseCannotUnlockANewerWriter SaveTests/testFinishedSaveImmediatelyReleasesTheDocumentLock --asan",
+      "pid": 68055,
+      "status": "changed",
+      "seconds": 72.441,
+      "head": "f926fdc26c13b840f2f204ca5d0b436629cf1b10",
+      "source_sha256": "b095d16d9b17eea4598d35b82304efc85ea2e0add97a9de52b4ac5be8cebe04d",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/UI/DataUI/Sources/InventoryGridPanel.swift"
+      ],
+      "run": "build/dev/runs/20261111T150456.253995Z-750b64/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 68956,
+          "seconds": 44.074,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 52,
+            "passedTests": 52,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T150456.253995Z-750b64/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 69173,
+          "seconds": 27.844,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T150456.253995Z-750b64/tests.log"
+        }
+      ],
+      "block_sources_unchanged": true
+    },
+    {
+      "command": "test FileIO SaveLeaseInputTests WorldWriteNoticeTests AnvilWriterTests MultiFileSaveFailureTests PlayerStorageTests WorldSaveFeedbackTests SaveTests/testReleasedSaveLeaseCannotUnlockANewerWriter SaveTests/testFinishedSaveImmediatelyReleasesTheDocumentLock --asan",
+      "pid": 70563,
+      "status": "changed",
+      "seconds": 116.944,
+      "head": "dfa7b636b2220c8c594c7dd9002fe538408faf95",
+      "source_sha256": "003d760750fdf0b1504833d69f35b261f3da2345c5a62c8e753d37c8e08e4bb4",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Features/Editing/Composition/PlacementSettings.swift",
+        "Modules/Features/Editing/Composition/PointerTools.swift",
+        "Modules/Shell/Sources/App/ApplicationMenu.swift",
+        "Modules/Shell/Sources/App/WorkspaceNavigation.swift",
+        "Modules/Shell/Sources/App/WorkspaceToolDock.swift"
+      ],
+      "run": "build/dev/runs/20261111T150720.513409Z-91a044/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 70575,
+          "seconds": 64.606,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 52,
+            "passedTests": 52,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T150720.513409Z-91a044/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 70904,
+          "seconds": 51.825,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T150720.513409Z-91a044/tests.log"
+        }
+      ],
+      "block_sources_unchanged": true
+    },
+    {
+      "command": "test WorldSaveFeedbackTests SaveTests/testReleasedSaveLeaseCannotUnlockANewerWriter SaveTests/testFinishedSaveImmediatelyReleasesTheDocumentLock --asan",
+      "pid": 71359,
+      "status": "failed",
+      "seconds": 9.04,
+      "head": "dfa7b636b2220c8c594c7dd9002fe538408faf95",
+      "source_sha256": "6bdb73aa391774e507aa19c19873f5507018570db1cbf22d957bff8fd53800b0",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "run": "build/dev/runs/20261111T151116.594483Z-867079/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 71378,
+          "seconds": 8.702,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "summary_error": null,
+          "log": "<PROJECT>/build/dev/runs/20261111T151116.594483Z-867079/tests.log"
+        }
+      ],
+      "block_sources_unchanged": true,
+      "reason": "Hosted build stopped before selected tests: concurrent EditorInteractionHistory notification observer change violates Swift isolation at line 503."
+    },
+    {
+      "command": "test WorldSaveFeedbackTests SaveTests/testReleasedSaveLeaseCannotUnlockANewerWriter SaveTests/testFinishedSaveImmediatelyReleasesTheDocumentLock --asan",
+      "pid": 72713,
+      "status": "changed",
+      "seconds": 59.731,
+      "head": "dfa7b636b2220c8c594c7dd9002fe538408faf95",
+      "source_sha256": "b476be44d677acbaefdae37e783e948ff99da417e8f6c42b45f28ba56386cbf0",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Features/Inspection/Sources/ObjectSearchSession.swift",
+        "Modules/Shell/Sources/App/EditorInteractionHistory.swift",
+        "Modules/Shell/Tests/InterfaceTests.swift",
+        "Modules/Shell/Tests/SearchCancellationTests.swift",
+        "Modules/Shell/Tests/SearchWorkspaceTests.swift"
+      ],
+      "run": "build/dev/runs/20261111T151552.441480Z-b620e6/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 72723,
+          "seconds": 59.154,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T151552.441480Z-b620e6/tests.log"
+        }
+      ],
+      "block_sources_unchanged": true
+    }
+  ],
+  "snapshot": {
+    "head": "da8dca61094263a17c9198fee852a434e03c6f59",
+    "patch": "measurements/save-lease-boundaries-input-2026-11-11.patch",
+    "patch_sha256": "7b3eaa0aa40451fed8817e9708470aef86b9c81bac179664c1160711f86f6fb1",
+    "patch_format": "git diff --unified=0; apply with git apply --unidiff-zero",
+    "files": {
+      "Modules/Engine/FileIO/AGENTS.md": "3d29b4ad4f813659394cafe79737eab08265e6d60ea0afbe5a2ff6718837d2e0",
+      "Modules/Engine/FileIO/Sources/FileInput.swift": "c2413531cc0c26ada5877b842cb9ec57bcf2c1120f17c53b3360aae775774b9a",
+      "Modules/Engine/WorldFiles/AGENTS.md": "7c7195234167f1dd060a1d9b7917b8fca2091ea8871616f9af67de7bac60feed",
+      "Modules/Engine/WorldFiles/Sources/SaveLease.swift": "36b3f9c4f43ffc05613fbbe85ef6888dc6bf92efbe8830412aee4a02ddc75f1b",
+      "Modules/Engine/WorldFiles/Tests/SaveLeaseInputTests.swift": "f6000f8bdf439cffc3816f200bdf93c34bf8b3d42d51a58ce0d72f641c49771a",
+      "docs/architecture/storage.md": "857618a22e7d739cbece3c9e70345236b2b91ade18b964b5cc09c33a38edba85",
+      "docs/product/save-and-export.md": "80c3eecc81a79f58e68f21053794321ca6daa09877f48e10da428eb8e2402295",
+      "docs/decisions/0560-save-lease-input-and-release-order.md": "8796cbb899f4c132c0dff210a228ea8d6fa287676b6da217630f767d7ee1f56b"
+    }
+  },
+  "resources": {
+    "shared_build_before_kib": 15737732,
+    "free_before_kib": 204237700,
+    "compiler_jobs": 2,
+    "shared_build_after_kib": 15745364,
+    "free_after_kib": 194000000,
+    "note": "Single shared runner, existing Debug/ASan caches; no separate checkout, download or persistent fixture world. Lock-busy attempts started no verification."
+  },
+  "pre_verification_corrections": [
+    "A concurrent package build compiled the new test before final review and rejected weak var as a warning-as-error. The reference now uses weak let, consistent with the current Swift toolchain. No selected SaveLease test had run."
+  ],
+  "package_input_snapshot": {
+    "targets": [
+      "Assets",
+      "Concurrency",
+      "Document",
+      "FileIO",
+      "FileIOTests",
+      "Formats",
+      "MapsCore",
+      "Meshing",
+      "Minecraft",
+      "RenderStyle",
+      "TestSupport",
+      "Voxel",
+      "WorldFiles",
+      "WorldFilesTests",
+      "WorldModel"
+    ],
+    "file_count": 507,
+    "source_sha256": "9a26ac64935825a7e16149dc8d0449a50914b47a72a407372bf293ce3d38a806",
+    "sources_unchanged": true,
+    "run": "build/dev/runs/20261111T150720.513409Z-91a044/run.json",
+    "note": "All files under both test targets and their transitive package dependencies, plus Package.swift, match the recorded run and current tree. Concurrent changed UI sources are outside this graph. This does not turn the repository-wide changed status into passed.",
+    "rechecked_after_final_hosted_run": true
+  },
+  "verification_strategy": "Package tests passed twice; all 507 input files match the final core state. Hosted-only tests were retried after external UI changes and a concrete compile failure. The repaired build and four scenarios passed; continuing independent edits prevent claiming an unchanged whole-application snapshot. Further broad repetition would not add evidence for the stable file layer.",
+  "compilation_unblock": {
+    "file": "Modules/Shell/Sources/App/EditorInteractionHistory.swift",
+    "patch": "measurements/save-lease-compile-unblock-2026-11-11.patch",
+    "patch_sha256": "9f283af518cf2546a66a330d79be505635a34a184ae98d567fe0f4310f8a97b2",
+    "scope": "Transfer Notification.Name and typed main-actor NSView/NSWindow references into the existing MainActor callback; preserve existing event conditions. The surrounding observer is concurrent uncommitted work, so only this repair patch is retained with the SaveLease report; the UI source stays with its pending owner.",
+    "source_sha256_after_repair": "ba21227c5c20f2e4e0953dd0a03be6bc4ed8e988bfadc3c1801dd904390d7529",
+    "source_sha256_at_report": "0e97811e28adb1ba4f3bcf4caf82ef083c698da73f0f717f6faa243619566e24",
+    "subsequent_ui_edits": true
+  },
+  "final_tests": {
+    "package_passed": 52,
+    "package_input_graph_unchanged": true,
+    "hosted_passed": 4,
+    "failed_assertions": 0,
+    "skipped": 0,
+    "address_sanitizer": true,
+    "hosted_whole_tree_snapshot_unchanged": false
+  },
+  "required_commit_check": "Repository pre-commit hook runs ./dev check --quick; the commit must be accepted by the hook.",
+  "verification_scope": "Current shared working tree, not clean HEAD; the final whole-application snapshot remains unverified due to concurrent UI edits. No Release, live UI or performance claim.",
+  "log": "measurements/save-lease-boundaries-2026-11-11.log",
+  "log_sha256": "27dc7a422230c1a0426bb96ecdd68e10c8476e60ac726ca927ffeae82278e161",
+  "commit_checks": [
+    {
+      "command": "check --quick",
+      "pid": 73719,
+      "status": "failed",
+      "run": "build/dev/runs/20261111T151954.627018Z-5687a2/run.json",
+      "reason": "The generated decision index became stale during parallel documentation edits. Regenerated before retrying the mandatory hook."
+    }
+  ]
+}
