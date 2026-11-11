@@ -22,15 +22,12 @@ struct WorkspaceOverlays: View {
             ViewportHost(session: session)
             WorkspaceSceneControls(session: session, editing: editing)
         }
-        .onChange(of: editing.selectionRequest, initial: true) { _, _ in updateProjectionVisibility() }
-        .onChange(of: editing.virtualStructure?.id) { _, _ in updateProjectionVisibility() }
-        .onChange(of: session.scenePlayer.selected?.id) { _, _ in updateProjectionVisibility() }
+        .onChange(of: WorkspaceSelectionOverlay.hasSelection(in: session, editing: editing), initial: true) { _, _ in updateProjectionVisibility() }
         .onChange(of: session.sidePanelsShown) { _, _ in updateProjectionVisibility() }
     }
 
     private func updateProjectionVisibility() {
-        editing.projections.shown =
-            session.sidePanelsShown && (editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil)
+        editing.projections.shown = session.sidePanelsShown && WorkspaceSelectionOverlay.hasSelection(in: session, editing: editing)
     }
 }
 

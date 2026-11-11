@@ -50,6 +50,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     package let blockTransform = BlockTransformSession()
     package let placement: PlacementSession
     package var isStamping: Bool { placement.isStamping }
+    package var paintClipboard: BlockClipboard? { placement.stamp?.clipboard }
     package var previewDetail = ""
     package var previewFailure: String?
     package private(set) var presentedPreview: PreviewPresentation?
@@ -183,8 +184,11 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     }
     package var placementName: String {
         guard let value = preview?.placement?.clipboard ?? placement.stamp?.clipboard else { return "Duplicate" }
-        if value.isEntityOnly, let id = value.entities?.first?["id"]?.text {
-            return id == "minecraft:item" ? "Dropped item" : ObjectNames.display(id)
+        if value.isEntityOnly {
+            let entities = value.entities ?? []
+            guard entities.count == 1, let entity = entities.first, let id = entity["id"]?.text else { return "Entity group · \(entities.count)" }
+            if id == "minecraft:item" { return entity["Item"]?["id"]?.text.map(ObjectNames.display) ?? "Dropped item" }
+            return ObjectNames.display(id)
         }
         return "Structure · \(value.size.x) × \(value.size.y) × \(value.size.z)"
     }

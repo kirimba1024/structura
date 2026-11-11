@@ -421,6 +421,7 @@
 | 0443 | [Доступный старт Jigsaw и команды графа](0443-unobstructed-jigsaw-start.md) | — |
 | 0447 | [Ввод принадлежит текущему виду сцены](0447-viewport-input-ownership.md) | — |
 | 0452 | [Устойчивая камера боковых карт](0452-stable-map-navigation.md) | — |
+| 0539 | [Компактный Paint и обычная структура Isolate](0539-compact-paint-and-schematic-isolate.md) | целевой контракт принят; реализация и приёмка — в \[очереди исправлений\](../research/2026-11-10-live-editor-fixes.md). |
 | 0541 | [Захват Isolate проверяет ввод, а не загрузку чистого инспектора](0541-isolate-captured-input-freshness.md) | принято; проверки — \[отчёт\](../../measurements/isolate-capture-freshness-2026-11-10.json). |
 | 0542 | [Принятый Erase сохраняет контур удаления до установки мешей](0542-erase-keeps-removal-feedback-until-mesh-install.md) | принято; целевая CPU/GPU-проверка пройдена; \[результат\](../../measurements/erase-pending-feedback-2026-11-11.json). |
 | 0543 | [Terrain следует слою первого попадания](0543-terrain-follows-the-pointed-layer.md) | принято; \[результаты\](../../measurements/terrain-local-layer-2026-11-11.json). |

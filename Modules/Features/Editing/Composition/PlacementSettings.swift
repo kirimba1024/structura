@@ -1,112 +1,138 @@
+import Assets
+import DataUI
 import Editing
-import PixelUI
 import Meshing
 import Minecraft
-import WorldModel
+import PixelUI
 import SwiftUI
+import Voxel
+import WorldModel
 
 struct PlacementSettings: View {
     @Bindable var editing: EditingSession
     @Bindable var placing: PlacementSession
-    var showsTransformFields = true
+    @State private var optionsShown = false
 
-    init(editing: EditingSession,showsTransformFields: Bool = true) { self.editing = editing; placing = editing.placement; self.showsTransformFields = showsTransformFields }
+    init(editing: EditingSession) {
+        self.editing = editing
+        placing = editing.placement
+    }
 
     var body: some View {
-        VStack(alignment: .leading,spacing: 4) {
-            Text(editing.placementName).font(Appearance.body).lineLimit(1)
-            if editing.preview?.placement?.clipboard.isEntityOnly == false || editing.isStamping {
-                transforms
+        HStack(spacing: Appearance.grid) {
+            PaintContentThumbnail(editing: editing)
+            Text(editing.placementName).font(Appearance.note).lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .hoverHint(editing.placementName + "\n" + placementHint)
+            if let clipboard = editing.paintClipboard ?? editing.preview?.placement?.clipboard, !clipboard.isEntityOnly {
+                IconActionButton(
+                    "slider.horizontal.3", title: "Copy placement options",
+                    detail: "Adjust this block copy's orientation, spacing and destination filter. Opening these options does not place a copy.",
+                    disabledReason: editing.busy || editing.fileBusy ? "Wait for the current operation to finish" : nil
+                ) { optionsShown = true }
+                .hintPopover(isPresented: $optionsShown) { copyOptions(clipboard) }
             }
-            if editing.preview?.isPlacement == true || editing.isStamping {
+        }.frame(height: Appearance.controlHeight)
+            .accessibilityElement(children: .contain).accessibilityLabel("Paint content: " + editing.placementName).accessibilityHint(placementHint)
+    }
+
+    private func copyOptions(_ clipboard: BlockClipboard) -> some View {
+        VStack(alignment: .leading, spacing: Appearance.grid) {
+            transforms
+            if clipboard.entities?.isEmpty == false {
                 PixelActionGroup {
-                    PixelIconToggle("cube",title: "Place blocks",detail: "Include blocks and their saved data in this copy.",isOn: Binding(get: { editing.preview?.placement?.blocks ?? editing.placement.blocks },set: { editing.setPlacement(blocks: $0) }))
-                        .disabled(editing.busy || !editing.placement.creatures).hoverHint("Blocks, including chests and other block data")
-                    PixelIconToggle("pawprint",title: "Place entities",detail: "Include creatures, vehicles, dropped items and passengers in this copy.",isOn: Binding(get: { editing.preview?.placement?.creatures ?? editing.placement.creatures },set: { editing.setPlacement(creatures: $0) }))
-                        .disabled(editing.busy || !editing.placement.blocks).hoverHint("Place entities\nInclude mobs, vehicles, dropped items, effects and their passengers in this copy.")
+                    PixelIconToggle(
+                        "cube", title: "Place blocks", detail: "Include blocks and their saved data in this copy.",
+                        isOn: Binding(get: { editing.preview?.placement?.blocks ?? placing.blocks }, set: { editing.setPlacement(blocks: $0) })
+                    ).disabled(reason: placing.creatures ? nil : "Keep blocks or entities enabled")
+                    PixelIconToggle(
+                        "pawprint", title: "Place entities", detail: "Include creatures, vehicles, dropped items and passengers from this copy.",
+                        isOn: Binding(get: { editing.preview?.placement?.creatures ?? placing.creatures }, set: { editing.setPlacement(creatures: $0) })
+                    ).disabled(reason: placing.blocks ? nil : "Keep blocks or entities enabled")
                 }
             }
-            if let plan = editing.preview?.placement,plan.source == nil {
-                PastePlacementOptions(editing: editing)
-            }
             if editing.isStamping {
-                PixelIntegerField("Copy spacing",value: $placing.spacing,range: 1...512,detail: "Distance in blocks between repeated copies while dragging.").frame(width: 64)
-                    .hoverHint("Copy spacing\nSet the distance in blocks between repeated copies while dragging.")
-                Text((editing.pasteOptions.includeAir ? "Include air" : "Ignore air")+(editing.pasteOptions.filter.isEmpty ? " · No filter" : " · Filter: "+editing.pasteOptions.filter)).font(Appearance.note)
-            } else {
-                PixelIconToggle("cursorarrow.motionlines",title: "Follow cursor",detail: "Move with the pointed surface. Turning off checks the surface before fixing the destination.",isOn: Binding(get: { placing.followsCursor },set: { editing.setFollowsCursor($0) }))
-                    .disabled(placing.confirming)
-                if showsTransformFields { HStack {
-                    ForEach(BlockAxis.allCases,id: \.self) { axis in
-                        if editing.preview?.placement?.clipboard.isEntityOnly == true {
-                            TextField("",value: entityDestination(axis),format: .number.precision(.fractionLength(0...3))).modifier(PixelTextFieldAppearance(axis: axis.index,title: "Placement destination",detail: "Set the preview position. Press Return to accept this placement." )).onSubmit { editing.confirmPlacement() }
-                        } else {
-                            TextField("",value: destination(axis),formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance(axis: axis.index,title: "Placement destination",detail: "Set the preview position in whole blocks. Press Return to accept this placement." )).onSubmit { editing.confirmPlacement() }
-                        }
-                    }
-                }.disabled(editing.busy) }
+                HStack(spacing: Appearance.grid) {
+                    Text("Spacing")
+                    PixelIntegerField(
+                        "Copy spacing", value: $placing.spacing, range: 1...512,
+                        detail: "Distance in blocks between copies while dragging. Each click still places one copy."
+                    ).frame(width: 64)
+                    Text("blocks").font(Appearance.note)
+                }.padding(.horizontal, Appearance.panelPadding)
             }
+            PasteOptionsEditor(editing: editing) { optionsShown = false }
+        }.padding(.top, Appearance.panelPadding).frame(width: Appearance.panelWidth)
+            .disabled(editing.busy || editing.fileBusy)
+    }
+
+    private var placementHint: String {
+        let immediate = editing.brushModel.applyImmediately
+        if editing.preview?.isPlacement == true {
+            if placing.followsCursor { return immediate ? "Click to place" : "Click to pin the position" }
+            return immediate ? "Adjust, then place" : "Pinned · Adjust, then Apply"
         }
+        return immediate ? "Click or drag to place copies" : "Click to pin a copy"
     }
 
     var transforms: some View {
         let unavailable = editing.preview?.isPlacement == true && !editing.isStamping && !editing.rotationAxes.contains(editing.transformAxis)
         return HStack(spacing: 4) {
-            if showsTransformFields { PixelPicker(title: "",selection: $editing.transformAxis,values: BlockAxis.allCases)
+            PixelPicker(title: "", selection: $editing.transformAxis, values: BlockAxis.allCases)
                 .hoverHint("Rotation axis\nChoose the axis for a quarter turn.")
-            IconActionButton("rotate.right",title: "Rotate copy 90°",detail: "Turn the clipboard copy around the chosen axis.",disabledReason: unavailable ? "This copy cannot rotate around this axis" : nil) { editing.transform(mirror: false) } }
-            PixelPicker(title: "",selection: $editing.mirrorAxis,values: BlockAxis.allCases)
+            IconActionButton(
+                "rotate.right", title: "Rotate copy 90°", detail: "Turn the clipboard copy around the chosen axis.",
+                disabledReason: unavailable ? "This copy cannot rotate around this axis" : nil
+            ) { editing.transform(mirror: false) }
+            PixelPicker(title: "", selection: $editing.mirrorAxis, values: BlockAxis.allCases)
                 .hoverHint("Mirror axis\nChoose the axis to reflect the clipboard copy.")
-            IconActionButton("arrow.left.and.right",title: "Mirror copy",detail: "Reflect the clipboard copy around the chosen axis.") { editing.transform(mirror: true) }
-        }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
+            IconActionButton("arrow.left.and.right", title: "Mirror copy", detail: "Reflect the clipboard copy around the chosen axis.") {
+                editing.transform(mirror: true)
+            }
+        }.fixedSize(horizontal: true, vertical: false).buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
     }
 
-    private func entityDestination(_ axis: BlockAxis) -> Binding<Double> {
-        Binding { editing.preview?.placement?.position[axis.index] ?? 0 } set: { value in
-            editing.setPlacementCoordinate(axis,to: value)
-        }
-    }
-
-    private func destination(_ axis: BlockAxis) -> Binding<Int> {
-        Binding {
-            let p = editing.preview?.selection.lower ?? BlockPosition.zero
-            return p[axis]
-        } set: { value in
-            editing.setPlacementCoordinate(axis,to: Double(value))
-        }
-    }
 }
 
 extension Formatter {
     @MainActor static let blockCoordinate: NumberFormatter = {
         let value = NumberFormatter()
-        value.numberStyle = .decimal; value.usesGroupingSeparator = false
-        value.minimum = NSNumber(value: WorldLimits.horizontal.lowerBound); value.maximum = NSNumber(value: WorldLimits.horizontal.upperBound)
+        value.numberStyle = .decimal
+        value.usesGroupingSeparator = false
+        value.minimum = NSNumber(value: WorldLimits.horizontal.lowerBound)
+        value.maximum = NSNumber(value: WorldLimits.horizontal.upperBound)
         return value
     }()
 }
 
+private struct PaintContentThumbnail: View {
+    let editing: EditingSession
+    @State private var image: CGImage?
+    @State private var problem: String?
 
-private struct PastePlacementOptions: View {
-    @Bindable var editing: EditingSession
-    @State private var shown = false
+    private var request: String { editing.placement.contentID.uuidString + (editing.exportMaterials?.fingerprint.base64EncodedString() ?? "") }
 
     var body: some View {
-        VStack(alignment: .leading,spacing: 4) {
-            Text(editing.pasteOptions.summary).font(Appearance.note).lineLimit(2)
-                .frame(height: 28,alignment: .topLeading).hoverHint("Current paste options\n"+editing.pasteOptions.summary)
-            PixelActionGroup {
-                PixelIconToggle("square.dashed",title: "Include air",detail: "Clear destination blocks where the copied area contains air.",isOn: Binding(get: { editing.preview?.placement?.includeAir ?? editing.pasteOptions.includeAir },set: { value in
-                    var options = editing.pasteOptions; options.includeAir = value
-                    do { try editing.updatePasteOptions(options) } catch { editing.fail(error) }
-                })).disabled(editing.preview?.placement?.blocks != true)
-
-                IconActionButton("slider.horizontal.3",title:"Paste options…",detail:"Open placement options for the current copy. Opening the form does not accept the placement.") { shown = true }
-                    .hintPopover(isPresented: $shown) { PasteOptionsEditor(editing: editing) { shown = false } }
-                Button { editing.resetPasteOptions() } label: { ActionIcon("arrow.counterclockwise") }
-                    .frame(width: 28).accessibilityLabel("Reset paste options")
-                    .hoverHint("Reset paste options\nRestore one complete copy, include air and both content types. The preview keeps its position and rotation.")
-            }.disabled(editing.busy || editing.fileBusy)
-        }
+        CatalogThumbnail(image: image, name: editing.placementName, problem: problem)
+            .frame(width: Appearance.controlHeight, height: Appearance.controlHeight).accessibilityHidden(true)
+            .task(id: request) {
+                image = nil
+                problem = nil
+                guard let value = editing.paintClipboard ?? editing.preview?.placement?.clipboard,
+                    value.indices.count <= 65_536, value.objects.count <= 256, (value.entities?.count ?? 0) <= 64,
+                    let materials = editing.exportMaterials
+                else { return }
+                do {
+                    let raster = try await editing.previewPool.runCancellable { check in
+                        let mesh = try SurfaceMesh.build(value, materials: materials, maximumFaces: 8192, check: check)
+                        try check()
+                        return try OrthographicRaster.thumbnail(mesh, materials: materials, side: 40)
+                    }
+                    try Task.checkCancellation()
+                    image = PixelImage.rgba(Data(raster.pixels), width: raster.width, height: raster.height)
+                } catch is CancellationError {} catch {
+                    problem = error.localizedDescription
+                }
+            }
     }
 }

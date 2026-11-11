@@ -23,7 +23,8 @@ struct WorkspaceSelectionOverlay: View {
     let modelSize: CGSize
 
     static func hasSelection(in session: DocumentSession, editing: EditingSession) -> Bool {
-        editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil
+        if editing.isStamping || editing.preview?.isPlacement == true && editing.preview?.placement?.source == nil { return false }
+        return editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil
     }
 
     var body: some View {

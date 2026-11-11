@@ -95,7 +95,7 @@ struct WorkspaceInspector: View {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 8) {
                                 if freshPlacement || editing.isStamping {
-                                    PlacementSettings(editing: editing, showsTransformFields: editing.isStamping)
+                                    PlacementSettings(editing: editing)
                                 } else if session.selectedPointerTool == .erase {
                                     PointerTools(editing: editing, session: session)
                                 } else if session.scenePlayer.selected != nil {
@@ -293,11 +293,8 @@ struct WorkspaceInspector: View {
     private var paintPanel: some View {
         VStack(alignment: .leading, spacing: 4) {
             if freshPlacement || editing.isStamping {
-                ScrollView {
-                    PlacementSettings(editing: editing, showsTransformFields: editing.isStamping)
-                        .frame(width: Appearance.panelContentWidth, alignment: .leading).padding(Appearance.panelPadding)
-                        .environment(\.workspaceToolFrameScope, overlayControls ? "overlay.context.scroll." : nil)
-                }.frame(maxHeight: .infinity).workspaceToolFrame(overlayControls ? "layout.context.scroll" : nil)
+                PlacementSettings(editing: editing)
+                    .padding(.horizontal, Appearance.panelPadding)
             } else {
                 HStack(spacing: 4) {
                     if session.paletteTab == .blocks {
@@ -332,9 +329,9 @@ struct WorkspaceInspector: View {
                     .disabled(session.paletteTab != .blocks)
                 }.frame(height: Appearance.controlHeight).padding(.horizontal, Appearance.panelPadding)
                     .disabled(editing.busy || editing.preview != nil || editing.brushModel.strokeActive)
-                ScenePalette(session: session, embedded: true).frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .workspaceToolFrame(overlayControls ? "overlay.context.catalog" : nil).environment(\.workspaceToolFrameScope, nil)
             }
+            ScenePalette(session: session, embedded: true).frame(maxWidth: .infinity, maxHeight: .infinity)
+                .workspaceToolFrame(overlayControls ? "overlay.context.catalog" : nil).environment(\.workspaceToolFrameScope, nil)
         }
     }
 

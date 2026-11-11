@@ -1,0 +1,74 @@
+import AppKit
+import Editing
+import PixelUI
+import SwiftUI
+import Voxel
+import WorldModel
+import XCTest
+
+@testable import Shell
+
+@MainActor final class CompactPaintContextTests: XCTestCase {
+    func testCatalogKeepsItsFrameWhenContentChangesWithoutOpeningSelectionOrNumericFields() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let bytes = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.choosePointerTool(.paint)
+        session.choosePaletteTab(.items)
+        let size = CGSize(width: 1040, height: 650)
+        let host = NSHostingView(
+            rootView: WorkspaceSceneControls(session: session, editing: editing)
+                .font(Appearance.body).buttonStyle(PixelButtonStyle()).hoverHints())
+        let window = NSWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: .borderless, backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        host.frame = CGRect(origin: .zero, size: size)
+        defer {
+            window.contentView = nil
+            window.close()
+        }
+        await waitForLayout(host)
+        let initial = try XCTUnwrap(session.sceneOverlayFrames["overlay.context.catalog"])
+        XCTAssertGreaterThan(initial.height, 100)
+        for (tab, identifier, name) in [
+            (ScenePaletteTab.items, "minecraft:experience_bottle", "Experience Bottle"), (.entities, "minecraft:pig", "Pig"),
+        ] {
+            session.choosePaletteTab(tab)
+            session.choosePalette(identifier, kind: tab.kind)
+            await session.palettePlacement.wait()
+            await waitForLayout(host)
+            XCTAssertTrue(editing.isStamping)
+            XCTAssertEqual(editing.placementName, name)
+            let catalog = try XCTUnwrap(session.sceneOverlayFrames["overlay.context.catalog"])
+            XCTAssertEqual(catalog.minY, initial.minY, accuracy: 0.5)
+            XCTAssertEqual(catalog.height, initial.height, accuracy: 0.5)
+            XCTAssertNil(session.sceneOverlayFrames["overlay.selection.model"])
+            let hints = hints(host)
+            XCTAssertNotNil(hints.first { $0.toolTip?.hasPrefix(name + "\n") == true })
+            for prefix in ["Placement destination", "Copy spacing", "Current paste options", "Follow cursor", "Place blocks", "Place entities"] {
+                XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix(prefix) == true }, prefix)
+            }
+            XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix("Copy placement options\n") == true })
+        }
+        let blocks = BlockClipboard(dataVersion: 3955, size: SIMD3(2, 1, 1), palette: [.air], indices: [0, 0], objects: [])
+        try session.placeCopy(blocks, blocks: true, creatures: true)
+        await waitForLayout(host)
+        let catalog = try XCTUnwrap(session.sceneOverlayFrames["overlay.context.catalog"])
+        XCTAssertEqual(catalog.minY, initial.minY, accuracy: 0.5)
+        XCTAssertEqual(catalog.height, initial.height, accuracy: 0.5)
+        let options = try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix("Copy placement options\n") == true })
+        XCTAssertEqual(options.bounds.size, CGSize(width: 28, height: 28))
+        XCTAssertNil(session.sceneOverlayFrames["overlay.selection.model"])
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        await session.shutdown()
+    }
+
+    private func hints(_ view: NSView) -> [HoverHintTarget] {
+        (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
+    }
+}
