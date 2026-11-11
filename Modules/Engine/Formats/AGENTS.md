@@ -32,6 +32,7 @@ Material Replace использует эти же схемы; MaterialBlockEntit
 StructureConversionLoss владеет нормализацией и путями потерь всех Java-контейнеров;
 Strict проверяется до записи, нативная копия сохраняет чужой typed NBT — [0250](../../../docs/decisions/0250-exact-geometry-and-conversion-contracts.md).
 StructureBlocks сохраняет тег пустого blocks для fullRoot; непустые записи всегда compound. Общий и быстрый reader принимают одинаковые теги 0…12.
+NBTWriter может писать компактные StructureBlocks по одной записи через прежний payload и один рабочий стек операции; порядок полей, общий лимит узлов, байтов и глубины сохраняются. Прямой путь StructureFormat.writeRoot относится только к Java NBT.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Formats`; тесты — `./dev test Formats`.

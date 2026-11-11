@@ -45,8 +45,15 @@ package enum StructureFormat {
         return try format == .snbt ? Data(SNBT.encode(root).utf8) : Deflater.encode(NBTWriter.encode(root), gzip: true)
     }
 
-    package static func writeRoot(_ root: NBT, to file: URL, publication: DurableFile.Publication = .replace) throws {
-        try DurableFile.write(encodedRoot(root, format: StructureFileFormat(fileExtension: file.pathExtension) ?? .nbt), to: file, publication: publication)
+    package static func writeRoot(_ root: NBT, blocks: StructureBlocks? = nil, to file: URL, publication: DurableFile.Publication = .replace) throws {
+        let format = StructureFileFormat(fileExtension: file.pathExtension) ?? .nbt
+        let bytes: Data
+        if format == .nbt, let blocks {
+            bytes = try Deflater.encode(NBTWriter.encode(root, blocks: blocks), gzip: true)
+        } else {
+            bytes = try encodedRoot(fullRoot(root, blocks: blocks), format: format)
+        }
+        try DurableFile.write(bytes, to: file, publication: publication)
     }
 
     package static func read(_ root: NBT, blocks: StructureBlocks? = nil, sourceDataVersion: Int? = nil, region: String? = nil, paletteIndex: Int = 0) throws

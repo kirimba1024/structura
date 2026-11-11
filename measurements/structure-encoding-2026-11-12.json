@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2026-11-12",
   "scope": "AUD11-45: compact Java structure encoding cost",
-  "status": "baseline accepted; implementation pending",
+  "status": "passed",
   "implementation_base_commit": "3c9089b23c74a875dda2e7e6cab38229030e6247",
   "fixture": {
     "blocks": [
@@ -570,6 +570,4082 @@
     "Kernel peak RSS belongs to each fresh child process; per-stage resident/footprint readings are endpoints, not sampled peaks.",
     "Byte equality is checked after timing and the final memory reading.",
     "No GUI/application run, new source checkout, external dependency or user-world changes.",
-    "One parent XCTest driver passed and validated twelve child processes; this is not thirteen independently selected runner cases."
-  ]
+    "One parent XCTest driver passed and validated twelve child processes; this is not thirteen independently selected runner cases.",
+    "Final latency passes use 40 matched independent pairs at 10k and 20 at 100k; the original three-sample baseline alone does not establish latency acceptance.",
+    "Peak savings pass both against the original pre-prototype native median and against the paired full-tree reference.",
+    "Only native Java .nbt conversion uses the compact path. Native Save, SNBT, compression and other container paths retain their existing behavior.",
+    "No UI acceptance is claimed; the five unrelated Editing files and their documentation remain unchanged, and their user-deferred UI tests were not selected."
+  ],
+  "candidate_attempts": [
+    {
+      "status": "correctness passed; memory gate met; latency comparison inconclusive",
+      "reason": "The project requires at least 20 matched independent process runs; this initial candidate has three native samples per size. A new local traversal stack was also allocated for each record.",
+      "run": "build/dev/runs/20261111T213747.035086Z-279c27/run.json",
+      "pid": 43647,
+      "seconds": 252.177,
+      "source_sha256": "7e33cbe4bf5ee2cc13afabad0f3c6a6708e2da0a727f4d8a90ea38e76f2d9c60",
+      "sources": {
+        "Modules/Engine/Formats/AGENTS.md": "dd3bd8907742278b2715d374a97fe1823d3e462ecc8abe07c547747f0884edf3",
+        "Modules/Engine/Formats/Sources/NBTWriter.swift": "a675567a755637fd820888e4383d3b6a3d052ba60ffdd438e10da906abad1fd7",
+        "Modules/Engine/Formats/Sources/StructureFormat.swift": "1aa6b5f6b14babcd1d75a680a94bbcb99c6620806775fe3ffbabaee03bbe4fc6",
+        "Modules/Engine/Formats/Tests/CompactStructureWriterTests.swift": "86c65161846ae5c8d7c53f5fae4e0bc26a89c1ea9fcca23364dbac9fa69e3c11",
+        "Modules/Engine/WorldFiles/AGENTS.md": "42def6d51eef8705b23e5f07f300597de1a3ccc8d58fc1959b61fa6538c88286",
+        "Modules/Engine/WorldFiles/Sources/StructureConversion.swift": "b982a5ad7c2f19a2e06350d5ca56e03eb78731eab06da768cf4d44d4b5d73db7",
+        "Modules/Engine/WorldFiles/Tests/StructureEncodingMeasurementTests.swift": "db7e1ab7641222e0040a495c33d604c34fb9e78f299477c1ba056caa97242ca5"
+      },
+      "sources_unchanged": true,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 29,
+        "passedTests": 29,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      },
+      "samples": [
+        {
+          "compress_ms": 0.473625,
+          "compressed_bytes": 29014,
+          "count": 10000,
+          "encode_ms": 3.9815,
+          "encoded_bytes": 360774,
+          "full_root_ms": 3.230916,
+          "load_ms": 5.40425,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 32456704,
+            "physical_footprint_bytes": 11600496,
+            "rss_bytes": 32456704,
+            "virtual_bytes": 500629880832
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25788416,
+            "physical_footprint_bytes": 5554800,
+            "rss_bytes": 25788416,
+            "virtual_bytes": 500629880832
+          },
+          "memory_encoded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 32161792,
+            "physical_footprint_bytes": 11338352,
+            "rss_bytes": 32161792,
+            "virtual_bytes": 500629880832
+          },
+          "memory_full_root": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 32079872,
+            "physical_footprint_bytes": 11289200,
+            "rss_bytes": 32079872,
+            "virtual_bytes": 500629880832
+          },
+          "memory_loaded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 27475968,
+            "physical_footprint_bytes": 6718064,
+            "rss_bytes": 27475968,
+            "virtual_bytes": 500629880832
+          },
+          "phase": "stages",
+          "pid": 44358,
+          "repetition": 0,
+          "total_ms": 13.102625
+        },
+        {
+          "compress_ms": 0.474417,
+          "compressed_bytes": 29014,
+          "count": 10000,
+          "encode_ms": 8.367,
+          "encoded_bytes": 360774,
+          "load_ms": 5.22575,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 27951104,
+            "physical_footprint_bytes": 7094896,
+            "rss_bytes": 27951104,
+            "virtual_bytes": 500629258240
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25788416,
+            "physical_footprint_bytes": 5554800,
+            "rss_bytes": 25788416,
+            "virtual_bytes": 500629258240
+          },
+          "memory_encoded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 27656192,
+            "physical_footprint_bytes": 6832752,
+            "rss_bytes": 27656192,
+            "virtual_bytes": 500629258240
+          },
+          "memory_loaded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 27475968,
+            "physical_footprint_bytes": 6718064,
+            "rss_bytes": 27475968,
+            "virtual_bytes": 500629258240
+          },
+          "phase": "compact",
+          "pid": 44359,
+          "repetition": 0,
+          "total_ms": 14.074333
+        },
+        {
+          "count": 10000,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 28196864,
+            "physical_footprint_bytes": 7111280,
+            "rss_bytes": 28196864,
+            "virtual_bytes": 500629438464
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25772032,
+            "physical_footprint_bytes": 5538416,
+            "rss_bytes": 25772032,
+            "virtual_bytes": 500629438464
+          },
+          "phase": "conversion",
+          "pid": 44360,
+          "repetition": 0,
+          "total_ms": 18.763875
+        },
+        {
+          "compress_ms": 0.477459,
+          "compressed_bytes": 29014,
+          "count": 10000,
+          "encode_ms": 3.901833,
+          "encoded_bytes": 360774,
+          "full_root_ms": 3.28025,
+          "load_ms": 5.232709,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 32440320,
+            "physical_footprint_bytes": 11584112,
+            "rss_bytes": 32440320,
+            "virtual_bytes": 500629929984
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25772032,
+            "physical_footprint_bytes": 5538416,
+            "rss_bytes": 25772032,
+            "virtual_bytes": 500629929984
+          },
+          "memory_encoded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 32145408,
+            "physical_footprint_bytes": 11321968,
+            "rss_bytes": 32145408,
+            "virtual_bytes": 500629929984
+          },
+          "memory_full_root": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 32063488,
+            "physical_footprint_bytes": 11272816,
+            "rss_bytes": 32063488,
+            "virtual_bytes": 500629929984
+          },
+          "memory_loaded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 27459584,
+            "physical_footprint_bytes": 6701680,
+            "rss_bytes": 27459584,
+            "virtual_bytes": 500629929984
+          },
+          "phase": "stages",
+          "pid": 44361,
+          "repetition": 1,
+          "total_ms": 12.905875
+        },
+        {
+          "compress_ms": 0.478792,
+          "compressed_bytes": 29014,
+          "count": 10000,
+          "encode_ms": 8.565416,
+          "encoded_bytes": 360774,
+          "load_ms": 5.221334,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 27934720,
+            "physical_footprint_bytes": 7078512,
+            "rss_bytes": 27934720,
+            "virtual_bytes": 500629241856
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25788416,
+            "physical_footprint_bytes": 5554800,
+            "rss_bytes": 25788416,
+            "virtual_bytes": 500629241856
+          },
+          "memory_encoded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 27639808,
+            "physical_footprint_bytes": 6816368,
+            "rss_bytes": 27639808,
+            "virtual_bytes": 500629241856
+          },
+          "memory_loaded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 27459584,
+            "physical_footprint_bytes": 6701680,
+            "rss_bytes": 27459584,
+            "virtual_bytes": 500629241856
+          },
+          "phase": "compact",
+          "pid": 44362,
+          "repetition": 1,
+          "total_ms": 14.275875
+        },
+        {
+          "count": 10000,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 28196864,
+            "physical_footprint_bytes": 7111280,
+            "rss_bytes": 28196864,
+            "virtual_bytes": 500629798912
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25772032,
+            "physical_footprint_bytes": 5538416,
+            "rss_bytes": 25772032,
+            "virtual_bytes": 500629798912
+          },
+          "phase": "conversion",
+          "pid": 44363,
+          "repetition": 1,
+          "total_ms": 18.472334
+        },
+        {
+          "compress_ms": 0.477209,
+          "compressed_bytes": 29014,
+          "count": 10000,
+          "encode_ms": 3.905916,
+          "encoded_bytes": 360774,
+          "full_root_ms": 3.236375,
+          "load_ms": 5.391375,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 32423936,
+            "physical_footprint_bytes": 11567728,
+            "rss_bytes": 32423936,
+            "virtual_bytes": 500629061632
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25772032,
+            "physical_footprint_bytes": 5538416,
+            "rss_bytes": 25772032,
+            "virtual_bytes": 500629061632
+          },
+          "memory_encoded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 32129024,
+            "physical_footprint_bytes": 11305584,
+            "rss_bytes": 32129024,
+            "virtual_bytes": 500629061632
+          },
+          "memory_full_root": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 32047104,
+            "physical_footprint_bytes": 11256432,
+            "rss_bytes": 32047104,
+            "virtual_bytes": 500629061632
+          },
+          "memory_loaded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 27443200,
+            "physical_footprint_bytes": 6685296,
+            "rss_bytes": 27443200,
+            "virtual_bytes": 500629061632
+          },
+          "phase": "stages",
+          "pid": 44364,
+          "repetition": 2,
+          "total_ms": 13.022583
+        },
+        {
+          "compress_ms": 0.484334,
+          "compressed_bytes": 29014,
+          "count": 10000,
+          "encode_ms": 8.570542,
+          "encoded_bytes": 360774,
+          "load_ms": 5.368,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 27918336,
+            "physical_footprint_bytes": 7062128,
+            "rss_bytes": 27918336,
+            "virtual_bytes": 500629700608
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25772032,
+            "physical_footprint_bytes": 5538416,
+            "rss_bytes": 25772032,
+            "virtual_bytes": 500629700608
+          },
+          "memory_encoded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 27623424,
+            "physical_footprint_bytes": 6799984,
+            "rss_bytes": 27623424,
+            "virtual_bytes": 500629700608
+          },
+          "memory_loaded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 27443200,
+            "physical_footprint_bytes": 6685296,
+            "rss_bytes": 27443200,
+            "virtual_bytes": 500629700608
+          },
+          "phase": "compact",
+          "pid": 44365,
+          "repetition": 2,
+          "total_ms": 14.430083
+        },
+        {
+          "count": 10000,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 28196864,
+            "physical_footprint_bytes": 7111280,
+            "rss_bytes": 28196864,
+            "virtual_bytes": 500629897216
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25788416,
+            "physical_footprint_bytes": 5554800,
+            "rss_bytes": 25788416,
+            "virtual_bytes": 500629897216
+          },
+          "phase": "conversion",
+          "pid": 44366,
+          "repetition": 2,
+          "total_ms": 18.462167
+        },
+        {
+          "compress_ms": 4.608917,
+          "compressed_bytes": 290368,
+          "count": 100000,
+          "encode_ms": 39.296208,
+          "encoded_bytes": 3605814,
+          "full_root_ms": 29.451333,
+          "load_ms": 48.80325,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 83836928,
+            "physical_footprint_bytes": 62980720,
+            "rss_bytes": 83836928,
+            "virtual_bytes": 500636811264
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25788416,
+            "physical_footprint_bytes": 5538392,
+            "rss_bytes": 25788416,
+            "virtual_bytes": 500629127168
+          },
+          "memory_encoded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 83722240,
+            "physical_footprint_bytes": 62898800,
+            "rss_bytes": 83722240,
+            "virtual_bytes": 500636811264
+          },
+          "memory_full_root": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 83591168,
+            "physical_footprint_bytes": 62800496,
+            "rss_bytes": 83591168,
+            "virtual_bytes": 500636647424
+          },
+          "memory_loaded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 37617664,
+            "physical_footprint_bytes": 16843352,
+            "rss_bytes": 37617664,
+            "virtual_bytes": 500636647424
+          },
+          "phase": "stages",
+          "pid": 44367,
+          "repetition": 0,
+          "total_ms": 122.179
+        },
+        {
+          "compress_ms": 4.57225,
+          "compressed_bytes": 290368,
+          "count": 100000,
+          "encode_ms": 81.307167,
+          "encoded_bytes": 3605814,
+          "load_ms": 48.683375,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 38010880,
+            "physical_footprint_bytes": 17154672,
+            "rss_bytes": 38010880,
+            "virtual_bytes": 500637106176
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25772032,
+            "physical_footprint_bytes": 5538416,
+            "rss_bytes": 25772032,
+            "virtual_bytes": 500629422080
+          },
+          "memory_encoded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 37896192,
+            "physical_footprint_bytes": 17072752,
+            "rss_bytes": 37896192,
+            "virtual_bytes": 500637106176
+          },
+          "memory_loaded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 37601280,
+            "physical_footprint_bytes": 16843376,
+            "rss_bytes": 37601280,
+            "virtual_bytes": 500636942336
+          },
+          "phase": "compact",
+          "pid": 44368,
+          "repetition": 0,
+          "total_ms": 134.5725
+        },
+        {
+          "count": 100000,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 39272448,
+            "physical_footprint_bytes": 18186864,
+            "rss_bytes": 39272448,
+            "virtual_bytes": 500636827648
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25772032,
+            "physical_footprint_bytes": 5538416,
+            "rss_bytes": 25772032,
+            "virtual_bytes": 500629143552
+          },
+          "phase": "conversion",
+          "pid": 44369,
+          "repetition": 0,
+          "total_ms": 142.624625
+        },
+        {
+          "compress_ms": 4.61075,
+          "compressed_bytes": 290368,
+          "count": 100000,
+          "encode_ms": 39.396417,
+          "encoded_bytes": 3605814,
+          "full_root_ms": 28.402292,
+          "load_ms": 49.423334,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 83804160,
+            "physical_footprint_bytes": 62964360,
+            "rss_bytes": 83804160,
+            "virtual_bytes": 500637122560
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25804800,
+            "physical_footprint_bytes": 5554776,
+            "rss_bytes": 25804800,
+            "virtual_bytes": 500629438464
+          },
+          "memory_encoded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 83689472,
+            "physical_footprint_bytes": 62882440,
+            "rss_bytes": 83689472,
+            "virtual_bytes": 500637122560
+          },
+          "memory_full_root": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 83558400,
+            "physical_footprint_bytes": 62784136,
+            "rss_bytes": 83558400,
+            "virtual_bytes": 500636958720
+          },
+          "memory_loaded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 37617664,
+            "physical_footprint_bytes": 16843352,
+            "rss_bytes": 37617664,
+            "virtual_bytes": 500636958720
+          },
+          "phase": "stages",
+          "pid": 44370,
+          "repetition": 1,
+          "total_ms": 121.844084
+        },
+        {
+          "compress_ms": 4.568042,
+          "compressed_bytes": 290368,
+          "count": 100000,
+          "encode_ms": 84.7295,
+          "encoded_bytes": 3605814,
+          "load_ms": 49.923416,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 38043648,
+            "physical_footprint_bytes": 17154648,
+            "rss_bytes": 38043648,
+            "virtual_bytes": 500636745728
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25821184,
+            "physical_footprint_bytes": 5554776,
+            "rss_bytes": 25821184,
+            "virtual_bytes": 500629061632
+          },
+          "memory_encoded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 37928960,
+            "physical_footprint_bytes": 17072728,
+            "rss_bytes": 37928960,
+            "virtual_bytes": 500636745728
+          },
+          "memory_loaded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 37650432,
+            "physical_footprint_bytes": 16859736,
+            "rss_bytes": 37650432,
+            "virtual_bytes": 500636581888
+          },
+          "phase": "compact",
+          "pid": 44371,
+          "repetition": 1,
+          "total_ms": 139.232125
+        },
+        {
+          "count": 100000,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 39305216,
+            "physical_footprint_bytes": 18203224,
+            "rss_bytes": 39305216,
+            "virtual_bytes": 500636893184
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25788416,
+            "physical_footprint_bytes": 5538392,
+            "rss_bytes": 25788416,
+            "virtual_bytes": 500629209088
+          },
+          "phase": "conversion",
+          "pid": 44372,
+          "repetition": 1,
+          "total_ms": 139.052083
+        },
+        {
+          "compress_ms": 4.611375,
+          "compressed_bytes": 290368,
+          "count": 100000,
+          "encode_ms": 39.876958,
+          "encoded_bytes": 3605814,
+          "full_root_ms": 28.186417,
+          "load_ms": 49.165959,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 83804160,
+            "physical_footprint_bytes": 62980768,
+            "rss_bytes": 83804160,
+            "virtual_bytes": 500637270016
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25772032,
+            "physical_footprint_bytes": 5538416,
+            "rss_bytes": 25772032,
+            "virtual_bytes": 500629585920
+          },
+          "memory_encoded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 83689472,
+            "physical_footprint_bytes": 62898848,
+            "rss_bytes": 83689472,
+            "virtual_bytes": 500637270016
+          },
+          "memory_full_root": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 83558400,
+            "physical_footprint_bytes": 62800544,
+            "rss_bytes": 83558400,
+            "virtual_bytes": 500637106176
+          },
+          "memory_loaded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 37601280,
+            "physical_footprint_bytes": 16843376,
+            "rss_bytes": 37601280,
+            "virtual_bytes": 500637106176
+          },
+          "phase": "stages",
+          "pid": 44373,
+          "repetition": 2,
+          "total_ms": 121.852167
+        },
+        {
+          "compress_ms": 4.565,
+          "compressed_bytes": 290368,
+          "count": 100000,
+          "encode_ms": 80.232666,
+          "encoded_bytes": 3605814,
+          "load_ms": 48.65275,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 38027264,
+            "physical_footprint_bytes": 17171056,
+            "rss_bytes": 38027264,
+            "virtual_bytes": 500636614656
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25788416,
+            "physical_footprint_bytes": 5554800,
+            "rss_bytes": 25788416,
+            "virtual_bytes": 500628930560
+          },
+          "memory_encoded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 37912576,
+            "physical_footprint_bytes": 17089136,
+            "rss_bytes": 37912576,
+            "virtual_bytes": 500636614656
+          },
+          "memory_loaded": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 37617664,
+            "physical_footprint_bytes": 16859760,
+            "rss_bytes": 37617664,
+            "virtual_bytes": 500636450816
+          },
+          "phase": "compact",
+          "pid": 44374,
+          "repetition": 2,
+          "total_ms": 133.457958
+        },
+        {
+          "count": 100000,
+          "memory_after": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 39272448,
+            "physical_footprint_bytes": 18170456,
+            "rss_bytes": 39272448,
+            "virtual_bytes": 500637286400
+          },
+          "memory_before": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 25788416,
+            "physical_footprint_bytes": 5538392,
+            "rss_bytes": 25788416,
+            "virtual_bytes": 500629602304
+          },
+          "phase": "conversion",
+          "pid": 44375,
+          "repetition": 2,
+          "total_ms": 143.123708
+        }
+      ]
+    },
+    {
+      "status": "not accepted: interleaved measurement output and changed unrelated UI sources",
+      "run": "build/dev/runs/20261111T215218.398142Z-2360e4/run.json",
+      "pid": 44962,
+      "seconds": 277.464,
+      "source_sha256": "4d3db6c623899a1d06e3283ac47a20482c538d27eda0d9eb06ba59fbef5d4345",
+      "step_exit_code": 0,
+      "runner_reason": "Swift XCTest case count differs from its suite summaries.",
+      "changed_sources": [
+        "Modules/Features/Editing/Composition/ClipboardPanel.swift",
+        "Modules/Features/Editing/Composition/PlacementSettings.swift",
+        "Modules/Features/Editing/Composition/TerrainBrushPanel.swift",
+        "Modules/Features/Editing/Sources/EditingPreview.swift",
+        "Modules/Features/Editing/Sources/EditingSession.swift"
+      ],
+      "own_measured_source_hashes_unchanged": true,
+      "observed_completed_case_lines": 29,
+      "observed_failure_lines": 0,
+      "complete_measurement_records": 79,
+      "expected_measurement_records": 80,
+      "diagnostic_10000_latency_interval_95": [
+        -0.019858767307824765,
+        0.00021160405453013453
+      ],
+      "correction": "Write complete JSON records with one FileHandle write instead of buffered print. Increase only the borderline 10k comparison to 40 pairs; keep 100k at 20. Unrelated UI work is finished and its tests remain deferred by its user."
+    }
+  ],
+  "decision": "0573",
+  "candidate": {
+    "implementation_base_commit": "df64079588b92324cf83e485adc0901dfe5e4b82",
+    "verified_source_sha256": "e981bfbe98bfdeb3f42973fbdb77bfd66615c8f53f451520177363a5e514765f",
+    "sources": {
+      "Modules/Engine/Formats/AGENTS.md": "336d2ae3efc192f0bb953baef1021aa04f19cb30edafc652a8dc91dcf6109050",
+      "Modules/Engine/Formats/Sources/NBTWriter.swift": "53dc50dcaabc7d68a5c3dee71163d0358902bc61bf4290d1a9a22604772f3f47",
+      "Modules/Engine/Formats/Sources/StructureFormat.swift": "1aa6b5f6b14babcd1d75a680a94bbcb99c6620806775fe3ffbabaee03bbe4fc6",
+      "Modules/Engine/Formats/Tests/CompactStructureWriterTests.swift": "86c65161846ae5c8d7c53f5fae4e0bc26a89c1ea9fcca23364dbac9fa69e3c11",
+      "Modules/Engine/WorldFiles/AGENTS.md": "42def6d51eef8705b23e5f07f300597de1a3ccc8d58fc1959b61fa6538c88286",
+      "Modules/Engine/WorldFiles/Sources/StructureConversion.swift": "b982a5ad7c2f19a2e06350d5ca56e03eb78731eab06da768cf4d44d4b5d73db7",
+      "Modules/Engine/WorldFiles/Tests/StructureEncodingMeasurementTests.swift": "834c81d405df2084d83a1a5ea1eacfec4b1841efd3f7bbd35d89002b4c924bc9"
+    },
+    "run": "build/dev/runs/20261111T220616.128951Z-f2bc9d/run.json",
+    "command": "test CompactStructureWriterTests NBTDepthTests NBTStructureReaderTests StructureDestinationTests StructureConversionLossTests StructurePreservationTests StructureEncodingMeasurementTests --configuration Release",
+    "environment_overrides": {
+      "STRUCTURA_STRUCTURE_ENCODING": "1",
+      "STRUCTURA_STRUCTURE_ENCODING_COMPARE": "1"
+    },
+    "pid": 46240,
+    "seconds": 77.555,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "FormatsTests\\.CompactStructureWriterTests|FormatsTests\\.NBTDepthTests|FormatsTests\\.NBTStructureReaderTests|WorldFilesTests\\.StructureConversionLossTests|WorldFilesTests\\.StructureDestinationTests|WorldFilesTests\\.StructureEncodingMeasurementTests|WorldFilesTests\\.StructurePreservationTests"
+        ],
+        "status": "passed",
+        "pid": 46258,
+        "seconds": 77.271,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 29,
+          "passedTests": 29,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261111T220616.128951Z-f2bc9d/package-tests.log"
+      }
+    ],
+    "comparisons": [
+      {
+        "blocks": 10000,
+        "matched_pairs": 40,
+        "reference_median_ms": 18.0159995,
+        "candidate_median_ms": 17.675625,
+        "change_interval_95": [
+          -0.038192134819698076,
+          -0.007213507572032096
+        ],
+        "latency_status": "passed",
+        "allowed_change": 0,
+        "reference_peak_rss_bytes": 32948224.0,
+        "candidate_peak_rss_bytes": 28442624.0,
+        "peak_rss_saving_bytes": 4505600.0,
+        "peak_rss_saving_from_original_bytes": 4210688.0,
+        "original_latency_budget_met": true
+      },
+      {
+        "blocks": 100000,
+        "matched_pairs": 20,
+        "reference_median_ms": 133.878833,
+        "candidate_median_ms": 129.207458,
+        "change_interval_95": [
+          -0.03956456781718598,
+          -0.028234904466203248
+        ],
+        "latency_status": "passed",
+        "allowed_change": 0,
+        "reference_peak_rss_bytes": 84557824.0,
+        "candidate_peak_rss_bytes": 39469056.0,
+        "peak_rss_saving_bytes": 45088768.0,
+        "peak_rss_saving_from_original_bytes": 44826624.0,
+        "original_latency_budget_met": true
+      }
+    ],
+    "comparison_method": {
+      "function": "tools/performance.py:interval",
+      "seed": 3955,
+      "bootstrap_iterations": 4000,
+      "interval": 0.95,
+      "allowed_change": 0,
+      "matching": [
+        "repetition",
+        "fixture_digest",
+        "os_version",
+        "processor_count",
+        "physical_memory_bytes"
+      ],
+      "thermal_state_before_and_after": 0,
+      "order": "Reference/candidate order alternates by repetition",
+      "reference": "Fixed native Java NBT fixture route before compact encoding: checked input, compact read, game-output validation, fullRoot, existing root writer and atomic publication. No general format dispatch is duplicated."
+    },
+    "samples": [
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11747928,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629028864
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26116096,
+          "physical_footprint_bytes": 5669464,
+          "rss_bytes": 26116096,
+          "virtual_bytes": 500629028864
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46375,
+        "processor_count": 12,
+        "repetition": 0,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.08725
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7209560,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629192704
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5636696,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629192704
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46376,
+        "processor_count": 12,
+        "repetition": 0,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.964791
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7242352,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629372928
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629372928
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46377,
+        "processor_count": 12,
+        "repetition": 1,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.374875
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11731544,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629700608
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5636696,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629700608
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46378,
+        "processor_count": 12,
+        "repetition": 1,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.580709
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32931840,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32931840,
+          "virtual_bytes": 500629061632
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629061632
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46379,
+        "processor_count": 12,
+        "repetition": 2,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.923458
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28426240,
+          "physical_footprint_bytes": 7225968,
+          "rss_bytes": 28426240,
+          "virtual_bytes": 500629716992
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629716992
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46380,
+        "processor_count": 12,
+        "repetition": 2,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.813333
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7225944,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629372928
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5636696,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629372928
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46381,
+        "processor_count": 12,
+        "repetition": 3,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.107375
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629716992
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629716992
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46382,
+        "processor_count": 12,
+        "repetition": 3,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.555625
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11747928,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629372928
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26116096,
+          "physical_footprint_bytes": 5669464,
+          "rss_bytes": 26116096,
+          "virtual_bytes": 500629372928
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46383,
+        "processor_count": 12,
+        "repetition": 4,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.268167
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28426240,
+          "physical_footprint_bytes": 7209560,
+          "rss_bytes": 28426240,
+          "virtual_bytes": 500629684224
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5653080,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629684224
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46384,
+        "processor_count": 12,
+        "repetition": 4,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.749375
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7242352,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629700608
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629700608
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46385,
+        "processor_count": 12,
+        "repetition": 5,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.589583
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32931840,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32931840,
+          "virtual_bytes": 500629389312
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629389312
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46386,
+        "processor_count": 12,
+        "repetition": 5,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.886125
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32931840,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32931840,
+          "virtual_bytes": 500629815296
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629815296
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46387,
+        "processor_count": 12,
+        "repetition": 6,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 19.16175
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7242352,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629372928
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629372928
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46388,
+        "processor_count": 12,
+        "repetition": 6,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.926709
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28426240,
+          "physical_footprint_bytes": 7225968,
+          "rss_bytes": 28426240,
+          "virtual_bytes": 500629749760
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629749760
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46389,
+        "processor_count": 12,
+        "repetition": 7,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.889
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11764336,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629012480
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629012480
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46390,
+        "processor_count": 12,
+        "repetition": 7,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.665958
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32931840,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32931840,
+          "virtual_bytes": 500629487616
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629487616
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46391,
+        "processor_count": 12,
+        "repetition": 8,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.23825
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7242352,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629487616
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26116096,
+          "physical_footprint_bytes": 5685872,
+          "rss_bytes": 26116096,
+          "virtual_bytes": 500629487616
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46392,
+        "processor_count": 12,
+        "repetition": 8,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.618917
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7225944,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629422080
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5636696,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629422080
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46393,
+        "processor_count": 12,
+        "repetition": 9,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.160667
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32980992,
+          "physical_footprint_bytes": 11780720,
+          "rss_bytes": 32980992,
+          "virtual_bytes": 500629372928
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26116096,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26116096,
+          "virtual_bytes": 500629372928
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46394,
+        "processor_count": 12,
+        "repetition": 9,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.001417
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32964608,
+          "physical_footprint_bytes": 11780720,
+          "rss_bytes": 32964608,
+          "virtual_bytes": 500629733376
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629733376
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46395,
+        "processor_count": 12,
+        "repetition": 10,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.433084
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7242352,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629471232
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629471232
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46396,
+        "processor_count": 12,
+        "repetition": 10,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.9035
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7242352,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629323776
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629323776
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46397,
+        "processor_count": 12,
+        "repetition": 11,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.364459
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11764336,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629209088
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629209088
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46398,
+        "processor_count": 12,
+        "repetition": 11,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.49825
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32964608,
+          "physical_footprint_bytes": 11764336,
+          "rss_bytes": 32964608,
+          "virtual_bytes": 500629405696
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26116096,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26116096,
+          "virtual_bytes": 500629405696
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46399,
+        "processor_count": 12,
+        "repetition": 12,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.288958
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28409856,
+          "physical_footprint_bytes": 7209584,
+          "rss_bytes": 28409856,
+          "virtual_bytes": 500629159936
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629159936
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46400,
+        "processor_count": 12,
+        "repetition": 12,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.281583
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7242352,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500628996096
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500628996096
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46401,
+        "processor_count": 12,
+        "repetition": 13,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.891375
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32931840,
+          "physical_footprint_bytes": 11731544,
+          "rss_bytes": 32931840,
+          "virtual_bytes": 500629159936
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5636696,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629159936
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46402,
+        "processor_count": 12,
+        "repetition": 13,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.63275
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32931840,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32931840,
+          "virtual_bytes": 500629438464
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629438464
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46403,
+        "processor_count": 12,
+        "repetition": 14,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.860417
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28426240,
+          "physical_footprint_bytes": 7225968,
+          "rss_bytes": 28426240,
+          "virtual_bytes": 500629962752
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629962752
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46404,
+        "processor_count": 12,
+        "repetition": 14,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.20575
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28426240,
+          "physical_footprint_bytes": 7225968,
+          "rss_bytes": 28426240,
+          "virtual_bytes": 500629766144
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629766144
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46405,
+        "processor_count": 12,
+        "repetition": 15,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.22775
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11747928,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629176320
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5636696,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629176320
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46406,
+        "processor_count": 12,
+        "repetition": 15,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.051167
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629225472
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629225472
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46407,
+        "processor_count": 12,
+        "repetition": 16,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.020708
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7209560,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629241856
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26132480,
+          "physical_footprint_bytes": 5669464,
+          "rss_bytes": 26132480,
+          "virtual_bytes": 500629241856
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46408,
+        "processor_count": 12,
+        "repetition": 16,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.105833
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28475392,
+          "physical_footprint_bytes": 7258736,
+          "rss_bytes": 28475392,
+          "virtual_bytes": 500629061632
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26132480,
+          "physical_footprint_bytes": 5685872,
+          "rss_bytes": 26132480,
+          "virtual_bytes": 500629061632
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46409,
+        "processor_count": 12,
+        "repetition": 17,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.292959
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32931840,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32931840,
+          "virtual_bytes": 500629340160
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629340160
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46410,
+        "processor_count": 12,
+        "repetition": 17,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.813459
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629569536
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26116096,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26116096,
+          "virtual_bytes": 500629569536
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46411,
+        "processor_count": 12,
+        "repetition": 18,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.633292
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28426240,
+          "physical_footprint_bytes": 7209560,
+          "rss_bytes": 28426240,
+          "virtual_bytes": 500629012480
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5636696,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629012480
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46412,
+        "processor_count": 12,
+        "repetition": 18,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.392584
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7242352,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500628996096
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500628996096
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46413,
+        "processor_count": 12,
+        "repetition": 19,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.2605
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11764336,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629110784
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629110784
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46414,
+        "processor_count": 12,
+        "repetition": 19,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.917625
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11747928,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629946368
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5653080,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629946368
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46415,
+        "processor_count": 12,
+        "repetition": 20,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.242208
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28426240,
+          "physical_footprint_bytes": 7225968,
+          "rss_bytes": 28426240,
+          "virtual_bytes": 500629864448
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629864448
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46416,
+        "processor_count": 12,
+        "repetition": 20,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.799375
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28426240,
+          "physical_footprint_bytes": 7225968,
+          "rss_bytes": 28426240,
+          "virtual_bytes": 500629422080
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629422080
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46417,
+        "processor_count": 12,
+        "repetition": 21,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.9445
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32931840,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32931840,
+          "virtual_bytes": 500629127168
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629127168
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46418,
+        "processor_count": 12,
+        "repetition": 21,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.145791
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32931840,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32931840,
+          "virtual_bytes": 500629176320
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629176320
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46419,
+        "processor_count": 12,
+        "repetition": 22,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.370125
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28459008,
+          "physical_footprint_bytes": 7258736,
+          "rss_bytes": 28459008,
+          "virtual_bytes": 500629864448
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26116096,
+          "physical_footprint_bytes": 5685872,
+          "rss_bytes": 26116096,
+          "virtual_bytes": 500629864448
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46420,
+        "processor_count": 12,
+        "repetition": 22,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.507834
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28426240,
+          "physical_footprint_bytes": 7209560,
+          "rss_bytes": 28426240,
+          "virtual_bytes": 500629258240
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5636696,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629258240
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46421,
+        "processor_count": 12,
+        "repetition": 23,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.099458
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11764336,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629307392
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629307392
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46422,
+        "processor_count": 12,
+        "repetition": 23,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.510542
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32931840,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32931840,
+          "virtual_bytes": 500629340160
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629340160
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46423,
+        "processor_count": 12,
+        "repetition": 24,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 19.087375
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7225944,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629716992
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5636696,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629716992
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46424,
+        "processor_count": 12,
+        "repetition": 24,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.372375
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7242352,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629471232
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629471232
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46425,
+        "processor_count": 12,
+        "repetition": 25,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.517667
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11764336,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629700608
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629700608
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46426,
+        "processor_count": 12,
+        "repetition": 25,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.007583
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32931840,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32931840,
+          "virtual_bytes": 500629569536
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629569536
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46427,
+        "processor_count": 12,
+        "repetition": 26,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.9705
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7242352,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629340160
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629340160
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46428,
+        "processor_count": 12,
+        "repetition": 26,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.982792
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28426240,
+          "physical_footprint_bytes": 7225968,
+          "rss_bytes": 28426240,
+          "virtual_bytes": 500629585920
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629585920
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46429,
+        "processor_count": 12,
+        "repetition": 27,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.732333
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11747928,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629979136
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5653080,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629979136
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46430,
+        "processor_count": 12,
+        "repetition": 27,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.659875
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32931840,
+          "physical_footprint_bytes": 11731544,
+          "rss_bytes": 32931840,
+          "virtual_bytes": 500628979712
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5636696,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500628979712
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46431,
+        "processor_count": 12,
+        "repetition": 28,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.633958
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7242352,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629946368
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629946368
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46432,
+        "processor_count": 12,
+        "repetition": 28,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.089042
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7242352,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629749760
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629749760
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46433,
+        "processor_count": 12,
+        "repetition": 29,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.794167
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32964608,
+          "physical_footprint_bytes": 11780720,
+          "rss_bytes": 32964608,
+          "virtual_bytes": 500629618688
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629618688
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46434,
+        "processor_count": 12,
+        "repetition": 29,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.245709
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11764336,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629127168
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629127168
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46435,
+        "processor_count": 12,
+        "repetition": 30,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.41375
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28426240,
+          "physical_footprint_bytes": 7209560,
+          "rss_bytes": 28426240,
+          "virtual_bytes": 500629913600
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5653080,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629913600
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46436,
+        "processor_count": 12,
+        "repetition": 30,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.312708
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7225944,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629684224
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5636696,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629684224
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46437,
+        "processor_count": 12,
+        "repetition": 31,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.188167
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32931840,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32931840,
+          "virtual_bytes": 500628979712
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500628979712
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46438,
+        "processor_count": 12,
+        "repetition": 31,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.324958
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32931840,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32931840,
+          "virtual_bytes": 500629913600
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629913600
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46439,
+        "processor_count": 12,
+        "repetition": 32,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.210084
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28426240,
+          "physical_footprint_bytes": 7209560,
+          "rss_bytes": 28426240,
+          "virtual_bytes": 500629159936
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5636696,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629159936
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46440,
+        "processor_count": 12,
+        "repetition": 32,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.9435
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28459008,
+          "physical_footprint_bytes": 7242352,
+          "rss_bytes": 28459008,
+          "virtual_bytes": 500629848064
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629848064
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46441,
+        "processor_count": 12,
+        "repetition": 33,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.220167
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11764336,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629372928
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629372928
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46442,
+        "processor_count": 12,
+        "repetition": 33,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.695042
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32964608,
+          "physical_footprint_bytes": 11780720,
+          "rss_bytes": 32964608,
+          "virtual_bytes": 500629553152
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629553152
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46443,
+        "processor_count": 12,
+        "repetition": 34,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.139459
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7225944,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629864448
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5653080,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629864448
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46444,
+        "processor_count": 12,
+        "repetition": 34,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.239416
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28426240,
+          "physical_footprint_bytes": 7225968,
+          "rss_bytes": 28426240,
+          "virtual_bytes": 500629192704
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629192704
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46446,
+        "processor_count": 12,
+        "repetition": 35,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.1065
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11747928,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629274624
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5636696,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629274624
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46447,
+        "processor_count": 12,
+        "repetition": 35,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.363
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32931840,
+          "physical_footprint_bytes": 11747952,
+          "rss_bytes": 32931840,
+          "virtual_bytes": 500629045248
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629045248
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46448,
+        "processor_count": 12,
+        "repetition": 36,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.326541
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28459008,
+          "physical_footprint_bytes": 7242328,
+          "rss_bytes": 28459008,
+          "virtual_bytes": 500629176320
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26116096,
+          "physical_footprint_bytes": 5669464,
+          "rss_bytes": 26116096,
+          "virtual_bytes": 500629176320
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46449,
+        "processor_count": 12,
+        "repetition": 36,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.36125
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28459008,
+          "physical_footprint_bytes": 7258736,
+          "rss_bytes": 28459008,
+          "virtual_bytes": 500629405696
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629405696
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46450,
+        "processor_count": 12,
+        "repetition": 37,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.026791
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32915456,
+          "physical_footprint_bytes": 11731568,
+          "rss_bytes": 32915456,
+          "virtual_bytes": 500629209088
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26099712,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26099712,
+          "virtual_bytes": 500629209088
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46451,
+        "processor_count": 12,
+        "repetition": 37,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.239625
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11747928,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629929984
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5636696,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629929984
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46452,
+        "processor_count": 12,
+        "repetition": 38,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 18.011291
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7242352,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629307392
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629307392
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46453,
+        "processor_count": 12,
+        "repetition": 38,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.072125
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28442624,
+          "physical_footprint_bytes": 7242352,
+          "rss_bytes": 28442624,
+          "virtual_bytes": 500629471232
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629471232
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46454,
+        "processor_count": 12,
+        "repetition": 39,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 17.877542
+      },
+      {
+        "count": 10000,
+        "fixture_digest": "0a7e7a78ea1f575ef93afc815dcb116870251b25347767b5a975a7470a735070",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32948224,
+          "physical_footprint_bytes": 11764336,
+          "rss_bytes": 32948224,
+          "virtual_bytes": 500629504000
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26083328,
+          "physical_footprint_bytes": 5653104,
+          "rss_bytes": 26083328,
+          "virtual_bytes": 500629504000
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46455,
+        "processor_count": 12,
+        "repetition": 39,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 25.497292
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84557824,
+          "physical_footprint_bytes": 37585544,
+          "rss_bytes": 77332480,
+          "virtual_bytes": 500629618688
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26361856,
+          "physical_footprint_bytes": 5931632,
+          "rss_bytes": 26361856,
+          "virtual_bytes": 500629618688
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46456,
+        "processor_count": 12,
+        "repetition": 0,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 135.613708
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39485440,
+          "physical_footprint_bytes": 18268760,
+          "rss_bytes": 39485440,
+          "virtual_bytes": 500637106176
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26378240,
+          "physical_footprint_bytes": 5931608,
+          "rss_bytes": 26378240,
+          "virtual_bytes": 500629422080
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46461,
+        "processor_count": 12,
+        "repetition": 0,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 128.916625
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39452672,
+          "physical_footprint_bytes": 18252400,
+          "rss_bytes": 39452672,
+          "virtual_bytes": 500637171712
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5915248,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629487616
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46462,
+        "processor_count": 12,
+        "repetition": 1,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 128.844333
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84590592,
+          "physical_footprint_bytes": 37618312,
+          "rss_bytes": 77365248,
+          "virtual_bytes": 500629700608
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26361856,
+          "physical_footprint_bytes": 5931632,
+          "rss_bytes": 26361856,
+          "virtual_bytes": 500629700608
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46463,
+        "processor_count": 12,
+        "repetition": 1,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 134.026583
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84557824,
+          "physical_footprint_bytes": 37585544,
+          "rss_bytes": 77332480,
+          "virtual_bytes": 500629061632
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5915248,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629061632
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46464,
+        "processor_count": 12,
+        "repetition": 2,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 132.792291
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39469056,
+          "physical_footprint_bytes": 18252376,
+          "rss_bytes": 39469056,
+          "virtual_bytes": 500637302784
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26361856,
+          "physical_footprint_bytes": 5915224,
+          "rss_bytes": 26361856,
+          "virtual_bytes": 500629618688
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46465,
+        "processor_count": 12,
+        "repetition": 2,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 128.64475
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39452672,
+          "physical_footprint_bytes": 18235992,
+          "rss_bytes": 39452672,
+          "virtual_bytes": 500637155328
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26361856,
+          "physical_footprint_bytes": 5915224,
+          "rss_bytes": 26361856,
+          "virtual_bytes": 500629471232
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46466,
+        "processor_count": 12,
+        "repetition": 3,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 128.329792
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84557824,
+          "physical_footprint_bytes": 37585544,
+          "rss_bytes": 77332480,
+          "virtual_bytes": 500629340160
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26361856,
+          "physical_footprint_bytes": 5931632,
+          "rss_bytes": 26361856,
+          "virtual_bytes": 500629340160
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46467,
+        "processor_count": 12,
+        "repetition": 3,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 135.660583
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84557824,
+          "physical_footprint_bytes": 37569136,
+          "rss_bytes": 77332480,
+          "virtual_bytes": 500629848064
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5898840,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629848064
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46468,
+        "processor_count": 12,
+        "repetition": 4,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 134.218375
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39469056,
+          "physical_footprint_bytes": 18268784,
+          "rss_bytes": 39469056,
+          "virtual_bytes": 500637630464
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5915248,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629946368
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46469,
+        "processor_count": 12,
+        "repetition": 4,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 129.9525
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39469056,
+          "physical_footprint_bytes": 18268784,
+          "rss_bytes": 39469056,
+          "virtual_bytes": 500636975104
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26361856,
+          "physical_footprint_bytes": 5931632,
+          "rss_bytes": 26361856,
+          "virtual_bytes": 500629291008
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46470,
+        "processor_count": 12,
+        "repetition": 5,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 130.201
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84574208,
+          "physical_footprint_bytes": 37585520,
+          "rss_bytes": 77348864,
+          "virtual_bytes": 500629864448
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26361856,
+          "physical_footprint_bytes": 5915224,
+          "rss_bytes": 26361856,
+          "virtual_bytes": 500629864448
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46471,
+        "processor_count": 12,
+        "repetition": 5,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 133.074542
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84557824,
+          "physical_footprint_bytes": 37585544,
+          "rss_bytes": 77332480,
+          "virtual_bytes": 500629372928
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5915248,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629372928
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46472,
+        "processor_count": 12,
+        "repetition": 6,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 134.320708
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39469056,
+          "physical_footprint_bytes": 18268784,
+          "rss_bytes": 39469056,
+          "virtual_bytes": 500636762112
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5915248,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629078016
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46475,
+        "processor_count": 12,
+        "repetition": 6,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 131.307167
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39436288,
+          "physical_footprint_bytes": 18236016,
+          "rss_bytes": 39436288,
+          "virtual_bytes": 500636794880
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5915248,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629110784
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46477,
+        "processor_count": 12,
+        "repetition": 7,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 129.278583
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84557824,
+          "physical_footprint_bytes": 37569136,
+          "rss_bytes": 77332480,
+          "virtual_bytes": 500629766144
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5898840,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629766144
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46478,
+        "processor_count": 12,
+        "repetition": 7,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 135.270458
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84574208,
+          "physical_footprint_bytes": 37585520,
+          "rss_bytes": 77348864,
+          "virtual_bytes": 500628963328
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26361856,
+          "physical_footprint_bytes": 5915224,
+          "rss_bytes": 26361856,
+          "virtual_bytes": 500628963328
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46480,
+        "processor_count": 12,
+        "repetition": 8,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 133.519958
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39469056,
+          "physical_footprint_bytes": 18252376,
+          "rss_bytes": 39469056,
+          "virtual_bytes": 500636745728
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26361856,
+          "physical_footprint_bytes": 5915224,
+          "rss_bytes": 26361856,
+          "virtual_bytes": 500629061632
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46481,
+        "processor_count": 12,
+        "repetition": 8,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 128.568042
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39469056,
+          "physical_footprint_bytes": 18252400,
+          "rss_bytes": 39469056,
+          "virtual_bytes": 500637286400
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26394624,
+          "physical_footprint_bytes": 5948016,
+          "rss_bytes": 26394624,
+          "virtual_bytes": 500629602304
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46482,
+        "processor_count": 12,
+        "repetition": 9,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 129.377083
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84557824,
+          "physical_footprint_bytes": 37585544,
+          "rss_bytes": 77332480,
+          "virtual_bytes": 500629487616
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5915248,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629487616
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46483,
+        "processor_count": 12,
+        "repetition": 9,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 133.500209
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84574208,
+          "physical_footprint_bytes": 37601928,
+          "rss_bytes": 77348864,
+          "virtual_bytes": 500629618688
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26378240,
+          "physical_footprint_bytes": 5948016,
+          "rss_bytes": 26378240,
+          "virtual_bytes": 500629618688
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46484,
+        "processor_count": 12,
+        "repetition": 10,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 134.35975
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39485440,
+          "physical_footprint_bytes": 18285168,
+          "rss_bytes": 39485440,
+          "virtual_bytes": 500637581312
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5915248,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629897216
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46486,
+        "processor_count": 12,
+        "repetition": 10,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 130.180458
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39485440,
+          "physical_footprint_bytes": 18285168,
+          "rss_bytes": 39485440,
+          "virtual_bytes": 500637204480
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5915248,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629520384
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46487,
+        "processor_count": 12,
+        "repetition": 11,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 128.500041
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84574208,
+          "physical_footprint_bytes": 37601928,
+          "rss_bytes": 77348864,
+          "virtual_bytes": 500629536768
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5915248,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629536768
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46488,
+        "processor_count": 12,
+        "repetition": 11,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 133.255792
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84574208,
+          "physical_footprint_bytes": 37585544,
+          "rss_bytes": 77348864,
+          "virtual_bytes": 500628930560
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26378240,
+          "physical_footprint_bytes": 5931632,
+          "rss_bytes": 26378240,
+          "virtual_bytes": 500628930560
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46489,
+        "processor_count": 12,
+        "repetition": 12,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 134.297459
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39501824,
+          "physical_footprint_bytes": 18301552,
+          "rss_bytes": 39501824,
+          "virtual_bytes": 500636614656
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5915248,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500628930560
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46490,
+        "processor_count": 12,
+        "repetition": 12,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 131.425542
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39501824,
+          "physical_footprint_bytes": 18301552,
+          "rss_bytes": 39501824,
+          "virtual_bytes": 500637220864
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5915248,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629536768
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46491,
+        "processor_count": 12,
+        "repetition": 13,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 129.908875
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84574208,
+          "physical_footprint_bytes": 37601928,
+          "rss_bytes": 77348864,
+          "virtual_bytes": 500629733376
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26378240,
+          "physical_footprint_bytes": 5948016,
+          "rss_bytes": 26378240,
+          "virtual_bytes": 500629733376
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46492,
+        "processor_count": 12,
+        "repetition": 13,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 130.20675
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84557824,
+          "physical_footprint_bytes": 37569136,
+          "rss_bytes": 77332480,
+          "virtual_bytes": 500629782528
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5898840,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629782528
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46493,
+        "processor_count": 12,
+        "repetition": 14,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 132.869917
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39485440,
+          "physical_footprint_bytes": 18285168,
+          "rss_bytes": 39485440,
+          "virtual_bytes": 500636909568
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26361856,
+          "physical_footprint_bytes": 5931632,
+          "rss_bytes": 26361856,
+          "virtual_bytes": 500629225472
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46494,
+        "processor_count": 12,
+        "repetition": 14,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 128.482084
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39452672,
+          "physical_footprint_bytes": 18235992,
+          "rss_bytes": 39452672,
+          "virtual_bytes": 500636909568
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5898840,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629225472
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46495,
+        "processor_count": 12,
+        "repetition": 15,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 130.624083
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84574208,
+          "physical_footprint_bytes": 37585520,
+          "rss_bytes": 77348864,
+          "virtual_bytes": 500629078016
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26378240,
+          "physical_footprint_bytes": 5931608,
+          "rss_bytes": 26378240,
+          "virtual_bytes": 500629078016
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46496,
+        "processor_count": 12,
+        "repetition": 15,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 134.200917
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84574208,
+          "physical_footprint_bytes": 37601928,
+          "rss_bytes": 77348864,
+          "virtual_bytes": 500629667840
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26361856,
+          "physical_footprint_bytes": 5931632,
+          "rss_bytes": 26361856,
+          "virtual_bytes": 500629667840
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46497,
+        "processor_count": 12,
+        "repetition": 16,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 134.700333
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39485440,
+          "physical_footprint_bytes": 18285168,
+          "rss_bytes": 39485440,
+          "virtual_bytes": 500637057024
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5915248,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629372928
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46499,
+        "processor_count": 12,
+        "repetition": 16,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 128.971833
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39469056,
+          "physical_footprint_bytes": 18252376,
+          "rss_bytes": 39469056,
+          "virtual_bytes": 500637155328
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5898840,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629471232
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46504,
+        "processor_count": 12,
+        "repetition": 17,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 129.777167
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84557824,
+          "physical_footprint_bytes": 37585544,
+          "rss_bytes": 77332480,
+          "virtual_bytes": 500629700608
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5915248,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629700608
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46505,
+        "processor_count": 12,
+        "repetition": 17,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 133.731083
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84557824,
+          "physical_footprint_bytes": 37585544,
+          "rss_bytes": 77332480,
+          "virtual_bytes": 500629831680
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26361856,
+          "physical_footprint_bytes": 5931632,
+          "rss_bytes": 26361856,
+          "virtual_bytes": 500629831680
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46506,
+        "processor_count": 12,
+        "repetition": 18,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 132.566792
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39485440,
+          "physical_footprint_bytes": 18285168,
+          "rss_bytes": 39485440,
+          "virtual_bytes": 500636860416
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26378240,
+          "physical_footprint_bytes": 5948016,
+          "rss_bytes": 26378240,
+          "virtual_bytes": 500629176320
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46507,
+        "processor_count": 12,
+        "repetition": 18,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 129.136333
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 39485440,
+          "physical_footprint_bytes": 18285168,
+          "rss_bytes": 39485440,
+          "virtual_bytes": 500636614656
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26361856,
+          "physical_footprint_bytes": 5931632,
+          "rss_bytes": 26361856,
+          "virtual_bytes": 500628930560
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "conversion",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46508,
+        "processor_count": 12,
+        "repetition": 19,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 128.514875
+      },
+      {
+        "count": 100000,
+        "fixture_digest": "2fa92f791275a444fc26f31ad88de05e34f5bc2e6946631a8d2d3b888e132b7e",
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 84557824,
+          "physical_footprint_bytes": 37569136,
+          "rss_bytes": 77332480,
+          "virtual_bytes": 500629323776
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26345472,
+          "physical_footprint_bytes": 5898840,
+          "rss_bytes": 26345472,
+          "virtual_bytes": 500629323776
+        },
+        "os_version": "Version 27.2 (Build 26B123)",
+        "phase": "reference",
+        "physical_memory_bytes": 25769803776,
+        "pid": 46509,
+        "processor_count": 12,
+        "repetition": 19,
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "total_ms": 132.192166
+      }
+    ],
+    "hardware": {
+      "cpu": "Apple M4 Pro",
+      "model": "Mac16,8"
+    },
+    "new_cases": 6,
+    "resources": {
+      "free_bytes": 217383251968,
+      "build_bytes": 17091149824,
+      "minimum_free_bytes": 32212254720,
+      "maximum_build_bytes": 21474836480
+    }
+  }
 }

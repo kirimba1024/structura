@@ -67,11 +67,15 @@ package enum StructureConversion {
                     sourceDataVersion: sourceDataVersion ?? (isSponge && sponge["Version"]?.integer == 1 && sponge["DataVersion"] == nil ? 1 : nil))
                 try LegacyBlockContext.validateGameOutput(value)
             }
-            let fullRoot = StructureFormat.fullRoot(root, blocks: blocks)
-            let warnings = textOutput ? StructureConversionLoss.textWarnings(fullRoot) : []
-            guard !strict || warnings.isEmpty else { throw WorldError.invalid("Strict conversion refused: " + warnings.joined(separator: "; ")) }
-            try StructureFormat.writeRoot(fullRoot, to: output, publication: publication)
-            return ConversionResult(warnings: warnings, output: output.path)
+            if textOutput {
+                let fullRoot = StructureFormat.fullRoot(root, blocks: blocks)
+                let warnings = StructureConversionLoss.textWarnings(fullRoot)
+                guard !strict || warnings.isEmpty else { throw WorldError.invalid("Strict conversion refused: " + warnings.joined(separator: "; ")) }
+                try StructureFormat.writeRoot(fullRoot, to: output, publication: publication)
+                return ConversionResult(warnings: warnings, output: output.path)
+            }
+            try StructureFormat.writeRoot(root, blocks: blocks, to: output, publication: publication)
+            return ConversionResult(warnings: [], output: output.path)
         }
         var value = try StructureFormat.read(root, blocks: blocks, sourceDataVersion: sourceDataVersion, region: region, paletteIndex: paletteIndex)
         try LegacyBlockContext.validateGameOutput(value)

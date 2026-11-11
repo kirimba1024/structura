@@ -567,3 +567,4 @@
 | 0568 | [Проверенный ключ атласа и границы коллекции](0568-atlas-key-and-collection-boundaries.md) | принято; AUD11-46–48 закрыты. \[Проверка\](../../measurements/atlas-collection-boundaries-2026-11-11.json), 11.11.2026. |
 | 0570 | [Разрешение ссылок при импорте Jigsaw](0570-jigsaw-import-resource-references.md) | принято; AUD11-52 закрыт. Исправлено 11.11, проверено 12.11.2026. |
 | 0571 | [Читаемые формы операций](0571-readable-operation-forms.md) | реализовано; целевые offscreen-проверки пройдены. |
+| 0573 | [Прямая запись компактных блоков Java NBT](0573-compact-java-structure-writing.md) | принято; AUD11-45 закрыт в сценарии native-конверсии Java NBT. \[Проверка\](../../measurements/structure-encoding-2026-11-12.json), 12.11.2026. |

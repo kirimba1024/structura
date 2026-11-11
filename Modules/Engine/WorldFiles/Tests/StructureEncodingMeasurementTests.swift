@@ -1,4 +1,6 @@
+import CryptoKit
 import Diagnostics
+import FileIO
 import Formats
 import Foundation
 import WorldFiles
@@ -16,11 +18,24 @@ final class StructureEncodingMeasurementTests: XCTestCase {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Structura-Encoding-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
+        let comparing = environment["STRUCTURA_STRUCTURE_ENCODING_COMPARE"] == "1"
         for count in [10_000, 100_000] {
             let input = folder.appendingPathComponent("\(count).nbt")
             try makeInput(count: count, at: input)
-            for repetition in 0..<3 {
-                for phase in ["stages", "conversion"] {
+            let repetitions: Int
+            if comparing {
+                repetitions = count == 10_000 ? 40 : 20
+            } else {
+                repetitions = 3
+            }
+            for repetition in 0..<repetitions {
+                let phases: [String]
+                if comparing {
+                    phases = repetition.isMultiple(of: 2) ? ["reference", "conversion"] : ["conversion", "reference"]
+                } else {
+                    phases = ["stages", "compact", "conversion"]
+                }
+                for phase in phases {
                     let process = Process()
                     let output = Pipe()
                     process.executableURL = URL(fileURLWithPath: "/Applications/Xcode.app/Contents/Developer/usr/bin/xctest")
@@ -49,9 +64,7 @@ final class StructureEncodingMeasurementTests: XCTestCase {
                     result["count"] = count
                     result["repetition"] = repetition
                     result["pid"] = process.processIdentifier
-                    print(
-                        "STRUCTURA_STRUCTURE_ENCODING_SAMPLE "
-                            + String(decoding: try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys]), as: UTF8.self))
+                    try writeResult(result, prefix: "STRUCTURA_STRUCTURE_ENCODING_SAMPLE ")
                 }
             }
         }
@@ -78,11 +91,21 @@ final class StructureEncodingMeasurementTests: XCTestCase {
 
     private func measure(_ phase: String, input: URL) throws {
         var result: [String: Any] = ["phase": phase]
+        result["fixture_digest"] = SHA256.hash(data: try Data(contentsOf: input)).map { String(format: "%02x", $0) }.joined()
+        result["os_version"] = ProcessInfo.processInfo.operatingSystemVersionString
+        result["processor_count"] = ProcessInfo.processInfo.processorCount
+        result["physical_memory_bytes"] = ProcessInfo.processInfo.physicalMemory
+        result["thermal_before"] = ProcessInfo.processInfo.thermalState.rawValue
         result["memory_before"] = try XCTUnwrap(ProcessMemory.read()).fields
         let started = ContinuousClock.now
-        if phase == "conversion" {
+        if phase == "conversion" || phase == "reference" {
             let output = input.deletingLastPathComponent().appendingPathComponent("converted.nbt")
-            let converted = try StructureConversion.convert(input, to: output)
+            let converted: ConversionResult
+            if phase == "reference" {
+                converted = try referenceConversion(input, to: output)
+            } else {
+                converted = try StructureConversion.convert(input, to: output)
+            }
             result["total_ms"] = milliseconds(started.duration(to: .now))
             result["memory_after"] = try XCTUnwrap(ProcessMemory.read()).fields
             XCTAssertTrue(converted.warnings.isEmpty)
@@ -93,12 +116,22 @@ final class StructureEncodingMeasurementTests: XCTestCase {
             let loaded = try StructureFormat.load(inputBytes, format: .nbt)
             result["load_ms"] = milliseconds(started.duration(to: .now))
             result["memory_loaded"] = try XCTUnwrap(ProcessMemory.read()).fields
-            let rebuilding = ContinuousClock.now
-            let fullRoot = StructureFormat.fullRoot(loaded.root, blocks: loaded.blocks)
-            result["full_root_ms"] = milliseconds(rebuilding.duration(to: .now))
-            result["memory_full_root"] = try XCTUnwrap(ProcessMemory.read()).fields
+            let fullRoot: NBT?
+            if phase == "stages" {
+                let rebuilding = ContinuousClock.now
+                fullRoot = StructureFormat.fullRoot(loaded.root, blocks: loaded.blocks)
+                result["full_root_ms"] = milliseconds(rebuilding.duration(to: .now))
+                result["memory_full_root"] = try XCTUnwrap(ProcessMemory.read()).fields
+            } else {
+                fullRoot = nil
+            }
             let encoding = ContinuousClock.now
-            let encoded = try NBTWriter.encode(fullRoot)
+            let encoded: Data
+            if let fullRoot {
+                encoded = try NBTWriter.encode(fullRoot)
+            } else {
+                encoded = try NBTWriter.encode(loaded.root, blocks: XCTUnwrap(loaded.blocks))
+            }
             result["encode_ms"] = milliseconds(encoding.duration(to: .now))
             result["memory_encoded"] = try XCTUnwrap(ProcessMemory.read()).fields
             let compressing = ContinuousClock.now
@@ -111,9 +144,29 @@ final class StructureEncodingMeasurementTests: XCTestCase {
             withExtendedLifetime((loaded, fullRoot, encoded)) {}
             XCTAssertEqual(compressed, inputBytes)
         }
-        print(
-            "STRUCTURA_STRUCTURE_ENCODING_RESULT " + String(decoding: try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys]), as: UTF8.self)
-        )
+        result["thermal_after"] = ProcessInfo.processInfo.thermalState.rawValue
+        try writeResult(result, prefix: "STRUCTURA_STRUCTURE_ENCODING_RESULT ")
+    }
+
+    private func writeResult(_ result: [String: Any], prefix: String) throws {
+        let json = try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys])
+        var line = Data(("\n" + prefix).utf8)
+        line.append(json)
+        line.append(10)
+        try FileHandle.standardOutput.write(contentsOf: line)
+    }
+
+    private func referenceConversion(_ input: URL, to output: URL) throws -> ConversionResult {
+        guard input.resolvingSymlinksInPath().standardizedFileURL != output.resolvingSymlinksInPath().standardizedFileURL,
+            StructureFileFormat(fileExtension: output.pathExtension) == .nbt
+        else { throw WorldError.invalid("The encoding measurement requires separate native Java NBT files") }
+        let bytes = try BoundedFile.read(input, limit: IOLimits.structureBytes, reason: "Structure exceeds 64 MiB")
+        let loaded = try StructureFormat.load(bytes, format: .nbt)
+        let value = try StructureFormat.read(loaded.root, blocks: loaded.blocks)
+        try LegacyBlockContext.validateGameOutput(value)
+        let fullRoot = StructureFormat.fullRoot(loaded.root, blocks: loaded.blocks)
+        try StructureFormat.writeRoot(fullRoot, to: output)
+        return ConversionResult(warnings: [], output: output.path)
     }
 
     private func milliseconds(_ duration: Duration) -> Double {

@@ -4,9 +4,11 @@ import zlib
 
 package struct NBTWriter {
     private static let byteLimit = 64 << 20
+    private static let nodeLimit = 8_388_608
     private var bytes = Data()
     private var nodes = 0
     private var littleEndian = false
+    private var stack: [NBTChildCursor] = []
 
     package static func encode(_ root: NBT, littleEndian: Bool = false) throws -> Data {
         guard case .compound = root else { throw WorldError.invalidNBTRoot }
@@ -16,6 +18,42 @@ package struct NBTWriter {
         try writer.string("")
         try writer.payload(root, depth: 0)
         return writer.bytes
+    }
+
+    package static func encode(_ root: NBT, blocks: StructureBlocks) throws -> Data {
+        guard case .compound(var fields) = root else { throw WorldError.invalidNBTRoot }
+        fields["blocks"] = .list(type: blocks.count == 0 ? blocks.emptyListType : 10, [])
+        var writer = Self()
+        writer.bytes.append(10)
+        try writer.string("")
+        writer.nodes = 1
+        var cursor = NBTChildCursor(.compound(fields), depth: 0)
+        while let (name, value) = cursor.next() {
+            guard let name else { throw WorldError.invalid("Invalid structure root field") }
+            writer.bytes.append(value.tag)
+            try writer.string(name)
+            if name == "blocks" {
+                try writer.structureBlocks(blocks)
+            } else {
+                try writer.payload(value, depth: 1)
+            }
+        }
+        writer.bytes.append(0)
+        guard writer.bytes.count <= Self.byteLimit else { throw WorldError.invalid("NBT exceeds its size limit") }
+        return writer.bytes
+    }
+
+    private mutating func structureBlocks(_ blocks: StructureBlocks) throws {
+        nodes += 1
+        guard nodes <= Self.nodeLimit else { throw WorldError.invalid("NBT exceeds its depth or size limit") }
+        let type: UInt8 = blocks.count == 0 ? blocks.emptyListType : 10
+        guard type <= 12 else { throw WorldError.invalid("Invalid NBT list") }
+        bytes.append(type)
+        try count(blocks.count)
+        guard blocks.positions.count >= blocks.count * 3 else { throw WorldError.invalid("Invalid compact structure block positions") }
+        for index in 0..<blocks.count {
+            try payload(blocks.record(index), depth: 2)
+        }
     }
     private mutating func integer<T: FixedWidthInteger>(_ n: T) {
         var n = littleEndian ? n.littleEndian : n.bigEndian
@@ -52,11 +90,10 @@ package struct NBTWriter {
     }
     private mutating func payload(_ value: NBT, depth: Int) throws {
         var current: (NBT, Int)? = (value, depth)
-        var stack: [NBTChildCursor] = []
         while current != nil || !stack.isEmpty {
             if let (value, depth) = current {
                 nodes += 1
-                guard depth < NBTLimits.maximumDepth, nodes <= 8_388_608, bytes.count <= Self.byteLimit else {
+                guard depth < NBTLimits.maximumDepth, nodes <= Self.nodeLimit, bytes.count <= Self.byteLimit else {
                     throw WorldError.invalid("NBT exceeds its depth or size limit")
                 }
                 switch value {
