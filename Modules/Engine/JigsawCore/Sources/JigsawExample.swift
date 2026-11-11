@@ -71,4 +71,26 @@ package enum JigsawExample {
         result.generation.separation = 4
         return result
     }
+
+    package static func preparedProject(id: String = "structura_demo:rooms", check: () throws -> Void = {}) throws -> JigsawProject {
+        var result = try project(id: id, check: check)
+        let namespace = String(result.id.split(separator: ":")[0])
+        result.assembly = JigsawAssembly(
+            instances: [
+                .init(id: "start", part: namespace + ":start", position: .zero),
+                .init(id: "hall", part: namespace + ":hall", position: BlockPosition(x: 0, y: 0, z: 7)),
+                .init(id: "branch", part: namespace + ":branch", position: BlockPosition(x: 0, y: 0, z: 14)),
+                .init(id: "end", part: namespace + ":end", position: BlockPosition(x: 0, y: 0, z: 21)),
+                .init(id: "corner", part: namespace + ":corner", position: BlockPosition(x: 7, y: 0, z: 20), turns: 3),
+            ],
+            connections: [
+                .init(id: "start-hall", from: "start", fromPoint: BlockPosition(x: 3, y: 1, z: 6), to: "hall", toPoint: BlockPosition(x: 3, y: 1, z: 0)),
+                .init(id: "hall-branch", from: "hall", fromPoint: BlockPosition(x: 3, y: 1, z: 6), to: "branch", toPoint: BlockPosition(x: 3, y: 1, z: 0)),
+                .init(id: "branch-end", from: "branch", fromPoint: BlockPosition(x: 3, y: 1, z: 6), to: "end", toPoint: BlockPosition(x: 3, y: 1, z: 0)),
+                .init(id: "branch-corner", from: "branch", fromPoint: BlockPosition(x: 6, y: 1, z: 3), to: "corner", toPoint: BlockPosition(x: 3, y: 1, z: 0)),
+            ],
+            sourceFingerprints: Dictionary(uniqueKeysWithValues: result.parts.map { ($0.id, $0.fingerprint) }))
+        result.assembly?.sourceDimensions = Dictionary(uniqueKeysWithValues: result.parts.map { ($0.id, $0.dimensions) })
+        return result
+    }
 }

@@ -5,8 +5,10 @@ package struct MainThreadActivity: Codable, Sendable, Equatable {
     package let command: String
     package let screen: String
     package let revision: UInt64?
-    package init(command: String,screen: String,revision: UInt64? = nil) {
-        self.command = String(command.prefix(64)); self.screen = String(screen.prefix(32)); self.revision = revision
+    package init(command: String, screen: String, revision: UInt64? = nil) {
+        self.command = String(command.prefix(64))
+        self.screen = String(screen.prefix(32))
+        self.revision = revision
     }
 }
 
@@ -14,7 +16,10 @@ package struct MainThreadStall: Codable, Sendable, Equatable {
     package let milliseconds: Double
     package let activity: MainThreadActivity
     package var isIssue: Bool { milliseconds >= 1000 }
-    package init(milliseconds: Double,activity: MainThreadActivity) { self.milliseconds = milliseconds; self.activity = activity }
+    package init(milliseconds: Double, activity: MainThreadActivity) {
+        self.milliseconds = milliseconds
+        self.activity = activity
+    }
 }
 
 package struct MainThreadStatistics: Codable, Sendable {
@@ -40,7 +45,7 @@ package final class MainThreadHeartbeat: Sendable {
         let sent: UInt64
     }
     private struct State {
-        var activities: [(UUID,MainThreadActivity)] = []
+        var activities: [(UUID, MainThreadActivity)] = []
         var timer: (any DispatchSourceTimer)?
         var pending: Pulse?
         var delivery: UUID?
@@ -54,41 +59,51 @@ package final class MainThreadHeartbeat: Sendable {
         var recent: [MainThreadStall] = []
     }
     private let state = Mutex(State())
-    private let queue = DispatchQueue(label: "Structura main-thread heartbeat",qos: .utility)
+    private let queue = DispatchQueue(label: "Structura main-thread heartbeat", qos: .utility)
     private let automaticSampling: Bool
     private let now: @Sendable () -> UInt64
     private let deliver: @Sendable (@escaping @Sendable () -> Void) -> Void
     private let record: @Sendable (MainThreadStall) -> Void
 
-    package init(automaticSampling: Bool = true,now: @escaping @Sendable () -> UInt64 = { DispatchTime.now().uptimeNanoseconds },
-                 deliver: @escaping @Sendable (@escaping @Sendable () -> Void) -> Void = { DispatchQueue.main.async(execute: $0) },
-                 record: @escaping @Sendable (MainThreadStall) -> Void = { _ in }) {
-        self.automaticSampling = automaticSampling; self.now = now; self.deliver = deliver; self.record = record
+    package init(
+        automaticSampling: Bool = true, now: @escaping @Sendable () -> UInt64 = { DispatchTime.now().uptimeNanoseconds },
+        deliver: @escaping @Sendable (@escaping @Sendable () -> Void) -> Void = { DispatchQueue.main.async(execute: $0) },
+        record: @escaping @Sendable (MainThreadStall) -> Void = { _ in }
+    ) {
+        self.automaticSampling = automaticSampling
+        self.now = now
+        self.deliver = deliver
+        self.record = record
     }
 
     package var statistics: MainThreadStatistics {
         state.withLock { value in
             let sorted = value.latencies.values.sorted()
             func percentile(_ quantile: Double) -> Double? {
-                sorted.isEmpty ? nil : sorted[min(sorted.count-1,Int(Double(sorted.count-1)*quantile))]
+                sorted.isEmpty ? nil : sorted[min(sorted.count - 1, Int(Double(sorted.count - 1) * quantile))]
             }
-            return MainThreadStatistics(active: value.activities.count,samples: value.samples,over100: value.over100,over250: value.over250,
-                over1000: value.over1000,maximumMilliseconds: value.maximum,p50Milliseconds: percentile(0.5),p95Milliseconds: percentile(0.95),
-                p99Milliseconds: sorted.count >= 1000 ? percentile(0.99) : nil,droppedActivities: value.dropped,recent: value.recent)
+            return MainThreadStatistics(
+                active: value.activities.count, samples: value.samples, over100: value.over100, over250: value.over250,
+                over1000: value.over1000, maximumMilliseconds: value.maximum, p50Milliseconds: percentile(0.5), p95Milliseconds: percentile(0.95),
+                p99Milliseconds: sorted.count >= 1000 ? percentile(0.99) : nil, droppedActivities: value.dropped, recent: value.recent)
         }
     }
 
     @discardableResult package func begin(_ activity: MainThreadActivity) -> UUID? {
         let id = UUID()
         let started = state.withLock { value -> Bool? in
-            guard value.activities.count < 64 else { value.dropped += 1; return nil }
+            guard value.activities.count < 64 else {
+                value.dropped += 1
+                return nil
+            }
             let first = value.activities.isEmpty
-            value.activities.append((id,activity))
-            if first,automaticSampling {
+            value.activities.append((id, activity))
+            if first, automaticSampling {
                 let timer = DispatchSource.makeTimerSource(queue: queue)
-                timer.schedule(deadline: .now() + .milliseconds(50),repeating: .milliseconds(50),leeway: .milliseconds(5))
+                timer.schedule(deadline: .now() + .milliseconds(50), repeating: .milliseconds(50), leeway: .milliseconds(5))
                 timer.setEventHandler { [weak self] in self?.sample() }
-                value.timer = timer; timer.resume()
+                value.timer = timer
+                timer.resume()
             }
             return first
         }
@@ -104,16 +119,20 @@ package final class MainThreadHeartbeat: Sendable {
             guard let index = value.activities.firstIndex(where: { $0.0 == id }) else { return nil }
             value.activities.remove(at: index)
             var event: MainThreadStall?
-            if let pulse = value.pending,pulse.scope == id || value.activities.isEmpty {
-                value.pending = nil; event = Self.receive(pulse,at: time,state: &value)
+            if let pulse = value.pending, pulse.scope == id || value.activities.isEmpty {
+                value.pending = nil
+                event = Self.receive(pulse, at: time, state: &value)
             }
-            if value.activities.isEmpty { value.timer?.cancel(); value.timer = nil }
+            if value.activities.isEmpty {
+                value.timer?.cancel()
+                value.timer = nil
+            }
             return event
         }
         if let event { record(event) }
     }
 
-    package func update(_ id: UUID,activity: MainThreadActivity) {
+    package func update(_ id: UUID, activity: MainThreadActivity) {
         state.withLock { value in
             guard let index = value.activities.firstIndex(where: { $0.0 == id }) else { return }
             value.activities[index].1 = activity
@@ -123,8 +142,8 @@ package final class MainThreadHeartbeat: Sendable {
     package func sample() {
         let time = now()
         let pulse = state.withLock { value -> Pulse? in
-            guard value.pending == nil,let (scope,activity) = value.activities.last else { return nil }
-            let pulse = Pulse(id: UUID(),scope: scope,activity: activity,sent: time)
+            guard value.pending == nil, let (scope, activity) = value.activities.last else { return nil }
+            let pulse = Pulse(id: UUID(), scope: scope, activity: activity, sent: time)
             value.pending = pulse
             guard value.delivery == nil else { return nil }
             value.delivery = pulse.id
@@ -138,29 +157,34 @@ package final class MainThreadHeartbeat: Sendable {
 
     private func acknowledge(_ id: UUID) {
         let time = now()
-        let (event,next) = state.withLock { value -> (MainThreadStall?,Pulse?) in
-            guard value.delivery == id else { return (nil,nil) }
+        let (event, next) = state.withLock { value -> (MainThreadStall?, Pulse?) in
+            guard value.delivery == id else { return (nil, nil) }
             value.delivery = nil
-            guard let pulse = value.pending else { return (nil,nil) }
-            guard pulse.id == id else { value.delivery = pulse.id; return (nil,pulse) }
+            guard let pulse = value.pending else { return (nil, nil) }
+            guard pulse.id == id else {
+                value.delivery = pulse.id
+                return (nil, pulse)
+            }
             value.pending = nil
-            return (Self.receive(pulse,at: time,state: &value),nil)
+            return (Self.receive(pulse, at: time, state: &value), nil)
         }
         if let event { record(event) }
         if let next { enqueue(next) }
     }
 
-    private static func receive(_ pulse: Pulse,at time: UInt64,state: inout State) -> MainThreadStall? {
+    private static func receive(_ pulse: Pulse, at time: UInt64, state: inout State) -> MainThreadStall? {
         guard time >= pulse.sent else { return nil }
-        let elapsed = Double(time-pulse.sent)/1_000_000
-        state.samples += 1; state.maximum = max(state.maximum,elapsed); state.latencies.append(elapsed)
+        let elapsed = Double(time - pulse.sent) / 1_000_000
+        state.samples += 1
+        state.maximum = max(state.maximum, elapsed)
+        state.latencies.append(elapsed)
         guard elapsed >= 100 else { return nil }
         state.over100 += 1
         if elapsed >= 250 { state.over250 += 1 }
         if elapsed >= 1000 { state.over1000 += 1 }
-        let event = MainThreadStall(milliseconds: elapsed,activity: pulse.activity)
+        let event = MainThreadStall(milliseconds: elapsed, activity: pulse.activity)
         state.recent.append(event)
-        if state.recent.count > eventCapacity { state.recent.removeFirst(state.recent.count-eventCapacity) }
+        if state.recent.count > eventCapacity { state.recent.removeFirst(state.recent.count - eventCapacity) }
         return event
     }
 

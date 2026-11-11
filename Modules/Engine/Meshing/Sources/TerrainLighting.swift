@@ -1,6 +1,6 @@
-import RenderStyle
-import Minecraft
 import Assets
+import Minecraft
+import RenderStyle
 import WorldModel
 
 package enum TerrainLighting {
@@ -21,24 +21,24 @@ package enum TerrainLighting {
         var values = [UInt16](repeating: 0, count: SectionHalo.cells)
         for dz in -1...1 {
             let lowZ = dz < 0 ? -SectionHalo.border : dz == 0 ? 0 : ChunkLayout.side
-            let highZ = dz < 0 ? 0 : dz == 0 ? ChunkLayout.side : ChunkLayout.side+SectionHalo.border
+            let highZ = dz < 0 ? 0 : dz == 0 ? ChunkLayout.side : ChunkLayout.side + SectionHalo.border
             for dx in -1...1 {
-                let address = column.address.offset(dx,dz)
+                let address = column.address.offset(dx, dz)
                 guard let source = address == column.address ? column : neighbors[address] else { continue }
                 let lowX = dx < 0 ? -SectionHalo.border : dx == 0 ? 0 : ChunkLayout.side
-                let highX = dx < 0 ? 0 : dx == 0 ? ChunkLayout.side : ChunkLayout.side+SectionHalo.border
+                let highX = dx < 0 ? 0 : dx == 0 ? ChunkLayout.side : ChunkLayout.side + SectionHalo.border
                 for dy in -1...1 {
-                    guard let light = source.savedLight(in: section+dy) else { continue }
+                    guard let light = source.savedLight(in: section + dy) else { continue }
                     let lowY = dy < 0 ? -SectionHalo.border : dy == 0 ? 0 : ChunkLayout.side
-                    let highY = dy < 0 ? 0 : dy == 0 ? ChunkLayout.side : ChunkLayout.side+SectionHalo.border
+                    let highY = dy < 0 ? 0 : dy == 0 ? ChunkLayout.side : ChunkLayout.side + SectionHalo.border
                     for y in lowY..<highY {
-                        let layer = (y & ChunkLayout.localMask)*ChunkLayout.layer
-                        let target = (y+SectionHalo.border)*SectionHalo.layer
+                        let layer = (y & ChunkLayout.localMask) * ChunkLayout.layer
+                        let target = (y + SectionHalo.border) * SectionHalo.layer
                         for z in lowZ..<highZ {
-                            let row = layer+(z & ChunkLayout.localMask)*ChunkLayout.side
-                            let start = target+(z+SectionHalo.border)*SectionHalo.side+SectionHalo.border
+                            let row = layer + (z & ChunkLayout.localMask) * ChunkLayout.side
+                            let start = target + (z + SectionHalo.border) * SectionHalo.side + SectionHalo.border
                             for x in lowX..<highX {
-                                values[start+x] = UInt16(light.sample(row+(x & ChunkLayout.localMask)))|256
+                                values[start + x] = UInt16(light.sample(row + (x & ChunkLayout.localMask))) | 256
                             }
                         }
                     }
@@ -71,9 +71,9 @@ package enum TerrainLighting {
             let second = sideB ? 0 : light[b]
             let diagonal = sideA && sideB || solid[Int(halo[c])] ? 0 : light[c]
             let count = 1 + (first >> 8) + (second >> 8) + (diagonal >> 8)
-            let sky = ((base >> 4 & 15) + (first >> 4 & 15) + (second >> 4 & 15) + (diagonal >> 4 & 15) + count/2) / count
-            let block = ((base & 15) + (first & 15) + (second & 15) + (diagonal & 15) + count/2) / count
-            result |= RenderPackCornerLight(UInt32(sky << 4 | block),UInt32(corner))
+            let sky = ((base >> 4 & 15) + (first >> 4 & 15) + (second >> 4 & 15) + (diagonal >> 4 & 15) + count / 2) / count
+            let block = ((base & 15) + (first & 15) + (second & 15) + (diagonal & 15) + count / 2) / count
+            result |= RenderPackCornerLight(UInt32(sky << 4 | block), UInt32(corner))
         }
         return result
     }

@@ -13,6 +13,81 @@ import simd
 @testable import Rendering
 
 @MainActor final class SurfaceOrderRenderingTests: XCTestCase {
+    func testOffscreenFacesCannotReverseTransparentColumnOrder() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try MetalRenderer(device: device, materials: library(), openedAt: 0)
+        let target = try target(device)
+        let near = packet(opaque: [], blend: [quad(texture: 1, z: 0), quad(texture: 0, z: 0, y: 200)], maximumY: 201)
+        let far = TerrainPacket(
+            address: .init(x: 0, z: 1), opaque: [], translucent: [quad(texture: 0, z: 0)], minimumY: 0, maximumY: 1,
+            sourceFingerprint: 0, approximateStates: [])
+        let terrain = try await renderer.prepareIsolation([near, far])
+        for span: Float? in [nil, 2] {
+            var scene = frame(target, terrain: terrain, eye: .init(0.5, 0.5, -2), center: .init(0.5, 0.5, 0.5), span: span)
+            scene.isolation = .init(.init(x: -1, y: -1, z: -1), .init(x: 3, y: 201, z: 19))
+            let image = await pixels(renderer, scene)
+            let center = (target.width / 2 + target.height / 2 * target.width) * 4
+            XCTAssertGreaterThan(Int(image[center]), Int(image[center + 2]) + 10)
+        }
+        await renderer.finish()
+    }
+
+    func testTransparentPreviewBetweenWorldFacesMatchesAppliedTerrain() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let materials = library()
+        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+        let target = try target(device)
+        let world = try await renderer.prepareIsolation([packet(opaque: [], blend: [quad(texture: 0, z: 2), quad(texture: 1, z: 0)])])
+        let selection = try SelectionModel.build(.init(faces: [face(texture: 3, z: 1)], limitations: []), materials: materials)
+        let preview = try await renderer.preparePreview(.init(vertices: selection.translucent, origin: .zero, changedCells: 1))
+        var scene = frame(target, terrain: world, eye: .init(0.5, 0.5, -2), center: .init(0.5, 0.5, 0.5))
+        scene.preview = preview
+        let reviewed = await pixels(renderer, scene)
+        scene.preview = nil
+        scene.isolatedTerrain = try await renderer.prepareIsolation([
+            packet(opaque: [], blend: [quad(texture: 0, z: 2), quad(texture: 3, z: 1), quad(texture: 1, z: 0)])
+        ])
+        let final = await pixels(renderer, scene)
+        XCTAssertEqual(changed(reviewed, final), 0)
+        await renderer.finish()
+    }
+
+    func testReplacementMaskExcludesCoveredTerrainFromTheSubmittedBlendWork() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let materials = library()
+        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+        let target = try target(device)
+        let terrain = try await renderer.prepareIsolation([packet(opaque: [], blend: [quad(texture: 1, z: 0)])])
+        let selection = try SelectionModel.build(.init(faces: [face(texture: 0, z: 0)], limitations: []), materials: materials)
+        let preview = try await renderer.preparePreview(
+            .init(vertices: selection.translucent, origin: .zero, changedCells: 1, replacedBlocks: [.zero]))
+        var scene = frame(target, terrain: terrain, eye: .init(0.5, 0.5, -2), center: .init(0.5, 0.5, 0.5))
+        scene.preview = preview
+        let reviewed = await pixels(renderer, scene)
+        let profiles = await renderer.liveMetrics()
+        XCTAssertEqual(profiles.first?.quads, 1)
+        scene.preview = nil
+        scene.isolatedTerrain = try await renderer.prepareIsolation([packet(opaque: [], blend: [quad(texture: 0, z: 0)])])
+        let applied = await pixels(renderer, scene)
+        XCTAssertEqual(changed(reviewed, applied), 0)
+        await renderer.finish()
+    }
+
+    func testColumnPartitionOrderIsTransitiveAcrossNegativeAndPositiveCoordinates() {
+        let addresses = (-2...2).flatMap { x in (-2...2).map { ColumnAddress(x: x, z: $0) } }
+        for parallel in [false, true] {
+            for eye in [SIMD3<Double>(-17, 20, -7), SIMD3(23, -10, 40)] {
+                let order = BlendColumnOrder(eye: eye, forward: .init(0.7, -0.2, -0.6), parallel: parallel)
+                let sorted = addresses.sorted(by: order.precedes)
+                for i in sorted.indices {
+                    XCTAssertFalse(order.precedes(sorted[i], sorted[i]))
+                    for j in sorted.indices where j > i { XCTAssertTrue(order.precedes(sorted[i], sorted[j])) }
+                }
+                XCTAssertEqual(addresses.reversed().sorted(by: order.precedes), sorted)
+            }
+        }
+    }
+
     func testObjectsCardsAndPreviewsSortDepthAndKeepCoincidentLayersWithoutRebuildingGeometry() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let materials = library()
@@ -217,7 +292,9 @@ import simd
     }
 
     private func library() -> MaterialLibrary {
-        let values: [(String, [UInt8])] = [("red", [255, 0, 0, 128]), ("blue", [0, 0, 255, 128]), ("green", [0, 80, 0, 255])]
+        let values: [(String, [UInt8])] = [
+            ("red", [255, 0, 0, 128]), ("blue", [0, 0, 255, 128]), ("green", [0, 80, 0, 255]), ("green-glass", [0, 255, 0, 128]),
+        ]
         return MaterialLibrary(textures: values.map { TexturePixels(name: $0.0, rgba: Array(repeating: $0.1, count: 256).flatMap { $0 }) }, layers: [:])
     }
 

@@ -1,11 +1,11 @@
+import AppKit
+import Assets
+import DataUI
 import Editing
 import Meshing
-import WorldModel
-import DataUI
-import Assets
 import PixelUI
 import SwiftUI
-import AppKit
+import WorldModel
 
 struct ObjectIdentityHeader: View {
     let identity: SelectionIdentity
@@ -30,54 +30,57 @@ struct ObjectIdentityHeader: View {
 
     var body: some View {
         if let activate {
-            let hint = identity.help+(source.map { "\nSource: "+$0 } ?? "")+"\n"+(unavailable ?? "Click to select this instance. Double-click to frame it in its source document.")
+            let hint =
+                identity.help + (source.map { "\nSource: " + $0 } ?? "") + "\n"
+                + (unavailable ?? "Click to select this instance. Double-click to frame it in its source document.")
             content.accessibilityHidden(true)
-                .overlay { InstanceIdentityInput(name: identity.title,hint: hint,activate: activate) }
+                .overlay { InstanceIdentityInput(name: identity.title, hint: hint, activate: activate) }
                 .hoverHint(hint)
         } else {
-            content.hoverHint(identity.help+(source.map { "\nSource: "+$0 } ?? "")+(unavailable.map { "\n"+$0 } ?? ""))
+            content.hoverHint(identity.help + (source.map { "\nSource: " + $0 } ?? "") + (unavailable.map { "\n" + $0 } ?? ""))
                 .accessibilityElement(children: .combine)
         }
     }
 
     @ViewBuilder private var content: some View {
         if compact {
-            HStack(spacing: Appearance.grid*2) {
+            HStack(spacing: Appearance.grid * 2) {
                 icon
-                VStack(alignment: .leading,spacing: 2) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(identity.title).font(Appearance.body).lineLimit(1).truncationMode(.tail)
-                    if showsSource,let source { Text(source).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1).truncationMode(.middle) }
-                }.frame(maxWidth: .infinity,alignment: .leading)
-            }.frame(height: showsSource && source != nil ? Appearance.controlHeight+14 : Appearance.controlHeight)
+                    if showsSource, let source {
+                        Text(source).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1).truncationMode(.middle)
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            }.frame(height: showsSource && source != nil ? Appearance.controlHeight + 14 : Appearance.controlHeight)
         } else {
             HStack(spacing: 8) {
                 icon
-                VStack(alignment: .leading,spacing: 2) {
-                    HStack(alignment: .firstTextBaseline,spacing: 4) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text(identity.title).font(Appearance.body).lineLimit(1)
                         Spacer(minLength: 0)
                         Text(identity.kind).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
                     }
                     if let source {
-                        Text("Source: "+source).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
+                        Text("Source: " + source).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
                     }
                 }
             }
-            .frame(height: source == nil ? Appearance.controlHeight : Appearance.controlHeight+20,alignment: .top).padding(.horizontal,8).padding(.top,4)
+            .frame(height: source == nil ? Appearance.controlHeight : Appearance.controlHeight + 20, alignment: .top).padding(.horizontal, 8).padding(.top, 4)
         }
     }
 
     private var icon: some View {
         Group {
-            if let identifier { ResourceIcon(identifier,kind: resourceKind,materials: materials,entity: entity) }
-            else { ActionIcon(symbol) }
-        }.frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
+            if let identifier { ResourceIcon(identifier, kind: resourceKind, materials: materials, entity: entity) } else { ActionIcon(symbol) }
+        }.frame(width: Appearance.controlHeight, height: Appearance.controlHeight)
     }
 
     private var resourceKind: String {
         switch identity.kind {
-        case "Block","Block template","Corner A block": "block"
-        case "Dropped item","Item template": "item"
+        case "Block", "Block template", "Corner A block": "block"
+        case "Dropped item", "Item template": "item"
         case "Player": "player"
         default: "entity"
         }
@@ -90,13 +93,20 @@ private struct InstanceIdentityInput: NSViewRepresentable {
     let activate: (Bool) -> Void
 
     func makeNSView(context: Context) -> InstanceIdentityControl { InstanceIdentityControl() }
-    func updateNSView(_ view: InstanceIdentityControl,context: Context) {
+    func updateNSView(_ view: InstanceIdentityControl, context: Context) {
         view.activate = activate
         view.setAccessibilityElement(true)
         view.setAccessibilityRole(.button)
         view.setAccessibilityLabel(name)
         view.setAccessibilityHelp(hint)
-        view.setAccessibilityCustomActions([NSAccessibilityCustomAction(name: "Frame instance",handler: { [weak view] in view?.activate(true); return view != nil })])
+        view.setAccessibilityCustomActions([
+            NSAccessibilityCustomAction(
+                name: "Frame instance",
+                handler: { [weak view] in
+                    view?.activate(true)
+                    return view != nil
+                })
+        ])
     }
 }
 
@@ -104,30 +114,39 @@ final class InstanceIdentityControl: NSControl {
     var activate: (Bool) -> Void = { _ in }
     private var pressed = false
     override var acceptsFirstResponder: Bool { true }
-    override func mouseDown(with event: NSEvent) { pressed = true; window?.makeFirstResponder(self) }
+    override func mouseDown(with event: NSEvent) {
+        pressed = true
+        window?.makeFirstResponder(self)
+    }
     override func mouseUp(with event: NSEvent) {
         guard pressed else { return }
         pressed = false
-        guard bounds.contains(convert(event.locationInWindow,from: nil)) else { return }
+        guard bounds.contains(convert(event.locationInWindow, from: nil)) else { return }
         activate(event.clickCount > 1)
     }
     override func keyDown(with event: NSEvent) {
-        if event.keyCode == 36 || event.keyCode == 49 { if !event.isARepeat { activate(false) } }
-        else { super.keyDown(with: event) }
+        if event.keyCode == 36 || event.keyCode == 49 { if !event.isARepeat { activate(false) } } else { super.keyDown(with: event) }
     }
-    override func accessibilityPerformPress() -> Bool { activate(false); return true }
+    override func accessibilityPerformPress() -> Bool {
+        activate(false)
+        return true
+    }
 }
 
 extension DocumentSession {
     var selectionIdentity: SelectionIdentity? {
         if let player = scenePlayer.selected {
-            return SelectionIdentity(title: player.name,kind: "Player",detail: "A saved player profile. Inspect inventory, equipment and position; Save player writes this profile.")
+            return SelectionIdentity(
+                title: player.name, kind: "Player",
+                detail: "A saved player profile. Inspect inventory, equipment and position; Save player writes this profile.")
         }
         guard let editing else { return nil }
         if let selected = editing.selectionIdentity { return selected }
         if let source = editing.structure {
             let size = editing.documentBounds?.dimensions ?? source.bounds.dimensions
-            return SelectionIdentity(title: source.file.lastPathComponent,kind: "Structure",detail: "\(size.x) × \(size.y) × \(size.z) blocks. Select an object to inspect it, or choose Paint to build.")
+            return SelectionIdentity(
+                title: source.file.lastPathComponent, kind: "Structure",
+                detail: "\(size.x) × \(size.y) × \(size.z) blocks. Select an object to inspect it, or choose Paint to build.")
         }
         return nil
     }

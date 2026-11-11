@@ -1,110 +1,150 @@
-import TestSupport
-import DataEditing
-import Voxel
-import Meshing
-import MapsCore
-import FileIO
-import WorldModel
 import Concurrency
-import Formats
+import DataEditing
 import Document
-import WorldFiles
-@testable import Concurrency
-@testable import WorldModel
-import XCTest
+import FileIO
+import Formats
+import MapsCore
+import Meshing
 import Synchronization
+import TestSupport
+import Voxel
+import WorldFiles
+import WorldModel
+import XCTest
+
+@testable import Concurrency
 @testable import Shell
+@testable import WorldModel
 
 @MainActor final class PlayerSaveRecoveryTests: XCTestCase {
+    func testSaveAllKeepsASuccessfulWriteWhenCatalogReloadFails() async throws {
+        let scenario = try PlayerSaveScenario(nested: false)
+        defer { scenario.remove() }
+        let gate = PlayerReloadFailureGate()
+        let worker = WorkPool(name: "Save all reload failure", count: 1)
+        let session = PlayerSession(load: { world in
+            try await gate.beforeRead()
+            return try await worker.run { try PlayerStorage.catalog(world) }
+        })
+        session.world = scenario.world
+        await session.reload()
+        session.text = try SNBT.encode(scenario.updated)
+        let saving = Task { try await session.saveAll() }
+        await gate.waitUntilHeld()
+        await gate.release()
+        try await saving.value
+        XCTAssertTrue(session.status.contains("reloading failed"))
+        XCTAssertEqual(session.savedFiles, [SavedFileChange(file: scenario.file)])
+        XCTAssertFalse(session.hasUnsavedChanges)
+        XCTAssertFalse(session.isSaving)
+        try scenario.verify()
+    }
+
     func testFailedSaveReportsItsProfileWhileCancellationDoesNotCreateAnIssue() async throws {
-        for cancelled in [false,true] {
-            let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        for cancelled in [false, true] {
+            let scenario = try PlayerSaveScenario(nested: false)
+            defer { scenario.remove() }
             let issues = IssueLog(directory: nil)
-            let players = PlayerSession(issues: issues,write: { _,_ in
-                if cancelled { throw CancellationError() }
-                throw WorldError.invalid("Profile write is unavailable")
-            })
+            let players = PlayerSession(
+                issues: issues,
+                write: { _, _ in
+                    if cancelled { throw CancellationError() }
+                    throw WorldError.invalid("Profile write is unavailable")
+                })
             players.world = scenario.world
-            await players.reload(); await players.choose(scenario.player.id)
+            await players.reload()
+            await players.choose(scenario.player.id)
             players.text = try SNBT.encode(scenario.updated)
             let saved = await players.save()
-            XCTAssertFalse(saved); XCTAssertTrue(players.hasUnsavedChanges)
+            XCTAssertFalse(saved)
+            XCTAssertTrue(players.hasUnsavedChanges)
             if cancelled {
-                XCTAssertTrue(players.status.contains("cancelled")); XCTAssertTrue(issues.issues.isEmpty)
+                XCTAssertTrue(players.status.contains("cancelled"))
+                XCTAssertTrue(issues.issues.isEmpty)
             } else {
                 XCTAssertTrue(issues.issues.contains { $0.text.contains(scenario.player.id) && $0.text.contains("Profile write is unavailable") })
             }
-            XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
+            XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
             XCTAssertTrue(players.savedFiles.isEmpty)
         }
     }
 
     func testCleanProfileDoesNotReachTheWriterWithAnotherDirtyProfileOrAfterPendingInputIsSaved() async throws {
-        for nested in [false,true] {
-            let scenario = try PlayerSaveScenario(nested: nested,rich: true); defer { scenario.remove() }
+        for nested in [false, true] {
+            let scenario = try PlayerSaveScenario(nested: nested, rich: true)
+            defer { scenario.remove() }
             let otherID = "22345678-1234-1234-1234-123456789abc"
-            let other = scenario.world.appendingPathComponent("playerdata/"+otherID+".dat")
-            try FileManager.default.createDirectory(at: other.deletingLastPathComponent(),withIntermediateDirectories: true)
+            let other = scenario.world.appendingPathComponent("playerdata/" + otherID + ".dat")
+            try FileManager.default.createDirectory(at: other.deletingLastPathComponent(), withIntermediateDirectories: true)
             guard case .compound(var fields) = scenario.player.player else { return XCTFail("Player compound") }
             fields["DataVersion"] = .int(3955)
-            let otherBytes = try Deflater.encode(NBTWriter.encode(.compound(fields)),gzip: true)
+            let otherBytes = try Deflater.encode(NBTWriter.encode(.compound(fields)), gzip: true)
             try otherBytes.write(to: other)
-            let writes = Mutex([String]()),worker = WorkPool(name: "Profile write count",count: 1)
-            let players = PlayerSession(write: { player,text in
+            let writes = Mutex([String]())
+            let worker = WorkPool(name: "Profile write count", count: 1)
+            let players = PlayerSession(write: { player, text in
                 try await worker.run {
                     writes.withLock { $0.append(player.id) }
-                    return try PlayerStorage.save(player,SNBT.decode(text).preservingEmptyListTypes(from: player.player))
+                    return try PlayerStorage.save(player, SNBT.decode(text).preservingEmptyListTypes(from: player.player))
                 }
             })
             players.world = scenario.world
-            await players.reload(); await players.choose(scenario.player.id)
+            await players.reload()
+            await players.choose(scenario.player.id)
             let clean = await players.save()
-            XCTAssertTrue(clean,players.status)
+            XCTAssertTrue(clean, players.status)
             XCTAssertTrue(writes.withLock { $0.isEmpty })
             await players.choose(otherID)
-            players.text = players.text.replacingOccurrences(of: "42L",with: "43L")
+            players.text = players.text.replacingOccurrences(of: "42L", with: "43L")
             let otherDraft = players.text
             await players.choose(scenario.player.id)
             let stillClean = await players.save()
-            XCTAssertTrue(stillClean,players.status)
+            XCTAssertTrue(stillClean, players.status)
             XCTAssertTrue(writes.withLock { $0.isEmpty })
             XCTAssertTrue(players.hasUnsavedChanges)
-            XCTAssertEqual(players.draftText(for: otherID),otherDraft)
-            XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
-            let input = players.inventoryInput(for: scenario.player.id).editor(key: "Inventory",path: [],dataVersion: 3955)
+            XCTAssertEqual(players.draftText(for: otherID), otherDraft)
+            XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
+            let input = players.inventoryInput(for: scenario.player.id).editor(key: "Inventory", path: [], dataVersion: 3955)
             let stack = try XCTUnwrap(scenario.player.player["Inventory"]?.items.first { $0["Slot"] == .byte(3) })
-            input.choose(3,entries: [3:stack]); input.countText = "5"
+            input.choose(3, entries: [3: stack])
+            input.countText = "5"
             let quantitySaved = await players.save()
-            XCTAssertTrue(quantitySaved,players.status)
-            XCTAssertEqual(writes.withLock { $0 },[scenario.player.id])
+            XCTAssertTrue(quantitySaved, players.status)
+            XCTAssertEqual(writes.withLock { $0 }, [scenario.player.id])
             let properties = players.propertyInput(for: scenario.player.id)
-            await properties.refresh(players.text,player: true,dataVersion: 3955)
+            await properties.refresh(players.text, player: true, dataVersion: 3955)
             let health = try XCTUnwrap(properties.fields.first { $0.path == [.key("Health")] })
-            properties.edit("9.25",property: health)
+            properties.edit("9.25", property: health)
             let propertiesSaved = await players.save()
-            XCTAssertTrue(propertiesSaved,players.status)
-            XCTAssertEqual(writes.withLock { $0 },[scenario.player.id,scenario.player.id])
+            XCTAssertTrue(propertiesSaved, players.status)
+            XCTAssertEqual(writes.withLock { $0 }, [scenario.player.id, scenario.player.id])
             let again = await players.save()
-            XCTAssertTrue(again,players.status)
-            XCTAssertEqual(writes.withLock { $0.count },2)
+            XCTAssertTrue(again, players.status)
+            XCTAssertEqual(writes.withLock { $0.count }, 2)
             let saved = try XCTUnwrap(PlayerStorage.list(scenario.world).first { $0.id == scenario.player.id })
-            XCTAssertEqual(saved.player["Inventory"]?.items.first { $0["Slot"] == .byte(3) }?["count"],.int(5))
-            XCTAssertEqual(saved.player["Health"],.float(9.25))
-            XCTAssertEqual(saved.player["Foreign"],scenario.player.player["Foreign"])
-            XCTAssertEqual(players.draftText(for: otherID),otherDraft)
-            XCTAssertEqual(try Data(contentsOf: other),otherBytes)
+            XCTAssertEqual(saved.player["Inventory"]?.items.first { $0["Slot"] == .byte(3) }?["count"], .int(5))
+            XCTAssertEqual(saved.player["Health"], .float(9.25))
+            XCTAssertEqual(saved.player["Foreign"], scenario.player.player["Foreign"])
+            XCTAssertEqual(players.draftText(for: otherID), otherDraft)
+            XCTAssertEqual(try Data(contentsOf: other), otherBytes)
         }
     }
 
     func testFailureAfterWritingTheProfileKeepsItsReceiptAndCanRetry() async throws {
-        for nested in [false,true] {
-            let scenario = try PlayerSaveScenario(nested: nested,rich: true); defer { scenario.remove() }
-            let fired = Mutex(false),worker = WorkPool(name: "After profile installation",count: 1)
-            let session = PlayerSession(write: { player,text in
+        for nested in [false, true] {
+            let scenario = try PlayerSaveScenario(nested: nested, rich: true)
+            defer { scenario.remove() }
+            let fired = Mutex(false)
+            let worker = WorkPool(name: "After profile installation", count: 1)
+            let session = PlayerSession(write: { player, text in
                 try await worker.run {
-                    return try PlayerStorage.save(player,SNBT.decode(text).preservingEmptyListTypes(from: player.player)) { write in
+                    return try PlayerStorage.save(player, SNBT.decode(text).preservingEmptyListTypes(from: player.player)) { write in
                         try write.install()
-                        let fails = fired.withLock { value in if value { return false }; value = true; return true }
+                        let fails = fired.withLock { value in
+                            if value { return false }
+                            value = true
+                            return true
+                        }
                         if fails { throw WorldError.invalid("Injected failure after profile replacement") }
                     }
                 }
@@ -113,50 +153,59 @@ import Synchronization
             await session.reload()
             session.text = try SNBT.encode(scenario.updated)
             let saved = await session.save()
-            XCTAssertFalse(saved); XCTAssertTrue(session.hasUnsavedChanges)
+            XCTAssertFalse(saved)
+            XCTAssertTrue(session.hasUnsavedChanges)
             XCTAssertTrue(session.hasUnsavedChanges(for: scenario.player.id))
             XCTAssertNil(session.saveRestriction(for: session.selected))
-            XCTAssertEqual(session.savedFiles,[SavedFileChange(file: scenario.file)])
-            XCTAssertEqual(session.selected?.digest,try DurableFile.digest(scenario.file))
+            XCTAssertEqual(session.savedFiles, [SavedFileChange(file: scenario.file)])
+            XCTAssertEqual(session.selected?.digest, try DurableFile.digest(scenario.file))
             try scenario.verify()
             let retried = await session.save()
-            XCTAssertTrue(retried,session.status); XCTAssertFalse(session.hasUnsavedChanges)
-            XCTAssertEqual(session.saveRestriction(for: session.selected),"All changes are saved")
+            XCTAssertTrue(retried, session.status)
+            XCTAssertFalse(session.hasUnsavedChanges)
+            XCTAssertEqual(session.saveRestriction(for: session.selected), "All changes are saved")
             try scenario.verify()
         }
     }
 
     func testAnUneditableProfileKeepsHealthyPlayersAndItsFileIssue() async throws {
-        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let scenario = try PlayerSaveScenario(nested: false)
+        defer { scenario.remove() }
         let file = scenario.file.deletingLastPathComponent().appendingPathComponent("22345678-1234-1234-1234-123456789abc.dat")
         guard case .compound(var root) = scenario.player.root else { return XCTFail() }
         root["mod:measurement"] = .double(.nan)
-        let bytes = try Deflater.encode(NBTWriter.encode(.compound(root)),gzip: true)
+        let bytes = try Deflater.encode(NBTWriter.encode(.compound(root)), gzip: true)
         try bytes.write(to: file)
-        XCTAssertEqual(try PlayerStorage.catalog(scenario.world).items.count,2)
+        XCTAssertEqual(try PlayerStorage.catalog(scenario.world).items.count, 2)
         let session = PlayerSession()
         session.world = scenario.world
         let loaded = await session.reload()
-        XCTAssertTrue(loaded,session.status)
-        XCTAssertEqual(session.players.map(\.id),[scenario.player.id])
-        XCTAssertEqual(session.selected?.id,scenario.player.id)
+        XCTAssertTrue(loaded, session.status)
+        XCTAssertEqual(session.players.map(\.id), [scenario.player.id])
+        XCTAssertEqual(session.selected?.id, scenario.player.id)
         let selected = await session.choose("22345678-1234-1234-1234-123456789abc")
         XCTAssertFalse(selected)
-        XCTAssertEqual(session.selected?.id,scenario.player.id)
+        XCTAssertEqual(session.selected?.id, scenario.player.id)
         let issue = try XCTUnwrap(session.readIssues.first { $0.file.resolvingSymlinksInPath() == file.resolvingSymlinksInPath() })
         XCTAssertTrue(issue.description.contains(file.lastPathComponent))
-        XCTAssertTrue(issue.message.contains("Alex")); XCTAssertTrue(issue.message.contains("Non-finite"))
-        XCTAssertEqual(try Data(contentsOf: file),bytes)
-        XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
+        XCTAssertTrue(issue.message.contains("Alex"))
+        XCTAssertTrue(issue.message.contains("Non-finite"))
+        XCTAssertEqual(try Data(contentsOf: file), bytes)
+        XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
     }
 
     func testACompletedSaveCanBeSavedAgainWhenCatalogReloadFails() async throws {
-        for nested in [false,true] {
-            let scenario = try PlayerSaveScenario(nested: nested); defer { scenario.remove() }
-            let reads = Mutex(0),worker = WorkPool(name: "Player reload failure",count: 1)
+        for nested in [false, true] {
+            let scenario = try PlayerSaveScenario(nested: nested)
+            defer { scenario.remove() }
+            let reads = Mutex(0)
+            let worker = WorkPool(name: "Player reload failure", count: 1)
             let session = PlayerSession(load: { world in
                 try await worker.run {
-                    let count = reads.withLock { value in value += 1; return value }
+                    let count = reads.withLock { value in
+                        value += 1
+                        return value
+                    }
                     if count == 2 { throw WorldError.invalid("Catalog temporarily unavailable") }
                     return try PlayerStorage.catalog(world)
                 }
@@ -165,25 +214,26 @@ import Synchronization
             await session.reload()
             session.text = try SNBT.encode(scenario.updated)
             let saved = await session.save()
-            XCTAssertTrue(saved,session.status)
+            XCTAssertTrue(saved, session.status)
             XCTAssertTrue(session.status.contains("reloading failed"))
-            XCTAssertEqual(session.savedFiles,[SavedFileChange(file: scenario.file)])
+            XCTAssertEqual(session.savedFiles, [SavedFileChange(file: scenario.file)])
             XCTAssertFalse(session.hasUnsavedChanges)
-            XCTAssertEqual(session.selected?.digest,try DurableFile.digest(scenario.file))
-            let updated = try InventoryEditing.update(scenario.updated,slot: 3,item: "minecraft:diamond",count: 13,dataVersion: 3955,key: "Inventory")
+            XCTAssertEqual(session.selected?.digest, try DurableFile.digest(scenario.file))
+            let updated = try InventoryEditing.update(scenario.updated, slot: 3, item: "minecraft:diamond", count: 13, dataVersion: 3955, key: "Inventory")
             session.text = try SNBT.encode(updated)
             let retried = await session.save()
-            XCTAssertTrue(retried,session.status)
+            XCTAssertTrue(retried, session.status)
             XCTAssertFalse(session.hasUnsavedChanges)
-            XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.player,updated)
-            XCTAssertEqual(session.savedFiles.count,1)
+            XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.player, updated)
+            XCTAssertEqual(session.savedFiles.count, 1)
         }
     }
 
     func testNewInputSurvivesReloadFailureAfterItsEarlierVersionWasSaved() async throws {
-        let scenario = try PlayerSaveScenario(nested: false,rich: true); defer { scenario.remove() }
+        let scenario = try PlayerSaveScenario(nested: false, rich: true)
+        defer { scenario.remove() }
         let gate = PlayerReloadFailureGate()
-        let worker = WorkPool(name: "Delayed player reload",count: 1)
+        let worker = WorkPool(name: "Delayed player reload", count: 1)
         let session = PlayerSession(load: { world in
             try await gate.beforeRead()
             return try await worker.run { try PlayerStorage.catalog(world) }
@@ -193,32 +243,38 @@ import Synchronization
         session.text = try SNBT.encode(scenario.updated)
         let saving = Task { await session.save() }
         await gate.waitUntilHeld()
-        let updated = try InventoryEditing.update(scenario.updated,slot: 3,item: "minecraft:diamond",count: 14,dataVersion: 3955,key: "Inventory")
+        let updated = try InventoryEditing.update(scenario.updated, slot: 3, item: "minecraft:diamond", count: 14, dataVersion: 3955, key: "Inventory")
         let text = try SNBT.encode(updated)
         session.text = text
         await gate.release()
         let saved = await saving.value
-        XCTAssertTrue(saved,session.status)
-        XCTAssertEqual(session.text,text); XCTAssertTrue(session.hasUnsavedChanges)
-        XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.player,scenario.updated)
+        XCTAssertTrue(saved, session.status)
+        XCTAssertEqual(session.text, text)
+        XCTAssertTrue(session.hasUnsavedChanges)
+        XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.player, scenario.updated)
         let reloaded = await session.reload()
-        XCTAssertTrue(reloaded); XCTAssertEqual(session.text,text)
+        XCTAssertTrue(reloaded)
+        XCTAssertEqual(session.text, text)
         let retried = await session.save()
-        XCTAssertTrue(retried,session.status)
+        XCTAssertTrue(retried, session.status)
         XCTAssertFalse(session.hasUnsavedChanges)
-        XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.player,updated)
+        XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.player, updated)
     }
 }
 
 private actor PlayerReloadFailureGate {
     private var reads = 0
-    private var held: CheckedContinuation<Void,Never>?
-    private var waiters: [CheckedContinuation<Void,Never>] = []
+    private var held: CheckedContinuation<Void, Never>?
+    private var waiters: [CheckedContinuation<Void, Never>] = []
 
     func beforeRead() async throws {
         reads += 1
         guard reads == 2 else { return }
-        await withCheckedContinuation { held = $0; waiters.forEach { $0.resume() }; waiters.removeAll() }
+        await withCheckedContinuation {
+            held = $0
+            for waiter in waiters { waiter.resume() }
+            waiters.removeAll()
+        }
         throw WorldError.invalid("Catalog temporarily unavailable")
     }
 
@@ -227,5 +283,8 @@ private actor PlayerReloadFailureGate {
         await withCheckedContinuation { waiters.append($0) }
     }
 
-    func release() { held?.resume(); held = nil }
+    func release() {
+        held?.resume()
+        held = nil
+    }
 }

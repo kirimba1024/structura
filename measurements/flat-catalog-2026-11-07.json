@@ -1,0 +1,116 @@
+{
+  "date": "2026-11-07",
+  "scope": "One shared resource grid inside Blocks, Items, Creatures and World effects; no nested Creative tabs or category state.",
+  "head": "137c71247df777094a1aa709912a6df470cf9b52",
+  "source_sha256": {
+    "Modules/Engine/Assets/Sources/ResourceCatalogIndex.swift": "7324ce861a3c26b65f30053bb912ab7c5116f8b4fef2faefe1a73faa68123621",
+    "Modules/Engine/Assets/Tests/ResourceCatalogIndexTests.swift": "e896830c452c95cd2d828339964d160de2b6812a8745dcabf0175ab8699dd10b",
+    "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "8d2aa0bd7146a6bc76d61c978c62fcff0ce81743a8d480bc6ad0bf886230e910",
+    "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift": "77c56d6767e9600b03d10968b745611f68c541bfe7cc7ad62d5b6385f9825461",
+    "Modules/UI/DataUI/Sources/ResourcePicker.swift": "5ddf83b7e65f761fbd943b4ddd98549c966fea76ae3e3a5eadc6c13e16c698cb",
+    "Modules/Shell/Sources/App/ScenePalette.swift": "d5927e1863e21723087c086973830dda6a5f98123de2bc650fba3be511f68df6",
+    "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "f5381526ca6b297d29f274d142208f73d9c7a80a161472836bcf0a2ae225d44f",
+    "Modules/Shell/Tests/ResourceBrowserWorkflowTests.swift": "b38176ce6b205120541b79abd3a961b2cfccbb15d5ea641c4b16e0044efa3a9b",
+    "Modules/Shell/Tests/ResourceCatalogBrowsingTests.swift": "722979c909125530fd6be2df65777515802ae8ee1cea404c22a1da66ed45a353",
+    "Modules/Shell/Tests/NativeResourceCatalogTests.swift": "fa01ba02908f645b731efe597f6215ff035bb725639c57de62ccddcff0409e44",
+    "Modules/Shell/Tests/WikiCatalogIconTests.swift": "896bc27bd50bcf049b5144dbbbf97931b3af1146695daaff6f9a70aa94352b66",
+    "Modules/Shell/Tests/WikiSearchCoverageTests.swift": "a690cbf16ce4fa037144173599195200e32de10e330b96e802cb2bc8b5a21ce4",
+    "Modules/Shell/Tests/WikiArticleTests.swift": "1dc9477495314608868f1c6353c1defff504dc7b774c4b54ea3c44d265fb6fcd",
+    "Modules/Shell/Tests/WikiEditorialTests.swift": "55f5e3b6bcbb29ed5ffacc04bc75ac5af7c3e2fc040c9a2eff6d22866f4c2d22"
+  },
+  "checks": {
+    "initial_targeted": {
+      "run": "20261107T093459.535178Z-280af1",
+      "pid": 60037,
+      "source_sha256": "7f1c4931dba3ffa7b278dd70438cda8e2be1bb0ca67e378aba84b3f4cd277d71",
+      "command": "SDKROOT=/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk ./dev test ResourceCatalogIndexTests ResourceBrowserWorkflowTests ResourceCatalogBrowsingTests ResourceCatalogDensityTests NativeResourceCatalogTests WikiCatalogIconTests WikiSearchCoverageTests WikiArticleTests WikiEditorialTests EditorInteractionHistoryTests",
+      "package_passed": 3,
+      "ui_passed": 59,
+      "ui_failed": 4,
+      "failures": "One item-vs-placed-block order expectation and three assertions about unified UI history were corrected; document revision and file bytes stayed unchanged.",
+      "global_sources_unchanged": false,
+      "retention": "Original run removed by the shared five-report retention."
+    },
+    "corrected_tests": {
+      "run": "20261107T100844.546734Z-bd03b2",
+      "pid": 71076,
+      "command": "test NativeResourceCatalogTests/testOneCatalogKeepsTheEntireClientOrderAcrossPagesAndKindFilters WikiArticleTests/testBackAndEscapeReturnThroughArticlesAndKeepTheIndexSearchAndPage WikiArticleTests/testBookRouteIsLocalWithoutHTTPRequestOrDocumentEditAndBusyCannotFallBackToBrowser WikiSearchCoverageTests/testGlobalMobSearchAndPagedCatalogSurviveWikiBackWithoutDocumentChanges",
+      "source_sha256": "f4a43ec9b49907d474d38276f6d3e2e2d19a74f5ea75e947c25ed8bce99dad5d",
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 4,
+        "passedTests": 4,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "global_status": "changed",
+      "global_sources_unchanged": false,
+      "changed_sources_outside_scope": [
+        "Modules/Engine/Meshing/Sources/ArticulatedModel.swift",
+        "Modules/Engine/Meshing/Sources/SelectionModel.swift",
+        "Modules/Engine/Meshing/Sources/SurfaceMesh.swift",
+        "Modules/Engine/WorldModel/Sources/EntityPartMotion.swift",
+        "Modules/Features/Analysis/Composition/IsolateProjectionPanel.swift",
+        "Modules/Features/Analysis/Composition/SelectionModelView.swift",
+        "Modules/Features/Editing/Sources/IsolateProjections.swift",
+        "Modules/Shell/Sources/App/DocumentSession.swift",
+        "Modules/Shell/Sources/App/MetalViewport.swift"
+      ],
+      "log": "build/dev/runs/20261107T100844.546734Z-bd03b2/tests.log"
+    },
+    "static": [
+      "swift-format lint --strict: passed",
+      "swiftc -frontend -parse: passed",
+      "git diff --check for scoped files: passed",
+      "agent-map.py --check: passed"
+    ],
+    "quick": {
+      "status": "shared_pre_commit_passed",
+      "run": "20261107T103731.149120Z-a76ee8",
+      "pid": 80431,
+      "command": "STRUCTURA_FORMAT_STAGED=1 ./dev check --quick",
+      "source_sha256": "077ee26a0f4be994ebead6228e3eb5e55556ec99f5c141e680fe03a2eb5019c3",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed"
+        },
+        {
+          "name": "swift-format",
+          "status": "passed"
+        },
+        {
+          "name": "architecture",
+          "status": "passed"
+        },
+        {
+          "name": "module-map",
+          "status": "passed"
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed"
+        }
+      ],
+      "commit": "9018870f",
+      "catalog_hashes_still_match": true,
+      "format_scope": "Pre-commit formats staged files; all fourteen scoped catalog files also passed strict lint separately.",
+      "later_working_tree_quick": {
+        "run": "20261107T104340.476751Z-3fe352",
+        "status": "failed",
+        "source_sha256": "fa817e034c44d657734da02dd36ac1005012e37dadf032aaf1afc4a42ae18caf",
+        "failed_step": "swift-format",
+        "files_outside_catalog": [
+          "Modules/Engine/Assets/Sources/EntityAnimationLibrary.swift",
+          "Modules/Engine/Meshing/Sources/EntityModelParts.swift",
+          "Modules/Engine/Meshing/Sources/EntityWalkMotion.swift",
+          "Modules/Engine/Meshing/Sources/SavedAnimalPose.swift",
+          "Modules/Engine/Meshing/Sources/SelectionModel.swift"
+        ]
+      }
+    }
+  },
+  "limits": "No claim of one unchanged whole-repository snapshot: other chats modified sources during both runs. Scoped catalog source files were unchanged during the four-test repeat. Offscreen layout checks passed at 304 and 416 pt; no application window or live input-to-present measurement."
+}

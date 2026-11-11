@@ -6,7 +6,6 @@ import Formats
 import MapsCore
 import Meshing
 import PixelUI
-import Rendering
 import SwiftUI
 import WorldModel
 import XCTest
@@ -74,12 +73,15 @@ import XCTest
         let editing = try XCTUnwrap(session.editing)
         let before = await editing.document.snapshot().stateDigest
         XCTAssertNil(editing.selectedEntity)
+        XCTAssertEqual(ModelPlayback.clips(entity: nil, idleAvailable: true, reduceMotion: false), [.still])
         session.modelPlayback.select(.idle, at: 0)
+        XCTAssertFalse(session.modelPlayback.isAnimating(in: editing, at: 1))
         let viewport = MetalViewport(session: session)
         let frame = viewport.sceneFrame(
             texture: try SceneCapture.texture(in: session),
             camera: CameraSnapshot(position: .zero, forward: SIMD3(0, 0, 1), aspect: 1, inputAt: nil))
         XCTAssertFalse(frame.animatedEntities)
+        XCTAssertNil(frame.animatedEntity)
         session.selectModelClip(.idle)
         await session.modelPlayback.preparation.wait()
         XCTAssertEqual(session.modelPlayback.clip, .still)

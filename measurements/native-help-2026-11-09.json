@@ -1,0 +1,959 @@
+{
+  "date": "2026-11-09",
+  "block": "RAILS06-09 native control tooltips",
+  "status": "closed_automatic",
+  "decision": "docs/decisions/0502-native-control-tooltips.md",
+  "implementation": {
+    "native_api": "NSView.toolTip",
+    "removed": [
+      "target registry and priority",
+      "tracking areas",
+      "300 ms timer and task",
+      "event monitor and focus notifications",
+      "custom tooltip card and placement"
+    ],
+    "preserved": [
+      "control rectangles and hit-test transparency",
+      "short action text and unavailable reason",
+      "accessibilityHelp and accessibilityHint",
+      "covered-control suppression",
+      "native hintPopover form"
+    ],
+    "compatibility": "hoverHints() remains an identity modifier without state"
+  },
+  "snapshot": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "kind": "incremental diff against pre-block working files, not a clean HEAD diff",
+    "patch": {
+      "path": "measurements/native-help-2026-11-09.patch",
+      "bytes": 51461,
+      "sha256": "a2f1c17d779913db795d25552fe0eb59fb64e3cbb90d320c213238d9c030a85e",
+      "files": {
+        "Modules/Shell/Tests/ControlContractTests.swift": {
+          "before_sha256": "86d85e2ac69331f3a84d2d05ba04bf09c7cad95d9ec270e37a7464bfdc534f70",
+          "after_sha256": "473dd62c4d5685469f9e667ed2fd3443a014b08d269bb9eeb4cfc7b47a3a5360",
+          "before_lines": 181,
+          "after_lines": 178
+        },
+        "Modules/Shell/Tests/HoverHintLifetimeTests.swift": {
+          "before_sha256": "714b7a352a71e4f3f96886383e60d6a4ca87f142ed1e0295b5f783765bdf038c",
+          "after_sha256": "53a4662a9437206a0f53a9ada2fb8aaec6ebe5b6ce16a432975b4bd72a969518",
+          "before_lines": 123,
+          "after_lines": 128
+        },
+        "Modules/Shell/Tests/InterfaceTests.swift": {
+          "before_sha256": "48c930e480f0637e53a81b58a1a193f9a74d3cb8da733d9100efd1c67971ade1",
+          "after_sha256": "bc33bcbd3990840b7fa0bb6f4bb654abf97c21bbbc5a5ff9218b6aef4e4a950f",
+          "before_lines": 3376,
+          "after_lines": 3359
+        },
+        "Modules/UI/PixelUI/Sources/HoverHint.swift": {
+          "before_sha256": "f91a148a68308ccf433a1f6becae83b422723e1c8dba0a07fd62adeb6b8bc9a9",
+          "after_sha256": "92aeeb13d833f73a852493891e948f140a9e3bd2b86eb68cf7dbd449d917a041",
+          "before_lines": 299,
+          "after_lines": 76
+        },
+        "Modules/UI/PixelUI/Sources/IconActionButton.swift": {
+          "before_sha256": "c8dd2f3ba2f57d80614686782bba7006d6d4392c36f5f137fa232b4f7add8cda",
+          "after_sha256": "727e45408332bc0cd75271b2883af0c1c53792904859f88e24e972ab12e44950",
+          "before_lines": 124,
+          "after_lines": 124
+        }
+      }
+    },
+    "final_source_sha256": "e51e4204917af68d6308fdb8b6c3147a202d38d20fbbedf50348e9b4a843a556"
+  },
+  "verification": [
+    {
+      "command": "test HoverHintLifetimeTests InterfaceTests/testCoveredControlsClearNativeHintsAndKeepTheCurrentControl InterfaceTests/testButtonAndContainerKeepNativeHelpOnTheirOwnRectangles InterfaceTests/testNativeHelpExplainsUnavailableIconsWithoutInterceptingInput ControlContractTests",
+      "status": "failed",
+      "pid": 83770,
+      "seconds": 72.332,
+      "started_utc": "20261109T090415.483070Z",
+      "source_sha256": "30b3e7684523d96ff760d9db95bf7be677d1772d553e2a82baf8cfa8424847dd",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "directory": "<PROJECT>/build/dev/runs/20261109T090415.483070Z-4e4fb2",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261109T090415.483070Z-4e4fb2/debug.xcresult",
+            "-only-testing:StructuraTests/ControlContractTests",
+            "-only-testing:StructuraTests/HoverHintLifetimeTests",
+            "-only-testing:StructuraTests/InterfaceTests/testButtonAndContainerKeepNativeHelpOnTheirOwnRectangles",
+            "-only-testing:StructuraTests/InterfaceTests/testCoveredControlsClearNativeHintsAndKeepTheCurrentControl",
+            "-only-testing:StructuraTests/InterfaceTests/testNativeHelpExplainsUnavailableIconsWithoutInterceptingInput",
+            "test"
+          ],
+          "status": "failed",
+          "pid": 83781,
+          "seconds": 72.014,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 13,
+            "passedTests": 12,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertGreaterThan failed: (\"0\") is not greater than (\"20\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 4,
+                "testIdentifierString": "ControlContractTests/testToggleSelectionAndDisabledStateKeepTheirSizeAndReadableColors()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ControlContractTests/testToggleSelectionAndDisabledStateKeepTheirSizeAndReadableColors",
+                "testName": "testToggleSelectionAndDisabledStateKeepTheirSizeAndReadableColors()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T090415.483070Z-4e4fb2/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test HoverHintLifetimeTests ControlContractTests/testNativeToggleStatesKeepTheirSizeAndVisibleLabels",
+      "status": "passed",
+      "pid": 83996,
+      "seconds": 9.725,
+      "started_utc": "20261109T090717.827115Z",
+      "source_sha256": "551a96158e2c4364077c20721e59e8114bfd375522928ab88e541e913583eba2",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "directory": "<PROJECT>/build/dev/runs/20261109T090717.827115Z-7cb347",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261109T090717.827115Z-7cb347/debug.xcresult",
+            "-only-testing:StructuraTests/ControlContractTests/testNativeToggleStatesKeepTheirSizeAndVisibleLabels",
+            "-only-testing:StructuraTests/HoverHintLifetimeTests",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 84008,
+          "seconds": 9.429,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T090717.827115Z-7cb347/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test chrome InterfaceTests HoverHintLifetimeTests ControlContractTests DesktopAppearanceTests HoverStatusTests",
+      "status": "failed",
+      "pid": 84071,
+      "seconds": 342.801,
+      "started_utc": "20261109T090825.628976Z",
+      "source_sha256": "551a96158e2c4364077c20721e59e8114bfd375522928ab88e541e913583eba2",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "directory": "<PROJECT>/build/dev/runs/20261109T090825.628976Z-bc39fa",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261109T090825.628976Z-bc39fa/debug.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/ControlContractTests",
+            "-only-testing:StructuraTests/DesktopAppearanceTests",
+            "-only-testing:StructuraTests/HoverHintLifetimeTests",
+            "-only-testing:StructuraTests/HoverStatusTests",
+            "-only-testing:StructuraTests/InspectorPresentationTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "test"
+          ],
+          "status": "failed",
+          "pid": 84081,
+          "seconds": 342.489,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 144,
+            "passedTests": 137,
+            "failedTests": 6,
+            "skippedTests": 1,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 48,
+                "testIdentifierString": "InterfaceTests/testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible",
+                "testName": "testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible()"
+              },
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"HoverHintTarget\" - History state 80 at (1040.0, 480.0)",
+                "targetName": "StructuraTests",
+                "testIdentifier": 62,
+                "testIdentifierString": "InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+                "testName": "testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 70,
+                "testIdentifierString": "InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate",
+                "testName": "testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 73,
+                "testIdentifierString": "InterfaceTests/testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes",
+                "testName": "testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes()"
+              },
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"HoverHintTarget\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 85,
+                "testIdentifierString": "InterfaceTests/testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize",
+                "testName": "testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize()"
+              },
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"HoverHintTarget\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 106,
+                "testIdentifierString": "InterfaceTests/testSearchKeepsModePaddingAndPutsItsOwnActionsBelowTheModes()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testSearchKeepsModePaddingAndPutsItsOwnActionsBelowTheModes",
+                "testName": "testSearchKeepsModePaddingAndPutsItsOwnActionsBelowTheModes()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T090825.628976Z-bc39fa/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test InterfaceTests/testSearchKeepsModePaddingAndPutsItsOwnActionsBelowTheModes InterfaceTests/testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate InterfaceTests/testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible",
+      "status": "passed",
+      "pid": 84268,
+      "seconds": 42.325,
+      "started_utc": "20261109T091724.510423Z",
+      "source_sha256": "2c85ab14285d6d0dc358fcf50aa5e0619462b55730edec9903aa06815c880538",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "directory": "<PROJECT>/build/dev/runs/20261109T091724.510423Z-170a96",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261109T091724.510423Z-170a96/debug.xcresult",
+            "-only-testing:StructuraTests/InterfaceTests/testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible",
+            "-only-testing:StructuraTests/InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+            "-only-testing:StructuraTests/InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate",
+            "-only-testing:StructuraTests/InterfaceTests/testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes",
+            "-only-testing:StructuraTests/InterfaceTests/testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize",
+            "-only-testing:StructuraTests/InterfaceTests/testSearchKeepsModePaddingAndPutsItsOwnActionsBelowTheModes",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 84279,
+          "seconds": 42.024,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T091724.510423Z-170a96/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test chrome InterfaceTests HoverHintLifetimeTests ControlContractTests DesktopAppearanceTests HoverStatusTests",
+      "status": "passed",
+      "pid": 84332,
+      "seconds": 349.185,
+      "started_utc": "20261109T091830.667986Z",
+      "source_sha256": "2c85ab14285d6d0dc358fcf50aa5e0619462b55730edec9903aa06815c880538",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "directory": "<PROJECT>/build/dev/runs/20261109T091830.667986Z-f3aa9b",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261109T091830.667986Z-f3aa9b/debug.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/ControlContractTests",
+            "-only-testing:StructuraTests/DesktopAppearanceTests",
+            "-only-testing:StructuraTests/HoverHintLifetimeTests",
+            "-only-testing:StructuraTests/HoverStatusTests",
+            "-only-testing:StructuraTests/InspectorPresentationTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 84342,
+          "seconds": 348.868,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 144,
+            "passedTests": 143,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T091830.667986Z-f3aa9b/tests.log"
+        }
+      ],
+      "selected_source_sha256": {
+        "Modules/UI/PixelUI/Sources/HoverHint.swift": "92aeeb13d833f73a852493891e948f140a9e3bd2b86eb68cf7dbd449d917a041",
+        "Modules/UI/PixelUI/Sources/IconActionButton.swift": "727e45408332bc0cd75271b2883af0c1c53792904859f88e24e972ab12e44950",
+        "Modules/Shell/Tests/InterfaceTests.swift": "228ebe79693b05a004a6348496c177113b96d810259045e78ac1610d8408390d"
+      }
+    },
+    {
+      "command": "test chrome InterfaceTests HoverHintLifetimeTests ControlContractTests DesktopAppearanceTests HoverStatusTests --configuration Release",
+      "status": "failed",
+      "pid": 84453,
+      "seconds": 501.515,
+      "started_utc": "20261109T092439.038690Z",
+      "source_sha256": "2c85ab14285d6d0dc358fcf50aa5e0619462b55730edec9903aa06815c880538",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "directory": "<PROJECT>/build/dev/runs/20261109T092439.038690Z-ac4c59",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261109T092439.038690Z-ac4c59/release.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/ControlContractTests",
+            "-only-testing:StructuraTests/DesktopAppearanceTests",
+            "-only-testing:StructuraTests/HoverHintLifetimeTests",
+            "-only-testing:StructuraTests/HoverStatusTests",
+            "-only-testing:StructuraTests/InspectorPresentationTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "test"
+          ],
+          "status": "failed",
+          "pid": 84463,
+          "seconds": 501.134,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 144,
+            "passedTests": 141,
+            "failedTests": 2,
+            "skippedTests": 1,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest. libsystem_c.dylib: abort() called",
+                "targetName": "StructuraTests",
+                "testIdentifier": 91,
+                "testIdentifierString": "InterfaceTests/testPointReadFailureIsVisibleOnTheExpandedMap()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testPointReadFailureIsVisibleOnTheExpandedMap",
+                "testName": "testPointReadFailureIsVisibleOnTheExpandedMap()"
+              },
+              {
+                "failureText": "Crash: xctest. libsystem_c.dylib: abort() called",
+                "targetName": "StructuraTests",
+                "testIdentifier": 92,
+                "testIdentifierString": "InterfaceTests/testPointReadFailureIsVisibleOnTheMinimap()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testPointReadFailureIsVisibleOnTheMinimap",
+                "testName": "testPointReadFailureIsVisibleOnTheMinimap()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T092439.038690Z-ac4c59/tests.log"
+        }
+      ],
+      "selected_source_sha256": {
+        "Modules/UI/PixelUI/Sources/HoverHint.swift": "92aeeb13d833f73a852493891e948f140a9e3bd2b86eb68cf7dbd449d917a041",
+        "Modules/UI/PixelUI/Sources/IconActionButton.swift": "727e45408332bc0cd75271b2883af0c1c53792904859f88e24e972ab12e44950",
+        "Modules/Shell/Tests/InterfaceTests.swift": "228ebe79693b05a004a6348496c177113b96d810259045e78ac1610d8408390d"
+      }
+    },
+    {
+      "command": "test InterfaceTests/testPointReadFailureIsVisibleOnTheExpandedMap InterfaceTests/testPointReadFailureIsVisibleOnTheMinimap --configuration Release",
+      "status": "passed",
+      "pid": 84747,
+      "seconds": 134.837,
+      "started_utc": "20261109T093610.754105Z",
+      "source_sha256": "e51e4204917af68d6308fdb8b6c3147a202d38d20fbbedf50348e9b4a843a556",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "directory": "<PROJECT>/build/dev/runs/20261109T093610.754105Z-80f66a",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261109T093610.754105Z-80f66a/release.xcresult",
+            "-only-testing:StructuraTests/InterfaceTests/testPointReadFailureIsVisibleOnTheExpandedMap",
+            "-only-testing:StructuraTests/InterfaceTests/testPointReadFailureIsVisibleOnTheMinimap",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 84758,
+          "seconds": 134.381,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T093610.754105Z-80f66a/tests.log"
+        }
+      ],
+      "selected_source_sha256": {
+        "Modules/UI/PixelUI/Sources/HoverHint.swift": "92aeeb13d833f73a852493891e948f140a9e3bd2b86eb68cf7dbd449d917a041",
+        "Modules/UI/PixelUI/Sources/IconActionButton.swift": "727e45408332bc0cd75271b2883af0c1c53792904859f88e24e972ab12e44950",
+        "Modules/Shell/Tests/InterfaceTests.swift": "bc33bcbd3990840b7fa0bb6f4bb654abf97c21bbbc5a5ff9218b6aef4e4a950f"
+      }
+    },
+    {
+      "command": "test HoverHintLifetimeTests InterfaceTests/testPointReadFailureIsVisibleOnTheExpandedMap InterfaceTests/testPointReadFailureIsVisibleOnTheMinimap --asan",
+      "status": "passed",
+      "pid": 84831,
+      "seconds": 110.87,
+      "started_utc": "20261109T093907.193390Z",
+      "source_sha256": "e51e4204917af68d6308fdb8b6c3147a202d38d20fbbedf50348e9b4a843a556",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "directory": "<PROJECT>/build/dev/runs/20261109T093907.193390Z-780f38",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261109T093907.193390Z-780f38/debug-asan.xcresult",
+            "-only-testing:StructuraTests/HoverHintLifetimeTests",
+            "-only-testing:StructuraTests/InterfaceTests/testPointReadFailureIsVisibleOnTheExpandedMap",
+            "-only-testing:StructuraTests/InterfaceTests/testPointReadFailureIsVisibleOnTheMinimap",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 84841,
+          "seconds": 110.567,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T093907.193390Z-780f38/tests.log"
+        }
+      ],
+      "selected_source_sha256": {
+        "Modules/UI/PixelUI/Sources/HoverHint.swift": "92aeeb13d833f73a852493891e948f140a9e3bd2b86eb68cf7dbd449d917a041",
+        "Modules/UI/PixelUI/Sources/IconActionButton.swift": "727e45408332bc0cd75271b2883af0c1c53792904859f88e24e972ab12e44950",
+        "Modules/Shell/Tests/InterfaceTests.swift": "bc33bcbd3990840b7fa0bb6f4bb654abf97c21bbbc5a5ff9218b6aef4e4a950f"
+      }
+    },
+    {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 85347,
+      "seconds": 50.438,
+      "started_utc": "20261109T094243.218665Z",
+      "source_sha256": "e51e4204917af68d6308fdb8b6c3147a202d38d20fbbedf50348e9b4a843a556",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "directory": "<PROJECT>/build/dev/runs/20261109T094243.218665Z-c5797c",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "pid": 85355,
+          "seconds": 0.033,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T094243.218665Z-c5797c/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "pid": 85359,
+          "seconds": 26.623,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T094243.218665Z-c5797c/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "pid": 86777,
+          "seconds": 6.638,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T094243.218665Z-c5797c/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "pid": 86778,
+          "seconds": 0.132,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T094243.218665Z-c5797c/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "pid": 86781,
+          "seconds": 16.828,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T094243.218665Z-c5797c/tool-tests.log"
+        }
+      ],
+      "python_test_summary": [
+        "Ran 239 tests in 16.742s",
+        "OK"
+      ]
+    }
+  ],
+  "resources": {
+    "free_bytes": 152780800000,
+    "build_bytes": 14666571776
+  },
+  "final_coverage": {
+    "debug_full": {
+      "passed": 143,
+      "skipped": 1
+    },
+    "release_full_before_test_harness_fix": {
+      "passed": 141,
+      "failed": 2,
+      "skipped": 1
+    },
+    "release_after_test_harness_fix": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "asan_final": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "skip": "WorkspaceToolDockTests/testCapturePinnedPlacementWorkflow needs opt-in STRUCTURA_INTERFACE_SNAPSHOTS",
+    "source_scope": "Production tooltip files are byte-identical in broad Debug, broad Release, targeted Release and final ASan; selected per-run hashes are retained. Only the two map test helpers changed after the broad run. The full Release suite was not rerun after that test-only adjustment.",
+    "quick": "passed"
+  },
+  "initial_failures": {
+    "checkbox": "Old exact custom ink-color ImageRenderer check replaced with native view rendering, label visibility and selected-state comparison at 1x/2x.",
+    "interface_tests": "Six stale fixtures/expectations: binary Search scope, explicitly expanded DisclosureGroup, document versus UI history, and History status prepared after UI flush; all six passed a targeted Debug run before the full Debug pass.",
+    "release_runtime": {
+      "diagnosis": "SIGABRT in Swift concurrency task deallocation; exact compiler defect not established. Synchronous fixture preparation separated from async UI check, large scenario/camera values held in existing AsyncTestCheckpoint. All assertions and operations retained; both tests passed Release and ASan.",
+      "diagnostics": [
+        {
+          "file": "xctest-2026-11-09-123012.ips",
+          "sha256": "a5c87c4c5959808479cdc5b2603c90b729720ba2b9fe211bae54521d28f9a959",
+          "exception": {
+            "codes": "0x0000000000000000, 0x0000000000000000",
+            "rawCodes": [
+              0,
+              0
+            ],
+            "type": "EXC_CRASH",
+            "signal": "SIGABRT"
+          },
+          "termination": {
+            "flags": 0,
+            "code": 6,
+            "namespace": "SIGNAL",
+            "indicator": "Abort trap: 6",
+            "byProc": "xctest",
+            "byPid": 84613
+          },
+          "frames": [
+            {
+              "symbol": "__pthread_kill",
+              "image": "libsystem_kernel.dylib",
+              "image_uuid": "local-id-c96a0774f4a3",
+              "offset": 38480
+            },
+            {
+              "symbol": "pthread_kill",
+              "image": "libsystem_pthread.dylib",
+              "image_uuid": "local-id-4aeaeec5c2c5",
+              "offset": 26976
+            },
+            {
+              "symbol": "abort",
+              "image": "libsystem_c.dylib",
+              "image_uuid": "local-id-b4d2ca1c1f86",
+              "offset": 504960
+            },
+            {
+              "symbol": "swift::swift_Concurrency_fatalErrorv(unsigned int, char const*, char*)",
+              "image": "libswift_Concurrency.dylib",
+              "image_uuid": "local-id-e53419a3b4ce",
+              "offset": 495600
+            },
+            {
+              "symbol": "swift::swift_Concurrency_fatalError(unsigned int, char const*, ...)",
+              "image": "libswift_Concurrency.dylib",
+              "image_uuid": "local-id-e53419a3b4ce",
+              "offset": 495632
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "libswift_Concurrency.dylib",
+              "image_uuid": "local-id-e53419a3b4ce",
+              "offset": 496188
+            },
+            {
+              "symbol": "swift_task_dealloc",
+              "image": "libswift_Concurrency.dylib",
+              "image_uuid": "local-id-e53419a3b4ce",
+              "offset": 61288
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 3759208
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 55437
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 55437
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 55437
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 53333
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 55437
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 189033
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 55437
+            },
+            {
+              "symbol": "completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*)",
+              "image": "libswift_Concurrency.dylib",
+              "image_uuid": "local-id-e53419a3b4ce",
+              "offset": 56641
+            }
+          ]
+        },
+        {
+          "file": "xctest-2026-11-09-123015.ips",
+          "sha256": "a879aaa99914a77c538df55ede573ee07fe3eefaeb098412ee22d6eab056595c",
+          "exception": {
+            "codes": "0x0000000000000000, 0x0000000000000000",
+            "rawCodes": [
+              0,
+              0
+            ],
+            "type": "EXC_CRASH",
+            "signal": "SIGABRT"
+          },
+          "termination": {
+            "flags": 0,
+            "code": 6,
+            "namespace": "SIGNAL",
+            "indicator": "Abort trap: 6",
+            "byProc": "xctest",
+            "byPid": 84648
+          },
+          "frames": [
+            {
+              "symbol": "__pthread_kill",
+              "image": "libsystem_kernel.dylib",
+              "image_uuid": "local-id-c96a0774f4a3",
+              "offset": 38480
+            },
+            {
+              "symbol": "pthread_kill",
+              "image": "libsystem_pthread.dylib",
+              "image_uuid": "local-id-4aeaeec5c2c5",
+              "offset": 26976
+            },
+            {
+              "symbol": "abort",
+              "image": "libsystem_c.dylib",
+              "image_uuid": "local-id-b4d2ca1c1f86",
+              "offset": 504960
+            },
+            {
+              "symbol": "swift::swift_Concurrency_fatalErrorv(unsigned int, char const*, char*)",
+              "image": "libswift_Concurrency.dylib",
+              "image_uuid": "local-id-e53419a3b4ce",
+              "offset": 495600
+            },
+            {
+              "symbol": "swift::swift_Concurrency_fatalError(unsigned int, char const*, ...)",
+              "image": "libswift_Concurrency.dylib",
+              "image_uuid": "local-id-e53419a3b4ce",
+              "offset": 495632
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "libswift_Concurrency.dylib",
+              "image_uuid": "local-id-e53419a3b4ce",
+              "offset": 496188
+            },
+            {
+              "symbol": "swift_task_dealloc",
+              "image": "libswift_Concurrency.dylib",
+              "image_uuid": "local-id-e53419a3b4ce",
+              "offset": 61288
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 3758140
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 55437
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 55437
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 55437
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 53333
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 55437
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 189033
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "image": "StructuraTests",
+              "image_uuid": "local-id-a0afe850fed2",
+              "offset": 55437
+            },
+            {
+              "symbol": "completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*)",
+              "image": "libswift_Concurrency.dylib",
+              "image_uuid": "local-id-e53419a3b4ce",
+              "offset": 56641
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "boundaries": [
+    "Offscreen metadata, geometry, suppression and lifetime only; no live tooltip timing, VoiceOver, pointer, focus or shown-popover acceptance.",
+    "No CPU, latency, RSS or energy improvement is claimed.",
+    "No visible user window opened; no downloads, external dependencies, code-tree copies or extra build caches.",
+    "Successful xcresult retention and bounded logs are managed by the shared runner; raw diagnostic reports were not copied.",
+    "Paths inside build are historical provenance; the shared runner retains only the five latest completed reports. Curated commands, PIDs, source hashes and results are retained here."
+  ]
+}

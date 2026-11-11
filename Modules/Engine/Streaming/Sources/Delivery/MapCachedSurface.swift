@@ -25,9 +25,10 @@ package final class MapSurfaceSource: Sendable {
     package let view: DocumentView
     package let volume: MapColumnVolume?
     package let column: ChunkColumn?
+    package let entityRecords: EntityChunkRecords?
     package init(
         address: ColumnAddress, source: ChunkSource, entities: ChunkSource? = nil, view: DocumentView, volume: MapColumnVolume? = nil,
-        column: ChunkColumn? = nil
+        column: ChunkColumn? = nil, entityRecords: EntityChunkRecords? = nil
     ) {
         self.address = address
         self.source = source
@@ -35,9 +36,14 @@ package final class MapSurfaceSource: Sendable {
         self.view = view
         self.volume = volume
         self.column = column
+        self.entityRecords = entityRecords
     }
     package var signature: Signature { Signature(terrain: source, entities: entities, view: view, at: address) }
-    package var byteCount: Int { source.payload.count + (entities?.payload.count ?? 0) + (volume?.byteCount ?? 0) + (column?.byteCount ?? 0) + 128 }
+    package var byteCount: Int {
+        source.payload.count + (entities?.payload.count ?? 0) + (volume?.byteCount ?? 0) + (column?.byteCount ?? 0)
+            + (entityRecords?.values.reduce(0) { $0 + $1.data.byteCount } ?? 0)
+            + (entityRecords?.quarantined?.reduce(0) { $0 + $1.byteCount } ?? 0) + 128
+    }
 }
 
 package struct MapSurfaceSourceMetrics: Codable, Sendable {
@@ -51,11 +57,13 @@ package struct MapSurfaceSourceMetrics: Codable, Sendable {
     package var decodeMilliseconds = 0.0
     package var surfaceMilliseconds = 0.0
     package var reusedVolumes = 0
+    package var reusedColumns: Int? = 0
     package var lastQueueMilliseconds: Double? = nil
     package var lastPreparationMilliseconds: Double? = nil
     package init(
         prepared: Int = 0, failed: Int = 0, notGenerated: Int = 0, dropped: Int = 0, pending: Int = 0, pendingBytes: Int = 0, peakPendingBytes: Int = 0,
-        decodeMilliseconds: Double = 0.0, surfaceMilliseconds: Double = 0.0, reusedVolumes: Int = 0, lastQueueMilliseconds: Double? = nil,
+        decodeMilliseconds: Double = 0.0, surfaceMilliseconds: Double = 0.0, reusedVolumes: Int = 0, reusedColumns: Int? = 0,
+        lastQueueMilliseconds: Double? = nil,
         lastPreparationMilliseconds: Double? = nil
     ) {
         self.prepared = prepared
@@ -68,6 +76,7 @@ package struct MapSurfaceSourceMetrics: Codable, Sendable {
         self.decodeMilliseconds = decodeMilliseconds
         self.surfaceMilliseconds = surfaceMilliseconds
         self.reusedVolumes = reusedVolumes
+        self.reusedColumns = reusedColumns
         self.lastQueueMilliseconds = lastQueueMilliseconds
         self.lastPreparationMilliseconds = lastPreparationMilliseconds
     }
@@ -193,17 +202,18 @@ extension MapOverview {
         }
         let materials = materials
         let signature = request.signature
+        let reportIssue = reportSurfaceIssue
         do {
             let result = try await compute.runCancellable { check in
                 let started = ProcessInfo.processInfo.systemUptime
                 var column = try request.volume?.column() ?? request.column ?? AnvilReader.decode(request.source, address: request.address)
                 let volume = request.volume ?? MapColumnVolume(column)
-                let entities = try request.entities.map { try AnvilReader.entityRecords($0, address: request.address) }
+                let entities = try request.entityRecords ?? request.entities.map { try AnvilReader.entityRecords($0, address: request.address) }
                 if let entities { column = entities.applying(to: column) }
                 try check()
                 let decoded = ProcessInfo.processInfo.systemUptime
                 var colors: [BlockState: UInt32] = [:]
-                let tile = MapOverviewColumn.build(request.view.column(column), materials: materials, colors: &colors, includeVolume: false)
+                let tile = try MapOverviewColumn.build(request.view.column(column), materials: materials, colors: &colors, includeVolume: false)
                 try check()
                 return (
                     tile: tile, decodeMilliseconds: (decoded - started) * 1000, surfaceMilliseconds: (ProcessInfo.processInfo.systemUptime - decoded) * 1000,
@@ -214,7 +224,11 @@ extension MapOverview {
                 surfaceSourceSignatures[request.address] == signature
             else { return }
             surfaceSourceMetrics.prepared += 1
-            if request.volume != nil { surfaceSourceMetrics.reusedVolumes += 1 }
+            if request.volume != nil {
+                surfaceSourceMetrics.reusedVolumes += 1
+            } else if request.column != nil {
+                surfaceSourceMetrics.reusedColumns = (surfaceSourceMetrics.reusedColumns ?? 0) + 1
+            }
             surfaceSourceMetrics.decodeMilliseconds += result.decodeMilliseconds
             surfaceSourceMetrics.surfaceMilliseconds += result.surfaceMilliseconds
             surfaceSourceMetrics.lastPreparationMilliseconds = result.decodeMilliseconds + result.surfaceMilliseconds
@@ -232,7 +246,7 @@ extension MapOverview {
             }
             surfaceSourceSignatures[request.address] = nil
             surfaceSourceMetrics.failed += 1
-            await store.reportMapIssue(MapIssue(error, at: request.address))
+            await reportIssue(MapIssue(error, at: request.address))
         }
     }
 }

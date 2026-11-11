@@ -1,0 +1,625 @@
+{
+  "date_local": "2026-11-10",
+  "block": "S4 shared tile assembly has one calculation owner",
+  "status": "closed_shared_tile_assembly_owner",
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "before_sha256": "d5e79ad8e0f0b1e09fa353bc73aa7db11a25c7176a24e54ac22cefa7978cd293",
+    "sha256": "f47b50f5cc6919057503f3d35daf14ed90e05269e13ca668cdf83f796f779e10",
+    "patch": {
+      "path": "measurements/map-raster-owner-2026-11-10.patch",
+      "sha256": "2bcc9d0572498a9ff42beb8b9600c2ca0da48f4b6379072d303b3decb922d19c",
+      "bytes": 13334
+    },
+    "files": [
+      {
+        "path": "Modules/Engine/Streaming/Sources/Delivery/MapRasterCache.swift",
+        "before_sha256": "0d8d1becdd76d4d58d9ae67e2ddedd6d61a101d6bf7e0d18685611814c2b829a",
+        "after_sha256": "1cc55a5d0ba7c4708bc9cbde1a52bbcf5656b9aa16af4736c17a6185a301272b",
+        "bytes": 11197
+      },
+      {
+        "path": "Modules/Engine/MapsCore/Sources/MapRasterAssembly.swift",
+        "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_sha256": "7f583bbb028691f3957e7c07fb1dc7ac60b9a65477d3a820289fb7a0795a010e",
+        "bytes": 5233
+      },
+      {
+        "path": "Modules/Engine/Streaming/AGENTS.md",
+        "before_sha256": "3a56466b0cca8087f08a8d958a68a8a7e0b0e806e3a139458aad5b8931ed319c",
+        "after_sha256": "200ba2fa74aa246dce640ebdd83e274a4c89350f7ce042fa3228db37651a0d77",
+        "bytes": 3609
+      },
+      {
+        "path": "Modules/Engine/MapsCore/AGENTS.md",
+        "before_sha256": "c375d49a4704a5e9e29befd9bd4f069fabf8882f796fe5e8559c707479f09020",
+        "after_sha256": "f85d764c3f0c9037de0d849c5c7e6d7b9a07188720572eca06e91d6e1cd2c5c3",
+        "bytes": 1135
+      }
+    ],
+    "review": {
+      "changed_source_files": [
+        "Modules/Engine/MapsCore/AGENTS.md",
+        "Modules/Engine/MapsCore/Sources/MapRasterAssembly.swift",
+        "Modules/Engine/Streaming/AGENTS.md",
+        "Modules/Engine/Streaming/Sources/Delivery/MapRasterCache.swift"
+      ],
+      "all_other_sources_including_test_fixture_unchanged": true
+    }
+  },
+  "implementation": {
+    "move": {
+      "moved_product_sha256": "8ccb719383c0857fb88af0ddbd4422747c45bf5dfa03090b376c2ad81c3ee954",
+      "moved_assembly_sha256": "93bdf29c6f877c5efafeb90f90d2425b92b27b05d2fe2cc1517fa8791dec576d",
+      "product_lines": 13,
+      "assembly_lines": 93,
+      "algorithm_changed": false
+    },
+    "review": {
+      "cache_logic_byte_identical": true,
+      "product_byte_identical": true,
+      "assembly_byte_identical": true,
+      "product_fields_and_computed_byte_count_unchanged": true,
+      "retention_and_invalidation_unchanged": true
+    },
+    "calculation_owner": "MapsCore.MapRasterAssembly",
+    "cache_owners": "Streaming.MapRasterCache and MapHistoryCache",
+    "new_dependencies": 0,
+    "new_types": 0,
+    "new_caches": 0,
+    "new_fields": 0
+  },
+  "retained_results": [
+    {
+      "result": "Encoded cartography sources",
+      "owner": "Streaming.WorldCartographySources",
+      "consumer": "terrain/entity decoders and exact point queries",
+      "limit": "64 MiB and current spatial retention",
+      "benefit": "Avoid source file reads while local maps and adjacent planes request the same columns",
+      "invalidation": "terrain/entity digest and explicit revision"
+    },
+    {
+      "result": "Decoded column volumes",
+      "owner": "MapsCore.MapVolumeCache",
+      "consumer": "slice and side projection rasterizers",
+      "limit": "128 MiB",
+      "benefit": "Reuse section decoding across moving planes",
+      "invalidation": "source digest, affected addresses and spatial retention"
+    },
+    {
+      "result": "Tile raster products",
+      "owner": "Streaming.MapRasterCache",
+      "consumer": "MapsCore.MapRasterAssembly",
+      "limit": "48 MiB / 8192 entries",
+      "benefit": "Reuse unchanged tiles and side bands; existing tests assert builds/hits and exact fresh output",
+      "invalidation": "geometry, material fingerprint, source fingerprints and DocumentColumnVersion"
+    },
+    {
+      "result": "Surface history products",
+      "owner": "Streaming.MapHistoryCache",
+      "consumer": "MapsCore.MapRasterAssembly then Surface MapFrame",
+      "limit": "16 MiB",
+      "benefit": "Reuse per-column results and share identical texture images",
+      "invalidation": "snapshot revision, height bounds and material fingerprint"
+    },
+    {
+      "result": "Block/composite images",
+      "owner": "MapsCore.MapTileCache",
+      "consumer": "MapTextureGrid",
+      "limit": "8 MiB / 4096 entries",
+      "benefit": "Reuse rasterized block and layered images",
+      "invalidation": "block state, biome, object content, projection and material identity"
+    },
+    {
+      "result": "Ready frames",
+      "owner": "Streaming.MapProjectionCache",
+      "consumer": "Map sessions during pan/zoom and return",
+      "limit": "96 MiB / 12 entries",
+      "benefit": "Avoid complete raster preparation for an identical ready geometry",
+      "invalidation": "geometry, document dependencies and source/history revisions"
+    },
+    {
+      "result": "CPU textures and GPU presentation",
+      "owner": "MapsCore.MapTextureState / Maps.MapMetalRenderer",
+      "consumer": "partial upload, current display and fallback",
+      "limit": "Existing atlas and viewport limits; not changed",
+      "benefit": "Keep exact color/index/atlas agreement and publish only a complete latest frame",
+      "invalidation": "renderID, size, palette remapping and upload predecessor"
+    }
+  ],
+  "acceptance": {
+    "before_change": true,
+    "guarantee": "MapRasterProduct and MapRasterAssembly have one calculation owner in MapsCore. Streaming retains cache keys, budgets, invalidation and delivery. No algorithm or layout changes.",
+    "behavior": "Existing fresh-vs-cached maps, partial/unknown coverage, reversed axes, texture atlas mapping, point selection, pan and accepted edit/Undo/Redo/frame eviction pass. No additional source reads/decodes in 24 XYZ moves and coloring.",
+    "performance": "Compare same existing synthetic-world 24-move route before/after; median moving wall increase <=2 ms and p95 <=5 ms, coloring <=5 ms additional; one process per phase, descriptive. Compare cache counters and retained bytes; do not claim peak RSS, live present or a full R512 profile."
+  },
+  "verification": {
+    "baseline": {
+      "command": "test MapRasterCacheTests MapSlidingProjectionTests MapReuseTests MapSourceAuditTests/testInitialSideMapsRemainReadOnlyAndMatchUntiledProducts MapSourceAuditTests/testSourceErrorsRemainVisibleAndTerrainReadsDoNotRequireEntityFiles MapEditContractTests MapTextureUpdateTests MapCartographyPerformanceTests --configuration Release",
+      "status": "passed",
+      "pid": 27899,
+      "source_sha256": "d5e79ad8e0f0b1e09fa353bc73aa7db11a25c7176a24e54ac22cefa7978cd293",
+      "directory": "<PROJECT>/build/dev/runs/20261110T034821.669040Z-d7b072",
+      "seconds": 6.848,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T034821.669040Z-d7b072/release.xcresult",
+            "-only-testing:StructuraTests/MapCartographyPerformanceTests",
+            "-only-testing:StructuraTests/MapEditContractTests",
+            "-only-testing:StructuraTests/MapRasterCacheTests",
+            "-only-testing:StructuraTests/MapReuseTests",
+            "-only-testing:StructuraTests/MapSlidingProjectionTests",
+            "-only-testing:StructuraTests/MapSourceAuditTests/testInitialSideMapsRemainReadOnlyAndMatchUntiledProducts",
+            "-only-testing:StructuraTests/MapSourceAuditTests/testSourceErrorsRemainVisibleAndTerrainReadsDoNotRequireEntityFiles",
+            "-only-testing:StructuraTests/MapTextureUpdateTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T034821.669040Z-d7b072/tests.log",
+          "storage": {
+            "free_bytes": 136893083648,
+            "build_bytes": 14666772480,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 27910,
+          "seconds": 6.546,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 40,
+            "passedTests": 38,
+            "failedTests": 0,
+            "skippedTests": 2,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T034821.669040Z-d7b072/release.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "debug": {
+      "command": "test MapRasterCacheTests MapSlidingProjectionTests MapReuseTests MapSourceAuditTests/testInitialSideMapsRemainReadOnlyAndMatchUntiledProducts MapSourceAuditTests/testSourceErrorsRemainVisibleAndTerrainReadsDoNotRequireEntityFiles MapEditContractTests MapTextureUpdateTests MapCartographyPerformanceTests MapIsometricTests IsometricImageCacheTests MapNavigationTests",
+      "status": "passed",
+      "pid": 28048,
+      "source_sha256": "f47b50f5cc6919057503f3d35daf14ed90e05269e13ca668cdf83f796f779e10",
+      "directory": "<PROJECT>/build/dev/runs/20261110T035311.537513Z-028658",
+      "seconds": 79.939,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T035311.537513Z-028658/debug.xcresult",
+            "-only-testing:StructuraTests/IsometricImageCacheTests",
+            "-only-testing:StructuraTests/MapCartographyPerformanceTests",
+            "-only-testing:StructuraTests/MapEditContractTests",
+            "-only-testing:StructuraTests/MapIsometricTests",
+            "-only-testing:StructuraTests/MapNavigationTests",
+            "-only-testing:StructuraTests/MapRasterCacheTests",
+            "-only-testing:StructuraTests/MapReuseTests",
+            "-only-testing:StructuraTests/MapSlidingProjectionTests",
+            "-only-testing:StructuraTests/MapSourceAuditTests/testInitialSideMapsRemainReadOnlyAndMatchUntiledProducts",
+            "-only-testing:StructuraTests/MapSourceAuditTests/testSourceErrorsRemainVisibleAndTerrainReadsDoNotRequireEntityFiles",
+            "-only-testing:StructuraTests/MapTextureUpdateTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T035311.537513Z-028658/tests.log",
+          "storage": {
+            "free_bytes": 136894795776,
+            "build_bytes": 14666407936,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 28059,
+          "seconds": 79.63,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 58,
+            "passedTests": 56,
+            "failedTests": 0,
+            "skippedTests": 2,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T035311.537513Z-028658/debug.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "release": {
+      "command": "test MapRasterCacheTests MapSlidingProjectionTests MapReuseTests MapSourceAuditTests/testInitialSideMapsRemainReadOnlyAndMatchUntiledProducts MapSourceAuditTests/testSourceErrorsRemainVisibleAndTerrainReadsDoNotRequireEntityFiles MapEditContractTests MapTextureUpdateTests MapCartographyPerformanceTests MapIsometricTests IsometricImageCacheTests MapNavigationTests --configuration Release",
+      "status": "passed",
+      "pid": 28263,
+      "source_sha256": "f47b50f5cc6919057503f3d35daf14ed90e05269e13ca668cdf83f796f779e10",
+      "directory": "<PROJECT>/build/dev/runs/20261110T035613.011191Z-4fe6d7",
+      "seconds": 237.38,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T035613.011191Z-4fe6d7/release.xcresult",
+            "-only-testing:StructuraTests/IsometricImageCacheTests",
+            "-only-testing:StructuraTests/MapCartographyPerformanceTests",
+            "-only-testing:StructuraTests/MapEditContractTests",
+            "-only-testing:StructuraTests/MapIsometricTests",
+            "-only-testing:StructuraTests/MapNavigationTests",
+            "-only-testing:StructuraTests/MapRasterCacheTests",
+            "-only-testing:StructuraTests/MapReuseTests",
+            "-only-testing:StructuraTests/MapSlidingProjectionTests",
+            "-only-testing:StructuraTests/MapSourceAuditTests/testInitialSideMapsRemainReadOnlyAndMatchUntiledProducts",
+            "-only-testing:StructuraTests/MapSourceAuditTests/testSourceErrorsRemainVisibleAndTerrainReadsDoNotRequireEntityFiles",
+            "-only-testing:StructuraTests/MapTextureUpdateTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T035613.011191Z-4fe6d7/tests.log",
+          "storage": {
+            "free_bytes": 136891346944,
+            "build_bytes": 14667911168,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 28274,
+          "seconds": 237.014,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 58,
+            "passedTests": 56,
+            "failedTests": 0,
+            "skippedTests": 2,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T035613.011191Z-4fe6d7/release.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "startup_failure": {
+      "run": {
+        "command": "test MapRasterCacheTests MapSlidingProjectionTests MapReuseTests MapSourceAuditTests/testInitialSideMapsRemainReadOnlyAndMatchUntiledProducts MapSourceAuditTests/testSourceErrorsRemainVisibleAndTerrainReadsDoNotRequireEntityFiles MapEditContractTests MapTextureUpdateTests MapCartographyPerformanceTests",
+        "status": "failed",
+        "pid": 27962,
+        "source_sha256": "f47b50f5cc6919057503f3d35daf14ed90e05269e13ca668cdf83f796f779e10",
+        "directory": "<PROJECT>/build/dev/runs/20261110T034914.167671Z-4dae9a",
+        "seconds": 1.196,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261110T034914.167671Z-4dae9a/debug.xcresult",
+              "-only-testing:StructuraTests/MapCartographyPerformanceTests",
+              "-only-testing:StructuraTests/MapEditContractTests",
+              "-only-testing:StructuraTests/MapRasterCacheTests",
+              "-only-testing:StructuraTests/MapReuseTests",
+              "-only-testing:StructuraTests/MapSlidingProjectionTests",
+              "-only-testing:StructuraTests/MapSourceAuditTests/testInitialSideMapsRemainReadOnlyAndMatchUntiledProducts",
+              "-only-testing:StructuraTests/MapSourceAuditTests/testSourceErrorsRemainVisibleAndTerrainReadsDoNotRequireEntityFiles",
+              "-only-testing:StructuraTests/MapTextureUpdateTests",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261110T034914.167671Z-4dae9a/tests.log",
+            "storage": {
+              "free_bytes": 136893726720,
+              "build_bytes": 14666739712,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 27980,
+            "seconds": 0.864,
+            "exit_code": -9,
+            "summary_error": "Command '['xcrun', 'xcresulttool', 'get', 'test-results', 'summary', '--path', '<PROJECT>/build/dev/runs/20261110T034914.167671Z-4dae9a/debug.xcresult', '--compact']' returned non-zero exit status 64."
+          }
+        ],
+        "sources_unchanged": true
+      },
+      "log_bytes": 0,
+      "diagnosis": "xcodebuild exited -9 in 0.864 s, before log/result creation. No tests ran. No recent xcode/jetSam report; no competing xcodebuild, swift-frontend or Structura process. 24 GiB physical RAM, ~4 GiB free at review; storage passed. Exact cause not established. One same-cache retry authorized by this startup-only failure."
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 28447,
+      "source_sha256": "f47b50f5cc6919057503f3d35daf14ed90e05269e13ca668cdf83f796f779e10",
+      "directory": "<PROJECT>/build/dev/runs/20261110T041930.104331Z-a5f3bc",
+      "seconds": 51.033,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T041930.104331Z-a5f3bc/repository-policy.log",
+          "pid": 28456,
+          "seconds": 0.033,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T041930.104331Z-a5f3bc/source-format.log",
+          "pid": 28460,
+          "seconds": 26.839,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T041930.104331Z-a5f3bc/architecture.log",
+          "pid": 29880,
+          "seconds": 6.545,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T041930.104331Z-a5f3bc/module-map.log",
+          "pid": 29882,
+          "seconds": 0.129,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T041930.104331Z-a5f3bc/tool-tests.log",
+          "pid": 29885,
+          "seconds": 17.277,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "skipped_cases": [
+      {
+        "test": "MapSourceAuditTests/testSourceErrorsRemainVisibleAndTerrainReadsDoNotRequireEntityFiles",
+        "reason": "Requires an explicit STRUCTURA_MAP_AUDIT_WORLD fixture path"
+      },
+      {
+        "test": "MapTextureUpdateTests/testR32ChunkUpdatePreparationAndGPUReadbackMeasurement",
+        "reason": "Requires the opt-in Release performance profile"
+      }
+    ]
+  },
+  "performance": {
+    "before": {
+      "configuration": "Release",
+      "first_ms": 225.7763750385493,
+      "height_contours_ms": 2.0013750763610005,
+      "moving_ms": [
+        8.958541671745479,
+        7.664958364330232,
+        6.74666662234813,
+        6.38795830309391,
+        6.291708326898515,
+        5.632583284750581,
+        5.632416694425046,
+        8.255208376795053,
+        5.138541688211262,
+        4.920625011436641,
+        5.03687490709126,
+        4.808249999769032,
+        4.7608750173822045,
+        4.818249959498644,
+        4.504874930717051,
+        4.293333273380995,
+        4.6282915864139795,
+        4.442833364009857,
+        4.43900004029274,
+        4.418166703544557,
+        4.470500047318637,
+        4.352750023826957,
+        4.420791636221111
+      ],
+      "new_decodes": 0,
+      "new_reads": 0,
+      "os": "Version 27.2 (Build 26B123)",
+      "prepared_columns": 398,
+      "ready_frame_bytes": 4194304,
+      "ready_view_lookup_mean_ms": 0.0005047083832323551,
+      "retained_volume_decodes": 0,
+      "scenario": "24 sequential one-block XYZ moves; Surface + XY and ZY; 384-block world height; predecoded columns; headless publication, no GPU present",
+      "surface_builds": 0,
+      "surface_bytes": 0,
+      "surface_hits": 0,
+      "world": "synthetic fixture"
+    },
+    "after": {
+      "configuration": "Release",
+      "first_ms": 233.32875000778586,
+      "height_contours_ms": 1.9645832944661379,
+      "moving_ms": [
+        9.271833347156644,
+        7.811208255589008,
+        6.625875015743077,
+        6.289791665039957,
+        6.228541606105864,
+        5.677208304405212,
+        5.6562499376013875,
+        8.161499979905784,
+        5.111999926157296,
+        4.8535417299717665,
+        4.676000098697841,
+        4.8990416107699275,
+        4.810666665434837,
+        4.716375027783215,
+        4.621000029146671,
+        4.3308333260938525,
+        4.36812499538064,
+        4.500499926507473,
+        4.503625095821917,
+        4.761249991133809,
+        4.483041702769697,
+        4.465041682124138,
+        4.456541617400944
+      ],
+      "new_decodes": 0,
+      "new_reads": 0,
+      "os": "Version 27.2 (Build 26B123)",
+      "prepared_columns": 398,
+      "ready_frame_bytes": 4194304,
+      "ready_view_lookup_mean_ms": 0.00048699998296797276,
+      "retained_volume_decodes": 0,
+      "scenario": "24 sequential one-block XYZ moves; Surface + XY and ZY; 384-block world height; predecoded columns; headless publication, no GPU present",
+      "surface_builds": 0,
+      "surface_bytes": 0,
+      "surface_hits": 0,
+      "world": "synthetic fixture"
+    },
+    "comparison": {
+      "before": {
+        "first_ms": 225.7763750385493,
+        "moving_median_ms": 4.818249959498644,
+        "moving_p95_ms": 8.255208376795053,
+        "coloring_ms": 2.0013750763610005,
+        "new_reads": 0,
+        "new_decodes": 0,
+        "prepared_columns": 398,
+        "ready_frame_bytes": 4194304
+      },
+      "after": {
+        "first_ms": 233.32875000778586,
+        "moving_median_ms": 4.810666665434837,
+        "moving_p95_ms": 8.161499979905784,
+        "coloring_ms": 1.9645832944661379,
+        "new_reads": 0,
+        "new_decodes": 0,
+        "prepared_columns": 398,
+        "ready_frame_bytes": 4194304
+      },
+      "delta_moving_median_ms": -0.007583294063806534,
+      "delta_moving_p95_ms": -0.09370839688926935,
+      "delta_coloring_ms": -0.03679178189486265,
+      "world_and_environment_equal": true,
+      "budget_ok": true
+    },
+    "before_file_sha256": "63eb054424588f30372d170aecc9931e60c91b50582f46f5a217e05567b3efe1",
+    "after_file_sha256": "b157b0d0910fd10bd01eabbd00174532cec3c9e56d66053acd2f82c3c815f101",
+    "scope": "One Release process per phase, 24 sequential XYZ moves over the same generated fixture with 398 predecoded addresses; Surface plus XY/ZY, no visible window or GPU present. 23 moving samples, first cold publication and coloring are recorded separately.",
+    "status": "descriptive_no_observed_moving_or_coloring_regression",
+    "limitations": [
+      "Before/after selection added Isometric and navigation cases after the move; fixture/measurement source is unchanged, but process warm-up is uncontrolled.",
+      "No process peak RSS, allocation-event count, energy, live input-to-present or full R512 measurement. Cache limits are independent and are not summed into RSS.",
+      "Cold first publication changed from 225.776 to 233.329 ms; this one sample is descriptive and was not an acceptance threshold."
+    ]
+  },
+  "resources": {
+    "source_tree_copies": 0,
+    "new_cache": 0,
+    "jobs": 2,
+    "cleanup": "Existing test temporary worlds are removed by their fixture lifecycle. Shared build caches and useful runtime remain. Compact cartography JSON is folded into this report; no source/fixture duplicates created.",
+    "removed_folded_reports": [
+      {
+        "path": "/tmp/structura-cartography-flight-Release.json",
+        "bytes": 1169
+      }
+    ]
+  },
+  "boundaries": [
+    "This closes the finite move of existing result/assembly ownership; it does not close all S4/R7 work.",
+    "Dirty-tile propagation through whole frame assembly and GPU patch comparison remains a separate measured A4 block.",
+    "Unknown ray depth ranges remain only in reusable side-tile seeds. Final MapFrame does not consume them; no extra retained array was added.",
+    "The raster product declaration, full assembler body and cache body are byte-identical after extraction. No array layout, algorithm, limits, cancellation or texture remapping changed.",
+    "Tests cover cached/fresh maps, clipped and negative coordinates, reversed axes, missing sources, exact point data, texture upload order, edit/Undo/Redo/frame eviction, Isometric and navigation. Two explicit optional cases remain skipped.",
+    "No new tests were written for a mechanical ownership move; existing behavior tests were used. ASan was not repeated because pointer operations and lifetimes were moved unchanged."
+  ]
+}

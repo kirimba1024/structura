@@ -18,10 +18,14 @@ struct SceneTargetLabels: View {
         GeometryReader { geometry in
             let captions = captions(size: geometry.size)
             ForEach(Array(captions.enumerated()), id: \.offset) { _, caption in
-                EntityStatusCard(
-                    status: caption.status, materials: editing.exportMaterials, selected: caption.selected, availableWidth: caption.rect.width,
-                    inspectEffect: { session.inspection.highlightedEffect = $0 }, retainTarget: { session.inspection.presentingDetails = $0 }
-                )
+                HStack(alignment: .top, spacing: 4) {
+                    let width = caption.rect.width - (caption.animation ? 32 : 0)
+                    EntityStatusCard(
+                        status: caption.status, materials: editing.exportMaterials, selected: caption.selected, availableWidth: width,
+                        inspectEffect: { session.inspection.highlightedEffect = $0 }, retainTarget: { session.inspection.presentingDetails = $0 }
+                    ).frame(width: width)
+                    if caption.animation { SceneEntityAnimationButton(session: session, editing: editing) }
+                }
                 .frame(width: caption.rect.width, height: caption.rect.height).position(x: caption.rect.midX, y: caption.rect.midY)
             }
             if session.cursorMode, session.inspection.entity == nil, editing.brushModel.pointerTool == .select,
@@ -35,6 +39,7 @@ struct SceneTargetLabels: View {
     struct Caption {
         let status: EntityStatus
         let selected: Bool
+        let animation: Bool
         let rect: CGRect
         let target: CGRect
     }
@@ -68,8 +73,10 @@ struct SceneTargetLabels: View {
         for target in projected {
             let (entity, selected, box) = target
             let status = session.preparedEntityStatus(entity)
-            guard let rect = EntityStatusPlacement.frame(target: box, status: status, in: bounds, excluding: occupied) else { continue }
-            result.append(Caption(status: status, selected: selected, rect: rect, target: box))
+            let animation = selected && session.scenePlayer.selected == nil && editing.selectedEntity != nil
+            guard let rect = EntityStatusPlacement.frame(target: box, status: status, in: bounds, excluding: occupied, accessoryWidth: animation ? 32 : 0)
+            else { continue }
+            result.append(Caption(status: status, selected: selected, animation: animation, rect: rect, target: box))
             occupied.append(rect.insetBy(dx: -4, dy: -4))
         }
         return result
@@ -86,8 +93,7 @@ struct SceneTargetLabels: View {
                 in: session.sceneControlBounds(CGRect(origin: .zero, size: size)), excluding: session.sceneOverlayExclusions + excluding)
             {
                 Text(name).font(Appearance.body).foregroundStyle(.white).lineLimit(1)
-                    .shadow(color: .black, radius: 0, x: -1, y: -1).shadow(color: .black, radius: 0, x: 1, y: 1)
-                    .shadow(color: .black, radius: 0, x: 1, y: -1).shadow(color: .black, radius: 0, x: -1, y: 1)
+                    .modifier(SceneOutline())
                     .frame(width: width).position(x: rect.midX, y: rect.midY).allowsHitTesting(false)
             }
         }

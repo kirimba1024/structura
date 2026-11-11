@@ -3,6 +3,7 @@ import AtlasCore
 import CryptoKit
 import Formats
 import Foundation
+import Synchronization
 import TestSupport
 import WorldFiles
 import WorldModel
@@ -36,13 +37,16 @@ final class AtlasProgressTests: XCTestCase {
             "Y": .byte(0), "block_states": .compound(["palette": .list(type: 10, [.compound(["Name": .string("minecraft:stone")])])]),
         ])
         var columns: [ColumnAddress: Data] = [:]
-        for z in 0..<16 { for x in 0..<16 {
-            let address = ColumnAddress(x: x, z: z)
-            columns[address] = try NBTWriter.encode(.compound([
-                "DataVersion": .int(3955), "xPos": .int(Int32(x)), "zPos": .int(Int32(z)), "Status": .string("minecraft:full"),
-                "sections": .list(type: 10, [section]),
-            ]))
-        } }
+        for z in 0..<16 {
+            for x in 0..<16 {
+                let address = ColumnAddress(x: x, z: z)
+                columns[address] = try NBTWriter.encode(
+                    .compound([
+                        "DataVersion": .int(3955), "xPos": .int(Int32(x)), "zPos": .int(Int32(z)), "Status": .string("minecraft:full"),
+                        "sections": .list(type: 10, [section]),
+                    ]))
+            }
+        }
         try AnvilWriter.write(columns, to: world.appendingPathComponent("region"))
         let catalog = try AtlasCatalog.read(world: world, level: 2, side: 256)
         let materials = MaterialLibrary(
@@ -52,27 +56,41 @@ final class AtlasProgressTests: XCTestCase {
         let result = try await AtlasBuilder.build(
             world: world, catalog: catalog, materials: materials, store: store, workers: 1, reuse: false, partialInterval: 1, published: publications.append)
         let first = try XCTUnwrap(publications.initialTile)
-        XCTAssertEqual(first.columns,16)
-        XCTAssertEqual(first.knownSourceCells,16 * 256)
+        XCTAssertEqual(first.columns, 16)
+        XCTAssertEqual(first.knownSourceCells, 16 * 256)
         var quadrants = Set<Int>()
-        for z in 0..<64 { for x in 0..<64 where first.known[x + z * first.key.side] > 0 {
-            quadrants.insert((x >= 32 ? 1 : 0) + (z >= 32 ? 2 : 0))
-        } }
-        XCTAssertEqual(quadrants,[0,1,2,3])
+        for z in 0..<64 {
+            for x in 0..<64 where first.known[x + z * first.key.side] > 0 {
+                quadrants.insert((x >= 32 ? 1 : 0) + (z >= 32 ? 2 : 0))
+            }
+        }
+        XCTAssertEqual(quadrants, [0, 1, 2, 3])
         let complete = try XCTUnwrap(store.read(first.key))
-        XCTAssertEqual(complete.knownSourceCells,256 * 256)
+        XCTAssertEqual(complete.knownSourceCells, 256 * 256)
         try store.write(first)
-        let repaired = try await AtlasBuilder.build(world: world,catalog: catalog,materials: materials,store: store,workers: 1,reuse: true,partialInterval: 1)
-        XCTAssertEqual(repaired.tiles.reduce(0) { $0 + $1.decoded },256)
+        let repaired = try await AtlasBuilder.build(
+            world: world, catalog: catalog, materials: materials, store: store, workers: 1, reuse: true, partialInterval: 1)
+        XCTAssertEqual(repaired.tiles.reduce(0) { $0 + $1.decoded }, 256)
         XCTAssertFalse(repaired.tiles.contains(where: \.cached))
-        XCTAssertEqual(try store.read(first.key)?.knownSourceCells,complete.knownSourceCells)
-        let warm = try await AtlasBuilder.build(world: world,catalog: catalog,materials: materials,store: store,workers: 1,reuse: true,partialInterval: 1)
+        XCTAssertEqual(try store.read(first.key)?.knownSourceCells, complete.knownSourceCells)
+        let warm = try await AtlasBuilder.build(world: world, catalog: catalog, materials: materials, store: store, workers: 1, reuse: true, partialInterval: 1)
         XCTAssertTrue(warm.tiles.allSatisfy(\.cached))
-        XCTAssertEqual(warm.tiles.reduce(0) { $0 + $1.decoded },0)
-        XCTAssertEqual(warm.tiles.map(\.knownSourceCells),result.tiles.map(\.knownSourceCells))
-        _ = try await AtlasBuilder.build(world: world,catalog: catalog,materials: materials,store: store,workers: 1,reuse: false)
-        XCTAssertEqual(try store.read(first.key)?.rgba,complete.rgba)
-        XCTAssertEqual(try store.read(first.key)?.known,complete.known)
+        XCTAssertEqual(warm.tiles.reduce(0) { $0 + $1.decoded }, 0)
+        XCTAssertEqual(warm.tiles.map(\.knownSourceCells), result.tiles.map(\.knownSourceCells))
+        _ = try await AtlasBuilder.build(world: world, catalog: catalog, materials: materials, store: store, workers: 1, reuse: false)
+        XCTAssertEqual(try store.read(first.key)?.rgba, complete.rgba)
+        XCTAssertEqual(try store.read(first.key)?.known, complete.known)
+        let focused = Publications(store: store)
+        _ = try await AtlasBuilder.build(
+            world: world, catalog: catalog, materials: materials, store: store, workers: 1, reuse: false, partialInterval: 1,
+            published: focused.append, priority: { _ in 0 }, focus: { SIMD2(128, 128) })
+        let patch = try XCTUnwrap(focused.initialTile)
+        let points = (0..<patch.known.count).filter { patch.known[$0] > 0 }
+        let xs = points.map { $0 % patch.key.side }
+        let zs = points.map { $0 / patch.key.side }
+        XCTAssertEqual(patch.knownSourceCells, 16 * 256)
+        XCTAssertLessThanOrEqual(try XCTUnwrap(xs.max()) - XCTUnwrap(xs.min()), 20)
+        XCTAssertLessThanOrEqual(try XCTUnwrap(zs.max()) - XCTUnwrap(zs.min()), 20)
     }
 
     func testRealTerrainAppearsAcrossTheExtentBeforeAnyLargeTileCompletesAndMatchesTheFinalRaster() async throws {
@@ -126,6 +144,18 @@ final class AtlasProgressTests: XCTestCase {
             })
         _ = try await AtlasBuilder.build(world: world, catalog: catalog, materials: materials, store: store, workers: 1, reuse: false)
         for record in result.tiles { XCTAssertEqual(SHA256.hash(data: try Data(contentsOf: store.file(record.key))), hashes[record.key]) }
+        let firstKey = try XCTUnwrap(catalog.jobs.first?.key)
+        let secondKey = try XCTUnwrap(catalog.jobs.last?.key)
+        let target = Mutex(firstKey)
+        let redirected = Publications()
+        _ = try await AtlasBuilder.build(
+            world: world, catalog: catalog, materials: materials, store: store, workers: 1, reuse: false, partialInterval: 1,
+            published: { record in
+                redirected.append(record)
+                if record.key == firstKey { target.withLock { $0 = secondKey } }
+            }, priority: { key in target.withLock { $0 == key ? 0 : 1 } })
+        XCTAssertEqual(Array(redirected.snapshot.prefix(2).map(\.key)), [firstKey, secondKey])
+        XCTAssertEqual(redirected.snapshot.first?.columns, 16)
         XCTAssertEqual(try WorldFilesDigest.terrain(world), before)
     }
 }

@@ -5,6 +5,45 @@ import Foundation
 import XCTest
 
 final class WorldAtlasProcessTests: XCTestCase {
+    func testViewportRequestsReachTheRunningWorkerAndIdleCancellationReleasesIt() async throws {
+        let (root, request) = try fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let received = root.appendingPathComponent("viewport.json")
+        let executable = try script(
+            "import sys,json,pathlib\nfor line in sys.stdin:\n json.loads(line)\n pathlib.Path('\(received.path)').write_text(line)\n", root: root)
+        let control = WorldAtlasProcess.Control()
+        let first = WorldAtlasDemand(viewport: .init(center: .zero, blocksPerPoint: 4), size: .init(64, 64), displayScale: 1)
+        let second = WorldAtlasDemand(viewport: .init(center: .init(1000, -1000), blocksPerPoint: 1), size: .init(64, 64), displayScale: 2)
+        control.update(first)
+        let task = Task {
+            do {
+                for try await _ in WorldAtlasProcess.events(request: request, executable: executable, control: control) {}
+                XCTFail("An idle worker should remain available until cancellation")
+            } catch is CancellationError {} catch { XCTFail(error.localizedDescription) }
+        }
+        defer {
+            control.cancel()
+            task.cancel()
+        }
+        func delivered(_ expected: WorldAtlasDemand) async throws -> Bool {
+            for _ in 0..<200 {
+                if let data = try? Data(contentsOf: received), let value = try? JSONDecoder().decode(WorldAtlasDemand.self, from: data), value == expected {
+                    return true
+                }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            return false
+        }
+        let initial = try await delivered(first)
+        XCTAssertTrue(initial)
+        control.update(second)
+        let updated = try await delivered(second)
+        XCTAssertTrue(updated)
+        control.cancel()
+        await task.value
+        await WorldAtlasProcess.waitUntilIdle()
+    }
+
     private func fixture() throws -> (root: URL, request: WorldAtlasRequest) {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -50,6 +89,161 @@ final class WorldAtlasProcessTests: XCTestCase {
             for try await _ in WorldAtlasProcess.events(request: request, executable: root.appendingPathComponent("missing")) {}
             XCTFail("A missing atlas executable was accepted")
         } catch {}
+    }
+
+    func testSlowConsumerReceivesTheIndexAndEveryPublishedTile() async throws {
+        let (root, request) = try fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let key = try AtlasTileKey(x: 0, z: 0, level: 2, side: 256)
+        let source = String(repeating: "b", count: 64)
+        let index = WorldAtlasIndex(sourceKey: source, level: 2, bounds: [0, 0, 15, 15], columns: 1, totalTiles: 1)
+        let manifest = WorldAtlasManifest(
+            world: request.world, sourceFingerprint: String(repeating: "a", count: 64), sourceKey: source,
+            level: 2, bounds: [0, 0, 15, 15], tiles: [key], columns: 1)
+        let sent = root.appendingPathComponent("sent")
+        let burst = try emit(.indexed(index)) + (0..<160).map { _ in try emit(.tile(key)) }.joined() + emit(.completed(manifest))
+        let executable = try script(
+            "import base64\n" + emit(.progress(WorldAtlasProgress(phase: .checking, completed: 0, total: nil)))
+                + burst + "open('\(sent.path)', 'w').close()\n", root: root)
+        var iterator = WorldAtlasProcess.events(request: request, executable: executable).makeAsyncIterator()
+        guard case .progress? = try await iterator.next() else { return XCTFail("The worker did not start with progress") }
+        let deadline = ContinuousClock.now + .seconds(5)
+        while !FileManager.default.fileExists(atPath: sent.path), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: sent.path))
+        try await Task.sleep(for: .milliseconds(100))
+        var indexed = false
+        var tiles = 0
+        var completed = false
+        while let event = try await iterator.next() {
+            switch event {
+            case .indexed(let value):
+                XCTAssertEqual(value.sourceKey, source)
+                indexed = true
+            case .tile(let value):
+                XCTAssertTrue(indexed, "A tile arrived without its source index")
+                XCTAssertEqual(value, key)
+                tiles += 1
+            case .completed:
+                completed = true
+            default: break
+            }
+        }
+        XCTAssertTrue(indexed)
+        XCTAssertEqual(tiles, 160)
+        XCTAssertTrue(completed)
+    }
+
+    func testLeavingTheStreamStopsTheWorker() async throws {
+        let (root, request) = try fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let pidFile = root.appendingPathComponent("worker.pid")
+        let executable = try script(
+            "import base64, os, time\nopen('\(pidFile.path)', 'w').write(str(os.getpid()))\n"
+                + emit(.progress(WorldAtlasProgress(phase: .checking, completed: 0, total: nil)))
+                + "while True:\n    time.sleep(0.05)\n", root: root)
+        let sample = Task {
+            for try await _ in WorldAtlasProcess.events(request: request, executable: executable) { return }
+        }
+        try await sample.value
+        await WorldAtlasProcess.waitUntilIdle()
+        let pid = try XCTUnwrap(Int32(String(contentsOf: pidFile, encoding: .utf8)))
+        XCTAssertEqual(kill(pid, 0), -1)
+        XCTAssertEqual(errno, ESRCH)
+    }
+
+    func testStderrIsDrainedWithoutExceedingItsCaptureBudget() async throws {
+        let (root, request) = try fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let executable = try script(
+            "import sys\nsys.stderr.write('E' * (128 * 1024))\nsys.stderr.flush()\nsys.exit(7)\n", root: root)
+        do {
+            for try await _ in WorldAtlasProcess.events(request: request, executable: executable) {}
+            XCTFail("A failed worker was accepted")
+        } catch {
+            XCTAssertEqual(error.localizedDescription.count, 16_384)
+            XCTAssertTrue(error.localizedDescription.allSatisfy { $0 == "E" })
+        }
+        await WorldAtlasProcess.waitUntilIdle()
+    }
+
+    func testOversizedMessageStopsItsWorker() async throws {
+        let (root, request) = try fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let pidFile = root.appendingPathComponent("worker.pid")
+        let executable = try script(
+            "import os, sys, time\nopen('\(pidFile.path)', 'w').write(str(os.getpid()))\n"
+                + "sys.stdout.write('STRUCTURA_ATLAS ' + 'x' * ((2 << 20) + 1))\nsys.stdout.flush()\n"
+                + "while True:\n    time.sleep(0.05)\n", root: root)
+        do {
+            for try await _ in WorldAtlasProcess.events(request: request, executable: executable) {}
+            XCTFail("An oversized atlas message was accepted")
+        } catch {
+            XCTAssertTrue(error.localizedDescription.contains("message limit"))
+        }
+        await WorldAtlasProcess.waitUntilIdle()
+        let pid = try XCTUnwrap(Int32(String(contentsOf: pidFile, encoding: .utf8)))
+        XCTAssertEqual(kill(pid, 0), -1)
+        XCTAssertEqual(errno, ESRCH)
+    }
+
+    func testBurstLargerThanThePipeCompletesAfterTheConsumerResumes() async throws {
+        let (root, request) = try fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let key = try AtlasTileKey(x: 0, z: 0, level: 2, side: 256)
+        let source = String(repeating: "b", count: 64)
+        let manifest = WorldAtlasManifest(
+            world: request.world, sourceFingerprint: String(repeating: "a", count: 64), sourceKey: source,
+            level: 2, bounds: [0, 0, 15, 15], tiles: [key], columns: 1)
+        let executable = try script(
+            "import base64\n"
+                + emit(.indexed(WorldAtlasIndex(sourceKey: source, level: 2, bounds: [0, 0, 15, 15], columns: 1, totalTiles: 1)))
+                + "for _ in range(1024):\n    " + emit(.tile(key))
+                + emit(.completed(manifest)), root: root)
+        var tiles = 0
+        var completed = false
+        for try await event in WorldAtlasProcess.events(request: request, executable: executable) {
+            if case .indexed = event { try await Task.sleep(for: .milliseconds(100)) }
+            if case .tile = event { tiles += 1 }
+            if case .completed = event { completed = true }
+        }
+        XCTAssertEqual(tiles, 1024)
+        XCTAssertTrue(completed)
+    }
+
+    func testAnotherWorkerCanReplaceAStreamBetweenReadRequests() async throws {
+        let (root, request) = try fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let pidFile = root.appendingPathComponent("previous.pid")
+        let first = try script(
+            "import base64, os, time\nopen('\(pidFile.path)', 'w').write(str(os.getpid()))\n"
+                + emit(.progress(WorldAtlasProgress(phase: .checking, completed: 0, total: nil)))
+                + "while True:\n    time.sleep(0.05)\n", root: root)
+        let stream = WorldAtlasProcess.events(request: request, executable: first)
+        var iterator = stream.makeAsyncIterator()
+        guard case .progress? = try await iterator.next() else { return XCTFail("The first worker did not start") }
+        let pid = try XCTUnwrap(Int32(String(contentsOf: pidFile, encoding: .utf8)))
+        let replacement = WorldAtlasRequest(world: request.world, client: request.client, cache: request.cache)
+        let key = try AtlasTileKey(x: 0, z: 0, level: 2, side: 256)
+        let manifest = WorldAtlasManifest(
+            world: request.world, sourceFingerprint: String(repeating: "a", count: 64), sourceKey: String(repeating: "b", count: 64),
+            level: 2, bounds: [0, 0, 15, 15], tiles: [key], columns: 1)
+        let second = try script("import base64\n" + emit(.completed(manifest)), root: root)
+        let ended = expectation(description: "Replacement completed while the first consumer was idle")
+        let next = Task {
+            defer { ended.fulfill() }
+            for try await _ in WorldAtlasProcess.events(request: replacement, executable: second) {}
+        }
+        await fulfillment(of: [ended], timeout: 5)
+        do {
+            _ = try await iterator.next()
+            XCTFail("A replaced atlas stream ended without cancellation")
+        } catch is CancellationError {}
+        try await next.value
+        withExtendedLifetime(stream) {}
+        XCTAssertEqual(kill(pid, 0), -1)
+        XCTAssertEqual(errno, ESRCH)
     }
 
     func testCancellationTerminatesTheChildBeforeTheNextWorkerStarts() async throws {

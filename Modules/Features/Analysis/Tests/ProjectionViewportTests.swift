@@ -16,7 +16,9 @@ final class ProjectionViewportTests: XCTestCase {
 
     func testZoomKeepsTheImagePointUnderThePointer() {
         var state = ProjectionViewport()
-        let image = SIMD2(100, 80), size = SIMD2<Double>(400, 320), anchor = SIMD2<Double>(160, 128)
+        let image = SIMD2(100, 80)
+        let size = SIMD2<Double>(400, 320)
+        let anchor = SIMD2<Double>(160, 128)
         let before = state.imageRect(image: image, in: size)
         let selected = (anchor - before.origin) / before.size
         state.magnify(by: 2, image: image, in: size, at: anchor)
@@ -29,7 +31,8 @@ final class ProjectionViewportTests: XCTestCase {
 
     func testPanAndResizeKeepTheImageReachableAndFitRestoresTheWholeView() {
         var state = ProjectionViewport()
-        let image = SIMD2(20, 80), initial = SIMD2<Double>(160, 160)
+        let image = SIMD2(20, 80)
+        let initial = SIMD2<Double>(160, 160)
         state.magnify(by: 8, image: image, in: initial)
         state.pan(by: SIMD2(100_000, -100_000), image: image, in: initial)
         let panned = state.imageRect(image: image, in: initial)
@@ -49,7 +52,8 @@ final class ProjectionViewportTests: XCTestCase {
 
     func testZoomLimitsAndInvalidGesturesDoNotLoseTheView() {
         var state = ProjectionViewport()
-        let image = SIMD2(32, 32), size = SIMD2<Double>(200, 200)
+        let image = SIMD2(32, 32)
+        let size = SIMD2<Double>(200, 200)
         state.magnify(by: 1_000_000, image: image, in: size)
         XCTAssertEqual(state.zoom, ProjectionViewport.maximumZoom)
         let valid = state

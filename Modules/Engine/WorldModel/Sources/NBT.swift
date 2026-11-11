@@ -1,57 +1,74 @@
 import Foundation
 
 package indirect enum NBT: Codable, Hashable, Sendable {
-    case byte(Int8), short(Int16), int(Int32), long(Int64), float(Float), double(Double)
-    case bytes(Data), string(String), list(type: UInt8, [NBT]), compound([String: NBT]), ints([Int32]), longs([UInt64])
+    case byte(Int8)
+    case short(Int16)
+    case int(Int32)
+    case long(Int64)
+    case float(Float)
+    case double(Double)
+    case bytes(Data)
+    case string(String)
+    case list(type: UInt8, [NBT])
+    case compound(NBTCompound)
+    case ints([Int32])
+    case longs([UInt64])
 
-    package static func == (lhs: NBT,rhs: NBT) -> Bool {
-        switch (lhs,rhs) {
-        case (.byte(let a),.byte(let b)): a == b
-        case (.short(let a),.short(let b)): a == b
-        case (.int(let a),.int(let b)): a == b
-        case (.long(let a),.long(let b)): a == b
-        case (.float(let a),.float(let b)): a.bitPattern == b.bitPattern
-        case (.double(let a),.double(let b)): a.bitPattern == b.bitPattern
-        case (.bytes(let a),.bytes(let b)): a == b
-        case (.string(let a),.string(let b)): a == b
-        case (.list(let at,let a),.list(let bt,let b)): at == bt && a == b
-        case (.compound(let a),.compound(let b)): a == b
-        case (.ints(let a),.ints(let b)): a == b
-        case (.longs(let a),.longs(let b)): a == b
+    package static func compound(_ fields: [String: NBT]) -> NBT { .compound(NBTCompound(fields)) }
+
+    package static func == (lhs: NBT, rhs: NBT) -> Bool {
+        switch (lhs, rhs) {
+        case (.byte(let leftValue), .byte(let rightValue)): leftValue == rightValue
+        case (.short(let leftValue), .short(let rightValue)): leftValue == rightValue
+        case (.int(let leftValue), .int(let rightValue)): leftValue == rightValue
+        case (.long(let leftValue), .long(let rightValue)): leftValue == rightValue
+        case (.float(let leftValue), .float(let rightValue)): leftValue.bitPattern == rightValue.bitPattern
+        case (.double(let leftValue), .double(let rightValue)): leftValue.bitPattern == rightValue.bitPattern
+        case (.bytes(let leftValue), .bytes(let rightValue)): leftValue == rightValue
+        case (.string(let leftValue), .string(let rightValue)): NBTString(leftValue) == NBTString(rightValue)
+        case (.list(let leftElementType, let leftValue), .list(let rightElementType, let rightValue)):
+            leftElementType == rightElementType && leftValue == rightValue
+        case (.compound(let leftValue), .compound(let rightValue)): leftValue == rightValue
+        case (.ints(let leftValue), .ints(let rightValue)): leftValue == rightValue
+        case (.longs(let leftValue), .longs(let rightValue)): leftValue == rightValue
         default: false
         }
     }
 
     package func hash(into hasher: inout Hasher) {
-        var current: NBT? = self,stack: [NBTChildCursor] = []
-        while current != nil || !stack.isEmpty {
-            if let value = current {
-                hasher.combine(value.tag)
-                switch value {
-                case .byte(let n): hasher.combine(n)
-                case .short(let n): hasher.combine(n)
-                case .int(let n): hasher.combine(n)
-                case .long(let n): hasher.combine(n)
-                case .float(let n): hasher.combine(n.bitPattern)
-                case .double(let n): hasher.combine(n.bitPattern)
+        var pendingValue: NBT? = self
+        var containerStack: [NBTChildCursor] = []
+        while pendingValue != nil || !containerStack.isEmpty {
+            if let node = pendingValue {
+                hasher.combine(node.tag)
+                switch node {
+                case .byte(let scalarValue): hasher.combine(scalarValue)
+                case .short(let scalarValue): hasher.combine(scalarValue)
+                case .int(let scalarValue): hasher.combine(scalarValue)
+                case .long(let scalarValue): hasher.combine(scalarValue)
+                case .float(let scalarValue): hasher.combine(scalarValue.bitPattern)
+                case .double(let scalarValue): hasher.combine(scalarValue.bitPattern)
                 case .bytes(let data): hasher.combine(data)
-                case .string(let text): hasher.combine(text)
+                case .string(let text): hasher.combine(NBTString(text))
                 case .ints(let values): hasher.combine(values)
                 case .longs(let values): hasher.combine(values)
-                case .list(let type,let values):
-                    hasher.combine(type); hasher.combine(values.count)
-                    if !values.isEmpty { stack.append(NBTChildCursor(value,depth: 0)) }
+                case .list(let elementType, let values):
+                    hasher.combine(elementType)
+                    hasher.combine(values.count)
+                    if !values.isEmpty { containerStack.append(NBTChildCursor(node, depth: 0)) }
                 case .compound(let fields):
                     hasher.combine(fields.count)
-                    if !fields.isEmpty { stack.append(NBTChildCursor(value,depth: 0)) }
+                    if !fields.isEmpty { containerStack.append(NBTChildCursor(node, depth: 0)) }
                 }
-                current = nil
+                pendingValue = nil
             }
-            if !stack.isEmpty {
-                if let (name,value) = stack[stack.count-1].next() {
-                    if let name { hasher.combine(name) }
-                    current = value
-                } else { stack.removeLast() }
+            if !containerStack.isEmpty {
+                if let (fieldName, childValue) = containerStack[containerStack.count - 1].next() {
+                    if let fieldName { hasher.combine(NBTString(fieldName)) }
+                    pendingValue = childValue
+                } else {
+                    containerStack.removeLast()
+                }
             }
         }
     }
@@ -62,11 +79,18 @@ package indirect enum NBT: Codable, Hashable, Sendable {
     }
     package func compounds(_ name: String) throws -> [NBT] {
         guard case .list(let type, let values) = self,
-              type == 10 || values.isEmpty else { throw WorldError.invalid("Invalid compound list: \(name)") }
+            type == 10 || values.isEmpty
+        else { throw WorldError.invalid("Invalid compound list: \(name)") }
         return values
     }
-    package var text: String? { if case .string(let value) = self { return value }; return nil }
-    package var items: [NBT] { if case .list(_, let value) = self { return value }; return [] }
+    package var text: String? {
+        if case .string(let value) = self { return value }
+        return nil
+    }
+    package var items: [NBT] {
+        if case .list(_, let value) = self { return value }
+        return []
+    }
     package var number: Double? {
         switch self {
         case .byte(let value): Double(value)
@@ -94,12 +118,12 @@ extension NBT {
     }
     package var byteCount: Int {
         switch self {
-        case .compound(let fields): fields.reduce(64) { $0+$1.key.utf8.count+64+$1.value.byteCount }
-        case .list(_,let values): values.reduce(32) { $0+32+$1.byteCount }
-        case .string(let value): value.utf8.count+32
-        case .bytes(let data): data.count+32
-        case .ints(let values): values.count*4+32
-        case .longs(let values): values.count*8+32
+        case .compound(let fields): fields.reduce(64) { $0 + $1.key.utf8.count + 64 + $1.value.byteCount }
+        case .list(_, let values): values.reduce(32) { $0 + 32 + $1.byteCount }
+        case .string(let value): value.utf8.count + 32
+        case .bytes(let data): data.count + 32
+        case .ints(let values): values.count * 4 + 32
+        case .longs(let values): values.count * 8 + 32
         default: 16
         }
     }

@@ -56,7 +56,7 @@ import XCTest
         XCTAssertEqual(CatalogChoice.resource(chicken, kind: "entity").name, "Chicken")
         XCTAssertEqual(CatalogChoice.resource(chicken, kind: "item").name, "Raw Chicken")
         for (query, kind) in [("Chicken", "entity"), ("Raw  Chicken", "item")] {
-            let results = ResourceCatalogPage(guide: guide, kind: nil, request: .init(search: query, category: nil, page: 0))
+            let results = ResourceCatalogPage(guide: guide, kind: nil, request: .init(search: query, page: 0))
             XCTAssertEqual(results.choices.first?.identifier, "minecraft:chicken")
             XCTAssertEqual(results.choices.first?.kind, kind)
         }
@@ -335,7 +335,6 @@ import XCTest
     }
 
     private func host(_ content: some View) -> NSHostingView<AnyView> {
-        PixelUI.registerFonts()
         let view = NSHostingView(
             rootView: AnyView(
                 content.font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper).preferredColorScheme(.light).hoverHints()))

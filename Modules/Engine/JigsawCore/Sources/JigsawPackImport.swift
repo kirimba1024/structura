@@ -1,8 +1,64 @@
+import CryptoKit
 import FileIO
+import Formats
 import Foundation
 import WorldModel
 
 package enum JigsawPackImport {
+    static func preparedAssemblies(_ data: Data) throws -> [String: JigsawAssembly] {
+        guard data.count <= 16 << 20 else { throw WorldError.invalid("The prepared assemblies exceed 16 MiB") }
+        let values = try JSONDecoder().decode([String: JigsawAssembly].self, from: data)
+        guard values.count <= 256 else { throw WorldError.invalid("The pack contains too many prepared assemblies") }
+        for id in values.keys { _ = try JigsawID.canonical(id) }
+        return values
+    }
+
+    package static func contents(_ file: URL, check: () throws -> Void = {}) throws -> (resources: [String: Data], structures: [String], sha256: Data) {
+        let files: [String: Data]
+        let digest: Data
+        let isDirectory = try file.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true
+        if file.hasDirectoryPath || isDirectory {
+            files = try resources(file, check: check)
+            var hash = SHA256()
+            for (path, data) in files.sorted(by: { $0.key < $1.key }) {
+                try check()
+                hash.update(data: Data("\(path.utf8.count):\(path)\(data.count):".utf8))
+                hash.update(data: data)
+            }
+            digest = Data(hash.finalize())
+        } else {
+            let archiveData = try BoundedFile.read(file, limit: 80 << 20, reason: "The datapack ZIP exceeds 80 MiB")
+            digest = Data(SHA256.hash(data: archiveData))
+            let archive = try ZipArchive(data: archiveData)
+            guard archive.entries.count <= 4096 else { throw WorldError.invalid("The datapack ZIP contains too many entries") }
+            let roots = archive.entries.keys.filter { $0 == "pack.mcmeta" || $0.hasSuffix("/pack.mcmeta") }
+            guard roots.count == 1, let metadata = roots.first else { throw WorldError.invalid("Choose a ZIP containing one complete datapack") }
+            let prefix = String(metadata.dropLast("pack.mcmeta".count))
+            var values: [String: Data] = [:]
+            var bytes = 0
+            for name in archive.entries.keys.sorted() {
+                try check()
+                let path = name.hasSuffix("/") ? String(name.dropLast()) : name
+                try JigsawProjectFiles.validateRelativePath(path)
+                guard name.hasPrefix(prefix), !name.hasSuffix("/") else { continue }
+                let relative = String(name.dropFirst(prefix.count))
+                try JigsawProjectFiles.validateRelativePath(relative)
+                let data = try archive.read(name, limit: relative == "structura-assembly.json" ? 16 << 20 : 8 << 20) ?? Data()
+                bytes += data.count
+                guard values.count < 2048, bytes <= 80 << 20 else { throw WorldError.invalid("Datapack import exceeds 2048 files or 80 MiB") }
+                values[relative] = data
+            }
+            files = values
+        }
+        let structures = try files.keys.compactMap { path -> String? in
+            guard let id = resourceID(path, directory: "worldgen/structure", suffix: ".json"), let data = files[path] else { return nil }
+            guard data.count <= 1 << 20 else { throw WorldError.invalid("A structure definition exceeds 1 MiB") }
+            return try JSONDecoder().decode(JigsawJSON.self, from: data).fields?["type"]?.text == "minecraft:jigsaw" ? id : nil
+        }.sorted()
+        guard !structures.isEmpty else { throw WorldError.invalid("This file contains no Jigsaw structures") }
+        return (files, structures, digest)
+    }
+
     package static func structure(_ file: URL, check: () throws -> Void = {}) throws -> JigsawProject {
         let parts = file.standardizedFileURL.pathComponents
         guard
@@ -137,6 +193,11 @@ package enum JigsawPackImport {
             }
         }
         files.removeValue(forKey: "structura-export.json")
+        if let data = files.removeValue(forKey: "structura-assembly.json") {
+            var assemblies = try preparedAssemblies(data)
+            project.assembly = assemblies.removeValue(forKey: id)
+            if !assemblies.isEmpty { files["structura-assembly.json"] = try JSONEncoder().encode(assemblies) }
+        }
         project.extraResources = files
         return try project.verified(check: check)
     }
@@ -175,7 +236,8 @@ package enum JigsawPackImport {
                 let path = String(resolved.dropFirst(prefix.count))
                 try JigsawProjectFiles.validateRelativePath(path)
                 if !path.contains("/"), path.hasSuffix(".structurajigsaw") { continue }
-                let data = try BoundedFile.read(file, limit: 8 << 20, reason: "A datapack resource exceeds 8 MiB")
+                let data = try BoundedFile.read(
+                    file, limit: path == "structura-assembly.json" ? 16 << 20 : 8 << 20, reason: "A datapack resource exceeds its byte budget")
                 bytes += data.count
                 guard result.count < 2048, bytes <= 80 << 20 else { throw WorldError.invalid("Datapack import exceeds 2048 files or 80 MiB") }
                 result[path] = data

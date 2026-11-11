@@ -46,7 +46,7 @@ package struct WikiManifest: Sendable {
     package let recipes: [Recipe]
     package let articleIDs: Set<String>
     private let indices: [WikiSchema.Resource: Int]
-    private let recipeIndices: [String:Int]
+    private let recipeIndices: [String: Int]
 
     package var uniqueResourceCount: Int { Set(records.map(\.resourceID)).count }
     package var plannedArticleCount: Int { articleIDs.count }
@@ -168,6 +168,6 @@ package struct WikiManifest: Sendable {
         self.recipes = recipes
         self.articleIDs = articleIDs
         self.indices = indices
-        self.recipeIndices = Dictionary(uniqueKeysWithValues: recipes.enumerated().map { ($0.element.recipeRef,$0.offset) })
+        self.recipeIndices = Dictionary(uniqueKeysWithValues: recipes.enumerated().map { ($0.element.recipeRef, $0.offset) })
     }
 }

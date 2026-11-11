@@ -103,7 +103,7 @@ struct WorkspaceRoomControls: View {
         }.disabled(session.workshop.busy)
         IconActionButton(
             "puzzlepiece.extension", title: "Jigsaw",
-            detail: "Assemble a building from structure parts, pools and generation rules. Returning keeps this room’s work.",
+            detail: "Open a prepared Jigsaw pack, inspect its assembly and roll the dice for another variation. Returning keeps the current view.",
             enabled: session.canChangeEditorMode, selected: session.workshop.isJigsawRoom
         ) { if acceptsAction() { session.showJigsaw() } }
     }

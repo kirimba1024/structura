@@ -1,4 +1,5 @@
 import DataUI
+import Document
 import Editing
 import PixelUI
 import SwiftUI
@@ -42,39 +43,18 @@ extension View {
     }
 }
 
-struct WorkspaceCancelAction: View {
-    @Bindable var session: DocumentSession
-    @Bindable var editing: EditingSession
-
-    var body: some View {
-        IconActionButton(
-            "xmark", title: "Clear selection or close tool · Esc",
-            detail: "Cancel the preview first, then close the active tool or clear the selected object. Accepted edits stay in the document.",
-            enabled: !editing.busy
-        ) {
-            if editing.preview != nil || session.entityTransform.hasPlayerPreview {
-                EditorCommand.cancel.perform(in: session)
-            } else if session.selectedPointerTool != .select {
-                if session.isIsolatedWorkspace { session.chooseIsolateTool(.select) } else { session.choosePointerTool(.select) }
-            } else {
-                session.clearSelection()
-            }
-        }.accessibilityLabel("Clear selection or close tool")
-    }
-}
-
 extension DocumentSession {
     var activeToolControlsContext: String {
         if let context = dataEditor { return "data.\(context.id)" }
-        if commandContext == .jigsawProject { return "Jigsaw Project" }
+        if commandContext == .jigsaw { return "Jigsaw" }
         if let section = toolWorkspace { return section.rawValue }
         return editing?.usesTerrainBrush == true && selectedPointerTool == .paint ? "Terrain" : selectedPointerTool?.rawValue ?? "Select"
     }
 
-    fileprivate func prepareToolControls(context: String, initiallyShown: Bool) {
+    fileprivate func prepareToolControls(context: String) {
         guard toolControlsContext != context else { return }
         toolControlsContext = context
-        toolControlsShown = initiallyShown
+        toolControlsShown = true
     }
 
     func toggleToolControls() { toolControlsShown.toggle() }
@@ -128,15 +108,9 @@ struct WorkspaceToolDock: View {
     var selectionArea: CGRect? = nil
     @State private var frames: [String: CGRect] = [:]
 
-    private var hasSelection: Bool { editing.selection != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil }
-    private var jigsaw: Bool { session.commandContext == .jigsawProject }
+    private var jigsaw: Bool { session.commandContext == .jigsaw }
     private var sceneTool: Bool { session.toolWorkspace == nil && session.dataEditor == nil && !jigsaw && !session.isFlying }
-    private var secondaryShown: Bool {
-        sceneTool
-            && (session.selectedPointerTool != .select || hasSelection || editing.clipboard != nil || editing.structure != nil || editing.preview != nil
-                || session.entityTransform.hasPlayerPreview)
-    }
-    private var secondaryWidth: CGFloat { session.selectedPointerTool == .select && hasSelection ? 68 : Self.railWidth }
+    private var compactTool: Bool { sceneTool && (session.selectedPointerTool == .erase || editing.usesTerrainBrush) }
     private var key: String { session.activeToolControlsContext }
     private var anchor: String {
         if session.dataEditor != nil { return "Select" }
@@ -157,32 +131,28 @@ struct WorkspaceToolDock: View {
         GeometryReader { geometry in
             let available = max(80, geometry.size.height - top - 8)
             let anchorY = jigsaw || session.toolWorkspace == .history ? top : (frames["anchor." + anchor]?.minY ?? top)
-            let contextX = 8 + Self.railWidth + Self.gap + (secondaryShown ? secondaryWidth + Self.gap : 0)
+            let contextX = 8 + Self.railWidth + Self.gap
             let obstruction = selectionArea.flatMap {
                 $0.intersects(CGRect(x: contextX, y: 0, width: Appearance.panelWidth, height: geometry.size.height)) ? $0 : nil
             }
             let panelY = max(anchorY, obstruction.map { $0.maxY + Self.gap } ?? anchorY)
-            let panelHeight = min(440, sceneTool && session.selectedPointerTool == .select ? max(80, geometry.size.height - panelY - 8) : available)
+            let panelAvailable = max(80, geometry.size.height - panelY - 8)
+            let fillsHeight = session.toolWorkspace == .history || session.dataEditor?.tab.fitsContent == false
+            let panelHeight = fillsHeight ? panelAvailable : min(440, sceneTool && session.selectedPointerTool == .select ? panelAvailable : available)
             ZStack(alignment: .topLeading) {
                 ContentSizedScrollView(maximumHeight: available) { rail }
                     .scrollIndicators(.hidden).frame(width: Self.railWidth)
                     .workspaceToolFrame("overlay.tools").offset(x: 8, y: top)
-                if secondaryShown {
-                    secondary.frame(width: secondaryWidth).fixedSize(horizontal: false, vertical: true)
-                        .workspaceToolFrame("overlay.actions")
-                        .offset(
-                            x: 8 + Self.railWidth + Self.gap,
-                            y: fitted(anchorY, height: frames["overlay.actions"]?.height ?? 296, available: geometry.size.height))
-                }
-                if session.toolControlsShown && !session.isFlying {
+                if session.toolControlsShown && !session.isFlying && !(sceneTool && session.selectedPointerTool == .select) {
                     panel(height: panelHeight)
-                        .frame(width: Appearance.panelWidth).fixedSize(horizontal: false, vertical: true)
-                        .background(sceneTool ? Color.clear : Appearance.paper).border(sceneTool ? Color.clear : Appearance.muted)
-                        .workspaceToolFrame(sceneTool ? "layout.context" : "overlay.context")
+                        .frame(width: compactTool ? nil : Appearance.panelWidth).fixedSize(horizontal: compactTool, vertical: true)
+                        .background(Appearance.paper).border(Appearance.muted).contentShape(Rectangle())
+                        .workspaceToolFrame("overlay.context")
+                        .workspaceToolFrame(sceneTool ? "layout.context" : nil)
                         .offset(
                             x: contextX,
                             y: fitted(
-                                panelY, height: min(panelHeight, frames[sceneTool ? "layout.context" : "overlay.context"]?.height ?? panelHeight),
+                                panelY, height: min(panelHeight, frames["overlay.context"]?.height ?? panelHeight),
                                 available: geometry.size.height))
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -190,10 +160,7 @@ struct WorkspaceToolDock: View {
         .contentShape(WorkspaceToolHitShape(rectangles: hitFrames))
         .environment(\.pixelOverlayControls, true).environment(\.workspaceToolRailActive, true)
         .onWorkspaceToolFramesChange { if frames != $0 { frames = $0 } }
-        .onChange(of: key, initial: true) { _, value in
-            session.prepareToolControls(
-                context: value, initiallyShown: session.toolWorkspace != nil || session.dataEditor != nil || jigsaw || session.selectedPointerTool != .select)
-        }
+        .onChange(of: key, initial: true) { _, value in session.prepareToolControls(context: value) }
     }
 
     private func fitted(_ requested: CGFloat, height: CGFloat, available: CGFloat) -> CGFloat {
@@ -211,7 +178,7 @@ struct WorkspaceToolDock: View {
                 session.chooseFly()
             }.accessibilityLabel("Fly").accessibilityAddTraits(session.isFlying ? .isSelected : [])
                 .workspaceToolFrame("anchor.Fly")
-            PointerTools(editing: editing, session: session, columns: 1, activated: session.toggleToolControls).buttons
+            PointerTools(editing: editing, session: session, columns: 1, activated: { session.toolControlsShown = true }).buttons
                 .environment(\.workspaceToolRailActive, false)
             PixelActionGroup(columns: 1) {
                 IconActionButton(
@@ -230,53 +197,47 @@ struct WorkspaceToolDock: View {
                 }.workspaceToolFrame("anchor.Files")
                 if jigsaw {
                     IconActionButton(
-                        "puzzlepiece.extension", title: "Jigsaw project", detail: "Show the current project's parts and generation settings.",
+                        "puzzlepiece.extension", title: "Jigsaw project", detail: "Inspect this pack and configure its local generator.",
                         selected: session.toolControlsShown
                     ) {
-                        session.toggleToolControls()
-                    }.workspaceToolFrame("anchor.Jigsaw Project")
+                        session.toolControlsShown = true
+                    }.workspaceToolFrame("anchor.Jigsaw")
                 }
             }
         }.buttonStyle(PixelButtonStyle(expands: true))
     }
 
-    private var secondary: some View {
-        VStack(spacing: Self.gap) {
-            PixelActionGroup(columns: secondaryWidth > Self.railWidth ? 2 : 1) {
-                ApplyModeToggle(editing: editing, session: session, includesApply: false)
-                    .workspaceToolFrame("control.apply-mode")
-                ApplyModeToggle(editing: editing, session: session).apply
-                    .workspaceToolFrame("control.apply")
-                WorkspaceCancelAction(session: session, editing: editing)
-                    .workspaceToolFrame("control.cancel")
-                IconActionButton(
-                    "slider.horizontal.3", title: title + " options",
-                    detail: "Show or hide the compact controls for this tool. The active tool and its pending input stay in place.",
-                    selected: session.toolControlsShown
-                ) {
-                    session.toggleToolControls()
-                }.workspaceToolFrame("control.options")
-            }
-            if session.selectedPointerTool == .select, hasSelection {
-                SelectionActions(editing: editing, session: session, columns: 2)
-            } else if session.selectedPointerTool == .select, editing.clipboard != nil {
-                PixelActionGroup(columns: 1) {
-                    IconActionButton("doc.on.clipboard", title: "Paste · ⌘V", detail: "Place a reusable copy of the clipboard contents in the scene.") {
-                        session.pasteClipboard()
-                    }.workspaceToolFrame("control.paste")
+    @ViewBuilder private var sceneCommands: some View {
+        if session.canOrbitScene, !externalModel {
+            HStack(spacing: Appearance.grid) {
+                if session.paintCatalogShown, session.paletteTab == .blocks, !editing.isStamping, editing.preview?.isPlacement != true {
+                    let identifier = editing.materialModel.blockIdentifier
+                    ResourceIcon(identifier, kind: "block", materials: editing.exportMaterials, side: Appearance.controlHeight)
+                    Text(ObjectNames.display(identifier.components(separatedBy: "[")[0])).font(Appearance.note).lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading).hoverHint("Paint material\n" + identifier)
                 }
+                PixelActionLayout { WorkspaceSceneNavigation(session: session) }.fixedSize()
             }
-            if session.canOrbitScene, !externalModel {
-                PixelActionGroup(columns: secondaryWidth > Self.railWidth ? 2 : 1) {
-                    WorkspaceSceneNavigation(session: session, showsFrame: session.selectedPointerTool != .select || !hasSelection)
-                }
-            }
+            .frame(maxWidth: .infinity).padding(.horizontal, Appearance.panelPadding).padding(.top, Appearance.panelPadding)
+            .workspaceToolFrame("overlay.context.commands")
+        }
+    }
+
+    private var closeButton: some View {
+        IconActionButton(
+            "xmark", title: "Close " + title.lowercased() + " controls",
+            detail: "Return space to the scene. Accepted changes and pending input stay with their document."
+        ) {
+            session.closeToolControls()
         }
     }
 
     @ViewBuilder private func panel(height: CGFloat) -> some View {
         if sceneTool {
-            panelContents(height: height).environment(\.pixelOverlayControls, true).environment(\.workspaceToolFrameScope, "overlay.context.")
+            VStack(alignment: .leading, spacing: 0) {
+                sceneCommands
+                panelContents(height: max(44, height - (frames["overlay.context.commands"]?.height ?? 0)))
+            }.environment(\.pixelOverlayControls, true).environment(\.workspaceToolFrameScope, "overlay.context.")
         } else {
             VStack(spacing: 0) {
                 HStack(spacing: 4) {
@@ -284,29 +245,29 @@ struct WorkspaceToolDock: View {
                     if session.toolWorkspace == .history {
                         HistoryActionCount(count: editing.statusModel.history.entries.count)
                     }
-                    IconActionButton(
-                        "xmark", title: "Close " + title.lowercased() + " controls",
-                        detail: "Return space to the scene. Accepted changes and pending input stay with their document."
-                    ) {
-                        session.closeToolControls()
-                    }
-                }.padding(.horizontal, 8).frame(height: 36)
-                panelContents(height: max(44, height - 36))
+                    closeButton
+                }.padding(Appearance.panelPadding)
+                panelContents(height: max(44, height - 44))
             }.environment(\.pixelOverlayControls, false)
         }
     }
 
     @ViewBuilder private func panelContents(height: CGFloat) -> some View {
         if let context = session.dataEditor {
-            DataWorkspace(session: session, editing: editing, players: session.players, context: context).id(context.id).frame(height: height)
+            DataWorkspace(session: session, editing: editing, players: session.players, context: context, maximumHeight: height)
+                .id(context.id).frame(maxHeight: height)
         } else if jigsaw {
             JigsawPanel(session: session).frame(height: height)
         } else if let section = session.toolWorkspace {
             ToolWorkspace(session: session, editing: editing, section: section, maximumHeight: height).frame(maxHeight: height)
         } else if session.selectedPointerTool == .erase {
-            ContentSizedScrollView(maximumHeight: height) { PointerTools(editing: editing, session: session).padding(8) }
+            ContentSizedScrollView(maximumHeight: height) {
+                PointerTools(editing: editing, session: session).fixedSize(horizontal: true, vertical: false).padding(8)
+            }
         } else if session.selectedPointerTool == .paint, editing.usesTerrainBrush {
-            ContentSizedScrollView(maximumHeight: height) { TerrainBrushPanel(editing: editing).padding(8) }
+            ContentSizedScrollView(maximumHeight: height) {
+                TerrainBrushPanel(editing: editing).fixedSize(horizontal: true, vertical: false).padding(8)
+            }
         } else {
             VStack(spacing: 0) {
                 if session.isIsolatedWorkspace { IsolateRoomActions(session: session).padding(8) }

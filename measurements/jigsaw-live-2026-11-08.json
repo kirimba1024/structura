@@ -1,0 +1,1176 @@
+{
+  "format": 1,
+  "date": "2026-11-08",
+  "decision": "docs/decisions/0481-jigsaw-viewer-and-variations.md",
+  "status": "real_variations_and_worker_stop_verified_native_window_pending",
+  "scope": "JIG08 viewer improvements and a five-template vanilla 1.21.1 natural-generation acceptance. Native keyboard/mouse/Open-sheet acceptance requires user activation of the visible XCTest window and is not claimed.",
+  "changes": [
+    "Fit projects all eight bounding corners into the actual viewport between the header and seed; long top views occupy about 92% of the width.",
+    "The visible document supplies the first viewport size; an old hidden Jigsaw view is not activated before preparing a replacement. Empty Jigsaw surfaces also track viewport size.",
+    "Invalid Int64 seed input has a concrete hint; starting generation closes settings to expose progress and Stop.",
+    "Copy-result Origin now uses actual captured assembly bounds. The real seed42 start was atY66 while the locate reference retainedY80."
+  ],
+  "verification": {
+    "ordinary_debug": {
+      "status": "passed",
+      "command": "test StructureGenerationTests GenerationWorkflowTests RenderContractCaptureTests/testOffscreenFrameCorpus IsolationBoundaryTests/testWorldCutMatchesASeparateStructureFromAboveBelowAndEverySide VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable AtmosphereRenderingTests/testDayNightAndThreeDimensionsRenderWithTheScenePass SelectionFramingTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests --configuration Debug",
+      "pid": 13655,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "0d780d5fc1539d59d79231ebe27ed42316f8f7a3056ac21c4bfd4ef2fe29e0f1",
+      "sources_unchanged": true,
+      "seconds": 173.196,
+      "directory": "<PROJECT>/build/dev/runs/20261108T150348.156059Z-e932fc",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "JigsawCoreTests|JigsawTests|MeshingTests\\.SelectionFramingTests|VoxelTests\\.StructureGenerationTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T150348.156059Z-e932fc/package-tests.log",
+          "storage": {
+            "free_bytes": 218305282048,
+            "build_bytes": 14761639936,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 13664,
+          "seconds": 145.299,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 91,
+            "passedTests": 89,
+            "failedTests": 0,
+            "skippedTests": 2,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261108T150348.156059Z-e932fc/debug.xcresult",
+            "-only-testing:StructuraTests/AtmosphereRenderingTests/testDayNightAndThreeDimensionsRenderWithTheScenePass",
+            "-only-testing:StructuraTests/GenerationWorkflowTests",
+            "-only-testing:StructuraTests/IsolationBoundaryTests/testWorldCutMatchesASeparateStructureFromAboveBelowAndEverySide",
+            "-only-testing:StructuraTests/JigsawAssemblyWorkflowTests",
+            "-only-testing:StructuraTests/JigsawRoomTests",
+            "-only-testing:StructuraTests/JigsawStartTests",
+            "-only-testing:StructuraTests/JigsawWorkflowTests",
+            "-only-testing:StructuraTests/RenderContractCaptureTests/testOffscreenFrameCorpus",
+            "-only-testing:StructuraTests/VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T150348.156059Z-e932fc/tests.log",
+          "storage": {
+            "free_bytes": 218229481472,
+            "build_bytes": 14761418752,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 13937,
+          "seconds": 27.542,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 20,
+            "passedTests": 20,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261108T150348.156059Z-e932fc/debug.xcresult"
+        }
+      ],
+      "jigsaw_package_passed": 80,
+      "jigsaw_package_skipped": 2,
+      "jigsaw_hosted_passed": 12
+    },
+    "ordinary_release": {
+      "status": "passed",
+      "command": "test StructureGenerationTests GenerationWorkflowTests RenderContractCaptureTests/testOffscreenFrameCorpus IsolationBoundaryTests/testWorldCutMatchesASeparateStructureFromAboveBelowAndEverySide VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable AtmosphereRenderingTests/testDayNightAndThreeDimensionsRenderWithTheScenePass ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode SelectionFramingTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests --configuration Release",
+      "pid": 14010,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "0d780d5fc1539d59d79231ebe27ed42316f8f7a3056ac21c4bfd4ef2fe29e0f1",
+      "sources_unchanged": true,
+      "seconds": 515.756,
+      "directory": "<PROJECT>/build/dev/runs/20261108T150735.856235Z-a35407",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "JigsawCoreTests|JigsawTests|MeshingTests\\.SelectionFramingTests|VoxelTests\\.StructureGenerationTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T150735.856235Z-a35407/package-tests.log",
+          "storage": {
+            "free_bytes": 218175008768,
+            "build_bytes": 14761705472,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 14021,
+          "seconds": 220.25,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 91,
+            "passedTests": 89,
+            "failedTests": 0,
+            "skippedTests": 2,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261108T150735.856235Z-a35407/release.xcresult",
+            "-only-testing:StructuraTests/AtmosphereRenderingTests/testDayNightAndThreeDimensionsRenderWithTheScenePass",
+            "-only-testing:StructuraTests/GenerationWorkflowTests",
+            "-only-testing:StructuraTests/IsolationBoundaryTests/testWorldCutMatchesASeparateStructureFromAboveBelowAndEverySide",
+            "-only-testing:StructuraTests/JigsawAssemblyWorkflowTests",
+            "-only-testing:StructuraTests/JigsawRoomTests",
+            "-only-testing:StructuraTests/JigsawStartTests",
+            "-only-testing:StructuraTests/JigsawWorkflowTests",
+            "-only-testing:StructuraTests/RenderContractCaptureTests/testOffscreenFrameCorpus",
+            "-only-testing:StructuraTests/ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode",
+            "-only-testing:StructuraTests/VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T150735.856235Z-a35407/tests.log",
+          "storage": {
+            "free_bytes": 218597945344,
+            "build_bytes": 14762749952,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 14671,
+          "seconds": 295.141,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261108T150735.856235Z-a35407/release.xcresult"
+        }
+      ],
+      "jigsaw_package_passed": 80,
+      "jigsaw_package_skipped": 2,
+      "jigsaw_hosted_passed": 12
+    },
+    "shared_source_sha256": "0d780d5fc1539d59d79231ebe27ed42316f8f7a3056ac21c4bfd4ef2fe29e0f1",
+    "same_complete_source_snapshot": true,
+    "real_generation_and_release_harness": {
+      "status": "failed",
+      "command": "test JigsawLiveRuntimeTests JigsawLiveInterfaceTests EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData EntityGroupWorkflowTests/testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep IsolatedStructureTests/testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave --configuration Release",
+      "pid": 18966,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "d30b9f2f4d76dfa1efe08d32f5663708220a798eff3efe35bed71af4a1372b93",
+      "sources_unchanged": true,
+      "seconds": 259.37,
+      "directory": "<PROJECT>/build/dev/runs/20261108T153155.141543Z-f863af",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 18977,
+          "status": "passed",
+          "seconds": 107.338,
+          "tests": {
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 19273,
+          "status": "failed",
+          "seconds": 151.684,
+          "tests": {
+            "totalTestCount": 4,
+            "passedTests": 3,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "testIdentifierString": "JigsawLiveInterfaceTests/testNativeWindowRoutesClicksSeedFocusAndOpenSheetCancellation()",
+                "failureText": "Initial window never became key; native activation request not honored."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "real_worker_stop": {
+      "status": "passed",
+      "command": "test JigsawLiveRuntimeTests/testStopReapsRealMinecraftAndKeepsThePreviousAssembly --configuration Release",
+      "pid": 20243,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "34e1004dc69f3b2c9e7651d40203750a0a2b3c45b4526b9c463df47b41de5eeb",
+      "sources_unchanged": true,
+      "seconds": 24.343,
+      "directory": "<PROJECT>/build/dev/runs/20261108T155349.500739Z-03c32d",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "JigsawTests\\.JigsawLiveRuntimeTests/testStopReapsRealMinecraftAndKeepsThePreviousAssembly"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T155349.500739Z-03c32d/package-tests.log",
+          "storage": {
+            "free_bytes": 215583801344,
+            "build_bytes": 14903529472,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 20255,
+          "seconds": 24.092,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "debug_request_control_after_probe": {
+      "command": "./dev test JigsawRuntimeTests JigsawOperationTests",
+      "directory": "build/dev/runs/20261108T155842.008659Z-8e42eb",
+      "source_sha256": "e55850fa2bf8f5b789a5f40491562d3329e1ab39a1c53b4d8fea0c2752725bb7",
+      "passed": 7,
+      "note": "A speculative faster startup cancellation was subsequently reverted; it is not an accepted improvement."
+    },
+    "shared_asan": {
+      "report": "measurements/camera-frame-preparation-2026-11-08.json",
+      "note": "The first shared49-case run had46 passes and3 aborts in other workflow tests. Three test async contexts were reduced with the existing AsyncTestCheckpoint; all3 then passed targeted ASan and the mixed live Release run. No single green49-case rerun is claimed."
+    }
+  },
+  "gameplay": {
+    "fixed_seed_matches": true,
+    "process_pid": 19063,
+    "runs": [
+      {
+        "checked_source_cells": 1715,
+        "connections": 6,
+        "harness_cumulative_peak_rss_bytes": 136134656,
+        "layout_sha256": "01cbc63672b411437ab845425472b0fd41b8ee0b178489728fd52a735ea6a890",
+        "placements": [
+          {
+            "part": "acceptance:start",
+            "position": [
+              16,
+              66,
+              48
+            ],
+            "turns": 3
+          },
+          {
+            "part": "acceptance:hall",
+            "position": [
+              29,
+              66,
+              42
+            ],
+            "turns": 1
+          },
+          {
+            "part": "acceptance:branch",
+            "position": [
+              36,
+              66,
+              42
+            ],
+            "turns": 1
+          },
+          {
+            "part": "acceptance:hall",
+            "position": [
+              36,
+              66,
+              55
+            ],
+            "turns": 2
+          },
+          {
+            "part": "acceptance:hall",
+            "position": [
+              43,
+              66,
+              42
+            ],
+            "turns": 1
+          },
+          {
+            "part": "acceptance:branch",
+            "position": [
+              36,
+              66,
+              62
+            ],
+            "turns": 2
+          },
+          {
+            "part": "acceptance:hall",
+            "position": [
+              50,
+              66,
+              42
+            ],
+            "turns": 1
+          }
+        ],
+        "process": {
+          "arguments": [
+            "-Xms256M",
+            "-Xmx1024M",
+            "-XX:ActiveProcessorCount=2",
+            "-Djava.awt.headless=true",
+            "-Duser.language=en",
+            "-Duser.country=US",
+            "-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "nogui"
+          ],
+          "directory": "<LOCAL>/Structura/JigsawPreview/local-id-55d1626ed4a0",
+          "executable": "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "pid": 19065,
+          "status": "stopped",
+          "command_count": 340,
+          "commands_sha256": "f657c1f57f551e889d5cc774027dfd9081163c50e194b0bfe7898e81ce8b2642",
+          "placement_commands": [
+            "execute positioned 0 80 0 run locate structure acceptance:rooms"
+          ]
+        },
+        "ready_seconds": 25.737347541726194,
+        "request_acknowledged_ms": 0.02237502485513687,
+        "runtime": {
+          "chunks": 121,
+          "directory": "file://<LOCAL>/Structura/JigsawPreview/local-id-55d1626ed4a0",
+          "elapsed": 24.763261083280668,
+          "javaVersion": "openjdk version \"21.0.10\" 2026-01-20 LTS\nOpenJDK Runtime Environment Corretto-21.0.10.7.1 (build 21.0.10+7-LTS)\nOpenJDK 64-Bit Server VM Corretto-21.0.10.7.1 (build 21.0.10+7-LTS, mixed mode, sharing)\n",
+          "mode": "natural",
+          "pieces": [
+            "acceptance:start",
+            "acceptance:hall",
+            "acceptance:branch",
+            "acceptance:hall",
+            "acceptance:hall",
+            "acceptance:branch",
+            "acceptance:hall"
+          ],
+          "point": {
+            "x": 16,
+            "y": 80,
+            "z": 48
+          },
+          "projectSHA256": "098cca77fe253126851ff9a2e54fae9dbde5d48caffb0d0959fd503ed252f1a0",
+          "seed": 42,
+          "serverSHA256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+          "warnings": [
+            "[18:32:06] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!",
+            "[18:32:06] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.",
+            "[18:32:06] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.",
+            "[18:32:06] [Server thread/WARN]: To change this, set \"online-mode\" to \"true\" in the server.properties file.",
+            "[18:32:21] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 6490ms or 129 ticks behind"
+          ],
+          "world": "file://<LOCAL>/Structura/JigsawPreview/local-id-55d1626ed4a0/world"
+        },
+        "sample_count": 24,
+        "sampled_peak_disk_bytes": 65322570,
+        "sampled_peak_java_rss_bytes": 932904960,
+        "seed": 42,
+        "semantic_sha256": "3e08677ca15d25063b70f93370afac3239efd9bd893453bf45323da6d31d24cd",
+        "server_reaped": true,
+        "world_removed": true
+      },
+      {
+        "checked_source_cells": 1715,
+        "connections": 6,
+        "harness_cumulative_peak_rss_bytes": 193626112,
+        "layout_sha256": "01cbc63672b411437ab845425472b0fd41b8ee0b178489728fd52a735ea6a890",
+        "placements": [
+          {
+            "part": "acceptance:start",
+            "position": [
+              16,
+              66,
+              48
+            ],
+            "turns": 3
+          },
+          {
+            "part": "acceptance:hall",
+            "position": [
+              29,
+              66,
+              42
+            ],
+            "turns": 1
+          },
+          {
+            "part": "acceptance:branch",
+            "position": [
+              36,
+              66,
+              42
+            ],
+            "turns": 1
+          },
+          {
+            "part": "acceptance:hall",
+            "position": [
+              36,
+              66,
+              55
+            ],
+            "turns": 2
+          },
+          {
+            "part": "acceptance:hall",
+            "position": [
+              43,
+              66,
+              42
+            ],
+            "turns": 1
+          },
+          {
+            "part": "acceptance:branch",
+            "position": [
+              36,
+              66,
+              62
+            ],
+            "turns": 2
+          },
+          {
+            "part": "acceptance:hall",
+            "position": [
+              50,
+              66,
+              42
+            ],
+            "turns": 1
+          }
+        ],
+        "process": {
+          "arguments": [
+            "-Xms256M",
+            "-Xmx1024M",
+            "-XX:ActiveProcessorCount=2",
+            "-Djava.awt.headless=true",
+            "-Duser.language=en",
+            "-Duser.country=US",
+            "-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "nogui"
+          ],
+          "directory": "<LOCAL>/Structura/JigsawPreview/local-id-cd89735854f0",
+          "executable": "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "pid": 19115,
+          "status": "stopped",
+          "command_count": 342,
+          "commands_sha256": "33fd9c7ef28c01c80a4131d90fc56243e6814c74f00dada277650cc999f2045d",
+          "placement_commands": [
+            "execute positioned 0 80 0 run locate structure acceptance:rooms"
+          ]
+        },
+        "ready_seconds": 22.75543037499301,
+        "request_acknowledged_ms": 0.027374946512281895,
+        "runtime": {
+          "chunks": 121,
+          "directory": "file://<LOCAL>/Structura/JigsawPreview/local-id-cd89735854f0",
+          "elapsed": 22.077292125090025,
+          "javaVersion": "openjdk version \"21.0.10\" 2026-01-20 LTS\nOpenJDK Runtime Environment Corretto-21.0.10.7.1 (build 21.0.10+7-LTS)\nOpenJDK 64-Bit Server VM Corretto-21.0.10.7.1 (build 21.0.10+7-LTS, mixed mode, sharing)\n",
+          "mode": "natural",
+          "pieces": [
+            "acceptance:start",
+            "acceptance:hall",
+            "acceptance:branch",
+            "acceptance:hall",
+            "acceptance:hall",
+            "acceptance:branch",
+            "acceptance:hall"
+          ],
+          "point": {
+            "x": 16,
+            "y": 80,
+            "z": 48
+          },
+          "projectSHA256": "098cca77fe253126851ff9a2e54fae9dbde5d48caffb0d0959fd503ed252f1a0",
+          "seed": 42,
+          "serverSHA256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+          "warnings": [
+            "[18:32:30] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!",
+            "[18:32:30] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.",
+            "[18:32:30] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.",
+            "[18:32:30] [Server thread/WARN]: To change this, set \"online-mode\" to \"true\" in the server.properties file.",
+            "[18:32:43] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 6229ms or 124 ticks behind"
+          ],
+          "world": "file://<LOCAL>/Structura/JigsawPreview/local-id-cd89735854f0/world"
+        },
+        "sample_count": 21,
+        "sampled_peak_disk_bytes": 65330538,
+        "sampled_peak_java_rss_bytes": 911491072,
+        "seed": 42,
+        "semantic_sha256": "3e08677ca15d25063b70f93370afac3239efd9bd893453bf45323da6d31d24cd",
+        "server_reaped": true,
+        "world_removed": true
+      },
+      {
+        "checked_source_cells": 490,
+        "connections": 1,
+        "harness_cumulative_peak_rss_bytes": 245366784,
+        "layout_sha256": "68fff774e4e81034d642da50b6fc165f96d9d6aabed3f8b5c0d924b2e0f8cc87",
+        "placements": [
+          {
+            "part": "acceptance:start",
+            "position": [
+              16,
+              62,
+              32
+            ],
+            "turns": 1
+          },
+          {
+            "part": "acceptance:end",
+            "position": [
+              9,
+              62,
+              32
+            ],
+            "turns": 1
+          }
+        ],
+        "process": {
+          "arguments": [
+            "-Xms256M",
+            "-Xmx1024M",
+            "-XX:ActiveProcessorCount=2",
+            "-Djava.awt.headless=true",
+            "-Duser.language=en",
+            "-Duser.country=US",
+            "-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "nogui"
+          ],
+          "directory": "<LOCAL>/Structura/JigsawPreview/local-id-f0f791c87b91",
+          "executable": "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "pid": 19148,
+          "status": "stopped",
+          "command_count": 290,
+          "commands_sha256": "3c8d40c471c514177fb11417b0f28ecf222370c9d04d5d5c51b00d98d4ea446b",
+          "placement_commands": [
+            "execute positioned 0 80 0 run locate structure acceptance:rooms"
+          ]
+        },
+        "ready_seconds": 22.645624083350413,
+        "request_acknowledged_ms": 0.029499991796910763,
+        "runtime": {
+          "chunks": 121,
+          "directory": "file://<LOCAL>/Structura/JigsawPreview/local-id-f0f791c87b91",
+          "elapsed": 21.621142291696742,
+          "javaVersion": "openjdk version \"21.0.10\" 2026-01-20 LTS\nOpenJDK Runtime Environment Corretto-21.0.10.7.1 (build 21.0.10+7-LTS)\nOpenJDK 64-Bit Server VM Corretto-21.0.10.7.1 (build 21.0.10+7-LTS, mixed mode, sharing)\n",
+          "mode": "natural",
+          "pieces": [
+            "acceptance:start",
+            "acceptance:end"
+          ],
+          "point": {
+            "x": 16,
+            "y": 80,
+            "z": 32
+          },
+          "projectSHA256": "098cca77fe253126851ff9a2e54fae9dbde5d48caffb0d0959fd503ed252f1a0",
+          "seed": 17,
+          "serverSHA256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+          "warnings": [
+            "[18:32:53] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!",
+            "[18:32:53] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.",
+            "[18:32:53] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.",
+            "[18:32:53] [Server thread/WARN]: To change this, set \"online-mode\" to \"true\" in the server.properties file.",
+            "[18:33:07] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 6230ms or 124 ticks behind"
+          ],
+          "world": "file://<LOCAL>/Structura/JigsawPreview/local-id-f0f791c87b91/world"
+        },
+        "sample_count": 21,
+        "sampled_peak_disk_bytes": 64308866,
+        "sampled_peak_java_rss_bytes": 743096320,
+        "seed": 17,
+        "semantic_sha256": "3955c8fb720970b291fe5febad3e8873c23f0837bd479ae14403bbe28e3c28c2",
+        "server_reaped": true,
+        "world_removed": true
+      },
+      {
+        "checked_source_cells": 1225,
+        "connections": 4,
+        "harness_cumulative_peak_rss_bytes": 246087680,
+        "layout_sha256": "668d0db0bfbda7df611c13b7399a9eb160049f56ec21d5db6dcdb261645663c8",
+        "placements": [
+          {
+            "part": "acceptance:start",
+            "position": [
+              32,
+              62,
+              112
+            ],
+            "turns": 3
+          },
+          {
+            "part": "acceptance:corner",
+            "position": [
+              45,
+              62,
+              112
+            ],
+            "turns": 2
+          },
+          {
+            "part": "acceptance:hall",
+            "position": [
+              45,
+              62,
+              119
+            ],
+            "turns": 2
+          },
+          {
+            "part": "acceptance:corner",
+            "position": [
+              39,
+              62,
+              120
+            ],
+            "turns": 0
+          },
+          {
+            "part": "acceptance:corner",
+            "position": [
+              46,
+              62,
+              126
+            ],
+            "turns": 3
+          }
+        ],
+        "process": {
+          "arguments": [
+            "-Xms256M",
+            "-Xmx1024M",
+            "-XX:ActiveProcessorCount=2",
+            "-Djava.awt.headless=true",
+            "-Duser.language=en",
+            "-Duser.country=US",
+            "-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "nogui"
+          ],
+          "directory": "<LOCAL>/Structura/JigsawPreview/local-id-f71eb9a5e21f",
+          "executable": "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "pid": 19199,
+          "status": "stopped",
+          "command_count": 344,
+          "commands_sha256": "b7acb3b80c5cef11c856372cb9a442f7b2b45529fa751edb173a66e18e2c2cf3",
+          "placement_commands": [
+            "execute positioned 0 80 0 run locate structure acceptance:rooms"
+          ]
+        },
+        "ready_seconds": 28.939749916666187,
+        "request_acknowledged_ms": 0.03674998879432678,
+        "runtime": {
+          "chunks": 121,
+          "directory": "file://<LOCAL>/Structura/JigsawPreview/local-id-f71eb9a5e21f",
+          "elapsed": 27.873203208320774,
+          "javaVersion": "openjdk version \"21.0.10\" 2026-01-20 LTS\nOpenJDK Runtime Environment Corretto-21.0.10.7.1 (build 21.0.10+7-LTS)\nOpenJDK 64-Bit Server VM Corretto-21.0.10.7.1 (build 21.0.10+7-LTS, mixed mode, sharing)\n",
+          "mode": "natural",
+          "pieces": [
+            "acceptance:start",
+            "acceptance:corner",
+            "acceptance:hall",
+            "acceptance:corner",
+            "acceptance:corner"
+          ],
+          "point": {
+            "x": 32,
+            "y": 80,
+            "z": 112
+          },
+          "projectSHA256": "098cca77fe253126851ff9a2e54fae9dbde5d48caffb0d0959fd503ed252f1a0",
+          "seed": 99,
+          "serverSHA256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+          "warnings": [
+            "[18:33:18] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!",
+            "[18:33:18] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.",
+            "[18:33:18] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.",
+            "[18:33:18] [Server thread/WARN]: To change this, set \"online-mode\" to \"true\" in the server.properties file.",
+            "[18:33:35] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 9074ms or 181 ticks behind"
+          ],
+          "world": "file://<LOCAL>/Structura/JigsawPreview/local-id-f71eb9a5e21f/world"
+        },
+        "sample_count": 27,
+        "sampled_peak_disk_bytes": 65543914,
+        "sampled_peak_java_rss_bytes": 837599232,
+        "seed": 99,
+        "semantic_sha256": "c113a89e31fc59468759b02b0488058665f23615c4ce4cedeae9275cb3712021",
+        "server_reaped": true,
+        "world_removed": true
+      }
+    ],
+    "scope": "Real Minecraft natural generation through the viewer worker; sequential seeds, source-covered block equality, sampled temporary disk and Java RSS. No input-to-present claim.",
+    "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+    "source_sha256": "7f92cc1b335d85baaf18892fe3702bc20181bccecb5b84c55e95f426966fb540",
+    "all_source_covered_cells_checked": 5145,
+    "distinct_relative_layouts": 3,
+    "readiness_measurement": "ready_seconds includes a1Hz polling upper bound; result.elapsed measures the runtime directly. Request acknowledgement measures the workspace call, not input-to-present latency.",
+    "memory_measurement": "Java RSS and logical temporary-file bytes sampled at1Hz; values are sampled maxima, not exact peak physical footprint or allocated disk.",
+    "no_synthetic_generation": true
+  },
+  "stop": {
+    "pid": 20375,
+    "previous_assembly_unchanged": true,
+    "scope": "Real official Java/server process cancelled during startup through JigsawWorkspace; no native input claim.",
+    "server_reaped": true,
+    "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+    "stop_seconds": 7.304857500013895,
+    "temporary_world_removed": true
+  },
+  "native_interface": {
+    "status": "waiting_for_manual_window_activation",
+    "failure": "Window visible at1040x480 content, NSApplication policy regular, active=false and key=false. The test stopped before any click; later native interactions and native Stop are not accepted.",
+    "attempts": [
+      {
+        "status": "failed",
+        "command": "test JigsawLiveInterfaceTests",
+        "pid": 19629,
+        "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+        "source_sha256": "8f617af0931f2fc1e90fd7b788db2980f93135217c4a72cc00a14efe5a2d18d0",
+        "sources_unchanged": true,
+        "seconds": 60.495,
+        "directory": "<PROJECT>/build/dev/runs/20261108T154014.399323Z-9900bf",
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261108T154014.399323Z-9900bf/debug.xcresult",
+              "-only-testing:StructuraTests/JigsawLiveInterfaceTests",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261108T154014.399323Z-9900bf/tests.log",
+            "storage": {
+              "free_bytes": 216483729408,
+              "build_bytes": 14845657088,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 19637,
+            "seconds": 60.19,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "failed - Native Jigsaw interaction did not finish",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "JigsawLiveInterfaceTests/testNativeWindowRoutesClicksSeedFocusAndOpenSheetCancellation()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/JigsawLiveInterfaceTests/testNativeWindowRoutesClicksSeedFocusAndOpenSheetCancellation",
+                  "testName": "testNativeWindowRoutesClicksSeedFocusAndOpenSheetCancellation()"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "status": "failed",
+        "command": "test JigsawLiveInterfaceTests",
+        "pid": 19864,
+        "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+        "source_sha256": "80e7edb1019607ee574d93a9d47e9fccd6c182d27b1df2b0e1c3de489b7b40f6",
+        "sources_unchanged": true,
+        "seconds": 30.159,
+        "directory": "<PROJECT>/build/dev/runs/20261108T154341.298570Z-9895aa",
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261108T154341.298570Z-9895aa/debug.xcresult",
+              "-only-testing:StructuraTests/JigsawLiveInterfaceTests",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261108T154341.298570Z-9895aa/tests.log",
+            "storage": {
+              "free_bytes": 216325128192,
+              "build_bytes": 14918856704,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 19875,
+            "seconds": 29.853,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "failed - Native Jigsaw wait at line 60, active=false, policy=0, windows=[\"Assembly.nbt — Structura: visible=true, key=false, frame=(100.0, 100.0, 1040.0, 512.0)\"]",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "JigsawLiveInterfaceTests/testNativeWindowRoutesClicksSeedFocusAndOpenSheetCancellation()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/JigsawLiveInterfaceTests/testNativeWindowRoutesClicksSeedFocusAndOpenSheetCancellation",
+                  "testName": "testNativeWindowRoutesClicksSeedFocusAndOpenSheetCancellation()"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "reference": "https://developer.apple.com/documentation/macos-release-notes/appkit-release-notes-for-macos-14",
+    "next_command": "TEST_RUNNER_STRUCTURA_JIGSAW_LIVE_UI=1 ./dev test JigsawLiveInterfaceTests",
+    "next_step": "User confirms readiness, then clicks the title bar of Assembly.nbt — Structura during the60-second activation wait.",
+    "event_scope": "After manual activation, the planned test routes synthetic AppKit NSEvents through NSApplication. It does not claim physical pointer automation."
+  },
+  "blocked_additional_check": {
+    "action": "Release request-control and faster startup Stop probe",
+    "reason": "Automatic permission approval review timed out twice. The confined retry failed when Swift attempted to write the existing user Clang module cache.",
+    "confined_run": "build/dev/runs/20261108T170637.201066Z-d71232",
+    "faster_stop_code_reverted": true,
+    "accepted_stop_seconds": 7.304857500013895
+  },
+  "source_snapshot": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "preexisting_dirty_worktree": true,
+    "baseline_scoped_sha256": "f3ce6247b25937d336b5bdf04d1b4f164cfb5d6a798238e2aff8837765915950",
+    "current_scoped_sha256": "17bbab5c2c4e89ff73aae9bcb151acb9122048facf25734a1509ddf1521472fd",
+    "files": {
+      "Modules/Engine/JigsawCore/AGENTS.md": "6bcf0408486f94ec1547b1c8acb0410a37cd9395a0e4fe3e460bbd70d704104b",
+      "Modules/Engine/JigsawCore/Sources/JigsawAssembly.swift": "81ebfb5ae159d530821f6c030a7f6a2258bdf936e0c5498af0f4ae18c8b4fabb",
+      "Modules/Engine/JigsawCore/Sources/JigsawConnections.swift": "92da7aad5aab76f6f00b29a6ec40b503795619d3c27bafb8fd14ebc76832dd97",
+      "Modules/Engine/JigsawCore/Sources/JigsawConnector.swift": "25df25b63f2f18bd24befb766765798679926fa3a902e0bd68827b576d9fb7a3",
+      "Modules/Engine/JigsawCore/Sources/JigsawExample.swift": "676e84a5ef1c0be36163b0564b7d630b6a9a113657c37fbd3849cb1fc6078d5c",
+      "Modules/Engine/JigsawCore/Sources/JigsawFiles.swift": "396df3d42fccde57e947fd0857d64b6d0fcade3038a58087f3064abc7ca27bcb",
+      "Modules/Engine/JigsawCore/Sources/JigsawFinalState.swift": "fe5b0b041dfc20330cf83e62f5cae3d693bfb309d22637ef4bbd3c8750b88efe",
+      "Modules/Engine/JigsawCore/Sources/JigsawGraph.swift": "a211debe94a84968c721a4704bb253359557f09fe5db7d8f569fd7c3085f59fe",
+      "Modules/Engine/JigsawCore/Sources/JigsawMinecraftExamples.swift": "3227392a555bec45b2fe9f864942c81fc7bdb8a55d65b950ac50502033d418e0",
+      "Modules/Engine/JigsawCore/Sources/JigsawNames.swift": "b6dc9b7e66da85f868f64f9bdbffd2d313117873ac7f6f5d037aaa6e966ad3dc",
+      "Modules/Engine/JigsawCore/Sources/JigsawPackImport.swift": "f29c67685cbc862411cc5ed0eda4739f076f9647c8218cf9affbc4793e84260c",
+      "Modules/Engine/JigsawCore/Sources/JigsawProfile.swift": "1f675daf9e19109bfc39a7bfc488091a66578ccfaaf80ed0be2531484949020a",
+      "Modules/Engine/JigsawCore/Sources/JigsawProject.swift": "8812b6b8ff1482cef94944c9c60ef326d3d07fc8b67bbede1d88807f1b8c0048",
+      "Modules/Engine/JigsawCore/Sources/JigsawProjectCopy.swift": "50179b143e6138325f60a6dc4c0246510ea7c8bc31b79a0430a6eb43b762e6ea",
+      "Modules/Engine/JigsawCore/Sources/JigsawValues.swift": "0fb8db85eff6130a222c0fdb7446730c6561cc8fcd843ff27e4595d4dda71eb5",
+      "Modules/Engine/JigsawCore/Tests/ConnectorOrientationTests.swift": "b199b907c0f29267782a5ceaaa2b9e8a14531c570184dff1976f98067d440fba",
+      "Modules/Engine/JigsawCore/Tests/Fixtures/NativeJigsawFinalStates.json": "f8f28fc86061af59d7b11a984b65ba2e62d0c18491ecb642d2893082a8621591",
+      "Modules/Engine/JigsawCore/Tests/JigsawAnchorAndNameTests.swift": "e645870770b2b3486d39fcf86a6d09dea020d20920265bc432ee082a06bc81ea",
+      "Modules/Engine/JigsawCore/Tests/JigsawAssemblyTests.swift": "1a19eff5cb6a229564ca7c2434b6feb3429856e1a0bd23ed36455ee99b0065a9",
+      "Modules/Engine/JigsawCore/Tests/JigsawCoreTests.swift": "ec9d63bfc222179976d493cd147748e92812f2e573153cba8a800b5f2eafa035",
+      "Modules/Engine/JigsawCore/Tests/JigsawExportProfileTests.swift": "78cdad5e17b3c3ae35e2a664c812ff1504c14c50814118abb8923dc040daf312",
+      "Modules/Engine/JigsawCore/Tests/JigsawFinalStateTests.swift": "3dbe7c8428a3a694276d3925caaf0cd81784560ec23d5fd1303cf0d2d2b535e4",
+      "Modules/Engine/JigsawCore/Tests/JigsawGraphTests.swift": "c6daeba69b9512195c3b39d47e2ff6bbfbe342292811ef4cd314f7633bcefe0c",
+      "Modules/Engine/JigsawCore/Tests/JigsawImportTests.swift": "86448e3c74b827b89c423e85e6d6ca9789ef1d0c1b20889bd4062b0ae83b7a1f",
+      "Modules/Engine/JigsawCore/Tests/JigsawMeasurementsTests.swift": "c2ac55ad25ae09e5dcfe550b8f25cb198647c2a25c6da174d5ab6a5b64f8aaa6",
+      "Modules/Engine/JigsawCore/Tests/JigsawNamesTests.swift": "f8daef13a3c1445c6e73986fb17aa5ea5040bbd61eaf3ca5dd6ee6d0ad9bbb06",
+      "Modules/Engine/JigsawCore/Tests/JigsawTemplateCompressionTests.swift": "e43295f73ccd44dc31161da126689ea6242452ddb48ef5a343a4c1db4f23cf05",
+      "Modules/Engine/JigsawCore/Tests/MinecraftJigsawExampleTests.swift": "a98ec9961acc4f50ec4d7977a48b8d1284ddfa7e0288094dc7579ad7820ef3a6",
+      "Modules/Engine/Meshing/Sources/SelectionFraming.swift": "35935363a724fe51cbd503fa4b019f2d2f3b9c94b2ce33bf0f6625e883a791f4",
+      "Modules/Engine/Meshing/Tests/SelectionFramingTests.swift": "37e42aa95303c8d6c47c6e2729ac3ec3452529471f86a3f6eb518cfd7f54b3c2",
+      "Modules/Features/Jigsaw/AGENTS.md": "8106d05f9d768d43e1e46c9afea2ea77ac858dbaf25bb558da724c168ae948d0",
+      "Modules/Features/Jigsaw/Composition/JigsawActions.swift": "d72ea666adec00ab071a9cab25ad23242159dd325ca381e4107962d517eb3920",
+      "Modules/Features/Jigsaw/Composition/JigsawAssemblyOverlay.swift": "b9ee82b05a17b14852af8aba26afdb1faf5bacce9bea0baa40f86c4282a5c8d1",
+      "Modules/Features/Jigsaw/Composition/JigsawMinecraftExamplesView.swift": "d996a022823659e9bcf4fa45e895e3a43b32d905e722ee3ee28665012068a663",
+      "Modules/Features/Jigsaw/Composition/JigsawPanel.swift": "e1be3abe6d523d00ea09010f0fb3ba67f525c4e0c6e79b27de18476e394b2cb0",
+      "Modules/Features/Jigsaw/Composition/JigsawRoomView.swift": "cf8834e9f6584b9696ee164c1b5a59c553281134a5d23d6e5b94af26502d3f06",
+      "Modules/Features/Jigsaw/Composition/JigsawSceneActions.swift": "4afc74f433f4f3e147306ad5b8fabaa796e7f2affab81b6da8a38eefeb7aa943",
+      "Modules/Features/Jigsaw/Composition/JigsawStartView.swift": "a631a3280e13a87cb0e829f8bc74a2710f79e2f367f8e5fcc29954546c4f14ab",
+      "Modules/Features/Jigsaw/Sources/JigsawConsole.swift": "652673cc6fde0a16a4dfcf03ca3eec3f5e3cddd7372db5e3e4865f96a2c96725",
+      "Modules/Features/Jigsaw/Sources/JigsawRuntime.swift": "5a5aa85ab0951811f7e5b52cbb01efabaef0781b3eb672bc783cccd4cbb28a84",
+      "Modules/Features/Jigsaw/Sources/JigsawRuntimeScene.swift": "a6b340806890e22d8148209a199022b797be4e7acf9859551d476a51c988d8a8",
+      "Modules/Features/Jigsaw/Sources/JigsawScene.swift": "04900ca9c1d4f82123cf5043ce5ddcb4c07f5501f1af3f44f00cc186a6915c87",
+      "Modules/Features/Jigsaw/Sources/JigsawWorkspace.swift": "e9de6e2d75a3ee6913ad174957e267eb3052742fcdbb800fac8314f8bc93ab2a",
+      "Modules/Features/Jigsaw/Sources/JigsawWorldCopy.swift": "59e51726cbe211ede46ee625356dc1e8b355b798cb777499574535fca946b1df",
+      "Modules/Features/Jigsaw/Tests/JigsawLiveRuntimeTests.swift": "fe7b90845c083c5e8f9fc8d3809491fde21745f47b05aa2dcf2f0bf11dfcbf07",
+      "Modules/Features/Jigsaw/Tests/JigsawMinecraftExamplesTests.swift": "89246c6a8ef7d31f98b97588531e01edebc7aae24f609c644d1bfb7f53d1d81d",
+      "Modules/Features/Jigsaw/Tests/JigsawOperationTests.swift": "96a9dea74415b201d1e9b7a88851c5d5ae4e9858a23d4f1d2b99e36a6d09d2d7",
+      "Modules/Features/Jigsaw/Tests/JigsawRuntimeTests.swift": "bbbcc54409071b1f1fedcff9118a777ef7f543506f3f6ca87564561f711240e6",
+      "Modules/Features/Jigsaw/Tests/JigsawSceneTests.swift": "fcb997e56468f54ef810ecdad19247bcad73b2da712d093aef32c1fbe4e4fe37",
+      "Modules/Features/Jigsaw/Tests/JigsawWorkspaceTests.swift": "3ba7821b9debcee40307810e5d64736d3ae80041eee61f4ae333e5eeeb447b1e",
+      "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "d070d8e320b92a6f93f779cc729d9a2dda988d605ea7782ff2311f4f7accad25",
+      "Modules/Package.swift": "8b3e7d816d2651216560657f658f0a6861e6db2e1835b5f8ceebfe1e2670ccf6",
+      "Modules/Shell/Sources/App/ApplicationExit.swift": "53a5cced4c34dde8c0b7508f51a425425db75e14691073550081484db518fc1a",
+      "Modules/Shell/Sources/App/ApplicationMenu.swift": "093ae9e7d5ed1a351382ad70d80cde5ebdf6d02624d51a9917dbb1defca5593c",
+      "Modules/Shell/Sources/App/DocumentSession.swift": "07ccc13ee3421869b138ab6547302d54ae43d2be2082430f11fd681342875355",
+      "Modules/Shell/Sources/App/EditorCommand.swift": "1acc03827d0a6b209560bb09a2c4326de05b4ec7c2ad87e618e62a8b7a70ec90",
+      "Modules/Shell/Sources/App/MetalViewport.swift": "187b0a687318ac5c3290dcaebffb4288cc979b5f805b7b2d14ab4ce787599e95",
+      "Modules/Shell/Sources/App/WorkspaceEditing.swift": "395110a684de3ab65bc6eb1b10559391ae92d31e386ef1628b2fd53c75022f7e",
+      "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "06d130bda123f2d6d8a85a1567574ad40332e1a04300efc2369e7f6928b3ecf7",
+      "Modules/Shell/Sources/App/WorkspaceOverlays.swift": "2e392a10c426973b151a6fa6d9b21a82a0576610cc05597678739c753134d078",
+      "Modules/Shell/Sources/App/WorkspaceToolbar.swift": "74f6bdf7a8258a39474f506ce1a13c824450ba358aa8d44f70ff4f0d07cbe1d1",
+      "Modules/Shell/Tests/JigsawAssemblyWorkflowTests.swift": "ff1bb455f32a7311ee5ca20a562d9d1d45f3118b644117924d5c884cdf565d49",
+      "Modules/Shell/Tests/JigsawLiveInterfaceTests.swift": "fa8c771e5e995e2d0c1dc39d0c00d6bd711413ebf2a00ed7919e30b6431d09f2",
+      "Modules/Shell/Tests/JigsawRoomTests.swift": "8290eb09b5bca7b3932da121d06ad5b5bb86deeecb398912db161f3fd6e7e2e8",
+      "Modules/Shell/Tests/JigsawStartTests.swift": "5cce3efb30d6dccd40344937148e041c496fc77d6a69d063c05a7e85cc491267",
+      "Modules/Shell/Tests/JigsawWorkflowTests.swift": "a762eca9df688f7d0ad22afa0386aa842bce7879a9cb065db17dd4e482a8c297",
+      "Modules/Shell/Tests/WorkshopReplacementTests.swift": "87ffdbcafca427496375bf122533133f8f05379cd57543a825bd82e9d5117787",
+      "Structura.xcodeproj/project.pbxproj": "745e32421306c5b3264c2cc715ac5a4230396fb6ab1ddf82a328b5199b34eb25"
+    },
+    "tracked_diff_sha256": "44c2ad98a3c1a7d9f7099c4878db2407cdbd4bc51f87d4afc425dc50cf89c537",
+    "tracked_diff_bytes": 474322,
+    "changed_after_shared_debug_release": [
+      "Modules/Features/Jigsaw/Sources/JigsawWorkspace.swift",
+      "Modules/Features/Jigsaw/Tests/JigsawLiveRuntimeTests.swift",
+      "Modules/Shell/Tests/JigsawLiveInterfaceTests.swift"
+    ],
+    "note": "Post-baseline production change is result-details Origin formatting from already verified captured bounds; other changed files are opt-in test harnesses. Generation, placement extraction, capture and fitted camera code remain as verified. Full working tree was shared and dirty; no clean-commit claim."
+  },
+  "resource_budget": {
+    "minimum_free_gib": 30,
+    "maximum_build_gib": 20,
+    "free_before_live_gib": 202,
+    "build_before_live_kib": 14840188,
+    "max_build_jobs": 2,
+    "shared_runner": true,
+    "shared_existing_caches": true,
+    "project_tree_copies": 0,
+    "official_server_bytes": 51627615,
+    "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+    "server_cache": "build/minecraft-runtime/1.21.1",
+    "eula": "User explicitly confirmed prior acceptance and authorized writing eula=true.",
+    "successful_worlds_removed": 4,
+    "real_startup_cancellation_world_removed": true,
+    "foreign_preview_directories_preserved": true
+  },
+  "limitations": [
+    "One small five-template vanilla pack; broader JIG27, mods and production-size packs remain deferred.",
+    "All four natural results and source-covered blocks were verified; background terrain and random service/entity UUIDs are not treated as layout identity.",
+    "Native focus, mouse, seed typing and Open-sheet cancellation remain unaccepted until the foreground-window step completes.",
+    "Verified startup Stop took7.305s and kept ownership until the process was reaped.",
+    "Application runtime preferences were not changed; tests configured their own workspace."
+  ],
+  "static_verification": {
+    "status": "passed",
+    "command": "check --quick",
+    "pid": 22311,
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "source_sha256": "edffa690d0228cd5f7381a2b02714788ca78853bd97f5a889b1f17aeb7fc721b",
+    "sources_unchanged": true,
+    "seconds": 47.695,
+    "directory": "<PROJECT>/build/dev/runs/20261108T172124.819039Z-1616a7",
+    "steps": [
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261108T172124.819039Z-1616a7/repository-policy.log",
+        "pid": 22321,
+        "seconds": 0.033,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "source-format",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261108T172124.819039Z-1616a7/source-format.log",
+        "pid": 22323,
+        "seconds": 26.238,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261108T172124.819039Z-1616a7/architecture.log",
+        "pid": 23751,
+        "seconds": 6.49,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261108T172124.819039Z-1616a7/module-map.log",
+        "pid": 23756,
+        "seconds": 0.129,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261108T172124.819039Z-1616a7/tool-tests.log",
+        "pid": 23759,
+        "seconds": 14.587,
+        "exit_code": 0,
+        "tests": null
+      }
+    ],
+    "diff_whitespace": "passed",
+    "agent_map": "passed after updating decision index",
+    "document_links": [
+      {
+        "path": "docs/product/jigsaw-structure-packs.md",
+        "missing_local_targets": []
+      },
+      {
+        "path": "docs/decisions/0481-jigsaw-viewer-and-variations.md",
+        "missing_local_targets": []
+      },
+      {
+        "path": "docs/plan.md",
+        "missing_local_targets": []
+      },
+      {
+        "path": "measurements/README.md",
+        "missing_local_targets": []
+      }
+    ]
+  },
+  "note": "All accepted gameplay/cancellation results concern the recorded source snapshots. The visible-window question is still pending; it is not an acceptance pass."
+}

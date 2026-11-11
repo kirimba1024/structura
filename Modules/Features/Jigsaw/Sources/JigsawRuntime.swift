@@ -229,7 +229,7 @@ package enum JigsawRuntime {
         guard case .compound(var root) = try WorldMetadata.read(file), case .compound(var data)? = root["Data"] else {
             throw WorldError.invalid("The copied world has no Data compound")
         }
-        var packs: [String: NBT] = [:]
+        var packs = NBTCompound()
         if case .compound(let fields)? = data["DataPacks"] { packs = fields }
         let name = NBT.string("file/structura_jigsaw_test")
         var enabled = packs["Enabled"]?.items ?? [.string("vanilla")]

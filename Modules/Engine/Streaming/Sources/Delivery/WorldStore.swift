@@ -1,6 +1,5 @@
 import Assets
 import Concurrency
-import CryptoKit
 import Document
 import Foundation
 import MapsCore
@@ -28,7 +27,7 @@ package actor WorldStore {
     }
     private var sources: [ColumnAddress: SourceRead] = [:]
     private var decoded: [Version: Task<Decoded, Error>] = [:]
-    private var terrainDecoded: [Version: Task<TerrainDecoded, Error>] = [:]
+    private var terrainDecoded: [Version: Task<ChunkColumn, Error>] = [:]
     final class ReadScope {
         var valid = true
         var users = 0
@@ -48,14 +47,10 @@ package actor WorldStore {
     package let mapVolumes = MapVolumeCache()
     package var volumeDecodes = 0
     private var mapIssueHandler: @MainActor @Sendable (MapIssue) -> Void = { _ in }
+    private var mapConfiguration: UInt64 = 0
     private struct Decoded: Sendable {
         let column: ChunkColumn
-        let map: MapOverviewColumn?
         let entities: EntityChunkRecords?
-    }
-    private struct TerrainDecoded: Sendable {
-        let column: ChunkColumn
-        let volume: MapColumnVolume?
     }
     private var catalogTask: Task<[ColumnAddress: Data], Error>?
     private var catalogGeneration: UInt64 = 0
@@ -156,7 +151,7 @@ package actor WorldStore {
         let (terrain, entities) = try await receipt(address)
         guard let terrain else { return nil }
         let column = try await decode(terrain, at: address, entities: entities)
-        return DocumentSource(column: column, digest: Data(SHA256.hash(data: terrain.digest + (entities?.digest ?? Data()))))
+        return DocumentSource(column: column, digest: AnvilReader.documentDigest(terrain: terrain, entities: entities))
     }
 
     private func decode(_ source: ChunkSource, at address: ColumnAddress, entities: ChunkSource?) async throws -> ChunkColumn {
@@ -174,16 +169,12 @@ package actor WorldStore {
             return value.column
         }
         let io = io
-        let materials = mapMaterials
-        let view = mapView
         let task = Task {
             let terrain = try await decodeTerrain(source, at: address)
             return try await io.run {
                 let records = try entities.map { try AnvilReader.entityRecords($0, address: address) }
                 let column = records?.applying(to: terrain) ?? terrain
-                var colors: [BlockState: UInt32] = [:]
-                let tile = materials.map { MapOverviewColumn.build(view.column(column), materials: $0, colors: &colors, includeVolume: false) }
-                return Decoded(column: column, map: tile, entities: records)
+                return Decoded(column: column, entities: records)
             }
         }
         decoded[version] = task
@@ -203,13 +194,12 @@ package actor WorldStore {
             retain(entry, at: address)
             cachedRevision &+= 1
         }
-        if mapView.revision == view.revision {
-            if let tile = result.map {
-                let signature = MapSurfaceSource.Signature(terrain: source, entities: entities, view: view, at: address)
-                await cartography?.record(tile, source: (signature, column.fingerprint), entities: column.entities)
-            }
-        } else {
-            await updateCartography(view: mapView, affected: [address])
+        if let cartography {
+            let mapEntities = cartographySources[address]?.entities ?? entities
+            await cartography.offerCachedSource(
+                MapSurfaceSource(
+                    address: address, source: source, entities: mapEntities, view: mapView, column: column,
+                    entityRecords: mapEntities?.digest == entities?.digest ? result.entities : nil))
         }
         guard scope.valid else { throw CancellationError() }
         return column
@@ -221,26 +211,23 @@ package actor WorldStore {
         let scope = beginRead(at: address)
         defer { endRead(scope, at: address) }
         if let task = terrainDecoded[version] {
-            let result = try await task.value
+            let column = try await task.value
             guard scope.valid else { throw CancellationError() }
-            return result.column
+            return column
         }
         let io = io
         let structure = structure
-        let prepareVolume = mapMaterials != nil
         let task = Task {
             try await io.run {
-                let column = try structure?.columns[address] ?? AnvilReader.decode(source, address: address)
-                return TerrainDecoded(column: column, volume: prepareVolume ? MapColumnVolume(column) : nil)
+                try structure?.columns[address] ?? AnvilReader.decode(source, address: address)
             }
         }
         terrainDecoded[version] = task
         decodes += 1
         defer { if scope.valid { terrainDecoded[version] = nil } }
-        let result = try await task.value
-        let column = result.column
+        let column = try await task.value
         guard scope.valid else { throw CancellationError() }
-        if let volume = result.volume { acceptCartographyVolume(volume, terrain: source.digest) }
+        acceptCartographyFingerprint(column.fingerprint, at: address, terrain: source.digest)
         if var entry = entries[address], entry.source?.digest == source.digest {
             entry.terrain = column
             retain(entry, at: address)
@@ -293,9 +280,15 @@ package actor WorldStore {
 
     package func prepareCachedCartography(_ inputs: TerrainInputs) async {
         guard let cartography else { return }
+        let entry = entries[inputs.address].flatMap { $0.source?.digest == inputs.source.digest ? $0 : nil }
         let request = MapSurfaceSource(
             address: inputs.address, source: inputs.source, entities: inputs.entities, view: mapView,
-            volume: mapVolumes.volume(at: inputs.address, digest: inputs.source.digest), column: structure?.columns[inputs.address])
+            volume: mapVolumes.volume(at: inputs.address, digest: inputs.source.digest),
+            column: entry?.terrain ?? structure?.columns[inputs.address],
+            entityRecords: entry.flatMap { entry in
+                entry.entities?.digest == inputs.entities?.digest
+                    ? entry.entityValues.map { EntityChunkRecords(values: $0, quarantined: entry.entityQuarantined) } : nil
+            })
         await cartography.offerCachedSource(request)
     }
 
@@ -372,9 +365,12 @@ package actor WorldStore {
         for address in addresses {
             guard !Task.isCancelled, generation == epoch, view.revision == mapView.revision else { return }
             guard let source = cartographySources[address], !source.unavailable else { continue }
-            let volume = mapVolumes.volume(at: address, digest: source.terrain.digest) ?? entries[address]?.terrain.map(MapColumnVolume.init)
+            let entry = entries[address].flatMap { $0.source?.digest == source.terrain.digest ? $0 : nil }
+            let volume = mapVolumes.volume(at: address, digest: source.terrain.digest)
             let request = MapSurfaceSource(
-                address: address, source: source.terrain, entities: source.entities, view: view, volume: volume, column: structure?.columns[address])
+                address: address, source: source.terrain, entities: source.entities, view: view, volume: volume,
+                column: entry?.terrain ?? structure?.columns[address],
+                entityRecords: source.entityValues.map { EntityChunkRecords(values: $0, quarantined: source.entityQuarantined) })
             await cartography.offerCachedSource(request, onlyMissing: true)
         }
     }
@@ -391,13 +387,25 @@ package actor WorldStore {
         await mapIssueHandler(issue)
     }
 
+    private func reportMapIssue(_ issue: MapIssue?, configuration: UInt64) async {
+        guard configuration == mapConfiguration else { return }
+        await reportMapIssue(issue)
+    }
+
     package func configureCartography(
         materials: MaterialLibrary, history: MapOverview, view: DocumentView,
         reportIssue: @escaping @MainActor @Sendable (MapIssue) -> Void = { _ in }
     ) async {
+        mapConfiguration &+= 1
+        let configuration = mapConfiguration
         mapIssueHandler = reportIssue
         mapMaterials = materials
         cartography = history
+        await history.reportSurfaceIssues { [weak self] issue in
+            guard let self else { return }
+            await self.reportMapIssue(issue, configuration: configuration)
+        }
+        guard configuration == mapConfiguration else { return }
         for (address, entry) in entries {
             if let source = entry.source { rememberVolume(source, entities: entry.entities, entitiesLoaded: entry.entitiesLoaded, at: address) }
         }
@@ -408,7 +416,10 @@ package actor WorldStore {
         mapView = view
         if !affected.isEmpty { cachedRevision &+= 1 }
         guard let materials = mapMaterials, let cartography else { return }
+        let configuration = mapConfiguration
+        let generation = epoch
         await cartography.invalidateSurfaceSources(in: affected)
+        guard configuration == mapConfiguration, generation == epoch, mapView.revision == view.revision else { return }
         let columns = affected.compactMap { address in
             entries[address]?.column ?? view.created[address]
                 ?? cartographySources[address].flatMap { mapVolumes.volume(at: address, digest: $0.terrain.digest)?.column() }
@@ -417,32 +428,41 @@ package actor WorldStore {
         defer { for (column, scope) in zip(columns, scopes) { endRead(scope, at: column.address) } }
         let ready = Set(columns.map(\.address))
         for address in affected.subtracting(ready) {
+            guard configuration == mapConfiguration, generation == epoch, mapView.revision == view.revision else { return }
             if let source = cartographySources[address], !source.unavailable {
                 await cartography.offerCachedSource(
                     MapSurfaceSource(address: address, source: source.terrain, entities: source.entities, view: view, column: structure?.columns[address]))
             }
         }
-        let generation = epoch
         for (column, scope) in zip(columns, scopes) {
+            guard configuration == mapConfiguration, generation == epoch, mapView.revision == view.revision else { return }
             guard scope.valid else { continue }
             let source = cartographySources[column.address]
-            let digest = source?.terrain.digest
-            let base = entries[column.address]?.terrain ?? column
-            let packsVolume = digest.map { mapVolumes.volume(at: column.address, digest: $0) == nil } ?? false
-            guard
-                let result = try? await io.run({
+            if let source {
+                guard !source.unavailable else { continue }
+                await cartography.offerCachedSource(
+                    MapSurfaceSource(
+                        address: column.address, source: source.terrain, entities: source.entities, view: view,
+                        volume: mapVolumes.volume(at: column.address, digest: source.terrain.digest), column: entries[column.address]?.terrain ?? column,
+                        entityRecords: source.entityValues.map { EntityChunkRecords(values: $0, quarantined: source.entityQuarantined) }))
+                continue
+            }
+            let result: MapOverviewColumn
+            do {
+                result = try await io.run {
                     var colors: [BlockState: UInt32] = [:]
-                    return (
-                        tile: MapOverviewColumn.build(view.column(column), materials: materials, colors: &colors, includeVolume: false),
-                        volume: packsVolume ? MapColumnVolume(base) : nil
-                    )
-                })
-            else { continue }
-            guard generation == epoch, mapView.revision == view.revision else { return }
+                    return try MapOverviewColumn.build(view.column(column), materials: materials, colors: &colors, includeVolume: false)
+                }
+            } catch is CancellationError { return } catch {
+                guard configuration == mapConfiguration, generation == epoch, mapView.revision == view.revision, scope.valid,
+                    cartographySources[column.address]?.revision == source?.revision
+                else { continue }
+                await reportMapIssue(MapIssue(error, at: column.address))
+                continue
+            }
+            guard configuration == mapConfiguration, generation == epoch, mapView.revision == view.revision else { return }
             guard scope.valid, cartographySources[column.address]?.revision == source?.revision else { continue }
-            if let volume = result.volume, let digest { acceptCartographyVolume(volume, terrain: digest) }
-            let signature = source.map { MapSurfaceSource.Signature(terrain: $0.terrain, entities: $0.entities, view: view, at: column.address) }
-            await cartography.record(result.tile, source: signature.map { ($0, base.fingerprint) }, entities: source?.entityValues ?? column.entities)
+            await cartography.record(result, entities: column.entities)
         }
     }
 

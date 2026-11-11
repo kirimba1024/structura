@@ -3,9 +3,10 @@ import WorldModel
 package enum SavedAnimalPose {
     package static func active(_ data: NBT) -> Bool {
         switch data["id"]?.text {
-        case "minecraft:cat", "minecraft:parrot": data["Sitting"]?.integer == 1
+        case "minecraft:parrot": data["Sitting"]?.integer == 1
         case "minecraft:fox": ["Sitting", "Sleeping", "Crouching"].contains { data[$0]?.integer == 1 }
         case "minecraft:bat": restingBat(data)
+        case "minecraft:cat", "minecraft:ocelot", "minecraft:rabbit", "minecraft:ravager", "minecraft:hoglin", "minecraft:zoglin", "minecraft:strider": true
         default: false
         }
     }
@@ -24,9 +25,25 @@ package enum SavedAnimalPose {
     }
 
     package static func transform(_ original: [Float], name: String, data: NBT) -> [Float] {
+        if EntityModelParts.isHorse(data) {
+            var result = original
+            if name.contains("_front_") && name.hasSuffix("_leg") { result[2] = -10 }
+            return result
+        }
         guard active(data) else { return original }
         var t = original
         switch data["id"]?.text {
+        case "minecraft:ocelot":
+            if name == "tail2" { t[3] = 1.7278761 }
+        case "minecraft:rabbit":
+            if name.hasSuffix("_haunch") { t[3] = -21 * .pi / 180 }
+            if name.hasSuffix("_front_leg") { t[3] = -11 * .pi / 180 }
+        case "minecraft:ravager":
+            if name == "mouth" { t[3] = .pi * 0.01 }
+        case "minecraft:hoglin", "minecraft:zoglin":
+            if name == "mane" { t[2] = EntityAppearance.isBaby(data) ? -3 : -7 }
+        case "minecraft:strider":
+            if name == "body" { t[1] = 2 }
         case "minecraft:bat":
             switch name {
             case "head", "body":
@@ -40,6 +57,10 @@ package enum SavedAnimalPose {
             default: break
             }
         case "minecraft:cat":
+            if data["Sitting"]?.integer != 1 {
+                if name == "tail2" { t[3] = 1.7278761 }
+                return t
+            }
             switch name {
             case "body":
                 t[1] = 8

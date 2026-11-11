@@ -1,4 +1,3 @@
-import CoreText
 import DataUI
 import Editing
 import PixelUI
@@ -9,6 +8,29 @@ import XCTest
 @testable import Shell
 
 @MainActor final class ControlContractTests: XCTestCase {
+    func testNativeDisclosureHonorsItsBindingWhileSectionsRemainVisible() async throws {
+        let state = DisclosureValues()
+        let host = NSHostingView(
+            rootView: VStack(alignment: .leading) {
+                Section("Persistent") { Text("Persistent value").hoverHint("Persistent value") }
+                DisclosureGroup("Optional fields", isExpanded: Binding(get: { state.expanded }, set: { state.expanded = $0 })) {
+                    Text("Optional value").hoverHint("Optional value")
+                }
+            }.frame(width: 320).padding(8))
+        host.frame.size = CGSize(width: 340, height: 180)
+        for expanded in [false, true, false, true] {
+            state.expanded = expanded
+            let deadline = ContinuousClock.now + .seconds(2)
+            while ContinuousClock.now < deadline {
+                host.layoutSubtreeIfNeeded()
+                if hints(in: host).contains(where: { $0.accessibilityHelp() == "Optional value" && $0.visibleRect.height > 0 }) == expanded { break }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            XCTAssertTrue(hints(in: host).contains { $0.accessibilityHelp() == "Persistent value" && $0.visibleRect.height > 0 })
+            XCTAssertEqual(hints(in: host).contains { $0.accessibilityHelp() == "Optional value" && $0.visibleRect.height > 0 }, expanded)
+        }
+    }
+
     func testGroupUnavailabilityReachesHintsAndClearsWithoutMovingControls() async throws {
         let local = "Choose an item first"
         let inherited = "Wait for the inventory update to finish"
@@ -34,24 +56,31 @@ import XCTest
         }
     }
 
-    func testToggleSelectionAndDisabledStateKeepTheirSizeAndReadableColors() throws {
-        registerFont()
+    func testNativeToggleStatesKeepTheirSizeAndVisibleLabels() async throws {
+        var unselected: [String: Data] = [:]
         for selected in [false, true] {
             for enabled in [false, true] {
                 let view = Toggle("Grid", isOn: .constant(selected)).toggleStyle(PixelToggleStyle()).disabled(!enabled)
                     .frame(width: 160, height: Appearance.controlHeight, alignment: .leading).background(Appearance.paper)
                 for scale in [CGFloat(1), CGFloat(2)] {
-                    let renderer = ImageRenderer(content: view)
-                    renderer.scale = scale
-                    let image = try XCTUnwrap(renderer.cgImage)
+                    let host = try await layout(view, size: CGSize(width: 160, height: Appearance.controlHeight), name: "native-toggle")
+                    let bitmap = try XCTUnwrap(
+                        NSBitmapImageRep(
+                            bitmapDataPlanes: nil, pixelsWide: Int(160 * scale), pixelsHigh: Int(Appearance.controlHeight * scale),
+                            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                            bytesPerRow: 0, bitsPerPixel: 0))
+                    bitmap.size = host.bounds.size
+                    host.cacheDisplay(in: host.bounds, to: bitmap)
+                    let image = try XCTUnwrap(bitmap.cgImage)
                     XCTAssertEqual(image.width, Int(160 * scale))
                     XCTAssertEqual(image.height, Int(Appearance.controlHeight * scale))
-                    let bitmap = NSBitmapImageRep(cgImage: image)
-                    let ink = try XCTUnwrap(NSColor(enabled ? Appearance.ink : Appearance.secondaryInk).usingColorSpace(.sRGB))
-                    XCTAssertGreaterThan(try pixels(in: image, matching: ink), 20)
+                    XCTAssertGreaterThan(try visibleLabelPixels(in: bitmap, scale: scale), 20)
+                    let key = "\(enabled)-\(Int(scale))"
+                    let bytes = try XCTUnwrap(image.dataProvider?.data) as Data
                     if selected {
-                        let highlight = try XCTUnwrap(NSColor(Appearance.highlight).usingColorSpace(.sRGB))
-                        XCTAssertGreaterThan(try pixels(in: image, matching: highlight), 20)
+                        XCTAssertNotEqual(bytes, try XCTUnwrap(unselected[key]))
+                    } else {
+                        unselected[key] = bytes
                     }
                     try save(bitmap, name: "toggle-\(selected)-\(enabled)-\(Int(scale))x")
                 }
@@ -60,42 +89,49 @@ import XCTest
     }
 
     func testItemCopyKeepsItsActionsAndVisibleRefusalInTheCompactForm() async throws {
-        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
         await fixture.open()
-        let session = fixture.session,editing = try XCTUnwrap(session.editing),individual = session.individual
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let individual = session.individual
         session.openTemplateFields()
-        individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
-        let draft = try XCTUnwrap(individual.draft),input = draft.value.text
+        individual.choose("minecraft:diamond", kind: .item, in: session)
+        await individual.waitUntilIdle()
+        let draft = try XCTUnwrap(individual.draft)
+        let input = draft.value.text
         let refusal = "The item quantity is invalid. Enter a whole number and try again; your input is kept."
-        for size in [CGSize(width: 320,height: 480),CGSize(width: 1040,height: 480),CGSize(width: 1440,height: 900)] {
-            for failed in [false,true] {
+        for size in [CGSize(width: 320, height: 480), CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
+            for failed in [false, true] {
                 draft.failure = failed ? refusal : nil
-                let host = try await layout(TemplateFieldsPanel(session: session,editing: editing,individual: individual),
-                    size: size,name: "item-copy-feedback-\(Int(size.width))-\(failed)")
+                let host = try await layout(
+                    TemplateFieldsPanel(session: session, editing: editing, individual: individual),
+                    size: size, name: "item-copy-feedback-\(Int(size.width))-\(failed)")
                 let targets = hints(in: host)
-                for title in ["Close item copy","Discard item copy","Validate copy","Place in structure"] {
-                    let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(title+"\n") == true },title)
-                    XCTAssertTrue(host.bounds.contains(target.convert(target.bounds,to: host)),title)
-                    XCTAssertGreaterThan(target.visibleRect.height,10,title)
+                for title in ["Close item copy", "Discard item copy", "Validate copy", "Place in structure"] {
+                    let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }, title)
+                    XCTAssertTrue(host.bounds.contains(target.convert(target.bounds, to: host)), title)
+                    XCTAssertGreaterThan(target.visibleRect.height, 10, title)
                 }
                 if failed {
                     let feedback = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.contains(refusal) == true })
-                    XCTAssertGreaterThan(feedback.visibleRect.height,10)
-                    XCTAssertLessThanOrEqual(feedback.bounds.height,Appearance.controlHeight)
+                    XCTAssertGreaterThan(feedback.visibleRect.height, 10)
+                    XCTAssertLessThanOrEqual(feedback.bounds.height, Appearance.controlHeight)
                 }
-                XCTAssertEqual(draft.value.text,input); XCTAssertTrue(individual.draft === draft)
-                XCTAssertNil(editing.preview); XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+                XCTAssertEqual(draft.value.text, input)
+                XCTAssertTrue(individual.draft === draft)
+                XCTAssertNil(editing.preview)
+                XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
             }
         }
         await session.shutdown()
     }
 
     private func layout<Content: View>(_ content: Content, size: CGSize, name: String) async throws -> NSView {
-        registerFont()
         let host = NSHostingView(
             rootView: content.font(Appearance.body).foregroundStyle(Appearance.ink)
                 .preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle())
-                .disclosureGroupStyle(PixelDisclosureStyle()).hoverHints())
+                .hoverHints())
         host.appearance = NSAppearance(named: .aqua)
         host.frame.size = size
         host.layoutSubtreeIfNeeded()
@@ -113,22 +149,15 @@ import XCTest
         (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap { hints(in: $0) }
     }
 
-    private func pixels(in image: CGImage, matching color: NSColor) throws -> Int {
-        let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
-        let context = try XCTUnwrap(
-            CGContext(
-                data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
-                space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-            ))
-        context.draw(image, in: CGRect(x: 0, y: 0, width: CGFloat(image.width), height: CGFloat(image.height)))
-        let pixels = try XCTUnwrap(context.data).bindMemory(to: UInt8.self, capacity: context.bytesPerRow * image.height)
+    private func visibleLabelPixels(in bitmap: NSBitmapImageRep, scale: CGFloat) throws -> Int {
+        let background = try XCTUnwrap(bitmap.colorAt(x: bitmap.pixelsWide - 1, y: 0)?.usingColorSpace(.sRGB))
         var count = 0
-        for y in 0..<image.height {
-            for x in 0..<image.width {
-                let offset = y * context.bytesPerRow + x * 4
-                if abs(CGFloat(pixels[offset]) / 255 - color.redComponent) < 0.03,
-                    abs(CGFloat(pixels[offset + 1]) / 255 - color.greenComponent) < 0.03,
-                    abs(CGFloat(pixels[offset + 2]) / 255 - color.blueComponent) < 0.03
+        for y in 0..<bitmap.pixelsHigh {
+            for x in Int(28 * scale)..<bitmap.pixelsWide {
+                let pixel = try XCTUnwrap(bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB))
+                if max(
+                    abs(pixel.redComponent - background.redComponent), abs(pixel.greenComponent - background.greenComponent),
+                    abs(pixel.blueComponent - background.blueComponent)) > 0.12
                 {
                     count += 1
                 }
@@ -137,15 +166,13 @@ import XCTest
         return count
     }
 
-    private func registerFont() {
-        if let font = PixelUI.bundle.url(forResource: "Monocraft", withExtension: "ttf") {
-            CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil)
-        }
-    }
-
     private func save(_ bitmap: NSBitmapImageRep, name: String) throws {
         guard let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] else { return }
         try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
             .write(to: URL(fileURLWithPath: directory).appendingPathComponent(name + ".png"))
     }
+}
+
+@MainActor @Observable private final class DisclosureValues {
+    var expanded = false
 }

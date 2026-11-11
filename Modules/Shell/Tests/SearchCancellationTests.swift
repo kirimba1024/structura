@@ -12,18 +12,28 @@ import XCTest
     func testLateSuccessKeepsTheNewQueryAndTheReturnedQuerySelection() async throws {
         for returningToA in [false, true] {
             let began = expectation(description: "Old search A reached its read gate")
-            let gate = SearchReadGate(holding: true, started: began, staleHeldContents: true), probe = SearchIssueProbe()
+            let gate = SearchReadGate(holding: true, started: began, staleHeldContents: true)
+            let probe = SearchIssueProbe()
             let search = makeSearch(gate, probe: probe)
-            defer { search.cancel(); Task { await gate.release(); await gate.releaseAgain() } }
-            search.text = "stone"; search.kind = .blocks
+            defer {
+                search.cancel()
+                Task {
+                    await gate.release()
+                    await gate.releaseAgain()
+                }
+            }
+            search.text = "stone"
+            search.kind = .blocks
             search.find(selection: nil, cells: nil, center: .zero)
             try await reached(began)
             let oldEnded = probe.completion(of: try XCTUnwrap(probe.started.first))
-            search.text = "diamond"; search.kind = .inventory
+            search.text = "diamond"
+            search.kind = .inventory
             search.find(selection: nil, cells: nil, center: .zero)
             try await finished(search, probe: probe)
             if returningToA {
-                search.text = "stone"; search.kind = .blocks
+                search.text = "stone"
+                search.kind = .blocks
                 search.find(selection: nil, cells: nil, center: .zero)
                 try await finished(search, probe: probe)
             }
@@ -42,22 +52,34 @@ import XCTest
             let began = expectation(description: "Old search A reached its read gate")
             let newestBegan = expectation(description: "Latest search reached its separate read gate")
             let gate = SearchReadGate(holding: true, started: began, holdingAgain: true, startedAgain: newestBegan)
-            let probe = SearchIssueProbe(), search = makeSearch(gate, probe: probe)
-            defer { search.cancel(); Task { await gate.release(); await gate.releaseAgain() } }
-            search.text = "stone"; search.kind = .blocks
+            let probe = SearchIssueProbe()
+            let search = makeSearch(gate, probe: probe)
+            defer {
+                search.cancel()
+                Task {
+                    await gate.release()
+                    await gate.releaseAgain()
+                }
+            }
+            search.text = "stone"
+            search.kind = .blocks
             search.find(selection: nil, cells: nil, center: .zero)
             try await reached(began)
             let oldEnded = probe.completion(of: try XCTUnwrap(probe.started.first))
-            search.text = "diamond"; search.kind = .inventory
+            search.text = "diamond"
+            search.kind = .inventory
             if returningToA {
                 search.inSelection = true
                 search.find(selection: BlockSelection(.zero, .zero), cells: nil, center: .zero)
                 try await finished(search, probe: probe)
-                search.inSelection = false; search.text = "stone"; search.kind = .blocks
+                search.inSelection = false
+                search.text = "stone"
+                search.kind = .blocks
             }
             search.find(selection: nil, cells: nil, center: .zero)
             try await reached(newestBegan)
-            let newestActivity = try XCTUnwrap(probe.started.last), expected = SearchContractState(search, probe: probe)
+            let newestActivity = try XCTUnwrap(probe.started.last)
+            let expected = SearchContractState(search, probe: probe)
             XCTAssertTrue(search.running)
             await gate.release(failing: true)
             try await reached(oldEnded)
@@ -74,24 +96,28 @@ import XCTest
     func testWholeWorldStopKeepsPartialResultsAndRejectsLateChunksFromTheOldQuery() async throws {
         let fixture = try SaveWorldFixture()
         defer { fixture.remove() }
-        let gate = SearchReadGate(holding: true),probe = SearchIssueProbe()
-        let document = WorldDocument(world: fixture.world,persistence: DocumentPersistence.world(fixture.world)) { try await gate.read($0) }
+        let gate = SearchReadGate(holding: true)
+        let probe = SearchIssueProbe()
+        let document = WorldDocument(world: fixture.world, persistence: DocumentPersistence.world(fixture.world)) { try await gate.read($0) }
         let search = ObjectSearchSession(document: document)
-        search.issues = probe; search.scope = .wholeWorld
-        search.text = "stone"; search.kind = .blocks
-        search.find(selection: nil,cells: nil,center: .zero)
+        search.issues = probe
+        search.scope = .wholeWorld
+        search.text = "stone"
+        search.kind = .blocks
+        search.find(selection: nil, cells: nil, center: .zero)
         await gate.waitUntilHeld()
         let activity = try XCTUnwrap(probe.started.first)
         search.cancel()
-        XCTAssertEqual(search.result?.total,1)
+        XCTAssertEqual(search.result?.total, 1)
         XCTAssertTrue(search.status.hasPrefix("Stopped · partial"))
-        search.text = "diamond"; search.kind = .inventory
-        search.find(selection: nil,cells: nil,center: .zero)
+        search.text = "diamond"
+        search.kind = .inventory
+        search.find(selection: nil, cells: nil, center: .zero)
         await search.waitUntilIdle()
         await gate.release()
         await probe.waitUntilEnded(activity)
-        XCTAssertEqual(search.result?.total,3)
-        XCTAssertEqual(search.result?.searchedColumns,3)
+        XCTAssertEqual(search.result?.total, 3)
+        XCTAssertEqual(search.result?.searchedColumns, 3)
         XCTAssertTrue(search.resultQuery.contains("diamond"))
         XCTAssertFalse(search.status.contains("Stopped"))
         XCTAssertTrue(search.result?.matches.allSatisfy { $0.item?.identity == "minecraft:diamond" } == true)
@@ -101,16 +127,20 @@ import XCTest
         let fixture = try SaveWorldFixture()
         defer { fixture.remove() }
         try Data([1]).write(to: fixture.world.appendingPathComponent("region/r.2.0.mca"))
-        let gate = SearchReadGate(holding: false,broken: 1),probe = SearchIssueProbe()
-        let document = WorldDocument(world: fixture.world,persistence: DocumentPersistence.world(fixture.world)) { try await gate.read($0) }
+        let gate = SearchReadGate(holding: false, broken: 1)
+        let probe = SearchIssueProbe()
+        let document = WorldDocument(world: fixture.world, persistence: DocumentPersistence.world(fixture.world)) { try await gate.read($0) }
         let search = ObjectSearchSession(document: document)
-        search.issues = probe; search.scope = .wholeWorld; search.text = "stone"; search.kind = .blocks
-        search.find(selection: nil,cells: nil,center: .zero)
+        search.issues = probe
+        search.scope = .wholeWorld
+        search.text = "stone"
+        search.kind = .blocks
+        search.find(selection: nil, cells: nil, center: .zero)
         await search.waitUntilIdle()
-        XCTAssertEqual(search.result?.total,2)
-        XCTAssertEqual(search.result?.unavailableColumns,1)
-        XCTAssertTrue(search.status.contains("1 chunk unreadable"),search.status)
-        XCTAssertTrue(search.status.contains("1 region unreadable"),search.status)
+        XCTAssertEqual(search.result?.total, 2)
+        XCTAssertEqual(search.result?.unavailableColumns, 1)
+        XCTAssertTrue(search.status.contains("1 chunk unreadable"), search.status)
+        XCTAssertTrue(search.status.contains("1 region unreadable"), search.status)
         XCTAssertTrue(probe.messages.contains { $0.contains("r.2.0.mca") && $0.contains("Truncated region header") })
         XCTAssertTrue(probe.messages.contains { $0.contains("chunk 1, 0") && $0.contains("Broken zlib payload") })
     }
@@ -118,41 +148,44 @@ import XCTest
     func testStopKeepsPartialResultsAndLateReadCannotReplaceANewerQuery() async throws {
         let gate = SearchReadGate(holding: true)
         let probe = SearchIssueProbe()
-        let search = makeSearch(gate,probe: probe)
-        search.text = "stone"; search.kind = .blocks
-        search.find(selection: nil,cells: nil,center: .zero)
+        let search = makeSearch(gate, probe: probe)
+        search.text = "stone"
+        search.kind = .blocks
+        search.find(selection: nil, cells: nil, center: .zero)
         await gate.waitUntilHeld()
         let activity = try XCTUnwrap(probe.started.first)
-        XCTAssertEqual(search.result?.total,1)
+        XCTAssertEqual(search.result?.total, 1)
         search.text = "chest"
         search.cancel()
         XCTAssertFalse(search.running)
         XCTAssertTrue(search.status.hasPrefix("Stopped · partial"))
         XCTAssertTrue(search.resultQuery.contains("stone"))
-        XCTAssertEqual(search.result?.searchedColumns,1)
-        XCTAssertEqual(search.result?.matches.first?.identity,"minecraft:stone")
-        search.text = "diamond"; search.kind = .inventory
-        search.find(selection: nil,cells: nil,center: .zero)
-        XCTAssertEqual(search.result?.total,0)
+        XCTAssertEqual(search.result?.searchedColumns, 1)
+        XCTAssertEqual(search.result?.matches.first?.identity, "minecraft:stone")
+        search.text = "diamond"
+        search.kind = .inventory
+        search.find(selection: nil, cells: nil, center: .zero)
+        XCTAssertEqual(search.result?.total, 0)
         await search.waitUntilIdle()
         await gate.release()
         await probe.waitUntilEnded(activity)
         XCTAssertFalse(search.running)
         XCTAssertTrue(search.resultQuery.contains("diamond"))
         XCTAssertFalse(search.status.contains("Stopped"))
-        XCTAssertEqual(search.result?.total,3)
-        XCTAssertEqual(Set(search.result?.matches.map(\.id) ?? []).count,3)
+        XCTAssertEqual(search.result?.total, 3)
+        XCTAssertEqual(Set(search.result?.matches.map(\.id) ?? []).count, 3)
     }
 
     func testUnreadableChunkRetainsItsAddressAndReasonInIssues() async throws {
-        let gate = SearchReadGate(holding: false,broken: 1)
+        let gate = SearchReadGate(holding: false, broken: 1)
         let probe = SearchIssueProbe()
-        let search = makeSearch(gate,probe: probe)
-        search.text = "stone"; search.kind = .blocks
-        search.find(selection: nil,cells: nil,center: .zero)
+        let search = makeSearch(gate, probe: probe)
+        search.text = "stone"
+        search.kind = .blocks
+        search.find(selection: nil, cells: nil, center: .zero)
         await search.waitUntilIdle()
-        XCTAssertEqual(search.result?.total,2)
-        XCTAssertEqual(search.result?.unavailableColumns,1)
+        XCTAssertEqual(search.result?.total, 2)
+        XCTAssertEqual(search.result?.unavailableColumns, 1)
         XCTAssertTrue(search.status.contains("1 chunk unreadable"))
         XCTAssertTrue(probe.messages.contains { $0.contains("chunk 1, 0") && $0.contains("Broken zlib payload") })
     }
@@ -160,15 +193,16 @@ import XCTest
     func testStreamingInventoryResultsKeepTheirExactPathsAndNearestOrder() async throws {
         let gate = SearchReadGate(holding: false)
         let probe = SearchIssueProbe()
-        let search = makeSearch(gate,probe: probe)
-        search.text = "diamond"; search.kind = .inventory
-        search.find(selection: nil,cells: nil,center: SIMD3(40,0,0))
+        let search = makeSearch(gate, probe: probe)
+        search.text = "diamond"
+        search.kind = .inventory
+        search.find(selection: nil, cells: nil, center: SIMD3(40, 0, 0))
         await search.waitUntilIdle()
         let rows = try XCTUnwrap(search.result).matches
-        XCTAssertEqual(rows.map(\.block.x),[32,16,0])
-        XCTAssertEqual(rows.compactMap(\.item?.count),[3,2,1])
-        XCTAssertTrue(rows.allSatisfy { $0.item?.path == [.key("Items"),.index(0)] && $0.item?.slot == 4 })
-        XCTAssertEqual(search.result?.searchedColumns,3)
+        XCTAssertEqual(rows.map(\.block.x), [32, 16, 0])
+        XCTAssertEqual(rows.compactMap(\.item?.count), [3, 2, 1])
+        XCTAssertTrue(rows.allSatisfy { $0.item?.path == [.key("Items"), .index(0)] && $0.item?.slot == 4 })
+        XCTAssertEqual(search.result?.searchedColumns, 3)
     }
 
     private func reached(_ event: XCTestExpectation) async throws {
@@ -182,10 +216,10 @@ import XCTest
         await search.waitUntilIdle()
     }
 
-    private func makeSearch(_ gate: SearchReadGate,probe: SearchIssueProbe) -> ObjectSearchSession {
-        let bounds = BlockSelection(BlockPosition(x: 0,y: 0,z: 0),BlockPosition(x: 47,y: 0,z: 0))
-        let world = FileManager.default.temporaryDirectory.appendingPathComponent("structura-search-"+UUID().uuidString)
-        let document = WorldDocument(world: world,bounds: bounds) { address in try await gate.read(address) }
+    private func makeSearch(_ gate: SearchReadGate, probe: SearchIssueProbe) -> ObjectSearchSession {
+        let bounds = BlockSelection(BlockPosition(x: 0, y: 0, z: 0), BlockPosition(x: 47, y: 0, z: 0))
+        let world = FileManager.default.temporaryDirectory.appendingPathComponent("structura-search-" + UUID().uuidString)
+        let document = WorldDocument(world: world, bounds: bounds) { address in try await gate.read(address) }
         let search = ObjectSearchSession(document: document)
         search.issues = probe
         return search
@@ -195,8 +229,8 @@ import XCTest
 private actor SearchReadGate {
     private var holding: Bool
     private let broken: Int?
-    private var held: CheckedContinuation<Void,Never>?
-    private var waiters: [CheckedContinuation<Void,Never>] = []
+    private var held: CheckedContinuation<Void, Never>?
+    private var waiters: [CheckedContinuation<Void, Never>] = []
     private let started: XCTestExpectation?
     private var holdingAgain: Bool
     private let startedAgain: XCTestExpectation?
@@ -204,39 +238,50 @@ private actor SearchReadGate {
     private var heldAgain: CheckedContinuation<Void, Never>?
     private var failHeldRead = false
 
-    init(holding: Bool, broken: Int? = nil, started: XCTestExpectation? = nil,
-        holdingAgain: Bool = false, startedAgain: XCTestExpectation? = nil, staleHeldContents: Bool = false) {
-        self.holding = holding; self.broken = broken; self.started = started
-        self.holdingAgain = holdingAgain; self.startedAgain = startedAgain; self.staleHeldContents = staleHeldContents
+    init(
+        holding: Bool, broken: Int? = nil, started: XCTestExpectation? = nil,
+        holdingAgain: Bool = false, startedAgain: XCTestExpectation? = nil, staleHeldContents: Bool = false
+    ) {
+        self.holding = holding
+        self.broken = broken
+        self.started = started
+        self.holdingAgain = holdingAgain
+        self.startedAgain = startedAgain
+        self.staleHeldContents = staleHeldContents
     }
 
     func read(_ address: ColumnAddress) async throws -> DocumentSource? {
         var oldRead = false
-        if holding,address.x == 1 {
-            holding = false; oldRead = true
+        if holding, address.x == 1 {
+            holding = false
+            oldRead = true
             await withCheckedContinuation { continuation in
                 held = continuation
                 started?.fulfill()
-                waiters.forEach { $0.resume() }; waiters.removeAll()
+                for waiter in waiters { waiter.resume() }
+                waiters.removeAll()
             }
         } else if holdingAgain, address.x == 1 {
             holdingAgain = false
             await withCheckedContinuation { continuation in
-                heldAgain = continuation; startedAgain?.fulfill()
+                heldAgain = continuation
+                startedAgain?.fulfill()
             }
         }
         if oldRead, failHeldRead { throw WorldError.invalid("Old search A failed") }
         if !oldRead || !staleHeldContents { try Task.checkCancellation() }
         if address.x == broken { throw WorldError.invalid("Broken zlib payload") }
-        let air = BlockState(name: "minecraft:air",properties: [:]),stone = BlockState(name: "minecraft:stone",properties: [:])
-        var indices = [UInt16](repeating: 0,count: 4096); indices[0] = 1
+        let air = BlockState(name: "minecraft:air", properties: [:])
+        let stone = BlockState(name: "minecraft:stone", properties: [:])
+        var indices = [UInt16](repeating: 0, count: 4096)
+        indices[0] = 1
         if oldRead, staleHeldContents { indices[1] = 1 }
-        let page = SectionPage(y: 0,palette: [air,stone],indices: indices)
-        let position = BlockPosition(x: address.x*16,y: 0,z: 0)
-        let item = NBT.compound(["id":.string("minecraft:diamond"),"Count":.byte(Int8(address.x+1)),"Slot":.byte(4)])
-        let container = BlockEntity(position: position,data: .compound(["id":.string("minecraft:chest"),"Items":.list(type: 10,[item])]))
-        let column = ChunkColumn(address: address,dataVersion: 3955,sections: [0:page],sourceBytes: 0,fingerprint: 0,blockEntities: [container])
-        return DocumentSource(column: column,digest: Data())
+        let page = SectionPage(y: 0, palette: [air, stone], indices: indices)
+        let position = BlockPosition(x: address.x * 16, y: 0, z: 0)
+        let item = NBT.compound(["id": .string("minecraft:diamond"), "Count": .byte(Int8(address.x + 1)), "Slot": .byte(4)])
+        let container = BlockEntity(position: position, data: .compound(["id": .string("minecraft:chest"), "Items": .list(type: 10, [item])]))
+        let column = ChunkColumn(address: address, dataVersion: 3955, sections: [0: page], sourceBytes: 0, fingerprint: 0, blockEntities: [container])
+        return DocumentSource(column: column, digest: Data())
     }
 
     func waitUntilHeld() async {
@@ -244,8 +289,15 @@ private actor SearchReadGate {
         await withCheckedContinuation { waiters.append($0) }
     }
 
-    func release(failing: Bool = false) { failHeldRead = failing; held?.resume(); held = nil }
-    func releaseAgain() { heldAgain?.resume(); heldAgain = nil }
+    func release(failing: Bool = false) {
+        failHeldRead = failing
+        held?.resume()
+        held = nil
+    }
+    func releaseAgain() {
+        heldAgain?.resume()
+        heldAgain = nil
+    }
 }
 
 private struct SearchContractState: Equatable {
@@ -268,12 +320,23 @@ private struct SearchContractState: Equatable {
     let issues: [String]
 
     @MainActor init(_ search: ObjectSearchSession, probe: SearchIssueProbe) {
-        text = search.text; kinds = search.kinds.map(\.rawValue).sorted(); scope = search.scope.rawValue
-        inSelection = search.inSelection; includesPlayers = search.includesPlayers; resultQuery = search.resultQuery
-        status = search.status; running = search.running; stale = search.stale; page = search.page
-        matches = search.result?.matches ?? []; chosen = search.chosen; total = search.result?.total
-        columns = search.result?.searchedColumns; unavailable = search.result?.unavailableColumns
-        unfinished = search.result?.unfinishedColumns; issues = probe.messages
+        text = search.text
+        kinds = search.kinds.map(\.rawValue).sorted()
+        scope = search.scope.rawValue
+        inSelection = search.inSelection
+        includesPlayers = search.includesPlayers
+        resultQuery = search.resultQuery
+        status = search.status
+        running = search.running
+        stale = search.stale
+        page = search.page
+        matches = search.result?.matches ?? []
+        chosen = search.chosen
+        total = search.result?.total
+        columns = search.result?.searchedColumns
+        unavailable = search.result?.unavailableColumns
+        unfinished = search.result?.unfinishedColumns
+        issues = probe.messages
     }
 }
 
@@ -282,20 +345,23 @@ private struct SearchContractState: Equatable {
     private(set) var messages: [String] = []
     private(set) var started: [UUID] = []
     private var active = Set<UUID>()
-    private var waiters: [UUID:[CheckedContinuation<Void,Never>]] = [:]
+    private var waiters: [UUID: [CheckedContinuation<Void, Never>]] = [:]
     private var completions: [UUID: [XCTestExpectation]] = [:]
 
-    func report(_ text: String,code: String,operation: String?) { messages.append(text) }
-    func action(_ label: String,status: String,started: Double,details: @autoclosure () -> [String:String]) {}
+    func report(_ text: String, code: String, operation: String?) { messages.append(text) }
+    func action(_ label: String, status: String, started: Double, details: @autoclosure () -> [String: String]) {}
     func loading(_ progress: LoadingProgress) {}
-    func beginActivity(command: String,screen: String,revision: UInt64?) -> UUID? {
-        let id = UUID(); started.append(id); active.insert(id); return id
+    func beginActivity(command: String, screen: String, revision: UInt64?) -> UUID? {
+        let id = UUID()
+        started.append(id)
+        active.insert(id)
+        return id
     }
     func endActivity(_ id: UUID?) {
         guard let id else { return }
         active.remove(id)
-        waiters.removeValue(forKey: id)?.forEach { $0.resume() }
-        completions.removeValue(forKey: id)?.forEach { $0.fulfill() }
+        for waiter in waiters.removeValue(forKey: id) ?? [] { waiter.resume() }
+        for completion in completions.removeValue(forKey: id) ?? [] { completion.fulfill() }
     }
     func isActive(_ id: UUID) -> Bool { active.contains(id) }
     func completion(of id: UUID) -> XCTestExpectation {
@@ -305,6 +371,6 @@ private struct SearchContractState: Equatable {
     }
     func waitUntilEnded(_ id: UUID) async {
         guard active.contains(id) else { return }
-        await withCheckedContinuation { waiters[id,default: []].append($0) }
+        await withCheckedContinuation { waiters[id, default: []].append($0) }
     }
 }

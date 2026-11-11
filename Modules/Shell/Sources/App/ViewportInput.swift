@@ -23,14 +23,25 @@ struct PointerMotion {
     private var startedAt = Double.infinity
     private var first = true
     private var previousTime: Double?
-    mutating func begin(at time: Double) { startedAt = time; first = true; previousTime = nil }
-    mutating func end() { startedAt = .infinity; previousTime = nil; first = true }
-    mutating func accept(_ time: Double,dx: Double,dy: Double) -> Bool {
-        guard time > startedAt,dx.isFinite,dy.isFinite else { return false }
-        let elapsed = previousTime.map { time-$0 }
+    mutating func begin(at time: Double) {
+        startedAt = time
+        first = true
+        previousTime = nil
+    }
+    mutating func end() {
+        startedAt = .infinity
+        previousTime = nil
+        first = true
+    }
+    mutating func accept(_ time: Double, dx: Double, dy: Double) -> Bool {
+        guard time > startedAt, dx.isFinite, dy.isFinite else { return false }
+        let elapsed = previousTime.map { time - $0 }
         previousTime = time
-        if first { first = false; return false }
-        guard abs(dx) <= 256,abs(dy) <= 256,elapsed.map({ $0 > 0 && $0 < 0.25 }) == true else { return false }
+        if first {
+            first = false
+            return false
+        }
+        guard abs(dx) <= 256, abs(dy) <= 256, elapsed.map({ $0 > 0 && $0 < 0.25 }) == true else { return false }
         return true
     }
 }

@@ -1,6 +1,5 @@
 import AppKit
 import Assets
-import CoreText
 import DataUI
 import Formats
 import MapsCore
@@ -14,7 +13,6 @@ import XCTest
 
 @MainActor final class MapCaptionAnchorTests: XCTestCase {
     func testShortCreatureNamesStayWholeAndTheirCenterAnchorsTheCaptionInsteadOfTheEntireRow() throws {
-        if let font = PixelUI.bundle.url(forResource: "Monocraft", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil) }
         let bounds = CGRect(x: 0, y: 0, width: 800, height: 500)
         let target = CGRect(x: 386, y: 236, width: 28, height: 28)
         for name in ["Parrot", "Creeper", "Goat"] {

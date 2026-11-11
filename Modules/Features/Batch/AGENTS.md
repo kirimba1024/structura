@@ -6,6 +6,7 @@ Sources компилируется Batch; Composition рядом компили�
 Числовые операции — в Engine; связывание DocumentSession — в Composition.
 DocumentContent собирает тот же документ/store, что GUI; batch не получает backing записи исходника.
 Изменяющие команды получают DocumentContext исходника и общие проверки высоты/схемы; чтение и экспорт не требуют разрешения записи мира.
+Analyze передаёт каталог выбранных материалов в тот же SelectionAnalysis, что GUI; отказ сохраняет исходную причину.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Batch`; тесты — `./dev test ComputationPerformanceTests`.

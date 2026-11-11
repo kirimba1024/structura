@@ -5,7 +5,7 @@ import TestSupport
 import XCTest
 
 @MainActor final class ResourceCatalogBrowsingTests: XCTestCase {
-    func testBrowsingReusesItsFilterAndCategoryIconsWhileKeepingOnlyOnePageOfImages() async throws {
+    func testBrowsingReusesItsFilterWhileKeepingOnlyOnePageOfImages() async throws {
         let materials = try TestResources.java1211Materials()
         let filters = Mutex(0)
         let browser = ResourceBrowserSession(
@@ -23,22 +23,17 @@ import XCTest
         }
         await update("open_ms")
         let count = filters.withLock { $0 }
-        let icons = browser.groupImages
-        XCTAssertFalse(icons.isEmpty)
         browser.turnPage(1)
         await update("next_page_ms")
         XCTAssertEqual(browser.content?.index, 1)
-        browser.category = "minecraft:functional_blocks"
-        await update("category_ms")
         browser.search = "minecraft:oak_wall_sign"
         await update("search_ms")
         XCTAssertEqual(browser.content?.choices.first?.identifier, "minecraft:oak_wall_sign")
-        browser.category = "minecraft:functional_blocks"
-        await update("filtered_search_ms")
+        browser.models.toggle()
+        await update("model_toggle_ms")
         XCTAssertEqual(browser.content?.choices.first?.identifier, "minecraft:oak_wall_sign")
         XCTAssertEqual(filters.withLock { $0 }, count)
         XCTAssertEqual(count, materials.guide?.entries.filter { $0.kinds.contains("block") }.count)
-        for (id, icon) in icons { XCTAssertTrue(browser.groupImages[id] === icon, id) }
         XCTAssertEqual(Set(browser.images.keys), Set(try XCTUnwrap(browser.content).choices.map(\.identifier)))
         XCTAssertLessThanOrEqual(browser.images.count, browser.pageSize)
         browser.search = "no such resource"
@@ -58,13 +53,13 @@ import XCTest
         let profile = try XCTUnwrap(materials.creativeCatalog)
         let started = Date.timeIntervalSinceReferenceDate
         let catalog = ResourceCatalogIndex(guide: guide, kind: "block", catalog: profile)
-        let results = catalog.search("", category: nil)
-        let first = ResourceCatalogPage(catalog: catalog, results: results, page: 0)
-        let prepared = (0..<first.count).map { ResourceCatalogPage(catalog: catalog, results: results, page: $0).choices.map(\.id) }
+        let results = catalog.search("")
+        let first = ResourceCatalogPage(results: results, page: 0)
+        let prepared = (0..<first.count).map { ResourceCatalogPage(results: results, page: $0).choices.map(\.id) }
         let preparedMS = (Date.timeIntervalSinceReferenceDate - started) * 1000
         let repeatedStart = Date.timeIntervalSinceReferenceDate
         let repeated = (0..<first.count).map {
-            ResourceCatalogPage(guide: guide, kind: "block", request: .init(search: "", category: nil, page: $0), catalog: profile).choices.map(\.id)
+            ResourceCatalogPage(guide: guide, kind: "block", request: .init(search: "", page: $0), catalog: profile).choices.map(\.id)
         }
         let repeatedMS = (Date.timeIntervalSinceReferenceDate - repeatedStart) * 1000
         XCTAssertEqual(prepared, repeated)
@@ -72,11 +67,11 @@ import XCTest
         print("Resource catalog \(first.count) pages: prepared \(preparedMS) ms; repeated preparation \(repeatedMS) ms")
     }
 
-    func testCreativeContextUsesAnAvailableKindAndDoesNotTurnAnOfflineBlockIntoAnItem() {
+    func testSharedCatalogUsesAnAvailableKindAndDoesNotTurnAnOfflineBlockIntoAnItem() {
         let guide = ResourceGuide(entries: [
             .init(id: "minecraft:stone", name: "Stone", kinds: ["block"], description: "", tags: [], properties: [:])
         ])
-        let page = ResourceCatalogPage(guide: guide, kind: nil, request: .init(search: "", category: "minecraft:building_blocks", page: 0))
+        let page = ResourceCatalogPage(guide: guide, kind: nil, request: .init(search: "", page: 0))
         XCTAssertEqual(page.choices.first?.kind, "block")
     }
 

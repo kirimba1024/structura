@@ -23,7 +23,7 @@ struct WorldAtlasWorkspace: View {
     @State private var overviewBitmaps: [Int: CGImage] = [:]
     @State private var helpShown = false
     static let instructions =
-        "Drag to pan. Scroll or pinch to zoom. Double-click verified saved terrain to move the scene camera. M or Esc returns to 3D. Returning to the globe keeps progress and position. Refresh checks for new saved terrain. A checkerboard marks areas the overview does not know."
+        "Drag to pan. Scroll or pinch to zoom. Double-click a saved area to check its surface and move the scene camera while the map loads. Visible areas get priority and gain detail as you zoom in. M or Esc returns to 3D. Returning to the globe keeps progress and position. Refresh checks for new saved terrain. A checkerboard marks unknown coverage."
 
     init(session: DocumentSession, embedded: Bool = false, controlsHeight: CGFloat = 0, pointer: WorldAtlasPointer = WorldAtlasPointer()) {
         self.session = session
@@ -228,7 +228,7 @@ private struct WorldAtlasStatus: View {
     let atlas: WorldAtlasSession
 
     static func shown(_ atlas: WorldAtlasSession) -> Bool {
-        atlas.running || atlas.paused || atlas.stopped || atlas.failure != nil || atlas.pointFailure != nil
+        atlas.running || atlas.refinementProgress != nil || atlas.paused || atlas.stopped || atlas.failure != nil || atlas.pointFailure != nil
     }
 
     var body: some View {
@@ -242,6 +242,7 @@ private struct WorldAtlasStatus: View {
                     ProgressView().controlSize(.small)
                 }
             }
+            if atlas.running, let state = atlas.cacheState { Text(state.message).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(2) }
             if let message = atlas.pointFailure { Text(message).font(Appearance.note).foregroundStyle(.red).lineLimit(2) }
         }.hoverHint(atlas.status + "\n" + coverage).accessibilityLabel(atlas.status)
     }
@@ -256,13 +257,15 @@ private struct WorldAtlasStatus: View {
         if let failure = atlas.failure { return failure }
         if atlas.paused { return "Map paused" }
         if atlas.stopped { return "Map stopped" }
+        if !atlas.running, atlas.refinementProgress != nil { return "Refining visible terrain" }
         guard atlas.running, let progress = atlas.progress else { return atlas.manifest == nil ? "World atlas" : "Saved world overview" }
         switch progress.phase {
         case .checking: return "Checking saved world"
         case .resources: return "Loading map colors"
         case .catalog: return "Finding saved areas"
-        case .building: return "Drawing map"
+        case .building: return atlas.cacheState == .compatible ? "Loading cached map" : "Drawing map"
         case .finishing: return "Finishing overview"
+        case .refining: return "Refining visible terrain"
         }
     }
 }
@@ -279,7 +282,7 @@ struct WorldAtlasNavigation: View {
             IconActionButton(
                 atlas.paused ? "play.fill" : "pause.fill", title: atlas.paused ? "Resume atlas" : "Pause atlas",
                 detail: "Keep the current progress and continue from the same point.", selected: atlas.paused,
-                disabledReason: atlas.running ? nil : "No atlas preparation is running"
+                disabledReason: atlas.running || atlas.refinementProgress != nil || atlas.paused ? nil : "No atlas preparation is running"
             ) { if atlas.paused { atlas.resume() } else { atlas.pause() } }
             IconActionButton("minus.magnifyingglass", title: "Zoom atlas out", detail: "Show a wider part of the saved world.") { atlas.zoom(0.5) }
             IconActionButton("plus.magnifyingglass", title: "Zoom atlas in", detail: "Inspect the saved overview at a larger scale.") { atlas.zoom(2) }

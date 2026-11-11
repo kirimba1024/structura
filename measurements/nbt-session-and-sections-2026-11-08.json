@@ -1,0 +1,634 @@
+{
+  "date": "2026-11-08",
+  "scope": "CLEAN03 / RAILS06-02,04,05: icon readiness, native sections and session-owned NBT fields",
+  "status": "passed_in_recorded_automatic_scope",
+  "base_head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "source_hashes": {
+    "Modules/Engine/Document/Tests/PassengerStorageTests.swift": {
+      "before": "ebd863d5be6d7e2a4b458398a0d4defff574fb8ebaab138b98cb72a3c80e2552",
+      "verified": "e9d544eb017e6159b0e1465b79aa7a82d18871f55ddb07600bb42e249ff50190"
+    },
+    "Modules/Features/DataEditing/Composition/DataWorkspace.swift": {
+      "before": "ef52d136a253d8e148386cf012a921ac006e130e7a982bfaf1c46166af7527f3",
+      "verified": "90bbf75329f587112f426255398dd51952a8ce9c9c3d50ccf9ee50658331126c"
+    },
+    "Modules/Features/DataEditing/Composition/IndividualSession.swift": {
+      "before": "770f9f631b734ad0ad05d08eda3f74f0240cd481e771563f22e62568d2b8733c",
+      "verified": "95be4416a39c70ba076a20d3ff72d5b97548fe8c8524ecf2c11fdd71447570c8"
+    },
+    "Modules/Features/DataEditing/Composition/IndividualTemplatePanel.swift": {
+      "before": "62e4d7827ee8f40d39ac5e4bf8ef393ce202bf8cb18edf135abc712bd69e826d",
+      "verified": "1dd292bcf99da601925d45e78f943261450d9fc70f844e756eb5461e6dabb9c8"
+    },
+    "Modules/Features/DataEditing/Composition/PlayersPanel.swift": {
+      "before": "ced11e471de1a9fcef80e9c71c93b0af51d903091a1c5c48b2eea1432b7efa09",
+      "verified": "c59387e1443ec74c5e1dee58969e19006fd96ce85d71cacfbd898b4c58f0a311"
+    },
+    "Modules/Features/DataEditing/Sources/NBTDraftSession.swift": {
+      "before": "f286f1a88dd48306bad7ba54db7afff6438c611240ba77f5672f16bde09d96ed",
+      "verified": "9554333124342eaee1f8a5498fe19b1b77007736f5835f9f926277fc56b64b3d"
+    },
+    "Modules/Features/DataEditing/Sources/NBTFieldSession.swift": {
+      "before": "72f824c9fbbb20700ccb1ce4fb7d863f25542baf7540b11cd0d45e9458af5b15",
+      "verified": "36b25a305a4d5bfb96251adfa13e5502d1a180d578c729201eac8531756e0d1a"
+    },
+    "Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift": {
+      "before": "0f6cffdbaa9cc631fea2d75a22650c4b613833dc6ec340357607e8162b663680",
+      "verified": "949fe698b6dd321f3158204043d839202c44fac374db19701934e11de341fcf3"
+    },
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": {
+      "before": "ecd7c37f4d3120e86fa09ebbd5055597be71729a4dfa16e13a4631057d5e7ced",
+      "verified": "08230ea79eb50197a10655d6abcb3e0c56b9f70f777545665e604cfac7b44f34"
+    },
+    "Modules/Features/DataEditing/Tests/NBTFieldSessionTests.swift": {
+      "before": "05247c6a52a8e8b77d1b3a52652d1d81fb2fb9a780399c9aa90cc6a8e389d5c2",
+      "verified": "4541b4df5b241eb376a73dd8625cceef3a3d4aa6ef51d94212765ee80aaf1423"
+    },
+    "Modules/Features/Editing/Composition/ClipboardPanel.swift": {
+      "before": "5865245f7c7625bc556f57519b0c92de83ae7ad510e18830286fd30efd81dc93",
+      "verified": "5a3f8d506894d5374d583bb4dd5cb57751d4f89c479c5e3b516591369dd0b8f3"
+    },
+    "Modules/Features/Editing/Composition/EditingPanel.swift": {
+      "before": "86991cea0a2b3b66d6edc1038c0384969027f559b3a9d6da833f826f0c0ea7f3",
+      "verified": "685132112a6496e1709e060315aefc84ad49893ac7ce600ca4125a6d7306fd97"
+    },
+    "Modules/Features/Editing/Composition/GroundLayerPanel.swift": {
+      "before": "b925b0b8f54d6f7df1578e544869d3fff9737125ba1d594943ea5409aef0a609",
+      "verified": "08c378e83411195345c6780be48592c842f6c3e0e1f704552b81d4f835b503d6"
+    },
+    "Modules/Features/Editing/Composition/GroundSeparationPanel.swift": {
+      "before": "f13246408ec8d173d831ad62794374c19d995c3babc11b7a50043b489a4dc68b",
+      "verified": "c57f2fcb096f0c49f5a7fac1a758a4825e321dfa1118634cb4550d4936e01d5b"
+    },
+    "Modules/Features/Editing/Composition/StructureGenerationPanel.swift": {
+      "before": "f63a6ab8e2fa73cef817408399911926f448c705bcdb1ce0b2c937f669e6f613",
+      "verified": "998a83998bcfb5dcb0dbaaefafb96d8928ae761afdfb8d0f8f6137ae938f8bd2"
+    },
+    "Modules/Features/Editing/Sources/EditingInventoryInput.swift": {
+      "before": "0e30c30719ace092fdbed009788b1d882c241b4a6b40e1676df6b782de2369e0",
+      "verified": "1d4c8e02212cc3ad906852016b042b1fcb9b15028f456e01844a639d00c840b2"
+    },
+    "Modules/Features/Editing/Sources/EditingIsolationCopy.swift": {
+      "before": "caf1779782401680a5254f01179f2a86318e3239032d7c98ff7d4b2da1bc967e",
+      "verified": "c93a9dce6e21d7126851f2e481899c05ebb6fa619662a2edbe544e00ac54eeb9"
+    },
+    "Modules/Features/Editing/Sources/EditingSession.swift": {
+      "before": "677508aa51452887b8e52b0f695151f5c9866c22574a4b2422af6e67311849c4",
+      "verified": "03426bbafbd1141fd7ceebf5d8d8b084abb4b2bc7663c8acc3ba9ad4b472d451"
+    },
+    "Modules/Features/Inspection/Composition/NearbyObjectsPanel.swift": {
+      "before": "477638a6f1805f1af860d7a8f1a33ff46b6dc7e5670f4015e6c9b574ce2ff15f",
+      "verified": "1cf6d3f5c10dac5d56265eeb21348d16926cd0d628d2749a791e2af1e9ab5358"
+    },
+    "Modules/Shell/Sources/App/WorkspaceView.swift": {
+      "before": "22bc96992ffdf801849345b4d2c1966289183761d0d12671ed47a621b375ed2c",
+      "verified": "4870ff3c7359c3cae7c39fc57633d34a3844c4645b6b3409b2be555bcbfca0ea"
+    },
+    "Modules/Shell/Tests/ControlContractTests.swift": {
+      "before": "438fd7eeff6ea1b1671d95773a53b9469e6893009a8767ba93f43a42af3b0dbf",
+      "verified": "86d85e2ac69331f3a84d2d05ba04bf09c7cad95d9ec270e37a7464bfdc534f70"
+    },
+    "Modules/Shell/Tests/DataEntryBoundaryTests.swift": {
+      "before": "f42b9e2bf9ef0a2081ba3537ee6eded18573686f2beabb2b393152332495d6ce",
+      "verified": "56f66fc023d467e0642ebe4f23c341c2309ca773017a12a27d23e5e7333bdf50"
+    },
+    "Modules/Shell/Tests/InspectorPresentationTests.swift": {
+      "before": "8d1889e8c7562005a60b95ccb99ed53bab018fb6945d2601d2de210eaefb7499",
+      "verified": "73fe421e7a52eeb1e425c8d1e397e0754a20a0020e0c10c99285baf1282bdaae"
+    },
+    "Modules/Shell/Tests/InterfaceTests.swift": {
+      "before": "b13644a10ba0d29e1f8373d42ac5f747c21f81192a017a41b2ddb2bf96363cb5",
+      "verified": "48c930e480f0637e53a81b58a1a193f9a74d3cb8da733d9100efd1c67971ade1"
+    },
+    "Modules/Shell/Tests/NBTTreeEditingTests.swift": {
+      "before": "c85c79dd9fbdd86083e3a9fea78acf979daf2e65d550b9666b9c488147aef54d",
+      "verified": "67d1ff6b3582bfc669134f7592d517e7ea2d5b080454ebd8ebe8b535b85eb1e6"
+    },
+    "Modules/Shell/Tests/PasteWorkflowTests.swift": {
+      "before": "f2018df94546837ed1d69750e55c1bb75bf8e1c743117e0ccac56b4ee8d6dced",
+      "verified": "617872d0d133161921762ee191644809c7b08f3a51a14396574f28bd4f6c04c0"
+    },
+    "Modules/Shell/Tests/PlayerProfileWorkflowTests.swift": {
+      "before": "0f6cc1d68f7ca278ff951107a6794b1bc199603458a65f45592024b7b715e1bf",
+      "verified": "caaa4adaac7d1715390dde959d126855c6897d5c7fa351edec338cf6ba7ff359"
+    },
+    "Modules/Shell/Tests/ToolContextSurfaceTests.swift": {
+      "before": "69b25fc01c43078cab9f1944d7f7c032a7eaaf65737f28943e3d4761ef717cf2",
+      "verified": "80e13c303280f37730b17fb24178a1b796e6d61a463d56fecc8a509193637d2d"
+    },
+    "Modules/Shell/Tests/UserConvenienceTests.swift": {
+      "before": "fa15d6c28fdbefe0bda8007f1657622b0334a4f824a1c9071cc5b759f6e2c561",
+      "verified": "7ec0ab965bb7846540eba563583d8f1c4bc124372b4c131fdea7f9a069ecfd75"
+    },
+    "Modules/Shell/Tests/WorkspaceToolDockTests.swift": {
+      "before": "c2c17e7a9ebdde16279eca8c80b7be824f734c90d37299de5bbd7dec573f7808",
+      "verified": "b56f75d6f5a51b7afc78c80514ff90e8618f5e7531200f6f366c17018dba569c"
+    },
+    "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": {
+      "before": "192ce85937ba84f18c9245929a22d585c3c0d48d327bb62596b8f1a833d23601",
+      "verified": "b60c472c65655e1ea9e7aa30b18903a64c88f5eb6f001d4cbd910d39e4853418"
+    },
+    "Modules/UI/DataUI/Sources/InventoryWorkspace.swift": {
+      "before": "ddb47f2cb88c8e4078cde89452af8667cf7c7e3926ef955127b8c4a4a14e3bd1",
+      "verified": "ad29a36ad69b52f3eac761af9d558b1ed7cab26d99c9cf41926e96eba3ebca9c"
+    },
+    "Modules/UI/DataUI/Sources/NBTOutlineView.swift": {
+      "before": "e20d3a7d005308ae3690462a8554caf507bf6347c57de061335d9038dc2023c5",
+      "verified": "5d80d3151213129bc5b4e1481a358a688c539eafeaecdf3abdd888ecb9d37003"
+    },
+    "Modules/UI/DataUI/Sources/NBTTreePanel.swift": {
+      "before": "df073aaee3e88f7abf000e285984d8ff7a91b2630789ef648cfe529a911acf00",
+      "verified": "3a0d986d54080cffb95638502bc44e0154e4127cf2ecf5d6226c2e7eb475d0d8"
+    },
+    "Modules/UI/DataUI/Sources/ResourceGuidePanel.swift": {
+      "before": "856cb733687ef2dde3d311f6f9de0c2043c9dedd00ba692afa9f744bf3b1c685",
+      "verified": "20d5e2bcd25c575e07a74c996bc2e43aa5a8807a414ea82612a86858de898f61"
+    },
+    "Modules/UI/DataUI/Sources/ResourceIcon.swift": {
+      "before": "860e5923bdd689d416c699d47918c24aff40cfadef4bff449f9da58831b20efc",
+      "verified": "d6ccc2e03dffa346b1c70dedfcbf18b894e3ca0c74882fb0c5187b3068ae082b"
+    },
+    "Modules/UI/DataUI/Sources/ResourcePicker.swift": {
+      "before": "5ddf83b7e65f761fbd943b4ddd98549c966fea76ae3e3a5eadc6c13e16c698cb",
+      "verified": "7fd47fab5811d5f0aac858888e33a9b742250d406b13ddab4f3df5cd19b7ccd0"
+    },
+    "Modules/UI/PixelUI/Sources/Appearance.swift": {
+      "before": "772a05c520228816b75e835693e1e06b8993cf8349cd897c99c0e45f58e299a8",
+      "verified": "46774dba091a6eda59cc6b8a2bdc2c290ae26c6a20e3b0b4077891ede08cc71b"
+    },
+    "Modules/Shell/Tests/InventoryItemWorkflowTests.swift": {
+      "before": "45dcbd0901ec493d0afdbbe848c2b9924a75cd4ed32fc9dbdf18db9ea975f3af",
+      "verified": "01cf53aa05e09ce459a3143cedc4ade6b21621473395e87f270a5619ed128307"
+    }
+  },
+  "behavior": [
+    "Native NSOutlineView exposes children on demand, including siblings after a 6001-element branch",
+    "A typed field result is reused by the next NBT refresh without decoding the generated SNBT again",
+    "Path, expansion, search and unfinished field input belong to the existing object, player or template draft",
+    "Pending fields participate in dirty checks, history, acceptance and late-discard checks",
+    "Newer Raw NBT preserves conflicting field input until explicit cancellation",
+    "Constant groups use Section; genuine DisclosureGroup honors its binding",
+    "Icon failures remain retryable; slot completion wakes waiters; cancelling one shared consumer preserves the result for another"
+  ],
+  "limits": [
+    "RAILS06-06 bookmarks,07 toolbar,08 split panels,09 native help,10 GPU previews and11 measured cache policy remain open",
+    "No renderer or hot-path performance improvement is claimed",
+    "Existing working-tree changes are preserved; no full tree copy, dependency download or user window was used",
+    "The recorded broad matrix and targeted final addenda passed; R1 opt-in performance profiles have separate acceptance and do not close the remaining CLEAN03/RAILS06 work."
+  ],
+  "verification": {
+    "initial_package_debug": {
+      "status": "changed",
+      "command": "test NBTFieldSessionTests NBTOutlineTests",
+      "pid": 33732,
+      "seconds": 73.361,
+      "source_sha256": "6f484de2b7f628724bfa37ca9f8557152fff4e70f236bb7255cd98606c56463b",
+      "sources_unchanged": false,
+      "directory": "build/dev/runs/20261108T185213.604485Z-176b11",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 33742,
+          "seconds": 73.033,
+          "log": "<PROJECT>/build/dev/runs/20261108T185213.604485Z-176b11/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "reason": "Other work changed sources during this run. A passed test step is not a passed immutable snapshot."
+    },
+    "debug_smoke": {
+      "status": "passed",
+      "command": "test NBTTreeEditingTests PlayerProfileWorkflowTests ControlContractTests InterfaceTests/testNestedSectionsAlwaysExposeEveryLevelWithoutASecondClick InterfaceTests/testCameraReadoutHasOnePositionRowAndOneAngleRowAndSectionsStayOpen ResourceIconIdentityTests/testFailedIconCanBeRetriedAndConfirmedAbsenceIsCached ResourceIconIdentityTests/testCancellingOneSharedIconConsumerKeepsTheOtherResult ResourceIconIdentityTests/testCancelledSlotWaiterDoesNotStartAndTheNextRequestWakesOnCompletion",
+      "pid": 36628,
+      "seconds": 15.395,
+      "source_sha256": "783a2fb38eaa82133bc9c2d7cc07360244a1eb3fcfffb28422a02886c782cb26",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261108T190357.997980Z-2109e1",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 36709,
+          "seconds": 15.042,
+          "log": "<PROJECT>/build/dev/runs/20261108T190357.997980Z-2109e1/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "initial_broad_debug": {
+      "status": "failed",
+      "command": "test NBTFieldSessionTests NBTOutlineTests NBTTreeEditingTests NBTSectionTests NBTPreviewAcceptanceTests PlayerProfileWorkflowTests PlayerDraftTests PlayerLifetimeTests InventoryItemWorkflowTests OperationLifecycleTests MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners chrome ControlContractTests InterfaceTests/testNestedSectionsAlwaysExposeEveryLevelWithoutASecondClick InterfaceTests/testCameraReadoutHasOnePositionRowAndOneAngleRowAndSectionsStayOpen InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes InterfaceTests/testPlayerInspectorKeepsInventoryOnSelectAndFieldsFitTheFullEditor InterfaceTests/testInventoryFieldsFollowANewInputOwnerWithTheSameStoredText InterfaceTests/testIndividualPendingEditsAndNamedPlayerEquipmentFitTheMinimumWindow ResourceIconIdentityTests/testFailedIconCanBeRetriedAndConfirmedAbsenceIsCached ResourceIconIdentityTests/testCancellingOneSharedIconConsumerKeepsTheOtherResult ResourceIconIdentityTests/testCancelledSlotWaiterDoesNotStartAndTheNextRequestWakesOnCompletion ResourceIconPixelTests/testSteakKeepsTheClientPixelsAndSharpSixPointTexelsAtBothScales ResourceIconPixelTests/testSmallResourceSlotsUseTheirAreaWithoutBlendingTheNativePalette ResourceBrowserWorkflowTests/testLoadedIconsAndRapidQueriesKeepOnlyTheLatestSearch",
+      "pid": 36988,
+      "seconds": 236.726,
+      "source_sha256": "86623f28799ce14c159d3cd2787b2bd9e7f6b477e70c5798fe6f3a5cb117c9ec",
+      "sources_unchanged": false,
+      "directory": "build/dev/runs/20261108T190711.921994Z-4c27d9",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 37098,
+          "seconds": 46.916,
+          "log": "<PROJECT>/build/dev/runs/20261108T190711.921994Z-4c27d9/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 37765,
+          "seconds": 189.432,
+          "log": "<PROJECT>/build/dev/runs/20261108T190711.921994Z-4c27d9/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 111,
+            "passedTests": 108,
+            "failedTests": 2,
+            "skippedTests": 1,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 26,
+                "testIdentifierString": "InventoryItemWorkflowTests/testChestItemCopyUsesTheUnappliedDraftPlacesAndUndoesWithoutChangingTheChest()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InventoryItemWorkflowTests/testChestItemCopyUsesTheUnappliedDraftPlacesAndUndoesWithoutChangingTheChest",
+                "testName": "testChestItemCopyUsesTheUnappliedDraftPlacesAndUndoesWithoutChangingTheChest()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"3\") is not equal to (\"0\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 21,
+                "testIdentifierString": "InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes",
+                "testName": "testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes()"
+              }
+            ]
+          }
+        }
+      ],
+      "corrections": [
+        "The UI scenario now checks content Undo at WorldDocument, preserving the separate discrete editor history required by 0446.",
+        "The item-copy scenario pins its cursor copy through XYZ before moving it, preserving the placement behavior required by 0489.",
+        "The native outline now reloads the previous cell when inline editing ends without changing the selected field identity."
+      ]
+    },
+    "debug_correction_attempt": {
+      "status": "failed",
+      "command": "test NBTTreeEditingTests InventoryItemWorkflowTests/testChestItemCopyUsesTheUnappliedDraftPlacesAndUndoesWithoutChangingTheChest InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes",
+      "pid": 39334,
+      "seconds": 47.063,
+      "source_sha256": "98fba63cf4b77f788b21f2f90d275566ea76cc1d314db39cda562f6a1b9646cd",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261108T191541.979777Z-d46412",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 39401,
+          "seconds": 46.58,
+          "log": "<PROJECT>/build/dev/runs/20261108T191541.979777Z-d46412/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 13,
+            "passedTests": 12,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"5\") is not equal to (\"1\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "InventoryItemWorkflowTests/testChestItemCopyUsesTheUnappliedDraftPlacesAndUndoesWithoutChangingTheChest()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InventoryItemWorkflowTests/testChestItemCopyUsesTheUnappliedDraftPlacesAndUndoesWithoutChangingTheChest",
+                "testName": "testChestItemCopyUsesTheUnappliedDraftPlacesAndUndoesWithoutChangingTheChest()"
+              }
+            ]
+          }
+        }
+      ],
+      "reason": "Item placement and NBT checks passed; one remaining assertion still counted discrete editor actions as content edits. It now checks WorldDocument history like the corrected UI scenario."
+    },
+    "shared": {
+      "report": "measurements/coordinated-verification-2026-11-08.json",
+      "source_sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+      "phases": {
+        "debug": {
+          "status": "passed",
+          "directory": "build/dev/runs/20261108T192708.575306Z-add9bf",
+          "source_sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+          "sources_unchanged": true,
+          "counts": [
+            {
+              "result": "Passed",
+              "totalTestCount": 46,
+              "passedTests": 46,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            {
+              "result": "Passed",
+              "totalTestCount": 203,
+              "passedTests": 202,
+              "failedTests": 0,
+              "skippedTests": 1,
+              "testFailures": []
+            }
+          ]
+        },
+        "release": {
+          "status": "passed",
+          "directory": "build/dev/runs/20261108T193246.026003Z-236a17",
+          "source_sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+          "sources_unchanged": true,
+          "counts": [
+            {
+              "result": "Passed",
+              "totalTestCount": 46,
+              "passedTests": 46,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            {
+              "result": "Passed",
+              "totalTestCount": 203,
+              "passedTests": 202,
+              "failedTests": 0,
+              "skippedTests": 1,
+              "testFailures": []
+            }
+          ]
+        },
+        "asan": {
+          "status": "passed",
+          "directory": "build/dev/runs/20261108T194144.137121Z-b845d6",
+          "source_sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+          "sources_unchanged": true,
+          "counts": [
+            {
+              "result": "Passed",
+              "totalTestCount": 21,
+              "passedTests": 21,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            {
+              "result": "Passed",
+              "totalTestCount": 30,
+              "passedTests": 30,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          ]
+        },
+        "quick": {
+          "status": "failed",
+          "directory": "build/dev/runs/20261108T194655.817317Z-6b477b",
+          "source_sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+          "sources_unchanged": true,
+          "counts": []
+        }
+      }
+    },
+    "final_quick": {
+      "status": "passed",
+      "command": "check --quick",
+      "pid": 48387,
+      "seconds": 53.214,
+      "source_sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261108T202734.457163Z-8d0c4e",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 49197,
+          "seconds": 0.034,
+          "log": "<PROJECT>/build/dev/runs/20261108T202734.457163Z-8d0c4e/repository-policy.log",
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 49199,
+          "seconds": 28.811,
+          "log": "<PROJECT>/build/dev/runs/20261108T202734.457163Z-8d0c4e/source-format.log",
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 50611,
+          "seconds": 6.809,
+          "log": "<PROJECT>/build/dev/runs/20261108T202734.457163Z-8d0c4e/architecture.log",
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 50615,
+          "seconds": 0.193,
+          "log": "<PROJECT>/build/dev/runs/20261108T202734.457163Z-8d0c4e/module-map.log",
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 50618,
+          "seconds": 17.156,
+          "log": "<PROJECT>/build/dev/runs/20261108T202734.457163Z-8d0c4e/tool-tests.log",
+          "tests": null
+        }
+      ]
+    },
+    "known_skip": {
+      "test": "WorkspaceToolDockTests/testCapturePinnedPlacementWorkflow",
+      "reason": "Explicit PNG capture requires STRUCTURA_INTERFACE_SNAPSHOTS; it was intentionally unset for the shared functional run."
+    },
+    "cancel_action_debug": {
+      "status": "passed",
+      "command": "test NBTTreeEditingTests --configuration Debug",
+      "pid": 48387,
+      "seconds": 15.139,
+      "source_sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261108T202153.533443Z-45eb0c",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 48393,
+          "seconds": 14.837,
+          "log": "<PROJECT>/build/dev/runs/20261108T202153.533443Z-45eb0c/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "cancel_action_release_and_coordinated_addenda": {
+      "status": "passed",
+      "command": "test ApplyGestureQueueTests BrushPathTests StructureStrokePathTests PlacementBodyTests PreparedEditWorkflowTests OperationLifecycleTests EditingCancellationTests GlobalApplyModeTests ToolGestureCancellationTests PreviewHandoffRenderingTests QueuedSaveTests CommandAvailabilityTests WorkspaceNavigationTests SaveOwnerRoutingTests IsolatedWorkspaceChromeTests/testNativeMenusKeepLocalEditingAndRejectPreviousWorldActions FullRouteMeasurementsTests/testScheduledRouteBoundsGPUFramesAndJoinsAcceptedChangesToReceipts PairedPlacementTests PairedPlacementDocumentTests BrushPreviewWorkflowTests WorldOracleTests NBTTreeEditingTests InspectorPresentationTests/testNewSymbolsHaveNativeImages --configuration Release",
+      "pid": 48387,
+      "seconds": 325.618,
+      "source_sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261108T202208.678361Z-4fd068",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 48434,
+          "seconds": 71.702,
+          "log": "<PROJECT>/build/dev/runs/20261108T202208.678361Z-4fd068/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 48952,
+          "seconds": 253.56,
+          "log": "<PROJECT>/build/dev/runs/20261108T202208.678361Z-4fd068/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 120,
+            "passedTests": 120,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  },
+  "build_budget": {
+    "minimum_free_gib": 30,
+    "maximum_build_gib": 20,
+    "initial_build_kib": 14438036
+  },
+  "notes": [
+    "Fixed a pre-existing compiler blocker in PassengerStorageTests by giving its dictionary the actual [String: NBT] type."
+  ],
+  "verified_source_sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+  "implementation_at_entry": [
+    "The working tree already included event-driven ResourceIconImages and the native NBTOutlineView skeleton; this block completed their ownership/acceptance and verification."
+  ],
+  "completed_in_this_block": [
+    "Persistent typed NBT field session, path, expansion and search owned by the existing object/player/template draft",
+    "Pending field participates in dirty checks, history, guarded Apply/Save and late discard protection",
+    "Newer Raw NBT and another row selection preserve unfinished scalar input",
+    "Single native field editor after inline mode ends; search excluding the path clears stale row selection",
+    "Constant forms use Section, native DisclosureGroup honors expansion, and PixelDisclosureStyle is removed",
+    "Uncached icon requests do not return a cached entry after waiting for a slot",
+    "Adjacent tests preserve content assertions while following the established discrete-editor-history and pinned-copy contracts"
+  ],
+  "baseline_manifest_policy": "Before/verified SHA-256 of the touched files and the shared source SHA are kept; no source tree copy or separate build cache was created.",
+  "cancel_action_addendum": {
+    "status": "passed_debug_release_and_final_quick",
+    "reason": "The pending-field guard needs an explicit field-only Cancel so users can preserve newer Raw input while discarding an older scalar edit.",
+    "files": {
+      "Modules/UI/DataUI/Sources/NBTTreePanel.swift": {
+        "shared_verified": "3a0d986d54080cffb95638502bc44e0154e4127cf2ecf5d6226c2e7eb475d0d8",
+        "after": "bc2f5ad6f992c31d2d3ff052bbccd2cd5b146cef127371e409612d4ff64906cf"
+      },
+      "Modules/Shell/Tests/NBTTreeEditingTests.swift": {
+        "shared_verified": "67d1ff6b3582bfc669134f7592d517e7ea2d5b080454ebd8ebe8b535b85eb1e6",
+        "after": "ea54af9432350633402cb3ef3f4d24e1c1d1d2e34189b25c7d02723833449f88"
+      }
+    },
+    "scope": "One button invokes the existing guarded cancelInput; parser, operations and typed session state remain unchanged. Escape remains available.",
+    "required_tests": [
+      "NBTTreeEditingTests"
+    ],
+    "asan_reason": "The existing cancellation/state/operations passed the shared ASan; this local View binding adds no new asynchronous mechanism or memory owner.",
+    "offscreen_coverage": {
+      "control": "The actual Cancel field hint/control is present within the host at 28 pt.",
+      "operation": "The shared discard/cancel state operation preserves exact newer Raw, foreign long and subsequent row choice.",
+      "binding_review": "The View action guards the captured field id and invokes the existing cancelInput; Escape remains the same route.",
+      "not_verified": "Live pointer/focus and synthesized SwiftUI AX press. Hidden NSHostingView exposes no virtual AX button and discards synthetic pointer events.",
+      "diagnostic_runs": [
+        "build/dev/runs/20261108T201005.758210Z-1d885f",
+        "build/dev/runs/20261108T201606.584460Z-c7aa10"
+      ]
+    },
+    "prior_failed_attempts": [
+      {
+        "directory": "build/dev/runs/20261108T200250.731667Z-8c7789",
+        "reason": "The added test assumed a virtual AX button from an unshown SwiftUI host. Package 18/18 and other Xcode 119 tests passed; this one test failed."
+      },
+      {
+        "directory": "build/dev/runs/20261108T201005.758210Z-1d885f",
+        "reason": "Diagnostic confirmed the actual control/hint exists, while the hidden host exposes no matching virtual AX object."
+      },
+      {
+        "directory": "build/dev/runs/20261108T201516.883105Z-d9344e",
+        "reason": "Test-only diagnostic harness compile failure; corrected before the next attempt."
+      },
+      {
+        "directory": "build/dev/runs/20261108T201606.584460Z-c7aa10",
+        "reason": "Hidden SwiftUI ignored the synthetic pointer event. The final test removes the event/window harness and states the narrower offscreen coverage."
+      }
+    ]
+  },
+  "final_source_sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+  "final_changed_file_hashes": {
+    "Modules/Shell/Tests/InspectorPresentationTests.swift": "6db21be10a80d51149eba77ed4c092ee2856ccef234af46703be532a8f188927",
+    "Modules/Shell/Tests/NBTTreeEditingTests.swift": "ea54af9432350633402cb3ef3f4d24e1c1d1d2e34189b25c7d02723833449f88",
+    "Modules/UI/DataUI/Sources/NBTTreePanel.swift": "bc2f5ad6f992c31d2d3ff052bbccd2cd5b146cef127371e409612d4ff64906cf"
+  },
+  "final_overlap_note": "InspectorPresentationTests.swift also received the coordinated UI native-symbol addendum; the two NBT paths received the local Cancel field action and offscreen regression.",
+  "final_review": {
+    "status": "passed",
+    "source_sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+    "sources_unchanged": true,
+    "doc_checks": [
+      "agent-map --check",
+      "git diff --check for touched documentation",
+      "plan line/byte/line-length budget",
+      "added local link targets and evidence JSON parsing"
+    ],
+    "source_policy": "Current shared working tree; foreign changes preserved. No source copy, new build cache or dependency download."
+  }
+}

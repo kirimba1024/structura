@@ -14,6 +14,8 @@ import WorldModel
     package private(set) var imageRevision: UInt64 = 0
     package private(set) var progress: WorldAtlasProgress?
     package private(set) var statistics: WorldAtlasStatistics?
+    package private(set) var cacheState: WorldAtlasCacheState?
+    package private(set) var refinementProgress: WorldAtlasProgress?
     private var preparationFailure: String?
     private var imageFailure: String?
     package private(set) var running = false
@@ -40,6 +42,8 @@ import WorldModel
     @ObservationIgnored private var imageLease: WorldAtlasCache.Lease?
     @ObservationIgnored private var imageRequest: (source: String, keys: Set<AtlasTileKey>)?
     @ObservationIgnored private var imageLevel: Int?
+    @ObservationIgnored private var preparationWaiters: [CheckedContinuation<Void, Never>] = []
+    @ObservationIgnored private var reportedIssues = Set<String>()
 
     @MainActor private final class ImageDelivery {
         var values: [AtlasTileKey: WorldAtlasImage]
@@ -50,7 +54,7 @@ import WorldModel
     deinit { worker?.cancel() }
     package var overview: AtlasOverview? { overviews.last }
     package var failure: String? { preparationFailure ?? imageFailure }
-    package var canNavigate: Bool { manifest != nil && imageSource == manifest?.sourceKey && !running && !stopped && failure == nil }
+    package var canNavigate: Bool { (index != nil || footprint != nil) && !stopped && preparationFailure == nil }
     package var status: String {
         if let failure { return failure }
         if paused {
@@ -74,6 +78,7 @@ import WorldModel
         case .catalog: title = "Indexing saved chunks"
         case .building: title = "Preparing world atlas"
         case .finishing: title = "Finishing world overview"
+        case .refining: title = "Refining visible terrain"
         }
         if let total = progress.total, total > 0 { return title + " · \(progress.completed.formatted())/\(total.formatted())" }
         return title + "…"
@@ -102,6 +107,7 @@ import WorldModel
         cancel()
         let control = WorldAtlasProcess.Control()
         worker = control
+        control.update(WorldAtlasDemand(viewport: viewport, size: size, displayScale: displayScale))
         self.request = request
         self.executable = executable
         running = true
@@ -112,6 +118,9 @@ import WorldModel
         pointFailure = nil
         manifest = nil
         statistics = nil
+        cacheState = nil
+        refinementProgress = nil
+        reportedIssues = []
         overviews = []
         if changed {
             footprint = nil
@@ -141,10 +150,24 @@ import WorldModel
                 for try await event in WorldAtlasProcess.events(request: request, executable: executable, control: control) {
                     guard let self, work.accepts(ticket) else { return }
                     switch event {
-                    case .progress(let value): progress = value
+                    case .progress(let value):
+                        if value.phase == .refining { refinementProgress = value.completed == value.total ? nil : value } else { progress = value }
+                    case .cache(let value): cacheState = value
+                    case .issue(let value): report(value)
+                    case .removed(let keys):
+                        available.subtract(keys)
+                        publishImages(images.filter { !keys.contains($0.key) }, source: imageSource)
+                        imageRequest = nil
+                        demand &+= 1
+                        for key in keys {
+                            if let source = index?.sourceKey { await store.invalidate(key, source: source) }
+                        }
+                        guard work.accepts(ticket) else { return }
+                        requestImages()
                     case .footprint(let value):
                         footprint = value
                         fitIfNeeded()
+                        updateDemand()
                     case .overview(let value):
                         guard value.sourceKey == index?.sourceKey else { throw WorldError.invalid("The partial atlas colors belong to another source") }
                         overviews.removeAll { $0.step == value.step }
@@ -175,26 +198,26 @@ import WorldModel
                             bounds: value.bounds, columns: value.columns, totalTiles: value.tiles.count)
                         manifest = value
                         available = Set(value.tiles)
+                        finishPreparation()
                         fitIfNeeded()
                         requestImages()
-                        for entry in value.issues { issue?("World atlas · \(entry.phase) · \(entry.location): \(entry.reason)") }
+                        for entry in value.issues { report(entry) }
                     case .failed(let message): preparationFailure = message
                     }
                 }
                 guard let self, work.accepts(ticket) else { return }
-                running = false
+                finishPreparation()
                 paused = false
-                progress = nil
                 if let preparationFailure { issue?(preparationFailure) }
             } catch is CancellationError {
                 guard let self, work.accepts(ticket) else { return }
-                running = false
+                finishPreparation()
                 paused = false
                 stopped = true
                 worker = nil
             } catch {
                 guard let self, work.accepts(ticket) else { return }
-                running = false
+                finishPreparation()
                 paused = false
                 preparationFailure = error.localizedDescription
                 issue?(error.localizedDescription)
@@ -206,19 +229,26 @@ import WorldModel
         begin(request, executable: executable)
     }
     package func pause() {
-        guard running, !paused else { return }
+        guard worker != nil, !paused else { return }
         paused = true
         loading.cancel()
         imageRequest = nil
         demand &+= 1
         worker?.setPaused(true)
+        for waiter in preparationWaiters { waiter.resume() }
+        preparationWaiters = []
     }
     package func resume() {
+        if let request, let executable, request.interactive == true, manifest != nil, !running, worker?.cancelled != false, preparationFailure == nil {
+            begin(request, executable: executable)
+            return
+        }
         if paused {
             paused = false
             worker?.setPaused(false)
         }
         if manifest != nil, !running, preparationFailure == nil { stopped = false }
+        updateDemand()
         requestImages()
     }
     package func cancel() {
@@ -230,23 +260,12 @@ import WorldModel
         imageLevel = nil
         demand &+= 1
         if running { stopped = true }
-        running = false
+        finishPreparation()
         paused = false
     }
     package func retire() {
         cancel()
-        publishImages([:], source: nil)
-        imageLease = nil
-        available = []
-        index = nil
-        footprint = nil
-        overviews = []
-        manifest = nil
-        statistics = nil
-        progress = nil
-        preparationFailure = nil
-        imageFailure = nil
-        stopped = false
+        resetContent()
         request = nil
         executable = nil
         Task { await store.clear() }
@@ -255,19 +274,7 @@ import WorldModel
         guard let request else { return }
         let imageLoading = loading.task
         cancel()
-        publishImages([:], source: nil)
-        imageLease = nil
-        available = []
-        index = nil
-        footprint = nil
-        overviews = []
-        manifest = nil
-        statistics = nil
-        progress = nil
-        preparationFailure = nil
-        imageFailure = nil
-        pointFailure = nil
-        stopped = false
+        resetContent()
         needsFit = true
         work.start { [weak self] ticket in
             guard let self else { return }
@@ -285,24 +292,47 @@ import WorldModel
             }
         }
     }
+
+    private func resetContent() {
+        publishImages([:], source: nil)
+        imageLease = nil
+        available = []
+        index = nil
+        footprint = nil
+        overviews = []
+        manifest = nil
+        statistics = nil
+        cacheState = nil
+        refinementProgress = nil
+        progress = nil
+        preparationFailure = nil
+        imageFailure = nil
+        pointFailure = nil
+        stopped = false
+    }
+
     package func resize(_ size: SIMD2<Double>, displayScale: Double = 1) {
         guard size.x.isFinite, size.y.isFinite, size.x > 0, size.y > 0, displayScale.isFinite, displayScale > 0 else { return }
         self.size = size
         self.displayScale = displayScale
         fitIfNeeded()
+        updateDemand()
         requestImages()
     }
     package func fit() {
         needsFit = true
         fitIfNeeded()
+        updateDemand()
         requestImages()
     }
     package func pan(_ delta: SIMD2<Double>) {
         viewport.pan(delta)
+        updateDemand()
         requestImages()
     }
     package func zoom(_ factor: Double, at point: SIMD2<Double>? = nil) {
         viewport.zoom(factor, at: point ?? size / 2, size: size)
+        updateDemand()
         requestImages()
     }
     package func surface(at point: SIMD2<Double>) -> BlockPosition? {
@@ -311,12 +341,39 @@ import WorldModel
         guard world.x.isFinite, world.y.isFinite, world.x >= Double(WorldLimits.horizontal.lowerBound), world.x <= Double(WorldLimits.horizontal.upperBound),
             world.y >= Double(WorldLimits.horizontal.lowerBound), world.y <= Double(WorldLimits.horizontal.upperBound)
         else { return nil }
-        return images.values.lazy.compactMap { $0.surface(x: Int(floor(world.x)), z: Int(floor(world.y))) }.first
+        return images.values.sorted { $0.key.level < $1.key.level }.lazy.compactMap { $0.surface(x: Int(floor(world.x)), z: Int(floor(world.y))) }.first
     }
+
+    package func point(at pointer: SIMD2<Double>) -> BlockPosition? {
+        guard canNavigate, let bounds = index?.bounds ?? footprint?.bounds else { return nil }
+        let point = viewport.world(at: pointer, size: size)
+        guard point.x.isFinite, point.y.isFinite, point.x >= Double(bounds[0]), point.y >= Double(bounds[1]),
+            point.x < Double(bounds[2]) + 1, point.y < Double(bounds[3]) + 1
+        else { return nil }
+        return BlockPosition(x: Int(floor(point.x)), y: 0, z: Int(floor(point.y)))
+    }
+
     package func wait() async {
         guard !paused else { return }
-        await work.wait()
+        if running { await withCheckedContinuation { preparationWaiters.append($0) } } else if worker == nil { await work.wait() }
         await loading.wait()
+    }
+
+    private func finishPreparation() {
+        running = false
+        progress = nil
+        refinementProgress = nil
+        for waiter in preparationWaiters { waiter.resume() }
+        preparationWaiters = []
+    }
+
+    private func updateDemand() {
+        worker?.update(WorldAtlasDemand(viewport: viewport, size: size, displayScale: displayScale))
+    }
+
+    private func report(_ entry: AtlasIssue) {
+        let message = "World atlas · \(entry.phase) · \(entry.location): \(entry.reason)"
+        if reportedIssues.count < 128, reportedIssues.insert(message).inserted { issue?(message) }
     }
 
     private func fitIfNeeded() {
@@ -329,7 +386,7 @@ import WorldModel
         let source = index.sourceKey
         let plan = WorldAtlasTilePlan(available: tileLevels, viewport: viewport, size: size, displayScale: displayScale, previousLevel: imageLevel)
         imageLevel = plan.level
-        let targetKeys = Set(plan.keys)
+        let targetKeys = Set(plan.keys + plan.fallback)
         guard imageRequest?.source != source || imageRequest?.keys != targetKeys else { return }
         imageRequest = (source, targetKeys)
         demand &+= 1
@@ -337,14 +394,15 @@ import WorldModel
         let lease = imageSource == source ? imageLease : nil
         let retained =
             imageSource == source
-            ? Dictionary(uniqueKeysWithValues: images.sorted { $0.key.level > $1.key.level }.prefix(64).map { ($0.key, $0.value) }) : [:]
-        let fallback = retained.isEmpty ? plan.fallback : []
-        let keys = fallback + plan.keys
+            ? images.filter { targetKeys.contains($0.key) } : [:]
+        let keys = plan.fallback + plan.keys
         loading.start(coalescing: true) { [weak self] ticket in
             guard let self else { return }
             let delivery = ImageDelivery(retained)
             do {
-                let result = try await store.loadProgressively(keys, root: request.cache, source: source, world: request.world, retaining: lease) {
+                let result = try await store.loadProgressively(
+                    keys, root: request.cache, source: source, world: request.world, retaining: lease, baseLevel: index.level
+                ) {
                     [weak self] batch, lease in
                     guard let self, self.loading.accepts(ticket), self.demand == demand, self.index?.sourceKey == source else { throw CancellationError() }
                     delivery.values.merge(batch) { _, new in new }

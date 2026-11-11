@@ -1,0 +1,469 @@
+{
+  "date": "2026-11-06",
+  "items": [
+    "ACC03-04",
+    "ACC03-17",
+    "ACC03-18",
+    "ACC03-19"
+  ],
+  "status": "passed",
+  "scope": "Exit labels and safe default Save; player/template change descriptions; neutral empty Issues; five Controls groups with all 34 key/action pairs preserved.",
+  "files": {
+    "Modules/Shell/Sources/App/ExitSheet.swift": "929a71ba2beb223ce20e9313377a12bcbe1508737ad5dc32a5cf24662c9fd24c",
+    "Modules/Shell/Sources/App/WorkspaceChanges.swift": "4868bc524a46109fd3e54beaaccdd50fdd0d3cb39cf212ae6e8be48f19fc899e",
+    "Modules/Shell/Sources/App/IssueLog.swift": "72332aef9169c88c1e3b4fa5f6f699ed372e6c29dd09823d77a2108783ad1788",
+    "Modules/Shell/Sources/App/WorkspaceSheets.swift": "f9155cdb8ad542a28507f2661c037e0efa39487d5222158b487d31d29b369d7a",
+    "Modules/Shell/Sources/App/EditorCommand.swift": "ec55bb7c29b43f05e5c6b8d661694bf33ef994863ed96164a4f4e31a510211b1",
+    "Modules/Shell/Tests/InterfaceTests.swift": "9a5fb7b072b32db812be48fdeb15dec8c985d0730622eb564adda680e24a963a",
+    "Modules/Shell/Tests/DataEntryBoundaryTests.swift": "a04f685d712f250d669a451872e86195a2bd99e2f9ecf5ecfff9f749a582e5b9",
+    "Modules/Shell/Tests/IsolatedStructureTests.swift": "5d60ae0fbe897da757add84f74171f06f99448b10473f718af1d832ce6ed3d70",
+    "Modules/Shell/Tests/CommandAvailabilityTests.swift": "ac4986a49fd5ea5be9fc2129bb70a43f9cad0b0893a3050f6f8c423705f99ac3"
+  },
+  "checks": [
+    {
+      "command": "UI03 ACC03-04/17/18/19: targeted Debug and Release; ApplicationExitTests IssueGroupingTests chrome InterfaceTests/testCameraEditsAndIssueStatesStayCompactWithoutAPopoverOrButtonPlate InterfaceTests/testCompactFootersCenterOnlyTheirActions InterfaceTests/testPendingOwnersAndTemplateDiscardActionsFitTheMinimumWindow InterfaceTests/testEditingPanelsFitTheSidePanel",
+      "pid": 2918,
+      "status": "failed",
+      "seconds": 72.822,
+      "source_sha256": "ab60e5e28d45554dc37fbff4b8c631889051563c74a225f4a4145e86ccf8e4ae",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Shell/Tests/ModelPlaybackControlsTests.swift"
+      ],
+      "report": "build/dev/runs/20261106T154349.318326Z-480f09/run.json",
+      "reason": "Test bundle did not compile: IsolatedStructureTests used StructureSource without importing WorldFiles; no tests ran.",
+      "steps": [
+        {
+          "name": "debug",
+          "pid": 8495,
+          "status": "failed",
+          "seconds": 72.58,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261106T154349.318326Z-480f09/debug.log"
+        }
+      ]
+    },
+    {
+      "command": "UI03 ACC03-04/17/18/19: ./dev check --quick",
+      "pid": 9030,
+      "status": "passed",
+      "seconds": 30.018,
+      "source_sha256": "1702003c5d95111e39e2b4da1994ca94ee805fbd51c20343231ca08d60e35708",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261106T155542.593443Z-b7dd26/run.json",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 9926,
+          "status": "passed",
+          "seconds": 0.038,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T155542.593443Z-b7dd26/repository-policy.log"
+        },
+        {
+          "name": "swift-format",
+          "pid": 9928,
+          "status": "passed",
+          "seconds": 6.872,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T155542.593443Z-b7dd26/swift-format.log"
+        },
+        {
+          "name": "architecture",
+          "pid": 10206,
+          "status": "passed",
+          "seconds": 6.251,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T155542.593443Z-b7dd26/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "pid": 10232,
+          "status": "passed",
+          "seconds": 0.165,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T155542.593443Z-b7dd26/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "pid": 10236,
+          "status": "passed",
+          "seconds": 16.497,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T155542.593443Z-b7dd26/tool-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "UI03 ACC03-04/17/18/19: final targeted Debug/Release and quick after test import repair; ApplicationExitTests IssueGroupingTests chrome InterfaceTests/testCameraEditsAndIssueStatesStayCompactWithoutAPopoverOrButtonPlate InterfaceTests/testCompactFootersCenterOnlyTheirActions InterfaceTests/testPendingOwnersAndTemplateDiscardActionsFitTheMinimumWindow InterfaceTests/testEditingPanelsFitTheSidePanel",
+      "pid": 9119,
+      "status": "failed",
+      "seconds": 11.888,
+      "source_sha256": "93cae14cb23c88556851a00f595aa45155e84dbefa00f2872dc7d469f6b31cec",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261106T155612.725828Z-df2c7f/run.json",
+      "steps": [
+        {
+          "name": "debug",
+          "pid": 10967,
+          "status": "failed",
+          "seconds": 11.656,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261106T155612.725828Z-df2c7f/debug.log"
+        }
+      ],
+      "reason": "Test bundle did not compile: three callers still used dataAcceptanceID after DocumentSession migrated to DataEditorWork.accepting."
+    },
+    {
+      "command": "UI03 ACC03-04/17/18/19: final Debug/Release, offscreen captures and quick; ApplicationExitTests IssueGroupingTests chrome DataEntryBoundaryTests DataScenarioBoundaryTests InterfaceTests/testCameraEditsAndIssueStatesStayCompactWithoutAPopoverOrButtonPlate InterfaceTests/testCompactFootersCenterOnlyTheirActions InterfaceTests/testPendingOwnersAndTemplateDiscardActionsFitTheMinimumWindow InterfaceTests/testEditingPanelsFitTheSidePanel",
+      "pid": 11387,
+      "status": "failed",
+      "seconds": 10.358,
+      "source_sha256": "414110b01d8111140fd6d888b8e58a56e124127461d978f6d950449201751cc6",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261106T155849.971852Z-bd3480/run.json",
+      "steps": [
+        {
+          "name": "debug",
+          "pid": 11495,
+          "status": "failed",
+          "seconds": 10.133,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261106T155849.971852Z-bd3480/debug.log"
+        }
+      ],
+      "reason": "Test bundle did not compile: the Save player extension in Features/DataEditing/Composition still used removed acceptance fields. The parallel migration subsequently completed this caller."
+    },
+    {
+      "command": "UI03 ACC03-04/17/18/19: final Debug/Release, offscreen captures and quick; ApplicationExitTests IssueGroupingTests chrome DataEntryBoundaryTests DataScenarioBoundaryTests PlayerSaveRecoveryTests PlayerLifetimeTests InterfaceTests/testCameraEditsAndIssueStatesStayCompactWithoutAPopoverOrButtonPlate InterfaceTests/testCompactFootersCenterOnlyTheirActions InterfaceTests/testPendingOwnersAndTemplateDiscardActionsFitTheMinimumWindow InterfaceTests/testEditingPanelsFitTheSidePanel",
+      "pid": 12027,
+      "status": "failed",
+      "seconds": 168.254,
+      "source_sha256": "e53d8943c929b74a5a1d442d0785b96addfcf1c2fc772f0aa2cf573a92cd9417",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261106T162237.030357Z-b5a18f/run.json",
+      "steps": [
+        {
+          "name": "debug",
+          "pid": 15811,
+          "status": "failed",
+          "seconds": 168.025,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 95,
+            "passedTests": 94,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional(\"Select blocks or entities first\")\") is not equal to (\"Optional(\"Select blocks first\")\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 28,
+                "testIdentifierString": "CommandAvailabilityTests/testInitialDisabledCommandsExplainTheMissingPrerequisite()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/CommandAvailabilityTests/testInitialDisabledCommandsExplainTheMissingPrerequisite",
+                "testName": "testInitialDisabledCommandsExplainTheMissingPrerequisite()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261106T162237.030357Z-b5a18f/debug.log"
+        }
+      ],
+      "reason": "94/95 Debug tests passed. The sole failure expected the pre-entity-group Delete prerequisite; UI03 layout and workflow tests passed."
+    },
+    {
+      "command": "UI03 ACC03-04/17/18/19: final Debug/Release and quick after command prerequisite expectation; ApplicationExitTests IssueGroupingTests chrome DataEntryBoundaryTests DataScenarioBoundaryTests PlayerSaveRecoveryTests PlayerLifetimeTests InterfaceTests/testCameraEditsAndIssueStatesStayCompactWithoutAPopoverOrButtonPlate InterfaceTests/testCompactFootersCenterOnlyTheirActions InterfaceTests/testPendingOwnersAndTemplateDiscardActionsFitTheMinimumWindow InterfaceTests/testEditingPanelsFitTheSidePanel",
+      "pid": 16170,
+      "status": "passed",
+      "seconds": 473.494,
+      "source_sha256": "cb98dd304bba5fc76f1fefa3bc23c614785c538bee894783cb2b4946e5a80ac0",
+      "sources_unchanged": true,
+      "head": "0bfdc169c374ecaee357abc4fc364ae175535bd1",
+      "report": "build/dev/runs/20261106T163339.579657Z-8193c2/run.json",
+      "steps": [
+        {
+          "name": "debug",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261106T163339.579657Z-8193c2/debug.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/DataEntryBoundaryTests",
+            "-only-testing:StructuraTests/DataScenarioBoundaryTests",
+            "-only-testing:StructuraTests/InspectorPresentationTests",
+            "-only-testing:StructuraTests/InterfaceTests/testCameraEditsAndIssueStatesStayCompactWithoutAPopoverOrButtonPlate",
+            "-only-testing:StructuraTests/InterfaceTests/testCompactFootersCenterOnlyTheirActions",
+            "-only-testing:StructuraTests/InterfaceTests/testEditingPanelsFitTheSidePanel",
+            "-only-testing:StructuraTests/InterfaceTests/testPendingOwnersAndTemplateDiscardActionsFitTheMinimumWindow",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/IssueGroupingTests",
+            "-only-testing:StructuraTests/PlayerLifetimeTests",
+            "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "test"
+          ],
+          "pid": 18264,
+          "status": "passed",
+          "seconds": 163.352,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 95,
+            "passedTests": 95,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261106T163339.579657Z-8193c2/debug.log"
+        },
+        {
+          "name": "release",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261106T163339.579657Z-8193c2/release.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/DataEntryBoundaryTests",
+            "-only-testing:StructuraTests/DataScenarioBoundaryTests",
+            "-only-testing:StructuraTests/InspectorPresentationTests",
+            "-only-testing:StructuraTests/InterfaceTests/testCameraEditsAndIssueStatesStayCompactWithoutAPopoverOrButtonPlate",
+            "-only-testing:StructuraTests/InterfaceTests/testCompactFootersCenterOnlyTheirActions",
+            "-only-testing:StructuraTests/InterfaceTests/testEditingPanelsFitTheSidePanel",
+            "-only-testing:StructuraTests/InterfaceTests/testPendingOwnersAndTemplateDiscardActionsFitTheMinimumWindow",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/IssueGroupingTests",
+            "-only-testing:StructuraTests/PlayerLifetimeTests",
+            "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "test"
+          ],
+          "pid": 18419,
+          "status": "passed",
+          "seconds": 281.506,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 95,
+            "passedTests": 95,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261106T163339.579657Z-8193c2/release.log"
+        },
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "pid": 18575,
+          "status": "passed",
+          "seconds": 0.036,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T163339.579657Z-8193c2/repository-policy.log"
+        },
+        {
+          "name": "swift-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "pid": 18579,
+          "status": "passed",
+          "seconds": 6.168,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T163339.579657Z-8193c2/swift-format.log"
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "pid": 18849,
+          "status": "passed",
+          "seconds": 6.085,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T163339.579657Z-8193c2/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "pid": 18853,
+          "status": "passed",
+          "seconds": 0.191,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T163339.579657Z-8193c2/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "pid": 18857,
+          "status": "passed",
+          "seconds": 15.868,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T163339.579657Z-8193c2/tool-tests.log"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "No visible windows or physical keyboard/mouse acceptance.",
+    "No source worlds were written."
+  ],
+  "build_repairs": [
+    "Add WorldFiles import for StructureSource in IsolatedStructureTests.",
+    "Use DataEditorWork.accepting in remaining command/review guards and the existing boundary assertion.",
+    "Align the existing Delete prerequisite assertion with accepted entity groups (0432)."
+  ],
+  "visual_review": {
+    "source_sha256": "e53d8943c929b74a5a1d442d0785b96addfcf1c2fc772f0aa2cf573a92cd9417",
+    "viewed": [
+      {
+        "name": "controls-1x.png",
+        "sha256": "e2b531e38f9d5ccba8bbce6aaa92e7cc294ef27d17007714fd7301506e241cf7",
+        "pixels": [
+          560,
+          448
+        ]
+      },
+      {
+        "name": "scene-issues-0-2x.png",
+        "sha256": "82c5fd6597e9096607bb276d58b5b9ca8f9dc4fd9f239525d9f1071ecb81ea27",
+        "pixels": [
+          128,
+          88
+        ]
+      },
+      {
+        "name": "scene-issues-1-2x.png",
+        "sha256": "d8f38f71e1dfe4fa68735d557bbc7693c7e6683657a723ce528e3d2cb1b82579",
+        "pixels": [
+          128,
+          88
+        ]
+      },
+      {
+        "name": "exit-pending-templates-and-files-2x.png",
+        "sha256": "41a2905b74019178c552c1dd0859f3627fe5d2d4d19c3bfd9bd9b12a2d538af8",
+        "pixels": [
+          880,
+          840
+        ]
+      }
+    ],
+    "result": "Exit actions and player/template descriptions fit; Save has the native default appearance. Grouped Controls retain a visible Done action. Empty Issues is neutral and a recorded issue is a warning.",
+    "temporary_capture_count": 191,
+    "temporary_capture_bytes": 33026455,
+    "captures_removed_after_review": true,
+    "ui_sources_match_final_verification": true
+  },
+  "final_verification": {
+    "report": "build/dev/runs/20261106T163339.579657Z-8193c2/run.json",
+    "pid": 16170,
+    "source_sha256": "cb98dd304bba5fc76f1fefa3bc23c614785c538bee894783cb2b4946e5a80ac0",
+    "sources_unchanged": true,
+    "head": "0bfdc169c374ecaee357abc4fc364ae175535bd1"
+  },
+  "verified_tests": {
+    "debug": {
+      "result": "Passed",
+      "totalTestCount": 95,
+      "passedTests": 95,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "release": {
+      "result": "Passed",
+      "totalTestCount": 95,
+      "passedTests": 95,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    }
+  },
+  "files_unchanged_after_verification": true,
+  "baseline_files": {
+    "Modules/Shell/Sources/App/ExitSheet.swift": "6ca3bce7b228cbba1004c6380ae5f5defdca1bc16f4f17c20fd6f82ec3662239",
+    "Modules/Shell/Sources/App/WorkspaceChanges.swift": "1d5b9dbef5500bdef20cc9691136192006107cefeb979d6d3a27454f019a0983",
+    "Modules/Shell/Sources/App/IssueLog.swift": "f2c4b241ed109aa15ef69d36cfc52ffe2d8bf37d2248b350d5577a5a3aa3e025",
+    "Modules/Shell/Sources/App/WorkspaceSheets.swift": "397a1b06ec68cd6596022ae1f82542844d15fbcaeb8d77040b11a3538ae72a95",
+    "Modules/Shell/Tests/InterfaceTests.swift": "a35e0bd238f418639009f09affc18e61382c7e74f848247518375ee6736334ba"
+  },
+  "resources": {
+    "shared_build_cache": "build/dev/derived",
+    "maximum_build_jobs": 2,
+    "final_build_size": "12 GiB",
+    "final_free_space": "248 GiB",
+    "large_temporary_worlds_created": false
+  },
+  "tool_test_count": 226
+}

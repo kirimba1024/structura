@@ -104,55 +104,6 @@ import XCTest
         }
     }
 
-    func testStaleProjectMenuCannotSaveAReplacementWithTheSameProjectID() async throws {
-        let fixture = try EditorFeedbackFixture()
-        defer { fixture.remove() }
-        await fixture.open()
-        let session = fixture.session
-        let workspace = session.application.jigsaw
-        let original = try Data(contentsOf: fixture.file)
-        let first = fixture.root.appendingPathComponent("first.structurajigsaw")
-        let second = fixture.root.appendingPathComponent("second.structurajigsaw")
-        try workspace.create(id: "demo:main")
-        workspace.shown = true
-        workspace.save(to: first)
-        await workspace.waitUntilIdle()
-        var project = try XCTUnwrap(workspace.project)
-        project.description = "Pending first project"
-        workspace.update(project, label: "Description")
-        let firstBytes = try Data(contentsOf: first)
-        let menus = ApplicationMenu(session: session)
-        let file = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
-        menus.refresh(file)
-        let stale = try XCTUnwrap(file.item(withTitle: "Save jigsaw project"))
-        let owner = session.saveOwner
-        XCTAssertTrue(try XCTUnwrap(stale.target as? NSMenuItemValidation).validateMenuItem(stale))
-        try workspace.create(id: "demo:main")
-        workspace.save(to: second)
-        await workspace.waitUntilIdle()
-        workspace.shown = true
-        project = try XCTUnwrap(workspace.project)
-        project.description = "Pending replacement project"
-        workspace.update(project, label: "Description")
-        let secondBytes = try Data(contentsOf: second)
-        XCTAssertNotEqual(session.saveOwner, owner)
-        XCTAssertFalse(try XCTUnwrap(stale.target as? NSMenuItemValidation).validateMenuItem(stale))
-        XCTAssertEqual(stale.toolTip, "The save target changed; reopen this menu")
-        _ = stale.target?.perform(try XCTUnwrap(stale.action), with: stale)
-        await session.application.jigsawCommandTask?.value
-        XCTAssertEqual(try Data(contentsOf: second), secondBytes)
-        XCTAssertTrue(workspace.isDirty)
-        menus.refresh(file)
-        let current = try XCTUnwrap(file.item(withTitle: "Save jigsaw project"))
-        _ = current.target?.perform(try XCTUnwrap(current.action), with: current)
-        await session.application.jigsawCommandTask?.value
-        XCTAssertFalse(workspace.isDirty, workspace.error)
-        XCTAssertNotEqual(try Data(contentsOf: second), secondBytes)
-        XCTAssertEqual(try Data(contentsOf: first), firstBytes)
-        XCTAssertEqual(try Data(contentsOf: fixture.file), original)
-        await session.shutdown()
-    }
-
     func testIsolateSaveUsesItsStoredStructureWhenAnotherProjectRemainsShown() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -168,14 +119,8 @@ import XCTest
         let output = fixture.root.appendingPathComponent("independent.nbt")
         try await copy.saveAccepted(refreshView: false, destination: output)
         let workspace = child.application.jigsaw
-        try workspace.create(id: "demo:retained")
-        let projectFile = fixture.root.appendingPathComponent("retained.structurajigsaw")
-        workspace.save(to: projectFile)
-        await workspace.waitUntilIdle()
-        let projectBytes = try Data(contentsOf: projectFile)
-        var project = try XCTUnwrap(workspace.project)
-        project.description = "Unsaved project input"
-        workspace.update(project, label: "Description")
+        try await workspace.openExample().value
+        let projectBefore = workspace.project
         workspace.shown = true
         copy.perform { document, id in
             try await document.fill(.init(.zero, .zero), with: .init(name: "minecraft:gold_block", properties: [:]), id: id)
@@ -189,8 +134,7 @@ import XCTest
         await copy.waitForAcceptedWrites()
         XCTAssertEqual(try StructureFormat.read(output).state(.zero)?.name, "minecraft:gold_block")
         XCTAssertFalse(copy.hasUnsavedChanges)
-        XCTAssertEqual(try Data(contentsOf: projectFile), projectBytes)
-        XCTAssertTrue(workspace.isDirty)
+        XCTAssertEqual(workspace.project, projectBefore)
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
         await fixture.session.shutdown()
     }
@@ -208,7 +152,7 @@ import XCTest
         await session.players.choose(profile.player.id)
         session.players.text = try SNBT.encode(profile.updated)
         session.openPlayerDataEditor()
-        try session.application.jigsaw.create(id: "demo:retained")
+        try await session.application.jigsaw.openExample().value
         session.application.jigsaw.shown = true
         XCTAssertEqual(session.saveOwner, .player(profile.player.id))
         XCTAssertEqual(EditorCommand.save.title(in: session), "Save player")
@@ -217,7 +161,7 @@ import XCTest
         EditorCommand.save.perform(in: session)
         await session.waitForDataAcceptance()
         XCTAssertEqual(try PlayerStorage.list(profile.world).first?.player, profile.updated)
-        XCTAssertTrue(session.application.jigsaw.isDirty)
+        XCTAssertEqual(session.application.jigsaw.project?.id, "structura:example")
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
         await session.shutdown()
     }

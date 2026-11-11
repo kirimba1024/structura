@@ -25,7 +25,7 @@ import XCTest
         session.maps.shown = true
         for mode in [MapMode.surface, .projection, .slice, .surface] {
             session.maps.chooseMode(mode)
-            for direction in mode == .surface ? [.top] : MapProjection.allCases {
+            for direction in mode == .surface ? [.top] : OrthographicProjection.allCases {
                 session.maps.selectProjection(direction)
                 if mode != .surface { session.maps.setPlane(1) }
                 await session.maps.waitUntilIdle()
@@ -82,7 +82,7 @@ import XCTest
         session.maps.chooseMode(.slice)
         await session.maps.waitUntilIdle()
         XCTAssertEqual(session.maps.projection, .north)
-        for direction in [MapProjection.north, .south, .east, .west] {
+        for direction in [OrthographicProjection.north, .south, .east, .west] {
             session.maps.selectProjection(direction)
             await session.maps.waitUntilIdle()
             let frame = try XCTUnwrap(session.maps.contents[direction]?.frame)
@@ -107,7 +107,9 @@ import XCTest
         await session.maps.retire().value
     }
 
-    private func render(_ session: DocumentSession, projection: MapProjection, frame: MapFrame, image: CGImage?, size: CGSize, name: String) throws -> Int {
+    private func render(_ session: DocumentSession, projection: OrthographicProjection, frame: MapFrame, image: CGImage?, size: CGSize, name: String) throws
+        -> Int
+    {
         let host = NSHostingView(
             rootView: MapCanvas(session: session, frame: frame, image: image, projection: projection, usesMetal: false)
                 .frame(width: size.width, height: size.height))

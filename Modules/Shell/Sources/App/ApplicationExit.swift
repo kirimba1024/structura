@@ -1,14 +1,14 @@
-import Editing
-import Voxel
-import Meshing
-import WorldModel
-import Foundation
-import Observation
 import Darwin
+import Editing
+import Foundation
+import Meshing
+import Observation
+import Voxel
+import WorldModel
 
 @Observable @MainActor final class ApplicationExit {
-    private enum Phase { case editing,saving,finishing,closed }
-    private enum Destination { case application,mainMenu }
+    private enum Phase { case editing, saving, finishing, closed }
+    private enum Destination { case application, mainMenu }
     private struct SaveTarget {
         let session: DocumentSession
         let editing: EditingSession?
@@ -20,9 +20,9 @@ import Darwin
     @ObservationIgnored var returnToMainMenu: @MainActor () async -> Void = {}
     @ObservationIgnored private weak var application: AppSession?
     private var session: DocumentSession? { application?.document ?? application?.workshop.editor }
-    @ObservationIgnored private var saving: Task<Void,Never>?
-    @ObservationIgnored private var finishing: Task<Void,Never>?
-    @ObservationIgnored private var returning: Task<Void,Never>?
+    @ObservationIgnored private var saving: Task<Void, Never>?
+    @ObservationIgnored private var finishing: Task<Void, Never>?
+    @ObservationIgnored private var returning: Task<Void, Never>?
 
     init(application: AppSession) { self.application = application }
 
@@ -35,7 +35,8 @@ import Darwin
     var modifiedTemplates: [IndividualDraft] { application?.individual.modifiedDrafts ?? [] }
     var hasUnsavedChanges: Bool { application?.pendingChanges.isEmpty == false }
     var canReturnToMainMenu: Bool {
-        documents.contains { $0.editing != nil || $0.openingStage != nil } || application?.workshop.active == true || application?.workshop.collectionShown == true || application?.jigsaw.project != nil || application?.individual.hasContent == true
+        documents.contains { $0.editing != nil || $0.openingStage != nil } || application?.workshop.active == true
+            || application?.workshop.collectionShown == true || application?.jigsaw.project != nil || application?.individual.hasContent == true
     }
 
     private var documents: [DocumentSession] {
@@ -44,7 +45,7 @@ import Darwin
     }
 
     func request() {
-        guard let session,!busy,!session.closing else { return }
+        guard let session, !busy, !session.closing else { return }
         session.individual.cancel()
         for document in documents {
             document.releaseInput()
@@ -55,34 +56,35 @@ import Darwin
     }
 
     func continueEditing() {
-        guard let session,!busy,!session.closing else { return }
+        guard let session, !busy, !session.closing else { return }
         for document in documents { document.sheet = nil }
         error = ""
         let active = session.workshop.activeEditor ?? session
         active.editing?.updatePreviewGeometry()
         let navigation = active.workspaceRevision
-        Task { @MainActor [weak session,weak active] in
+        Task { @MainActor [weak session, weak active] in
             await Task.yield()
-            guard let session,let active,!session.closing,!self.busy,
-                  (session.workshop.activeEditor ?? session) === active,active.workspaceRevision == navigation,
-                  active.sheet == nil,active.showsScene else { return }
+            guard let session, let active, !session.closing, !self.busy,
+                (session.workshop.activeEditor ?? session) === active, active.workspaceRevision == navigation,
+                active.sheet == nil, active.showsScene
+            else { return }
             active.focusScene?()
         }
     }
 
-    func saveFiles() { quit(save: true,closeAfterSaving: false) }
+    func saveFiles() { quit(save: true, closeAfterSaving: false) }
 
-    func quit(save: Bool,discardTemplates: Bool = false,closeAfterSaving: Bool = true) {
-        leave(save: save,discardTemplates: discardTemplates,closeAfterSaving: closeAfterSaving,to: .application)
+    func quit(save: Bool, discardTemplates: Bool = false, closeAfterSaving: Bool = true) {
+        leave(save: save, discardTemplates: discardTemplates, closeAfterSaving: closeAfterSaving, to: .application)
     }
 
-    func mainMenu(save: Bool = false,discardTemplates: Bool = false) {
+    func mainMenu(save: Bool = false, discardTemplates: Bool = false) {
         guard canReturnToMainMenu else { return }
-        leave(save: save,discardTemplates: discardTemplates,closeAfterSaving: true,to: .mainMenu)
+        leave(save: save, discardTemplates: discardTemplates, closeAfterSaving: true, to: .mainMenu)
     }
 
-    private func leave(save: Bool,discardTemplates: Bool,closeAfterSaving: Bool,to destination: Destination) {
-        guard let session,!closed,phase != .finishing,!session.closing else { return }
+    private func leave(save: Bool, discardTemplates: Bool, closeAfterSaving: Bool, to destination: Destination) {
+        guard let session, !closed, phase != .finishing, !session.closing else { return }
         guard modifiedTemplates.isEmpty || discardTemplates || !closeAfterSaving else {
             error = "Modified templates have no saved file. Choose an explicit discard action to leave."
             (session.workshop.activeEditor ?? session).sheet = .exit
@@ -90,9 +92,12 @@ import Darwin
         }
         if !save {
             application?.jigsaw.cancel()
-            let targets = documents.map { SaveTarget(session: $0,editing: $0.editing) }
+            let targets = documents.map { SaveTarget(session: $0, editing: $0.editing) }
             let journal = application?.issues.journal
-            guard targets.contains(where: { $0.editing?.hasAcceptedWrites == true || $0.session.players.isSaving || $0.session.jigsawPartID != nil }) || journal?.hasPendingRecords == true || application?.jigsaw.busy == true || application?.jigsawCommandBusy == true else {
+            guard
+                targets.contains(where: { $0.editing?.hasAcceptedWrites == true || $0.session.players.isSaving })
+                    || journal?.hasPendingRecords == true || application?.jigsaw.busy == true || application?.jigsawCommandBusy == true
+            else {
                 complete(destination)
                 return
             }
@@ -116,7 +121,6 @@ import Darwin
                 await journal?.waitUntilIdle()
                 await application?.jigsawCommandTask?.value
                 await application?.jigsaw.waitUntilIdle()
-                for target in targets { await target.session.releaseJigsawFile() }
                 complete(destination)
             }
             return
@@ -126,7 +130,7 @@ import Darwin
             error = "Wait for the structure workspace to finish before saving and leaving."
             return
         }
-        let targets = documents.map { SaveTarget(session: $0,editing: $0.editing) }
+        let targets = documents.map { SaveTarget(session: $0, editing: $0.editing) }
         for target in targets {
             target.session.cancelOpening()
             target.session.releaseInput()
@@ -138,17 +142,17 @@ import Darwin
         saving = Task {
             defer { saving = nil }
             do {
-                let deadline = Date(timeIntervalSinceNow: 3)
-                while targets.contains(where: { $0.session.dialogs.window?.attachedSheet != nil }),Date() < deadline {
-                    try await Task.sleep(for: .milliseconds(20))
-                }
-                guard !targets.contains(where: { $0.session.dialogs.window?.attachedSheet != nil }) else {
+                guard try await WindowDialogs.waitForDismissedSheets(in: targets.compactMap { $0.session.dialogs.window }) else {
                     throw WorldError.invalid("Close the current dialog before saving. Your changes are kept.")
                 }
                 try await self.save(targets)
                 if phase == .saving {
-                    if closeAfterSaving { leave(save: false,discardTemplates: discardTemplates,closeAfterSaving: true,to: destination) }
-                    else { phase = .editing; (session.workshop.activeEditor ?? session).sheet = .exit }
+                    if closeAfterSaving {
+                        leave(save: false, discardTemplates: discardTemplates, closeAfterSaving: true, to: destination)
+                    } else {
+                        phase = .editing
+                        (session.workshop.activeEditor ?? session).sheet = .exit
+                    }
                 }
             } catch {
                 guard phase == .saving else { return }
@@ -161,14 +165,23 @@ import Darwin
         }
     }
 
-    func waitForSaving() async { await saving?.value; await finishing?.value; await returning?.value }
+    func waitForSaving() async {
+        await saving?.value
+        await finishing?.value
+        await returning?.value
+    }
 
     private func complete(_ destination: Destination) {
         guard !closed else { return }
         application?.jigsaw.cancel()
-        for document in documents { document.sheet = nil; document.stop() }
-        if destination == .application { phase = .closed; terminate() }
-        else {
+        for document in documents {
+            document.sheet = nil
+            document.stop()
+        }
+        if destination == .application {
+            phase = .closed
+            terminate()
+        } else {
             phase = .finishing
             returning = Task {
                 await returnToMainMenu()
@@ -180,22 +193,20 @@ import Darwin
 
     private func requireCurrent(_ targets: [SaveTarget]) throws {
         let current = documents
-        guard phase == .saving,current.count == targets.count,
-              zip(current,targets).allSatisfy({ pair in
-                  pair.0 === pair.1.session && !pair.0.closing && pair.0.editing === pair.1.editing
-              }) else { throw CancellationError() }
+        guard phase == .saving, current.count == targets.count,
+            zip(current, targets).allSatisfy({ pair in
+                pair.0 === pair.1.session && !pair.0.closing && pair.0.editing === pair.1.editing
+            })
+        else { throw CancellationError() }
     }
 
     private func save(_ targets: [SaveTarget]) async throws {
         application?.jigsaw.cancel()
         await application?.jigsaw.waitUntilIdle()
-        let saving = targets.map { WorkspaceSave.Target(editing: $0.editing,players: $0.session.players) }
+        let saving = targets.map { WorkspaceSave.Target(editing: $0.editing, players: $0.session.players) }
         try await WorkspaceSave.run(saving) { try requireCurrent(targets) }
         try requireCurrent(targets)
         await application?.jigsawCommandTask?.value
-        if application?.jigsaw.project != nil, let session {
-            try await session.saveJigsawProjectNow()
-        }
         guard !hasUnsavedDocumentChanges else { throw WorldError.invalid("New changes appeared while saving. Review them before leaving.") }
     }
 }

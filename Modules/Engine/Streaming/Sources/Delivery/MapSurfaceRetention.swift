@@ -1,7 +1,7 @@
-import Meshing
-import MapsCore
-import WorldModel
 import Foundation
+import MapsCore
+import Meshing
+import WorldModel
 
 package struct MapSurfaceRetention {
     package struct Entry {
@@ -12,10 +12,12 @@ package struct MapSurfaceRetention {
         package var used: UInt64
 
         package var bytes: Int {
-            let entityBytes = entities.reduce(0) { $0+$1.data.byteCount }
-            return snapshot.tile.byteCount+entityBytes+256+RecencyOrder<ColumnAddress>.entryBytes+(signature?.version.pages.count ?? 0)*128
+            let entityBytes = entities.reduce(0) { $0 + $1.data.byteCount }
+            return snapshot.tile.byteCount + entityBytes + 256 + RecencyOrder<ColumnAddress>.entryBytes + (signature?.version.pages.count ?? 0) * 128
         }
-        package init(snapshot: MapSurfaceSnapshot, signature: MapSurfaceSource.Signature? = nil, entities: [WorldEntity], used: UInt64,sourceFingerprint: UInt32? = nil) {
+        package init(
+            snapshot: MapSurfaceSnapshot, signature: MapSurfaceSource.Signature? = nil, entities: [WorldEntity], used: UInt64, sourceFingerprint: UInt32? = nil
+        ) {
             self.snapshot = snapshot
             self.signature = signature
             self.entities = entities
@@ -34,37 +36,43 @@ package struct MapSurfaceRetention {
     private var hits = 0
     private var evictions = 0
 
-    package init(byteLimit: Int = 256 << 20) { self.byteLimit = max(0,byteLimit) }
+    package init(byteLimit: Int = 256 << 20) { self.byteLimit = max(0, byteLimit) }
 
     package var snapshots: [ColumnAddress: MapSurfaceSnapshot] {
-        Dictionary(uniqueKeysWithValues: active.compactMap { address in entries[address].map { (address,$0.snapshot) } })
+        Dictionary(uniqueKeysWithValues: active.compactMap { address in entries[address].map { (address, $0.snapshot) } })
     }
     package var count: Int { active.count }
-    package var activeBytes: Int { active.reduce(0) { $0+(entries[$1]?.snapshot.tile.byteCount ?? 0) } }
+    package var activeBytes: Int { active.reduce(0) { $0 + (entries[$1]?.snapshot.tile.byteCount ?? 0) } }
     package var statistics: MapSurfaceRetentionMetrics {
-        MapSurfaceRetentionMetrics(entries: entries.count,bytes: bytes,hits: hits,evictions: evictions)
+        MapSurfaceRetentionMetrics(entries: entries.count, bytes: bytes, hits: hits, evictions: evictions)
     }
 
     package func contains(_ address: ColumnAddress) -> Bool { active.contains(address) }
 
-    package func reusable(at address: ColumnAddress,signature: MapSurfaceSource.Signature) -> Entry? {
-        guard let entry = entries[address],entry.signature == signature else { return nil }
+    package func reusable(at address: ColumnAddress, signature: MapSurfaceSource.Signature) -> Entry? {
+        guard let entry = entries[address], entry.signature == signature else { return nil }
         return entry
     }
 
     package mutating func restore(_ entry: Entry) -> Bool {
         hits += 1
-        return retain(entry.snapshot,signature: entry.signature,entities: entry.entities,sourceFingerprint: entry.sourceFingerprint)
+        return retain(entry.snapshot, signature: entry.signature, entities: entry.entities, sourceFingerprint: entry.sourceFingerprint)
     }
 
-    package mutating func record(_ tile: MapOverviewColumn,revision: UInt64,signature: MapSurfaceSource.Signature?,entities: [WorldEntity],sourceFingerprint: UInt32? = nil) -> Bool {
+    package mutating func record(
+        _ tile: MapOverviewColumn, revision: UInt64, signature: MapSurfaceSource.Signature?, entities: [WorldEntity], sourceFingerprint: UInt32? = nil
+    ) -> Bool {
         let previous = entries[tile.address]?.snapshot
         let snapshot: MapSurfaceSnapshot
-        if let previous,previous.tile.surface == tile.surface,previous.tile.heights == tile.heights,previous.tile.terrainHeights == tile.terrainHeights,previous.tile.samples == tile.samples,
-           previous.tile.known == tile.known {
+        if let previous, previous.tile.surface == tile.surface, previous.tile.heights == tile.heights, previous.tile.terrainHeights == tile.terrainHeights,
+            previous.tile.samples == tile.samples,
+            previous.tile.known == tile.known
+        {
             snapshot = previous
-        } else { snapshot = MapSurfaceSnapshot(tile: tile,revision: revision) }
-        return retain(snapshot,signature: signature,entities: entities,sourceFingerprint: sourceFingerprint)
+        } else {
+            snapshot = MapSurfaceSnapshot(tile: tile, revision: revision)
+        }
+        return retain(snapshot, signature: signature, entities: entities, sourceFingerprint: sourceFingerprint)
     }
 
     package mutating func restrict(to contains: (ColumnAddress) -> Bool) -> Bool {
@@ -86,25 +94,35 @@ package struct MapSurfaceRetention {
                 entry.signature = nil
                 entries[address] = entry
                 bytes += entry.bytes
-            } else { remove(address) }
+            } else {
+                remove(address)
+            }
         }
     }
 
     package mutating func clear() {
-        entries.removeAll(); active.removeAll(); activeOrder.removeAll(); inactiveOrder.removeAll(); bytes = 0
+        entries.removeAll()
+        active.removeAll()
+        activeOrder.removeAll()
+        inactiveOrder.removeAll()
+        bytes = 0
     }
 
-    private mutating func retain(_ snapshot: MapSurfaceSnapshot,signature: MapSurfaceSource.Signature?,entities: [WorldEntity],sourceFingerprint: UInt32?) -> Bool {
+    private mutating func retain(_ snapshot: MapSurfaceSnapshot, signature: MapSurfaceSource.Signature?, entities: [WorldEntity], sourceFingerprint: UInt32?)
+        -> Bool
+    {
         let address = snapshot.tile.address
         let changed = !active.contains(address) || entries[address]?.snapshot.revision != snapshot.revision
         clock &+= 1
-        let entry = Entry(snapshot: snapshot,signature: signature,entities: entities,used: clock,sourceFingerprint: sourceFingerprint)
-        bytes += entry.bytes-(entries[address]?.bytes ?? 0)
+        let entry = Entry(snapshot: snapshot, signature: signature, entities: entities, used: clock, sourceFingerprint: sourceFingerprint)
+        bytes += entry.bytes - (entries[address]?.bytes ?? 0)
         entries[address] = entry
         active.insert(address)
-        inactiveOrder.remove(address); activeOrder.touch(address)
-        while bytes > byteLimit,let oldest = inactiveOrder.oldest ?? activeOrder.oldest {
-            remove(oldest); evictions += 1
+        inactiveOrder.remove(address)
+        activeOrder.touch(address)
+        while bytes > byteLimit, let oldest = inactiveOrder.oldest ?? activeOrder.oldest {
+            remove(oldest)
+            evictions += 1
         }
         return changed
     }
@@ -112,6 +130,7 @@ package struct MapSurfaceRetention {
     private mutating func remove(_ address: ColumnAddress) {
         bytes -= entries.removeValue(forKey: address)?.bytes ?? 0
         active.remove(address)
-        activeOrder.remove(address); inactiveOrder.remove(address)
+        activeOrder.remove(address)
+        inactiveOrder.remove(address)
     }
 }

@@ -243,6 +243,8 @@ import XCTest
             try await Task.sleep(for: .milliseconds(100))
             host.layoutSubtreeIfNeeded()
             XCTAssertFalse(targets(host).contains { $0.accessibilityHelp()?.hasPrefix("Health\n") == true })
+            XCTAssertEqual(EntityStatusLayout(status, width: 208).omitted, 0)
+            XCTAssertEqual(targets(host).filter { $0.accessibilityHelp()?.hasPrefix("Saved entity details\n") == true }.count, 1)
         }
     }
 

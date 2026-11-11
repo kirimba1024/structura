@@ -1,6 +1,5 @@
 import Formats
 import Foundation
-import Minecraft
 import WorldModel
 
 package struct CreativeCatalog: Decodable, Sendable {
@@ -75,46 +74,5 @@ package struct CreativeCatalog: Decodable, Sendable {
         else {
             throw WorldError.invalid("Creative catalog contains invalid resource identifiers or entries")
         }
-    }
-
-    package static func resourceTabs(entries: [ResourceGuide.Entry], catalog: Self?, kind: String? = nil) -> [Tab] {
-        let entries = entries.filter { kind == nil || $0.kinds.contains(kind!) }
-        let available = Set(
-            entries.filter { entry in
-                (kind == nil || kind == "block" || kind == "item") && !entry.kinds.isDisjoint(with: ["block", "item"])
-            }.map(\.id))
-        let creative = kind == nil || kind == "block" || kind == "item"
-        let variants = entries.reduce(into: [String: [ResourceGuide.Entry]]()) { result, entry in
-            guard kind == "block", let item = catalog?.blockItems?[entry.id], item != entry.id else { return }
-            result[item, default: []].append(entry)
-        }.mapValues { values in
-            values.sorted { ($0.name, $0.id) < ($1.name, $1.id) }.map(\.id)
-        }
-        var result = (creative ? catalog?.tabs ?? [] : []).map { tab -> Tab in
-            var seen = Set<String>()
-            let members = tab.entries.flatMap { id in
-                (available.contains(id) ? [id] : []) + (variants[id] ?? [])
-            }.filter { seen.insert($0).inserted }
-            return Tab(id: tab.id, name: tab.name, icon: tab.icon, entries: members)
-        }
-        let known = Set(result.flatMap(\.entries))
-        let entities = kind == nil || kind == "entity" ? entries.filter { $0.kinds.contains("entity") } : []
-        let effects = kind == nil || kind == "effect" ? entries.filter { $0.kinds.contains("effect") }.map(\.id) : []
-        let other = entries.filter {
-            creative && !known.contains($0.id) && !$0.kinds.isDisjoint(with: ["block", "item"])
-        }.map(\.id)
-        for group in EntityCatalogGroup.allCases where group != .all {
-            let members = entities.filter { group.matches($0.id) }.map(\.id)
-            guard !members.isEmpty else { continue }
-            let name = CreativeResourceGroup(rawValue: group.rawValue)
-            result.append(Tab(id: "structura:entities/" + group.identifier, name: group.rawValue, icon: name?.icon ?? "minecraft:barrier", entries: members))
-        }
-        for (id, name, icon, members) in [
-            ("structura:effects", "Status effects", "minecraft:strength", effects),
-            ("structura:other", "Other resources", "minecraft:chest", other),
-        ] where !members.isEmpty {
-            result.append(Tab(id: id, name: name, icon: icon, entries: members))
-        }
-        return result
     }
 }

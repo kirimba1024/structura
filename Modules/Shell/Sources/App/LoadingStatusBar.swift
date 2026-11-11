@@ -31,7 +31,7 @@ import SwiftUI
         }
         let currentFraction = terrain == nil ? progress?.step.fraction : session.progress
         fraction = progress?.outcome == .completed ? 1 : currentFraction ?? (title == "Scene ready" ? 1 : nil)
-        messages = [opening.openingFailure?.message, opening.details].compactMap { $0 }.reduce(into: []) {
+        messages = [opening.openingFailure?.message, opening.openingFailure?.details ?? opening.details].compactMap { $0 }.reduce(into: []) {
             if !$1.isEmpty, !$0.contains($1) { $0.append($1) }
         }
     }

@@ -8,8 +8,11 @@ import XCTest
 
 @MainActor final class BlendOrderRadixTests: XCTestCase {
     func testLargeOrderMatchesComparisonForTiesHurtVisibilityMotionAndRotation() throws {
+        for count in [256, 32_768] { try verifyOrder(count: count) }
+    }
+
+    private func verifyOrder(count: Int) throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
-        let count = 32_768
         let geometry = try XCTUnwrap(device.makeBuffer(length: count * 8, options: .storageModeShared))
         let words = geometry.contents().assumingMemoryBound(to: UInt32.self)
         let centers = (0..<count).map { index -> SIMD4<Float> in
@@ -27,7 +30,7 @@ import XCTest
         let reference = BlendOrder(
             centers: order.centers, sources: order.sources, geometry: order.geometry, stride: order.stride, buffers: order.buffers,
             motionCount: order.motionCount,
-            stableOrder: [])
+            stableOrder: [], partitioned: false)
         XCTAssertFalse(order.stableOrder.isEmpty)
         for direction: SIMD4<Float> in [.init(1, 0, 0, 0), .init(0, 1, 0, 0), .init(-0.25, 0.5, 1, 0)] {
             var camera = CameraFrame(right: .init(1, 0, 0, 0), up: .init(0, 1, 0, 0), forward: direction, projection: .init(1, 1, 0.05, 0))
@@ -45,7 +48,7 @@ import XCTest
                     Array(UnsafeBufferPointer(start: draw.buffer.contents().assumingMemoryBound(to: UInt32.self), count: draw.count))
                 }
                 XCTAssertEqual(indices(actual), indices(expected))
-                XCTAssertEqual(actual.depth, expected.depth)
+                XCTAssertEqual(actual.depths, expected.depths)
                 XCTAssertEqual(actual.runs.map(\.range), expected.runs.map(\.range))
                 XCTAssertEqual(actual.runs.map(\.hurt), expected.runs.map(\.hurt))
             }

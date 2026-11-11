@@ -1,0 +1,418 @@
+{
+  "date_local": "2026-11-10",
+  "block": "K3 conflicting RegionEdit block sources",
+  "status": "closed_conflicting_clipboard_pattern_and_early_validation",
+  "scope": {
+    "guarantee": "Reject clipboard plus material mixture rather than silently discard one block source; validate known incompatible refinements before source I/O.",
+    "production_files": 2,
+    "new_test_methods": 3,
+    "scope": "RegionEdit.validateBlockInput and shared EditLimits.validate; no new representation"
+  },
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "before_sha256": "144c848cee70d5aa5b3df13d41b5d4f2c55739a16565c1be7702b51c24fbeb6d",
+    "sha256": "26d7e9de82e48ec11acb317bc8d8adf8fb7d3421ab0f565cd596b7f55d9d9bad",
+    "patch": {
+      "path": "measurements/region-edit-input-2026-11-10.patch",
+      "bytes": 6249,
+      "sha256": "febc182884e28f3d681db89869e53fa44dceb056af4d2b418c3e03fa3cea9c81"
+    },
+    "files": [
+      {
+        "path": "Modules/Engine/Voxel/Sources/RegionEdit.swift",
+        "before_sha256": "b9486d95382f3a5999e4e9abaae63ef1344994a8cb400dcc31ae7d2dc7d86a70",
+        "after_sha256": "e33022cc8fac9cb742f93f1126890c2bbead1c11a501f411f0ba5eaa616d6ded",
+        "bytes": 4400,
+        "changed": true
+      },
+      {
+        "path": "Modules/Engine/Voxel/Sources/EditLimits.swift",
+        "before_sha256": "c669eb1866df4640ca166a7e19652557b0415655ac877644e388d53592ebfa04",
+        "after_sha256": "152b5aedd1fc5e2ab174037e51f143bdcfaa30f0331d4b5098b6ecdf26fe7a86",
+        "bytes": 1229,
+        "changed": true
+      },
+      {
+        "path": "Modules/Engine/Document/Tests/RegionEditInputTests.swift",
+        "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_sha256": "32c8a99113b18679410bca3202dae273d7d3685f168bdf2e0b927d85b3cd5e52",
+        "bytes": 4691,
+        "changed": true
+      }
+    ]
+  },
+  "verification": {
+    "reproduction": {
+      "run": {
+        "command": "test RegionEditInputTests",
+        "status": "failed",
+        "pid": 20890,
+        "source_sha256": "94655b61e5b99233ab813a68a1ab04c50c43ec04dda8764ad9adb8a45fc6c39f",
+        "directory": "<PROJECT>/build/dev/runs/20261110T025803.459836Z-257fd9",
+        "seconds": 8.585,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug",
+              "--configuration",
+              "debug",
+              "--filter",
+              "DocumentTests\\.RegionEditInputTests"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261110T025803.459836Z-257fd9/package-tests.log",
+            "storage": {
+              "free_bytes": 137057730560,
+              "build_bytes": 14632570880,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 20900,
+            "seconds": 8.331,
+            "exit_code": 1,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 3,
+              "passedTests": 1,
+              "failedTests": 2,
+              "skippedTests": 0,
+              "assertionFailures": 16,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[DocumentTests.RegionEditInputTests testClipboardAndMixtureCannotSilentlyChooseOneSource]",
+                  "failureText": "Test case failed; see full log"
+                },
+                {
+                  "testIdentifierString": "-[DocumentTests.RegionEditInputTests testInvalidLaterPartIsRejectedBeforeAnyColumnReadOrHistoryChange]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            }
+          }
+        ],
+        "sources_unchanged": true
+      },
+      "failures": [
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:19: error: -[DocumentTests.RegionEditInputTests testClipboardAndMixtureCannotSilentlyChooseOneSource] : XCTAssertThrowsError failed: did not throw an error",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:20: error: -[DocumentTests.RegionEditInputTests testClipboardAndMixtureCannotSilentlyChooseOneSource] : XCTAssertThrowsError failed: did not throw an error",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:19: error: -[DocumentTests.RegionEditInputTests testClipboardAndMixtureCannotSilentlyChooseOneSource] : XCTAssertThrowsError failed: did not throw an error",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:20: error: -[DocumentTests.RegionEditInputTests testClipboardAndMixtureCannotSilentlyChooseOneSource] : XCTAssertThrowsError failed: did not throw an error",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:50: error: -[DocumentTests.RegionEditInputTests testInvalidLaterPartIsRejectedBeforeAnyColumnReadOrHistoryChange] : failed - Accepted a conflicting block source",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:52: error: -[DocumentTests.RegionEditInputTests testInvalidLaterPartIsRejectedBeforeAnyColumnReadOrHistoryChange] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:50: error: -[DocumentTests.RegionEditInputTests testInvalidLaterPartIsRejectedBeforeAnyColumnReadOrHistoryChange] : failed - Accepted a conflicting block source",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:52: error: -[DocumentTests.RegionEditInputTests testInvalidLaterPartIsRejectedBeforeAnyColumnReadOrHistoryChange] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:54: error: -[DocumentTests.RegionEditInputTests testInvalidLaterPartIsRejectedBeforeAnyColumnReadOrHistoryChange] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:55: error: -[DocumentTests.RegionEditInputTests testInvalidLaterPartIsRejectedBeforeAnyColumnReadOrHistoryChange] : XCTAssertFalse failed",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:56: error: -[DocumentTests.RegionEditInputTests testInvalidLaterPartIsRejectedBeforeAnyColumnReadOrHistoryChange] : XCTAssertFalse failed",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:59: error: -[DocumentTests.RegionEditInputTests testInvalidLaterPartIsRejectedBeforeAnyColumnReadOrHistoryChange] : XCTAssertTrue failed",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:52: error: -[DocumentTests.RegionEditInputTests testInvalidLaterPartIsRejectedBeforeAnyColumnReadOrHistoryChange] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:52: error: -[DocumentTests.RegionEditInputTests testInvalidLaterPartIsRejectedBeforeAnyColumnReadOrHistoryChange] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:52: error: -[DocumentTests.RegionEditInputTests testInvalidLaterPartIsRejectedBeforeAnyColumnReadOrHistoryChange] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:52: error: -[DocumentTests.RegionEditInputTests testInvalidLaterPartIsRejectedBeforeAnyColumnReadOrHistoryChange] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")"
+      ]
+    },
+    "debug": {
+      "command": "test RegionEditInputTests MaterialFillTests PairedPlacementTests EditLimitsTests ClipboardVersionTests TerrainMovingTests EditProposalTests",
+      "status": "passed",
+      "pid": 21066,
+      "source_sha256": "26d7e9de82e48ec11acb317bc8d8adf8fb7d3421ab0f565cd596b7f55d9d9bad",
+      "directory": "<PROJECT>/build/dev/runs/20261110T025842.161094Z-f0af97",
+      "seconds": 57.736,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ClipboardVersionTests|DocumentTests\\.EditLimitsTests|DocumentTests\\.RegionEditInputTests|VoxelTests\\.MaterialFillTests|VoxelTests\\.PairedPlacementTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T025842.161094Z-f0af97/package-tests.log",
+          "storage": {
+            "free_bytes": 137042395136,
+            "build_bytes": 14632923136,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 21076,
+          "seconds": 12.231,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 27,
+            "passedTests": 27,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T025842.161094Z-f0af97/debug.xcresult",
+            "-only-testing:StructuraTests/EditProposalTests",
+            "-only-testing:StructuraTests/TerrainMovingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T025842.161094Z-f0af97/tests.log",
+          "storage": {
+            "free_bytes": 137039572992,
+            "build_bytes": 14632992768,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 21532,
+          "seconds": 45.043,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T025842.161094Z-f0af97/debug.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "release": {
+      "command": "test RegionEditInputTests MaterialFillTests PairedPlacementTests EditLimitsTests ClipboardVersionTests TerrainMovingTests EditProposalTests --configuration Release",
+      "status": "passed",
+      "pid": 21704,
+      "source_sha256": "26d7e9de82e48ec11acb317bc8d8adf8fb7d3421ab0f565cd596b7f55d9d9bad",
+      "directory": "<PROJECT>/build/dev/runs/20261110T030011.196210Z-91530b",
+      "seconds": 515.013,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests\\.ClipboardVersionTests|DocumentTests\\.EditLimitsTests|DocumentTests\\.RegionEditInputTests|VoxelTests\\.MaterialFillTests|VoxelTests\\.PairedPlacementTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T030011.196210Z-91530b/package-tests.log",
+          "storage": {
+            "free_bytes": 137035628544,
+            "build_bytes": 14633938944,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 21714,
+          "seconds": 183.402,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 27,
+            "passedTests": 27,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T030011.196210Z-91530b/release.xcresult",
+            "-only-testing:StructuraTests/EditProposalTests",
+            "-only-testing:StructuraTests/TerrainMovingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T030011.196210Z-91530b/tests.log",
+          "storage": {
+            "free_bytes": 137023414272,
+            "build_bytes": 14655942656,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 22364,
+          "seconds": 331.264,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T030011.196210Z-91530b/release.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 22525,
+      "source_sha256": "26d7e9de82e48ec11acb317bc8d8adf8fb7d3421ab0f565cd596b7f55d9d9bad",
+      "directory": "<PROJECT>/build/dev/runs/20261110T030930.998973Z-65a581",
+      "seconds": 51.626,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T030930.998973Z-65a581/repository-policy.log",
+          "pid": 22535,
+          "seconds": 0.034,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T030930.998973Z-65a581/source-format.log",
+          "pid": 22537,
+          "seconds": 27.045,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T030930.998973Z-65a581/architecture.log",
+          "pid": 23975,
+          "seconds": 6.744,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T030930.998973Z-65a581/module-map.log",
+          "pid": 23979,
+          "seconds": 0.138,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T030930.998973Z-65a581/tool-tests.log",
+          "pid": 23982,
+          "seconds": 17.457,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    }
+  },
+  "implementation": [
+    "Reject clipboard + pattern at the existing RegionEdit input guard.",
+    "Call the same guard for each edit in EditLimits before selection/column enumeration, already shared by EditProposal and WorldDocument preparation.",
+    "Keep the BlockFill guard for requests refined after construction; preserve its dense and palette loops."
+  ],
+  "result": {
+    "invalid_constructor_and_refinement_rejected": true,
+    "invalid_second_edit_atomic_before_any_column_read": true,
+    "material_and_pair_refinements_also_checked_before_reads": true,
+    "clipboard_filter_mask_and_standalone_mixture_preserved": true,
+    "terrain_clipboard_plus_entity_patches_preserved": "Debug and Release TerrainMovingTests including cross-chunk preview/apply, repeated clicks, passengers, Undo and Save/reopen"
+  },
+  "resources": {
+    "source_tree_copy_created": false,
+    "new_cache_created": false,
+    "temporary_worlds": "Existing targeted tests create and clean their small local worlds; common runner enforces >=30 GiB free and <=20 GiB build.",
+    "jobs": 2
+  },
+  "boundaries": [
+    "Initial reproduction: 3 tests, 1 passed and 2 failed with 16 assertions. Clipboard/mixture was accepted; direct Apply created history and dirty state. Existing material/pair conflicts failed only after one source read.",
+    "No new enum, persistent fields, external dependency, cache or hot-loop change.",
+    "This closes one concrete K3 input combination. Other RegionEdit combinations and lifetime work stay open.",
+    "No claim of measured frame speed, visible UI acceptance, complete source audit or support for unavailable mod data.",
+    "ASan was not repeated for this input-validation-only block; targeted Debug and Release exercise the affected data and hosted workflows."
+  ]
+}

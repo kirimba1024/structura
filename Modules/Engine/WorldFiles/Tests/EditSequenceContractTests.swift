@@ -167,7 +167,6 @@ final class EditSequenceContractTests: XCTestCase {
         }
     }
 
-
     func testCoordinateSeamsKeepEditHistoryAndSavedContentTranslationInvariant() async throws {
         var control: [ContractObservation] = []
         for (boundary, y) in [(0, 15), (-16, -1), (16, -1), (512, 15)] {
@@ -205,14 +204,17 @@ final class EditSequenceContractTests: XCTestCase {
                 XCTAssertEqual(actual.canRedo, model.cursor + 1 < model.history.count, context)
                 XCTAssertEqual(actual.dirty, model.cells != model.saved, context)
                 func relative(_ cells: [ContractCell: String]) -> [ContractCell: String] {
-                    Dictionary(uniqueKeysWithValues: cells.map { cell, state in
-                        (ContractCell(x: cell.x - origin.x, y: cell.y - origin.y, z: cell.z - origin.z), state)
-                    })
+                    Dictionary(
+                        uniqueKeysWithValues: cells.map { cell, state in
+                            (ContractCell(x: cell.x - origin.x, y: cell.y - origin.y, z: cell.z - origin.z), state)
+                        })
                 }
-                let normalized = ContractObservation(cells: relative(actual.cells), disk: relative(actual.disk),
+                let normalized = ContractObservation(
+                    cells: relative(actual.cells), disk: relative(actual.disk),
                     canUndo: actual.canUndo, canRedo: actual.canRedo, dirty: actual.dirty)
-                if boundary == 0 { control.append(normalized) }
-                else {
+                if boundary == 0 {
+                    control.append(normalized)
+                } else {
                     let expected = control[step]
                     XCTAssertEqual(normalized.cells, expected.cells, context)
                     XCTAssertEqual(normalized.disk, expected.disk, context)
@@ -225,25 +227,26 @@ final class EditSequenceContractTests: XCTestCase {
     }
 
     func testTwentyAcceptedEditsUndoRedoAndReopenAcrossRegionAndSectionSeams() async throws {
-        let domain = ContractBox(origin: .init(x: 510,y: 15,z: -2),size: .init(x: 8,y: 4,z: 8))
+        let domain = ContractBox(origin: .init(x: 510, y: 15, z: -2), size: .init(x: 8, y: 4, z: 8))
         let driver = try EditContractDriver(domain: domain)
         defer { driver.remove() }
         var model = ReferenceEdits(domain)
         let edits: [ContractAction] = (0..<20).map { index in
-            .fill(.init(origin: .init(x: 510+index%8,y: 15+index/8,z: -1),size: .init(x: 1,y: 1,z: 1)),states[1+index%3])
+            .fill(.init(origin: .init(x: 510 + index % 8, y: 15 + index / 8, z: -1), size: .init(x: 1, y: 1, z: 1)), states[1 + index % 3])
         }
-        let actions = edits+Array(repeating: ContractAction.undo,count: 20)+Array(repeating: .redo,count: 20)+[.save,.reopen]
-        for (step,action) in actions.enumerated() {
+        let actions = edits + Array(repeating: ContractAction.undo, count: 20) + Array(repeating: .redo, count: 20) + [.save, .reopen]
+        for (step, action) in actions.enumerated() {
             try await driver.perform(action)
             model.apply(action)
-            let actual = try await driver.observe(),context = "Step \(step): \(action)"
-            XCTAssertEqual(actual.cells,model.cells,context)
-            XCTAssertEqual(actual.disk,model.saved,context)
-            XCTAssertEqual(actual.canUndo,model.cursor > 0,context)
-            XCTAssertEqual(actual.canRedo,model.cursor+1 < model.history.count,context)
-            XCTAssertEqual(actual.dirty,model.cells != model.saved,context)
-            if step == 19 { XCTAssertEqual(model.cursor,20) }
-            if step == 39 { XCTAssertEqual(model.cursor,0) }
+            let actual = try await driver.observe()
+            let context = "Step \(step): \(action)"
+            XCTAssertEqual(actual.cells, model.cells, context)
+            XCTAssertEqual(actual.disk, model.saved, context)
+            XCTAssertEqual(actual.canUndo, model.cursor > 0, context)
+            XCTAssertEqual(actual.canRedo, model.cursor + 1 < model.history.count, context)
+            XCTAssertEqual(actual.dirty, model.cells != model.saved, context)
+            if step == 19 { XCTAssertEqual(model.cursor, 20) }
+            if step == 39 { XCTAssertEqual(model.cursor, 0) }
         }
     }
 

@@ -25,6 +25,18 @@
 `repository_policy.py` ограничивает новые staged-артефакты и запрещает архивы
 доказательств. Исполнители и отчёты — `dev_runs.py`, команды — `dev.py`.
 Используется только стандартный Python и уже установленный Xcode.
+`check-format.py` проверяет изменённые Swift-файлы через `xcrun swift-format`,
+Metal/C (.metal, .h, .c) — через `xcrun clang-format`. Конфигурации — .swift-format
+и .clang-format (160/4); изменение конфигурации включает все файлы её языка.
+В pre-commit берутся исходники и конфигурация из index, без перезаписи дерева.
+Форматтеры выполняются последовательно, без сборки, отдельных кэшей и скачиваний.
+
+`./dev audit` запускается явно: штатный swift-format составляет список try!/force
+unwrap для ревью, swift build проверяет пакет с Strict Memory Safety в общем
+swift-debug кэше, swiftc проверяет Launcher по готовым модулям. Обычные предупреждения
+остаются ошибками; только StrictMemorySafety в аудите имеет уровень warning.
+`safety_audit.py` сохраняет уникальные диагностики в safety-audit.json до сокращения
+успешных логов. Новых runtime-проверок, оптимизационных режимов и зависимостей нет.
 
 `./dev test contracts` собирает тестовые адаптеры, выполняет эталонные
 последовательности правок и гонки чтения профиля, затем запускает
@@ -102,9 +114,22 @@ python3 tools/server-check.py check --version 1.21.1 --server-jar /path/server.j
 Check копирует корпус, меняет один блок и переносит parent tree между entity-регионами,
 запускает сервер, делает `save-all flush`/`stop`, проверяет блок, UUID, ownership и typed BE NBT.
 Пути отчёта, команды, PID, логи, источник и его SHA сохраняются; исходный мир не пишется.
-Ошибки дают код 1; неизвестные WARN — 2, inconclusive; timeout останавливает процесс.
-Настоящий startup/команды/логи ещё требуют калибровки. Forge/NeoForge, модовые поля,
-реальные crash reports, T7 и весь T1/T8 этим инструментом пока не закрыты.
+Ошибки дают код 1; неизвестные WARN любого процесса, включая vanilla-эталон
+`--semantics`, — 2, inconclusive; timeout останавливает процесс.
+Startup/команды/логи 1.21.1 откалиброваны в ограниченном R3:
+[102 тика и независимая проверка](../measurements/r3-game-rewrite-2026-11-08.json).
+Forge/NeoForge, остальные версии и вся матрица T1/T8 остаются отдельными.
+
+Режим `--sequence` у Create/Check использует четыре чанка у X 511/512:
+20 принятых правок → 20 Undo → 20 Redo → Save/reopen → минимум 100 тиков.
+Вода, дверь, кровать, контейнер с 12 NBT-типами, UUID и пассажир проверяются
+независимым Python до и после сервера. Готовый игровой вход —
+`fixtures/vanilla-server/1.21.1-r3`, 60 589 байт с provenance; Check работает
+только на новой помеченной копии. Ожидание каждого условия повторяется через
+100 ms в пределах 5 s; ложное условие остаётся ошибкой. Разность двух запросов
+gametime подтверждает тики. Java ограничена heap 1 GiB и двумя CPU, библиотеки
+JAR используют общий `build/minecraft-runtime/<version>`.
+[Маршрут и границы](../docs/dev/contracts.md#r3-отдельный-серверный-маршрут).
 
 `structura-world-oracle edit-block COPY SCENARIO_JSON REPORT_JSON` проверяет
 только один блок → Fill → Save → перечитывание. Помеченная сущность не требуется;
@@ -177,6 +202,14 @@ python3 tools/minecraft/extract-young-models.py --mappings /path/to/client.txt
 python3 tools/minecraft/extract-saved-poses.py --output /tmp/structura-new-pose-reference
 ```
 
+Подготовка клиента/classpath, выбор локальных Java-инструментов и учёт процессов
+семи pose/renderer-утилит общие — [client_probe.py](minecraft/client_probe.py).
+Форматы результатов и проверки полноты остаются в самих утилитах.
+
+Там же находятся проверка SHA-1/DataVersion и classpath для пяти утилит профилей
+блоков: defaults, horizontal connections, stairs, circuits и chests. Они сохраняют
+исходные JAR, три версии клиентов и собственные форматы результатов/отчётов.
+
 Нужны установленный клиент 1.21.1 и Java 21+ с javac. Новый каталог получает
 16 численных поз, матрицу native-слоя блока эндермена и отдельный NativeShulkerPoses.json:
 101 положение крышки, три наклона головы и 18 матриц крепления.
@@ -215,6 +248,13 @@ python3 tools/minecraft/object-gallery.py --output /tmp/structura-object-gallery
 ./dev run --world /tmp/structura-object-gallery-new --no-cache
 ```
 
+`minecraft/extract-entity-animations.py --mappings <client.txt> --output <новая-папка>`
+снимает 37 игровых AnimationDefinition 1.21.1 и независимые кадры JVM, включая
+процедурные Idle/Walk и корень Hurt/Death. Использует установленный проверенный
+клиент без копии JAR, окон и симуляции мира; JVM ограничена 256 МиБ и двумя CPU.
+`--mappings` указывает заранее разрешённый официальный client.txt; инструмент
+ничего не скачивает. В проект входят только компактный каталог и численные fixtures.
+
 ## Block states и новые ресурсы
 
 `extract-creative-catalog.py` извлекает настоящие вкладки Creative, их порядок,
@@ -250,8 +290,11 @@ inputs и metadata. В приложение не добавлен Python или 
 
 `extract-legacy-states.py` запускает `ExtractLegacyStates.java` по SHA-1-проверенному
 локальному client JAR. `LegacyStates.json` получен из BlockStateData и DataFixer Minecraft1.21.1 (до
-DataVersion3955), затем проверен по каталогу свойств. 4016 numeric ID/metadata
-записей; неподдержанные sentinel/старые leaves не подменяются воздухом.
+DataVersion3955), затем проверен по каталогу свойств. 4048 numeric ID/metadata
+записей; неизвестное не подменяется воздухом. LegacyContext и независимый fixture
+проверяют 294 native-случая: листву, головы, distance и неполные парные блоки.
+displayState использует 128 native-состояний неполных дверей/растений; головы без
+NBT получают только нейтральный preview с сохранением исходных numeric-данных.
 Внешний `../structura-py/tools/minecraft/extract-bedrock-states.py --swift-project /path/to/structura` воспроизводит `BedrockStates.json.gz` — 14215 состояний Bedrock1.21.0 (version18153475), полученных
 из установленного PyMCTranslate367 через прежний bridge. 1504 записей требуют
 контекста или меняют состояния: strict их отклоняет, allow-loss перечисляет

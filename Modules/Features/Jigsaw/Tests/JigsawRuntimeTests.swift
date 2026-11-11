@@ -53,12 +53,13 @@ import XCTest
         try serverArchive(version: "1.21.1").write(to: jar)
         try Data("# Protocol test fixture; no Minecraft runtime\neula=true\n".utf8).write(to: eula)
         let workspace = JigsawWorkspace()
-        workspace.createExample(id: "demo:main")
-        await workspace.waitUntilIdle()
+        try await workspace.openExample().value
         XCTAssertTrue(workspace.error.isEmpty)
-        let configuration = JigsawRuntimeConfiguration(java: java, server: jar, eula: eula)
+        workspace.runtimeJava = java
+        workspace.runtimeServer = jar
+        workspace.runtimeEula = eula
         let previous = try existingTests()
-        workspace.test(configuration)
+        workspace.generateAssembly(seed: 1)
         let deadline = Date(timeIntervalSinceNow: 10)
         var record: URL?
         while record == nil && workspace.busy && Date() < deadline {
@@ -73,14 +74,12 @@ import XCTest
         XCTAssertTrue(workspace.busy, "Stop must keep ownership until the worker has reaped the server")
         await workspace.waitUntilIdle()
         XCTAssertFalse(workspace.busy)
-        XCTAssertNil(workspace.lastTest)
+        XCTAssertTrue(workspace.generationDetails.isEmpty)
         XCTAssertTrue(workspace.error.isEmpty)
         XCTAssertTrue(workspace.message.contains("cancelled"))
         XCTAssertEqual(Darwin.kill(pid, 0), -1)
         XCTAssertEqual(errno, ESRCH)
-        let final = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as! [String: Any]
-        XCTAssertEqual(final["status"] as? String, "cancelled")
-        try FileManager.default.removeItem(at: file.deletingLastPathComponent())
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.deletingLastPathComponent().path))
     }
 
     func testWorldCopyPreservesTheSourceAndRefusesSymlinks() throws {
@@ -111,7 +110,7 @@ import XCTest
     }
 
     private func existingTests() throws -> Set<URL> {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Structura/JigsawTests")
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Structura/JigsawPreview")
         guard FileManager.default.fileExists(atPath: directory.path) else { return [] }
         return Set(try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil))
     }

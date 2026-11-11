@@ -182,7 +182,7 @@ final class WorkspaceToolbarAnchor: NSView {
 
     private func currentContext() -> Context? {
         guard session.workshop.documentForPresentation == nil || session.workshop.documentForPresentation === session,
-            !session.closing, session.openingStage == nil, !session.workshop.isJigsawRoom || session.editsJigsawPart,
+            !session.closing, session.openingStage == nil, !session.workshop.isJigsawRoom,
             session.workshop.documentCommandRestriction == nil, let editing = session.editing
         else { return nil }
         let palette = WorkspaceToolbar(session: session, editing: editing)
@@ -190,7 +190,7 @@ final class WorkspaceToolbarAnchor: NSView {
             editing: ObjectIdentifier(editing), owner: session.saveOwner, parts: palette.parts,
             state: EditorCommand.allCases.flatMap { [$0.title(in: session), $0.disabledReason(in: session) ?? ""] }
                 + [
-                    String(editing.brushModel.applyImmediately), String(editing.preview != nil), String(editing.preparing),
+                    String(editing.brushModel.applyImmediately), String(editing.hasGenerationPreview), String(editing.preparingGeneration),
                     String(session.canChangeEditorMode), session.applyModeDisabledReason ?? "", session.isolateWorkspaceUnavailable ?? "",
                     String(session.sidePanelsShown), String(session.lightingShown), String(session.workshop.busy), session.returnDocumentTitle,
                     session.dimensionID,
@@ -199,7 +199,7 @@ final class WorkspaceToolbarAnchor: NSView {
 
     private func accepts(_ editing: EditingSession, generation: UInt64) -> Bool {
         self.generation == generation && window?.toolbar === toolbar && session.editing === editing && !session.closing
-            && session.openingStage == nil && (session.commandContext == .document || session.editsJigsawPart) && session.sheet == nil && !session.exit.busy
+            && session.openingStage == nil && session.commandContext == .document && session.sheet == nil && !session.exit.busy
             && session.workshop.documentCommandRestriction == nil
             && (session.workshop.documentForPresentation == nil || session.workshop.documentForPresentation === session)
     }
@@ -308,7 +308,7 @@ final class WorkspaceToolbarAnchor: NSView {
                 "Apply immediately", to: menu, enabled: session.applyModeDisabledReason == nil, disabledReason: session.applyModeDisabledReason,
                 checked: editing.brushModel.applyImmediately
             ) { session.setApplyImmediately(!editing.brushModel.applyImmediately) }
-            if !editing.brushModel.applyImmediately || editing.preview != nil || editing.playerPreview || editing.preparing {
+            if !editing.brushModel.applyImmediately || editing.hasGenerationPreview || editing.preparingGeneration {
                 for command in [EditorCommand.apply, .cancel] { menus.command(command, to: menu) }
             }
             menus.command(.save, to: menu)

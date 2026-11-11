@@ -37,13 +37,13 @@ import simd
             }
         }
         let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
-        let editing = EditingSession(document: document, showIsolation: { try await renderer.prepareIsolation($0) }) { _ in }
+        let editing = EditingSession(document: document, showIsolation: { try await renderer.prepareEditorIsolation($0) }) { _ in }
         editing.exportMaterials = materials
         await editing.refreshStatus()
         editing.select(bounds)
         editing.isolation = bounds
         await editing.isolationWork.wait()
-        let isolated = try XCTUnwrap(editing.isolatedTerrain, editing.statusModel.message)
+        let isolated = try XCTUnwrap(renderer.resolveIsolation(editing.isolatedTerrain), editing.statusModel.message)
         let value = try await document.readSelection(bounds)
         guard value.indices.contains(where: { $0 != BlockClipboard.omitted && !value.palette[Int($0)].isAir }) else {
             throw WorldError.invalid("The source cut is now empty; choose a nonempty audit area")
@@ -105,7 +105,7 @@ import simd
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: Array(repeating: 255, count: 1024))], layers: ["stone": 0])
         let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/isolation-retry")) { try await source.read($0) }
-        let editing = EditingSession(document: document, showIsolation: { try await renderer.prepareIsolation($0) }) { _ in }
+        let editing = EditingSession(document: document, showIsolation: { try await renderer.prepareEditorIsolation($0) }) { _ in }
         editing.exportMaterials = materials
         editing.isolation = BlockSelection(.init(x: 1, y: 1, z: 1), .init(x: 2, y: 2, z: 2))
         await editing.isolationWork.wait()
@@ -129,7 +129,7 @@ import simd
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: Array(repeating: 255, count: 1024))], layers: ["stone": 0])
         let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/isolation-baseline")) { try await source.read($0) }
-        let editing = EditingSession(document: document, showIsolation: { try await renderer.prepareIsolation($0) }) { _ in }
+        let editing = EditingSession(document: document, showIsolation: { try await renderer.prepareEditorIsolation($0) }) { _ in }
         editing.exportMaterials = materials
         await editing.refreshStatus()
         let outside = BlockPosition(x: 8, y: 1, z: 1)
@@ -158,7 +158,7 @@ import simd
                     digest: Data([1]))
             }
             let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
-            let editing = EditingSession(document: document, showIsolation: { try await renderer.prepareIsolation($0) }) { _ in }
+            let editing = EditingSession(document: document, showIsolation: { try await renderer.prepareEditorIsolation($0) }) { _ in }
             editing.exportMaterials = materials
             editing.isolation = BlockSelection(.zero, .init(x: 1, y: 1, z: 1))
             await editing.isolationWork.wait()

@@ -1,50 +1,55 @@
-import Voxel
-import Minecraft
-import WorldModel
 import Foundation
+import Minecraft
+import Voxel
+import WorldModel
 
 package enum EntityModelParts {
-    package static func followsHeadPose(_ name: String,data: NBT) -> Bool {
+    package static let horses: Set<String> = ["horse", "donkey", "mule", "skeleton_horse", "zombie_horse"]
+    package static func followsHeadPose(_ name: String, data: NBT) -> Bool {
         if name == "hat" { return true }
         switch data["id"]?.text {
-        case "minecraft:rabbit": return ["left_ear","right_ear","nose"].contains(name)
-        case "minecraft:chicken": return ["beak","red_thing"].contains(name)
+        case "minecraft:rabbit": return ["left_ear", "right_ear", "nose"].contains(name)
+        case "minecraft:chicken": return ["beak", "red_thing"].contains(name)
         default: return false
         }
     }
 
     package static func isIllager(_ data: NBT) -> Bool {
-        ["minecraft:evoker","minecraft:vindicator","minecraft:pillager","minecraft:illusioner"].contains(data["id"]?.text ?? "")
+        ["minecraft:evoker", "minecraft:vindicator", "minecraft:pillager", "minecraft:illusioner"].contains(data["id"]?.text ?? "")
     }
 
     package static func isZombie(_ data: NBT) -> Bool {
-        ["minecraft:zombie","minecraft:husk","minecraft:drowned","minecraft:zombie_villager","minecraft:giant"].contains(data["id"]?.text ?? "")
+        ["minecraft:zombie", "minecraft:husk", "minecraft:drowned", "minecraft:zombie_villager", "minecraft:giant"].contains(data["id"]?.text ?? "")
+    }
+
+    package static func isSpider(_ data: NBT) -> Bool {
+        ["minecraft:spider", "minecraft:cave_spider"].contains(data["id"]?.text ?? "")
     }
 
     package static func requiresPose(_ data: NBT) -> Bool {
-        isHorse(data) || isLlama(data) || isZombie(data) || isIllager(data) || data["id"]?.text == "minecraft:armor_stand" ||
-            ["minecraft:breeze","minecraft:frog"].contains(data["id"]?.text ?? "") ||
-            SavedAnimalPose.active(data) || ArmadilloPose.active(data) || EndermanPose.carrying(data) || ShulkerPose.active(data) || NamedEntityPose.active(data) ||
-            WolfPose.active(data) || CamelPose.active(data) ||
-            (data["Rotation"]?.items.dropFirst().first?.number ?? 0) != 0 ||
-            EntityEquipment(data).hands.contains { $0["id"]?.text.map { $0 != "minecraft:air" } == true }
+        isHorse(data) || isLlama(data) || isZombie(data) || isIllager(data) || isSpider(data) || data["id"]?.text == "minecraft:armor_stand"
+            || ["minecraft:breeze", "minecraft:frog", "minecraft:enderman"].contains(data["id"]?.text ?? "") || SavedAnimalPose.active(data)
+            || ArmadilloPose.active(data)
+            || EndermanPose.carrying(data) || ShulkerPose.active(data) || NamedEntityPose.active(data) || WolfPose.active(data) || CamelPose.active(data)
+            || (data["Rotation"]?.items.dropFirst().first?.number ?? 0) != 0
+            || EntityEquipment(data).hands.contains { $0["id"]?.text.map { $0 != "minecraft:air" } == true }
     }
     package static func isHorse(_ data: NBT) -> Bool {
-        ["horse","donkey","mule","skeleton_horse","zombie_horse"].contains(data["id"]?.text?.minecraftPath ?? "")
+        horses.contains(data["id"]?.text?.minecraftPath ?? "")
     }
 
     private static func isLlama(_ data: NBT) -> Bool {
-        ["minecraft:llama","minecraft:trader_llama"].contains(data["id"]?.text ?? "")
+        ["minecraft:llama", "minecraft:trader_llama"].contains(data["id"]?.text ?? "")
     }
 
-    package static func visible(_ name: String,data: NBT) -> Bool {
-        if data["id"]?.text == "minecraft:frog",name == "croaking_body" { return false }
-        guard SavedAnimalPose.visible(name,data: data),ArmadilloPose.visible(name,data: data),CamelPose.visible(name,data: data) else { return false }
-        if isIllager(data),["arms","left_arm","right_arm"].contains(name) {
+    package static func visible(_ name: String, data: NBT) -> Bool {
+        if data["id"]?.text == "minecraft:frog", name == "croaking_body" { return false }
+        guard SavedAnimalPose.visible(name, data: data), ArmadilloPose.visible(name, data: data), CamelPose.visible(name, data: data) else { return false }
+        if isIllager(data), ["arms", "left_arm", "right_arm"].contains(name) {
             let holding = EntityEquipment(data).hands.contains { $0["id"]?.text.map { $0 != "minecraft:air" } == true }
             return name == "arms" ? !holding : holding
         }
-        if isLlama(data),name == "left_chest" || name == "right_chest" {
+        if isLlama(data), name == "left_chest" || name == "right_chest" {
             return data["ChestedHorse"]?.integer == 1 && (data["Age"]?.number ?? 0) >= 0 && data["IsBaby"]?.integer != 1
         }
         guard isHorse(data) else { return true }

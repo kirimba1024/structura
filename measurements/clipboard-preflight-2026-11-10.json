@@ -1,0 +1,726 @@
+{
+  "status": "verified",
+  "goal": "доделай план",
+  "classification": "progress",
+  "baseline_source_sha256": "2f79955d977fa6d4f4131a61e3b52dd5816b52e1633b6c09c0c47e2ddfc0c4cb",
+  "scope": "K3: validate clipboard dimensions and payload before height metadata and structure-growth source reads",
+  "requirements": [
+    "Cheap dimension checks also reject a refined RegionEdit selection at proposal boundaries.",
+    "Malformed clipboard payload fails before height metadata or source reads in both prepare and direct edit.",
+    "Preserve bounds, revision, prior history/redo and clean operation state on refusal.",
+    "Valid growing clipboard retains typed block/entity data through prepare/apply/Undo/Redo.",
+    "Do not add full-payload scanning to GUI proposal checks or repeat it per chunk.",
+    "Verify selected Debug/Release and sanitizer checks on unchanged sources."
+  ],
+  "remaining_goal": "Full authorized queue remains active; remaining K3 and lifetime are not closed by this block.",
+  "regression_before_fix": {
+    "owner": "Structura dev runner",
+    "command": "test ClipboardPreflightTests",
+    "status": "failed",
+    "pid": 14518,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.ClipboardPreflightTests"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T163218.464860Z-d37193/package-tests.log",
+        "storage": {
+          "free_bytes": 135642271744,
+          "build_bytes": 14900551680,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 14529,
+        "seconds": 8.7,
+        "exit_code": 1,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 1,
+          "passedTests": 0,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "assertionFailures": 32,
+          "testFailures": [
+            {
+              "testIdentifierString": "-[DocumentTests.ClipboardPreflightTests testInvalidClipboardStopsBeforeStructureGrowthReadsOrWorldHeight]",
+              "failureText": "Test case failed; see full log"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T163218.464860Z",
+    "source_sha256": "063730305a326f714aa530e3c7faf6af22c86407ea4ab9239d244d1151087214",
+    "directory": "<PROJECT>/build/dev/runs/20261110T163218.464860Z-d37193",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 8.965,
+    "exit_code": 1
+  },
+  "regression_reason": "Eight invalid payloads in 32 structure/world × prepare/direct cases performed structure-growth source reads or world-height metadata requests before their original refusal. Bounds, revision and history remained unchanged; I/O ordering was wrong.",
+  "snapshot": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "source_sha256": "4513b7162ef0d750bc020ba01f6c101cc66df2e8801843fd82d3440c414c34d9",
+    "files": {
+      "Modules/Engine/Voxel/Sources/EditLimits.swift": "fbd511145e753f2acf5a3df328837bf9baafc655a8dbe014b3a387a568686cb7",
+      "Modules/Engine/Document/Sources/DocumentEditing.swift": "3bb1363ca0a0556f215511a63d3b4b6b34f22a3c1b7d75e66342cac922ee4d9b",
+      "Modules/Engine/Document/Tests/ClipboardPreflightTests.swift": "d7c4abb29adeae4a246f37c491a4dac3be81aed69249d03f8c17042c1dce9203",
+      "Modules/Engine/Voxel/AGENTS.md": "772b53720b96476e8beb23fcfcf0d94792124dbc1884893eaf23516f4e89a565",
+      "Modules/Engine/Document/AGENTS.md": "a059499f3fc2f12d36f2df5ce678b76b823d7d91a82865e9c2fe46ff0c8d1a76",
+      "docs/decisions/0537-edit-input-preparation-before-source-reads.md": "76f6b600ca1bbebcb14cc3cf38dae4aa3514a375d9cc3db611deb369eaa678a7",
+      "docs/product/editing.md": "ba538ccd6914844d67c795852ea2f33c889ac1aed26957781497b75c9e914aab",
+      "docs/research/2026-10-26-code-readability.md": "5a7cbab3af892229ab97b7b9b77522eafad080b46a39da2dc75ce68c929e8e59",
+      "docs/debt.md": "ff7f2a8d21164b7a916dcee2882d4628afde2b710569cdf01aaab21cc402ad93",
+      "docs/decisions/README.md": "5c6a3dc3c7ab75fbf0b1adf2e7e9ca88518dba116e55284f0fec9ca743b1a145",
+      "measurements/README.md": "539845948de1418bcac60598bfb8572f14403ac7eaa3329274014fcff737589a"
+    },
+    "diff": "measurements/clipboard-preflight-2026-11-10.patch",
+    "diff_sha256": "b71ac0a8d001d641f645281d4526015f88abf60860067d256d4beaece3f8fb8f",
+    "diff_bytes": 219135,
+    "qualification": "Exact current diff against HEAD for these paths, including pre-existing worktree changes; not an authorship assertion."
+  },
+  "debug_payload_first_fix": {
+    "owner": "Structura dev runner",
+    "command": "test ClipboardPreflightTests RegionEditInputTests EditLimitsTests PreparedEditTests DocumentContextTests EntityRegionReplacementTests BlockEditKernelTests CurrentPlacementTests PinnedPlacementWorkflowTests StampPlacementTests EntityPlacementWorkflowTests",
+    "status": "passed",
+    "pid": 14729,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.BlockEditKernelTests|DocumentTests\\.ClipboardPreflightTests|DocumentTests\\.DocumentContextTests|DocumentTests\\.EditLimitsTests|DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.PreparedEditTests|DocumentTests\\.RegionEditInputTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T163646.873890Z-4398f4/package-tests.log",
+        "storage": {
+          "free_bytes": 135624220672,
+          "build_bytes": 14900936704,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 14737,
+        "seconds": 12.796,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 43,
+          "passedTests": 43,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T163646.873890Z-4398f4/debug.xcresult",
+          "-only-testing:StructuraTests/CurrentPlacementTests",
+          "-only-testing:StructuraTests/EntityPlacementWorkflowTests",
+          "-only-testing:StructuraTests/PinnedPlacementWorkflowTests",
+          "-only-testing:StructuraTests/StampPlacementTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T163646.873890Z-4398f4/tests.log",
+        "storage": {
+          "free_bytes": 135620894720,
+          "build_bytes": 14900944896,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 15200,
+        "seconds": 18.514,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 22,
+          "passedTests": 22,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T163646.873890Z-4398f4/debug.xcresult"
+      }
+    ],
+    "started_utc": "20261110T163646.873890Z",
+    "source_sha256": "91297f274a55abb9f9c1e947d80def5d5f1de7e04cbc698be64a3750bc05552a",
+    "directory": "<PROJECT>/build/dev/runs/20261110T163646.873890Z-4398f4",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 31.61,
+    "exit_code": 0
+  },
+  "entity_bounds_regression": {
+    "owner": "Structura dev runner",
+    "command": "test ClipboardPreflightTests/testInvalidClipboardStopsBeforeStructureGrowthReadsOrWorldHeight",
+    "status": "failed",
+    "pid": 15257,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.ClipboardPreflightTests/testInvalidClipboardStopsBeforeStructureGrowthReadsOrWorldHeight"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T163952.695922Z-e79151/package-tests.log",
+        "storage": {
+          "free_bytes": 135616540672,
+          "build_bytes": 14900891648,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 15265,
+        "seconds": 7.366,
+        "exit_code": 1,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 1,
+          "passedTests": 0,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "assertionFailures": 4,
+          "testFailures": [
+            {
+              "testIdentifierString": "-[DocumentTests.ClipboardPreflightTests testInvalidClipboardStopsBeforeStructureGrowthReadsOrWorldHeight]",
+              "failureText": "Test case failed; see full log"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T163952.695922Z",
+    "source_sha256": "b91af1c384b55c59154141ebd810a8e714ba23890e71eb0739f0637b32fea657",
+    "directory": "<PROJECT>/build/dev/runs/20261110T163952.695922Z-e79151",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 7.62,
+    "exit_code": 1
+  },
+  "entity_bounds_reason": "A syntactically valid clipboard with an entity outside the edit selection still performed growth/height reads. Four I/O assertions failed after the first payload-only fix; moved the existing source-independent preparation block before I/O.",
+  "preflight_preparation_body": {
+    "sha256": "41efc21f9ce83737df2ac8996fe2089e7876061bd70fcbc8006e13fab6c8c4ea",
+    "body_unchanged": true,
+    "queue_calls_before": 1,
+    "queue_calls_after": 1,
+    "full_payload_scan_owner": "WorldDocument preparation; not EditLimits or per-column BlockFill"
+  },
+  "debug_final": {
+    "owner": "Structura dev runner",
+    "command": "test ClipboardPreflightTests RegionEditInputTests EditLimitsTests PreparedEditTests DocumentContextTests EntityRegionReplacementTests BlockEditKernelTests CurrentPlacementTests PinnedPlacementWorkflowTests StampPlacementTests EntityPlacementWorkflowTests",
+    "status": "passed",
+    "pid": 15522,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.BlockEditKernelTests|DocumentTests\\.ClipboardPreflightTests|DocumentTests\\.DocumentContextTests|DocumentTests\\.EditLimitsTests|DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.PreparedEditTests|DocumentTests\\.RegionEditInputTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T164300.181785Z-00c72c/package-tests.log",
+        "storage": {
+          "free_bytes": 135598649344,
+          "build_bytes": 14900920320,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 15531,
+        "seconds": 12.863,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 43,
+          "passedTests": 43,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T164300.181785Z-00c72c/debug.xcresult",
+          "-only-testing:StructuraTests/CurrentPlacementTests",
+          "-only-testing:StructuraTests/EntityPlacementWorkflowTests",
+          "-only-testing:StructuraTests/PinnedPlacementWorkflowTests",
+          "-only-testing:StructuraTests/StampPlacementTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T164300.181785Z-00c72c/tests.log",
+        "storage": {
+          "free_bytes": 135593504768,
+          "build_bytes": 14903025664,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 15995,
+        "seconds": 17.837,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 22,
+          "passedTests": 22,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T164300.181785Z-00c72c/debug.xcresult"
+      }
+    ],
+    "started_utc": "20261110T164300.181785Z",
+    "source_sha256": "4513b7162ef0d750bc020ba01f6c101cc66df2e8801843fd82d3440c414c34d9",
+    "directory": "<PROJECT>/build/dev/runs/20261110T164300.181785Z-00c72c",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 31.017,
+    "exit_code": 0
+  },
+  "review": {
+    "diff_check": "passed",
+    "local_links_checked": 985,
+    "broken_links": [],
+    "external_dependencies_added": false,
+    "downloaded_files": false,
+    "source_worlds_written": false,
+    "new_queues_or_caches": false
+  },
+  "release": {
+    "owner": "Structura dev runner",
+    "command": "test ClipboardPreflightTests RegionEditInputTests EditLimitsTests PreparedEditTests DocumentContextTests EntityRegionReplacementTests BlockEditKernelTests CurrentPlacementTests PinnedPlacementWorkflowTests StampPlacementTests EntityPlacementWorkflowTests --configuration Release",
+    "status": "passed",
+    "pid": 16103,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "DocumentTests\\.BlockEditKernelTests|DocumentTests\\.ClipboardPreflightTests|DocumentTests\\.DocumentContextTests|DocumentTests\\.EditLimitsTests|DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.PreparedEditTests|DocumentTests\\.RegionEditInputTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T164626.565679Z-002caa/package-tests.log",
+        "storage": {
+          "free_bytes": 135587471360,
+          "build_bytes": 14903336960,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 16111,
+        "seconds": 145.805,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 43,
+          "passedTests": 43,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T164626.565679Z-002caa/release.xcresult",
+          "-only-testing:StructuraTests/CurrentPlacementTests",
+          "-only-testing:StructuraTests/EntityPlacementWorkflowTests",
+          "-only-testing:StructuraTests/PinnedPlacementWorkflowTests",
+          "-only-testing:StructuraTests/StampPlacementTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T164626.565679Z-002caa/tests.log",
+        "storage": {
+          "free_bytes": 135578738688,
+          "build_bytes": 14904655872,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 16910,
+        "seconds": 311.778,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 22,
+          "passedTests": 22,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T164626.565679Z-002caa/release.xcresult"
+      }
+    ],
+    "started_utc": "20261110T164626.565679Z",
+    "source_sha256": "4513b7162ef0d750bc020ba01f6c101cc66df2e8801843fd82d3440c414c34d9",
+    "directory": "<PROJECT>/build/dev/runs/20261110T164626.565679Z-002caa",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 457.962,
+    "exit_code": 0
+  },
+  "asan": {
+    "owner": "Structura dev runner",
+    "command": "test ClipboardPreflightTests RegionEditInputTests PreparedEditTests DocumentContextTests CurrentPlacementTests --asan",
+    "status": "passed",
+    "pid": 17125,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.ClipboardPreflightTests|DocumentTests\\.DocumentContextTests|DocumentTests\\.PreparedEditTests|DocumentTests\\.RegionEditInputTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T165445.264180Z-4faf5b/package-tests.log",
+        "storage": {
+          "free_bytes": 135578808320,
+          "build_bytes": 14904758272,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 17135,
+        "seconds": 23.412,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 27,
+          "passedTests": 27,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T165445.264180Z-4faf5b/debug-asan.xcresult",
+          "-only-testing:StructuraTests/CurrentPlacementTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T165445.264180Z-4faf5b/tests.log",
+        "storage": {
+          "free_bytes": 135547203584,
+          "build_bytes": 14908936192,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 17612,
+        "seconds": 27.368,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 8,
+          "passedTests": 8,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T165445.264180Z-4faf5b/debug-asan.xcresult"
+      }
+    ],
+    "started_utc": "20261110T165445.264180Z",
+    "source_sha256": "4513b7162ef0d750bc020ba01f6c101cc66df2e8801843fd82d3440c414c34d9",
+    "directory": "<PROJECT>/build/dev/runs/20261110T165445.264180Z-4faf5b",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 51.106,
+    "exit_code": 0
+  },
+  "verified_current_sources": {
+    "debug_final": {
+      "source_sha256": "4513b7162ef0d750bc020ba01f6c101cc66df2e8801843fd82d3440c414c34d9",
+      "sources_unchanged": true,
+      "run": "<PROJECT>/build/dev/runs/20261110T164300.181785Z-00c72c",
+      "status": "passed",
+      "passed": 65
+    },
+    "release": {
+      "source_sha256": "4513b7162ef0d750bc020ba01f6c101cc66df2e8801843fd82d3440c414c34d9",
+      "sources_unchanged": true,
+      "run": "<PROJECT>/build/dev/runs/20261110T164626.565679Z-002caa",
+      "status": "passed",
+      "passed": 65
+    },
+    "asan": {
+      "source_sha256": "4513b7162ef0d750bc020ba01f6c101cc66df2e8801843fd82d3440c414c34d9",
+      "sources_unchanged": true,
+      "run": "<PROJECT>/build/dev/runs/20261110T165445.264180Z-4faf5b",
+      "status": "passed",
+      "passed": 35
+    }
+  },
+  "outcomes": [
+    "Clipboard dimensions reject invalid construction and later selection refinements at the proposal boundary.",
+    "Full clipboard validation and existing source-independent entity/object/mask preparation now complete before height or growth-source queries. The moved body hash is unchanged; worker dispatch count is unchanged.",
+    "Ten invalid inputs in 40 structure/world × prepare/direct cases leave reader/height counters zero and preserve bounds, revision, operation state and history.",
+    "A refusal preserves an existing redo branch; subsequent growing Prepare/Apply/Undo/Redo preserves typed block/entity foreign data and the original clipboard.",
+    "Existing Paste/Move/Stamp, entity replacement, sparse masks, context restrictions and prepared-edit acceptance remain positive controls."
+  ],
+  "limits": [
+    "This closes the described self-contained preflight ordering; other RegionEdit combinations and lifetime work remain open.",
+    "Column-specific validation still needs original source data and remains after those reads.",
+    "No full payload scan was added to GUI proposal checks or to per-column BlockFill. No new queues or caches.",
+    "No live input-to-present, peak-RSS or energy measurement, and no performance improvement claimed.",
+    "Full authorized plan remains active."
+  ],
+  "quick": {
+    "owner": "Structura dev runner",
+    "command": "check --quick",
+    "status": "passed",
+    "pid": 17678,
+    "steps": [
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T165619.588369Z-8658e7/repository-policy.log",
+        "pid": 17684,
+        "seconds": 0.032,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "source-format",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T165619.588369Z-8658e7/source-format.log",
+        "pid": 17686,
+        "seconds": 30.421,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T165619.588369Z-8658e7/architecture.log",
+        "pid": 19136,
+        "seconds": 6.933,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T165619.588369Z-8658e7/module-map.log",
+        "pid": 19141,
+        "seconds": 0.149,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T165619.588369Z-8658e7/tool-tests.log",
+        "pid": 19144,
+        "seconds": 18.868,
+        "exit_code": 0,
+        "tests": null
+      }
+    ],
+    "started_utc": "20261110T165619.588369Z",
+    "source_sha256": "4513b7162ef0d750bc020ba01f6c101cc66df2e8801843fd82d3440c414c34d9",
+    "directory": "<PROJECT>/build/dev/runs/20261110T165619.588369Z-8658e7",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 56.599,
+    "exit_code": 0
+  },
+  "checks_completed": {
+    "debug": {
+      "package": 43,
+      "hosted": 22,
+      "skipped": 0
+    },
+    "release": {
+      "package": 43,
+      "hosted": 22,
+      "skipped": 0
+    },
+    "asan": {
+      "package": 27,
+      "hosted": 8,
+      "skipped": 0
+    },
+    "quick": "passed",
+    "source_sha256": "4513b7162ef0d750bc020ba01f6c101cc66df2e8801843fd82d3440c414c34d9",
+    "source_snapshots_match": true
+  },
+  "goal_progress": {
+    "classification": "progress",
+    "full_goal_status": "active",
+    "completed_block": "K3: self-contained clipboard/entity preflight before height and growth-source reads",
+    "remaining": "Other RegionEdit variants, document lifetime, remaining CLEAN03/K5, gameplay/map and other open authorized queue items."
+  },
+  "retained": {
+    "diff_bytes": 219135,
+    "free_GiB": 125.89,
+    "build_GiB": 13.89,
+    "new_preflight_fixtures": "Virtual document readers and counters; no filesystem worlds created by the new tests.",
+    "existing_hosted_fixtures": "Temporary worlds removed by test defers.",
+    "successful_xcresults": "Removed by runner after compact summaries.",
+    "additional_source_trees_or_caches_created": false
+  }
+}

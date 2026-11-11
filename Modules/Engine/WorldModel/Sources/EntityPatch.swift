@@ -6,7 +6,7 @@ package struct EntityPatch: Sendable {
     package let scoped: Bool
     package var selected = false
 
-    package init(before: [NBT],after: [NBT],scoped: Bool,selected: Bool = false) {
+    package init(before: [NBT], after: [NBT], scoped: Bool, selected: Bool = false) {
         self.before = before
         self.after = after
         self.scoped = scoped
@@ -20,8 +20,9 @@ package struct EntityPatch: Sendable {
             guard roots == before else { throw WorldError.invalid(reason) }
             return after
         }
-        guard let current = EntityIdentity.indexed(roots),let expected = EntityIdentity.indexed(before),
-              let replacements = EntityIdentity.indexed(after) else { throw WorldError.invalid(reason) }
+        guard let current = EntityIdentity.indexed(roots), let expected = EntityIdentity.indexed(before),
+            let replacements = EntityIdentity.indexed(after)
+        else { throw WorldError.invalid(reason) }
         let touched = Set(expected.keys).union(replacements.keys)
         for identity in touched where current[identity] != expected[identity] { throw WorldError.invalid(reason) }
         var result: [NBT] = []
@@ -29,7 +30,9 @@ package struct EntityPatch: Sendable {
             let identity = EntityIdentity(node)!
             if touched.contains(identity) {
                 if let replacement = replacements[identity] { result.append(replacement) }
-            } else { result.append(node) }
+            } else {
+                result.append(node)
+            }
         }
         for node in after where current[EntityIdentity(node)!] == nil { result.append(node) }
         guard EntityIdentity.indexed(result) != nil else { throw WorldError.invalid(reason) }
@@ -39,8 +42,9 @@ package struct EntityPatch: Sendable {
 
     private func replacingSelected(in roots: [NBT]) throws -> [NBT] {
         let reason = "The selected entity changed. Nothing was applied; select it again"
-        guard before.count == 1,after.count <= 1 else { throw WorldError.invalid(reason) }
-        let original = before[0],identity = EntityIdentity(original)
+        guard before.count == 1, after.count <= 1 else { throw WorldError.invalid(reason) }
+        let original = before[0]
+        let identity = EntityIdentity(original)
         var matches = 0
         func replace(_ node: NBT) throws -> NBT? {
             if identity.map({ EntityIdentity(node) == $0 }) ?? (node == original) {
@@ -48,8 +52,8 @@ package struct EntityPatch: Sendable {
                 matches += 1
                 return after.first
             }
-            guard case .compound(var fields) = node,let passengers = fields["Passengers"] else { return node }
-            fields["Passengers"] = .list(type: 10,try passengers.compounds("Passengers").compactMap(replace))
+            guard case .compound(var fields) = node, let passengers = fields["Passengers"] else { return node }
+            fields["Passengers"] = .list(type: 10, try passengers.compounds("Passengers").compactMap(replace))
             return .compound(fields)
         }
         let result = try roots.compactMap(replace)

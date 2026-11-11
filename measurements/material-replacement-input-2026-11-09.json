@@ -1,0 +1,461 @@
+{
+  "date": "2026-11-09",
+  "block": "K3 — validated Material Replace input",
+  "status": "passed",
+  "decision": "docs/decisions/0501-validated-material-replacement-input.md",
+  "implementation": [
+    "RegionEdit.materialReplacement is private(set); replacingMaterial(with:) returns an input checked by the single validateBlockInput owner.",
+    "BlockFill rechecks after mutable refinements; native schema, NBT and source validation remain in preparation.",
+    "Editing sets shape/cells before Material construction and reports rejected action and selection without column reading.",
+    "No payload, dense-loop or palette/cell-path changes and no claimed speedup."
+  ],
+  "snapshot": {
+    "patch": {
+      "path": "measurements/material-replacement-input-2026-11-09.patch",
+      "bytes": 230866,
+      "sha256": "421ecfbec2b0e6e7c33241df6541fa05242e1bedcf5ec72f456579d39ee13cdc"
+    },
+    "scope": "Current worktree diff against HEAD includes inherited uncommitted changes. Before hashes distinguish the starting content; unrelated paths were not staged, committed or overwritten.",
+    "files": [
+      {
+        "path": "Modules/Engine/Voxel/Sources/RegionEdit.swift",
+        "before": "8e2f977d14441768afc6594baab1f820ac974bc02680ed929bd8398fa7c562b8",
+        "sha256": "b9486d95382f3a5999e4e9abaae63ef1344994a8cb400dcc31ae7d2dc7d86a70"
+      },
+      {
+        "path": "Modules/Engine/Voxel/Sources/BlockFill.swift",
+        "before": "4b5dca52d6dd37a0aac82f65f421807fd0641bd678ba71637f5e3fef59f973dc",
+        "sha256": "237ff6b1d7762ede533c6ab5709154910b934e2ba5823a9903f87d6412d112e2"
+      },
+      {
+        "path": "Modules/Features/Editing/Sources/EditingSession.swift",
+        "before": "03426bbafbd1141fd7ceebf5d8d8b084abb4b2bc7663c8acc3ba9ad4b472d451",
+        "sha256": "e27d7f328e991538bc84b1c87e6db5ed3ffdf137abe61def94ee9bbfca52dbe8"
+      },
+      {
+        "path": "Modules/Engine/Voxel/Tests/MaterialFillTests.swift",
+        "before": "9cfacdb1f524d125cd064fe70e9e93055345222a6134aad2f83042d9a37fc86b",
+        "sha256": "524f8e98b8e00889c1668df57060bd4406004868d4c85c764194e790c43d48e6"
+      },
+      {
+        "path": "Modules/Engine/WorldFiles/Tests/MaterialReplaceWorldTests.swift",
+        "before": "d01d06df6f37960d878139106a4bbea1d8833fbf926aa10e7e15d6bf7b5042c7",
+        "sha256": "f192752214bda61f6bd5f3c0b5e184e5bcdcc387bc8923f84d535c1e715f52bf"
+      },
+      {
+        "path": "Modules/Engine/WorldFiles/Tests/WorldSavePreservationTests.swift",
+        "before": "0705c5e8cf809ca99df7a010e2e6bf53e7dd2f59f4f571510d0eb6124ee3694e",
+        "sha256": "f33e6bb2fe8662a51fe5aa3baa48cbb4ddd68f13cef00938cb7fc91c89e129b1"
+      },
+      {
+        "path": "Modules/TestSupport/SaveWorldFixture.swift",
+        "before": "d081ed46c00267b71e10ad0df959dedbc1d0cb911598facc9e9028fea358aa43",
+        "sha256": "4ab16b160a50fa00ea0647136c1d0ad5089fdf8eaf5bfca67fc80b28f7a98a68"
+      },
+      {
+        "path": "Modules/Shell/Tests/PatternExpansionTests.swift",
+        "before": "bd286a5d39ca00dfe835eddce92deb1600bb27f126b78456c96d55852d0e518e",
+        "sha256": "17b94e00120ac8a0168a7a72a755c49ab6fe0dbf248f60cf4b88baa27b7a4dec"
+      },
+      {
+        "path": "Modules/Shell/Tests/ReplaceSelectionTests.swift",
+        "before": "d270ab5a3b77219b66475b9c2a8fe0dda053a57bc48729eee7c4122644f1a7f5",
+        "sha256": "25c08604d4ae2ef6ecf3f56582119cb904e057d3f777a1b87ea6cbd293bc4672"
+      },
+      {
+        "path": "Modules/Engine/Voxel/AGENTS.md",
+        "before": "abd86b22eb06fb6232ca8fcaac8d2e7c884ef9168b561556916e33012d9d7642",
+        "sha256": "e6a27d665b4990b4181f52aa2aaa6adde7b1d77ca16840d8ea4b9cabb20c581b"
+      }
+    ]
+  },
+  "verification": [
+    {
+      "command": "test MaterialFillTests MaterialReplaceWorldTests BlockEditKernelTests PairedPlacementTests WaterPlacementTests ReplaceSelectionTests LeafReplacementWorkflowTests PatternExpansionTests OperationIssueTests --configuration Debug",
+      "pid": 78198,
+      "status": "failed",
+      "seconds": 42.571,
+      "source_sha256": "fc19a4e5821722e76fc4bdfd6c75ffb390c292e9a63c691a8a4581234de2fb50",
+      "sources_unchanged": true,
+      "reason": null,
+      "report": "build/dev/runs/20261109T081319.807417Z-6b5be9/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 78209,
+          "status": "failed",
+          "seconds": 42.319,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 36,
+            "passedTests": 35,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 4,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[WorldFilesTests.MaterialReplaceWorldTests testMaterialReplacePreviewApplyUndoRedoSaveKeepsTypedContentsAndNeighbors]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T081319.807417Z-6b5be9/package-tests.log",
+          "storage": {
+            "free_bytes": 153600724992,
+            "build_bytes": 14529773568,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    {
+      "command": "test MaterialFillTests MaterialReplaceWorldTests WorldSavePreservationTests BlockEditKernelTests PairedPlacementTests WaterPlacementTests ReplaceSelectionTests LeafReplacementWorkflowTests PatternExpansionTests OperationIssueTests --configuration Debug",
+      "pid": 78928,
+      "status": "failed",
+      "seconds": 5.778,
+      "source_sha256": "7969b5f3604fa83bd7c57b902d440e9385bd97df6abb08829b4cabc820860dfe",
+      "sources_unchanged": true,
+      "reason": null,
+      "report": "build/dev/runs/20261109T081847.464396Z-cc8d67/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 78940,
+          "status": "failed",
+          "seconds": 5.524,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T081847.464396Z-cc8d67/package-tests.log",
+          "storage": {
+            "free_bytes": 153577521152,
+            "build_bytes": 14530572288,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    {
+      "command": "test MaterialFillTests MaterialReplaceWorldTests WorldSavePreservationTests BlockEditKernelTests PairedPlacementTests WaterPlacementTests ReplaceSelectionTests LeafReplacementWorkflowTests PatternExpansionTests OperationIssueTests --configuration Debug",
+      "pid": 79066,
+      "status": "failed",
+      "seconds": 82.384,
+      "source_sha256": "f6ef65e78aa945d23b4eeff9f53c24bbfe80329aace715e72ddffd4136506eed",
+      "sources_unchanged": true,
+      "reason": null,
+      "report": "build/dev/runs/20261109T082028.416519Z-52024f/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 79077,
+          "status": "passed",
+          "seconds": 17.609,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T082028.416519Z-52024f/package-tests.log",
+          "storage": {
+            "free_bytes": 153575325696,
+            "build_bytes": 14530609152,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 79496,
+          "status": "failed",
+          "seconds": 64.432,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 24,
+            "passedTests": 19,
+            "failedTests": 5,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 22,
+                "testIdentifierString": "ReplaceSelectionTests/testAllAndAirUseTheSharedPreviewImmediateAndSingleUndoWithoutWritingTheSource()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ReplaceSelectionTests/testAllAndAirUseTheSharedPreviewImmediateAndSingleUndoWithoutWritingTheSource",
+                "testName": "testAllAndAirUseTheSharedPreviewImmediateAndSingleUndoWithoutWritingTheSource()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"4\") is not equal to (\"1\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 8,
+                "testIdentifierString": "PatternExpansionTests/testExpansionCanReturnToZeroAndReverseBeforeItsOnlyCommit()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PatternExpansionTests/testExpansionCanReturnToZeroAndReverseBeforeItsOnlyCommit",
+                "testName": "testExpansionCanReturnToZeroAndReverseBeforeItsOnlyCommit()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"2\") is not equal to (\"1\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 11,
+                "testIdentifierString": "PatternExpansionTests/testOneBlockDragsOnALargeSelectionAddOnlyTheRequestedLayerWithOneUndo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PatternExpansionTests/testOneBlockDragsOnALargeSelectionAddOnlyTheRequestedLayerWithOneUndo",
+                "testName": "testOneBlockDragsOnALargeSelectionAddOnlyTheRequestedLayerWithOneUndo()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"2\") is not equal to (\"1\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 20,
+                "testIdentifierString": "PatternExpansionTests/testSingleChestExpandsAlongEverySignedAxisWithOneUndoRedo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PatternExpansionTests/testSingleChestExpandsAlongEverySignedAxisWithOneUndoRedo",
+                "testName": "testSingleChestExpandsAlongEverySignedAxisWithOneUndoRedo()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional(\"Select Chest\")\") is not equal to (\"Optional(\"Expand\")\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 21,
+                "testIdentifierString": "PatternExpansionTests/testViewportCirclesAreVisiblePickableAndSeparateFromMoveArrows()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PatternExpansionTests/testViewportCirclesAreVisiblePickableAndSeparateFromMoveArrows",
+                "testName": "testViewportCirclesAreVisiblePickableAndSeparateFromMoveArrows()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T082028.416519Z-52024f/tests.log",
+          "storage": {
+            "free_bytes": 153572691968,
+            "build_bytes": 14530637824,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    {
+      "command": "test MaterialFillTests MaterialReplaceWorldTests WorldSavePreservationTests BlockEditKernelTests PairedPlacementTests WaterPlacementTests ReplaceSelectionTests LeafReplacementWorkflowTests PatternExpansionTests OperationIssueTests --configuration Debug",
+      "pid": 79762,
+      "status": "passed",
+      "seconds": 26.974,
+      "source_sha256": "d6ed8d91d743976e1f20620394a1bebf00450a3e5642d340413639331c0ab373",
+      "sources_unchanged": true,
+      "reason": null,
+      "report": "build/dev/runs/20261109T082624.146525Z-4bae19/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 79773,
+          "status": "passed",
+          "seconds": 9.653,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T082624.146525Z-4bae19/package-tests.log",
+          "storage": {
+            "free_bytes": 153401221120,
+            "build_bytes": 14598688768,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 79925,
+          "status": "passed",
+          "seconds": 17.021,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T082624.146525Z-4bae19/tests.log",
+          "storage": {
+            "free_bytes": 153399947264,
+            "build_bytes": 14598713344,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    {
+      "command": "test MaterialFillTests MaterialReplaceWorldTests WorldSavePreservationTests BlockEditKernelTests PairedPlacementTests WaterPlacementTests ReplaceSelectionTests LeafReplacementWorkflowTests PatternExpansionTests OperationIssueTests --configuration Release",
+      "pid": 79997,
+      "status": "passed",
+      "seconds": 527.885,
+      "source_sha256": "d6ed8d91d743976e1f20620394a1bebf00450a3e5642d340413639331c0ab373",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261109T083029.510331Z-8214bd/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 80007,
+          "status": "passed",
+          "seconds": 144.055,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T083029.510331Z-8214bd/package-tests.log",
+          "storage": {
+            "free_bytes": 153404104704,
+            "build_bytes": 14598893568,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 80654,
+          "status": "passed",
+          "seconds": 383.352,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T083029.510331Z-8214bd/tests.log",
+          "storage": {
+            "free_bytes": 153397747712,
+            "build_bytes": 14601736192,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 81092,
+      "status": "passed",
+      "seconds": 50.629,
+      "source_sha256": "d6ed8d91d743976e1f20620394a1bebf00450a3e5642d340413639331c0ab373",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261109T084152.086092Z-37b135/run.json",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 81101,
+          "status": "passed",
+          "seconds": 0.032,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T084152.086092Z-37b135/repository-policy.log",
+          "storage": null
+        },
+        {
+          "name": "source-format",
+          "pid": 81105,
+          "status": "passed",
+          "seconds": 26.596,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T084152.086092Z-37b135/source-format.log",
+          "storage": null
+        },
+        {
+          "name": "architecture",
+          "pid": 82605,
+          "status": "passed",
+          "seconds": 6.756,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T084152.086092Z-37b135/architecture.log",
+          "storage": null
+        },
+        {
+          "name": "module-map",
+          "pid": 82610,
+          "status": "passed",
+          "seconds": 0.131,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T084152.086092Z-37b135/module-map.log",
+          "storage": null
+        },
+        {
+          "name": "tool-tests",
+          "pid": 82611,
+          "status": "passed",
+          "seconds": 16.929,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T084152.086092Z-37b135/tool-tests.log",
+          "storage": null
+        }
+      ]
+    }
+  ],
+  "compiler": {
+    "command_prefix": [
+      "xcrun swiftc",
+      "-typecheck",
+      "-swift-version",
+      "6",
+      "-warnings-as-errors",
+      "-module-name",
+      "RegionMaterialAPIProbe",
+      "-package-name",
+      "modules",
+      "-target",
+      "arm64-apple-macosx15.0",
+      "-sdk",
+      "MacOSX27.0.sdk",
+      "-I",
+      "build/dev/derived/swift-debug/out/Products/Debug",
+      "-I",
+      "Modules/Engine/RenderStyle/include",
+      "-module-cache-path",
+      "build/dev/derived/swift-debug/out/ModuleCache.noindex"
+    ],
+    "temporary_source_file": "build/dev/region-material-api-ps3v0ezr/Probe.swift",
+    "temporary_sources_removed": true,
+    "examples": [
+      {
+        "name": "validated-builder",
+        "passed": true,
+        "pid": 79987,
+        "exit_code": 0,
+        "source": "import Voxel\nimport WorldModel\nfunc check(_ edit: RegionEdit, _ target: BlockState) throws -> RegionEdit { try edit.replacingMaterial(with: target) }\n",
+        "source_sha256": "bf6f4a7e81f3c2da36f78db0f6429383d0d631e8b40cfe77efc82e061c36c93a"
+      },
+      {
+        "name": "private-setter",
+        "passed": true,
+        "pid": 79989,
+        "exit_code": 1,
+        "source": "import Voxel\nimport WorldModel\nfunc check(_ edit: inout RegionEdit, _ target: BlockState) { edit.materialReplacement = target }\n",
+        "source_sha256": "49711bda026493d3ff60cdb5ca01163dbbb7abef85602596777300bff59f0579",
+        "diagnostics": "cannot assign to property: 'materialReplacement' setter is inaccessible"
+      }
+    ]
+  },
+  "resolved_failures": [
+    "The old MaterialReplaceWorldTests compared neighbour payload bytes despite accepted neighbour relighting. Exact whole-NBT expected data now belongs to SaveWorldFixture and differs only in saved light fields.",
+    "One intermediate test compilation was missing try on the expected-NBT expression; fixed before verification.",
+    "PatternExpansionTests used combined editor history to count content edits; assertions now query WorldDocument while all data and Undo/Redo checks remain.",
+    "ReplaceSelectionTests tried to change Preview/Immediate while Preview was active. It now asserts that refusal and selects Immediate before the next action."
+  ],
+  "boundaries": [
+    "This closes the Material Replace construction variant, not every RegionEdit combination.",
+    "Malformed data, mixed versions, quarantine, unsupported schemes and source conflicts still reject before mutation.",
+    "ASan was not repeated for this parameter/API-only block: no storage layout, manual memory or computational loop changed; Debug/Release and compiler checks cover the changed contract."
+  ],
+  "resources": {
+    "free_bytes_after": 153190400000,
+    "build_bytes_after": 14656077824,
+    "parallel_build_jobs": 2,
+    "extra_code_copies": 0
+  }
+}

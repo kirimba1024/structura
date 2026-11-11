@@ -1,0 +1,254 @@
+{
+  "date": "2026-11-09",
+  "block": "K4 — document column state owner",
+  "status": "passed",
+  "decision": "docs/decisions/0498-document-column-state-owner.md",
+  "base_head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "implementation": [
+    "DocumentView owns Save version selection and selection of all eleven column dictionaries.",
+    "baselines and baselineDigests have private setters and are updated together by DocumentView.",
+    "Save carries the existing prepared DocumentView from the compute worker, preserving additive hashing and the time at which the current view is captured.",
+    "Dependency fixtures use actual prepared baselines instead of writing synthetic baseline digests independently."
+  ],
+  "snapshot": {
+    "patch": {
+      "path": "measurements/document-column-state-2026-11-09.patch",
+      "bytes": 23506,
+      "sha256": "00b86e86ea31b6874217fe269bb02caf85d961e2a43efc4f61e0e0daa24319e2"
+    },
+    "scope": "Current worktree diff of touched source paths against HEAD includes inherited uncommitted changes; before hashes identify this block's starting content. Unrelated paths were not staged, committed or overwritten.",
+    "files": [
+      {
+        "path": "Modules/Engine/Document/Sources/DocumentState.swift",
+        "before": "6ea86f79608954930d52b1a8e7e70f112cea3f59dd5b5d4122856fa8e7d68c64",
+        "sha256": "952a7ceec343516f42c0d469e35f59fb667df387ea99a392f4091783b1f920d4"
+      },
+      {
+        "path": "Modules/Engine/Document/Sources/DocumentSave.swift",
+        "before": "3b1e47631f525c2ce881608dce6b1b562b7bd0544bdf76265f011af41bd9dde7",
+        "sha256": "f7bf6ff7477e406e8dde3efbd32bfdc5cb6c9f796ed5809cedaff049e195be65"
+      },
+      {
+        "path": "Modules/Engine/Document/AGENTS.md",
+        "before": "2987ea310c68defedaa771efdb91dd3778455fc3f3d5f8fb4e5074cd0ca59cf9",
+        "sha256": "1b32dc2cd1192668550d65661a972b26f3e0cc82709bd4c3db19b8a0aeffa2b0"
+      },
+      {
+        "path": "Modules/Engine/Document/Tests/DocumentDependencyTests.swift",
+        "before": "f3621a7c06f373410fc26b9d17c2f27a4e419d9f994b01a2c23bb4c0c09b5532",
+        "sha256": "47190dfcbe2458cfc966a296d48c430e376735d39b334fce8a9d251e03e0e315"
+      }
+    ]
+  },
+  "verification": [
+    {
+      "command": "test Document DocumentSequenceTests SaveTests SaveRetryTests DocumentHistoryTests --configuration Debug",
+      "pid": 69553,
+      "status": "passed",
+      "seconds": 187.894,
+      "source_sha256": "c20bcd5f0e5a77c80e0ad7abbd99d71b60146ec1e7a6d6c176ae6fee35b00426",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261109T071508.338255Z-2631d7/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 69565,
+          "status": "passed",
+          "seconds": 110.267,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 157,
+            "passedTests": 157,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T071508.338255Z-2631d7/package-tests.log",
+          "storage": {
+            "free_bytes": 153650659328,
+            "build_bytes": 14534438912,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 70454,
+          "status": "passed",
+          "seconds": 77.321,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T071508.338255Z-2631d7/tests.log",
+          "storage": {
+            "free_bytes": 153613053952,
+            "build_bytes": 14551494656,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Document DocumentSequenceTests SaveTests SaveRetryTests DocumentHistoryTests --configuration Release",
+      "pid": 70756,
+      "status": "passed",
+      "seconds": 369.161,
+      "source_sha256": "c20bcd5f0e5a77c80e0ad7abbd99d71b60146ec1e7a6d6c176ae6fee35b00426",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261109T071848.384191Z-7c23fb/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 70766,
+          "status": "passed",
+          "seconds": 122.359,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 157,
+            "passedTests": 157,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T071848.384191Z-7c23fb/package-tests.log",
+          "storage": {
+            "free_bytes": 153609560064,
+            "build_bytes": 14551842816,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 71279,
+          "status": "passed",
+          "seconds": 246.438,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T071848.384191Z-7c23fb/tests.log",
+          "storage": {
+            "free_bytes": 153603366912,
+            "build_bytes": 14551883776,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    {
+      "command": "test DocumentBaselineTests DocumentDigestTests DocumentDependencyTests --asan",
+      "pid": 71428,
+      "status": "passed",
+      "seconds": 90.606,
+      "source_sha256": "c20bcd5f0e5a77c80e0ad7abbd99d71b60146ec1e7a6d6c176ae6fee35b00426",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261109T072610.308173Z-6c6ac9/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 71439,
+          "status": "passed",
+          "seconds": 90.348,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 16,
+            "passedTests": 16,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T072610.308173Z-6c6ac9/package-tests.log",
+          "storage": {
+            "free_bytes": 153583632384,
+            "build_bytes": 14568980480,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 72398,
+      "status": "passed",
+      "seconds": 50.287,
+      "source_sha256": "c20bcd5f0e5a77c80e0ad7abbd99d71b60146ec1e7a6d6c176ae6fee35b00426",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261109T073044.725116Z-c9b266/run.json",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 72406,
+          "status": "passed",
+          "seconds": 0.033,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T073044.725116Z-c9b266/repository-policy.log",
+          "storage": null
+        },
+        {
+          "name": "source-format",
+          "pid": 72410,
+          "status": "passed",
+          "seconds": 26.507,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T073044.725116Z-c9b266/source-format.log",
+          "storage": null
+        },
+        {
+          "name": "architecture",
+          "pid": 73823,
+          "status": "passed",
+          "seconds": 6.616,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T073044.725116Z-c9b266/architecture.log",
+          "storage": null
+        },
+        {
+          "name": "module-map",
+          "pid": 73833,
+          "status": "passed",
+          "seconds": 0.13,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T073044.725116Z-c9b266/module-map.log",
+          "storage": null
+        },
+        {
+          "name": "tool-tests",
+          "pid": 73836,
+          "status": "passed",
+          "seconds": 16.817,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T073044.725116Z-c9b266/tool-tests.log",
+          "storage": null
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    "First planned K4 API/ownership block only; no ColumnOverlay packing, new cache, per-cell object or claimed speedup.",
+    "Different dictionary key sets retain their meanings; no equality invariant was added across all eleven maps.",
+    "This does not close the entire maint:M3 lifetime work.",
+    "No changes to GUI, GPU, Minecraft mods, user worlds or downloaded inputs."
+  ],
+  "resources": {
+    "free_bytes_after": 153190400000,
+    "build_bytes_after": 14578380800,
+    "parallel_build_jobs": 2,
+    "extra_code_copies": 0
+  }
+}

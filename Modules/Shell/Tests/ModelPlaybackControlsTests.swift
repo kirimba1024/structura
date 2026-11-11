@@ -1,5 +1,4 @@
 import AppKit
-import CoreText
 import Editing
 import Formats
 import PixelUI
@@ -26,10 +25,10 @@ import XCTest
         await editing.waitForSelection()
         for width in [304.0, 320.0] {
             session.modelPlayback.select(.still)
-            let host = makeHost(ModelPlaybackControls(session: session, editing: editing, idleAvailable: true, reduceMotion: false), width: width, height: 36)
+            let host = makeHost(ModelPlaybackControls(session: session, editing: editing, idleAvailable: true, reduceMotion: false), width: width, height: 76)
             try await settle(host)
             let menu = try animationMenu(host)
-            XCTAssertEqual(menu.itemTitles, ["Still", "Idle", "Hurt"])
+            XCTAssertEqual(menu.itemTitles, ["Still", "Idle", "Walk", "Hurt", "Death"])
             choose("Idle", in: menu)
             try await settle(host)
             XCTAssertEqual(session.modelPlayback.clip, .idle)
@@ -54,7 +53,7 @@ import XCTest
                 XCTAssertGreaterThanOrEqual(frame.minX, -0.5)
                 XCTAssertLessThanOrEqual(frame.maxX, width + 0.5)
                 XCTAssertGreaterThanOrEqual(frame.minY, -0.5)
-                XCTAssertLessThanOrEqual(frame.maxY, 36.5)
+                XCTAssertLessThanOrEqual(frame.maxY, 76.5)
             }
             XCTAssertEqual(menu.bounds.height, 28, accuracy: 0.5)
             try save(host, name: "animation-controls-\(Int(width))-hurt")
@@ -63,7 +62,7 @@ import XCTest
             XCTAssertEqual(session.modelPlayback.clip, .still)
             XCTAssertEqual(menu.titleOfSelectedItem, "Still")
             editing.select(first)
-            let reduced = makeHost(ModelPlaybackControls(session: session, editing: editing, idleAvailable: true, reduceMotion: true), width: width, height: 36)
+            let reduced = makeHost(ModelPlaybackControls(session: session, editing: editing, idleAvailable: true, reduceMotion: true), width: width, height: 76)
             try await settle(reduced)
             let reducedMenu = try animationMenu(reduced)
             XCTAssertEqual(reducedMenu.itemTitles, ["Still"])
@@ -73,7 +72,7 @@ import XCTest
             try save(reduced, name: "animation-controls-\(Int(width))-reduced")
         }
         session.modelPlayback.select(.still)
-        let limited = makeHost(ModelPlaybackControls(session: session, editing: editing, idleAvailable: false, reduceMotion: false), width: 304, height: 36)
+        let limited = makeHost(ModelPlaybackControls(session: session, editing: editing, idleAvailable: false, reduceMotion: false), width: 304, height: 76)
         try await settle(limited)
         XCTAssertEqual(try animationMenu(limited).itemTitles, ["Still", "Hurt"])
         XCTAssertTrue(hints(limited).contains { $0.accessibilityHelp()?.contains("no supported idle animation") == true })
@@ -81,14 +80,14 @@ import XCTest
         editing.select(try XCTUnwrap(WorldEntity.read(.list(type: 10, [itemData])).first))
         try await settle(limited)
         XCTAssertEqual(try animationMenu(limited).itemTitles, ["Still"])
-        XCTAssertTrue(hints(limited).contains { $0.accessibilityHelp()?.contains("needs saved health data") == true })
+        XCTAssertTrue(hints(limited).contains { $0.accessibilityHelp()?.contains("no supported creature animation") == true })
         XCTAssertFalse(editing.statusModel.isDirty)
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertTrue(editing.statusModel.history.entries.allSatisfy { !$0.canInspect && !$0.countsBlocks })
         XCTAssertEqual(try Data(contentsOf: fixture.file), source)
         await session.shutdown()
     }
 
-    func testExplicitLargeModelKeepsItsNativeMenuAndHurtAddress() async throws {
+    func testSelectedEntityUsesTheCommonSceneControlsInsideASchematic() async throws {
         let prepared = try livingFixture()
         let fixture = prepared.fixture
         defer { fixture.remove() }
@@ -107,17 +106,18 @@ import XCTest
         editing.projections.mode = .model
         await editing.projections.waitUntilIdle()
         XCTAssertNotNil(editing.projections.model)
+        session.sceneAnimation.prepare(in: session)
+        await session.sceneAnimation.work.wait()
+        XCTAssertNotNil(session.sceneAnimation.target, session.sceneAnimation.failure ?? "No selected entity target")
         session.modelPlayback.select(.still)
-        let view = AnyView(ModelStudyWorkspace(session: session, editing: editing, projections: editing.projections))
-        let host = makeHost(view, width: 1040, height: 480)
+        let host = makeHost(SceneEntityAnimationPanel(session: session, editing: editing), width: 320, height: 240)
         try await settle(host)
         let menu = try animationMenu(host)
         if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             XCTAssertEqual(menu.itemTitles, ["Still"])
             XCTAssertFalse(menu.isEnabled)
-
         } else {
-            XCTAssertEqual(menu.itemTitles, ["Still", "Idle", "Hurt"])
+            XCTAssertEqual(menu.itemTitles, ["Still", "Idle", "Walk", "Hurt", "Death"])
             XCTAssertFalse(
                 hints(host).contains {
                     $0.accessibilityHelp()?.hasPrefix("Hurt reaction\n") == true || $0.accessibilityHelp()?.hasPrefix("Idle animation\n") == true
@@ -130,12 +130,18 @@ import XCTest
             XCTAssertEqual(menu.titleOfSelectedItem, "Hurt")
             let sliders = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Animation position\n") == true }
             XCTAssertEqual(sliders.count, 1)
-            try save(host, name: "animation-controls-large-model")
-
+            try save(host, name: "animation-controls-selected-entity")
+            session.clearSelection()
+            await editing.waitForSelection()
+            try await settle(host)
+            XCTAssertEqual(menu.itemTitles, ["Still"])
+            XCTAssertEqual(session.modelPlayback.clip, .still)
+            XCTAssertFalse(session.modelPlayback.isAnimating(in: editing))
+            editing.select(entity)
         }
         XCTAssertEqual(editing.selectedEntity?.data, entity.data)
         XCTAssertFalse(editing.statusModel.isDirty)
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertTrue(editing.statusModel.history.entries.allSatisfy { !$0.canInspect && !$0.countsBlocks })
         XCTAssertEqual(try Data(contentsOf: fixture.file), source)
         await root.shutdown()
     }
@@ -152,7 +158,6 @@ import XCTest
         return (fixture, try WorldEntity.read(.list(type: 10, value.entities ?? [])))
     }
     private func makeHost<V: View>(_ view: V, width: Double, height: Double) -> NSHostingView<AnyView> {
-        if let font = PixelUI.bundle.url(forResource: "Monocraft", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil) }
         let host = NSHostingView(
             rootView: AnyView(view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle())))
         host.appearance = NSAppearance(named: .aqua)

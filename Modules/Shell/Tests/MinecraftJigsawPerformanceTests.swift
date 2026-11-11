@@ -7,7 +7,9 @@ import XCTest
 
 final class MinecraftJigsawPerformanceTests: XCTestCase {
     func testLocalCatalogCopyAndWriteCosts() throws {
-        guard let output = ProcessInfo.processInfo.environment["STRUCTURA_JIGSAW_IMPORT_MEASUREMENTS"] else { throw XCTSkip("Explicit local Jigsaw import measurement") }
+        guard let output = ProcessInfo.processInfo.environment["STRUCTURA_JIGSAW_IMPORT_MEASUREMENTS"] else {
+            throw XCTSkip("Explicit local Jigsaw import measurement")
+        }
         let client = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar")
         let scratch = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: scratch) }
@@ -23,7 +25,7 @@ final class MinecraftJigsawPerformanceTests: XCTestCase {
                 records.append(.object(["id": .string(entry.id), "unavailable": .string(reason)]))
                 continue
             }
-            let record: JigsawJSON = try autoreleasepool {
+            let record: JigsawJSON = autoreleasepool {
                 let started = ProcessInfo.processInfo.systemUptime
                 do {
                     let project = try JigsawMinecraftExamples.project(entry.id, client: client, name: entry.title + " copy")
@@ -49,16 +51,22 @@ final class MinecraftJigsawPerformanceTests: XCTestCase {
                         "memory_after_copy": memoryJSON(memory),
                     ])
                 } catch {
-                    return .object(["id": .string(entry.id), "rejected": .string(error.localizedDescription), "check_ms": .number(Decimal((ProcessInfo.processInfo.systemUptime - started) * 1000))])
+                    return .object([
+                        "id": .string(entry.id), "rejected": .string(error.localizedDescription),
+                        "check_ms": .number(Decimal((ProcessInfo.processInfo.systemUptime - started) * 1000)),
+                    ])
                 }
             }
             records.append(record)
         }
         XCTAssertEqual(records.filter { $0.fields?["parts"] != nil }.count, 8)
         let result = JigsawJSON.object([
-            "scope": .string("One Release process; installed client, warm OS cache; catalog and each dependency copy include opening the JAR; writes use temporary copies. CPU preparation and process memory only, no live UI/frame/world claim."),
+            "scope": .string(
+                "One Release process; installed client, warm OS cache; catalog and each dependency copy include opening the JAR; writes use temporary copies. CPU preparation and process memory only, no live UI/frame/world claim."
+            ),
             "client_sha256": .string(digest.map { String(format: "%02x", $0) }.joined()), "catalog_ms": .number(Decimal(catalog * 1000)),
-            "memory_before": memoryJSON(initial), "memory_after_catalog": memoryJSON(afterCatalog), "memory_after_all_copies_released": memoryJSON(try XCTUnwrap(ProcessMemory.read()).fields),
+            "memory_before": memoryJSON(initial), "memory_after_catalog": memoryJSON(afterCatalog),
+            "memory_after_all_copies_released": memoryJSON(try XCTUnwrap(ProcessMemory.read()).fields),
             "examples": .array(records),
         ])
         let url = URL(fileURLWithPath: output)

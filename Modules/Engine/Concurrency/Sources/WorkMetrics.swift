@@ -10,23 +10,24 @@ package enum WorkOutcome: Sendable {
 
 package struct WorkDuration: Codable, Sendable {
     package init() {}
-    package static let bounds: [Double] = [0.1,0.25,0.5,1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192]
-    package private(set) var buckets = [Int](repeating: 0,count: bounds.count+1)
+    package static let bounds: [Double] = [0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192]
+    package private(set) var buckets = [Int](repeating: 0, count: bounds.count + 1)
     package private(set) var count = 0
     package private(set) var sumMilliseconds = 0.0
     package private(set) var maximumMilliseconds = 0.0
 
     package mutating func record(_ milliseconds: Double) {
-        guard milliseconds.isFinite,milliseconds >= 0 else { return }
-        var low = 0,high = Self.bounds.count
+        guard milliseconds.isFinite, milliseconds >= 0 else { return }
+        var low = 0
+        var high = Self.bounds.count
         while low < high {
-            let middle = (low+high)/2
-            if milliseconds <= Self.bounds[middle] { high = middle }
-            else { low = middle+1 }
+            let middle = (low + high) / 2
+            if milliseconds <= Self.bounds[middle] { high = middle } else { low = middle + 1 }
         }
-        buckets[low] += 1; count += 1
+        buckets[low] += 1
+        count += 1
         sumMilliseconds += milliseconds
-        maximumMilliseconds = max(maximumMilliseconds,milliseconds)
+        maximumMilliseconds = max(maximumMilliseconds, milliseconds)
     }
 }
 
@@ -45,7 +46,11 @@ package struct WorkMetrics: Codable, Sendable {
     package var waitingPeak = 0
     package var queue = WorkDuration()
     package var execution = WorkDuration()
-    package init(name: String, accepted: Int = 0, started: Int = 0, completed: Int = 0, failed: Int = 0, cancelled: Int = 0, rejected: Int = 0, cancelledWhileWaiting: Int = 0, cancellationRequests: Int = 0, profileSamples: Int = 0, cancellationRelease: WorkDuration = WorkDuration(), waitingPeak: Int = 0, queue: WorkDuration = WorkDuration(), execution: WorkDuration = WorkDuration()) {
+    package init(
+        name: String, accepted: Int = 0, started: Int = 0, completed: Int = 0, failed: Int = 0, cancelled: Int = 0, rejected: Int = 0,
+        cancelledWhileWaiting: Int = 0, cancellationRequests: Int = 0, profileSamples: Int = 0, cancellationRelease: WorkDuration = WorkDuration(),
+        waitingPeak: Int = 0, queue: WorkDuration = WorkDuration(), execution: WorkDuration = WorkDuration()
+    ) {
         self.name = name
         self.accepted = accepted
         self.started = started
@@ -73,7 +78,10 @@ package struct WorkReport: Codable, Sendable {
     package let profileJobsRemaining: Int
     package let profileActive: Bool
     package let categories: [WorkMetrics]
-    package init(mode: DiagnosticMode, running: Int, waiting: Int, categoryLimit: Int, timingSampleDenominator: Int, bucketUpperBoundsMilliseconds: [Double], profileJobsRemaining: Int, profileActive: Bool, categories: [WorkMetrics]) {
+    package init(
+        mode: DiagnosticMode, running: Int, waiting: Int, categoryLimit: Int, timingSampleDenominator: Int, bucketUpperBoundsMilliseconds: [Double],
+        profileJobsRemaining: Int, profileActive: Bool, categories: [WorkMetrics]
+    ) {
         self.mode = mode
         self.running = running
         self.waiting = waiting

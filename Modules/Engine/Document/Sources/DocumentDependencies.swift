@@ -1,6 +1,6 @@
+import Foundation
 import Voxel
 import WorldModel
-    import Foundation
 
 extension DocumentView {
     package func version(at address: ColumnAddress, sections: ClosedRange<Int>? = nil, entities: Bool = true)
@@ -17,10 +17,11 @@ extension DocumentView {
     package func dependencies(in bounds: BlockSelection, entities: Bool = true) -> DocumentDependencies {
         let lower = bounds.lower.column
         let upper = bounds.upper.column
-        let trackedCount = pageDigests.count+baselineDigests.count+created.count+quarantineDigests.count+(entities ? entityDigests.count : 0)
+        let trackedCount = pageDigests.count + baselineDigests.count + created.count + quarantineDigests.count + (entities ? entityDigests.count : 0)
         let addresses: Set<ColumnAddress>
-        if bounds.columnCount < trackedCount { addresses = Set(bounds.columns) }
-        else {
+        if bounds.columnCount < trackedCount {
+            addresses = Set(bounds.columns)
+        } else {
             var tracked = Set(pageDigests.keys).union(baselineDigests.keys).union(created.keys).union(quarantineDigests.keys)
             if entities { tracked.formUnion(entityDigests.keys) }
             addresses = tracked

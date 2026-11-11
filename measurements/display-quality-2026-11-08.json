@@ -1,0 +1,363 @@
+{
+  "status": "complete",
+  "date_local": "2026-11-08",
+  "decision": "0473",
+  "source_sha256": "c2ce5177d18938e2abc6da4f407bd70b4ea44e9056dafe6f58f23a4aa9ae83d0",
+  "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "scope": "Display entity geometry and explicit catalog preview errors",
+  "native_reference": {
+    "client": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "version": "1.21.1",
+    "data_version": 3955,
+    "sha1": "30c73b1c5da787909b2f73340419fdf13b9def88",
+    "matches_installed_metadata": true,
+    "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "inspected_classes": [
+      "gjy",
+      "gjy$b",
+      "gjy$c"
+    ],
+    "game_started": false,
+    "downloads": false,
+    "documentation": "https://www.minecraft.net/en-us/article/minecraft-snapshot-23w06a"
+  },
+  "regressions": [
+    "Row-major matrix and T*left_rotation*scale*right_rotation equivalence, external yaw, block corner/item center, zero scale and native block display visibility",
+    "Four billboard modes, disabled animation, picking, bounds, cache roundtrip, offscreen preview and trackpad parent rotation",
+    "Long text without silent truncation, wrapping, newlines, color/opacity, first component style inheritance and independent extra children",
+    "Malformed or unsupported display data reports an Issue and preserves the input NBT",
+    "Catalog mesh budget rejection, error presentation, canceled requests and successful recovery"
+  ],
+  "limits": [
+    "Text has an explicit 4096 scalar limit; dynamic components, custom fonts, obfuscated/underlined/strikethrough and see_through report Issues rather than claiming fidelity",
+    "Native semantics were checked against the installed client; no Minecraft window or screenshot comparison was run",
+    "The shared Debug/ASan/Release suites precede the final parent yaw fix; that final four-file source change has its own targeted Debug/ASan/Release checks"
+  ],
+  "checks": [
+    {
+      "command": "./dev test PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests PlayerCloseTests PlayerTransformLifetimeTests PendingInventorySaveTests SelectivePlayerHistoryTests NBTPreviewAcceptanceTests PreviewCommandFailureTests EditingCancellationTests AcceptedPreviewHandoffTests PreparedPreviewInspectionTests PreviewRotationTests PlacementBodyTests PlacementRayPreparationTests StampPreparationTests EditorInteractionHistoryTests BrushPreviewWorkflowTests EntityGroupWorkflowTests EntityDisplayTests EntityItemGeometryTests EntityRaycastTests SurfaceMaterialFlowTests DisplayCacheTests DisplayRenderingTests CatalogPreviewTests ResourceIconIdentityTests ResourceReferenceTextureTests/testRetirementBeforeThePublicExportTaskStartsDoesNotPresentInTheNewContext ObjectTests/testLooseItemsAndFallingBlocksUseTheirOwnGeometry PortalRenderingTests SessionOwnershipTests RenderMaterialReuseTests SelectionPreviewRegressionTests OperationLifecycleTests PreparedPreviewLifetimeTests ToolGestureCancellationTests PreparedEditWorkflowTests",
+      "pid": 5241,
+      "status": "passed",
+      "source_sha256": "68369ff758ce27b428f3a64307b2f91000a7ed7a5fab27f293bfc9562adfd10a",
+      "sources_unchanged": true,
+      "seconds": 70.723,
+      "run": "20261107T213113.380827Z-211eac",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 5250,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T213113.380827Z-211eac/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 25,
+            "passedTests": 25,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 5377,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T213113.380827Z-211eac/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 171,
+            "passedTests": 171,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "./dev test PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests NBTPreviewAcceptanceTests EditingCancellationTests PreviewCommandFailureTests AcceptedPreviewHandoffTests PreparedPreviewLifetimeTests DisplayRenderingTests CatalogPreviewTests DisplayCacheTests EntityDisplayTests ResourceReferenceTextureTests/testRetirementBeforeThePublicExportTaskStartsDoesNotPresentInTheNewContext SessionOwnershipTests RenderMaterialReuseTests --asan",
+      "pid": 5457,
+      "status": "passed",
+      "source_sha256": "68369ff758ce27b428f3a64307b2f91000a7ed7a5fab27f293bfc9562adfd10a",
+      "sources_unchanged": true,
+      "seconds": 90.628,
+      "run": "20261107T213244.523468Z-460e53",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 5465,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T213244.523468Z-460e53/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 5622,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T213244.523468Z-460e53/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 57,
+            "passedTests": 57,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "./dev test EntityDisplayTests/testComponentArraysInheritTheFirstStyleAndExtrasKeepTheParentStyle",
+      "pid": 5757,
+      "status": "passed",
+      "source_sha256": "ef807130040e9ac718efe458e6e48685e7fc686817759efd5fa780f4c4ea84e4",
+      "sources_unchanged": true,
+      "seconds": 18.906,
+      "run": "20261107T213537.004785Z-49d070",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 5765,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T213537.004785Z-49d070/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "./dev test EntityDisplayTests/testComponentArraysInheritTheFirstStyleAndExtrasKeepTheParentStyle --asan",
+      "pid": 6239,
+      "status": "passed",
+      "source_sha256": "ef807130040e9ac718efe458e6e48685e7fc686817759efd5fa780f4c4ea84e4",
+      "sources_unchanged": true,
+      "seconds": 30.453,
+      "run": "20261107T213619.067095Z-97f470",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 6249,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T213619.067095Z-97f470/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "./dev test PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests PlayerCloseTests PlayerTransformLifetimeTests PendingInventorySaveTests SelectivePlayerHistoryTests NBTPreviewAcceptanceTests PreviewCommandFailureTests EditingCancellationTests AcceptedPreviewHandoffTests PreparedPreviewInspectionTests PreviewRotationTests PlacementBodyTests PlacementRayPreparationTests StampPreparationTests EditorInteractionHistoryTests BrushPreviewWorkflowTests EntityGroupWorkflowTests EntityDisplayTests EntityItemGeometryTests EntityRaycastTests SurfaceMaterialFlowTests DisplayCacheTests DisplayRenderingTests CatalogPreviewTests ResourceIconIdentityTests ResourceReferenceTextureTests/testRetirementBeforeThePublicExportTaskStartsDoesNotPresentInTheNewContext ObjectTests/testLooseItemsAndFallingBlocksUseTheirOwnGeometry PortalRenderingTests SessionOwnershipTests RenderMaterialReuseTests SelectionPreviewRegressionTests OperationLifecycleTests PreparedPreviewLifetimeTests ToolGestureCancellationTests PreparedEditWorkflowTests PlacementBodyMeasurementsTests --configuration Release",
+      "pid": 8857,
+      "status": "passed",
+      "source_sha256": "ef807130040e9ac718efe458e6e48685e7fc686817759efd5fa780f4c4ea84e4",
+      "sources_unchanged": true,
+      "seconds": 627.44,
+      "run": "20261107T213842.924479Z-4b6896",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 8867,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T213842.924479Z-4b6896/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 26,
+            "passedTests": 26,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 9750,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T213842.924479Z-4b6896/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 172,
+            "passedTests": 172,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "./dev test DisplayRenderingTests PreviewRotationTests",
+      "pid": 11949,
+      "status": "passed",
+      "source_sha256": "c2ce5177d18938e2abc6da4f407bd70b4ea44e9056dafe6f58f23a4aa9ae83d0",
+      "sources_unchanged": true,
+      "seconds": 33.157,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T215905.895441Z-c55b51",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 11959,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T215905.895441Z-c55b51/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "seconds": 32.857
+        }
+      ]
+    },
+    {
+      "command": "./dev test DisplayRenderingTests PreviewRotationTests --asan",
+      "pid": 12081,
+      "status": "passed",
+      "source_sha256": "c2ce5177d18938e2abc6da4f407bd70b4ea44e9056dafe6f58f23a4aa9ae83d0",
+      "sources_unchanged": true,
+      "seconds": 43.36,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T220020.478015Z-ff1378",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 12170,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T220020.478015Z-ff1378/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "seconds": 43.046
+        }
+      ]
+    },
+    {
+      "command": "./dev test DisplayRenderingTests PreviewRotationTests --configuration Release",
+      "pid": 12314,
+      "status": "passed",
+      "source_sha256": "c2ce5177d18938e2abc6da4f407bd70b4ea44e9056dafe6f58f23a4aa9ae83d0",
+      "sources_unchanged": true,
+      "seconds": 288.52,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T220228.297388Z-1b1ccd",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 12325,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T220228.297388Z-1b1ccd/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "seconds": 288.154
+        }
+      ]
+    },
+    {
+      "command": "./dev check --quick",
+      "pid": 12626,
+      "status": "passed",
+      "source_sha256": "c2ce5177d18938e2abc6da4f407bd70b4ea44e9056dafe6f58f23a4aa9ae83d0",
+      "sources_unchanged": true,
+      "seconds": 51.737,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T220731.577870Z-361c70",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 12632,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T220731.577870Z-361c70/repository-policy.log",
+          "tests": null,
+          "seconds": 0.033
+        },
+        {
+          "name": "source-format",
+          "pid": 12634,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T220731.577870Z-361c70/source-format.log",
+          "tests": null,
+          "seconds": 28
+        },
+        {
+          "name": "architecture",
+          "pid": 13988,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T220731.577870Z-361c70/architecture.log",
+          "tests": null,
+          "seconds": 6.731
+        },
+        {
+          "name": "module-map",
+          "pid": 13992,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T220731.577870Z-361c70/module-map.log",
+          "tests": null,
+          "seconds": 0.173
+        },
+        {
+          "name": "tool-tests",
+          "pid": 13993,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T220731.577870Z-361c70/tool-tests.log",
+          "tests": null,
+          "seconds": 16.593
+        }
+      ]
+    }
+  ],
+  "review": {
+    "diff_check": "passed",
+    "final_source_snapshot_matches_quick": true
+  },
+  "resources": {
+    "runner_count": 1,
+    "maximum_parallel_build_jobs": 2,
+    "new_dependencies": 0,
+    "new_modules": 0,
+    "new_caches": 0,
+    "source_copies": 0,
+    "downloads": 0,
+    "final_free_bytes": 217907200000,
+    "final_build_bytes": 14402129920,
+    "storage_limits_bytes": {
+      "minimum_free": 32212254720,
+      "maximum_build": 21474836480
+    },
+    "retention": "Runner keeps its rolling five reports and bounded successful logs; successful xcresults are removed. Earlier results are retained here as compact metadata."
+  }
+}

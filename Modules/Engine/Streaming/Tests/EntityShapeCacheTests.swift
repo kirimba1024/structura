@@ -1,9 +1,9 @@
 import Assets
+import Foundation
 import Meshing
 import Streaming
 import TestSupport
 import WorldModel
-import Foundation
 import XCTest
 
 final class EntityShapeCacheTests: XCTestCase {
@@ -15,8 +15,10 @@ final class EntityShapeCacheTests: XCTestCase {
     func testSleepingShapesFollowTheBedAtTheSavedCell() async throws {
         let materials = try TestResources.java1211Materials()
         let sleeper = try entity("villager", extra: ["SleepingX": .int(3), "SleepingY": .int(64), "SleepingZ": .int(5)])
-        let awake = try entity("villager"), cell = BlockPosition(x: 3, y: 64, z: 5)
-        let cache = EntityShapeCache(), requests = Requests()
+        let awake = try entity("villager")
+        let cell = BlockPosition(x: 3, y: 64, z: 5)
+        let cache = EntityShapeCache()
+        let requests = Requests()
         func faces(_ bed: BlockState?) throws -> [[SIMD3<Float>]]? { try EntityShape.build(sleeper, materials: materials, bed: bed)?.faces }
         for facing in ["south", "east"] {
             let state = Self.bed(facing)
@@ -24,7 +26,8 @@ final class EntityShapeCacheTests: XCTestCase {
                 await requests.append(position)
                 return position == cell ? state : .air
             }
-            let shape = try await cache.shape(sleeper), standing = try await cache.shape(awake)
+            let shape = try await cache.shape(sleeper)
+            let standing = try await cache.shape(awake)
             XCTAssertEqual(shape?.faces, try faces(state), facing)
             XCTAssertNotEqual(shape?.faces, try faces(nil), facing)
             XCTAssertEqual(standing?.faces, try EntityShape.build(awake, materials: materials)?.faces, facing)
@@ -37,11 +40,15 @@ final class EntityShapeCacheTests: XCTestCase {
         XCTAssertEqual(bedless?.faces, try faces(nil))
     }
 
-    private static func bed(_ facing: String) -> BlockState { BlockState(name: "minecraft:red_bed", properties: ["facing": facing, "occupied": "true", "part": "head"]) }
+    private static func bed(_ facing: String) -> BlockState {
+        BlockState(name: "minecraft:red_bed", properties: ["facing": facing, "occupied": "true", "part": "head"])
+    }
 
     private func entity(_ kind: String, extra: [String: NBT] = [:]) throws -> WorldEntity {
-        var fields: [String: NBT] = ["id": .string("minecraft:" + kind), "UUID": .ints([1, 2, 3, 4]), "Rotation": .list(type: 5, [.float(41), .float(0)]),
-                                     "Pos": .list(type: 6, [.double(3.5), .double(64.6875), .double(5.5)])]
+        var fields: [String: NBT] = [
+            "id": .string("minecraft:" + kind), "UUID": .ints([1, 2, 3, 4]), "Rotation": .list(type: 5, [.float(41), .float(0)]),
+            "Pos": .list(type: 6, [.double(3.5), .double(64.6875), .double(5.5)]),
+        ]
         fields.merge(extra) { _, last in last }
         return try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(fields)])).first)
     }

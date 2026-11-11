@@ -1,0 +1,419 @@
+{
+  "date": "2026-11-06",
+  "status": "awaiting_runner_permission",
+  "scope": "Shared factual findings for GUI and JSON; explicit existing cleanup profile and common air calculation",
+  "files": [
+    "Modules/Engine/Voxel/Sources/StructureAnalysis.swift",
+    "Modules/Engine/Voxel/Sources/AestheticAnalysis.swift",
+    "Modules/Engine/Voxel/Sources/PlacementAnalysis.swift",
+    "Modules/Engine/Voxel/Sources/PlacementCleanup.swift",
+    "Modules/Features/Editing/Composition/SelectionAnalysisPanel.swift",
+    "Modules/Features/Batch/Sources/NativeBatch.swift",
+    "Modules/Features/Editing/Sources/EditingExports.swift",
+    "Modules/Shell/Tests/AlgorithmCancellationTests.swift",
+    "Modules/Shell/Tests/CompletionTests.swift",
+    "Modules/Engine/Voxel/Tests/PlacementPreparationTests.swift",
+    "Modules/Engine/Voxel/Tests/StructureFindingTests.swift"
+  ],
+  "baseline_sha256": {
+    "Modules/Engine/Voxel/Sources/StructureAnalysis.swift": "c2d28d2fe32169ff2550e81573020f6740b4780935f120deb08fc17a18f3ad5a",
+    "Modules/Engine/Voxel/Sources/AestheticAnalysis.swift": "97fd09ae9b1a6aa74cbc23bd25bf0baddad35a09fc02a4fa312fa9f35f7f99b9",
+    "Modules/Engine/Voxel/Sources/PlacementAnalysis.swift": "4d8163d81dd4d1e3591745d90cb9bbada86327c1e81ef247addfb918d272ded0",
+    "Modules/Engine/Voxel/Sources/PlacementCleanup.swift": "b80d7879156dc2a8b910da65da191c38f1cc431f1f80349dd35b6ca3bdeb6dd7",
+    "Modules/Features/Editing/Composition/SelectionAnalysisPanel.swift": "91db20cb520e30e46465a28ddc6697dc07e9ff0f034e9c826544376565b8c8b8",
+    "Modules/Features/Batch/Sources/NativeBatch.swift": "823005a4204b6e17818ad37abe45c23d3d489e5f4ded98b1d377a2704979b3d4",
+    "Modules/Features/Editing/Sources/EditingExports.swift": "91d8e5d1cc70462b53c960f0777eff532dc5780a48cc74d7d4200ff09986d5f2",
+    "Modules/Shell/Tests/AlgorithmCancellationTests.swift": "f85bae4b2dbc738648df76aaffcebba461bd10dbb7d1d3615ff947d063aafdcb",
+    "Modules/Shell/Tests/CompletionTests.swift": "147cb45889e6a620f83c5082986043e5a7192ad2b52d8732caf63bde8696dbd1",
+    "Modules/Engine/Voxel/Tests/PlacementPreparationTests.swift": "de2752f11ca8b112469f0433c164f977759e2688d835b217ebfcd54ddc92c5d8",
+    "Modules/Engine/Voxel/Tests/StructureFindingTests.swift": null
+  },
+  "attempts": [
+    {
+      "command": "core-strengthening: targeted Debug/Release + quick",
+      "head": "a926caebe3fb06a8fdc626871508f827017f6b61",
+      "source_sha256": "ee1cecaf295c7d7309f7c35650365f09668b0a26b66921eab2b68b0a22f8f988",
+      "pid": 43439,
+      "status": "failed",
+      "sources_unchanged": true,
+      "seconds": 4.265,
+      "directory": "<PROJECT>/build/dev/runs/20261106T112112.262269Z-150c21",
+      "reason": "Tests did not start: inherited Command Line Tools SDK mismatched Xcode Swift; the manifest compiler also lacked write access to the default Clang module cache.",
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "VoxelTests\\.PlacementPreparationTests|VoxelTests\\.StructureFindingTests"
+          ],
+          "pid": 43499,
+          "status": "failed",
+          "exit_code": 1,
+          "seconds": 3.899,
+          "log": "<PROJECT>/build/dev/runs/20261106T112112.262269Z-150c21/debug-package-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "core-strengthening: targeted Debug/Release + quick",
+      "head": "a926caebe3fb06a8fdc626871508f827017f6b61",
+      "source_sha256": "3d4be31f351580251cbfc11b2a29005f3370e3f1ba0f4ed90e3f13baed02091b",
+      "pid": 45756,
+      "status": "failed",
+      "sources_unchanged": false,
+      "seconds": 162.523,
+      "directory": "<PROJECT>/build/dev/runs/20261106T112646.898821Z-38204d",
+      "reason": "Integration tests did not run: drawModel completion-only trailing closures matched the new onFailure parameter. Parallel edits also changed the global source snapshot.",
+      "changed_source_count": 40,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "VoxelTests\\.PlacementPreparationTests|VoxelTests\\.StructureFindingTests"
+          ],
+          "pid": 46442,
+          "status": "passed",
+          "exit_code": 0,
+          "seconds": 97.207,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261106T112646.898821Z-38204d/debug-package-tests.log"
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261106T112646.898821Z-38204d/debug.xcresult",
+            "-only-testing:StructuraTests/AlgorithmCancellationTests/testCancellationReachesInnerLoopsAndNestedAlgorithms",
+            "-only-testing:StructuraTests/CompletionTests/testOmittedPocketsAndPlacementPreparationAreExplicit",
+            "-only-testing:StructuraTests/StructureAnalysisTests",
+            "test"
+          ],
+          "pid": 47772,
+          "status": "failed",
+          "exit_code": 65,
+          "seconds": 64.834,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261106T112646.898821Z-38204d/debug-tests.log"
+        }
+      ]
+    }
+  ],
+  "accepted_run": {
+    "command": "core-strengthening: targeted Debug/Release + quick",
+    "head": "a926caebe3fb06a8fdc626871508f827017f6b61",
+    "source_sha256": "606015fea4f3ed14a73c1174b96d67b10d1d3c5334e832f50778f84f18a64195",
+    "pid": 53853,
+    "status": "passed",
+    "sources_unchanged": true,
+    "started_utc": "20261106T113902.946294Z",
+    "seconds": 645.197,
+    "directory": "<PROJECT>/build/dev/runs/20261106T113902.946294Z-ccd077",
+    "steps": [
+      {
+        "name": "debug-package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "VoxelTests\\.PlacementPreparationTests|VoxelTests\\.StructureFindingTests"
+        ],
+        "pid": 55359,
+        "status": "passed",
+        "exit_code": 0,
+        "seconds": 19.791,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 7,
+          "passedTests": 7,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261106T113902.946294Z-ccd077/debug-package-tests.log"
+      },
+      {
+        "name": "debug-tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261106T113902.946294Z-ccd077/debug.xcresult",
+          "-only-testing:StructuraTests/AlgorithmCancellationTests/testCancellationReachesInnerLoopsAndNestedAlgorithms",
+          "-only-testing:StructuraTests/CompletionTests/testOmittedPocketsAndPlacementPreparationAreExplicit",
+          "-only-testing:StructuraTests/StructureAnalysisTests",
+          "test"
+        ],
+        "pid": 55903,
+        "status": "passed",
+        "exit_code": 0,
+        "seconds": 5.885,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 10,
+          "passedTests": 10,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261106T113902.946294Z-ccd077/debug-tests.log"
+      },
+      {
+        "name": "release-package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "VoxelTests\\.PlacementPreparationTests|VoxelTests\\.StructureFindingTests"
+        ],
+        "pid": 55949,
+        "status": "passed",
+        "exit_code": 0,
+        "seconds": 257.906,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 7,
+          "passedTests": 7,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261106T113902.946294Z-ccd077/release-package-tests.log"
+      },
+      {
+        "name": "release-tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261106T113902.946294Z-ccd077/release.xcresult",
+          "-only-testing:StructuraTests/AlgorithmCancellationTests/testCancellationReachesInnerLoopsAndNestedAlgorithms",
+          "-only-testing:StructuraTests/CompletionTests/testOmittedPocketsAndPlacementPreparationAreExplicit",
+          "-only-testing:StructuraTests/StructureAnalysisTests",
+          "test"
+        ],
+        "pid": 57442,
+        "status": "passed",
+        "exit_code": 0,
+        "seconds": 338.287,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 10,
+          "passedTests": 10,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261106T113902.946294Z-ccd077/release-tests.log"
+      },
+      {
+        "name": "quick-repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "pid": 58217,
+        "status": "passed",
+        "exit_code": 0,
+        "seconds": 0.034,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261106T113902.946294Z-ccd077/quick-repository-policy.log"
+      },
+      {
+        "name": "quick-swift-format",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "pid": 58219,
+        "status": "passed",
+        "exit_code": 0,
+        "seconds": 4.586,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261106T113902.946294Z-ccd077/quick-swift-format.log"
+      },
+      {
+        "name": "quick-architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "pid": 58409,
+        "status": "passed",
+        "exit_code": 0,
+        "seconds": 6.24,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261106T113902.946294Z-ccd077/quick-architecture.log"
+      },
+      {
+        "name": "quick-module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "pid": 58416,
+        "status": "passed",
+        "exit_code": 0,
+        "seconds": 0.17,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261106T113902.946294Z-ccd077/quick-module-map.log"
+      },
+      {
+        "name": "quick-tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "pid": 58418,
+        "status": "passed",
+        "exit_code": 0,
+        "seconds": 11.86,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261106T113902.946294Z-ccd077/quick-tool-tests.log"
+      }
+    ]
+  },
+  "files_sha256": {
+    "Modules/Engine/Voxel/Sources/StructureAnalysis.swift": "06767355498dc8c68625e6cbdb3d249965ade46d09e4b506e648d71035e066fe",
+    "Modules/Engine/Voxel/Sources/AestheticAnalysis.swift": "ee46804ae25bf25c7df1dbb7c2aa943c5b589f804add497041c5116a75a52ee1",
+    "Modules/Engine/Voxel/Sources/PlacementAnalysis.swift": "2cd1cdaf5170425685f9fa43e0affffbd2aff41c0f8830e495c83fb5cb7cec85",
+    "Modules/Engine/Voxel/Sources/PlacementCleanup.swift": "c2bb01a3cc51c5212fcc88eb4f58b3babb92a46f5d64a25dcdce60705bc18186",
+    "Modules/Features/Editing/Composition/SelectionAnalysisPanel.swift": "0fa07b585188ffa35f2bded70b09b845a969932acc3030cea8a712202d37af28",
+    "Modules/Features/Batch/Sources/NativeBatch.swift": "153b56392adfc7d330b953f4fae8d461b539d480be4e08e82543cbb8ad2a2c43",
+    "Modules/Features/Editing/Sources/EditingExports.swift": "1ce1fd6838471bf6f357dc96d0789971885e19eeaa09de5286c1d03304536b59",
+    "Modules/Shell/Tests/AlgorithmCancellationTests.swift": "9d4f3397f666e3238da9ed709c9c08e53c59e4889af303338343c74fa9815b77",
+    "Modules/Shell/Tests/CompletionTests.swift": "5f04ac9b4c7842f6685ff0b8fdc67f6816bb94625c9375d27bbe9c8db5e0ad73",
+    "Modules/Engine/Voxel/Tests/PlacementPreparationTests.swift": "98672b92a8b99c45f27a9ce3d00b3a60ff75a7b057dda068565ffce3b3d724f6",
+    "Modules/Engine/Voxel/Tests/StructureFindingTests.swift": "26de45507d81392f333d9e5801bcd176232eac92a925d4262439d74e65908ad6"
+  },
+  "environment": {
+    "SDKROOT": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "CLANG_MODULE_CACHE_PATH": "<PROJECT>/build/dev/derived/swift-debug/out/ModuleCache.noindex"
+  },
+  "results": {
+    "Debug": 17,
+    "Release": 17,
+    "failed": 0,
+    "skipped": 0,
+    "quick": "passed"
+  },
+  "our_files_match_verified_run": true,
+  "post_run_external_changes": [
+    "Modules/Shell/Tests/InterfaceTests.swift"
+  ],
+  "current_global_source_sha256": "a8803abeae8b615b58a567f4db604d8081d4a1f15cf177b004ad38020f848692",
+  "verification_scope": "Targeted tests and quick passed on the immutable accepted snapshot. Our 11 files still match it; subsequent external edits are listed separately and are not covered by this run.",
+  "additional_fix": "A property-only change of the same block type must retain opaque typed block data; removing or changing the block type still removes it.",
+  "runner_blocker": {
+    "reason": "The shared runner lock remains occupied; no compiler descendants were present for the remaining lock-opening Python processes. User approval requested before cancelling queues from other chats.",
+    "pids": [
+      75238,
+      75445,
+      75576,
+      76808,
+      80835
+    ]
+  }
+}

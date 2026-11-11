@@ -366,7 +366,7 @@ package enum TerrainMesher {
             }
         }
         let mergedOpaque = try merge ? QuadMerge.merge(opaque, check: check) : opaque
-        let mergedTranslucent = try merge ? QuadMerge.merge(translucent, check: check) : translucent
+        let mergedTranslucent = translucent
         let mergedOverlays = try merge ? QuadMerge.merge(overlays, check: check) : overlays
         var minimumY = Int.max
         var maximumY = Int.min

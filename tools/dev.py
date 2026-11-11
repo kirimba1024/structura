@@ -26,7 +26,7 @@ GROUPS = {
                        "CompassLayoutTests", "PointerLifetimeTests", "TerrainDemandTests", "MapPresentationTests", "CommandAvailabilityTests"],
     "maps": ["MapSessionTests", "MapLocalTests", "MapTileCacheTests", "MapSurfaceRasterTests", "MapCachedTerrainTests"],
     "save": ["SaveTests", "SaveRetryTests", "FirstSaveWorkflowTests", "PlayerSaveRecoveryTests", "DocumentPortTests", "DocumentHistoryTests", "PlayerStorageTests"],
-    "editing": ["UserJourneyTests", "BlockRotationWorkflowTests", "InteractionWorkflowTests", "CurrentPlacementTests"],
+    "editing": ["UserJourneyTests", "BlockRotationWorkflowTests", "InteractionWorkflowTests", "CurrentPlacementTests", "EditorInteractionHistoryTests"],
     "chrome": ["IsolatedWorkspaceChromeTests", "WorkspaceNavigationTests", "WorkspaceToolDockTests", "InspectorPresentationTests",
                "CommandAvailabilityTests", "SaveOwnerRoutingTests"],
 }
@@ -112,6 +112,21 @@ def steps_for(args, run_dir):
     if args.command in {"build", "release"}:
         configuration = "Release" if args.command == "release" else "Debug"
         return [(args.command, xcode_command("build", configuration, run_dir), [])]
+    if args.command == "audit":
+        scratch = ROOT / "build/dev/derived/swift-debug"
+        products = scratch / "out/Products/Debug"
+        return [
+            ("force-review", [sys.executable, str(TOOLS / "safety_audit.py"), "--force-review", "--output", str(run_dir / "force-review.json")], []),
+            ("memory-safety", ["swift", "build", "--jobs", "2", "--package-path", str(ROOT / "Modules"), "--scratch-path", str(scratch),
+                               "-Xswiftc", "-strict-memory-safety", "-Xswiftc", "-Wwarning", "-Xswiftc", "StrictMemorySafety"], []),
+            ("launcher-safety", ["xcrun", "swiftc", "-typecheck", "-parse-as-library", "-swift-version", "6", "-warnings-as-errors",
+                                 "-strict-memory-safety", "-Wwarning", "StrictMemorySafety", "-I", str(products),
+                                 "-I", str(ROOT / "Modules/Engine/RenderStyle/include"),
+                                 "-module-cache-path", str(scratch / "out/ModuleCache.noindex"), str(ROOT / "App/Main.swift")], []),
+            ("safety-summary", [sys.executable, str(TOOLS / "safety_audit.py"), "--review-input", str(run_dir / "force-review.json"),
+                                "--memory-logs", str(run_dir / "memory-safety.log"), str(run_dir / "launcher-safety.log"),
+                                "--output", str(run_dir / "safety-audit.json")], []),
+        ]
     if args.command == "test":
         package, hosted, all_tests = route_tests(args.groups)
         steps = []
@@ -137,7 +152,7 @@ def steps_for(args, run_dir):
     if not args.quick:
         architecture.append("--typecheck")
     steps = [("repository-policy", [sys.executable, str(TOOLS / "repository_policy.py")], []),
-             ("swift-format", [sys.executable, str(TOOLS / "check-format.py")], []),
+             ("source-format", [sys.executable, str(TOOLS / "check-format.py")], []),
              ("architecture", architecture, []),
              ("module-map", [sys.executable, str(TOOLS / "agent-map.py"), "--check"], []),
              ("tool-tests", [sys.executable, "-m", "unittest", "discover", "-s", str(TOOLS), "-p", "test_*.py"], [])]
@@ -205,7 +220,7 @@ def parse_arguments(parser, arguments):
 def main():
     parser = argparse.ArgumentParser(description="Structura development commands; reports are stored in build/dev/runs.")
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("build", "release", "check", "full", "map"):
+    for name in ("build", "release", "check", "full", "map", "audit"):
         command = sub.add_parser(name)
         command.add_argument("--dry-run", action="store_true")
         if name == "check":
@@ -282,6 +297,8 @@ def main():
             value = {"affected": args.affected_selection, "steps": planned} if getattr(args, "affected_selection", None) else planned
             print(json.dumps(value, indent=2))
             return 0
+        if args.command != "check" or not args.quick:
+            os.environ["SDKROOT"] = subprocess.check_output(["xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True).strip()
         def prepare(run_dir):
             if getattr(args, "affected_selection", None):
                 (run_dir / "selected-tests.json").write_text(json.dumps(args.affected_selection, indent=2) + "\n")

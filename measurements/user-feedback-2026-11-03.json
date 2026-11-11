@@ -462,5 +462,484 @@
       "Atlas unknown or unverified coverage does not move the camera.",
       "Walk/Death and unsupported animation species remain in AN1-AN6."
     ]
+  },
+  "toolbar_and_lighting_rules_followup": {
+    "date": "2026-11-03",
+    "scope": [
+      "ACC03-06: measured toolbar layout",
+      "Saved-light owner rules and superseded display invalidation"
+    ],
+    "source_sha256": "8278fd10027a2cb1b0f4d60d775c0eb0c07259643eaee958dee3fa5bfdb79de8",
+    "source_files_sha256": {
+      "Modules/Shell/Sources/App/WorkspaceToolbar.swift": "4aafa1744a937137448bc64c5aa006f3e06df50dea99310832d059f066b560d6",
+      "Modules/Shell/Sources/App/LoadingStatusBar.swift": "f946278c4dcc185643f5e42f7f98c88ae08e7912f5dc658848145e6b1b7f278f",
+      "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "3b62baac812157bcd0aef6347833ee281ad5c7295061f0d7c430ec7c76abe2a8",
+      "Modules/Shell/Tests/InspectorPresentationTests.swift": "19b767ce3a08d2aeb84e700c970f4e8a558568016881dec201e1811a6fc9256f",
+      "Modules/Engine/Document/AGENTS.md": "a60b5ca92aa209724ebd11e0033270862c69972868e1abb7f3cf168b537c9ea1",
+      "Modules/Engine/Meshing/AGENTS.md": "15bed93199814bd517e4d3bee71d6e226bc582724a5a2e006b8e4c4712dee8e9",
+      "Modules/Engine/Rendering/AGENTS.md": "a41e87e38984bac7a2d0735c48b69316d3988fbd27716d82dea16f36d54c8545"
+    },
+    "checks": {
+      "Debug": {
+        "report": "build/dev/runs/20261103T113608.852971Z-f68a15/run.json",
+        "command": "./dev test chrome SelectionSceneControlsTests InterfaceTests/testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave InterfaceTests/testSaveFeedbackKeepsTheMinimumWorkspaceAndDockActionsFixed",
+        "pid": 18791,
+        "test_pid": 18831,
+        "seconds": 128.933,
+        "passed": 49,
+        "failed": 0,
+        "skipped": 0,
+        "sources_unchanged": true
+      },
+      "quick": {
+        "report": "build/dev/runs/20261103T114015.838831Z-f77ba8/run.json",
+        "command": "./dev check --quick",
+        "pid": 19363,
+        "status": "passed"
+      }
+    },
+    "verified": [
+      "Real toolbar frames in world and structure workspaces, selected model and right panels, widths 1040/1280, idle and active save.",
+      "At most two rows at 1040 and one at 1280; controls fully visible; model stays at y=8 and does not overlap the toolbar.",
+      "Compact status preserves progress details and accessibility; offscreen images reviewed, including status contrast.",
+      "Legacy tests now check the scene controls, stable preview/Apply after rotation, and framing with an explicitly opened Info panel.",
+      "No engine, Metal frame path, polling interval or background task added by this block."
+    ],
+    "limits": [
+      "Headless/offscreen coverage; live native input and Release frame-time benchmarking were not run."
+    ],
+    "temporary_evidence": "Reviewed PNGs and resolved failed xcresult bundles removed; compact run reports, source hashes and bounded logs retained."
+  },
+  "local_edit_light_guards": {
+    "date": "2026-11-03",
+    "status": "36 scoped Debug tests passed; Release awaits the coordinated UI snapshot",
+    "scope": [
+      "Remove unused display-light invalidation helper",
+      "Rename terrain installation dependencies to remeshColumns",
+      "Compare existing Preview/Accepted/Partial/Installed captures against the pre-edit frame outside actual changed blocks"
+    ],
+    "source_files_sha256_before_joint_freeze": {
+      "Modules/Engine/Document/Sources/DocumentState.swift": "6ea86f79608954930d52b1a8e7e70f112cea3f59dd5b5d4122856fa8e7d68c64",
+      "Modules/Engine/Document/Sources/PreparedDocumentEdit.swift": "6f5bcc19bb1640777ec487dfe20563fd332b69fb94d3958dc9c0b4a8cfae9815",
+      "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "3011ffc62d344d4eb5234936889c1d9b867685e64c614decedb498d2e399e835",
+      "Modules/Engine/Rendering/Sources/RenderPreview.swift": "1bee6c768d14747bc46045702615e0d6a25c69e2a2a1010709dae97cda265c80",
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "c44b26cdcec530829d9e8bc7ca33ebb77f67a6a8c077e6183dfccef84e6140df",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "7a600776312549f58528628a87778a6f29e1c56ca6bae9410cb201f6ee60062b",
+      "Modules/Features/Editing/Sources/EditingPlacementPreview.swift": "0c99ecb014261fae59b04c8b731ffaa1fba59fc5989947ee887f85ee233a6889",
+      "Modules/Engine/WorldFiles/Tests/SaveLightingCompatibilityTests.swift": "faef0e39bac058743eff7dbfca16fbd8530c2170bba5ce5d29817e8fcd8e74c0",
+      "Modules/Shell/Tests/EntityLightingPreservationTests.swift": "1397fdcb61a5d2396b46539f10138acef184f4e26cf2f2b499d49c4ec79335c8",
+      "Modules/Shell/Tests/PlacementBodyTests.swift": "58f3cba0fd32b5de6474c723c72e88bb692938c7f791ea49959c3f7789c0b5b9",
+      "Modules/Shell/Tests/WorldLightingStabilityTests.swift": "5c233a3540df90c9d3cc5222a90068a8ebdc1323177e90f6ee9ee45f3f2a3d77",
+      "Modules/Shell/Tests/GrassEditRenderingTests.swift": "9dd512501dfbfb6b311deca3882a2d44bfcb17ebc7baa20c05b5b8c532f0bd5f"
+    },
+    "required_classes": [
+      "PreparedEditTests",
+      "SaveLightingCompatibilityTests",
+      "DocumentLightingCacheTests",
+      "GrassEditRenderingTests",
+      "EntityLightingPreservationTests",
+      "PlacementBodyTests",
+      "WorldLightingStabilityTests"
+    ],
+    "required_configurations": [
+      "Debug",
+      "Release"
+    ],
+    "image_contract": {
+      "width": 192,
+      "height": 144,
+      "camera_angles": 3,
+      "terrain_paths": 2,
+      "local_margin_blocks": 1,
+      "raster_margin_pixels": 2,
+      "rgb_tolerance": 8,
+      "minimum_compared_frame_fraction": 0.25,
+      "edit_must_change_visible_pixels": true,
+      "additional_gpu_captures": 0
+    },
+    "limits": [
+      "The preceding 49/49 toolbar run does not verify this addition.",
+      "The shared Debug run has 19 UI failures outside these light groups; it is not an overall pass.",
+      "Release and the final common snapshot remain pending."
+    ],
+    "checks": {
+      "Debug": {
+        "report": "build/dev/runs/20261103T124549.949083Z-734f48/run.json",
+        "command": "./dev test GlobalApplyModeTests SceneEntityAnimationTests ModelPlaybackControlsTests EntityIdlePreviewTests NativeIdleRenderingTests EntityStatusUITests InterfaceTests UILayoutWaitTests PreferencesTests WorkspaceToolDockTests InspectorPresentationTests PreparedEditTests SaveLightingCompatibilityTests DocumentLightingCacheTests GrassEditRenderingTests EntityLightingPreservationTests PlacementBodyTests WorldLightingStabilityTests",
+        "pid": 26467,
+        "source_sha256": "38f69215734aa7c9e66644592fbc4a56c0dafe63abd2a1ec46644af2b1b18370",
+        "sources_unchanged": true,
+        "package_test_pid": 26480,
+        "hosted_test_pid": 26622,
+        "package_passed": 17,
+        "hosted_scoped_passed": 19,
+        "scoped_failed": 0,
+        "scoped_skipped": 0,
+        "scoped_hosted_tests": [
+          {
+            "test": "EntityLightingPreservationTests/testEndermanRotationAfterMapPromotionKeepsTerrainLightThroughPreviewApplyUndoRedoAndSave()",
+            "result": "Passed",
+            "seconds": 0.1726539134979248
+          },
+          {
+            "test": "GrassEditRenderingTests/testRepeatedExpansionAndMoveKeepWorldLightingAcrossPreviewAcceptanceAndInstallation()",
+            "result": "Passed",
+            "seconds": 3.709225058555603
+          },
+          {
+            "test": "PlacementBodyTests/testCancelledUploadCannotReplaceTheRestartedClipboard()",
+            "result": "Passed",
+            "seconds": 0.013639092445373535
+          },
+          {
+            "test": "PlacementBodyTests/testColdBodyPublishesTheLatestPoseWithoutRestartingItsUpload()",
+            "result": "Passed",
+            "seconds": 0.011247992515563965
+          },
+          {
+            "test": "PlacementBodyTests/testImmediateAcceptanceUsesTheBodyWithoutWaitingForExactUpload()",
+            "result": "Passed",
+            "seconds": 0.015643954277038574
+          },
+          {
+            "test": "PlacementBodyTests/testKeepPlacingReusesTheBodyAfterAcceptingThePreviousCopy()",
+            "result": "Passed",
+            "seconds": 0.019015073776245117
+          },
+          {
+            "test": "PlacementBodyTests/testMoveKeepsThePreparedContextUntilTheNextDestinationAndPreservesTypedDataThroughUndo()",
+            "result": "Passed",
+            "seconds": 0.026478052139282227
+          },
+          {
+            "test": "PlacementBodyTests/testNoChangeCommandNeverPublishesTheProvisionalBodyAsAccepted()",
+            "result": "Passed",
+            "seconds": 0.005622982978820801
+          },
+          {
+            "test": "PlacementBodyTests/testReadyBodyFollowsEveryPoseDuringAReadWithoutNewUploadsAndKeepsOneUndo()",
+            "result": "Passed",
+            "seconds": 0.023061037063598633
+          },
+          {
+            "test": "PlacementBodyTests/testTransformingTheDestinationKeepsTheOriginalSourceEntityMask()",
+            "result": "Passed",
+            "seconds": 0.0021589994430541992
+          },
+          {
+            "test": "PlacementBodyTests/testTransformsAndOptionsReplaceTheBodyWhileMovementReusesIt()",
+            "result": "Passed",
+            "seconds": 0.031301021575927734
+          },
+          {
+            "test": "WorldLightingStabilityTests/testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths()",
+            "result": "Passed",
+            "seconds": 0.01808297634124756
+          },
+          {
+            "test": "WorldLightingStabilityTests/testClippedPreviewKeepsFourLightSamplesAfterSortingAndInOverlays()",
+            "result": "Passed",
+            "seconds": 0.025320053100585938
+          },
+          {
+            "test": "WorldLightingStabilityTests/testIncompleteLightWarningDoesNotChangeHealthyFaces()",
+            "result": "Passed",
+            "seconds": 0.00548398494720459
+          },
+          {
+            "test": "WorldLightingStabilityTests/testLavaKeepsItsOwnBrightnessAtNightWithAndWithoutSavedLight()",
+            "result": "Passed",
+            "seconds": 0.011429071426391602
+          },
+          {
+            "test": "WorldLightingStabilityTests/testPendingAndAcceptedEditsDoNotReplaceSavedChunkLightWithEditorLight()",
+            "result": "Passed",
+            "seconds": 0.006829023361206055
+          },
+          {
+            "test": "WorldLightingStabilityTests/testPreviewRejectsIncompleteFacesAndInconsistentMetadataBeforeUpload()",
+            "result": "Passed",
+            "seconds": 0.00453495979309082
+          },
+          {
+            "test": "WorldLightingStabilityTests/testUnavailableSavedLightUsesEditorLightingAcrossTimesAndTerrainPaths()",
+            "result": "Passed",
+            "seconds": 0.006865024566650391
+          },
+          {
+            "test": "WorldLightingStabilityTests/testUnknownDimensionFallsBackToEditorWhileExplicitTimePreviewStillDims()",
+            "result": "Passed",
+            "seconds": 0.00966191291809082
+          }
+        ],
+        "shared_run_ui_failures": 19
+      }
+    }
+  },
+  "global_apply_and_scene_animation": {
+    "status": "implemented; all selected production scenarios passed in Debug and Release; corrected UI waits passed in scoped Debug/Release rechecks",
+    "feedback": [
+      "UI03-12",
+      "UI03-13"
+    ],
+    "decisions": [
+      "docs/decisions/0412-editor-wide-apply-mode.md",
+      "docs/decisions/0413-selected-entity-animation-in-scene.md"
+    ],
+    "source_sha256": "9a192bea7b8b9980a89dc7ef5499deba34872097011c8ed7bde46a008e40dd99",
+    "debug": {
+      "runs": [
+        {
+          "command": "test GlobalApplyModeTests SceneEntityAnimationTests ModelPlaybackControlsTests EntityIdlePreviewTests NativeIdleRenderingTests EntityStatusUITests InterfaceTests UILayoutWaitTests PreferencesTests WorkspaceToolDockTests InspectorPresentationTests PreparedEditTests SaveLightingCompatibilityTests DocumentLightingCacheTests GrassEditRenderingTests EntityLightingPreservationTests PlacementBodyTests WorldLightingStabilityTests PreparedEditWorkflowTests DataScenarioBoundaryTests DataEntryBoundaryTests/testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListFormAndNativeMenu SaveOwnerRoutingTests SelectDataWorkspaceTests NBTEditingTests NBTPropertiesTests InventorySlotSessionTests BlockRotationWorkflowTests TransformPreviewTests SelectionSceneControlsTests BrushPreviewWorkflowTests EntityPlacementWorkflowTests",
+          "status": "failed",
+          "pid": 28634,
+          "source_sha256": "dbe2b310e6a511d020c3ae974b66fc609a1609ecea9a15c7cdb134beec0a6942",
+          "run_id": "20261103T135518.075632Z-0ae65a",
+          "steps": [
+            {
+              "name": "package-tests",
+              "status": "passed",
+              "pid": 28648,
+              "seconds": 35.739,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 42,
+                "passedTests": 42,
+                "failedTests": 0,
+                "skippedTests": 0,
+                "assertionFailures": 0,
+                "testFailures": []
+              }
+            },
+            {
+              "name": "tests",
+              "status": "failed",
+              "pid": 28976,
+              "seconds": 425.344,
+              "tests": {
+                "result": "Failed",
+                "totalTestCount": 213,
+                "passedTests": 212,
+                "failedTests": 1,
+                "skippedTests": 0,
+                "testFailures": [
+                  {
+                    "failureText": "XCTAssertGreaterThan failed: (\"0\") is not greater than (\"20\") - enabled=false, resolved ink=sRGB IEC61966-2.1 colorspace 0.501961 0.501961 0.501961 1",
+                    "targetName": "StructuraTests",
+                    "testIdentifier": 75,
+                    "testIdentifierString": "InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor()",
+                    "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor",
+                    "testName": "testDisabledButtonTextKeepsItsResolvedReadableColor()"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "command": "test InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor SceneEntityAnimationTests",
+          "status": "failed",
+          "pid": 29624,
+          "source_sha256": "e37edd044c0a5094fcedad23c3d49b755d8b9634c6641cb2f883b5eb849076b5",
+          "run_id": "20261103T141011.719148Z-f6584a",
+          "steps": [
+            {
+              "name": "tests",
+              "status": "failed",
+              "pid": 29635,
+              "seconds": 35.869,
+              "tests": {
+                "result": "Failed",
+                "totalTestCount": 3,
+                "passedTests": 2,
+                "failedTests": 1,
+                "skippedTests": 0,
+                "testFailures": [
+                  {
+                    "failureText": "failed - The rendered view did not reach the expected state",
+                    "targetName": "StructuraTests",
+                    "testIdentifier": 1,
+                    "testIdentifierString": "InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor()",
+                    "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor",
+                    "testName": "testDisabledButtonTextKeepsItsResolvedReadableColor()"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "command": "test InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor",
+          "status": "passed",
+          "pid": 29767,
+          "source_sha256": "5fcca3b9b004376c90d3f882cc6c95b04cf1b2cc287224c7784068eb90f27017",
+          "run_id": "20261103T141923.046313Z-738edd",
+          "steps": [
+            {
+              "name": "tests",
+              "status": "passed",
+              "pid": 29778,
+              "seconds": 10.133,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 1,
+                "passedTests": 1,
+                "failedTests": 0,
+                "skippedTests": 0,
+                "testFailures": []
+              }
+            }
+          ]
+        }
+      ],
+      "production_changed_after_main_run": false,
+      "test_only_delta": [
+        "Modules/Shell/Tests/InterfaceTests.swift",
+        "Modules/Shell/Tests/SceneEntityAnimationTests.swift"
+      ],
+      "explanation": "The main Debug run passed42 package and212/213 hosted cases. The sole failed case compared exact native label RGB through compositing and antialiasing. Its replacement checks visible ink pixels and distinct enabled/disabled brightness; it passed in the final scoped Debug run. The intermediate scoped scene run passed both animation tests and wrote the button image. These are scoped results, not a claim that a full Debug suite ran on the final test-only snapshot."
+    },
+    "scope": [
+      "One persisted mode shared by root, structure, Isolate and Jigsaw editors",
+      "Fill, Replace, cleanup, brush, transforms, block states, NBT and inventory follow the same mode",
+      "Preview acceptance only beside Save; Immediate hides Apply/Cancel; pending work prevents switching across rooms",
+      "Selected native animation in ordinary structure/world frames and Isolate; other entities and saved data remain unchanged",
+      "Offscreen255-case main scope includes light preservation, data boundaries and save routing"
+    ],
+    "visual_review": {
+      "temporary_directory": "/private/tmp/structura-ui03-12-13",
+      "reviewed": [
+        "global-apply-Select-false-1x.png",
+        "global-apply-Select-true-1x.png",
+        "toolbar-world-1040-preview-ready.png",
+        "scene-entity-animation-button.png"
+      ],
+      "button_hit_target_points": [
+        28,
+        28
+      ],
+      "button_background": "transparent",
+      "world_windows_opened": false,
+      "retained_review_images": 14,
+      "bytes_retained": 1328660
+    },
+    "limits": [
+      "No live mouse acceptance or visible windows",
+      "Only supported Still/Idle/Hurt; Walk and other unsupported creature clips remain open in UI03-06",
+      "World terrain packets and disk cache stay static; only selected entity geometry is prepared once per target/revision"
+    ],
+    "release_main": {
+      "command": "test GlobalApplyModeTests SceneEntityAnimationTests ModelPlaybackControlsTests EntityIdlePreviewTests NativeIdleRenderingTests EntityStatusUITests InterfaceTests UILayoutWaitTests PreferencesTests WorkspaceToolDockTests InspectorPresentationTests PreparedEditTests SaveLightingCompatibilityTests DocumentLightingCacheTests GrassEditRenderingTests EntityLightingPreservationTests PlacementBodyTests WorldLightingStabilityTests PreparedEditWorkflowTests DataScenarioBoundaryTests DataEntryBoundaryTests/testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListFormAndNativeMenu SaveOwnerRoutingTests SelectDataWorkspaceTests NBTEditingTests NBTPropertiesTests InventorySlotSessionTests BlockRotationWorkflowTests TransformPreviewTests SelectionSceneControlsTests BrushPreviewWorkflowTests EntityPlacementWorkflowTests --configuration Release",
+      "status": "failed",
+      "pid": 29996,
+      "source_sha256": "5fcca3b9b004376c90d3f882cc6c95b04cf1b2cc287224c7784068eb90f27017",
+      "sources_unchanged": true,
+      "seconds": 744.882,
+      "run_id": "20261103T142428.713631Z-3bbaf3",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 30008,
+          "seconds": 188.933,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 42,
+            "passedTests": 42,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 30821,
+          "seconds": 555.463,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 213,
+            "passedTests": 212,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"false\") is not equal to (\"true\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 132,
+                "testIdentifierString": "InterfaceTests/testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave",
+                "testName": "testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave()"
+              }
+            ]
+          }
+        }
+      ],
+      "explanation": "42 package and212/213 hosted cases passed, including every new UI03-12/13 and saved-light case. The sole failed interface case searched Retry before the GUI owner received the settled terrain state; its correction waits for the actual published outcome/errors with a5s deadline. Application code is unchanged."
+    },
+    "production_changed_after_release_main": false,
+    "test_only_delta_after_release_main": [
+      "Modules/Shell/Tests/InterfaceTests.swift"
+    ],
+    "ui_wait_followups": [
+      {
+        "command": "test InterfaceTests/testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor",
+        "status": "passed",
+        "pid": 31524,
+        "source_sha256": "9a192bea7b8b9980a89dc7ef5499deba34872097011c8ed7bde46a008e40dd99",
+        "sources_unchanged": true,
+        "seconds": 23.142,
+        "run_id": "20261103T144752.823816Z-0fd295",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 31537,
+            "seconds": 22.863,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 2,
+              "passedTests": 2,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test InterfaceTests/testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor --configuration Release",
+        "status": "passed",
+        "pid": 31628,
+        "source_sha256": "9a192bea7b8b9980a89dc7ef5499deba34872097011c8ed7bde46a008e40dd99",
+        "sources_unchanged": true,
+        "seconds": 131.843,
+        "run_id": "20261103T145354.142093Z-b903e3",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 31639,
+            "seconds": 131.367,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 2,
+              "passedTests": 2,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      }
+    ],
+    "scope_summary": {
+      "package_cases": 42,
+      "hosted_cases": 213,
+      "selected_cases_covered_per_configuration": 255,
+      "full_single_run_pass_on_final_snapshot": false,
+      "reason": "The full main runs each had one UI-test expectation/wait failure. The final two-test rechecks passed in both configurations after test-only changes; no application source changed after the main runs. Full matrices were not repeated."
+    }
   }
 }

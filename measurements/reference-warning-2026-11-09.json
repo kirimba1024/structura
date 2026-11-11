@@ -1,0 +1,268 @@
+{
+  "date": "2026-11-09",
+  "block": "Reference-server warnings propagate to the complete semantics oracle",
+  "status": "closed",
+  "decision": "docs/decisions/0505-reference-server-warning-status.md",
+  "snapshot": {
+    "kind": "incremental diff against pre-block working files",
+    "patch": {
+      "path": "measurements/reference-warning-2026-11-09.patch",
+      "bytes": 5068,
+      "sha256": "f82512b234bb74190012a4832a49a5ab0822fae28bc7bbce2f329ac6abecbcde",
+      "files": {
+        "tools/server_oracle.py": {
+          "before_sha256": "8c8ea6ecfc06a57f2057ec34c5316f5c78c52ade6a28685bc98f5f2e7f92b586",
+          "after_sha256": "a47dfd5ed6fef5a88e0f574bae2bd6be44b37cd9f46f624211a547ac8111eb81"
+        },
+        "tools/server_semantics.py": {
+          "before_sha256": "cf7b2de4a92425b1f07e997fdfbfe6778477b1dde74ad46dc7ad976fd7a4b48f",
+          "after_sha256": "9bbb954905ad08e3060436987bf56a9cc2ba9b6dfea200153be029db0e909238"
+        },
+        "tools/test_server_oracle.py": {
+          "before_sha256": "4368e799fd97eb0cc72b110c7bed63ec361ad20deec239acedcfa82a66bfb4f4",
+          "after_sha256": "dd9dbb6ad2661cae417819adc39037e300a639709a90cadb8889814f077dbea0"
+        }
+      }
+    },
+    "source_sha256": "413a6b2fe27db250337fe665bfd6583e2406b86a6c09dd37c3aa422f693a1a4b",
+    "tested_source_sha256": "2b9ee324370bf72e1fb622321dfbe9e4b695d99ed0767c8e84f945784c052e83",
+    "changes_after_targeted_tests": [
+      "tools/README.md"
+    ]
+  },
+  "verification": [
+    {
+      "command": "reference warning negative control before fix",
+      "status": "failed",
+      "pid": 94653,
+      "seconds": 3.355,
+      "source_sha256": "c320f0c1b527fbb8e55c7eb999b3c97250e7a44580af28cce57cfdb36da87ac3",
+      "directory": "<PROJECT>/build/dev/runs/20261109T203511.902649Z-930898",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "started_utc": "20261109T203511.902649Z",
+      "steps": [
+        {
+          "name": "reference-warning-negative",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_server_oracle.py",
+            "-k",
+            "reference_server_warning"
+          ],
+          "status": "failed",
+          "pid": 94657,
+          "seconds": 3.09,
+          "log": "<PROJECT>/build/dev/runs/20261109T203511.902649Z-930898/reference-warning-negative.log",
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "reference warning negative control before fix with 200-tick fake",
+      "status": "failed",
+      "pid": 94675,
+      "seconds": 0.423,
+      "source_sha256": "28efc3731db23c721cc2d7f631fda79f84d3e043ece7e441dd2202360b708fcc",
+      "directory": "<PROJECT>/build/dev/runs/20261109T203644.492805Z-b9ed46",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "started_utc": "20261109T203644.492805Z",
+      "steps": [
+        {
+          "name": "reference-warning-negative",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_server_oracle.py",
+            "-k",
+            "reference_server_warning"
+          ],
+          "status": "failed",
+          "pid": 94679,
+          "seconds": 0.2,
+          "log": "<PROJECT>/build/dev/runs/20261109T203644.492805Z-b9ed46/reference-warning-negative.log",
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "reference warning propagation targeted tests",
+      "status": "failed",
+      "pid": 94690,
+      "seconds": 1.483,
+      "source_sha256": "462dc0c374684115987237e82f1640ee7c8d6ed63bd3c7b2a0fb3ce9b93700b6",
+      "directory": "<PROJECT>/build/dev/runs/20261109T203712.234247Z-9a6bc5",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "started_utc": "20261109T203712.234247Z",
+      "steps": [
+        {
+          "name": "oracle-tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_server_oracle.py"
+          ],
+          "status": "failed",
+          "pid": 94694,
+          "seconds": 1.278,
+          "log": "<PROJECT>/build/dev/runs/20261109T203712.234247Z-9a6bc5/oracle-tool-tests.log",
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "reference warning propagation final targeted tests",
+      "status": "passed",
+      "pid": 94720,
+      "seconds": 1.429,
+      "source_sha256": "2b9ee324370bf72e1fb622321dfbe9e4b695d99ed0767c8e84f945784c052e83",
+      "directory": "<PROJECT>/build/dev/runs/20261109T203747.005548Z-ae9512",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "started_utc": "20261109T203747.005548Z",
+      "steps": [
+        {
+          "name": "oracle-tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_server_oracle.py"
+          ],
+          "status": "passed",
+          "pid": 94724,
+          "seconds": 1.217,
+          "log": "<PROJECT>/build/dev/runs/20261109T203747.005548Z-ae9512/oracle-tool-tests.log",
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "reproduction": {
+    "reference_status": "inconclusive",
+    "old_parent_status": "passed",
+    "old_exit_code": 0,
+    "expected_parent_status": "inconclusive",
+    "expected_exit_code": 2,
+    "warning": "[Server thread/WARN] A new reference-only warning"
+  },
+  "fix": "Return the reference review warnings with the comparison and merge them into the parent warning list before computing its status.",
+  "validation": {
+    "targeted_python_tests": 21,
+    "scope": "Two real mock subprocesses, normal actual-server report, reference-only warning, unchanged input bytes and parent exit/status."
+  },
+  "test_setup_adjustments": [
+    "The transport fake now advances by the requested sprint length, including the semantics route's 200 ticks; its stalled-clock negative control was updated accordingly.",
+    "The initial transport attempt timed out because the older fake recognized only 100 ticks; it is distinguished from the reproduced false success."
+  ],
+  "boundaries": [
+    "No actual Minecraft or application behavior changed by these warning fields; this is a report-status check using mock server transport.",
+    "The preceding three-dimension acceptance independently reviewed all eight real stdout logs and found zero unclassified warnings; those accepted results remain valid.",
+    "No downloads, visible windows, application rebuilds, new private caches or temporary real worlds. Build paths may be pruned by the five-report retention policy."
+  ],
+  "quick": {
+    "command": "check --quick",
+    "status": "passed",
+    "pid": 94864,
+    "seconds": 50.176,
+    "source_sha256": "413a6b2fe27db250337fe665bfd6583e2406b86a6c09dd37c3aa422f693a1a4b",
+    "directory": "<PROJECT>/build/dev/runs/20261109T211105.164815Z-09e0ff",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "started_utc": "20261109T211105.164815Z",
+    "steps": [
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "status": "passed",
+        "pid": 94870,
+        "seconds": 0.033,
+        "log": "<PROJECT>/build/dev/runs/20261109T211105.164815Z-09e0ff/repository-policy.log",
+        "tests": null
+      },
+      {
+        "name": "source-format",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "status": "passed",
+        "pid": 94874,
+        "seconds": 26.281,
+        "log": "<PROJECT>/build/dev/runs/20261109T211105.164815Z-09e0ff/source-format.log",
+        "tests": null
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "pid": 96284,
+        "seconds": 6.404,
+        "log": "<PROJECT>/build/dev/runs/20261109T211105.164815Z-09e0ff/architecture.log",
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "passed",
+        "pid": 96285,
+        "seconds": 0.128,
+        "log": "<PROJECT>/build/dev/runs/20261109T211105.164815Z-09e0ff/module-map.log",
+        "tests": null
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "status": "passed",
+        "pid": 96288,
+        "seconds": 17.098,
+        "log": "<PROJECT>/build/dev/runs/20261109T211105.164815Z-09e0ff/tool-tests.log",
+        "tests": null
+      }
+    ],
+    "python_test_summary": [
+      "Ran 245 tests in 17.014s",
+      "OK"
+    ]
+  }
+}

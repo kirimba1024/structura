@@ -2,9 +2,13 @@
 
 Analyze: материалы/faces/components/enclosed air, doors/approaches и замкнутые
 omitted pockets, а также сводка прежнего geo analyze (размер, этажи, воздушные полости,
-семейства материалов, поворот footprint, двери, близость света) с его предупреждениями
-о мусоре, висячих частях, захваченном рельефе и bedrock. Анализ учитывает форму
-выделения. Expand/Shrink — общая морфология; Distance — signed Manhattan.
+семейства материалов, поворот footprint, двери, близость света) с наблюдениями
+о связности, геометрической опоре, заполненности, грунтовых материалах и bedrock.
+Название, величина и пояснение общие для GUI и JSON warnings; числа и ключи отчёта
+сохраняются. Отдельные части, воздух, omitted-клетки и bedrock могут быть намеренными;
+анализ не выбирает их удаление. Опора по 26 соседям до нижнего занятого слоя
+не симулирует физику Minecraft. Анализ учитывает форму выделения.
+Expand/Shrink — общая морфология; Distance — signed Manhattan.
 Largest part, Remove small parts и Prepare placement готовят проверяемый preview.
 Component filters поддерживают 6/26 соседей, minimum size и maximum parts;
 Largest part использует 26, общий spatial report считает 6. Copy placement-ready
@@ -64,6 +68,8 @@ View → Study selection раскрывает полную область изу
 ```sh
 APP=build/package/Structura.app/Contents/MacOS/Structura
 "$APP" --batch analyze --input structure.nbt --output analysis.json
+"$APP" --batch generate-ground --input structure.nbt --output island.nbt --seed 17 --depth 18 --rim 2 --bulge 3 --soil 3
+"$APP" --batch generate-dome --input structure.nbt --output dome.nbt --seed 17 --clearance 3 --glass-layers 2 --glass-gap 1
 "$APP" --batch export --input structure.nbt --output house.usdz --allow-loss
 "$APP" --batch export --input world --selection 0,60,0:31,90,31 --output house.obj
 "$APP" --batch convert --input source.litematic --output house.nbt --region House --allow-loss
@@ -78,8 +84,14 @@ APP=build/package/Structura.app/Contents/MacOS/Structura
 recover-draft/prepare/largest/cleanup/trim/components. Вход сохраняется; выход новый.
 Правки мира в batch экспортируют выбранную область в структуру; клон мира не создаётся.
 World требует --selection x,y,z:x,y,z. --palette/--region выбирают рабочий вариант;
---source-data-version применяется только к convert. --pack повторяется также в batch. Strict conversion сообщает о
+--source-data-version применяется только к convert. --assets/--pack доступны analyze/export;
+analyze с паками требует --assets, --pack повторяется до восьми раз. Чужие команде
+флаги отклоняются до работы с файлами. --radius относится к dilate/erode,
+--from — к replace, --minimum-part/--maximum-parts — к components.
+Strict conversion сообщает о
 нормализации; --allow-loss принимает указанные потери, неизвестные схемы не угадываются.
+Правки самостоятельных структур сохраняют исходный формат. Для legacy-входа выход
+имеет расширение .schematic; смена формата выполняется отдельным convert с проверкой потерь.
 Analyze пишет JSON с двумя отчётами: `spatial` и `structure` (сводка прежнего analyze).
 
 Export structure сохраняет выделение в выбранный в окне формат структуры; неполная

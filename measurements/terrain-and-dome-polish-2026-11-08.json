@@ -1,0 +1,679 @@
+{
+  "date": "2026-11-08",
+  "task": "GEO07 shape and material polish",
+  "status": "passed",
+  "scope": [
+    "Natural upper soil and exposed rock",
+    "Ground tail taper on both axes",
+    "Rounded fitted vault",
+    "Headless Metal visual comparison"
+  ],
+  "baseline": {
+    "run": "20261108T142842.793426Z-f076e7",
+    "command": "TEST_RUNNER_STRUCTURA_GEO07_APPEARANCE=build/dev/metrics/geo07-appearance-before ./dev test GenerationAppearanceTests",
+    "status": "passed",
+    "tests": 1,
+    "seconds": 22.845,
+    "source_sha256": "b75f1c7c592f7694e387923086cf7a65f1cd240e00ed1957ec5b53a99ee61581",
+    "sources_unchanged": true,
+    "frames": 16,
+    "frame_size": [
+      640,
+      480
+    ],
+    "seed": 17,
+    "observations": [
+      "Dirt covers exposed lower sides and tail; green terrace bands",
+      "Long footprint leaves a keel instead of a contracted root",
+      "Flat and pitched roofs produce nearly parallel glass caps"
+    ],
+    "owned_sha256": {
+      "Modules/Engine/Voxel/Sources/GeneratedGround.swift": "0f3024c84e1dddaa3417a30ee2c84431d2b39b959716e222f7f32fe1cd3116af",
+      "Modules/Engine/Voxel/Sources/GeneratedDome.swift": "e1b6849b2f1b2dd97e210bdd8e41d7640d1d70cd03a18fa3a285c84cffe0bfc4",
+      "Modules/Engine/Voxel/Sources/StructureGeneration.swift": "fe2c68c11f55d51725af5c84fa1503c0e1b1e80de5036bd57115d00856ac43e5",
+      "Modules/Engine/Voxel/Tests/StructureGenerationTests.swift": "b5a95181210497d37a5ff20cc7a0b3d3b3a2ec9aa6456830584da8602ecb5347",
+      "Modules/Shell/Tests/GenerationAppearanceTests.swift": "ce06b0ce4598900b84021f33f7702d1af20ce0ccfea6e2772c2abda7e231f50c"
+    }
+  },
+  "resources_before": {
+    "free_bytes": 218726400000,
+    "build_bytes": 14677303296,
+    "temporary_png_bytes": 1978368,
+    "source_tree_copies": 0
+  },
+  "iterations": [
+    {
+      "run": "20261108T145016.955235Z-100a7e",
+      "status": "failed",
+      "reason": "Long shape seed 0 lower tail was 5 cells wide on the narrow axis, limit 4; other 8 tail cases and all 3 roof-rise cases passed",
+      "appearance_frames_generated": 0,
+      "sources_unchanged": true,
+      "correction": "Tail contraction strengthened from 0.84 to 0.90 after shared runner released; acceptance criterion retained"
+    },
+    {
+      "run": "20261108T145447.600799Z-4507bd",
+      "status": "passed",
+      "source_sha256": "ac2bdb7e382201d60187a03f17d452e34ea03414fdc6c747631e5c633e7367f6",
+      "sources_unchanged": true,
+      "tests": 3,
+      "frames": 20,
+      "observation": "Broadside image revealed a multi-layer single-block needle below the root; flat-roof vault shoulders still too flat",
+      "correction": "Keep at most one narrow terminal layer below a three-cell root; increase bounded vault lift and use a quarter sine curve for rounder shoulders",
+      "output_reused": "Final capture overwrites the same 20 PNGs; no duplicate image tree"
+    }
+  ],
+  "final_appearance": {
+    "command": "test StructureGenerationTests/testGroundExposesRockAndContractsBothTailAxes StructureGenerationTests/testFittedVaultRoundsTheRoofWithoutFlatteningItsCenter GenerationAppearanceTests",
+    "status": "passed",
+    "pid": 12709,
+    "source_sha256": "95cd7ff1e8aa10be8e6b7f00b5b525a30c66e4c504bfab62b8d9ac34889fc1f8",
+    "sources_unchanged": true,
+    "seconds": 46.451,
+    "run": "20261108T150031.691407Z-ab7f23",
+    "frames": 20,
+    "frame_size": [
+      640,
+      480
+    ],
+    "seed": 17,
+    "common_baseline_cameras": 16,
+    "additional_ground_broadside_views": 4,
+    "reviewed_final_frames": [
+      "inn-ground-broadside.png",
+      "inn-together-front.png",
+      "courtyard-dome-front.png",
+      "long-ground-broadside.png",
+      "long-dome-front.png",
+      "boat-together-front.png"
+    ],
+    "observations": [
+      "Exposed stone/andesite under the upper dirt layer",
+      "Long footprint contracts towards a compact root",
+      "Single-block vertical needle removed",
+      "Rounded roof shoulders and vaulted cap, L recess retained"
+    ]
+  },
+  "frames": [
+    {
+      "variant": "before",
+      "file": "boat-dome-front.png",
+      "bytes": 110030,
+      "sha256": "4cc2ca4b72f97dad472644d3a14d1efe819eb691e3088435a25ce09a4c902b57"
+    },
+    {
+      "variant": "before",
+      "file": "boat-ground-front.png",
+      "bytes": 116851,
+      "sha256": "d18b90ae7f7f409b0f14b1649c4756abf5b0a65176ce275f8b9572875b4ec53b"
+    },
+    {
+      "variant": "before",
+      "file": "boat-ground-side.png",
+      "bytes": 140938,
+      "sha256": "925df5a519ab829fd6f3db6e2a072aa2d248677698684925f42fa1471fd83df3"
+    },
+    {
+      "variant": "before",
+      "file": "boat-together-front.png",
+      "bytes": 157442,
+      "sha256": "17b520f0db7dab8132ef62f3690672a365a72179785699c340b9273a3f7b27c8"
+    },
+    {
+      "variant": "before",
+      "file": "courtyard-dome-front.png",
+      "bytes": 92411,
+      "sha256": "69681f0ce960e30265ee3cf1f0aef761c444eaca7b7d078fe5377846ebaab01b"
+    },
+    {
+      "variant": "before",
+      "file": "courtyard-ground-front.png",
+      "bytes": 109573,
+      "sha256": "159bf61776388be3d7b2ce05223e1ce6cffdbef13a9faf76acf099b98df179a9"
+    },
+    {
+      "variant": "before",
+      "file": "courtyard-ground-side.png",
+      "bytes": 143740,
+      "sha256": "659333a187e6929e3ee4d5641429f0469022549f6b72815a56054dd98e15a4cb"
+    },
+    {
+      "variant": "before",
+      "file": "courtyard-together-front.png",
+      "bytes": 142750,
+      "sha256": "a9fbcbed84a6c76c030555bf75589472815d3788fe7d5eae28ca75e00c0723db"
+    },
+    {
+      "variant": "before",
+      "file": "inn-dome-front.png",
+      "bytes": 97252,
+      "sha256": "69daaa520742146d5c2101d9d98e4494f4515932c488774f077e5892882b14aa"
+    },
+    {
+      "variant": "before",
+      "file": "inn-ground-front.png",
+      "bytes": 97022,
+      "sha256": "4cbdebf5de835dd5f67cdf75d8c85ac5061c964361bce2cec012bfb9493ef63f"
+    },
+    {
+      "variant": "before",
+      "file": "inn-ground-side.png",
+      "bytes": 95586,
+      "sha256": "593a05ace391590290c6ac627f3bd541f16913d381d881dcad61fdc1138132f6"
+    },
+    {
+      "variant": "before",
+      "file": "inn-together-front.png",
+      "bytes": 132949,
+      "sha256": "1a0dac3e7ef7ebd6474d4cd8a136bdefa29066531a3d472e5fe7844c30d44e78"
+    },
+    {
+      "variant": "before",
+      "file": "long-dome-front.png",
+      "bytes": 90566,
+      "sha256": "d0905451827c7d47e2842457b841ff245832d199e4729eba2e305f44197670b7"
+    },
+    {
+      "variant": "before",
+      "file": "long-ground-front.png",
+      "bytes": 130462,
+      "sha256": "57d353f9d8740fdc102195771229ceaf2a5c0ed248d10f26d83b41e5762ee461"
+    },
+    {
+      "variant": "before",
+      "file": "long-ground-side.png",
+      "bytes": 125985,
+      "sha256": "5256217cd440ca02c7e3193b3e161e102d6b998d35133c4719978a70874c4948"
+    },
+    {
+      "variant": "before",
+      "file": "long-together-front.png",
+      "bytes": 160319,
+      "sha256": "718a7b0de00f83ba22f517b26f1a049fb59498b905efa188b52faa04e70e5899"
+    },
+    {
+      "variant": "after",
+      "file": "boat-dome-front.png",
+      "bytes": 117186,
+      "sha256": "7ab98ce317672fd1de1f84110e2111490f904f4be54f4279881abbfb64c4c639"
+    },
+    {
+      "variant": "after",
+      "file": "boat-ground-broadside.png",
+      "bytes": 99821,
+      "sha256": "cf89479fbd9e99773f6007b6df8f351a3de231902e0981687e39ec4a63127060"
+    },
+    {
+      "variant": "after",
+      "file": "boat-ground-front.png",
+      "bytes": 106640,
+      "sha256": "e1f777df7163dd3520928194b3b3e0782a05272bc9f0562b78b22cea71608fc0"
+    },
+    {
+      "variant": "after",
+      "file": "boat-ground-side.png",
+      "bytes": 117220,
+      "sha256": "e960a8429444e4c9c34c799f044a16ff32a810dd5565438f288591c589267b1a"
+    },
+    {
+      "variant": "after",
+      "file": "boat-together-front.png",
+      "bytes": 154753,
+      "sha256": "196cecb3a952529e4803635ec518967a75caa5ec20b732985c871d316bac3fa9"
+    },
+    {
+      "variant": "after",
+      "file": "courtyard-dome-front.png",
+      "bytes": 96764,
+      "sha256": "f8b6de988a77180ec17679f4870807314e72f860001141c87bdcaa7ee5117b82"
+    },
+    {
+      "variant": "after",
+      "file": "courtyard-ground-broadside.png",
+      "bytes": 96972,
+      "sha256": "c57d90899d0e696246b81c0381d98aede76d8f94110b2369c7fdcecc427d0e2b"
+    },
+    {
+      "variant": "after",
+      "file": "courtyard-ground-front.png",
+      "bytes": 98744,
+      "sha256": "fb3a2f707ec54d17d5c130f1b53fa961599e5c6c5016e6b937f021867d72ed4e"
+    },
+    {
+      "variant": "after",
+      "file": "courtyard-ground-side.png",
+      "bytes": 111742,
+      "sha256": "667d980d9fab3f63fb0c4088e718cee9d3ec115b46f41ff09d64496f1bb199cf"
+    },
+    {
+      "variant": "after",
+      "file": "courtyard-together-front.png",
+      "bytes": 136059,
+      "sha256": "987d82e204335666dfdd88bb0f162f844d58eb828d8bf2cb6a5e53c091e350f4"
+    },
+    {
+      "variant": "after",
+      "file": "inn-dome-front.png",
+      "bytes": 103075,
+      "sha256": "36af23397a7247280d4c6b75cc659f2bda6f6b9e3cbea463cc84d6f0d8f387f4"
+    },
+    {
+      "variant": "after",
+      "file": "inn-ground-broadside.png",
+      "bytes": 89768,
+      "sha256": "87508b2b4366cf646f77155ba952b020baf80385c1f5c288c4e0f117fc0f41ee"
+    },
+    {
+      "variant": "after",
+      "file": "inn-ground-front.png",
+      "bytes": 89389,
+      "sha256": "fa68cda57eabb59535126b0f8cfc79a30d01ea5f956cd5027f786e68b91145b9"
+    },
+    {
+      "variant": "after",
+      "file": "inn-ground-side.png",
+      "bytes": 83616,
+      "sha256": "76579a4046ed1086dd7f124aac1ab494a2150a8d2e5522ab2d9e6ac7b4ffa6d4"
+    },
+    {
+      "variant": "after",
+      "file": "inn-together-front.png",
+      "bytes": 131261,
+      "sha256": "d70ae4295b95f1db07fe444f9a146ea289a6968121a111ff6ad11c9c6c6a03a9"
+    },
+    {
+      "variant": "after",
+      "file": "long-dome-front.png",
+      "bytes": 92554,
+      "sha256": "76faa97c6c813987bcb80a7411564084b40154e77a4b97cebcd59b418a09c120"
+    },
+    {
+      "variant": "after",
+      "file": "long-ground-broadside.png",
+      "bytes": 58950,
+      "sha256": "fee2833519f4b9148d679951690fdf45a226461bc2e35f248adaba7bfecb32b1"
+    },
+    {
+      "variant": "after",
+      "file": "long-ground-front.png",
+      "bytes": 106670,
+      "sha256": "c660ad9c395587d7461925f6d3ade098db08084708022efcbbe20b5d9e3a5c09"
+    },
+    {
+      "variant": "after",
+      "file": "long-ground-side.png",
+      "bytes": 95802,
+      "sha256": "389c386ad5751d77390a5b2a8a9852b4b4f06682d5d4336a37f1e86db0728282"
+    },
+    {
+      "variant": "after",
+      "file": "long-together-front.png",
+      "bytes": 139161,
+      "sha256": "04d2d25b900f0f9c2ba1eea4bb91906ad1fab547366716046c90482aa259171a"
+    }
+  ],
+  "retained_artifacts": [
+    {
+      "variant": "before",
+      "file": "<LOCAL>/attachment-74b247eb9836",
+      "bytes": 132949,
+      "sha256": "1a0dac3e7ef7ebd6474d4cd8a136bdefa29066531a3d472e5fe7844c30d44e78"
+    },
+    {
+      "variant": "after",
+      "file": "<LOCAL>/attachment-9eb1fbabd2a3",
+      "bytes": 131261,
+      "sha256": "d70ae4295b95f1db07fe444f9a146ea289a6968121a111ff6ad11c9c6c6a03a9"
+    },
+    {
+      "variant": "before",
+      "file": "<LOCAL>/attachment-56cf142948a5",
+      "bytes": 92411,
+      "sha256": "69681f0ce960e30265ee3cf1f0aef761c444eaca7b7d078fe5377846ebaab01b"
+    },
+    {
+      "variant": "after",
+      "file": "<LOCAL>/attachment-0f81077b4ca4",
+      "bytes": 96764,
+      "sha256": "f8b6de988a77180ec17679f4870807314e72f860001141c87bdcaa7ee5117b82"
+    },
+    {
+      "variant": "after",
+      "file": "<LOCAL>/attachment-78e9d317d861",
+      "bytes": 89768,
+      "sha256": "87508b2b4366cf646f77155ba952b020baf80385c1f5c288c4e0f117fc0f41ee"
+    },
+    {
+      "variant": "after",
+      "file": "<LOCAL>/attachment-02e76c20e2af",
+      "bytes": 58950,
+      "sha256": "fee2833519f4b9148d679951690fdf45a226461bc2e35f248adaba7bfecb32b1"
+    }
+  ],
+  "format_check": "swift-format lint --strict passed for all 6 touched source/test files",
+  "review": "Production math, bounds, seed stability, cancellation, protected data and shared GUI/batch ownership reviewed; final Debug/Release passed on the same unchanged source snapshot",
+  "debug": {
+    "command": "test StructureGenerationTests GenerationWorkflowTests RenderContractCaptureTests/testOffscreenFrameCorpus IsolationBoundaryTests/testWorldCutMatchesASeparateStructureFromAboveBelowAndEverySide VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable AtmosphereRenderingTests/testDayNightAndThreeDimensionsRenderWithTheScenePass SelectionFramingTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests --configuration Debug",
+    "status": "passed",
+    "pid": 13655,
+    "source_sha256": "0d780d5fc1539d59d79231ebe27ed42316f8f7a3056ac21c4bfd4ef2fe29e0f1",
+    "sources_unchanged": true,
+    "seconds": 173.196,
+    "run": "20261108T150348.156059Z-e932fc",
+    "steps": [
+      {
+        "name": "package-tests",
+        "status": "passed",
+        "seconds": 145.299,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 91,
+          "passedTests": 89,
+          "failedTests": 0,
+          "skippedTests": 2,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "status": "passed",
+        "seconds": 27.542,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 20,
+          "passedTests": 20,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "matrix": {
+      "placements": 72,
+      "generations": 144,
+      "seconds": 97.286734334,
+      "max_context_cells": 277200,
+      "max_patch_cells": 63750,
+      "peak_process_rss_bytes": 114475008,
+      "protected_cell_damage": 0,
+      "leaks": 0,
+      "clearance_violations": 0,
+      "unattached_generated_solid_cells": 0
+    },
+    "geo07_tests": {
+      "pure_passed": 9,
+      "workflow_passed": 4
+    },
+    "editor_workflow": {
+      "configuration": "debug",
+      "exact_cpu_preview_seconds": 0.281896916,
+      "extent": "26 × 28 × 26 · 18,928 blocks",
+      "ready_result_seconds": 0.141673,
+      "recorded_at_epoch": 1794150391.410359,
+      "save_seconds": 0.193378125,
+      "source_size": [
+        8,
+        6,
+        8
+      ],
+      "written_bytes": 53067
+    }
+  },
+  "release": {
+    "command": "test StructureGenerationTests GenerationWorkflowTests RenderContractCaptureTests/testOffscreenFrameCorpus IsolationBoundaryTests/testWorldCutMatchesASeparateStructureFromAboveBelowAndEverySide VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable AtmosphereRenderingTests/testDayNightAndThreeDimensionsRenderWithTheScenePass ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode SelectionFramingTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests --configuration Release",
+    "status": "passed",
+    "pid": 14010,
+    "source_sha256": "0d780d5fc1539d59d79231ebe27ed42316f8f7a3056ac21c4bfd4ef2fe29e0f1",
+    "sources_unchanged": true,
+    "seconds": 515.756,
+    "run": "20261108T150735.856235Z-a35407",
+    "steps": [
+      {
+        "name": "package-tests",
+        "status": "passed",
+        "seconds": 220.25,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 91,
+          "passedTests": 89,
+          "failedTests": 0,
+          "skippedTests": 2,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "status": "passed",
+        "seconds": 295.141,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 21,
+          "passedTests": 21,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "matrix": {
+      "placements": 72,
+      "generations": 144,
+      "seconds": 2.71031525,
+      "max_context_cells": 277200,
+      "max_patch_cells": 63750,
+      "peak_process_rss_bytes": 107462656,
+      "protected_cell_damage": 0,
+      "leaks": 0,
+      "clearance_violations": 0,
+      "unattached_generated_solid_cells": 0
+    },
+    "geo07_tests": {
+      "pure_passed": 9,
+      "workflow_passed": 4
+    },
+    "editor_workflow": {
+      "configuration": "release",
+      "exact_cpu_preview_seconds": 0.0162845,
+      "extent": "26 × 28 × 26 · 18,928 blocks",
+      "ready_result_seconds": 0.003585625,
+      "recorded_at_epoch": 1794150969.268631,
+      "save_seconds": 0.040864042,
+      "source_size": [
+        8,
+        6,
+        8
+      ],
+      "written_bytes": 53067
+    }
+  },
+  "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "debug_and_release_same_source_snapshot": true,
+  "compactness": [
+    {
+      "shape": 1,
+      "envelope_cells": 3072,
+      "fitted_interior_cells": 7943,
+      "historical_fitted_cells": 11412
+    },
+    {
+      "shape": 2,
+      "envelope_cells": 8192,
+      "fitted_interior_cells": 19798,
+      "historical_fitted_cells": 29232
+    },
+    {
+      "shape": 3,
+      "envelope_cells": 10800,
+      "fitted_interior_cells": 23557,
+      "historical_fitted_cells": 53140
+    }
+  ],
+  "ground_appearance_cases": [
+    {
+      "shape": 1,
+      "seed": 0,
+      "tail_size_xz": [
+        4,
+        3
+      ],
+      "exposed_rock_cells": 814,
+      "exposed_lower_cells": 814,
+      "grass_cells": 567
+    },
+    {
+      "shape": 1,
+      "seed": 17,
+      "tail_size_xz": [
+        4,
+        5
+      ],
+      "exposed_rock_cells": 798,
+      "exposed_lower_cells": 798,
+      "grass_cells": 549
+    },
+    {
+      "shape": 1,
+      "seed": -9,
+      "tail_size_xz": [
+        5,
+        4
+      ],
+      "exposed_rock_cells": 798,
+      "exposed_lower_cells": 798,
+      "grass_cells": 546
+    },
+    {
+      "shape": 2,
+      "seed": 0,
+      "tail_size_xz": [
+        24,
+        3
+      ],
+      "exposed_rock_cells": 1622,
+      "exposed_lower_cells": 1622,
+      "grass_cells": 1070
+    },
+    {
+      "shape": 2,
+      "seed": 17,
+      "tail_size_xz": [
+        24,
+        3
+      ],
+      "exposed_rock_cells": 1611,
+      "exposed_lower_cells": 1611,
+      "grass_cells": 1069
+    },
+    {
+      "shape": 2,
+      "seed": -9,
+      "tail_size_xz": [
+        24,
+        4
+      ],
+      "exposed_rock_cells": 1638,
+      "exposed_lower_cells": 1638,
+      "grass_cells": 1066
+    },
+    {
+      "shape": 3,
+      "seed": 0,
+      "tail_size_xz": [
+        11,
+        10
+      ],
+      "exposed_rock_cells": 1494,
+      "exposed_lower_cells": 1494,
+      "grass_cells": 991
+    },
+    {
+      "shape": 3,
+      "seed": 17,
+      "tail_size_xz": [
+        10,
+        10
+      ],
+      "exposed_rock_cells": 1487,
+      "exposed_lower_cells": 1487,
+      "grass_cells": 951
+    },
+    {
+      "shape": 3,
+      "seed": -9,
+      "tail_size_xz": [
+        11,
+        11
+      ],
+      "exposed_rock_cells": 1468,
+      "exposed_lower_cells": 1468,
+      "grass_cells": 956
+    }
+  ],
+  "vault_appearance_cases": [
+    {
+      "seed": 0,
+      "central_roof_local_y": 58,
+      "edge_roof_local_y": 55,
+      "rise_blocks": 3
+    },
+    {
+      "seed": 17,
+      "central_roof_local_y": 57,
+      "edge_roof_local_y": 55,
+      "rise_blocks": 2
+    },
+    {
+      "seed": -9,
+      "central_roof_local_y": 57,
+      "edge_roof_local_y": 55,
+      "rise_blocks": 2
+    }
+  ],
+  "owned_source_sha256": {
+    "Modules/Engine/Voxel/Sources/GeneratedGround.swift": "1ea2421fd67c998f60f3c39d07d99c8a1903548c6c77101497db627f93297d2c",
+    "Modules/Engine/Voxel/Sources/GeneratedDome.swift": "133262b2aec18de6b4543a0879369b589c86500bd94b0135b11fb82399d99322",
+    "Modules/Engine/Voxel/Sources/StructureGeneration.swift": "3b642d238950b11fc979bd27082179ebab1927d35e79340155e2898321ecaf30",
+    "Modules/Engine/Voxel/Sources/GenerationProfile.swift": "c29bca8a64f9207bdf094b56c0a49faa84a363248e68e80be751535592cfa7d8",
+    "Modules/Engine/Voxel/Tests/StructureGenerationTests.swift": "71481fe2f65ceb2fd1369c04e53723c47f754c15356c7105dd59e0277ce57d99",
+    "Modules/Features/Editing/Composition/StructureGenerationPanel.swift": "f63a6ab8e2fa73cef817408399911926f448c705bcdb1ce0b2c937f669e6f613",
+    "Modules/Features/Editing/Sources/EditingGeneration.swift": "a5f3e99bd346a32d7fd9f6846b9b74917c0a363b33b8b9fe63a2adfabb94e357",
+    "Modules/Shell/Tests/GenerationAppearanceTests.swift": "bee975e322c65532f685f2f112c13417a22b5cc5b337492f71a887e0951d29e6",
+    "Modules/Shell/Tests/GenerationWorkflowTests.swift": "e16d3ae772bc6aac0dbcbe97a96531a9e6d7d81195d48bf68bc0ab1ab6da70a1"
+  },
+  "owned_sources_match_verified_final": true,
+  "workspace_snapshot": "Current working-tree diff against recorded Git head and SHA-256 of actual owned sources; concurrent changes preserved, no copied source tree or code archive",
+  "not_claimed": [
+    "Live viewport input-to-presentation latency",
+    "Minecraft in-game artistic acceptance",
+    "Strict comparative speedup from the descriptive matrix timing"
+  ],
+  "capture_cleanup": {
+    "deleted_files": 32,
+    "deleted_bytes": 3472237,
+    "retained_png_count": 6,
+    "retained_png_bytes": 602103,
+    "raw_bgra_files_retained": 0,
+    "duplicate_image_tree": false
+  },
+  "final_resources": {
+    "free_bytes": 217907200000,
+    "build_bytes_before_png_cleanup": 14841384960,
+    "source_tree_copies_created": 0,
+    "new_dependency_downloads": 0,
+    "app_windows_opened": 0,
+    "live_minecraft_runs": 0
+  },
+  "final_validation": {
+    "product_and_decision_links": "passed",
+    "owned_source_hashes": "match verified final",
+    "retained_artifact_hashes": "passed",
+    "format": "passed",
+    "shared_cache_preserved": true
+  },
+  "renderer_control": {
+    "separate_control_frames": 17,
+    "result": "byte-identical before and after concurrent camera helper extraction",
+    "evidence": "Architecture coordinator compared all 17 independent control frames on 2026-11-08 after the shared Release run; generation cases are intentionally different"
+  }
+}

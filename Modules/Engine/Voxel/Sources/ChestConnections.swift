@@ -2,10 +2,12 @@ import Formats
 import WorldModel
 
 package enum ChestConnections {
-    package static func updates(candidates: Set<BlockPosition>, placed: Set<BlockPosition>, fixed: Set<BlockPosition>,
+    package static func updates(
+        candidates: Set<BlockPosition>, placed: Set<BlockPosition>, fixed: Set<BlockPosition>,
         dataVersion: (BlockPosition) -> Int, changed: (BlockPosition) -> Bool, previous: (BlockPosition) -> BlockState? = { _ in nil },
         neighbour: (BlockPosition) throws -> BlockState,
-        check: @Sendable () throws -> Void = {}) throws -> [BlockPosition: BlockState] {
+        check: @Sendable () throws -> Void = {}
+    ) throws -> [BlockPosition: BlockState] {
         var result: [BlockPosition: BlockState] = [:]
         func read(_ point: BlockPosition) throws -> BlockState { try result[point] ?? neighbour(point) }
         func store(_ value: BlockState, at point: BlockPosition) throws {
@@ -14,22 +16,30 @@ package enum ChestConnections {
         let ordered = candidates.sorted { ($0.x, $0.y, $0.z) < ($1.x, $1.y, $1.z) }
         for point in ordered where placed.contains(point) && !fixed.contains(point) && result[point] == nil {
             try check()
-            let original = try read(point), version = dataVersion(point)
+            let original = try read(point)
+            let version = dataVersion(point)
             let value = try JavaChestConnections.placement(original, replacing: previous(point), dataVersion: version) { direction in
-                let next = point + direction.vector, state = try read(next)
+                let next = point + direction.vector
+                let state = try read(next)
                 return fixed.contains(next) ? .air : state
             }
             try store(value, at: point)
             if value.properties["type"] != "single" {
-                let direction = try JavaChestConnections.connectedDirection(value, dataVersion: version), partner = point + direction.vector
-                let updated = try JavaChestConnections.reconciled(read(partner), direction: direction.opposite, neighbour: value, dataVersion: dataVersion(partner))
+                let direction = try JavaChestConnections.connectedDirection(value, dataVersion: version)
+                let partner = point + direction.vector
+                let updated = try JavaChestConnections.reconciled(
+                    read(partner), direction: direction.opposite, neighbour: value, dataVersion: dataVersion(partner))
                 try store(updated, at: partner)
             }
         }
-        var pending = ordered, queued = candidates, cursor = 0
+        var pending = ordered
+        var queued = candidates
+        var cursor = 0
         while cursor < pending.count {
             try check()
-            let point = pending[cursor]; cursor += 1; queued.remove(point)
+            let point = pending[cursor]
+            cursor += 1
+            queued.remove(point)
             guard !fixed.contains(point) else { continue }
             let original = try read(point)
             var value = original

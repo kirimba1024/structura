@@ -166,7 +166,6 @@ STRUCTURA_CONSTANT unsigned int RenderSurfaceEmissive = 128u;
 STRUCTURA_CONSTANT unsigned int RenderSurfaceUnshaded = 256u;
 STRUCTURA_CONSTANT unsigned int RenderSurfaceFadeFog = 512u;
 STRUCTURA_CONSTANT unsigned int RenderSurfaceNoOverlay = 1024u;
-STRUCTURA_CONSTANT unsigned int RenderSurfaceFlagsMask = 2047u;
 STRUCTURA_CONSTANT float RenderLegacyOpacityLimit = 0.62f;
 
 static inline unsigned int RenderSurfaceFlagsForTerrain(unsigned int mode) {
@@ -263,6 +262,10 @@ STRUCTURA_CONSTANT unsigned int RenderObjectSurfaceExtraShift = 21u;
 STRUCTURA_CONSTANT unsigned int RenderObjectFragmentCreature = 32768u;
 STRUCTURA_CONSTANT unsigned int RenderObjectCreature = 1u;
 STRUCTURA_CONSTANT unsigned int RenderObjectSavedLight = 2u;
+STRUCTURA_CONSTANT unsigned int RenderObjectOpacityFlag = 256u;
+static inline float RenderObjectOpacity(unsigned int detail, unsigned int owner) {
+    return (detail & RenderObjectCreature) != 0 && (owner & RenderObjectOpacityFlag) != 0 ? (float)(owner & 255u) / 255.0f : 1.0f;
+}
 STRUCTURA_CONSTANT unsigned int RenderObjectLowAlphaCutoff = 4u;
 STRUCTURA_CONSTANT unsigned int RenderObjectLayerShift = 8u;
 STRUCTURA_CONSTANT unsigned int RenderPreviewLayerShift = 16u;
@@ -285,9 +288,6 @@ STRUCTURA_CONSTANT unsigned int RenderPreviewIntegerLimit = 0xffffffu;
 STRUCTURA_CONSTANT unsigned int RenderPreviewSavedLight = 1u << 11;
 STRUCTURA_CONSTANT unsigned int RenderPreviewBilinearLight = 1u << 12;
 STRUCTURA_CONSTANT unsigned int RenderPreviewVertexCount = 6u;
-STRUCTURA_CONSTANT float RenderPreviewTwoSided = 1.0f;
-STRUCTURA_CONSTANT float RenderPreviewSingleSided = 2.0f;
-STRUCTURA_CONSTANT float RenderPreviewLowAlphaCutoff = 4.0f;
 STRUCTURA_CONSTANT float RenderGuideChunk = 0.0f;
 STRUCTURA_CONSTANT float RenderGuideSection = 1.0f;
 STRUCTURA_CONSTANT float RenderGuideGrid = 2.0f;

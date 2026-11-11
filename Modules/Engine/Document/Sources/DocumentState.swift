@@ -92,6 +92,7 @@ package struct DocumentCommand: Codable, Sendable {
     package let label: String
     package let selection: BlockSelection
     package let changedBlocks: Int
+    package let countsBlocks: Bool
     package let pages: [PageChange]
     package var entities: [EntityChange]? = nil
     package var quarantine: QuarantineChange? = nil
@@ -103,7 +104,7 @@ package struct DocumentCommand: Codable, Sendable {
     }
     package init(
         identifier: UUID? = UUID(), label: String, selection: BlockSelection, changedBlocks: Int, pages: [PageChange], entities: [EntityChange]? = nil,
-        created: [ColumnAddress: ChunkColumn]? = nil, extent: StructureExtentChange? = nil
+        created: [ColumnAddress: ChunkColumn]? = nil, extent: StructureExtentChange? = nil, countsBlocks: Bool? = nil
     ) {
         self.identifier = identifier
         self.label = label
@@ -113,6 +114,34 @@ package struct DocumentCommand: Codable, Sendable {
         self.entities = entities
         self.created = created
         self.extent = extent
+        self.countsBlocks = countsBlocks ?? Self.countsBlocks(pages: pages, entities: entities)
+    }
+
+    private static func countsBlocks(pages: [PageChange], entities: [EntityChange]?) -> Bool {
+        entities == nil && !pages.isEmpty
+            && pages.allSatisfy { change in
+                if let before = change.before { return change.after.page != before.page && change.after.page.differences(from: before.page) != nil }
+                return change.after.changedCells != nil
+            }
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case identifier, label, selection, changedBlocks, pages, entities, quarantine, created, extent, countsBlocks
+    }
+
+    package init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            identifier: try values.decodeIfPresent(UUID.self, forKey: .identifier),
+            label: try values.decode(String.self, forKey: .label),
+            selection: try values.decode(BlockSelection.self, forKey: .selection),
+            changedBlocks: try values.decode(Int.self, forKey: .changedBlocks),
+            pages: try values.decode([PageChange].self, forKey: .pages),
+            entities: try values.decodeIfPresent([EntityChange].self, forKey: .entities),
+            created: try values.decodeIfPresent([ColumnAddress: ChunkColumn].self, forKey: .created),
+            extent: try values.decodeIfPresent(StructureExtentChange.self, forKey: .extent),
+            countsBlocks: try values.decodeIfPresent(Bool.self, forKey: .countsBlocks))
+        quarantine = try values.decodeIfPresent(QuarantineChange.self, forKey: .quarantine)
     }
 }
 
@@ -185,8 +214,8 @@ package struct DocumentView: Sendable {
     package var extent: BlockSelection? = nil
     package var created: [ColumnAddress: ChunkColumn] = [:]
     package var originallyAbsent: [ColumnAddress: Int] = [:]
-    package var baselines: [ColumnAddress: ChunkColumn] = [:]
-    package var baselineDigests: [ColumnAddress: Data] = [:]
+    package private(set) var baselines: [ColumnAddress: ChunkColumn] = [:]
+    package private(set) var baselineDigests: [ColumnAddress: Data] = [:]
 
     package var stateDigest: Data {
         var hash = SHA256()
@@ -212,6 +241,42 @@ package struct DocumentView: Sendable {
         }
         baselines = columns
         baselineDigests = prepared
+    }
+
+    mutating func retainBaselines(_ columns: [ColumnAddress: ChunkColumn], adding prepared: Self) {
+        baselines = columns
+        baselineDigests.merge(prepared.baselineDigests) { existing, _ in existing }
+    }
+
+    var saveVersions: [ColumnAddress: DocumentColumnVersion] {
+        var result: [ColumnAddress: DocumentColumnVersion] = [:]
+        for address in Set(digests.keys).union(created.keys) {
+            var value = version(at: address)
+            value.baseline = nil
+            result[address] = value
+        }
+        return result
+    }
+
+    func saving(_ columns: Set<ColumnAddress>) -> Self {
+        func selected<Value>(_ entries: [ColumnAddress: Value]) -> [ColumnAddress: Value] {
+            var result: [ColumnAddress: Value] = [:]
+            for address in columns { result[address] = entries[address] }
+            return result
+        }
+        var result = self
+        result.pages = selected(pages)
+        result.digests = selected(digests)
+        result.pageDigests = selected(pageDigests)
+        result.entities = selected(entities)
+        result.entityDigests = selected(entityDigests)
+        result.quarantine = selected(quarantine)
+        result.quarantineDigests = selected(quarantineDigests)
+        result.created = selected(created)
+        result.originallyAbsent = selected(originallyAbsent)
+        result.baselines = selected(baselines)
+        result.baselineDigests = selected(baselineDigests)
+        return result
     }
 
     package func column(_ input: ChunkColumn) -> ChunkColumn {
@@ -247,11 +312,6 @@ package struct DocumentView: Sendable {
             hash.update(data: digests[point] ?? Data())
         }
         return Data(hash.finalize())
-    }
-
-    package func invalidatesSavedLight(at address: ColumnAddress) -> Bool {
-        guard !pages.isEmpty else { return false }
-        return ([address] + address.neighbors).contains { pages[$0]?.values.contains(where: { $0.changedCells != nil }) == true }
     }
 
     package mutating func apply(_ changes: [PageChange], forward: Bool) throws {

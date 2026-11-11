@@ -42,6 +42,11 @@ package struct AtlasTileKey: Codable, Hashable, Sendable, Comparable {
 package struct AtlasJob: Sendable {
     package let key: AtlasTileKey
     package let columns: [ColumnAddress]
+
+    package init(key: AtlasTileKey, columns: [ColumnAddress]) {
+        self.key = key
+        self.columns = columns
+    }
 }
 
 package struct AtlasCatalog: Sendable {
@@ -52,6 +57,16 @@ package struct AtlasCatalog: Sendable {
     package let columns: Int
     package let bounds: [Int]
     package let fingerprint: String
+
+    package init(jobs: [AtlasJob], issues: [AtlasIssue], regions: Int, emptyRegions: Int, columns: Int, bounds: [Int], fingerprint: String) {
+        self.jobs = jobs
+        self.issues = issues
+        self.regions = regions
+        self.emptyRegions = emptyRegions
+        self.columns = columns
+        self.bounds = bounds
+        self.fingerprint = fingerprint
+    }
 
     package static func read(world: URL, level: Int, side: Int, check: () throws -> Void = {}) throws -> Self {
         _ = try AtlasTileKey(x: 0, z: 0, level: level, side: side)
@@ -95,6 +110,27 @@ package struct AtlasCatalog: Sendable {
         return Self(
             jobs: jobs.keys.sorted().map { AtlasJob(key: $0, columns: jobs[$0]!) }, issues: issues, regions: regions.count,
             emptyRegions: empty, columns: count, bounds: [lowX, lowZ, highX, highZ], fingerprint: hash.finalize().map { String(format: "%02x", $0) }.joined())
+    }
+
+    package func selecting(_ key: AtlasTileKey) throws -> Self? {
+        guard let first = jobs.first, key.level < first.key.level, key.side == first.key.side else {
+            throw WorldError.invalid("Invalid atlas refinement scale")
+        }
+        let span = first.key.span
+        let parent = try AtlasTileKey(x: floorDiv(key.x * key.span, span), z: floorDiv(key.z * key.span, span), level: first.key.level, side: first.key.side)
+        let columns =
+            jobs.first { $0.key == parent }?.columns.filter {
+                let x = $0.x * 16
+                let z = $0.z * 16
+                return x >= key.x * key.span && x < (key.x + 1) * key.span && z >= key.z * key.span && z < (key.z + 1) * key.span
+            } ?? []
+        guard !columns.isEmpty else { return nil }
+        return Self(
+            jobs: [AtlasJob(key: key, columns: columns)], issues: [], regions: regions, emptyRegions: 0, columns: columns.count,
+            bounds: [
+                max(bounds[0], key.x * key.span), max(bounds[1], key.z * key.span), min(bounds[2], (key.x + 1) * key.span - 1),
+                min(bounds[3], (key.z + 1) * key.span - 1),
+            ], fingerprint: fingerprint)
     }
 
     package func coarsened(to level: Int, check: () throws -> Void = {}) throws -> Self {

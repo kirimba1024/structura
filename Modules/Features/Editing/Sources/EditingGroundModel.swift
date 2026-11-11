@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-@Observable @MainActor  package final class EditingGroundModel {
+@Observable @MainActor package final class EditingGroundModel {
     package init() {}
 
     package var groundWallThickness = 1

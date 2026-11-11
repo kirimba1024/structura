@@ -1,5 +1,6 @@
 import AppKit
 import Editing
+import Meshing
 import PixelUI
 import Rendering
 import SwiftUI
@@ -138,11 +139,9 @@ import WorldModel
             CGPoint(x: marker.minX - width - 12, y: marker.midY - height / 2),
             CGPoint(x: marker.midX - width / 2, y: marker.minY - height - 12),
         ]
-        return candidates.map { point in
-            CGRect(
-                x: max(area.minX, min(area.maxX - width, point.x)).rounded(), y: max(area.minY, min(area.maxY - height, point.y)).rounded(), width: width,
-                height: height)
-        }.first { rect in !rect.intersects(marker.insetBy(dx: -4, dy: -4)) && !excluding.contains(where: { rect.intersects($0) }) }
+        let size = CGSize(width: width, height: height)
+        return SceneControlLayout.frame(size: size, preferred: candidates, in: area, excluding: excluding + [marker.insetBy(dx: -4, dy: -4)])
+            ?? SceneControlLayout.frame(size: size, preferred: candidates, in: area, excluding: excluding)
     }
 
     package override func hitTest(_ point: NSPoint) -> NSView? {
@@ -165,6 +164,12 @@ import WorldModel
     package override func draw(_ dirtyRect: NSRect) {
         for label in labels {
             let path = NSBezierPath()
+            if !label.marker.insetBy(dx: -16, dy: -16).intersects(label.host.frame) {
+                let rect = label.host.frame
+                let start = CGPoint(x: max(label.marker.minX, min(label.marker.maxX, rect.midX)), y: max(label.marker.minY, min(label.marker.maxY, rect.midY)))
+                path.move(to: start)
+                path.line(to: CGPoint(x: max(rect.minX, min(rect.maxX, start.x)), y: max(rect.minY, min(rect.maxY, start.y))))
+            }
             for (a, b) in label.edges {
                 path.move(to: a)
                 path.line(to: b)

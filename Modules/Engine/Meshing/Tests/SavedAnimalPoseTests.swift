@@ -7,7 +7,10 @@ import XCTest
 import simd
 
 final class SavedAnimalPoseTests: XCTestCase {
-    private let poses = [("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching"), ("bat", "BatFlags"), ("enderman", "carriedBlockState")]
+    private let poses = [
+        ("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching"), ("bat", "BatFlags"),
+        ("enderman", "carriedBlockState"),
+    ]
     private struct NativePart: Decodable {
         let transform: [Float]
         let visible: Bool
@@ -15,8 +18,12 @@ final class SavedAnimalPoseTests: XCTestCase {
     }
     private struct Fixture: Decodable {
         let version: String
-        let client_sha256: String
+        let clientSHA256: String
         let poses: [String: NativePart]
+        private enum CodingKeys: String, CodingKey {
+            case version, poses
+            case clientSHA256 = "client_sha256"
+        }
     }
 
     func testSavedPosesMatchNative1211TransformsAndVisibilityForAdultsAndBabies() throws {
@@ -24,7 +31,7 @@ final class SavedAnimalPoseTests: XCTestCase {
         let url = try XCTUnwrap(Bundle.module.url(forResource: "NativeSavedAnimalPoses", withExtension: "json", subdirectory: "Fixtures"))
         let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
         XCTAssertEqual(fixture.version, "1.21.1")
-        XCTAssertEqual(fixture.client_sha256, "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99")
+        XCTAssertEqual(fixture.clientSHA256, "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99")
         XCTAssertEqual(fixture.poses.count, 16)
         for (kind, flag) in poses {
             for age in kind == "cat" || kind == "fox" ? [0, -24000] : [0] {
@@ -32,9 +39,11 @@ final class SavedAnimalPoseTests: XCTestCase {
                 let layer = kind.uppercased() + (age == 0 ? "" : "_BABY")
                 let root = try XCTUnwrap(models.parts[layer])
                 let key =
-                    kind == "enderman" ? "enderman-carrying" : kind == "bat"
-                    ? "bat-resting"
-                    : kind == "fox" ? "fox-\(age == 0 ? "adult" : "baby")-\(flag == "Sitting" ? 1 : flag == "Sleeping" ? 2 : 3)" : kind + "-sitting"
+                    kind == "enderman"
+                    ? "enderman-carrying"
+                    : kind == "bat"
+                        ? "bat-resting"
+                        : kind == "fox" ? "fox-\(age == 0 ? "adult" : "baby")-\(flag == "Sitting" ? 1 : flag == "Sleeping" ? 2 : 3)" : kind + "-sitting"
                 let native = try XCTUnwrap(fixture.poses[key])
                 var parts: [String: NativePart] = [:]
                 func collect(_ part: NativePart) {
@@ -88,10 +97,10 @@ final class SavedAnimalPoseTests: XCTestCase {
                 let entity = try entity(kind, flag: flag, value: value)
                 XCTAssertEqual(ArticulatedModel.faces(root, data: entity.data), standing)
                 XCTAssertEqual(entity.data[flag], value)
-                XCTAssertFalse(EntityModelParts.requiresPose(entity.data))
+                XCTAssertEqual(EntityModelParts.requiresPose(entity.data), ["cat", "enderman"].contains(kind))
             }
             let foreign = try entity("example:" + kind, flag: flag)
-            XCTAssertEqual(ArticulatedModel.faces(root, data: foreign.data), standing)
+            XCTAssertEqual(ArticulatedModel.faces(root, data: foreign.data), ArticulatedModel.faces(root, data: try entity("example:" + kind).data))
             XCTAssertFalse(EntityModelParts.requiresPose(foreign.data))
         }
     }

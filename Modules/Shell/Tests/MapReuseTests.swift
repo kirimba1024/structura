@@ -1,16 +1,16 @@
-import TestSupport
-import Voxel
-import Meshing
-import MapsCore
-import WorldModel
 import Assets
 import Document
-import WorldFiles
+import MapsCore
+import Meshing
 import Streaming
-@testable import WorldModel
+import TestSupport
+import Voxel
+import WorldFiles
+import WorldModel
 import XCTest
 
 @testable import Shell
+@testable import WorldModel
 
 final class MapReuseTests: XCTestCase {
     func testSurfaceTilesMatchDirectRasterAcrossModesScalesAndNegativeCoordinates() throws {
@@ -30,7 +30,7 @@ final class MapReuseTests: XCTestCase {
             columns[address] = ChunkColumn(
                 address: address, dataVersion: 3955, sections: [0: page], sourceBytes: 0, fingerprint: UInt32(x + 1))
         }
-        for direction in [MapProjection.top, .bottom] {
+        for direction in [OrthographicProjection.top, .bottom] {
             for mode in MapMode.allCases {
                 for step in [1, 2, 3] {
                     let bounds = BlockSelection(BlockPosition(x: -7, y: -16, z: -13), BlockPosition(x: 22, y: 31, z: 3))
@@ -64,8 +64,9 @@ final class MapReuseTests: XCTestCase {
         _ = try cache.build(moved, columns: [address: column], view: DocumentView(), materials: materials, check: {})
         XCTAssertEqual(cache.statistics.builds, 1)
         XCTAssertEqual(cache.statistics.hits, 1)
-        let changed = try EditPreparation.column(column,view: DocumentView(),
-            edits: [RegionEdit(selection: geometry.bounds,state: BlockState.air)],placements: [[]])
+        let changed = try EditPreparation.column(
+            column, view: DocumentView(),
+            edits: [RegionEdit(selection: geometry.bounds, state: BlockState.air)], placements: [[]])
         var view = DocumentView()
         try view.apply(changed.pages, forward: true)
         let empty = try cache.build(

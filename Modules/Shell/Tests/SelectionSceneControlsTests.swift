@@ -1,5 +1,6 @@
 import AppKit
 import Editing
+import Meshing
 import Rendering
 import SwiftUI
 import Voxel

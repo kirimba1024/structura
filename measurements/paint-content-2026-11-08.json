@@ -1,0 +1,130 @@
+{
+  "date": "2026-11-08",
+  "block": "PAINT08",
+  "decision": "docs/decisions/0483-paint-content-and-completed-gestures.md",
+  "status": "verified",
+  "coverage": [
+    "Isolate current accepted contents -> parent Paint -> repeated placements -> another material",
+    "Copying a new selection preserves the chosen Paint content and precision anchor",
+    "Direct Select/Erase/material changes cancel the unfinished gesture and reject late Release",
+    "Escape/Preview/Apply/Undo/Redo and independent source bytes",
+    "Exact coordinates, transforms, air/filter options and reuse of placement geometry",
+    "Paint catalog remains available with a selected structure; opaque contexts and padding at 1040x480 and 1440x900 in both themes",
+    "Workspace, map and session ownership transitions with an idle selected Paint source"
+  ],
+  "verification": [
+    {
+      "configuration": "Debug",
+      "command": "test PaintContentWorkflowTests PasteWorkflowTests StampPlacementTests BrushInputTests PalettePlacementTests PlacementIsolationTests CurrentPlacementTests ToolGestureCancellationTests GestureCompletionTests/testCopiedStructurePaintsContinuouslyInIsolateAndGrowsWithOneUndo GestureCompletionTests/testLatePasteConfirmationKeepsTheApplyModeChosenForItsClick PlacementBodyTests EditProposalTests IndividualWorkflowTests PaintPlacementWorkflowTests CommandAvailabilityTests PreparedPreviewInspectionTests WorkspaceEditorModeTests SessionOwnershipTests ToolContextSurfaceTests/testEveryToolContextHasAnOpaqueSurfaceAndKeepsItsPaddingOutOfTheScene",
+      "pid": 66812,
+      "test_pid": 66842,
+      "source_sha256": "2e0e37736db2b0490b66c1c6b6cf99eeed89680a1250441b5d3ac7a72fc7342c",
+      "sources_unchanged": true,
+      "result": {
+        "result": "Passed",
+        "totalTestCount": 116,
+        "passedTests": 116,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "seconds": 49.371,
+      "report": "build/dev/runs/20261108T110514.796602Z-daaf83/run.json",
+      "log": "build/dev/runs/20261108T110514.796602Z-daaf83/tests.log"
+    },
+    {
+      "configuration": "Release",
+      "command": "test PaintContentWorkflowTests PasteWorkflowTests StampPlacementTests BrushInputTests PalettePlacementTests PlacementIsolationTests CurrentPlacementTests ToolGestureCancellationTests GestureCompletionTests/testCopiedStructurePaintsContinuouslyInIsolateAndGrowsWithOneUndo GestureCompletionTests/testLatePasteConfirmationKeepsTheApplyModeChosenForItsClick PlacementBodyTests EditProposalTests IndividualWorkflowTests PaintPlacementWorkflowTests CommandAvailabilityTests PreparedPreviewInspectionTests WorkspaceEditorModeTests SessionOwnershipTests ToolContextSurfaceTests/testEveryToolContextHasAnOpaqueSurfaceAndKeepsItsPaddingOutOfTheScene --configuration Release",
+      "pid": 67092,
+      "test_pid": 67100,
+      "source_sha256": "2e0e37736db2b0490b66c1c6b6cf99eeed89680a1250441b5d3ac7a72fc7342c",
+      "sources_unchanged": true,
+      "result": {
+        "result": "Passed",
+        "totalTestCount": 116,
+        "passedTests": 116,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "seconds": 218.039,
+      "report": "build/dev/runs/20261108T110608.378637Z-354a0e/run.json",
+      "log": "build/dev/runs/20261108T110608.378637Z-354a0e/tests.log"
+    }
+  ],
+  "source_files": {
+    "Modules/Features/Editing/Sources/EditingSession.swift": "52b3eb497ebe68f459b4bd9b84b3c13fa9015a3e9ea4d0308995ba609cc47673",
+    "Modules/Features/Editing/Sources/EditingBrush.swift": "513805ab518109c52eb741500e715fd39c1cb73a1e37620a5a4876f55bdea8fd",
+    "Modules/Features/Editing/Sources/EditingStampStroke.swift": "536f2883b480fb30911c0b0f52f28864eb2062e36361c2fb4e0ce5ae89e82dc0",
+    "Modules/Features/Editing/Sources/EditingPlacement.swift": "1f6c9f421c41f9a499500687b6c1de9d37d1a82d2df4be5933b3b46c2f32a136",
+    "Modules/Features/Editing/Sources/BlockTransformSession.swift": "7ba140b9b1661d62fa3a28a337f84e6e732c5873c756648a51e42c720549df24",
+    "Modules/Features/Editing/Sources/EditingCreation.swift": "117c760c898cb0e75b947f7ebf7e189d6b0d8e146734ad48b074f6b671cb5d33",
+    "Modules/Features/Editing/Sources/EditingFileOperations.swift": "ee79f32a27d3079fbae72467d8ed4ee0cccb33d9ca1022828fc42152d9a1b7fd",
+    "Modules/Features/Editing/Sources/PlacementSession.swift": "143de78aaecafeff31dd8bd6877af85773ab7b0f7da98cb5e39bc17777d951f7",
+    "Modules/Features/Editing/Composition/PointerTools.swift": "583dda73876719875a9a8dde76852a9a61b04f7ca639fa3680bf9dd7d46507da",
+    "Modules/Features/Editing/Composition/ClipboardPanel.swift": "5865245f7c7625bc556f57519b0c92de83ae7ad510e18830286fd30efd81dc93",
+    "Modules/Features/Editing/Composition/PlacementSettings.swift": "5fc91ce9d6b90c491832464ebe342d41bee2fc436917f747b697500e3dbda823",
+    "Modules/Shell/Sources/App/WorkspaceEditing.swift": "abdab3a5ad404369d3434270dfc4b0970291f1e38c0cd8fe2224083d773fc539",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "67e5d5dbc56bb1e7c326927415be07417f4ac1c52e6e15e2ec2bcc3c12e8eb13",
+    "Modules/Shell/Sources/App/ScenePalette.swift": "221c52c367542843148aac6a42726048d29eeab6022dc88a3b184cb93f14f2c3",
+    "Modules/Shell/Sources/App/EditorCommand.swift": "1acc03827d0a6b209560bb09a2c4326de05b4ec7c2ad87e618e62a8b7a70ec90",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "a31bd9b015ec046ea9d9237cb93d6d9b8aa09b99526786b7f327e962b07283d3",
+    "Modules/Shell/Tests/PasteWorkflowTests.swift": "f2018df94546837ed1d69750e55c1bb75bf8e1c743117e0ccac56b4ee8d6dced",
+    "Modules/Shell/Tests/StampPlacementTests.swift": "e77060e09821a44fb1083edd0f966ea184bf4725c5897139bec407f76d2fce58",
+    "Modules/Shell/Tests/GestureCompletionTests.swift": "dc2ed7cf437d6654f1dbf798ea1c9eed845dd208907a08d384c9fbde9c9760ea",
+    "Modules/Shell/Tests/CurrentPlacementTests.swift": "e6bd4ae3932a49201c2fca5d26847881330b414c73621373f2feb0e8d6440641",
+    "Modules/Shell/Tests/IndividualWorkflowTests.swift": "9a995c0fb8415463c97ab9f59fdc9d3356d26c2d0dfb20e57c996033ad89bb35",
+    "Modules/Shell/Tests/PlacementBodyTests.swift": "f701d4d7c26c0aaef71b7826f2008746b19e373330e19c63a94c96ae41f4cd15",
+    "Modules/Shell/Tests/PlacementIsolationTests.swift": "deb6b893e55efaac03422303a92c577c23d1dbb68b6ef21f2e083b8ca1fcc901",
+    "Modules/Shell/Tests/SelectDataWorkspaceTests.swift": "6d5b491d097db97c839ebd3287cceefdba0d36455ffc066a1bea817e205a6f57",
+    "Modules/Shell/Tests/PatternExpansionTests.swift": "bd286a5d39ca00dfe835eddce92deb1600bb27f126b78456c96d55852d0e518e",
+    "Modules/Shell/Tests/EditProposalTests.swift": "0049b042836f74c082f6e35681b35c742d902d9c9d086c1b5267859375548154",
+    "Modules/Shell/Tests/ToolContextSurfaceTests.swift": "69b25fc01c43078cab9f1944d7f7c032a7eaaf65737f28943e3d4761ef717cf2",
+    "Modules/Shell/Tests/PaintContentWorkflowTests.swift": "c3f71468be908e6784753b1bb1ad7585fc3ce22b1bb4135d7dc229e87857aa47",
+    "Modules/Shell/Tests/PalettePlacementTests.swift": "006e34fb5df2a5c1ccb93b1de2892c0281913fd84b34324881785fce6347fd1f",
+    "Modules/Shell/Tests/PreparedPreviewInspectionTests.swift": "01fa106ebfe509c78442db2c77f491538f8abdfd6e1dd5a396d112b35a91c882",
+    "Modules/Shell/Tests/IsolateWorkspaceTests.swift": "87644b36b2de79387c80159b989db3a4c07073aac24e89fb5096cba9f9c6d6fc",
+    "Modules/Features/Editing/Sources/EditingSelection.swift": "74174b3113c8ef8be6d55c59a2e4dea479d5021a4cbdae2eb9d21e6fc2db8831",
+    "Modules/Features/Editing/Sources/EditingEntities.swift": "ec7cc277b44850d182b85efa186d50242b803c9d4e5d12ef342c68ad2f513968",
+    "Modules/Features/Editing/Sources/EditingNBT.swift": "ea6b25c802d1c09382f10194ca7e942f41d7512ce7a700262339d51def46d303",
+    "Modules/Features/Editing/Sources/EditingEntityGroup.swift": "fa1224c3857848c5aa41724072b7739cc200ee1561911185f58cbb2eff231792",
+    "Modules/Shell/Tests/WorkspaceEditorModeTests.swift": "c76cb85e0f3b5e5bb3d26675b9a47191c95f837102f5dd205bf59dd4d500e7c4",
+    "Modules/Shell/Tests/SessionOwnershipTests.swift": "e6c3c5371f5ee021e485895ff57980b8e8607dbc56ee24b8149219dc8d68bc8e"
+  },
+  "limits": {
+    "verification": "Targeted headless/offscreen scenarios, not the entire repository test matrix.",
+    "earlier_broader_run": "An initial wider development run was interrupted in SelectDataWorkspaceTests/testEmptyIsolateRetainsTheSourceStructureVersionAndAcceptsItsClipboard at shutdown. A one-second sample showed both active threads inside the Swift generic metadata cache, including LoadingProgress.finish. This run is not accepted evidence; its unrelated old History/layout expectations were not included in the final targeted set.",
+    "resources": "Existing shared build caches; two build jobs; no project copies, downloads or application windows."
+  },
+  "quick": {
+    "status": "passed",
+    "command": "check --quick",
+    "pid": 69196,
+    "source_sha256": "c80bcdd7eabfaa3503856d0e76b887d9bf52c937edf6c047bdd8bea3def0364c",
+    "sources_unchanged": true,
+    "seconds": 51.507,
+    "checks": {
+      "repository-policy": "passed",
+      "source-format": "passed",
+      "architecture": "passed",
+      "module-map": "passed",
+      "tool-tests": "passed"
+    },
+    "report": "build/dev/runs/20261108T111312.459746Z-9d9fc9/run.json"
+  },
+  "format_only_after_tests": {
+    "file": "Modules/Shell/Sources/App/WorkspaceToolbar.swift",
+    "before_sha256": "936acf6378c353c4536e79d3a4a60279c2649e3f5204f631483f670714a00a05",
+    "after_sha256": "bb02c26b4b3811da60c18fe03d6bb54210a9b9ac8f21b063bb715fd66c207760",
+    "command": "xcrun swift-format format --in-place Modules/Shell/Sources/App/WorkspaceToolbar.swift",
+    "reason": "Quick found one overlong existing toolbar line. Formatter only; no functional changes or additional application builds."
+  },
+  "current_source_sha256": "f8c02a65e170527c86eebefca04cebb6ed455f7b39ae4b2195f19766e8abc096",
+  "source_differences_after_tests": [
+    "Modules/Features/DataEditing/AGENTS.md",
+    "Modules/Shell/Sources/App/WorkspaceToolbar.swift"
+  ],
+  "documentation_changes_after_tests": [
+    "Modules/Features/DataEditing/AGENTS.md"
+  ]
+}

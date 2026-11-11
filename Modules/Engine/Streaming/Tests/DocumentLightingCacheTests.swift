@@ -57,8 +57,7 @@ final class DocumentLightingCacheTests: XCTestCase {
         let document = fixture.document()
         let root = NBT.compound(["id": .string("minecraft:cow"), "UUID": .ints([1, 2, 3, 4]), "Pos": .list(type: 6, [.double(8), .double(8), .double(8)])])
         let edit = RegionEdit(
-            selection: BlockSelection(.zero, .init(x: 15, y: 15, z: 15)), state: .air, changesBlocks: false,
-            entityPatch: EntityPatch(before: [], after: [root], scoped: false))
+            selection: BlockSelection(.zero, .init(x: 15, y: 15, z: 15)), patchingEntities: EntityPatch(before: [], after: [root], scoped: false))
         let change = try await document.edit([edit], label: "Entity", id: UUID())
         XCTAssertFalse(change.affected.contains(fixture.outer))
         XCTAssertEqual(change.view.key(fixture.key, at: fixture.outer), fixture.key)

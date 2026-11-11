@@ -1,0 +1,73 @@
+{
+  "creator": "vanilla headless server",
+  "version": "1.21.1",
+  "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+  "command": [
+    "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+    "-Xms256M",
+    "-Xmx1G",
+    "-XX:ActiveProcessorCount=2",
+    "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+    "-jar",
+    "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+    "nogui"
+  ],
+  "columns": [
+    [
+      31,
+      0
+    ],
+    [
+      32,
+      0
+    ],
+    [
+      31,
+      1
+    ],
+    [
+      32,
+      1
+    ]
+  ],
+  "files": {
+    "level.dat": "398ea930b7407935f3243ecb6483254bcb421e673bbca63efd2da4b46f91f102",
+    "region/r.0.0.mca": "c1f47bdc6fa1b831751e0bfbc62aa570b4d2f79491f59f1f856abbe01a8c5c58",
+    "region/r.1.0.mca": "b55e39a9f31d7fe629db42a329e8ed369e225a7ff2c318fa9a44b51398d0e8ef",
+    "entities/r.0.0.mca": "cd335b36ecceb7f85ca0bcb1b4beda654bc646d8e4a41b8ec5d7a7db880baa8c",
+    "entities/r.1.0.mca": "2c4b9a8f22f8e5a5ba5e243cbcb952cea37eaaf54639bffa8582ff7c7907d5f0"
+  },
+  "generation_run": "<PROJECT>/build/dev/runs/20261108T153614.932160Z-6ac15c",
+  "scenario": {
+    "columns": [
+      [
+        31,
+        0
+      ],
+      [
+        32,
+        0
+      ],
+      [
+        31,
+        1
+      ],
+      [
+        32,
+        1
+      ]
+    ],
+    "block": [
+      510,
+      64,
+      4
+    ],
+    "parentTag": "structura-parent",
+    "offset": [
+      16,
+      0,
+      0
+    ]
+  },
+  "unclassified_warnings": []
+}

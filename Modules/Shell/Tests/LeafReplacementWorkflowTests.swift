@@ -37,7 +37,7 @@ import simd
         _ = try await renderer.install(oldPackets, documentRevision: 0)
         let original = await frame(renderer, target: target)
         let editing = EditingSession(
-            document: document, showPreview: { try await renderer.preparePreview($0) },
+            document: document, showPreview: { try await renderer.prepareEditorPreview($0) },
             acceptPreview: { render, change, erasing in
                 await renderer.commitPreview(render, revision: change.revision, addresses: change.affected, erasing: erasing)
             }
@@ -78,7 +78,7 @@ import simd
         await editing.previewWork.wait()
         XCTAssertTrue(editing.canApplyPreview, editing.previewFailure ?? editing.previewDetail)
         XCTAssertEqual(editing.presentedPreview?.edit?.hasChanges, true)
-        let reviewed = try XCTUnwrap(editing.presentedPreview?.render)
+        let reviewed = try XCTUnwrap(renderer.resolvePreview(editing.presentedPreview?.render))
         XCTAssertEqual(editing.presentedPreview?.inspection?.state(.zero), .air)
         XCTAssertEqual(editing.presentedPreview?.inspection?.state(.init(x: 1, y: 0, z: 0)), .air)
         let preview = await frame(renderer, target: target, preview: reviewed)

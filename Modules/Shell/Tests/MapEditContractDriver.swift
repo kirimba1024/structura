@@ -29,29 +29,38 @@ import XCTest
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let file = root.appendingPathComponent("structure.nbt")
         self.file = file
-        let stone = try BlockCatalog.resolve("stone"), gold = try BlockCatalog.resolve("gold_block")
+        let stone = try BlockCatalog.resolve("stone")
+        let gold = try BlockCatalog.resolve("gold_block")
         var indices = [UInt32](repeating: 0, count: 4096)
         for z in 0..<16 { for x in 0..<16 { indices[x + z * 16 + 256] = 1 } }
         indices[2 + 2 * 16 + 6 * 256] = 2
-        try StructureFormat.write(BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 16), palette: [.air, stone, gold],
-            indices: indices, objects: []), to: file)
+        try StructureFormat.write(
+            BlockClipboard(
+                dataVersion: 3955, size: SIMD3(repeating: 16), palette: [.air, stone, gold],
+                indices: indices, objects: []), to: file)
         original = try Data(contentsOf: file)
-        let source = try StructureSource(file: file), store = WorldStore(world: file, structure: source)
+        let source = try StructureSource(file: file)
+        let store = WorldStore(world: file, structure: source)
         self.store = store
         document = WorldDocument(world: file, bounds: source.bounds, persistence: DocumentPersistence.structure(source)) {
             try await store.documentSource($0)
         }
         let frames = MapEditContractFrames()
-        let materials = MaterialLibrary(textures: [], layers: [:]), cache = MapProjectionCache()
-        self.materials = materials; self.cache = cache
+        let materials = MaterialLibrary(textures: [], layers: [:])
+        let cache = MapProjectionCache()
+        self.materials = materials
+        self.cache = cache
         self.frames = frames
-        worker = WorldMap(store: store, materials: materials, height: WorldHeight(minimum: 0, height: 16),
-            localPresentation: true, projections: cache) { frames.frame = $0 }
+        worker = WorldMap(
+            store: store, materials: materials, height: WorldHeight(minimum: 0, height: 16),
+            localPresentation: true, projections: cache
+        ) { frames.frame = $0 }
     }
 
     func open() async throws {
         let bounds = await document.bounds
-        await maps.connect(store: store, materials: materials, height: WorldHeight(minimum: 0, height: 16),
+        await maps.connect(
+            store: store, materials: materials, height: WorldHeight(minimum: 0, height: 16),
             document: document, bounds: bounds)
         _ = try await store.read(ColumnAddress(x: 0, z: 0))
         maps.shown = true
@@ -63,13 +72,15 @@ import XCTest
         maps.setPlane(plane)
         maps.update(position: SIMD3(8, 8, 8), sideVisible: false, force: true)
         await maps.waitUntilIdle()
-        let frame = try XCTUnwrap(maps.frame), geometry = try XCTUnwrap(frame.geometry)
+        let frame = try XCTUnwrap(maps.frame)
+        let geometry = try XCTUnwrap(frame.geometry)
         let view = await document.snapshot()
         XCTAssertEqual(frame.documentRevision, view.revision)
         XCTAssertEqual(geometry.mode, .slice)
         XCTAssertEqual(geometry.plane, plane)
         try await equivalent(frame)
-        ticket += 1; frames.frame = nil
+        ticket += 1
+        frames.frame = nil
         await worker.update(geometry: geometry, view: view, revision: ticket, includeMarkers: false)
         await worker.waitUntilIdle()
         let delivered = try XCTUnwrap(frames.frame)

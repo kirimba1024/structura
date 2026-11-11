@@ -1,0 +1,1223 @@
+{
+  "date_local": "2026-11-10",
+  "block": "Known farmland for manual crop Paint",
+  "status": "closed_manual_crop_soil_guard",
+  "scope": {
+    "crops": [
+      "wheat",
+      "carrots",
+      "potatoes",
+      "beetroots",
+      "pitcher_crop lower half"
+    ],
+    "operation": "manual Paint through existing updatesConnections; no clipboard or material replacement",
+    "versions_with_unit_checks": [
+      3700,
+      3837,
+      3955
+    ],
+    "native_version": "1.21.1",
+    "native_dimension": "overworld"
+  },
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "before_sha256": "f443d2d2e2f3df0f0405860837735b842a4ba02e10a9b8eb3f9842194985aa22",
+    "sha256": "144c848cee70d5aa5b3df13d41b5d4f2c55739a16565c1be7702b51c24fbeb6d",
+    "patch": {
+      "path": "measurements/crop-paint-support-2026-11-10.patch",
+      "sha256": "2a64fc5b8b398a58de7b91de0d362ff67d27def2cfd151de8c5efd38a99c1c7c",
+      "bytes": 19512
+    },
+    "files": [
+      {
+        "path": "Modules/Engine/Voxel/Sources/BlockFill.swift",
+        "before_sha256": "237ff6b1d7762ede533c6ab5709154910b934e2ba5823a9903f87d6412d112e2",
+        "after_sha256": "3604ec50fb621329cddcb0cbba3daf9939e8e5dd6f029c8a36a7c193b3611837",
+        "bytes": 20841,
+        "changed": true
+      },
+      {
+        "path": "Modules/Engine/Voxel/Sources/SurfacePlacement.swift",
+        "before_sha256": "a6d6b87f959d26b720cee6077ab5bff1b8ee674970493b52c3fd2add780fbafd",
+        "after_sha256": "8dd6e8336f4ce8f4ed08b8cca3d133392c6b4a83561e83076426caecb00916ab",
+        "bytes": 11819,
+        "changed": true
+      },
+      {
+        "path": "Modules/Engine/Voxel/Tests/CropPlacementTests.swift",
+        "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_sha256": "3ef3e8a654412d70d7a1f2a570f510436fe3663ba8dc619e4dcb86688b0529b0",
+        "bytes": 5831,
+        "changed": true
+      },
+      {
+        "path": "Modules/Engine/Document/Tests/CropPlacementDocumentTests.swift",
+        "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_sha256": "5c98aa38ba1bfcb85d2767c3abda50db217331256d2c5342235c93c98dbd24b6",
+        "bytes": 3942,
+        "changed": true
+      },
+      {
+        "path": "Modules/Engine/WorldFiles/Tests/CropPlacementWorldTests.swift",
+        "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_sha256": "e1178dc06e812bad89e12330093f09c437e3b4a6109673a29d3bce161c8edbaf",
+        "bytes": 3120,
+        "changed": true
+      }
+    ],
+    "world_oracle_binary_sha256": "c2f173fca2effb8fd98ab8ecb5ef8c46808b1b54e164bfe9e4d0333b8ddd2efb",
+    "inputs": {
+      "provenance.json": "78cb93a7f8aa9685373ef62505ea7ca539da744d7f8e1c28f9ed8930ca6b1073",
+      "level.dat": "e0e68973328c630b03287ecfcc6015b35b4664352ebd06a2a96418d2f7a7dd75",
+      "region/r.0.0.mca": "3aa21ea0fb9be8da62077faeaebaaf413e140a58fce02685582146abeca31662",
+      "region/r.1.0.mca": "891b025d96ab528bf9c97a01d7252709a67bbc413f5431ae8fcc584232b6ef34"
+    }
+  },
+  "implementation": [
+    "Validate accepted changed crop cells before mutating their palette, after filtering and no-op detection.",
+    "Use already prepared soil in this section or the preceding changed section; reject quarantined or invalid farmland.",
+    "Require verified version properties; disable whole-section palette shortcut only for this manual crop path.",
+    "Use the existing Document revision and all-or-nothing preparation; no new RegionEdit fields or persistent state.",
+    "Exact Fill, material replacement and clipboard routes retain selected states."
+  ],
+  "verification": {
+    "reproduction": {
+      "run": {
+        "command": "test CropPlacementTests",
+        "status": "failed",
+        "pid": 15194,
+        "source_sha256": "102189e7407c1a59538d6f1c6730df855b9cff6b41dd7cb72bfc11a51b218bbd",
+        "directory": "<PROJECT>/build/dev/runs/20261110T020557.563576Z-02b541",
+        "seconds": 36.394,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug",
+              "--configuration",
+              "debug",
+              "--filter",
+              "VoxelTests\\.CropPlacementTests"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261110T020557.563576Z-02b541/package-tests.log",
+            "storage": {
+              "free_bytes": 149903544320,
+              "build_bytes": 14583992320,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 15212,
+            "seconds": 36.115,
+            "exit_code": 1,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 5,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[VoxelTests.CropPlacementTests testManualCropPaintRejectsStoneWhileExactFillKeepsItsChosenState]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            }
+          }
+        ],
+        "sources_unchanged": true
+      },
+      "failures": [
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:13: error: -[VoxelTests.CropPlacementTests testManualCropPaintRejectsStoneWhileExactFillKeepsItsChosenState] : XCTAssertThrowsError failed: did not throw an error - wheat",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:13: error: -[VoxelTests.CropPlacementTests testManualCropPaintRejectsStoneWhileExactFillKeepsItsChosenState] : XCTAssertThrowsError failed: did not throw an error - carrots",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:13: error: -[VoxelTests.CropPlacementTests testManualCropPaintRejectsStoneWhileExactFillKeepsItsChosenState] : XCTAssertThrowsError failed: did not throw an error - potatoes",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:13: error: -[VoxelTests.CropPlacementTests testManualCropPaintRejectsStoneWhileExactFillKeepsItsChosenState] : XCTAssertThrowsError failed: did not throw an error - beetroots",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:13: error: -[VoxelTests.CropPlacementTests testManualCropPaintRejectsStoneWhileExactFillKeepsItsChosenState] : XCTAssertThrowsError failed: did not throw an error - pitcher_crop[age=0]"
+      ]
+    },
+    "debug_broad": {
+      "command": "test Voxel CropPlacementDocumentTests PairedPlacementDocumentTests",
+      "status": "failed",
+      "pid": 15810,
+      "source_sha256": "e57b45e13d3416b41e2105e2d8cffa2d340dbbbd06dcdac943c05a84025b8213",
+      "directory": "<PROJECT>/build/dev/runs/20261110T021258.674862Z-da0873",
+      "seconds": 139.3,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|VoxelTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261110T021258.674862Z-da0873/package-tests.log",
+          "storage": {
+            "free_bytes": 147165188096,
+            "build_bytes": 14586503168,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 15822,
+          "seconds": 139.041,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 169,
+            "passedTests": 168,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 1,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[DocumentTests.CropPlacementDocumentTests testPreparedCropUsesOneUndoAndSoilChangesRejectTheOldPreparation]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "debug_document_followup": {
+      "command": "test CropPlacementDocumentTests",
+      "status": "passed",
+      "pid": 16314,
+      "source_sha256": "b96d69459a8a5ef5b6686b9f0fae19fceb1cdf16fbdec0d475cd8deed30206d3",
+      "directory": "<PROJECT>/build/dev/runs/20261110T021706.138072Z-60672b",
+      "seconds": 8.61,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.CropPlacementDocumentTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T021706.138072Z-60672b/package-tests.log",
+          "storage": {
+            "free_bytes": 147767525376,
+            "build_bytes": 14587813888,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 16324,
+          "seconds": 8.111,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "debug_world": {
+      "command": "test CropPlacementWorldTests",
+      "status": "passed",
+      "pid": 17230,
+      "source_sha256": "144c848cee70d5aa5b3df13d41b5d4f2c55739a16565c1be7702b51c24fbeb6d",
+      "directory": "<PROJECT>/build/dev/runs/20261110T024223.876566Z-1a9d2a",
+      "seconds": 9.333,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldFilesTests\\.CropPlacementWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T024223.876566Z-1a9d2a/package-tests.log",
+          "storage": {
+            "free_bytes": 137108455424,
+            "build_bytes": 14623514624,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 17240,
+          "seconds": 9.076,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "release": {
+      "command": "test CropPlacementTests CropPlacementDocumentTests PairedPlacementTests PairedPlacementDocumentTests WaterPlacementTests --configuration Release",
+      "status": "passed",
+      "pid": 16495,
+      "source_sha256": "b96d69459a8a5ef5b6686b9f0fae19fceb1cdf16fbdec0d475cd8deed30206d3",
+      "directory": "<PROJECT>/build/dev/runs/20261110T021907.488446Z-cd1bd1",
+      "seconds": 196.7,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|VoxelTests\\.CropPlacementTests|VoxelTests\\.PairedPlacementTests|VoxelTests\\.WaterPlacementTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T021907.488446Z-cd1bd1/package-tests.log",
+          "storage": {
+            "free_bytes": 138508742656,
+            "build_bytes": 14587682816,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 16506,
+          "seconds": 196.302,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 30,
+            "passedTests": 30,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "release_world": {
+      "command": "test CropPlacementWorldTests --configuration Release",
+      "status": "passed",
+      "pid": 18154,
+      "source_sha256": "144c848cee70d5aa5b3df13d41b5d4f2c55739a16565c1be7702b51c24fbeb6d",
+      "directory": "<PROJECT>/build/dev/runs/20261110T024554.476693Z-1dec11",
+      "seconds": 21.775,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "WorldFilesTests\\.CropPlacementWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T024554.476693Z-1dec11/package-tests.log",
+          "storage": {
+            "free_bytes": 137067470848,
+            "build_bytes": 14635732992,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 18165,
+          "seconds": 21.508,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "asan": {
+      "command": "test CropPlacementTests CropPlacementDocumentTests CropPlacementWorldTests --asan",
+      "status": "passed",
+      "pid": 17404,
+      "source_sha256": "144c848cee70d5aa5b3df13d41b5d4f2c55739a16565c1be7702b51c24fbeb6d",
+      "directory": "<PROJECT>/build/dev/runs/20261110T024327.640194Z-831506",
+      "seconds": 81.836,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.CropPlacementDocumentTests|VoxelTests\\.CropPlacementTests|WorldFilesTests\\.CropPlacementWorldTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T024327.640194Z-831506/package-tests.log",
+          "storage": {
+            "free_bytes": 137106567168,
+            "build_bytes": 14623854592,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 17415,
+          "seconds": 81.436,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "build": {
+      "command": "build WorldOracle Release for crop soil validation",
+      "status": "passed",
+      "pid": 18319,
+      "source_sha256": "144c848cee70d5aa5b3df13d41b5d4f2c55739a16565c1be7702b51c24fbeb6d",
+      "directory": "<PROJECT>/build/dev/runs/20261110T024706.963499Z-f2f38f",
+      "seconds": 68.902,
+      "steps": [
+        {
+          "name": "world-oracle-build",
+          "command": [
+            "swift",
+            "build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "-c",
+            "release",
+            "--product",
+            "structura-world-oracle"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T024706.963499Z-f2f38f/world-oracle-build.log",
+          "storage": {
+            "free_bytes": 137064968192,
+            "build_bytes": 14635941888,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 18325,
+          "seconds": 68.714,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "native": {
+      "run": {
+        "command": "server-oracle check --plants --version 1.21.1 --server-jar build/minecraft-runtime/1.21.1/server.jar --eula-file build/minecraft-runtime/1.21.1/eula.txt --oracle build/dev/derived/swift-release/release/structura-world-oracle --java <LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java --world fixtures/vanilla-server/1.21.1-plants",
+        "status": "passed",
+        "pid": 18454,
+        "source_sha256": "144c848cee70d5aa5b3df13d41b5d4f2c55739a16565c1be7702b51c24fbeb6d",
+        "directory": "<PROJECT>/build/dev/runs/20261110T024835.863413Z-4cfc99",
+        "seconds": 15.619,
+        "steps": [
+          {
+            "name": "server-oracle",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/tools/server-check.py",
+              "check",
+              "--plants",
+              "--version",
+              "1.21.1",
+              "--server-jar",
+              "build/minecraft-runtime/1.21.1/server.jar",
+              "--eula-file",
+              "build/minecraft-runtime/1.21.1/eula.txt",
+              "--oracle",
+              "build/dev/derived/swift-release/release/structura-world-oracle",
+              "--java",
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "--world",
+              "fixtures/vanilla-server/1.21.1-plants",
+              "--run-directory",
+              "<PROJECT>/build/dev/runs/20261110T024835.863413Z-4cfc99"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261110T024835.863413Z-4cfc99/server-oracle.log",
+            "pid": 18457,
+            "seconds": 15.435,
+            "exit_code": 0,
+            "tests": null
+          }
+        ],
+        "sources_unchanged": true
+      },
+      "oracle": {
+        "status": "passed",
+        "action": "check",
+        "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+        "source_world": "<PROJECT>/fixtures/vanilla-server/1.21.1-plants",
+        "source_inventory": {
+          "provenance.json": "78cb93a7f8aa9685373ef62505ea7ca539da744d7f8e1c28f9ed8930ca6b1073",
+          "level.dat": "e0e68973328c630b03287ecfcc6015b35b4664352ebd06a2a96418d2f7a7dd75",
+          "region/r.0.0.mca": "3aa21ea0fb9be8da62077faeaebaaf413e140a58fce02685582146abeca31662",
+          "region/r.1.0.mca": "891b025d96ab528bf9c97a01d7252709a67bbc413f5431ae8fcc584232b6ef34"
+        },
+        "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+        "version": "1.21.1",
+        "dimension": "overworld",
+        "storage": {
+          "free_bytes": 137067020288,
+          "build_bytes": 14632439808,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "before_ticks": {
+          "plant_states_checked": 42,
+          "cases": 32,
+          "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+          "reader": "independent Python Anvil/NBT"
+        },
+        "comparison": {
+          "blocks_checked": 23552,
+          "retained_plants": {
+            "plant_states_checked": 42,
+            "cases": 32,
+            "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+            "reader": "independent Python Anvil/NBT"
+          },
+          "reader": "independent Python Anvil/NBT",
+          "reference": "vanilla setblock, neutral west-neighbor pulse, at least 200 game ticks; random ticks disabled",
+          "reference_unclassified_warnings": []
+        },
+        "unclassified_warnings": [],
+        "source_unchanged": true
+      },
+      "server": {
+        "command": [
+          "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+          "-jar",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+          "nogui"
+        ],
+        "pid": 18463,
+        "cwd": "<PROJECT>/build/dev/runs/20261110T024835.863413Z-4cfc99/server",
+        "status": "passed",
+        "version": "1.21.1",
+        "preparation_conditions": [
+          {
+            "condition": "execute if loaded 496 64 0",
+            "attempts": 3,
+            "seconds": 0.307537
+          },
+          {
+            "condition": "execute if loaded 512 64 0",
+            "attempts": 1,
+            "seconds": 0.000387
+          },
+          {
+            "condition": "execute if loaded 496 64 16",
+            "attempts": 1,
+            "seconds": 0.04406
+          },
+          {
+            "condition": "execute if loaded 512 64 16",
+            "attempts": 1,
+            "seconds": 0.0504
+          }
+        ],
+        "conditions": [
+          {
+            "condition": "execute if block 526 64 30 minecraft:glass",
+            "attempts": 1,
+            "seconds": 0.046775
+          },
+          {
+            "condition": "execute if block 499 64 3 minecraft:sunflower[half=lower]",
+            "attempts": 1,
+            "seconds": 0.037712
+          },
+          {
+            "condition": "execute if block 499 65 3 minecraft:sunflower[half=upper]",
+            "attempts": 1,
+            "seconds": 0.049648
+          },
+          {
+            "condition": "execute if block 505 64 3 minecraft:lilac[half=lower]",
+            "attempts": 1,
+            "seconds": 0.049948
+          },
+          {
+            "condition": "execute if block 505 65 3 minecraft:lilac[half=upper]",
+            "attempts": 1,
+            "seconds": 0.05016
+          },
+          {
+            "condition": "execute if block 511 64 3 minecraft:rose_bush[half=lower]",
+            "attempts": 1,
+            "seconds": 0.050055
+          },
+          {
+            "condition": "execute if block 511 65 3 minecraft:rose_bush[half=upper]",
+            "attempts": 1,
+            "seconds": 0.049666
+          },
+          {
+            "condition": "execute if block 517 64 3 minecraft:peony[half=lower]",
+            "attempts": 1,
+            "seconds": 0.049995
+          },
+          {
+            "condition": "execute if block 517 65 3 minecraft:peony[half=upper]",
+            "attempts": 1,
+            "seconds": 0.050069
+          },
+          {
+            "condition": "execute if block 523 64 3 minecraft:tall_grass[half=lower]",
+            "attempts": 1,
+            "seconds": 0.050106
+          },
+          {
+            "condition": "execute if block 523 65 3 minecraft:tall_grass[half=upper]",
+            "attempts": 1,
+            "seconds": 0.000205
+          },
+          {
+            "condition": "execute if block 499 64 9 minecraft:large_fern[half=lower]",
+            "attempts": 1,
+            "seconds": 0.050075
+          },
+          {
+            "condition": "execute if block 499 65 9 minecraft:large_fern[half=upper]",
+            "attempts": 1,
+            "seconds": 0.049544
+          },
+          {
+            "condition": "execute if block 505 64 9 minecraft:pitcher_plant[half=lower]",
+            "attempts": 1,
+            "seconds": 0.05002
+          },
+          {
+            "condition": "execute if block 505 65 9 minecraft:pitcher_plant[half=upper]",
+            "attempts": 1,
+            "seconds": 0.049935
+          },
+          {
+            "condition": "execute if block 511 64 9 minecraft:small_dripleaf[half=lower,facing=north]",
+            "attempts": 1,
+            "seconds": 0.050283
+          },
+          {
+            "condition": "execute if block 511 65 9 minecraft:small_dripleaf[half=upper,facing=north]",
+            "attempts": 1,
+            "seconds": 0.049834
+          },
+          {
+            "condition": "execute if block 517 64 9 minecraft:pitcher_crop[age=0,half=lower]",
+            "attempts": 1,
+            "seconds": 0.049994
+          },
+          {
+            "condition": "execute if block 523 64 9 minecraft:pitcher_crop[age=3,half=lower]",
+            "attempts": 1,
+            "seconds": 0.049822
+          },
+          {
+            "condition": "execute if block 523 65 9 minecraft:pitcher_crop[age=3,half=upper]",
+            "attempts": 1,
+            "seconds": 0.050125
+          },
+          {
+            "condition": "execute if block 499 64 15 minecraft:pitcher_crop[age=4,half=lower]",
+            "attempts": 1,
+            "seconds": 0.050082
+          },
+          {
+            "condition": "execute if block 499 65 15 minecraft:pitcher_crop[age=4,half=upper]",
+            "attempts": 1,
+            "seconds": 0.049851
+          },
+          {
+            "condition": "execute if block 505 64 15 minecraft:wheat[age=7]",
+            "attempts": 1,
+            "seconds": 0.049989
+          },
+          {
+            "condition": "execute if block 511 64 15 minecraft:carrots[age=7]",
+            "attempts": 1,
+            "seconds": 0.049958
+          },
+          {
+            "condition": "execute if block 517 64 15 minecraft:potatoes[age=7]",
+            "attempts": 1,
+            "seconds": 0.049987
+          },
+          {
+            "condition": "execute if block 523 64 15 minecraft:beetroots[age=3]",
+            "attempts": 1,
+            "seconds": 0.050032
+          },
+          {
+            "condition": "execute if block 499 64 21 minecraft:sweet_berry_bush[age=3]",
+            "attempts": 1,
+            "seconds": 0.050044
+          },
+          {
+            "condition": "execute if block 505 64 21 minecraft:nether_wart[age=3]",
+            "attempts": 1,
+            "seconds": 0.049857
+          },
+          {
+            "condition": "execute if block 511 64 21 minecraft:seagrass",
+            "attempts": 1,
+            "seconds": 0.049893
+          },
+          {
+            "condition": "execute if block 517 64 21 minecraft:kelp[age=25]",
+            "attempts": 1,
+            "seconds": 0.050007
+          },
+          {
+            "condition": "execute if block 523 64 21 minecraft:sugar_cane[age=0]",
+            "attempts": 1,
+            "seconds": 0.05013
+          },
+          {
+            "condition": "execute if block 499 64 27 minecraft:cactus[age=0]",
+            "attempts": 1,
+            "seconds": 0.050019
+          },
+          {
+            "condition": "execute if block 505 64 27 minecraft:lily_pad",
+            "attempts": 1,
+            "seconds": 0.049911
+          },
+          {
+            "condition": "execute if block 511 64 27 minecraft:bamboo[age=0,leaves=none,stage=0]",
+            "attempts": 1,
+            "seconds": 0.04999
+          },
+          {
+            "condition": "execute if block 517 64 27 minecraft:red_mushroom",
+            "attempts": 1,
+            "seconds": 0.050003
+          },
+          {
+            "condition": "execute if block 523 64 27 minecraft:crimson_fungus",
+            "attempts": 1,
+            "seconds": 0.050068
+          },
+          {
+            "condition": "execute if block 499 80 3 minecraft:warped_fungus",
+            "attempts": 1,
+            "seconds": 0.049793
+          },
+          {
+            "condition": "execute if block 505 80 3 minecraft:vine[east=true]",
+            "attempts": 1,
+            "seconds": 0.05008
+          },
+          {
+            "condition": "execute if block 511 80 3 minecraft:glow_lichen[up=true]",
+            "attempts": 1,
+            "seconds": 0.050027
+          },
+          {
+            "condition": "execute if block 517 80 3 minecraft:hanging_roots",
+            "attempts": 1,
+            "seconds": 0.05
+          },
+          {
+            "condition": "execute if block 523 80 3 minecraft:torch",
+            "attempts": 1,
+            "seconds": 0.050059
+          },
+          {
+            "condition": "execute if block 499 80 9 minecraft:wall_torch[facing=west]",
+            "attempts": 1,
+            "seconds": 0.049995
+          },
+          {
+            "condition": "execute if block 505 80 9 minecraft:lantern[hanging=true]",
+            "attempts": 1,
+            "seconds": 0.049789
+          }
+        ],
+        "ticks": {
+          "before": 297,
+          "after": 499,
+          "minimum": 200
+        },
+        "exit_code": 0
+      },
+      "reference_server": {
+        "command": [
+          "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+          "-jar",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+          "nogui"
+        ],
+        "pid": 18472,
+        "cwd": "<PROJECT>/build/dev/runs/20261110T024835.863413Z-4cfc99/server",
+        "status": "passed",
+        "version": "1.21.1",
+        "preparation_conditions": [
+          {
+            "condition": "execute if loaded 496 64 0",
+            "attempts": 2,
+            "seconds": 0.256509
+          },
+          {
+            "condition": "execute if loaded 512 64 0",
+            "attempts": 1,
+            "seconds": 0.000294
+          },
+          {
+            "condition": "execute if loaded 496 64 16",
+            "attempts": 1,
+            "seconds": 0.045945
+          },
+          {
+            "condition": "execute if loaded 512 64 16",
+            "attempts": 1,
+            "seconds": 0.046828
+          }
+        ],
+        "conditions": [
+          {
+            "condition": "execute if block 526 64 30 minecraft:glass",
+            "attempts": 1,
+            "seconds": 0.046274
+          },
+          {
+            "condition": "execute if block 499 64 3 minecraft:sunflower[half=lower]",
+            "attempts": 1,
+            "seconds": 0.03323
+          },
+          {
+            "condition": "execute if block 499 65 3 minecraft:sunflower[half=upper]",
+            "attempts": 1,
+            "seconds": 0.049982
+          },
+          {
+            "condition": "execute if block 505 64 3 minecraft:lilac[half=lower]",
+            "attempts": 1,
+            "seconds": 0.049876
+          },
+          {
+            "condition": "execute if block 505 65 3 minecraft:lilac[half=upper]",
+            "attempts": 1,
+            "seconds": 0.049813
+          },
+          {
+            "condition": "execute if block 511 64 3 minecraft:rose_bush[half=lower]",
+            "attempts": 1,
+            "seconds": 0.051794
+          },
+          {
+            "condition": "execute if block 511 65 3 minecraft:rose_bush[half=upper]",
+            "attempts": 1,
+            "seconds": 0.048158
+          },
+          {
+            "condition": "execute if block 517 64 3 minecraft:peony[half=lower]",
+            "attempts": 1,
+            "seconds": 0.049978
+          },
+          {
+            "condition": "execute if block 517 65 3 minecraft:peony[half=upper]",
+            "attempts": 1,
+            "seconds": 0.050108
+          },
+          {
+            "condition": "execute if block 523 64 3 minecraft:tall_grass[half=lower]",
+            "attempts": 1,
+            "seconds": 0.050136
+          },
+          {
+            "condition": "execute if block 523 65 3 minecraft:tall_grass[half=upper]",
+            "attempts": 1,
+            "seconds": 0.049789
+          },
+          {
+            "condition": "execute if block 499 64 9 minecraft:large_fern[half=lower]",
+            "attempts": 1,
+            "seconds": 0.050368
+          },
+          {
+            "condition": "execute if block 499 65 9 minecraft:large_fern[half=upper]",
+            "attempts": 1,
+            "seconds": 0.049862
+          },
+          {
+            "condition": "execute if block 505 64 9 minecraft:pitcher_plant[half=lower]",
+            "attempts": 1,
+            "seconds": 0.049822
+          },
+          {
+            "condition": "execute if block 505 65 9 minecraft:pitcher_plant[half=upper]",
+            "attempts": 1,
+            "seconds": 0.049822
+          },
+          {
+            "condition": "execute if block 511 64 9 minecraft:small_dripleaf[half=lower,facing=north]",
+            "attempts": 1,
+            "seconds": 0.050013
+          },
+          {
+            "condition": "execute if block 511 65 9 minecraft:small_dripleaf[half=upper,facing=north]",
+            "attempts": 1,
+            "seconds": 0.050115
+          },
+          {
+            "condition": "execute if block 517 64 9 minecraft:pitcher_crop[age=0,half=lower]",
+            "attempts": 1,
+            "seconds": 0.049883
+          },
+          {
+            "condition": "execute if block 523 64 9 minecraft:pitcher_crop[age=3,half=lower]",
+            "attempts": 1,
+            "seconds": 0.050184
+          },
+          {
+            "condition": "execute if block 523 65 9 minecraft:pitcher_crop[age=3,half=upper]",
+            "attempts": 1,
+            "seconds": 0.049913
+          },
+          {
+            "condition": "execute if block 499 64 15 minecraft:pitcher_crop[age=4,half=lower]",
+            "attempts": 1,
+            "seconds": 0.049919
+          },
+          {
+            "condition": "execute if block 499 65 15 minecraft:pitcher_crop[age=4,half=upper]",
+            "attempts": 1,
+            "seconds": 0.049943
+          },
+          {
+            "condition": "execute if block 505 64 15 minecraft:wheat[age=7]",
+            "attempts": 1,
+            "seconds": 0.050047
+          },
+          {
+            "condition": "execute if block 511 64 15 minecraft:carrots[age=7]",
+            "attempts": 1,
+            "seconds": 0.04997
+          },
+          {
+            "condition": "execute if block 517 64 15 minecraft:potatoes[age=7]",
+            "attempts": 1,
+            "seconds": 0.049977
+          },
+          {
+            "condition": "execute if block 523 64 15 minecraft:beetroots[age=3]",
+            "attempts": 1,
+            "seconds": 0.049979
+          },
+          {
+            "condition": "execute if block 499 64 21 minecraft:sweet_berry_bush[age=3]",
+            "attempts": 1,
+            "seconds": 0.049983
+          },
+          {
+            "condition": "execute if block 505 64 21 minecraft:nether_wart[age=3]",
+            "attempts": 1,
+            "seconds": 0.049901
+          },
+          {
+            "condition": "execute if block 511 64 21 minecraft:seagrass",
+            "attempts": 1,
+            "seconds": 0.050068
+          },
+          {
+            "condition": "execute if block 517 64 21 minecraft:kelp[age=25]",
+            "attempts": 1,
+            "seconds": 0.049986
+          },
+          {
+            "condition": "execute if block 523 64 21 minecraft:sugar_cane[age=0]",
+            "attempts": 1,
+            "seconds": 0.049911
+          },
+          {
+            "condition": "execute if block 499 64 27 minecraft:cactus[age=0]",
+            "attempts": 1,
+            "seconds": 0.050019
+          },
+          {
+            "condition": "execute if block 505 64 27 minecraft:lily_pad",
+            "attempts": 1,
+            "seconds": 0.049985
+          },
+          {
+            "condition": "execute if block 511 64 27 minecraft:bamboo[age=0,leaves=none,stage=0]",
+            "attempts": 1,
+            "seconds": 0.050101
+          },
+          {
+            "condition": "execute if block 517 64 27 minecraft:red_mushroom",
+            "attempts": 1,
+            "seconds": 0.049974
+          },
+          {
+            "condition": "execute if block 523 64 27 minecraft:crimson_fungus",
+            "attempts": 1,
+            "seconds": 0.000287
+          },
+          {
+            "condition": "execute if block 499 80 3 minecraft:warped_fungus",
+            "attempts": 1,
+            "seconds": 0.049601
+          },
+          {
+            "condition": "execute if block 505 80 3 minecraft:vine[east=true]",
+            "attempts": 1,
+            "seconds": 0.049941
+          },
+          {
+            "condition": "execute if block 511 80 3 minecraft:glow_lichen[up=true]",
+            "attempts": 1,
+            "seconds": 0.049961
+          },
+          {
+            "condition": "execute if block 517 80 3 minecraft:hanging_roots",
+            "attempts": 1,
+            "seconds": 0.050173
+          },
+          {
+            "condition": "execute if block 523 80 3 minecraft:torch",
+            "attempts": 1,
+            "seconds": 0.049898
+          },
+          {
+            "condition": "execute if block 499 80 9 minecraft:wall_torch[facing=west]",
+            "attempts": 1,
+            "seconds": 0.050001
+          },
+          {
+            "condition": "execute if block 505 80 9 minecraft:lantern[hanging=true]",
+            "attempts": 1,
+            "seconds": 0.050046
+          }
+        ],
+        "ticks": {
+          "before": 296,
+          "after": 498,
+          "minimum": 200
+        },
+        "exit_code": 0
+      },
+      "reviews": {
+        "server": {
+          "errors": [],
+          "unclassified_warnings": []
+        },
+        "reference": {
+          "errors": [],
+          "unclassified_warnings": []
+        },
+        "latest": {
+          "errors": [],
+          "unclassified_warnings": []
+        }
+      }
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 18531,
+      "source_sha256": "144c848cee70d5aa5b3df13d41b5d4f2c55739a16565c1be7702b51c24fbeb6d",
+      "directory": "<PROJECT>/build/dev/runs/20261110T025349.983553Z-4dd448",
+      "seconds": 51.148,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T025349.983553Z-4dd448/repository-policy.log",
+          "pid": 18538,
+          "seconds": 0.032,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T025349.983553Z-4dd448/source-format.log",
+          "pid": 18540,
+          "seconds": 26.228,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T025349.983553Z-4dd448/architecture.log",
+          "pid": 19959,
+          "seconds": 6.554,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T025349.983553Z-4dd448/module-map.log",
+          "pid": 19966,
+          "seconds": 0.133,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T025349.983553Z-4dd448/tool-tests.log",
+          "pid": 19969,
+          "seconds": 17.998,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    }
+  },
+  "result": {
+    "reproduced_accepted_invalid_crops": 5,
+    "manual_invalid_crop_rejected_atomically": true,
+    "same_stroke_soil_and_section_boundary": true,
+    "prepared_revision_guard": true,
+    "saved_temporary_anvil_files_unchanged_after_rejection": true,
+    "original_fixture_unchanged": true,
+    "before_ticks": {
+      "plant_states_checked": 42,
+      "cases": 32,
+      "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+      "reader": "independent Python Anvil/NBT"
+    },
+    "after_ticks": {
+      "blocks_checked": 23552,
+      "retained_plants": {
+        "plant_states_checked": 42,
+        "cases": 32,
+        "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+        "reader": "independent Python Anvil/NBT"
+      },
+      "reader": "independent Python Anvil/NBT",
+      "reference": "vanilla setblock, neutral west-neighbor pulse, at least 200 game ticks; random ticks disabled",
+      "reference_unclassified_warnings": []
+    }
+  },
+  "resources": {
+    "removed_temporary_world_bytes": 6717784,
+    "retention": "Current shared build caches and runtime retained; transient native world removed after both JVMs exited zero. Unit-test temporary fixture copies removed by defer.",
+    "source_copy_created": false
+  },
+  "boundaries": [
+    "The first broad Debug run passed 168/169; a new stale-preparation test used an unloaded adjacent column. Only its coordinate was corrected, then both Document tests passed. The broad suite was not repeated.",
+    "An initial new unit helper tried to mutate immutable dataVersion and was corrected to initialize the value. This compile failure did not run tests.",
+    "The 30-test Release run uses source b96d69459a8a5ef5b6686b9f0fae19fceb1cdf16fbdec0d475cd8deed30206d3. Only the separate WorldFiles test was added afterward; production hashes in this report match the final native/ASan run.",
+    "Native comparison is a regression of valid supports. Negative placement rejection is proved in Voxel/Document and a temporary genuine Anvil world, without invoking a deliberately failing uncaught CLI.",
+    "No general canSurvive, lighting requirement, random growth, support removal, all-plant-family or visible UI claim. Native plant comparison does not compare light arrays.",
+    "No new downloads, mods, runtime dependencies or visible windows."
+  ]
+}

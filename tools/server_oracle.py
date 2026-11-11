@@ -16,7 +16,11 @@ import time
 import uuid
 import zipfile
 
-from dev_runs import interrupt, run_steps, write_json
+from dev_runs import interrupt, require_storage_budget, run_steps, write_json
+import server_sequence
+import server_semantics
+import server_plants
+import server_fluid_interactions
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,7 +84,7 @@ def validate_server(file, version):
             raise ValueError("The bundled server version differs from the requested version")
 
 
-def slim_world(source, destination, columns, limit=2 << 20):
+def slim_world(source, destination, columns, limit=2 << 20, dimension="overworld"):
     if destination.exists():
         raise ValueError("Corpus output must be a new directory")
     destination.mkdir(parents=True)
@@ -92,15 +96,19 @@ def slim_world(source, destination, columns, limit=2 << 20):
         inventory(packs, limit)
         shutil.copytree(packs, destination / "datapacks", symlinks=True)
     terrain = set()
+    source_storage = server_semantics.dimension_storage(source, dimension)
+    destination_storage = server_semantics.dimension_storage(destination, dimension)
     for folder in ("region", "entities", "poi"):
         groups = {}
         for x, z in columns:
             groups.setdefault((x // 32, z // 32), []).append((x, z))
         for (rx, rz), selected in groups.items():
-            file = source / folder / f"r.{rx}.{rz}.mca"
+            file = source_storage / folder / f"r.{rx}.{rz}.mca"
             if not file.exists():
                 continue
             data = file.read_bytes()
+            if not data:
+                continue
             if len(data) < 8192:
                 raise ValueError("Truncated region: " + str(file))
             header = bytearray(8192)
@@ -127,13 +135,13 @@ def slim_world(source, destination, columns, limit=2 << 20):
                 if folder == "region":
                     terrain.add((x, z))
                 if data[start * 4096 + 4] & 128:
-                    external = source / folder / f"c.{x}.{z}.mcc"
-                    output = destination / folder / external.name
-                    output.parent.mkdir(exist_ok=True)
+                    external = source_storage / folder / f"c.{x}.{z}.mcc"
+                    output = destination_storage / folder / external.name
+                    output.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(external, output)
             if chunks:
-                output = destination / folder / file.name
-                output.parent.mkdir(exist_ok=True)
+                output = destination_storage / folder / file.name
+                output.parent.mkdir(parents=True, exist_ok=True)
                 output.write_bytes(header + b"".join(chunks))
     if terrain != {tuple(pair) for pair in columns}:
         raise ValueError("The generated world is missing requested terrain chunks")
@@ -149,7 +157,13 @@ def review_log(file):
     return {"errors": errors, "unclassified_warnings": warnings}
 
 
-def serve(command, work, commands, conditions, version, timeout, record):
+def server_command(args):
+    runtime = ROOT / "build/minecraft-runtime" / args.version
+    return [args.java, "-Xms256M", "-Xmx1G", "-XX:ActiveProcessorCount=2", "-DbundlerRepoDir=" + str(runtime),
+            "-jar", str(args.server_jar.resolve()), "nogui"]
+
+
+def serve(command, work, commands, conditions, version, timeout, record, ticks=0, preparation=None):
     messages = queue.Queue(maxsize=256)
     process = subprocess.Popen(command, cwd=work, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True)
@@ -167,38 +181,67 @@ def serve(command, work, commands, conditions, version, timeout, record):
     reader.start()
     deadline = time.monotonic() + timeout
     version_seen = False
-    def wait(predicate):
+    def wait(predicate, retry=None, phase_timeout=None):
         nonlocal version_seen
+        phase_deadline = deadline if phase_timeout is None else min(deadline, time.monotonic() + phase_timeout)
         while True:
-            remaining = deadline - time.monotonic()
+            remaining = phase_deadline - time.monotonic()
             if remaining <= 0:
                 raise TimeoutError("Server did not complete the expected console phase")
             try:
-                line = messages.get(timeout=min(remaining, 0.25))
+                line = messages.get(timeout=min(remaining, 0.1))
             except queue.Empty:
                 if process.poll() is not None:
                     raise ValueError("Server exited before completing its console phase")
+                if retry:
+                    retry()
                 continue
             if line is None:
                 raise ValueError("Server output ended before completing its console phase")
             version_seen = version_seen or re.search(r"Starting minecraft server version " + re.escape(version) + r"(?:\s|$)", line) is not None
             if predicate(line):
-                return
+                return line
     def send(value):
         process.stdin.write(value + "\n")
         process.stdin.flush()
         metadata["commands"].append(value)
         write_json(record, metadata)
+    def confirm(conditions, phase_timeout=5, key="conditions"):
+        for condition in conditions:
+            marker = "STRUCTURA_" + uuid.uuid4().hex
+            attempts = 0
+            def probe():
+                nonlocal attempts
+                attempts += 1
+                send(condition + " run say " + marker)
+            started = time.monotonic()
+            probe()
+            wait(lambda line: line.endswith(marker), retry=probe, phase_timeout=phase_timeout)
+            metadata.setdefault(key, []).append({"condition": condition, "attempts": attempts,
+                                                           "seconds": round(time.monotonic() - started, 6)})
     try:
         wait(lambda line: "Done (" in line)
         if not version_seen:
             raise ValueError("The server version differs from the requested fixture version")
+        if preparation:
+            for value in preparation[0]:
+                send(value)
+            confirm(preparation[1], 30, "preparation_conditions")
         for value in commands:
             send(value)
-        for condition in conditions:
-            marker = "STRUCTURA_" + uuid.uuid4().hex
-            send(condition + " run say " + marker)
-            wait(lambda line: line.endswith(marker))
+        confirm(conditions)
+        if ticks:
+            def game_time():
+                send("time query gametime")
+                line = wait(lambda line: re.search(r"The time is (\d+)$", line) is not None)
+                return int(re.search(r"The time is (\d+)$", line).group(1))
+            before = game_time()
+            send(f"tick sprint {ticks}t")
+            wait(lambda line: "Sprint completed with " in line)
+            after = game_time()
+            metadata["ticks"] = {"before": before, "after": after, "minimum": ticks}
+            if after - before < ticks:
+                raise ValueError("The server did not advance through the required game ticks")
         send("save-all flush")
         barrier = "STRUCTURA_FLUSH_" + uuid.uuid4().hex
         send("say " + barrier)
@@ -246,6 +289,22 @@ def serve(command, work, commands, conditions, version, timeout, record):
     return result
 
 
+def compare_reference(profile, args, directory, work, world, command):
+    edited = directory / "edited-world"
+    slim_world(world, edited, profile.SCENARIO["columns"], dimension=args.dimension)
+    shutil.rmtree(world)
+    shutil.copytree(args.world.resolve(), world)
+    load, _, conditions = profile.console("check", args.dimension)
+    before = profile.preparation(load, args.dimension)
+    commands = profile.reference_commands(args.dimension)
+    review = serve(command, work, commands if before else load + commands, conditions, args.version, args.timeout,
+                   directory / "reference-server.json", ticks=200, preparation=before)
+    result = profile.compare(server_semantics.dimension_storage(edited, args.dimension), server_semantics.dimension_storage(world, args.dimension))
+    result["reference_unclassified_warnings"] = review["unclassified_warnings"]
+    shutil.rmtree(edited)
+    return result
+
+
 def parser():
     value = argparse.ArgumentParser(description="T1/T8 local vanilla server harness; no downloads or EULA acceptance")
     value.add_argument("action", choices=["create", "check"])
@@ -258,45 +317,80 @@ def parser():
     value.add_argument("--output", type=Path)
     value.add_argument("--timeout", type=float, default=180)
     value.add_argument("--dry-run", action="store_true")
+    value.add_argument("--sequence", action="store_true", help="Twenty edits, Undo/Redo, Save/reopen and 100 game ticks on a four-chunk 1.21.1 corpus")
+    value.add_argument("--semantics", action="store_true", help="Compare lighting, Paint connections, plants, water and lava flow with vanilla 1.21.1")
+    value.add_argument("--plants", action="store_true", help="Compare supported Paint plants and attachments with vanilla 1.21.1")
+    value.add_argument("--fluid-interactions", action="store_true", help="Compare five bounded water/lava and basalt interactions with vanilla 1.21.1")
+    value.add_argument("--dimension", choices=list(server_semantics.DIMENSIONS), default="overworld", help="Dimension for the 1.21.1 semantics corpus")
     value.add_argument("--run-directory", type=Path, help=argparse.SUPPRESS)
     return value
 
 
+def server_properties(dimension):
+    return {"server-ip": "127.0.0.1", "server-port": "0", "online-mode": "false", "enable-rcon": "false",
+                  "enable-query": "false", "allow-nether": "true" if dimension == "nether" else "false", "view-distance": "2", "simulation-distance": "2",
+                  "spawn-protection": "0", "level-name": "world", "level-seed": "0", "level-type": "minecraft:flat",
+                  "generator-settings": json.dumps({"biome": "minecraft:plains", "layers": [{"block": "minecraft:bedrock", "height": 1},
+                    {"block": "minecraft:dirt", "height": 2}, {"block": "minecraft:grass_block", "height": 1}], "structures": {}, "lakes": False, "features": False}),
+                  "difficulty": "peaceful", "max-players": "1", "generate-structures": "false"}
+
+
+def semantics_profile(args):
+    if args.fluid_interactions:
+        return server_fluid_interactions
+    return server_plants if args.plants else server_semantics if args.semantics else None
+
+
 def execute(args):
+    semantics = semantics_profile(args)
     directory = args.run_directory.resolve()
+    storage = require_storage_budget(ROOT)
     work = directory / "server"
     work.mkdir()
     accepted_eula(args.eula_file)
     validate_server(args.server_jar, args.version)
     shutil.copy2(args.eula_file, work / "eula.txt")
-    properties = {"server-ip": "127.0.0.1", "server-port": "0", "online-mode": "false", "enable-rcon": "false",
-                  "enable-query": "false", "allow-nether": "false", "view-distance": "2", "simulation-distance": "2",
-                  "spawn-protection": "0", "level-name": "world", "level-seed": "0", "level-type": "minecraft:flat",
-                  "generator-settings": json.dumps({"biome": "minecraft:plains", "layers": [{"block": "minecraft:bedrock", "height": 1},
-                    {"block": "minecraft:dirt", "height": 2}, {"block": "minecraft:grass_block", "height": 1}], "structures": {}, "lakes": False, "features": False}),
-                  "difficulty": "peaceful", "max-players": "1", "generate-structures": "false"}
+    properties = server_properties(args.dimension)
     (work / "server.properties").write_text("\n".join(key + "=" + value for key, value in properties.items()) + "\n")
     world = work / "world"
     source = args.world.resolve() if args.world else None
     original = inventory(source) if source else None
-    command = [args.java, "-Xms256M", "-Xmx1G", "-jar", str(args.server_jar.resolve()), "nogui"]
+    runtime = ROOT / "build/minecraft-runtime" / args.version
+    runtime.mkdir(parents=True, exist_ok=True)
+    command = server_command(args)
     report = {"status": "running", "action": args.action, "server_sha256": digest(args.server_jar), "source_world": str(source) if source else None,
-              "source_inventory": original, "eula_sha256": digest(args.eula_file), "version": args.version}
+              "source_inventory": original, "eula_sha256": digest(args.eula_file), "version": args.version, "dimension": args.dimension}
     write_json(directory / "oracle.json", report)
+    report["storage"] = storage
     try:
         scenario = directory / "scenario.json"
-        write_json(scenario, SCENARIO)
+        definition = semantics.SCENARIO if semantics else server_sequence.SCENARIO if args.sequence else SCENARIO
+        write_json(scenario, definition)
         expected = directory / "expected.json"
         if args.action == "check":
             shutil.copytree(source, world, ignore=shutil.ignore_patterns("session.lock", ".structura-oracle-copy"))
-            (world / ".structura-oracle-copy").write_text("Managed temporary copy of " + str(source) + "\n")
-            subprocess.run([str(args.oracle.resolve()), "edit", str(world), str(scenario), str(expected)], check=True)
+            edit_world = server_semantics.dimension_storage(world, args.dimension)
+            (edit_world / ".structura-oracle-copy").write_text("Managed temporary copy of " + str(source) + "\n")
+            operation = "edit-blocks" if semantics else "edit-sequence" if args.sequence else "edit"
+            subprocess.run([str(args.oracle.resolve()), operation, str(edit_world), str(scenario), str(expected)], check=True)
+            if args.sequence:
+                report["before_ticks"] = server_sequence.verify(source, world)
+            if semantics:
+                report["before_ticks"] = semantics.verify_before_ticks(edit_world)
         conditions = ["execute if block 1 64 1 minecraft:chest", "execute if block 2 64 1 minecraft:oak_sign",
                       'execute if data block 1 64 1 Items[{id:"minecraft:stone"}]',
                       "execute if entity @e[tag=structura-parent]", "execute if entity @e[tag=structura-passenger]",
                       "execute if entity @e[tag=structura-neighbor]",
                       "execute if block 4 64 4 minecraft:" + ("stone" if args.action == "create" else "glass")]
-        review = serve(command, work, LOAD + (SEED if args.action == "create" else []), conditions, args.version, args.timeout, directory / "server.json")
+        load, seed = LOAD, SEED
+        if args.sequence:
+            load, seed, conditions = server_sequence.console(args.action)
+        if semantics:
+            load, seed, conditions = semantics.console(args.action, args.dimension)
+        before = semantics.preparation(load, args.dimension) if semantics else None
+        commands = ([] if before else load) + (seed if args.action == "create" or args.plants or args.fluid_interactions else [])
+        review = serve(command, work, commands, conditions, args.version, args.timeout,
+                       directory / "server.json", ticks=200 if semantics else 100 if args.sequence and args.action == "check" else 0, preparation=before)
         latest = work / "logs/latest.log"
         if not latest.is_file():
             raise ValueError("Minecraft latest.log is missing")
@@ -306,14 +400,20 @@ def execute(args):
             raise ValueError("Minecraft latest.log contains load/save/UUID errors")
         warnings = review["unclassified_warnings"] + latest_review["unclassified_warnings"]
         if args.action == "check":
-            subprocess.run([str(args.oracle.resolve()), "verify", str(world), str(scenario), str(expected)], check=True)
+            if semantics:
+                report["comparison"] = compare_reference(semantics, args, directory, work, world, command)
+                warnings += report["comparison"]["reference_unclassified_warnings"]
+            elif args.sequence:
+                report["after_ticks"] = server_sequence.verify(source, world)
+            else:
+                subprocess.run([str(args.oracle.resolve()), "verify", str(world), str(scenario), str(expected)], check=True)
         else:
             output = args.output.resolve() if args.output else directory / "corpus"
-            files = slim_world(world, output, SCENARIO["columns"])
-            subprocess.run([str(args.oracle.resolve()), "inspect", str(output), str(scenario), str(expected)], check=True)
+            files = slim_world(world, output, definition["columns"], dimension=args.dimension)
+            subprocess.run([str(args.oracle.resolve()), "inspect", str(server_semantics.dimension_storage(output, args.dimension)), str(scenario), str(expected)], check=True)
             write_json(output / "provenance.json", {"creator": "vanilla headless server", "version": args.version,
-                       "server_sha256": report["server_sha256"], "command": command, "columns": SCENARIO["columns"], "files": files,
-                       "generation_run": str(directory), "scenario": SCENARIO, "unclassified_warnings": warnings})
+                       "server_sha256": report["server_sha256"], "command": command, "columns": definition["columns"], "files": files,
+                       "generation_run": str(directory), "scenario": definition, "dimension": args.dimension, "unclassified_warnings": warnings})
             inventory(output, 2 << 20)
             report["corpus"] = str(output)
         report["status"] = "inconclusive" if warnings else "passed"
@@ -334,6 +434,16 @@ def execute(args):
 
 def main():
     args = parser().parse_args()
+    if args.fluid_interactions and (args.version != "1.21.1" or args.sequence or args.semantics or args.plants or args.dimension != "overworld"):
+        raise SystemExit("The mixed-fluid comparison requires Overworld 1.21.1 and cannot be combined with other profiles")
+    if args.plants and (args.version != "1.21.1" or args.sequence or args.semantics or args.dimension != "overworld"):
+        raise SystemExit("The plant/support comparison requires Overworld 1.21.1 and cannot be combined with other profiles")
+    if args.sequence and args.version != "1.21.1":
+        raise SystemExit("The twenty-edit sequence requires version 1.21.1")
+    if args.semantics and (args.version != "1.21.1" or args.sequence):
+        raise SystemExit("The game semantics comparison requires 1.21.1 and cannot be combined with --sequence")
+    if args.dimension != "overworld" and not args.semantics:
+        raise SystemExit("Dimension selection requires --semantics")
     if args.action == "check" and not args.world:
         raise SystemExit("check requires --world pointing to a generated corpus fixture")
     if args.action == "create" and args.world:
@@ -343,9 +453,14 @@ def main():
     if not math.isfinite(args.timeout) or not 1 <= args.timeout <= 600:
         raise SystemExit("timeout must be between 1 and 600 seconds")
     if args.dry_run:
-        print(json.dumps({"status": "planned", "action": args.action, "java_command": [args.java, "-Xms256M", "-Xmx1G", "-jar", str(args.server_jar), "nogui"],
-                          "eula_file": str(args.eula_file), "oracle": str(args.oracle), "world": str(args.world) if args.world else None,
-                          "scenario": SCENARIO, "console": LOAD + (SEED if args.action == "create" else []) + ["save-all flush", "stop"],
+        semantics = semantics_profile(args)
+        load, seed, conditions = semantics.console(args.action, args.dimension) if semantics else server_sequence.console(args.action) if args.sequence else (LOAD, SEED, [])
+        before = semantics.preparation(load, args.dimension) if semantics else None
+        print(json.dumps({"status": "planned", "action": args.action, "java_command": server_command(args),
+                          "eula_file": str(args.eula_file), "oracle": str(args.oracle), "world": str(args.world) if args.world else None, "dimension": args.dimension,
+                          "scenario": semantics.SCENARIO if semantics else server_sequence.SCENARIO if args.sequence else SCENARIO,
+                          "preparation_conditions": before[1] if before else [],
+                          "console": load + (seed if args.action == "create" or args.plants else []) + conditions + (["tick sprint 100t"] if args.sequence and args.action == "check" else []) + ["save-all flush", "stop"],
                           "limits": "Vanilla only; real startup, conditional markers and log patterns require calibration; no execution or files written"}, indent=2))
         return 0
     for file in (args.server_jar, args.eula_file, args.oracle):

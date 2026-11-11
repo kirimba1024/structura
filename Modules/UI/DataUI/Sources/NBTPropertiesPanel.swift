@@ -31,52 +31,58 @@ package struct NBTPropertiesPanel: View {
     }
 
     private var content: some View {
-            VStack(alignment: .leading, spacing: 8) {
-                if input.fields.isEmpty {
-                    PanelNote(
-                        input.message.isEmpty
-                            ? "No common properties are stored for this object. Inventory and Advanced keep the rest of its data available." : input.message)
-                }
-                ForEach(groups, id: \.self) { group in
+        VStack(alignment: .leading, spacing: 8) {
+            if input.fields.isEmpty {
+                PanelNote(
+                    input.message.isEmpty
+                        ? "No common properties are stored for this object. Inventory and Advanced keep the rest of its data available." : input.message)
+            }
+            ForEach(groups, id: \.self) { group in
                 let all = input.fields.filter { $0.group == group }
                 let positions = positionFields(all)
                 let positionIDs = Set(positions.map(\.id))
                 let fields = all.filter { !positionIDs.contains($0.id) }
-                    let firstToggle = fields.firstIndex { $0.control == .toggle } ?? fields.count
-                    VStack(alignment: .leading, spacing: 8) {
-                    if groups.count > 1,!["Properties","Player","Item"].contains(group) { Text(group).font(Appearance.body) }
+                let firstToggle = fields.firstIndex { $0.control == .toggle } ?? fields.count
+                VStack(alignment: .leading, spacing: 8) {
+                    if groups.count > 1, !["Properties", "Player", "Item"].contains(group) { Text(group).font(Appearance.body) }
                     if firstToggle > 0 {
                         PropertyColumns {
                             ForEach(fields.prefix(firstToggle)) { property in row(property) }
                         }
                     }
-                        if firstToggle < fields.count {
+                    if firstToggle < fields.count {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: 12)], alignment: .leading, spacing: 8) {
-                                ForEach(fields.filter { $0.control == .toggle }) { property in row(property) }
-                            }
+                            ForEach(fields.filter { $0.control == .toggle }) { property in row(property) }
+                        }
                         let remaining = fields.dropFirst(firstToggle).filter { $0.control != .toggle }
                         if !remaining.isEmpty { PropertyColumns { ForEach(remaining) { property in row(property) } } }
                     }
                     if !positions.isEmpty {
-                        VStack(alignment: .leading,spacing: 4) {
+                        VStack(alignment: .leading, spacing: 4) {
                             HStack(spacing: Appearance.grid) {
                                 ForEach(positions) { property in
                                     if case .index(let axis)? = property.path.last {
-                                        TextField("",text: binding(property)).modifier(PixelTextFieldAppearance(axis: axis,title: "Position",detail: property.id+"\nChanges remain in this object's fields until accepted."))
+                                        TextField("", text: binding(property)).modifier(
+                                            PixelTextFieldAppearance(
+                                                axis: axis, title: "Position", detail: property.id + "\nChanges remain in this object's fields until accepted.")
+                                        )
                                     }
                                 }
                             }
-                            }
                         }
-                    }.padding(8).frame(maxWidth: .infinity, alignment: .leading).background(Appearance.input).border(Appearance.muted, width: 1)
-                }
+                    }
+                }.padding(8).frame(maxWidth: .infinity, alignment: .leading).background(Appearance.input).border(Appearance.muted, width: 1)
+            }
             if input.hasChanges {
                 PixelActionGroup {
-                    IconActionButton("arrow.counterclockwise",title:"Reset fields",detail:"Discard the unaccepted property fields for this object. Accepted document edits stay unchanged.") { input.discard() }
+                    IconActionButton(
+                        "arrow.counterclockwise", title: "Reset fields",
+                        detail: "Discard the unaccepted property fields for this object. Accepted document edits stay unchanged."
+                    ) { input.discard() }
                 }
             }
-                if !input.message.isEmpty, !input.fields.isEmpty { PanelNote(input.message) }
-            }.frame(maxWidth: .infinity, alignment: .leading)
+            if !input.message.isEmpty, !input.fields.isEmpty { PanelNote(input.message) }
+        }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func positionFields(_ fields: [NBTProperty]) -> [NBTProperty] {
@@ -103,18 +109,21 @@ package struct NBTPropertiesPanel: View {
             } else {
                 Text(title(property)).font(Appearance.note).frame(width: 104, alignment: .leading)
                 if case .choice(let choices) = property.control {
-                    PixelPicker(title: property.title,selection: binding(property),values: choices.map(\.value),label: { value in choices.first { $0.value == value }?.title ?? value }).frame(maxWidth: .infinity)
+                    PixelPicker(
+                        title: property.title, selection: binding(property), values: choices.map(\.value),
+                        label: { value in choices.first { $0.value == value }?.title ?? value }
+                    ).frame(maxWidth: .infinity)
                 } else {
                     TextField("", text: binding(property)).modifier(PixelTextFieldAppearance()).accessibilityLabel(title(property))
                 }
             }
             if property.control == .toggle { Spacer(minLength: 0) }
         }.frame(minHeight: Appearance.controlHeight)
-            .hoverHint(title(property)+"\n"+property.id+"\nEdit this property in the current form. Changes remain pending until the form is accepted.")
+            .hoverHint(title(property) + "\n" + property.id + "\nEdit this property in the current form. Changes remain pending until the form is accepted.")
     }
 
     private func title(_ property: NBTProperty) -> String {
-        guard property.group == "Item",["Name","Item name"].contains(property.title) else { return property.title }
+        guard property.group == "Item", ["Name", "Item name"].contains(property.title) else { return property.title }
         return input.fields.contains { $0.group != "Item" && $0.title == "Name" } ? "Item name" : "Name"
     }
 
@@ -148,7 +157,8 @@ private struct PropertyColumns: Layout {
         guard !subviews.isEmpty else { return [] }
         let columns = max(1, min(subviews.count, Int((width + 12) / 228)))
         let cellWidth = max(0, (width - CGFloat(columns - 1) * 12) / CGFloat(columns))
-        var frames: [CGRect] = [], y: CGFloat = 0
+        var frames: [CGRect] = []
+        var y: CGFloat = 0
         for row in stride(from: 0, to: subviews.count, by: columns) {
             let end = min(row + columns, subviews.count)
             let height = (row..<end).map { subviews[$0].sizeThatFits(ProposedViewSize(width: cellWidth, height: nil)).height }.max() ?? 0

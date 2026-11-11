@@ -14,7 +14,7 @@ import XCTest
         maps.update(position: camera, sideVisible: true)
         let wheel = try XCTUnwrap(MapInteraction.scroll(SIMD2(0, -40), precise: false, zoom: false))
         let trackpad = try XCTUnwrap(MapInteraction.scroll(SIMD2(0, -300), precise: true, zoom: true))
-        for projection in [MapProjection.top, .north, .east] {
+        for projection in [OrthographicProjection.top, .north, .east] {
             for step in 0..<12 {
                 switch step % 4 {
                 case 0: maps.zoomCrossSection(projection, factor: 0.5, region: maps.miniRegion(at: camera, projection: projection, size: size))
@@ -92,6 +92,94 @@ import XCTest
         XCTAssertNil(MapInteraction.scroll(SIMD2(0, 20), precise: true, zoom: true, momentum: true))
         guard case .pan? = MapInteraction.scroll(SIMD2(5, 3), precise: true, zoom: false, momentum: true) else {
             return XCTFail("Momentum no longer pans the map")
+        }
+    }
+
+    func testIsometricWheelAndLoupeShareTheClosestZoomAfterASideProjection() {
+        let maps = MapSession()
+        maps.update(position: camera, sideVisible: false)
+        maps.shown = true
+        maps.mode = .isometric
+        maps.projection = .north
+        for _ in 0..<12 { maps.zoom(2) }
+        let closest = maps.isometricRegion(size: size)
+        XCTAssertEqual(closest.span, 4)
+        XCTAssertFalse(maps.canZoom(2))
+        maps.scroll(.zoom(2), size: size, projection: .top, anchor: SIMD2(repeating: 0.5))
+        XCTAssertEqual(maps.isometricRegion(size: size), closest)
+        maps.scroll(.zoom(0.5), size: size, projection: .top, anchor: SIMD2(repeating: 0.5))
+        XCTAssertEqual(maps.isometricRegion(size: size).span, 8)
+        maps.zoom(2)
+        XCTAssertEqual(maps.isometricRegion(size: size), closest)
+    }
+
+    func testNativePinchUpdatesTheStoredViewWithoutASeparateReleaseScale() throws {
+        for delta in [0, -1, -2, Double.nan, .infinity, -.infinity] { XCTAssertNil(MapInteraction.magnify(delta)) }
+        for mode in [MapMode.surface, .isometric] {
+            let maps = MapSession()
+            maps.update(position: camera, sideVisible: false)
+            maps.shown = true
+            maps.mode = mode
+            maps.radius = -0.375
+            let anchor = SIMD2(0.2, 0.85)
+            func point() -> SIMD3<Double> {
+                mode == .isometric ? maps.isometricRegion(size: size).position(anchor) : maps.region(.top, size: size).position(anchor)
+            }
+            let fixed = point()
+            for delta in [-0.5, -0.8, -0.9, -0.9, -0.99] {
+                let motion = try XCTUnwrap(MapInteraction.magnify(delta))
+                maps.scroll(motion, size: size, projection: .top, anchor: anchor)
+                for axis in 0..<3 { XCTAssertEqual(point()[axis], fixed[axis], accuracy: 1e-8) }
+            }
+            XCTAssertEqual(maps.region(.top).span, LocalMapGeometry.span)
+            let center = maps.pinnedCenter
+            let radius = maps.radius
+            for _ in 0..<20 {
+                maps.scroll(try XCTUnwrap(MapInteraction.magnify(-0.99)), size: size, projection: .top, anchor: anchor)
+            }
+            XCTAssertEqual(maps.radius, radius)
+            XCTAssertEqual(maps.pinnedCenter, center)
+            maps.scroll(try XCTUnwrap(MapInteraction.magnify(1)), size: size, projection: .top, anchor: anchor)
+            XCTAssertEqual(maps.region(.top).span, LocalMapGeometry.span / 2)
+            for axis in 0..<3 { XCTAssertEqual(point()[axis], fixed[axis], accuracy: 1e-8) }
+        }
+    }
+
+    func testRapidOutwardWheelBurstKeepsItsAnchorAndStopsWithoutMovingTheMap() throws {
+        let wheel = try XCTUnwrap(MapInteraction.scroll(SIMD2(0, -120), precise: false, zoom: false))
+        let anchor = SIMD2(0.93, 0.07)
+        for mode in [MapMode.surface, .isometric] {
+            for size in [CGSize(width: 960, height: 320), CGSize(width: 320, height: 960)] {
+                let maps = MapSession()
+                maps.update(position: camera + SIMD3(0.123, 0.456, 0.789), sideVisible: false)
+                maps.shown = true
+                maps.mode = mode
+                maps.radius = -0.375
+                func region() -> (span: Double, center: SIMD3<Double>, point: SIMD3<Double>) {
+                    if mode == .isometric {
+                        let region = maps.isometricRegion(size: size)
+                        return (region.span, region.center, region.position(anchor))
+                    }
+                    let region = maps.region(.top, size: size)
+                    return (maps.region(.top).span, region.center, region.position(anchor))
+                }
+                let point = region().point
+                for _ in 0..<12 {
+                    let previous = region().span
+                    maps.scroll(wheel, size: size, projection: .top, anchor: anchor)
+                    let next = region()
+                    XCTAssertGreaterThanOrEqual(next.span, previous)
+                    for axis in 0..<3 { XCTAssertEqual(next.point[axis], point[axis], accuracy: 1e-8) }
+                }
+                let limit = region()
+                XCTAssertEqual(limit.span, LocalMapGeometry.span)
+                XCTAssertFalse(maps.canZoom(0.5))
+                for _ in 0..<32 { maps.scroll(wheel, size: size, projection: .top, anchor: anchor) }
+                XCTAssertEqual(region().center, limit.center)
+                XCTAssertEqual(region().span, limit.span)
+                maps.zoom(2)
+                XCTAssertEqual(region().span, limit.span / 2)
+            }
         }
     }
 }

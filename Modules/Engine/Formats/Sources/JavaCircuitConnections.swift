@@ -53,8 +53,10 @@ package enum JavaCircuitConnections {
     package static func isSignalSource(_ block: BlockState, dataVersion: Int) throws -> Bool {
         try mask(block, dataVersion: dataVersion) & (1 << 25) != 0
     }
-    package static func wire(_ block: BlockState, at point: BlockPosition, preserving fixed: Set<String> = [], dataVersion: Int,
-        neighbour: (BlockPosition) throws -> BlockState) throws -> BlockState {
+    package static func wire(
+        _ block: BlockState, at point: BlockPosition, preserving fixed: Set<String> = [], dataVersion: Int,
+        neighbour: (BlockPosition) throws -> BlockState
+    ) throws -> BlockState {
         guard block.name == "minecraft:redstone_wire" else { throw WorldError.invalid("Automatic wire shapes need redstone dust") }
         let original = try properties(block, dataVersion: dataVersion)
         let sides = BlockDirection.horizontal
@@ -62,8 +64,12 @@ package enum JavaCircuitConnections {
         let rise = try !conducts(neighbour(point + BlockDirection.up.vector), dataVersion: dataVersion)
         var connections: [BlockDirection: String] = [:]
         for side in sides {
-            if fixed.contains(side.rawValue) { connections[side] = original[side.rawValue]; continue }
-            let next = point + side.vector, block = try neighbour(next)
+            if fixed.contains(side.rawValue) {
+                connections[side] = original[side.rawValue]
+                continue
+            }
+            let next = point + side.vector
+            let block = try neighbour(next)
             let mask = try mask(block, dataVersion: dataVersion)
             guard mask & (1 << 11) == 0 else {
                 throw WorldError.invalid("Wire connections need additional saved block context for \(block.name). Use Exact state instead")
@@ -75,7 +81,9 @@ package enum JavaCircuitConnections {
                 connections[side] = "side"
             } else if mask & (1 << 5) == 0, try self.mask(neighbour(next + BlockDirection.down.vector), dataVersion: dataVersion) & (1 << 4) != 0 {
                 connections[side] = "side"
-            } else { connections[side] = "none" }
+            } else {
+                connections[side] = "none"
+            }
         }
         let dot = sides.allSatisfy { original[$0.rawValue] == "none" }
         if !dot || connections.values.contains(where: { $0 != "none" }) {
@@ -108,18 +116,18 @@ package enum JavaCircuitConnections {
         var unknown: Error?
         for direction in directions {
             do {
-                let next = point + direction.vector, block = try neighbour(next)
+                let next = point + direction.vector
+                let block = try neighbour(next)
                 if try emits(block, at: next, direction: direction, direct: false) { return true }
                 if try conducts(block, dataVersion: dataVersion) {
                     for side in directions {
                         let position = next + side.vector
-                        do { if try emits(neighbour(position), at: position, direction: side, direct: true) { return true } }
-                        catch is CancellationError { throw CancellationError() }
-                        catch { unknown = error }
+                        do { if try emits(neighbour(position), at: position, direction: side, direct: true) { return true } } catch is CancellationError {
+                            throw CancellationError()
+                        } catch { unknown = error }
                     }
                 }
-            } catch is CancellationError { throw CancellationError() }
-            catch { unknown = error }
+            } catch is CancellationError { throw CancellationError() } catch { unknown = error }
         }
         if let unknown { throw unknown }
         return false

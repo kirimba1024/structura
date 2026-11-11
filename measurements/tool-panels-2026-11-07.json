@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-07",
+  "ui": {
+    "command": "./dev test WorkspaceToolDockTests ToolContextSurfaceTests SelectionPreviewRegressionTests PixelActionCoverageTests PreviewLayoutTests/testIsolatePreviewStaysFullyVisibleInTheRealMinimumWorkspace",
+    "run": "20261107T104015.168397Z-63bbe5",
+    "pid": 81408,
+    "status": "passed",
+    "total": 26,
+    "passed": 26,
+    "failed": 0,
+    "seconds": 130.829,
+    "source_sha256": "c3030232f5b1887c9831aa34916dca8d76c1aaaa3fd74f29a9dcda1216f3af43",
+    "sources_unchanged": true
+  },
+  "quick": {
+    "command": "check --quick",
+    "pid": 84653,
+    "status": "passed",
+    "source_sha256": "d439c33fc0b00b3cfc3d0ce9e44babf534dc8d545a9266fef81c3a72484db3fc",
+    "sources_unchanged": true,
+    "seconds": 31.04
+  },
+  "ui_files_sha256": {
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "1ba40b0530c478f556b6af2cc674e3995a673ed4eee04646e27bfab077b9b053",
+    "Modules/Features/Editing/Composition/PointerTools.swift": "3d23221f4f44be217e76108007c01aa46381cea9e6df3d8dd678d5a5301b819e",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "2b689328175c2901b195e9ebd589e2d631afbc1bf9a1c6369b7119251630d97b",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "bc4db4b449c2b1d24c94c95482806b1897a456bab043243e9be4e405331098c5",
+    "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift": "94c4e33c56201d41700c6fb29b5fdbeedd67f5aae8deb60cccf302a15e05e1cd",
+    "Modules/Shell/Sources/App/WorkspaceOverlays.swift": "bd0ad37e27b7ce93962ec2bc6d608b6e35cedf95207a63bb60c33f2f145e8510",
+    "Modules/Shell/Sources/App/InspectorPage.swift": "b6653051eb27ab2c2d51344f94e8c3e8bf0e361d6f234fa39f8f609631216888",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "f29f24854e6eca814e30fbc85284df63ecd3f9b4dff01a121dcc81b321030265",
+    "Modules/Features/Analysis/Composition/ProjectionPanel.swift": "0c7277acd5de7241193a92e53f10f249d4ff9ac134438d5cc85bf82e7f3d95fd",
+    "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "edc688cccb69e45b247f076d273a1bf1631287703e07d141552edba8d5123510",
+    "Modules/Shell/Tests/ToolContextSurfaceTests.swift": "c83e1a2385e2d15afc5b0eed406158c71b9f845be5b81ca45bbc538c26a39e57",
+    "Modules/Shell/Tests/SelectionPreviewRegressionTests.swift": "74c54ae70c3ac6d2870703f385e7b3a8c1b30004e21c51b89f135cb04a749809"
+  },
+  "coverage": {
+    "window_sizes": [
+      [
+        1040,
+        480
+      ],
+      [
+        1280,
+        800
+      ],
+      [
+        1440,
+        900
+      ]
+    ],
+    "scales": [
+      1,
+      2
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "checks": [
+      "single panel per tool and repeated selection",
+      "inline paint settings",
+      "centered content-sized selection details",
+      "close button and Escape",
+      "opaque surfaces and scene hit testing",
+      "Isolate caption at minimum height",
+      "document bytes and revision preserved"
+    ]
+  },
+  "limits": [
+    "Headless/offscreen; no visible application window was launched.",
+    "Repository style fixes in neighboring meshing/animation files followed the UI run; JSON keys were retained explicitly through CodingKeys.",
+    "Runner retains five reports; this compact record preserves the completed UI result after pruning."
+  ]
+}

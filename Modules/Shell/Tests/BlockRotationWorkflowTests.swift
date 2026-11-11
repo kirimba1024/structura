@@ -136,9 +136,9 @@ import simd
                 try await scenario.verifyPreview(expected: rotated)
                 await scenario.apply()
             }
-            XCTAssertEqual(scenario.editing.statusModel.history.entries.last?.label, "Rotate")
+            XCTAssertEqual(scenario.editing.statusModel.history.entries.last { scenario.editing.editHistory.worldCommand($0) != nil }?.label, "Rotate")
             try await scenario.verifyState(rotated)
-            await scenario.undo()
+            await scenario.undoAndCancelPreview()
             try await scenario.verifyState(original)
             try await Task.sleep(for: .milliseconds(200))
             host.layoutSubtreeIfNeeded()
@@ -163,7 +163,7 @@ import simd
         await scenario.apply()
         try await scenario.verifyState(.air)
         try await scenario.verifyState(.init(name: "minecraft:birch_log", properties: ["axis": "x"]), at: .init(x: 14, y: 1, z: 2))
-        await scenario.undo()
+        await scenario.undoAndCancelPreview()
         try await scenario.verifyState(original)
         try await scenario.verifyState(.air, at: .init(x: 14, y: 1, z: 2))
         await scenario.fixture.session.shutdown()
@@ -182,7 +182,7 @@ import simd
         try await scenario.dragRing(.y)
         await scenario.apply()
         try await scenario.verifyLargeRotation()
-        await scenario.undo()
+        await scenario.undoAndCancelPreview()
         try await scenario.verifyOriginal()
         try await scenario.dragRing(.y)
         await scenario.apply()
@@ -199,7 +199,7 @@ import simd
         await scenario.editing.waitForAction()
         XCTAssertNil(scenario.editing.preview)
         try await scenario.verifyState(.init(name: "minecraft:birch_log", properties: ["axis": "z"]))
-        await scenario.undo()
+        await scenario.undoAndCancelPreview()
         try await scenario.verifyState(original)
         scenario.editing.setApplyImmediately(false)
         let before = await scenario.editing.document.history()
@@ -241,7 +241,7 @@ import simd
             await scenario.apply()
             try await scenario.verifyState(expected)
             if expected != state {
-                await scenario.undo()
+                await scenario.undoAndCancelPreview()
                 try await scenario.verifyState(state)
             }
             await scenario.fixture.session.shutdown()
@@ -411,13 +411,25 @@ import simd
         await editing.previewWork.wait()
     }
     func apply() async {
+        XCTAssertTrue(
+            editing.canApplyPreview || editing.previewFailure?.hasPrefix("No blocks would change") == true,
+            editing.statusModel.message + " · " + editing.previewDetail + " · " + (editing.previewFailure ?? ""))
         editing.apply()
         await editing.waitForAction()
         await editing.previewWork.wait()
     }
-    func undo() async {
-        editing.undo()
+    func undoAndCancelPreview() async {
+        fixture.session.interactionHistory?.flush()
+        guard
+            let entry = editing.statusModel.history.entries.last(where: {
+                $0.index <= editing.statusModel.history.cursor && editing.editHistory.worldCommand($0) != nil
+            })
+        else {
+            return XCTFail("No content action to undo")
+        }
+        editing.restoreHistory(to: entry.index - 1)
         await editing.waitForAction()
+        if editing.preview != nil { editing.cancel() }
         await editing.previewWork.wait()
     }
 

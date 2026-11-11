@@ -8,42 +8,68 @@ struct ExitSheet: View {
     @ObservedObject private var copyPlayers: PlayerSession
 
     init(session: DocumentSession) {
-        self.session = session; players = session.applicationRoot.players
+        self.session = session
+        players = session.applicationRoot.players
         copyPlayers = session.workshop.editor?.players ?? session.applicationRoot.players
     }
 
     var body: some View {
-        let pending = session.application.pendingChanges,templates = !session.exit.modifiedTemplates.isEmpty
-        VStack(alignment: .leading,spacing: 12) {
+        let pending = session.application.pendingChanges
+        let templates = !session.exit.modifiedTemplates.isEmpty
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 Text("Quit Structura?").font(Appearance.title)
                 Spacer(minLength: 0)
-                IconActionButton("xmark",title: "Continue editing · Esc",detail: "Close this dialog and return to the current document.",enabled: !session.exit.busy) { session.exit.continueEditing() }
-                    .keyboardShortcut(.cancelAction)
+                IconActionButton(
+                    "xmark", title: "Continue editing · Esc", detail: "Close this dialog and return to the current document.", enabled: !session.exit.busy
+                ) { session.exit.continueEditing() }
+                .keyboardShortcut(.cancelAction)
             }
-            VStack(alignment: .leading,spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(pending.isEmpty ? "All changes saved." : "Unsaved changes · \(pending.count)").font(Appearance.note)
-                ContentSizedScrollView(maximumHeight: 240) { VStack(alignment: .leading,spacing: 8) { ForEach(pending) { change in
-                    VStack(alignment: .leading,spacing: 2) {
-                        Text(change.title).lineLimit(1).hoverHint(change.title)
-                        Text(change.detail).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(2)
+                ContentSizedScrollView(maximumHeight: 240) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(pending) { change in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(change.title).lineLimit(1).hoverHint(change.title)
+                                Text(change.detail).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(2)
+                            }
+                        }
                     }
                 }
-                } }
                 if session.exit.busy { ProgressView(session.exit.progress).font(Appearance.note) }
-                if !session.exit.error.isEmpty { Text(session.exit.error).font(Appearance.note).foregroundStyle(.red).fixedSize(horizontal: false,vertical: true) }
-            }.frame(maxWidth: .infinity,alignment: .leading)
+                if !session.exit.error.isEmpty {
+                    Text(session.exit.error).font(Appearance.note).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 8) {
                 Button("Save") { session.exit.saveFiles() }
                     .disabled(session.exit.busy || !session.exit.hasUnsavedDocumentChanges)
                     .hoverHint("Save\nWrite document and player changes. This dialog stays open.")
-                    .keyboardShortcut("s",modifiers: .command)
-                Button("Quit") { session.exit.quit(save: false,discardTemplates: templates) }
-                    .disabled(session.exit.busy)
-                    .hoverHint(pending.isEmpty ? "Quit\nClose Structura." : "Quit\nClose Structura without saving the listed pending changes. Accepted writes finish first.")
-                Button("Main menu") { session.exit.mainMenu(discardTemplates: templates) }
-                    .disabled(session.exit.busy || !session.exit.canReturnToMainMenu)
-                    .hoverHint(pending.isEmpty ? "Main menu\nClose the open documents and return to the start screen. Structura stays open." : "Main menu\nReturn to the start screen without saving the listed pending changes. Accepted writes finish first; Structura stays open.")
+                    .keyboardShortcut(.defaultAction)
+                    .background {
+                        Button("Save") { session.exit.saveFiles() }
+                            .keyboardShortcut("s", modifiers: .command)
+                            .disabled(session.exit.busy || !session.exit.hasUnsavedDocumentChanges)
+                            .hidden()
+                    }
+                Button("Quit", role: pending.isEmpty ? nil : .destructive) {
+                    session.exit.quit(save: false, discardTemplates: templates)
+                }
+                .disabled(session.exit.busy)
+                .hoverHint(
+                    pending.isEmpty
+                        ? "Quit\nClose Structura."
+                        : "Quit\nDiscard the listed pending changes and close Structura. Accepted writes finish first.")
+                Button("Main menu", role: pending.isEmpty ? nil : .destructive) {
+                    session.exit.mainMenu(discardTemplates: templates)
+                }
+                .disabled(session.exit.busy || !session.exit.canReturnToMainMenu)
+                .hoverHint(
+                    pending.isEmpty
+                        ? "Main menu\nClose the open documents and return to the start screen. Structura stays open."
+                        : "Main menu\nDiscard the listed pending changes and return to the start screen. Accepted writes finish first; Structura stays open."
+                )
                 Spacer(minLength: 0)
             }.buttonStyle(.bordered).controlSize(.regular)
         }.padding(16).frame(width: 360).font(Appearance.body).foregroundStyle(Appearance.ink)

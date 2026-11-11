@@ -6,6 +6,8 @@ Sources не знают GUI/Metal и DocumentSession; Composition компили
 Один worker, страница 60, кэш 64 статичных 128² изображений. Raster/CGImage имеют разные владельцы.
 Отметки живут отдельно от структур; версия и конфликт проверяются до atomic publish под file lock.
 Открытие и Save используют прежнюю StructureWorkshop/Document цепочку, без записи при просмотре.
+Composition хранит Isolate и read-only сцену Jigsaw; возврат/resume сохраняют их роль.
+Jigsaw не создаёт редактируемую часть и не становится адресатом Save.
 Неизвестная схема/ошибка/лимит видны; отсутствие thumbnail не мешает открыть структуру.
 
 Проверки: ./dev test Workshop StructureCollectionWorkflowTests WorkshopTerrainActivityTests IsolatedStructureTests.

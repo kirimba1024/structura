@@ -20,9 +20,7 @@ package enum WorldLimits {
     }
 
     package static func contains(x: Double, y: Double, z: Double) -> Bool {
-        x.isFinite && y.isFinite && z.isFinite &&
-        x >= Double(horizontal.lowerBound) && x <= Double(horizontal.upperBound) &&
-        z >= Double(horizontal.lowerBound) && z <= Double(horizontal.upperBound) &&
-        y >= Double(height.lowerBound) && y < Double(height.upperBound)
+        x.isFinite && y.isFinite && z.isFinite && x >= Double(horizontal.lowerBound) && x <= Double(horizontal.upperBound) && z >= Double(horizontal.lowerBound)
+            && z <= Double(horizontal.upperBound) && y >= Double(height.lowerBound) && y < Double(height.upperBound)
     }
 }

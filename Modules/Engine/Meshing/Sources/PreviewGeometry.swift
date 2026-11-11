@@ -1,9 +1,9 @@
+import Assets
+import Formats
+import Foundation
 import RenderStyle
 import Voxel
-import Formats
-import Assets
 import WorldModel
-import Foundation
 import simd
 
 package struct PreviewVertex: Sendable {
@@ -21,7 +21,10 @@ package struct PreviewGeometry: Sendable {
     package struct SourceMask: Sendable {
         package let origin: BlockPosition
         package let blocks: [BlockPosition]
-        package init(origin: BlockPosition,blocks: [BlockPosition]) { self.origin = origin; self.blocks = blocks }
+        package init(origin: BlockPosition, blocks: [BlockPosition]) {
+            self.origin = origin
+            self.blocks = blocks
+        }
     }
     package let vertices: [PreviewVertex]
     package let origin: BlockPosition
@@ -29,29 +32,46 @@ package struct PreviewGeometry: Sendable {
     package var replacedBlocks: [BlockPosition] = []
     package var replacedEntities: Set<Data> = []
     package var effects: [EntityEffect] = []
-    package var invalidatedLight: Set<ColumnAddress> = []
+    package var remeshColumns: Set<ColumnAddress> = []
     package var sourceMask: SourceMask?
+    package var motions: [EntityPartMotion] = []
     package var destinationOnly: Self {
-        var result = Self(vertices: vertices.filter { RenderPreviewMode(UInt32($0.texture.w)) != RenderPreviewRemoved },origin: origin,changedCells: changedCells,
-             replacedBlocks: replacedBlocks,replacedEntities: replacedEntities,effects: effects,invalidatedLight: invalidatedLight)
+        var result = Self(
+            vertices: vertices.filter { RenderPreviewMode(UInt32($0.texture.w)) != RenderPreviewRemoved }, origin: origin, changedCells: changedCells,
+            replacedBlocks: replacedBlocks, replacedEntities: replacedEntities, effects: effects, remeshColumns: remeshColumns)
         result.sourceMask = sourceMask
+        result.motions = motions
         return result
     }
     package static let faceLimit = 131_072
-    package static let vertexLimit = faceLimit*6
+    package static let vertexLimit = faceLimit * 6
 
-    package static func placement(_ value: BlockClipboard,at origin: BlockPosition,removing source: BlockClipboard? = nil,
-                                  from sourceOrigin: BlockPosition? = nil,materials: MaterialLibrary,check: @Sendable () throws -> Void = {}) throws -> Self {
+    static func displayMotion(_ motion: EntityPartMotion?, into motions: inout [EntityPartMotion]) throws -> UInt32 {
+        guard let motion, motion.billboard != nil else { return 0 }
+        if let index = motions.firstIndex(of: motion) { return UInt32(index + 1) }
+        guard motions.count < Int(RenderMotionLimit) else { throw WorldError.invalid("Preview exceeds its display transform budget") }
+        motions.append(motion)
+        return UInt32(motions.count)
+    }
+
+    package static func placement(
+        _ value: BlockClipboard, at origin: BlockPosition, removing source: BlockClipboard? = nil,
+        from sourceOrigin: BlockPosition? = nil, materials: MaterialLibrary, check: @Sendable () throws -> Void = {}
+    ) throws -> Self {
         guard value.indices.count <= faceLimit else { throw WorldError.invalid("Large rotation preview: bounds only above 131,072 cells") }
-        let empty = BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: [.air],indices: [UInt32](repeating: 0,count: value.indices.count),objects: [])
-        var geometry = try build(before: empty,after: value,origin: origin,materials: materials,repairNeighbors: false,check: check).destinationOnly
-        if let source,let sourceOrigin {
+        let empty = BlockClipboard(
+            dataVersion: value.dataVersion, size: value.size, palette: [.air], indices: [UInt32](repeating: 0, count: value.indices.count), objects: [])
+        var geometry = try build(before: empty, after: value, origin: origin, materials: materials, repairNeighbors: false, check: check).destinationOnly
+        if let source, let sourceOrigin {
             for index in source.indices.indices {
                 if index & 4095 == 0 { try check() }
-                let point = BlockPosition(x: index%source.size.x,y: index/(source.size.x*source.size.z),z: index/source.size.x%source.size.z)
-                if let state = source.state(point),!state.isAir,!state.isOmitted { geometry.replacedBlocks.append(point+SIMD3(sourceOrigin.x,sourceOrigin.y,sourceOrigin.z)) }
+                let point = BlockPosition(x: index % source.size.x, y: index / (source.size.x * source.size.z), z: index / source.size.x % source.size.z)
+                if let state = source.state(point), !state.isAir, !state.isOmitted {
+                    geometry.replacedBlocks.append(point + SIMD3(sourceOrigin.x, sourceOrigin.y, sourceOrigin.z))
+                }
             }
-            let entities = try EntityTree.renderNodes(EntityTree.translated(source.entities ?? [],by: sourceOrigin.vector,dataVersion: source.dataVersion,scope: source.anchorScope))
+            let entities = try EntityTree.renderNodes(
+                EntityTree.translated(source.entities ?? [], by: sourceOrigin.vector, dataVersion: source.dataVersion, scope: source.anchorScope))
             geometry.replacedEntities.formUnion(try entities.map(EntityTree.digest))
         }
         return geometry
@@ -64,90 +84,132 @@ package struct PreviewGeometry: Sendable {
         package private(set) var replacedBlocks: [BlockPosition] = []
         private var replacedEntities = Set<Data>()
         private var effects: [EntityEffect] = []
-        private var invalidatedLight = Set<ColumnAddress>()
+        private var remeshColumns = Set<ColumnAddress>()
+        private var motions: [EntityPartMotion] = []
 
         package init(origin: BlockPosition) { self.origin = origin }
 
         package mutating func append(_ part: PreviewGeometry) throws {
-            guard part.vertices.count%Int(RenderPreviewVertexCount) == 0 else { throw WorldError.invalid("Invalid preview faces") }
-            let offset = SIMD3<Float>(part.origin.vector-origin.vector)
-            guard vertices.count+part.vertices.count <= PreviewGeometry.vertexLimit else {
+            guard part.vertices.count % Int(RenderPreviewVertexCount) == 0 else { throw WorldError.invalid("Invalid preview faces") }
+            let offset = SIMD3<Float>(part.origin.vector - origin.vector)
+            guard motions.count + part.motions.count <= Int(RenderMotionLimit) else { throw WorldError.invalid("Preview exceeds its display transform budget") }
+            let firstMotion = UInt32(motions.count)
+            guard vertices.count + part.vertices.count <= PreviewGeometry.vertexLimit else {
                 throw WorldError.invalid("Detailed preview exceeds 131,072 faces; bounds are shown")
             }
+            motions += part.motions.map { $0.translated(offset) }
             vertices += part.vertices.map {
-                PreviewVertex(position: $0.position+SIMD4(offset,0),texture: $0.texture,color: $0.color)
+                var texture = $0.texture
+                let reference = UInt32(texture.w)
+                let motion = RenderPreviewMotion(reference)
+                texture.w = Float(
+                    RenderPackPreviewReference(RenderPreviewMetadata(reference), motion == 0 ? 0 : firstMotion + motion, RenderPreviewLightSample(reference)))
+                return PreviewVertex(position: $0.position + SIMD4(offset, 0), texture: texture, color: $0.color)
             }
             replacedBlocks += part.replacedBlocks
             replacedBlocks += part.sourceMask?.blocks ?? []
             changedCells += part.changedCells
             replacedEntities.formUnion(part.replacedEntities)
-            effects += part.effects.prefix(max(0,EntityEffect.frameLimit-effects.count))
-            invalidatedLight.formUnion(part.invalidatedLight)
+            effects += part.effects.prefix(max(0, EntityEffect.frameLimit - effects.count))
+            remeshColumns.formUnion(part.remeshColumns)
         }
 
         package var geometry: PreviewGeometry {
-            PreviewGeometry(vertices: vertices,origin: origin,changedCells: changedCells,
-                            replacedBlocks: Set(replacedBlocks).sorted { ($0.x,$0.y,$0.z) < ($1.x,$1.y,$1.z) },replacedEntities: replacedEntities,effects: effects,invalidatedLight: invalidatedLight)
+            PreviewGeometry(
+                vertices: vertices, origin: origin, changedCells: changedCells,
+                replacedBlocks: Set(replacedBlocks).sorted { ($0.x, $0.y, $0.z) < ($1.x, $1.y, $1.z) }, replacedEntities: replacedEntities, effects: effects,
+                remeshColumns: remeshColumns, motions: motions)
         }
     }
 
-    package static func build(before: BlockClipboard,after: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary,context: [ColumnAddress:ChunkColumn]? = nil,repairNeighbors: Bool = true,check: @Sendable () throws -> Void = {}) throws -> Self {
+    package static func build(
+        before: BlockClipboard, after: BlockClipboard, origin: BlockPosition, materials: MaterialLibrary, context: [ColumnAddress: ChunkColumn]? = nil,
+        repairNeighbors: Bool = true, check: @Sendable () throws -> Void = {}
+    ) throws -> Self {
         try check()
-        try before.validate(); try after.validate()
+        try before.validate()
+        try after.validate()
         guard before.size == after.size else { throw WorldError.invalid("Preview structures must have matching dimensions") }
-        var addedIndices = after.indices,removedIndices = before.indices,count = 0,replaced: [BlockPosition] = []
-        let oldObjects = Dictionary(uniqueKeysWithValues: before.objects.map { ($0.position,$0) })
-        let newObjects = Dictionary(uniqueKeysWithValues: after.objects.map { ($0.position,$0) })
+        var addedIndices = after.indices
+        var removedIndices = before.indices
+        var count = 0
+        var replaced: [BlockPosition] = []
+        let oldObjects = Dictionary(uniqueKeysWithValues: before.objects.map { ($0.position, $0) })
+        let newObjects = Dictionary(uniqueKeysWithValues: after.objects.map { ($0.position, $0) })
         for i in before.indices.indices {
             if i & 4095 == 0 { try check() }
-            let p = BlockPosition(x: i%before.size.x,y: i/(before.size.x*before.size.z),z: i/before.size.x%before.size.z)
-            let old = before.state(p),new = after.state(p)
-            if old == new,oldObjects[p] == newObjects[p] {
-                addedIndices[i] = BlockClipboard.omitted; removedIndices[i] = BlockClipboard.omitted; continue
+            let p = BlockPosition(x: i % before.size.x, y: i / (before.size.x * before.size.z), z: i / before.size.x % before.size.z)
+            let old = before.state(p)
+            let new = after.state(p)
+            if old == new, oldObjects[p] == newObjects[p] {
+                addedIndices[i] = BlockClipboard.omitted
+                removedIndices[i] = BlockClipboard.omitted
+                continue
             }
             count += 1
-            replaced.append(p+SIMD3(origin.x,origin.y,origin.z))
-            if new?.isAir != false { addedIndices[i] = BlockClipboard.omitted }
-            else { removedIndices[i] = BlockClipboard.omitted }
+            replaced.append(p + SIMD3(origin.x, origin.y, origin.z))
+            if new?.isAir != false { addedIndices[i] = BlockClipboard.omitted } else { removedIndices[i] = BlockClipboard.omitted }
         }
-        func index(_ p: BlockPosition) -> Int { p.x+p.z*before.size.x+p.y*before.size.x*before.size.z }
-        let difference = try EntityTree.difference(from: EntityTree.renderNodes(before.entities ?? []),to: EntityTree.renderNodes(after.entities ?? []))
-        let additions = BlockClipboard(dataVersion: after.dataVersion,size: after.size,palette: after.palette,indices: addedIndices,
-            objects: after.objects.filter { addedIndices[index($0.position)] != BlockClipboard.omitted },entities: difference.added)
-        count += difference.added.count+difference.removed.count
-        let removals = BlockClipboard(dataVersion: before.dataVersion,size: before.size,palette: before.palette,indices: removedIndices,
-            objects: before.objects.filter { removedIndices[index($0.position)] != BlockClipboard.omitted },entities: difference.removed)
+        func index(_ p: BlockPosition) -> Int { p.x + p.z * before.size.x + p.y * before.size.x * before.size.z }
+        let difference = try EntityTree.difference(from: EntityTree.renderNodes(before.entities ?? []), to: EntityTree.renderNodes(after.entities ?? []))
+        let additions = BlockClipboard(
+            dataVersion: after.dataVersion, size: after.size, palette: after.palette, indices: addedIndices,
+            objects: after.objects.filter { addedIndices[index($0.position)] != BlockClipboard.omitted }, entities: difference.added)
+        count += difference.added.count + difference.removed.count
+        let removals = BlockClipboard(
+            dataVersion: before.dataVersion, size: before.size, palette: before.palette, indices: removedIndices,
+            objects: before.objects.filter { removedIndices[index($0.position)] != BlockClipboard.omitted }, entities: difference.removed)
         var vertices: [PreviewVertex] = []
-        for (value,erase) in [(additions,false),(removals,true)] {
-            let displayed = context != nil && !erase ? BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: [.air],
-                indices: [UInt32](repeating: BlockClipboard.omitted,count: value.indices.count),objects: [],entities: value.entities) : value
-            if displayed.objects.isEmpty,displayed.entities?.isEmpty != false,
-               !displayed.indices.contains(where: { $0 != BlockClipboard.omitted }) { continue }
-            let mesh = try SurfaceMesh.build(displayed,materials: materials,check: check)
-            guard vertices.count+mesh.faces.count*6 <= vertexLimit else { throw WorldError.invalid("Detailed preview exceeds 131,072 faces; bounds are shown") }
+        var motions: [EntityPartMotion] = []
+        for (value, erase) in [(additions, false), (removals, true)] {
+            let displayed =
+                context != nil && !erase
+                ? BlockClipboard(
+                    dataVersion: value.dataVersion, size: value.size, palette: [.air],
+                    indices: [UInt32](repeating: BlockClipboard.omitted, count: value.indices.count), objects: [], entities: value.entities) : value
+            if displayed.objects.isEmpty, displayed.entities?.isEmpty != false,
+                !displayed.indices.contains(where: { $0 != BlockClipboard.omitted })
+            {
+                continue
+            }
+            let mesh = try SurfaceMesh.build(displayed, materials: materials, check: check)
+            guard vertices.count + mesh.faces.count * 6 <= vertexLimit else {
+                throw WorldError.invalid("Detailed preview exceeds 131,072 faces; bounds are shown")
+            }
             for face in mesh.faces {
                 try check()
-                for i in [0,1,2,0,2,3] {
-                    vertices.append(PreviewVertex(position: SIMD4(face.points[i],face.previewFlags),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),Float((erase ? RenderPreviewRemoved : 0) | (face.overlay ? RenderPreviewOverlay : 0))),color: face.color(at: i)))
+                let motion = try displayMotion(face.motion, into: &motions)
+                for i in [0, 1, 2, 0, 2, 3] {
+                    vertices.append(
+                        PreviewVertex(
+                            position: SIMD4(face.points[i], face.previewFlags),
+                            texture: SIMD4(
+                                face.uv[i].x, face.uv[i].y, Float(face.texture),
+                                Float(RenderPackPreviewReference((erase ? RenderPreviewRemoved : 0) | (face.overlay ? RenderPreviewOverlay : 0), motion, 0))),
+                            color: face.color(at: i)))
                 }
             }
         }
-        let effects = try WorldEntity.read(.list(type: 10,Array(difference.added.prefix(EntityEffect.frameLimit))))
+        let effects = try WorldEntity.read(.list(type: 10, Array(difference.added.prefix(EntityEffect.frameLimit))))
             .compactMap { try EntityEffect.read($0)?.translated(origin.vector) }
-        let geometry = Self(vertices: vertices,origin: origin,changedCells: count,replacedBlocks: replaced,effects: effects)
-        guard repairNeighbors,let context,!replaced.isEmpty else { return geometry }
+        let geometry = Self(vertices: vertices, origin: origin, changedCells: count, replacedBlocks: replaced, effects: effects, motions: motions)
+        guard repairNeighbors, let context, !replaced.isEmpty else { return geometry }
         var builder = Builder(origin: origin)
         try builder.append(geometry)
-        try builder.append(PreviewBlocks.build(changed: replaced,columns: context,origin: origin,materials: materials,check: check))
+        try builder.append(PreviewBlocks.build(changed: replaced, columns: context, origin: origin, materials: materials, check: check))
         return builder.geometry
     }
-    package init(vertices: [PreviewVertex], origin: BlockPosition, changedCells: Int, replacedBlocks: [BlockPosition] = [], replacedEntities: Set<Data> = [],effects: [EntityEffect] = [],invalidatedLight: Set<ColumnAddress> = []) {
+    package init(
+        vertices: [PreviewVertex], origin: BlockPosition, changedCells: Int, replacedBlocks: [BlockPosition] = [], replacedEntities: Set<Data> = [],
+        effects: [EntityEffect] = [], remeshColumns: Set<ColumnAddress> = [], motions: [EntityPartMotion] = []
+    ) {
         self.vertices = vertices
         self.origin = origin
         self.changedCells = changedCells
         self.replacedBlocks = replacedBlocks
         self.replacedEntities = replacedEntities
         self.effects = effects
-        self.invalidatedLight = invalidatedLight
+        self.remeshColumns = remeshColumns
+        self.motions = motions
     }
 }

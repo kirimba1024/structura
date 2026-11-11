@@ -1,0 +1,417 @@
+{
+  "date_local": "2026-11-10",
+  "block": "K3: entity patch columns must belong to edit bounds",
+  "status": "closed_in_declared_scope",
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "before_sha256": "b4242dcd05736be5c92fc986a4d7da86e9b1260b08399b553823b415346556d8",
+    "sha256": "e55172cc0fde93bdef1212207977d587765038d2a142a054f7ee355a5c584eec",
+    "patch": {
+      "path": "measurements/entity-patch-columns-2026-11-10.patch",
+      "bytes": 4601,
+      "sha256": "48a4553463ac3bff1e5f165f1dd8bd712e0375ecf0711280ce5a2fbfea2fe35b"
+    },
+    "files": [
+      {
+        "path": "Modules/Engine/Voxel/Sources/RegionEdit.swift",
+        "before_sha256": "c2b3cd18bfa033ea7c67717cbf0a99d6f1e57dcfed094bac15f51a4b6256737e",
+        "after_sha256": "74b9bf334bd54b6292ced724519e5337e0ba354ebc51aa24222fd111703ba091",
+        "bytes": 5032
+      },
+      {
+        "path": "Modules/Engine/Document/Tests/RegionEditInputTests.swift",
+        "before_sha256": "1d9f8174ece553583f3eb29017ec183cc92b0f48ab36115297b1f0b8083f7a44",
+        "after_sha256": "b13cb9e19d9281685a0496defb14fd39cba56556c5641feb98c0ca124ed3c16a",
+        "bytes": 13432
+      }
+    ]
+  },
+  "scope": {
+    "owner": "RegionEdit.validateInput",
+    "reproduction": "Four foreign directions, direct construction and later selection refinement; prepareEdit and edit.",
+    "entry_points": [
+      "EditProposal.validatedEdits via EditLimits",
+      "WorldDocument prepareEdit/edit via EditLimits",
+      "BlockFill repeats input validation"
+    ],
+    "guard": "Reuse existing EditLimits.selectionColumns=64; check keys against lower/upper selected chunk coordinates without enumerating columns.",
+    "positive_controls": [
+      "64-column boundary across negative/positive seams",
+      "normal column-scoped entity patches",
+      "entity and group moves, typed NBT/history",
+      "terrain clipboard + entityPatches, passengers, Undo and Save/reopen"
+    ]
+  },
+  "review": {
+    "outside_added_guard_byte_identical": true,
+    "guard_cost": "constant for empty map; otherwise at most existing 64 keys, coordinate comparisons only",
+    "no_column_enumeration_or_per_cell_work": true,
+    "new_fields_types_queues_caches": 0
+  },
+  "verification": {
+    "reproduction": {
+      "run": {
+        "command": "test RegionEditInputTests/testEntityPatchColumnsCannotSilentlyFallOutsideSelection RegionEditInputTests/testEntityPatchColumnsAcceptTheExistingSixtyFourColumnBoundary",
+        "status": "failed",
+        "pid": 53920,
+        "source_sha256": "35fe54ed9825353f2c314e5ae0d7dbeb02cef620e8ffe7565785f4097f57bbe3",
+        "directory": "<PROJECT>/build/dev/runs/20261110T072118.210655Z-9430d4",
+        "seconds": 8.215,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug",
+              "--configuration",
+              "debug",
+              "--filter",
+              "DocumentTests\\.RegionEditInputTests/testEntityPatchColumnsAcceptTheExistingSixtyFourColumnBoundary|DocumentTests\\.RegionEditInputTests/testEntityPatchColumnsCannotSilentlyFallOutsideSelection"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261110T072118.210655Z-9430d4/package-tests.log",
+            "storage": {
+              "free_bytes": 136326066176,
+              "build_bytes": 14674718720,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 53930,
+            "seconds": 7.961,
+            "exit_code": 1,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 2,
+              "passedTests": 1,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 72,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[DocumentTests.RegionEditInputTests testEntityPatchColumnsCannotSilentlyFallOutsideSelection]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            }
+          }
+        ],
+        "sources_unchanged": true
+      },
+      "failure_sample": [
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:21: error: -[DocumentTests.RegionEditInputTests testEntityPatchColumnsCannotSilentlyFallOutsideSelection] : XCTAssertThrowsError failed: did not throw an error",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:34: error: -[DocumentTests.RegionEditInputTests testEntityPatchColumnsCannotSilentlyFallOutsideSelection] : failed - Accepted a patch outside the selected chunk columns",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:36: error: -[DocumentTests.RegionEditInputTests testEntityPatchColumnsCannotSilentlyFallOutsideSelection] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:34: error: -[DocumentTests.RegionEditInputTests testEntityPatchColumnsCannotSilentlyFallOutsideSelection] : failed - Accepted a patch outside the selected chunk columns",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:36: error: -[DocumentTests.RegionEditInputTests testEntityPatchColumnsCannotSilentlyFallOutsideSelection] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:38: error: -[DocumentTests.RegionEditInputTests testEntityPatchColumnsCannotSilentlyFallOutsideSelection] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:39: error: -[DocumentTests.RegionEditInputTests testEntityPatchColumnsCannotSilentlyFallOutsideSelection] : XCTAssertFalse failed",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:40: error: -[DocumentTests.RegionEditInputTests testEntityPatchColumnsCannotSilentlyFallOutsideSelection] : XCTAssertFalse failed",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:43: error: -[DocumentTests.RegionEditInputTests testEntityPatchColumnsCannotSilentlyFallOutsideSelection] : XCTAssertTrue failed",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:21: error: -[DocumentTests.RegionEditInputTests testEntityPatchColumnsCannotSilentlyFallOutsideSelection] : XCTAssertThrowsError failed: did not throw an error",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:34: error: -[DocumentTests.RegionEditInputTests testEntityPatchColumnsCannotSilentlyFallOutsideSelection] : failed - Accepted a patch outside the selected chunk columns",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:36: error: -[DocumentTests.RegionEditInputTests testEntityPatchColumnsCannotSilentlyFallOutsideSelection] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")"
+      ]
+    },
+    "debug": {
+      "command": "test RegionEditInputTests EntityRegionReplacementTests EntityCreationTests HistoryActionTests HorizontalPlacementDocumentTests ChestPlacementDocumentTests WallPlacementDocumentTests CircuitPlacementDocumentTests PairedPlacementDocumentTests CropPlacementDocumentTests TerrainMovingTests EntityGroupWorkflowTests",
+      "status": "passed",
+      "pid": 54112,
+      "source_sha256": "e55172cc0fde93bdef1212207977d587765038d2a142a054f7ee355a5c584eec",
+      "directory": "<PROJECT>/build/dev/runs/20261110T072431.225885Z-cda3bb",
+      "seconds": 28.538,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ChestPlacementDocumentTests|DocumentTests\\.CircuitPlacementDocumentTests|DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.EntityCreationTests|DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.HistoryActionTests|DocumentTests\\.HorizontalPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|DocumentTests\\.RegionEditInputTests|DocumentTests\\.WallPlacementDocumentTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T072431.225885Z-cda3bb/package-tests.log",
+          "storage": {
+            "free_bytes": 136307961856,
+            "build_bytes": 14674862080,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 54122,
+          "seconds": 15.456,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 82,
+            "passedTests": 82,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T072431.225885Z-cda3bb/debug.xcresult",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+            "-only-testing:StructuraTests/TerrainMovingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T072431.225885Z-cda3bb/tests.log",
+          "storage": {
+            "free_bytes": 136304431104,
+            "build_bytes": 14674972672,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 54577,
+          "seconds": 12.781,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T072431.225885Z-cda3bb/debug.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "release": {
+      "command": "test RegionEditInputTests EntityRegionReplacementTests EntityCreationTests HistoryActionTests HorizontalPlacementDocumentTests ChestPlacementDocumentTests WallPlacementDocumentTests CircuitPlacementDocumentTests PairedPlacementDocumentTests CropPlacementDocumentTests TerrainMovingTests EntityGroupWorkflowTests --configuration Release",
+      "status": "passed",
+      "pid": 54639,
+      "source_sha256": "e55172cc0fde93bdef1212207977d587765038d2a142a054f7ee355a5c584eec",
+      "directory": "<PROJECT>/build/dev/runs/20261110T072700.212000Z-290cfc",
+      "seconds": 467.431,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests\\.ChestPlacementDocumentTests|DocumentTests\\.CircuitPlacementDocumentTests|DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.EntityCreationTests|DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.HistoryActionTests|DocumentTests\\.HorizontalPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|DocumentTests\\.RegionEditInputTests|DocumentTests\\.WallPlacementDocumentTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T072700.212000Z-290cfc/package-tests.log",
+          "storage": {
+            "free_bytes": 136304713728,
+            "build_bytes": 14675030016,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 54649,
+          "seconds": 145.13,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 82,
+            "passedTests": 82,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T072700.212000Z-290cfc/release.xcresult",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+            "-only-testing:StructuraTests/TerrainMovingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T072700.212000Z-290cfc/tests.log",
+          "storage": {
+            "free_bytes": 136300105728,
+            "build_bytes": 14675320832,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 55174,
+          "seconds": 321.937,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T072700.212000Z-290cfc/release.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 55421,
+      "source_sha256": "e55172cc0fde93bdef1212207977d587765038d2a142a054f7ee355a5c584eec",
+      "directory": "<PROJECT>/build/dev/runs/20261110T074439.739618Z-e5b990",
+      "seconds": 50.188,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T074439.739618Z-e5b990/repository-policy.log",
+          "pid": 55429,
+          "seconds": 0.032,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T074439.739618Z-e5b990/source-format.log",
+          "pid": 55433,
+          "seconds": 26.154,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T074439.739618Z-e5b990/architecture.log",
+          "pid": 56860,
+          "seconds": 6.468,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T074439.739618Z-e5b990/module-map.log",
+          "pid": 56863,
+          "seconds": 0.132,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T074439.739618Z-e5b990/tool-tests.log",
+          "pid": 56866,
+          "seconds": 17.189,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    }
+  },
+  "result": {
+    "initial_tests": 2,
+    "initial_passed": 1,
+    "initial_failed": 1,
+    "initial_assertion_failures": 72,
+    "invalid_request_variants": 8,
+    "prepare_edit_routes": 16,
+    "partial_edits_possible_before": true,
+    "after": "Foreign patch columns reject atomically before I/O; matching constructor or late selection refinement.",
+    "debug_and_release_passed_each": 95,
+    "foreign_patch_rejected_before_source_reads": true
+  },
+  "resources": {
+    "jobs": 2,
+    "source_tree_copy": false,
+    "new_cache": false,
+    "new_game_fixture": false
+  },
+  "boundaries": [
+    "The 64 limit already applies to one edit; map validation reuses it and does not change accepted editor request size.",
+    "Validation is constant for empty maps and bounded by 64 keys otherwise; per-column repeated validation may check up to 4096 keys for one maximum-size edit. No per-cell work or new column array.",
+    "Does not validate unknown NBT or simulate entity movement; existing checks stay responsible.",
+    "No native-server/ASan repeat for bounded integer input validation without ownership or raw-buffer changes.",
+    "Other K3 combinations remain separate work; overall K3 not closed by this block."
+  ]
+}

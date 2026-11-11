@@ -1,0 +1,317 @@
+{
+  "date": "2026-11-08",
+  "task": "GEO07",
+  "status": "passed",
+  "scope": [
+    "Pure height-field ground and fitted dome generators",
+    "Explicit known 3D surroundings and protected source data",
+    "Seed, preview, Apply/Cancel and shared Undo/Redo",
+    "Shared GUI and batch generation with preserved NBT"
+  ],
+  "limits": {
+    "context_cells": 2097152,
+    "exact_gui_preview_cells": 131072,
+    "headless_peak_rss_budget_bytes": 536870912,
+    "small_fixture_release_preview_budget_seconds": 2
+  },
+  "initial_debug_attempt": {
+    "report": "build/dev/runs/20261108T123525.627235Z-2eea7e/run.json",
+    "retention": "Superseded report rotated by the shared five-run policy; compact failure details retained here",
+    "status": "failed",
+    "source_snapshot_stable": false,
+    "unrelated_sources_changed": [
+      "Modules/Features/Editing/Sources/BlockTransformSession.swift",
+      "Modules/Shell/Tests/PasteWorkflowTests.swift"
+    ],
+    "tests": {
+      "total": 7,
+      "passed": 5,
+      "failed": 2,
+      "assertion_failures": 4
+    },
+    "failures": [
+      "Three seeds left a support gap for the 1x1x1 structure above a slope",
+      "The two thin glass shells had 62 face-connected fragments"
+    ],
+    "corrections": [
+      "Raise support to the authored foundation in each occupied column",
+      "Build continuous glass shells and their gap in grid layers",
+      "Flood-test every generated interior air cell"
+    ],
+    "descriptive_matrix": {
+      "placements": 72,
+      "generations": 144,
+      "seconds": 87.335028333,
+      "max_context_cells": 262800,
+      "max_patch_cells": 63750,
+      "process_peak_rss_bytes": 143425536
+    }
+  },
+  "pending": [],
+  "checks": {
+    "git_diff_check": "passed",
+    "agent_map": "passed",
+    "local_document_links": "passed",
+    "native_symbols": {
+      "mountain.2": true,
+      "oval.tophalf.filled": true,
+      "dice": true
+    },
+    "feature_source_format": "passed",
+    "ui_canon_review": "passed: English, shared PixelUI controls, fixed action cells, hints and explicit preview acceptance"
+  },
+  "not_run": [
+    "Minecraft",
+    "Visible application windows",
+    "Manual artistic acceptance",
+    "Live GPU input-to-present measurements"
+  ],
+  "debug_geometric_subset": {
+    "status": "passed",
+    "tests": 7,
+    "placements": 72,
+    "generations": 144,
+    "matrix_seconds": 84.673515916,
+    "max_context_cells": 262800,
+    "max_patch_cells": 63750,
+    "process_peak_rss_bytes": 114180096,
+    "protected_cell_damage": 0,
+    "leaks": 0,
+    "clearance_violations": 0,
+    "compactness": [
+      {
+        "shape": "16x12x16 house",
+        "envelope_cells": 3072,
+        "dome_interior_cells": 7300,
+        "historical_fitted_cells": 11412
+      },
+      {
+        "shape": "64x16x8 long structure",
+        "envelope_cells": 8192,
+        "dome_interior_cells": 18798,
+        "historical_fitted_cells": 29232
+      },
+      {
+        "shape": "32x20x32 L",
+        "envelope_cells": 10800,
+        "dome_interior_cells": 22041,
+        "historical_fitted_cells": 53140
+      }
+    ]
+  },
+  "integration_test_corrections": [
+    "Use explicit temporary-source Save instead of a forbidden Save As on an existing document",
+    "Exercise programmatic ABA target changes; the public selection command rejects input while busy",
+    "Reject stale generated results by the target version, including ABA changes"
+  ],
+  "workflow_debug_attempt": {
+    "command": "test GenerationWorkflowTests",
+    "status": "failed",
+    "source_sha256": "65accea83a827089a3bb80451ca7dd6e89c9ac5310dd6cd2dd7567b8f4d003cc",
+    "sources_unchanged": true,
+    "seconds": 23.852,
+    "pid": 94575,
+    "report": "build/dev/runs/20261108T131046.863721Z-6ea06b/run.json",
+    "counts": {
+      "totalTestCount": 3,
+      "passedTests": 2,
+      "failedTests": 1
+    },
+    "failure": "Test fixture used the file digest as every chunk digest; use the production DocumentContent factory before Save"
+  },
+  "workflow_debug_pass": {
+    "command": "test GenerationWorkflowTests EntityPlacementWorkflowTests/testAdditionPreviewCancelApplyAndHistoryKeepOneTarget GestureCompletionTests/testShiftClickExtendsBlocksFromTheAnchorWithoutStartingAMove",
+    "status": "passed",
+    "source_sha256": "645ac7513c511faf56f467eda694b9ca389161dcec52e385d305e2d366235767",
+    "sources_unchanged": true,
+    "seconds": 19.772,
+    "pid": 94799,
+    "report": "build/dev/runs/20261108T131520.739101Z-9fa24b/run.json",
+    "counts": {
+      "totalTestCount": 6,
+      "passedTests": 6,
+      "failedTests": 0
+    },
+    "geo07_tests": 4,
+    "covered": [
+      "Delayed exact preview gates Apply",
+      "ABA retarget and cancellation reject late results",
+      "Seed/profile history, Apply and Undo/Redo",
+      "Explicit temporary-source Save/reopen preserves typed foreign NBT",
+      "Batch and GUI share generated geometry"
+    ]
+  },
+  "release_run": {
+    "command": "test PinnedPlacementWorkflowTests PasteWorkflowTests StampPlacementTests CurrentPlacementTests PaintContentWorkflowTests ToolGestureCancellationTests EntityPlacementWorkflowTests EntityHeadControlTests EntityAttachmentWorkflowTests EntityGroupWorkflowTests PreparedEditWorkflowTests EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor PlacementBodyTests PlacementIsolationTests GestureCompletionTests StructureStrokePathTests StructureGenerationTests GenerationWorkflowTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests WorkshopReplacementTests EditorInteractionHistoryTests PalettePlacementTests --configuration Release",
+    "status": "passed",
+    "source_sha256": "ae39ac6fce237916fd1dafc02b32e7055eb619486ecd011901a53d20cdc5c5fb",
+    "sources_unchanged": true,
+    "seconds": 399.881,
+    "pid": 95320,
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "report": "build/dev/runs/20261108T132000.556604Z-4d85cd/run.json",
+    "steps": [
+      {
+        "name": "package-tests",
+        "status": "passed",
+        "seconds": 215.614,
+        "pid": 95328,
+        "log": "<PROJECT>/build/dev/runs/20261108T132000.556604Z-4d85cd/package-tests.log",
+        "counts": {
+          "totalTestCount": 82,
+          "passedTests": 81,
+          "failedTests": 0,
+          "skippedTests": 1
+        }
+      },
+      {
+        "name": "tests",
+        "status": "passed",
+        "seconds": 183.885,
+        "pid": 96076,
+        "log": "<PROJECT>/build/dev/runs/20261108T132000.556604Z-4d85cd/tests.log",
+        "counts": {
+          "totalTestCount": 141,
+          "passedTests": 141,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      }
+    ]
+  },
+  "superseded_combined_debug_run": {
+    "command": "test PinnedPlacementWorkflowTests PasteWorkflowTests StampPlacementTests CurrentPlacementTests PaintContentWorkflowTests ToolGestureCancellationTests EntityPlacementWorkflowTests EntityHeadControlTests EntityAttachmentWorkflowTests EntityGroupWorkflowTests PreparedEditWorkflowTests EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor PlacementBodyTests PlacementIsolationTests GestureCompletionTests StructureStrokePathTests StructureGenerationTests GenerationWorkflowTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests WorkshopReplacementTests EditorInteractionHistoryTests --configuration Debug",
+    "pid": 93801,
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "source_sha256": "a85b0791ee67c8b8b9e860dbb70dbf832e5e46c1cad00aaac69861a2bb7bbae2",
+    "status": "failed",
+    "report": "build/dev/runs/20261108T130314.541638Z-aceee2/run.json",
+    "sources_unchanged": true,
+    "seconds": 187.379,
+    "steps": [
+      {
+        "name": "package-tests",
+        "seconds": 138.055,
+        "status": "passed",
+        "counts": {
+          "totalTestCount": 82,
+          "passedTests": 81,
+          "failedTests": 0,
+          "skippedTests": 1
+        },
+        "failed_tests": []
+      },
+      {
+        "name": "tests",
+        "seconds": 48.983,
+        "status": "failed",
+        "counts": {
+          "totalTestCount": 136,
+          "passedTests": 132,
+          "failedTests": 4,
+          "skippedTests": 0
+        },
+        "failed_tests": [
+          "EntityPlacementWorkflowTests/testAdditionPreviewCancelApplyAndHistoryKeepOneTarget()",
+          "GenerationWorkflowTests/testCancellationAndRetargetingCannotPublishALateGeneratedPreview()",
+          "GenerationWorkflowTests/testPreviewVariationCancelApplyUndoRedoAndSaveKeepTheSourceAndForeignNBT()",
+          "GestureCompletionTests/testShiftClickExtendsBlocksFromTheAnchorWithoutStartingAMove()"
+        ]
+      }
+    ]
+  },
+  "debug_run": {
+    "command": "test PinnedPlacementWorkflowTests PasteWorkflowTests StampPlacementTests CurrentPlacementTests PaintContentWorkflowTests ToolGestureCancellationTests EntityPlacementWorkflowTests EntityHeadControlTests EntityAttachmentWorkflowTests EntityGroupWorkflowTests PreparedEditWorkflowTests EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor PlacementBodyTests PlacementIsolationTests GestureCompletionTests StructureStrokePathTests GenerationWorkflowTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests WorkshopReplacementTests EditorInteractionHistoryTests PalettePlacementTests --configuration Debug",
+    "status": "passed",
+    "source_sha256": "645ac7513c511faf56f467eda694b9ca389161dcec52e385d305e2d366235767",
+    "sources_unchanged": true,
+    "seconds": 76.37,
+    "pid": 94934,
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "report": "build/dev/runs/20261108T131652.842663Z-5c1eb7/run.json",
+    "steps": [
+      {
+        "name": "package-tests",
+        "status": "passed",
+        "seconds": 31.864,
+        "counts": {
+          "totalTestCount": 75,
+          "passedTests": 74,
+          "failedTests": 0,
+          "skippedTests": 1
+        }
+      },
+      {
+        "name": "tests",
+        "status": "passed",
+        "seconds": 44.19,
+        "counts": {
+          "totalTestCount": 141,
+          "passedTests": 141,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      }
+    ]
+  },
+  "release_geometric_subset": {
+    "status": "passed",
+    "tests": 7,
+    "placements": 72,
+    "generations": 144,
+    "matrix_seconds": 2.030957458,
+    "max_context_cells": 262800,
+    "max_patch_cells": 63750,
+    "process_peak_rss_bytes": 102825984,
+    "protected_cell_damage": 0,
+    "leaks": 0,
+    "clearance_violations": 0
+  },
+  "debug_to_release_changes": [
+    "Modules/Shell/Tests/GenerationWorkflowTests.swift"
+  ],
+  "debug_to_release_note": "Only test instrumentation for compact timing and written-byte metrics changed; production and Voxel geometry stayed identical.",
+  "release_workflow_metrics": {
+    "configuration": "release",
+    "exact_cpu_preview_seconds": 0.018479541,
+    "extent": "26 × 29 × 26 · 19,604 blocks",
+    "ready_result_seconds": 0.003402291,
+    "recorded_at_epoch": 1794144396.093968,
+    "save_seconds": 0.039792,
+    "source_size": [
+      8,
+      6,
+      8
+    ],
+    "written_bytes": 55595,
+    "scope": "CPU geometry and exact edit preparation; headless preview publication, without GPU upload or presentation"
+  },
+  "owned_source_sha256": {
+    "Modules/Engine/Voxel/Sources/GenerationProfile.swift": "c29bca8a64f9207bdf094b56c0a49faa84a363248e68e80be751535592cfa7d8",
+    "Modules/Engine/Voxel/Sources/StructureGeneration.swift": "fe2c68c11f55d51725af5c84fa1503c0e1b1e80de5036bd57115d00856ac43e5",
+    "Modules/Engine/Voxel/Sources/GeneratedGround.swift": "0f3024c84e1dddaa3417a30ee2c84431d2b39b959716e222f7f32fe1cd3116af",
+    "Modules/Engine/Voxel/Sources/GeneratedDome.swift": "e1b6849b2f1b2dd97e210bdd8e41d7640d1d70cd03a18fa3a285c84cffe0bfc4",
+    "Modules/Engine/Voxel/Sources/RegionEdit.swift": "b003581668878a7371daf3f40f68bb9e081763cb001d9c735fcb885ebe8aca1e",
+    "Modules/Engine/Voxel/Tests/StructureGenerationTests.swift": "b5a95181210497d37a5ff20cc7a0b3d3b3a2ec9aa6456830584da8602ecb5347",
+    "Modules/Engine/Document/Sources/EditProposal.swift": "a5026cba9a3be75ef119c8817afac6cce8fa0e889352a4e1c273f70cc4634bf8",
+    "Modules/Features/Editing/Sources/EditingGeneration.swift": "a5f3e99bd346a32d7fd9f6846b9b74917c0a363b33b8b9fe63a2adfabb94e357",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "c5bd123608b02a15307a77181d8c7a72c18e589dc3674af439b99e6b5805f94a",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "adf2d32ea37c6f70c8d6ff36e1b43bba4fdbbb9202e0d24ca2c9957be7ca33a0",
+    "Modules/Features/Editing/Sources/EditorHistoryState.swift": "9378477c5f2352640095c2231032b75de65a8d43827bb9412c1acae317af31c3",
+    "Modules/Features/Editing/Composition/StructureGenerationPanel.swift": "0dc2b5cfd100573ac9dba7a3b887c4e0ec116c1fb3bb156e7b6b48df1c3a3b6a",
+    "Modules/Features/Editing/Composition/SelectionEditor.swift": "78739ce6ac96aeb72f1261d06ebfefe99f008b4d18b49e482b9e8c898f068477",
+    "Modules/Features/Editing/Composition/ActionBar.swift": "e6517f857b993cbcd7f55f61c9c76bc5a951e51347b1b995f01c86b6b91aee31",
+    "Modules/Features/Batch/Sources/BatchRequest.swift": "317b445c40133c5599e082e1f87d469590ca31879308df5b4f1bf11822d0d86b",
+    "Modules/Features/Batch/Sources/NativeBatch.swift": "484d8ce7d077853866bf2970744af0e8134d4a2c121f8fae12858f521be674cb",
+    "Modules/Shell/Sources/App/EditorInteractionHistory.swift": "628d3004ef30efe64ac672d7008e413dae4063bd597964209025d435eb1d3968",
+    "Modules/Shell/Tests/GenerationWorkflowTests.swift": "e16d3ae772bc6aac0dbcbe97a96531a9e6d7d81195d48bf68bc0ab1ab6da70a1"
+  },
+  "owned_sources_match_verified_release": true,
+  "workspace_snapshot": "Working-tree diff against the recorded Git head; concurrent work preserved, no project clone or source archive",
+  "final_resources": {
+    "free_gib": 204,
+    "build_gib": 14,
+    "source_tree_copies_created": 0,
+    "new_dependencies_or_downloads": 0
+  }
+}

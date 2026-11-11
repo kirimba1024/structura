@@ -1,118 +1,171 @@
 import Analysis
-import Voxel
-import Meshing
+import Assets
+import Concurrency
+import Document
 import FileIO
 import Formats
-import Assets
-import Document
-import WorldFiles
-import Streaming
-import Concurrency
-import WorldModel
 import Foundation
+import Meshing
+import Streaming
+import Voxel
+import WorldFiles
+import WorldModel
 
 package struct NativeBatch {
     package static func run(_ request: BatchRequest) async throws -> String {
-        let pool = WorkPool(name: "Batch I/O and computation",count: 1)
-        guard request.input.resolvingSymlinksInPath().standardizedFileURL != request.output.resolvingSymlinksInPath().standardizedFileURL else { throw WorldError.invalid("Batch output must be separate from the input") }
-        guard !FileManager.default.fileExists(atPath: request.output.path) else { throw WorldError.invalid("Batch output already exists; choose a new destination") }
+        let pool = WorkPool(name: "Batch I/O and computation", count: 1)
+        guard request.input.resolvingSymlinksInPath().standardizedFileURL != request.output.resolvingSymlinksInPath().standardizedFileURL else {
+            throw WorldError.invalid("Batch output must be separate from the input")
+        }
+        guard !FileManager.default.fileExists(atPath: request.output.path) else {
+            throw WorldError.invalid("Batch output already exists; choose a new destination")
+        }
         if request.command == .recoverDraft {
-            try await pool.run { try LegacyDraftImport.recover(request.input,to: request.output) }
+            try await pool.run { try LegacyDraftImport.recover(request.input, to: request.output) }
             let warnings: [String] = []
-            return try encode(ConversionResult(warnings: warnings,output: request.output.path))
+            return try encode(ConversionResult(warnings: warnings, output: request.output.path))
         }
         if request.command == .convert {
             let result = try await pool.run {
-                try StructureConversion.convert(request.input,to: request.output,strict: request.strict,sourceDataVersion: request.sourceDataVersion,targetDataVersion: request.targetDataVersion,region: request.region,paletteIndex: request.paletteIndex)
+                try StructureConversion.convert(
+                    request.input, to: request.output, strict: request.strict, sourceDataVersion: request.sourceDataVersion,
+                    targetDataVersion: request.targetDataVersion, region: request.region, paletteIndex: request.paletteIndex)
             }
             return try encode(result)
         }
         let isStructure = StructureFormat.extensions.contains(request.input.pathExtension.lowercased())
-        let source = try await pool.run { isStructure ? try StructureSource(file: request.input,region: request.region,paletteIndex: request.paletteIndex) : nil }
+        let source = try await pool.run {
+            isStructure ? try StructureSource(file: request.input, region: request.region, paletteIndex: request.paletteIndex) : nil
+        }
         if request.sourceDataVersion != nil {
             throw WorldError.invalid("Source-version options apply to convert; convert the source before editing or exporting")
         }
         guard let selection = request.selection ?? source?.bounds else { throw WorldError.invalid("World batch operations require --selection x,y,z:x,y,z") }
         let input = try await pool.run { try DocumentOpening.storage(request.input) }
         let context = source.map(DocumentPersistence.structure) ?? .world(input)
-        let document = DocumentContent(world: input,structure: source,context: context).document
+        let document = DocumentContent(world: input, structure: source, context: context).document
         func selectionValue() async throws -> BlockClipboard {
-            if let source,request.selection == nil { return source.clipboard }
+            if let source, request.selection == nil { return source.clipboard }
             return try await document.readSelection(selection)
         }
         var warnings: [String] = []
         switch request.command {
-        case .convert,.recoverDraft: break
-        case .cleanup,.trim:
+        case .convert, .recoverDraft: break
+        case .ground, .dome:
             let value = try await selectionValue()
-            let result = try await pool.runCancellable { check in try request.command == .cleanup ? PlacementCleanup.cleanup(value,check: check) : PlacementCleanup.trim(value,check: check) }
+            let layout = try await pool.runCancellable { check in
+                try StructureGeneration.prepare(value, profile: request.generationProfile, check: check)
+            }
+            let region = BlockSelection(selection.lower + layout.bounds.lower, selection.lower + layout.bounds.upper)
+            let contextRegion: BlockSelection
+            if let bounds = source?.bounds {
+                contextRegion = BlockSelection(
+                    BlockPosition(x: max(region.lower.x, bounds.lower.x), y: max(region.lower.y, bounds.lower.y), z: max(region.lower.z, bounds.lower.z)),
+                    BlockPosition(x: min(region.upper.x, bounds.upper.x), y: min(region.upper.y, bounds.upper.y), z: min(region.upper.z, bounds.upper.z)))
+            } else {
+                contextRegion = region
+            }
+            let contextValue = try await document.readSelection(contextRegion)
+            let generated = try await pool.runCancellable { check in
+                let environment = try layout.environment(
+                    containing: contextValue, at: contextRegion.lower - region.lower, exteriorIsAir: source != nil, check: check)
+                return try layout.build(request.command == .ground ? .ground : .dome, seed: request.seed, environment: environment, check: check)
+            }
+            let edit = generated.edit(at: selection.lower)
+            _ = try await document.edit([edit], label: request.command.rawValue, id: UUID())
+            let extent = (source?.bounds ?? selection).union(edit.selection)
+            let result = try await document.copy(extent, id: UUID())
+            try await pool.run {
+                if let source { try source.export(result, to: request.output, extent: extent) } else { try StructureFormat.write(result, to: request.output) }
+            }
+        case .cleanup, .trim:
+            let value = try await selectionValue()
+            let result = try await pool.runCancellable { check in
+                try request.command == .cleanup ? PlacementCleanup.cleanup(value, check: check) : PlacementCleanup.trim(value, check: check)
+            }
             try await pool.run {
                 if let source {
-                    let extent = result.value.selection(at: selection.lower+result.offset)
-                    try source.export(result.value,to: request.output,extent: extent)
-                } else { try StructureFormat.write(result.value,to: request.output) }
+                    let extent = result.value.selection(at: selection.lower + result.offset)
+                    try source.export(result.value, to: request.output, extent: extent)
+                } else {
+                    try StructureFormat.write(result.value, to: request.output)
+                }
             }
         case .analyze:
             let value = try await selectionValue()
             let report = try await pool.runCancellable { check in
-                let materials = try request.assets.map { try MaterialLibrary.load(from: $0,packs: request.packs) }
-                let report = try SelectionAnalysis.report(value,colors: materials?.paletteColors(value.palette) ?? [:],path: request.input.lastPathComponent,guide: materials?.guide,check: check)
-                return (value: report,issues: materials?.resourceIssues ?? [])
+                let materials = try request.assets.map { try MaterialLibrary.load(from: $0, packs: request.packs) }
+                let report = try SelectionAnalysis.report(
+                    value, colors: materials?.paletteColors(value.palette) ?? [:], path: request.input.lastPathComponent, guide: materials?.guide,
+                    catalog: materials?.blockCatalog ?? BlockCatalog.shared, check: check)
+                return (value: report, issues: materials?.resourceIssues ?? [])
             }
             warnings = report.issues
-            try await pool.run { try DurableFile.write(Data(encode(report.value).utf8),to: request.output) }
+            try await pool.run { try DurableFile.write(Data(encode(report.value).utf8), to: request.output) }
         case .distance:
             let value = try await selectionValue()
-            let distance = try await pool.runCancellable { check in try SpatialAnalysis.signedDistance(value,check: check) }
-            let result = DistanceReport(size: [value.size.x,value.size.y,value.size.z],values: distance)
-            try await pool.run { try DurableFile.write(Data(encode(result).utf8),to: request.output) }
+            let distance = try await pool.runCancellable { check in try SpatialAnalysis.signedDistance(value, check: check) }
+            let result = DistanceReport(size: [value.size.x, value.size.y, value.size.z], values: distance)
+            try await pool.run { try DurableFile.write(Data(encode(result).utf8), to: request.output) }
         case .export:
             let value = try await selectionValue()
             guard let assets = request.assets ?? MinecraftClient.automatic() else { throw WorldError.invalid(MinecraftClient.missing) }
             let result = try await pool.run {
-                let materials = try MaterialLibrary.load(from: assets,packs: request.packs)
-                let exported = try ModelExport.write(value,materials: materials,to: request.output,strict: request.strict,replacing: false)
-                return materials.resourceIssues+exported.warnings
+                let materials = try MaterialLibrary.load(from: assets, packs: request.packs)
+                let exported = try ModelExport.write(value, materials: materials, to: request.output, strict: request.strict, replacing: false)
+                return materials.resourceIssues + exported.warnings
             }
-            return try encode(ConversionResult(warnings: result,output: request.output.path))
-        case .fill,.replace,.dilate,.erode,.setNBT,.prepare,.largest,.components:
+            return try encode(ConversionResult(warnings: result, output: request.output.path))
+        case .fill, .replace, .dilate, .erode, .setNBT, .prepare, .largest, .components:
             let edit: RegionEdit
             if request.command == .fill || request.command == .replace {
-                edit = RegionEdit(selection: selection,state: request.state,matching: request.matching)
+                edit = RegionEdit(selection: selection, state: request.state, matching: request.matching)
             } else {
                 let value = try await selectionValue()
                 if request.command == .components {
-                    var replacement = try await pool.runCancellable { check in try ComponentFilter.keeping(value,minimum: request.minimumPart,maximumParts: request.maximumParts,connectivity: request.connectivity,check: check) }
+                    var replacement = try await pool.runCancellable { check in
+                        try ComponentFilter.keeping(
+                            value, minimum: request.minimumPart, maximumParts: request.maximumParts, connectivity: request.connectivity, check: check)
+                    }
                     replacement.entities = nil
-                    edit = RegionEdit(selection: selection,state: BlockState.air,clipboard: replacement)
+                    edit = RegionEdit(selection: selection, pasting: replacement)
                 } else if request.command == .prepare || request.command == .largest {
-                    var replacement = try await pool.runCancellable { check in try request.command == .prepare ? PlacementAnalysis.prepare(value,check: check) : PlacementAnalysis.largestComponent(value,connectivity: request.connectivity,check: check) }
+                    var replacement = try await pool.runCancellable { check in
+                        try request.command == .prepare
+                            ? PlacementCleanup.prepare(value, check: check)
+                            : PlacementAnalysis.largestComponent(value, connectivity: request.connectivity, check: check)
+                    }
                     replacement.entities = nil
-                    edit = RegionEdit(selection: selection,state: BlockState.air,clipboard: replacement)
+                    edit = RegionEdit(selection: selection, pasting: replacement)
                 } else if request.command == .setNBT {
-                    let replacement = try await pool.runCancellable { check in try NBTEditing.replacing(value,path: request.nbtPath!,literal: request.nbtValue!,check: check) }
-                    edit = RegionEdit(selection: selection,state: BlockState.air,clipboard: replacement,removeEntities: true,preserveEntityIDs: true)
+                    let replacement = try await pool.runCancellable { check in
+                        try NBTEditing.replacing(value, path: request.nbtPath!, literal: request.nbtValue!, check: check)
+                    }
+                    edit = RegionEdit(selection: selection, pasting: replacement, removeEntities: true, preserveEntityIDs: true)
                 } else {
-                    var replacement = try await pool.runCancellable { check in try SpatialAnalysis.morphology(value,radius: request.radius,dilate: request.command == .dilate,material: request.state,check: check) }
+                    var replacement = try await pool.runCancellable { check in
+                        try SpatialAnalysis.morphology(value, radius: request.radius, dilate: request.command == .dilate, material: request.state, check: check)
+                    }
                     replacement.entities = nil
-                    edit = RegionEdit(selection: selection,state: request.state,clipboard: replacement)
+                    edit = RegionEdit(selection: selection, pasting: replacement)
                 }
             }
-            _ = try await document.edit([edit],label: request.command.rawValue.capitalized,id: UUID())
+            _ = try await document.edit([edit], label: request.command.rawValue.capitalized, id: UUID())
             if let source {
-                let result = try await document.copy(source.bounds,id: UUID())
-                try await pool.run { try source.export(result,to: request.output) }
+                let result = try await document.copy(source.bounds, id: UUID())
+                try await pool.run { try source.export(result, to: request.output) }
             } else {
-                let result = try await document.copy(selection,id: UUID())
-                try await pool.run { try StructureFormat.write(result,to: request.output) }
+                let result = try await document.copy(selection, id: UUID())
+                try await pool.run { try StructureFormat.write(result, to: request.output) }
             }
         }
-        return try encode(ConversionResult(warnings: warnings,output: request.output.path))
+        return try encode(ConversionResult(warnings: warnings, output: request.output.path))
     }
 
     private static func encode<T: Encodable>(_ value: T) throws -> String {
-        let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted,.sortedKeys]
-        return String(decoding: try encoder.encode(value),as: UTF8.self)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return String(decoding: try encoder.encode(value), as: UTF8.self)
     }
     private struct DistanceReport: Encodable {
         let size: [Int]

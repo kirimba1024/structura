@@ -1,6 +1,6 @@
 import Foundation
 
-package struct MapPreparationMetrics: Codable,Sendable {
+package struct MapPreparationMetrics: Codable, Sendable {
     package var requests = 0
     package var published = 0
     package var discarded = 0
@@ -15,7 +15,11 @@ package struct MapPreparationMetrics: Codable,Sendable {
     package var plane: Int? = nil
     package var mode: String? = nil
     package var rasterCache: MapRasterMetrics? = nil
-    package init(requests: Int = 0, published: Int = 0, discarded: Int = 0, active: Int = 0, lastMilliseconds: Double? = nil, sourceMilliseconds: Double? = nil, rasterMilliseconds: Double? = nil, knownPixels: Int = 0, totalPixels: Int = 0, loadedColumns: Int = 0, requestedColumns: Int = 0, plane: Int? = nil, mode: String? = nil, rasterCache: MapRasterMetrics? = nil) {
+    package init(
+        requests: Int = 0, published: Int = 0, discarded: Int = 0, active: Int = 0, lastMilliseconds: Double? = nil, sourceMilliseconds: Double? = nil,
+        rasterMilliseconds: Double? = nil, knownPixels: Int = 0, totalPixels: Int = 0, loadedColumns: Int = 0, requestedColumns: Int = 0, plane: Int? = nil,
+        mode: String? = nil, rasterCache: MapRasterMetrics? = nil
+    ) {
         self.requests = requests
         self.published = published
         self.discarded = discarded
@@ -33,7 +37,7 @@ package struct MapPreparationMetrics: Codable,Sendable {
     }
 }
 
-package struct MapRasterMetrics: Codable,Sendable {
+package struct MapRasterMetrics: Codable, Sendable {
     package let builds: Int
     package let hits: Int
     package let entries: Int
@@ -42,7 +46,9 @@ package struct MapRasterMetrics: Codable,Sendable {
     package let reusedTexturePixels: Int
     package let rayMilliseconds: Double
     package let textureMilliseconds: Double
-    package init(builds: Int, hits: Int, entries: Int, bytes: Int, reusedProducts: Int, reusedTexturePixels: Int, rayMilliseconds: Double, textureMilliseconds: Double) {
+    package init(
+        builds: Int, hits: Int, entries: Int, bytes: Int, reusedProducts: Int, reusedTexturePixels: Int, rayMilliseconds: Double, textureMilliseconds: Double
+    ) {
         self.builds = builds
         self.hits = hits
         self.entries = entries
@@ -54,7 +60,7 @@ package struct MapRasterMetrics: Codable,Sendable {
     }
 }
 
-package struct MapHistoryMetrics: Codable,Sendable {
+package struct MapHistoryMetrics: Codable, Sendable {
     package let columns: Int
     package let bytes: Int
     package let revision: UInt64
@@ -63,7 +69,10 @@ package struct MapHistoryMetrics: Codable,Sendable {
     package let source: MapSurfaceSourceMetrics
     package var raster: MapHistoryCacheMetrics? = nil
     package var retained: MapSurfaceRetentionMetrics? = nil
-    package init(columns: Int, bytes: Int, revision: UInt64, missingColumns: Int, missingKnownColumns: Int = 0, source: MapSurfaceSourceMetrics, raster: MapHistoryCacheMetrics? = nil, retained: MapSurfaceRetentionMetrics? = nil) {
+    package init(
+        columns: Int, bytes: Int, revision: UInt64, missingColumns: Int, missingKnownColumns: Int = 0, source: MapSurfaceSourceMetrics,
+        raster: MapHistoryCacheMetrics? = nil, retained: MapSurfaceRetentionMetrics? = nil
+    ) {
         self.columns = columns
         self.bytes = bytes
         self.revision = revision
@@ -75,7 +84,7 @@ package struct MapHistoryMetrics: Codable,Sendable {
     }
 }
 
-package struct MapSurfaceRetentionMetrics: Codable,Sendable {
+package struct MapSurfaceRetentionMetrics: Codable, Sendable {
     package let entries: Int
     package let bytes: Int
     package let hits: Int
@@ -88,7 +97,7 @@ package struct MapSurfaceRetentionMetrics: Codable,Sendable {
     }
 }
 
-package struct MapHistoryCacheMetrics: Codable,Sendable {
+package struct MapHistoryCacheMetrics: Codable, Sendable {
     package let builds: Int
     package let hits: Int
     package let entries: Int

@@ -5,21 +5,21 @@ import Voxel
 import WorldModel
 import simd
 
-package enum EntityHeadPose: Equatable,Sendable {
-    package enum Unavailable: Equatable,Sendable {
+package enum EntityHeadPose: Equatable, Sendable {
+    package enum Unavailable: Equatable, Sendable {
         case model, joint, attachment, armorStand, flightHistory, bodyPitch, multipleHeads, nativeAnimation, savedPose, sleeping
     }
 
-    case available(origin: SIMD3<Double>,range: ClosedRange<Double>)
+    case available(origin: SIMD3<Double>, range: ClosedRange<Double>)
     case unavailable(Unavailable)
 
     package var origin: SIMD3<Double>? {
-        if case .available(let origin,_) = self { return origin }
+        if case .available(let origin, _) = self { return origin }
         return nil
     }
 
     package var range: ClosedRange<Double>? {
-        if case .available(_,let range) = self { return range }
+        if case .available(_, let range) = self { return range }
         return nil
     }
 
@@ -29,9 +29,9 @@ package enum EntityHeadPose: Equatable,Sendable {
         switch id {
         case "minecraft:armor_stand": return .armorStand
         case "minecraft:ender_dragon": return .flightHistory
-        case "minecraft:dolphin","minecraft:phantom","minecraft:strider": return .bodyPitch
+        case "minecraft:dolphin", "minecraft:phantom", "minecraft:strider": return .bodyPitch
         case "minecraft:wither": return .multipleHeads
-        case "minecraft:bat","minecraft:breeze","minecraft:cod","minecraft:frog","minecraft:hoglin","minecraft:salmon","minecraft:zoglin":
+        case "minecraft:bat", "minecraft:breeze", "minecraft:cod", "minecraft:frog", "minecraft:hoglin", "minecraft:salmon", "minecraft:zoglin":
             return .nativeAnimation
         default: break
         }
@@ -46,56 +46,60 @@ package enum EntityHeadPose: Equatable,Sendable {
         }
     }
 
-    package static func rotation(_ original: Float,data: NBT,inverted: Bool) -> Float {
-        guard restriction(data) == nil,let pitch = data["Rotation"]?.items.dropFirst().first?.number,pitch.isFinite else { return original }
-        let range = nativeRange(data),value = pitch * (inverted ? -1 : 1)
-        let angle = Float(max(range.lowerBound,min(range.upperBound,value))) * 0.017453292
-        return (CamelPose.active(data) || ArmadilloPose.active(data) ? 0 : original)+angle
+    package static func rotation(_ original: Float, data: NBT, inverted: Bool) -> Float {
+        guard restriction(data) == nil, let pitch = data["Rotation"]?.items.dropFirst().first?.number, pitch.isFinite else { return original }
+        let range = nativeRange(data)
+        let value = pitch * (inverted ? -1 : 1)
+        let angle = Float(max(range.lowerBound, min(range.upperBound, value))) * 0.017453292
+        return (CamelPose.active(data) || ArmadilloPose.active(data) ? 0 : original) + angle
     }
 
-    package static func read(_ entity: WorldEntity,models: ObjectModels?) -> Self {
+    package static func read(_ entity: WorldEntity, models: ObjectModels?) -> Self {
         if EntityAttachment.kind(for: entity.id) != nil { return .unavailable(.attachment) }
-        guard let models,let appearance = EntityAppearance(entity,models: models) else { return .unavailable(.model) }
+        guard let models, let appearance = EntityAppearance(entity, models: models) else { return .unavailable(.model) }
         if let reason = restriction(entity.data) { return .unavailable(reason) }
         if LivingRootPose.asleep(entity) { return .unavailable(.sleeping) }
         guard models.creatures[entity.id.minecraftPath] != nil else { return .unavailable(.joint) }
         let range = nativeRange(entity.data)
-        let key = appearance.layer+(appearance.exactBaby ? "_BABY" : "")
+        let key = appearance.layer + (appearance.exactBaby ? "_BABY" : "")
         guard let root = models.parts[key],
-              let anchor = ArticulatedModel.anchor(root,name: EntityModelParts.isHorse(entity.data) ? "head_parts" : "head",data: entity.data) else {
+            let anchor = ArticulatedModel.anchor(root, name: EntityModelParts.isHorse(entity.data) ? "head_parts" : "head", data: entity.data)
+        else {
             return .unavailable(.joint)
         }
         var point = anchor.columns.3
-        if let transform = appearance.modelTransform(entity) { point = transform*point }
+        if let transform = appearance.modelTransform(entity) { point = transform * point }
         let coordinates = appearance.placement(yaw: entity.yaw)
-        let origin = entity.position+SIMD3<Double>(coordinates.point(SIMD3(point.x,point.y,point.z)))
+        let origin = entity.position + SIMD3<Double>(coordinates.point(SIMD3(point.x, point.y, point.z)))
         let limits = range.lowerBound != -range.upperBound && NamedEntityPose.upsideDown(entity.data) ? -range.upperBound ... -range.lowerBound : range
-        return .available(origin: origin,range: limits)
+        return .available(origin: origin, range: limits)
     }
 
-    package static func aim(_ entity: WorldEntity,models: ObjectModels?,to point: SIMD3<Double>) -> SIMD2<Double>? {
-        guard case .available(let origin,let range) = read(entity,models: models) else { return nil }
+    package static func aim(_ entity: WorldEntity, models: ObjectModels?, to point: SIMD3<Double>) -> SIMD2<Double>? {
+        guard case .available(let origin, let range) = read(entity, models: models) else { return nil }
         guard entity.id == "minecraft:shulker" else {
-            let look = EntityLook.aim(from: entity.position,head: origin,to: point,yaw: Double(entity.yaw))
-            return NamedEntityPose.upsideDown(entity.data) && !NamedEntityPose.active(entity.data) ? look.map { SIMD2($0.x,-$0.y) } : look
+            let look = EntityLook.aim(from: entity.position, head: origin, to: point, yaw: Double(entity.yaw))
+            return NamedEntityPose.upsideDown(entity.data) && !NamedEntityPose.active(entity.data) ? look.map { SIMD2($0.x, -$0.y) } : look
         }
-        guard let models,let appearance = EntityAppearance(entity,models: models),let root = models.parts[appearance.layer] else { return nil }
-        let data = EntityTransform.rotation(entity.data,yaw: 0,pitch: 0)
-        guard let anchor = ArticulatedModel.anchor(root,name: "head",data: data) else { return nil }
-        let basis = (appearance.modelTransform(entity) ?? matrix_identity_float4x4)*anchor,coordinates = appearance.placement(yaw: entity.yaw)
+        guard let models, let appearance = EntityAppearance(entity, models: models), let root = models.parts[appearance.layer] else { return nil }
+        let data = EntityTransform.rotation(entity.data, yaw: 0, pitch: 0)
+        guard let anchor = ArticulatedModel.anchor(root, name: "head", data: data) else { return nil }
+        let basis = (appearance.modelTransform(entity) ?? matrix_identity_float4x4) * anchor
+        let coordinates = appearance.placement(yaw: entity.yaw)
         func vector(_ v: SIMD4<Float>) -> SIMD3<Double> {
-            let p = basis*v
-            return SIMD3<Double>(coordinates.point(SIMD3(p.x,p.y,p.z))-coordinates.point(.zero))
+            let p = basis * v
+            return SIMD3<Double>(coordinates.point(SIMD3(p.x, p.y, p.z)) - coordinates.point(.zero))
         }
-        let delta = point-origin,length = simd_length(delta)
-        guard length.isFinite,length > 0.05 else { return nil }
-        let right = simd_dot(delta,simd_normalize(vector(SIMD4(1,0,0,0))))
-        let forward = simd_dot(delta,simd_normalize(vector(SIMD4(0,0,-1,0))))
-        let down = simd_dot(delta,simd_normalize(vector(SIMD4(0,1,0,0))))
-        let horizontal = hypot(right,forward)
-        let yaw = horizontal > 0.0001 ? atan2(-right,forward)*180/Double.pi : Double(entity.yaw)
-        let pitch = atan2(down,horizontal)*180/Double.pi * (NamedEntityPose.upsideDown(data) ? -1 : 1)
-        guard pitch >= range.lowerBound-1e-5,pitch <= range.upperBound+1e-5 else { return nil }
-        return SIMD2(yaw,max(range.lowerBound,min(range.upperBound,pitch)))
+        let delta = point - origin
+        let length = simd_length(delta)
+        guard length.isFinite, length > 0.05 else { return nil }
+        let right = simd_dot(delta, simd_normalize(vector(SIMD4(1, 0, 0, 0))))
+        let forward = simd_dot(delta, simd_normalize(vector(SIMD4(0, 0, -1, 0))))
+        let down = simd_dot(delta, simd_normalize(vector(SIMD4(0, 1, 0, 0))))
+        let horizontal = hypot(right, forward)
+        let yaw = horizontal > 0.0001 ? atan2(-right, forward) * 180 / Double.pi : Double(entity.yaw)
+        let pitch = atan2(down, horizontal) * 180 / Double.pi * (NamedEntityPose.upsideDown(data) ? -1 : 1)
+        guard pitch >= range.lowerBound - 1e-5, pitch <= range.upperBound + 1e-5 else { return nil }
+        return SIMD2(yaw, max(range.lowerBound, min(range.upperBound, pitch)))
     }
 }

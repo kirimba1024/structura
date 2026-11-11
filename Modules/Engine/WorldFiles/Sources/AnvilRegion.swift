@@ -1,5 +1,5 @@
-import WorldModel
 import Foundation
+import WorldModel
 
 package struct AnvilRegion: Sendable {
     package let file: URL
@@ -18,8 +18,8 @@ package struct AnvilRegion: Sendable {
         var result: [ColumnAddress] = []
         for index in 0..<1024 {
             if index & 255 == 0 { try check() }
-            if header[index*4..<index*4+4].contains(where: { $0 != 0 }) {
-                result.append(ColumnAddress(x: address.x*32+index%32,z: address.z*32+index/32))
+            if header[index * 4..<index * 4 + 4].contains(where: { $0 != 0 }) {
+                result.append(ColumnAddress(x: address.x * 32 + index % 32, z: address.z * 32 + index / 32))
             }
         }
         return result
@@ -30,15 +30,17 @@ extension AnvilReader {
     package func regionFiles(check: () throws -> Void = {}) throws -> [AnvilRegion] {
         try check()
         let files: [URL]
-        do { files = try FileManager.default.contentsOfDirectory(at: regions,includingPropertiesForKeys: nil) }
-        catch CocoaError.fileReadNoSuchFile { return [] }
+        do { files = try FileManager.default.contentsOfDirectory(at: regions, includingPropertiesForKeys: nil) } catch CocoaError.fileReadNoSuchFile {
+            return []
+        }
         var result: [AnvilRegion] = []
         for file in files where file.pathExtension == "mca" {
             try check()
             let parts = file.deletingPathExtension().lastPathComponent.split(separator: ".")
-            guard parts.count == 3,parts[0] == "r",let x = Int(parts[1]),let z = Int(parts[2]),
-                  (-59_999...59_999).contains(x),(-59_999...59_999).contains(z) else { continue }
-            result.append(AnvilRegion(file: file,address: ColumnAddress(x: x,z: z)))
+            guard parts.count == 3, parts[0] == "r", let x = Int(parts[1]), let z = Int(parts[2]),
+                (-59_999...59_999).contains(x), (-59_999...59_999).contains(z)
+            else { continue }
+            result.append(AnvilRegion(file: file, address: ColumnAddress(x: x, z: z)))
         }
         return result.sorted { $0.address < $1.address }
     }

@@ -1,0 +1,1831 @@
+{
+  "date_local": "2026-11-10",
+  "block": "Avoid unused map color gradients",
+  "status": "closed_needed_map_gradients_only",
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "before_sha256": "f47b50f5cc6919057503f3d35daf14ed90e05269e13ca668cdf83f796f779e10",
+    "baseline_sha256": "e0a4e71f2f85fda776c55949fc2cf522a8e88f9650fc036e00d5333ee6200fc7",
+    "sha256": "76187191aabbfe8c35610178d79cc8e49ab7e700420ca5673c3f19ad619143b6",
+    "patch": {
+      "path": "measurements/map-coloring-2026-11-10.patch",
+      "sha256": "31f708a1ec83caeec8e46c23f03f6aea3c4bc36643cdca05eff32cad40a8f219",
+      "bytes": 5075
+    },
+    "files": [
+      {
+        "path": "Modules/Engine/MapsCore/Sources/MapColoring.swift",
+        "before_sha256": "4a27921d5f33062620bfed6469efd6c1b8294708ddc7eea23ae71ce8f6642d7c",
+        "after_sha256": "005fe3cf7be33d4deea2b0e987ab6ab52a7cd144fdde8c834692b2155b3c23b5",
+        "bytes": 5736
+      },
+      {
+        "path": "Modules/Shell/Tests/MapColoringPerformanceTests.swift",
+        "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_sha256": "b588f45a618f328d6caee8da5a3646c4fa60053784b0a545e913b85d0b0ea816",
+        "bytes": 2716
+      }
+    ],
+    "review": {
+      "input_height_and_known_logic_unchanged": true,
+      "pixel_write_and_alpha_logic_unchanged": true,
+      "gradient_and_color_formulas_unchanged": true,
+      "only_mode_consumer_selection_changed": true
+    }
+  },
+  "implementation": [
+    "Compute Sobel gradient only in the Slope/Relief branches that consume it.",
+    "Keep existing height/color/contour/alpha/known/cancellation formulas and pixel writes. No runtime cache, source read, rendering change or persistent state."
+  ],
+  "acceptance": {
+    "declared_before_code_change": true,
+    "correctness": "All four 4 MiB output hashes identical before/after, unknown and transparent samples preserved, existing map coloring/filter/image cache behavior tests pass.",
+    "benefit": "At least 5 ms lower median process CPU or wall time in a mode with no gradient consumer; Slope/Relief stay within +2 ms process CPU or +5 ms wall median. One Release process per phase and 3 warm samples; descriptive, no live FPS claim.",
+    "resources": "Reuse existing runner/derived caches, 2 jobs. Inputs in memory; no world copies or new runtime cache."
+  },
+  "verification": {
+    "baseline": {
+      "command": "test MapColoringPerformanceTests --configuration Release",
+      "status": "passed",
+      "pid": 30879,
+      "source_sha256": "e0a4e71f2f85fda776c55949fc2cf522a8e88f9650fc036e00d5333ee6200fc7",
+      "directory": "<PROJECT>/build/dev/runs/20261110T043734.455608Z-459986",
+      "seconds": 131.498,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T043734.455608Z-459986/release.xcresult",
+            "-only-testing:StructuraTests/MapColoringPerformanceTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T043734.455608Z-459986/tests.log",
+          "storage": {
+            "free_bytes": 136892293120,
+            "build_bytes": 14669185024,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 30893,
+          "seconds": 131.142,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T043734.455608Z-459986/release.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "initial_debug": {
+      "command": "test MapCartographyTests MapFilterTests MapImageCacheTests",
+      "status": "passed",
+      "pid": 31012,
+      "source_sha256": "5ecd6c55666b6ce4ca66201c2c5c8d739ed48ae955ec868347080c2da5d7722e",
+      "directory": "<PROJECT>/build/dev/runs/20261110T044109.802808Z-2d195f",
+      "seconds": 16.419,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T044109.802808Z-2d195f/debug.xcresult",
+            "-only-testing:StructuraTests/MapCartographyTests",
+            "-only-testing:StructuraTests/MapFilterTests",
+            "-only-testing:StructuraTests/MapImageCacheTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T044109.802808Z-2d195f/tests.log",
+          "storage": {
+            "free_bytes": 136890056704,
+            "build_bytes": 14669660160,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 31022,
+          "seconds": 16.117,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T044109.802808Z-2d195f/debug.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "initial_release": {
+      "command": "test MapColoringPerformanceTests MapCartographyTests MapFilterTests MapImageCacheTests --configuration Release",
+      "status": "passed",
+      "pid": 31080,
+      "source_sha256": "5ecd6c55666b6ce4ca66201c2c5c8d739ed48ae955ec868347080c2da5d7722e",
+      "directory": "<PROJECT>/build/dev/runs/20261110T044313.796588Z-a9fe78",
+      "seconds": 19.181,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T044313.796588Z-a9fe78/release.xcresult",
+            "-only-testing:StructuraTests/MapCartographyTests",
+            "-only-testing:StructuraTests/MapColoringPerformanceTests",
+            "-only-testing:StructuraTests/MapFilterTests",
+            "-only-testing:StructuraTests/MapImageCacheTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T044313.796588Z-a9fe78/tests.log",
+          "storage": {
+            "free_bytes": 136898359296,
+            "build_bytes": 14670118912,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 31091,
+          "seconds": 18.878,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T044313.796588Z-a9fe78/release.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "final_debug": {
+      "command": "test MapCartographyTests MapFilterTests MapImageCacheTests",
+      "status": "passed",
+      "pid": 31175,
+      "source_sha256": "76187191aabbfe8c35610178d79cc8e49ab7e700420ca5673c3f19ad619143b6",
+      "directory": "<PROJECT>/build/dev/runs/20261110T044736.186626Z-1bcb9f",
+      "seconds": 12.392,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T044736.186626Z-1bcb9f/debug.xcresult",
+            "-only-testing:StructuraTests/MapCartographyTests",
+            "-only-testing:StructuraTests/MapFilterTests",
+            "-only-testing:StructuraTests/MapImageCacheTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T044736.186626Z-1bcb9f/tests.log",
+          "storage": {
+            "free_bytes": 136879091712,
+            "build_bytes": 14670196736,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 31185,
+          "seconds": 12.093,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T044736.186626Z-1bcb9f/debug.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "final_release": {
+      "command": "test MapColoringPerformanceTests MapCartographyTests MapFilterTests MapImageCacheTests --configuration Release",
+      "status": "passed",
+      "pid": 31235,
+      "source_sha256": "76187191aabbfe8c35610178d79cc8e49ab7e700420ca5673c3f19ad619143b6",
+      "directory": "<PROJECT>/build/dev/runs/20261110T044912.327925Z-612e50",
+      "seconds": 231.874,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T044912.327925Z-612e50/release.xcresult",
+            "-only-testing:StructuraTests/MapCartographyTests",
+            "-only-testing:StructuraTests/MapColoringPerformanceTests",
+            "-only-testing:StructuraTests/MapFilterTests",
+            "-only-testing:StructuraTests/MapImageCacheTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T044912.327925Z-612e50/tests.log",
+          "storage": {
+            "free_bytes": 136875376640,
+            "build_bytes": 14670077952,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 31245,
+          "seconds": 231.517,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T044912.327925Z-612e50/release.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "isolated_measurement": {
+      "command": "test MapColoringPerformanceTests --configuration Release",
+      "status": "passed",
+      "pid": 31359,
+      "source_sha256": "76187191aabbfe8c35610178d79cc8e49ab7e700420ca5673c3f19ad619143b6",
+      "directory": "<PROJECT>/build/dev/runs/20261110T045401.078823Z-99bdd4",
+      "seconds": 5.492,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T045401.078823Z-99bdd4/release.xcresult",
+            "-only-testing:StructuraTests/MapColoringPerformanceTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T045401.078823Z-99bdd4/tests.log",
+          "storage": {
+            "free_bytes": 136875139072,
+            "build_bytes": 14670213120,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 31369,
+          "seconds": 5.189,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T045401.078823Z-99bdd4/release.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 31423,
+      "source_sha256": "76187191aabbfe8c35610178d79cc8e49ab7e700420ca5673c3f19ad619143b6",
+      "directory": "<PROJECT>/build/dev/runs/20261110T045640.588421Z-4acbc7",
+      "seconds": 50.185,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T045640.588421Z-4acbc7/repository-policy.log",
+          "pid": 31434,
+          "seconds": 0.031,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T045640.588421Z-4acbc7/source-format.log",
+          "pid": 31436,
+          "seconds": 26.205,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T045640.588421Z-4acbc7/architecture.log",
+          "pid": 32855,
+          "seconds": 6.563,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T045640.588421Z-4acbc7/module-map.log",
+          "pid": 32858,
+          "seconds": 0.132,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T045640.588421Z-4acbc7/tool-tests.log",
+          "pid": 32861,
+          "seconds": 17.044,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "test_runner_environment": {
+      "STRUCTURA_PERFORMANCE": "1",
+      "STRUCTURA_DIAGNOSTICS": "off",
+      "STRUCTURA_PERFORMANCE_REPETITIONS": "3"
+    }
+  },
+  "performance": {
+    "baseline": {
+      "dense-map-relief.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 30993,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 119.19799999999987,
+            "footprintAfter": 62489368,
+            "footprintBefore": 62489368,
+            "milliseconds": 119.20549999922514,
+            "residentAfter": 91914240,
+            "residentBefore": 91914240,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 120.96000000000004,
+            "footprintAfter": 62489368,
+            "footprintBefore": 62489368,
+            "milliseconds": 120.96991669386625,
+            "residentAfter": 91914240,
+            "residentBefore": 91914240,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 120.68100000000004,
+            "footprintAfter": 62489368,
+            "footprintBefore": 62489368,
+            "milliseconds": 120.68024999462068,
+            "residentAfter": 91914240,
+            "residentBefore": 91914240,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-relief",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      },
+      "dense-map-slope.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 30993,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 127.4559999999999,
+            "footprintAfter": 62472984,
+            "footprintBefore": 62472984,
+            "milliseconds": 127.46504170354456,
+            "residentAfter": 91897856,
+            "residentBefore": 91897856,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 125.9659999999999,
+            "footprintAfter": 62472984,
+            "footprintBefore": 62472984,
+            "milliseconds": 125.96545822452754,
+            "residentAfter": 91897856,
+            "residentBefore": 91897856,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 127.48000000000002,
+            "footprintAfter": 62472984,
+            "footprintBefore": 62472984,
+            "milliseconds": 127.48804176226258,
+            "residentAfter": 91897856,
+            "residentBefore": 91897856,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-slope",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      },
+      "dense-map-material-contours.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 30993,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 121.58900000000006,
+            "footprintAfter": 62472984,
+            "footprintBefore": 62472984,
+            "milliseconds": 121.59762508235872,
+            "residentAfter": 91897856,
+            "residentBefore": 91897856,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 120.77599999999995,
+            "footprintAfter": 62472984,
+            "footprintBefore": 62472984,
+            "milliseconds": 120.78529165592045,
+            "residentAfter": 91897856,
+            "residentBefore": 91897856,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 121.87400000000002,
+            "footprintAfter": 62472984,
+            "footprintBefore": 62472984,
+            "milliseconds": 121.88262504059821,
+            "residentAfter": 91897856,
+            "residentBefore": 91897856,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-material-contours",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      },
+      "dense-map-height.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 30993,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 123.04500000000002,
+            "footprintAfter": 53052160,
+            "footprintBefore": 48841472,
+            "milliseconds": 123.05245827883482,
+            "residentAfter": 80920576,
+            "residentBefore": 76693504,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 125.79599999999994,
+            "footprintAfter": 53068544,
+            "footprintBefore": 53068544,
+            "milliseconds": 125.80554164014757,
+            "residentAfter": 80953344,
+            "residentBefore": 80953344,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 123.58899999999994,
+            "footprintAfter": 53068544,
+            "footprintBefore": 53068544,
+            "milliseconds": 123.58791672158986,
+            "residentAfter": 80953344,
+            "residentBefore": 80953344,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-height",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      }
+    },
+    "baseline_summary": {
+      "dense-map-relief.json": {
+        "median_wall_ms": 120.68024999462068,
+        "median_cpu_ms": 120.68100000000004,
+        "samples": 3
+      },
+      "dense-map-slope.json": {
+        "median_wall_ms": 127.46504170354456,
+        "median_cpu_ms": 127.4559999999999,
+        "samples": 3
+      },
+      "dense-map-material-contours.json": {
+        "median_wall_ms": 121.59762508235872,
+        "median_cpu_ms": 121.58900000000006,
+        "samples": 3
+      },
+      "dense-map-height.json": {
+        "median_wall_ms": 123.58791672158986,
+        "median_cpu_ms": 123.58899999999994,
+        "samples": 3
+      }
+    },
+    "initial_after": {
+      "dense-map-relief.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 31133,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 123.02499999999986,
+            "footprintAfter": 117408584,
+            "footprintBefore": 117408584,
+            "milliseconds": 123.03104170132428,
+            "residentAfter": 151601152,
+            "residentBefore": 151601152,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 119.5329999999999,
+            "footprintAfter": 117408584,
+            "footprintBefore": 117408584,
+            "milliseconds": 119.53316675499082,
+            "residentAfter": 151601152,
+            "residentBefore": 151601152,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 122.87700000000018,
+            "footprintAfter": 117408584,
+            "footprintBefore": 117408584,
+            "milliseconds": 122.88770824670792,
+            "residentAfter": 151601152,
+            "residentBefore": 151601152,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-relief",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      },
+      "dense-map-slope.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 31133,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 127.94600000000003,
+            "footprintAfter": 117408584,
+            "footprintBefore": 117408584,
+            "milliseconds": 127.95445835217834,
+            "residentAfter": 151601152,
+            "residentBefore": 151601152,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 126.9419999999999,
+            "footprintAfter": 117408584,
+            "footprintBefore": 117408584,
+            "milliseconds": 126.94916664622724,
+            "residentAfter": 151601152,
+            "residentBefore": 151601152,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 128.53700000000003,
+            "footprintAfter": 117408584,
+            "footprintBefore": 117408584,
+            "milliseconds": 128.54462501127273,
+            "residentAfter": 151601152,
+            "residentBefore": 151601152,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-slope",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      },
+      "dense-map-material-contours.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 31133,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 9.69300000000004,
+            "footprintAfter": 117375816,
+            "footprintBefore": 117375816,
+            "milliseconds": 9.691708255559206,
+            "residentAfter": 151568384,
+            "residentBefore": 151568384,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 9.777999999999963,
+            "footprintAfter": 117375816,
+            "footprintBefore": 117375816,
+            "milliseconds": 9.777875035069883,
+            "residentAfter": 151568384,
+            "residentBefore": 151568384,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 9.728000000000009,
+            "footprintAfter": 117375816,
+            "footprintBefore": 117375816,
+            "milliseconds": 9.728249977342784,
+            "residentAfter": 151568384,
+            "residentBefore": 151568384,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-material-contours",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      },
+      "dense-map-height.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 31133,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 13.412000000000035,
+            "footprintAfter": 108069680,
+            "footprintBefore": 108069680,
+            "milliseconds": 13.41000001411885,
+            "residentAfter": 140771328,
+            "residentBefore": 140754944,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 12.360000000000014,
+            "footprintAfter": 108118832,
+            "footprintBefore": 108118832,
+            "milliseconds": 12.359541724435985,
+            "residentAfter": 140820480,
+            "residentBefore": 140820480,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 12.365999999999985,
+            "footprintAfter": 108118832,
+            "footprintBefore": 108118832,
+            "milliseconds": 12.36549997702241,
+            "residentAfter": 140820480,
+            "residentBefore": 140820480,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-height",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      }
+    },
+    "initial_summary": [
+      {
+        "name": "dense-map-relief.json",
+        "before": {
+          "median_wall_ms": 120.68024999462068,
+          "median_cpu_ms": 120.68100000000004
+        },
+        "after": {
+          "median_wall_ms": 122.88770824670792,
+          "median_cpu_ms": 122.87700000000018
+        },
+        "delta_cpu_ms": 2.19600000000014,
+        "delta_wall_ms": 2.2074582520872355,
+        "fixture_equal": true,
+        "environment_equal": true
+      },
+      {
+        "name": "dense-map-slope.json",
+        "before": {
+          "median_wall_ms": 127.46504170354456,
+          "median_cpu_ms": 127.4559999999999
+        },
+        "after": {
+          "median_wall_ms": 127.95445835217834,
+          "median_cpu_ms": 127.94600000000003
+        },
+        "delta_cpu_ms": 0.4900000000001228,
+        "delta_wall_ms": 0.4894166486337781,
+        "fixture_equal": true,
+        "environment_equal": true
+      },
+      {
+        "name": "dense-map-material-contours.json",
+        "before": {
+          "median_wall_ms": 121.59762508235872,
+          "median_cpu_ms": 121.58900000000006
+        },
+        "after": {
+          "median_wall_ms": 9.728249977342784,
+          "median_cpu_ms": 9.728000000000009
+        },
+        "delta_cpu_ms": -111.86100000000005,
+        "delta_wall_ms": -111.86937510501593,
+        "fixture_equal": true,
+        "environment_equal": true
+      },
+      {
+        "name": "dense-map-height.json",
+        "before": {
+          "median_wall_ms": 123.58791672158986,
+          "median_cpu_ms": 123.58899999999994
+        },
+        "after": {
+          "median_wall_ms": 12.36549997702241,
+          "median_cpu_ms": 12.365999999999985
+        },
+        "delta_cpu_ms": -111.22299999999996,
+        "delta_wall_ms": -111.22241674456745,
+        "fixture_equal": true,
+        "environment_equal": true
+      }
+    ],
+    "final_after": {
+      "dense-map-relief.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 31394,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 120.03700000000003,
+            "footprintAfter": 62505728,
+            "footprintBefore": 62505728,
+            "milliseconds": 120.08183333091438,
+            "residentAfter": 91947008,
+            "residentBefore": 91947008,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 119.23799999999994,
+            "footprintAfter": 62505728,
+            "footprintBefore": 62505728,
+            "milliseconds": 119.2484584171325,
+            "residentAfter": 91947008,
+            "residentBefore": 91947008,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 118.82000000000016,
+            "footprintAfter": 62505728,
+            "footprintBefore": 62505728,
+            "milliseconds": 118.82745835464448,
+            "residentAfter": 91947008,
+            "residentBefore": 91947008,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-relief",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      },
+      "dense-map-slope.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 31394,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 125.48500000000001,
+            "footprintAfter": 62505728,
+            "footprintBefore": 62505728,
+            "milliseconds": 125.49374997615814,
+            "residentAfter": 91947008,
+            "residentBefore": 91947008,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 125.75299999999999,
+            "footprintAfter": 62505728,
+            "footprintBefore": 62505728,
+            "milliseconds": 125.76041661668569,
+            "residentAfter": 91947008,
+            "residentBefore": 91947008,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 127.53999999999996,
+            "footprintAfter": 62505728,
+            "footprintBefore": 62505728,
+            "milliseconds": 127.55012500565499,
+            "residentAfter": 91947008,
+            "residentBefore": 91947008,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-slope",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      },
+      "dense-map-material-contours.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 31394,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 10.314999999999998,
+            "footprintAfter": 62472960,
+            "footprintBefore": 62472960,
+            "milliseconds": 10.314333252608776,
+            "residentAfter": 91897856,
+            "residentBefore": 91897856,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 9.634000000000015,
+            "footprintAfter": 62472960,
+            "footprintBefore": 62472960,
+            "milliseconds": 9.63404169306159,
+            "residentAfter": 91897856,
+            "residentBefore": 91897856,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 9.485000000000014,
+            "footprintAfter": 62472960,
+            "footprintBefore": 62472960,
+            "milliseconds": 9.485749993473291,
+            "residentAfter": 91897856,
+            "residentBefore": 91897856,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-material-contours",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      },
+      "dense-map-height.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 31394,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 12.766999999999996,
+            "footprintAfter": 52986600,
+            "footprintBefore": 48775912,
+            "milliseconds": 12.764624902047217,
+            "residentAfter": 80855040,
+            "residentBefore": 76627968,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 12.157999999999987,
+            "footprintAfter": 53002984,
+            "footprintBefore": 53002984,
+            "milliseconds": 12.15724996291101,
+            "residentAfter": 80887808,
+            "residentBefore": 80887808,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 11.640999999999991,
+            "footprintAfter": 53002984,
+            "footprintBefore": 53002984,
+            "milliseconds": 11.641875025816262,
+            "residentAfter": 80887808,
+            "residentBefore": 80887808,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-height",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      }
+    },
+    "comparison": [
+      {
+        "name": "dense-map-relief.json",
+        "before": {
+          "median_wall_ms": 120.68024999462068,
+          "median_cpu_ms": 120.68100000000004
+        },
+        "after": {
+          "median_wall_ms": 119.2484584171325,
+          "median_cpu_ms": 119.23799999999994
+        },
+        "delta_cpu_ms": -1.4430000000000973,
+        "delta_wall_ms": -1.431791577488184,
+        "fixture_equal": true,
+        "environment_equal": true
+      },
+      {
+        "name": "dense-map-slope.json",
+        "before": {
+          "median_wall_ms": 127.46504170354456,
+          "median_cpu_ms": 127.4559999999999
+        },
+        "after": {
+          "median_wall_ms": 125.76041661668569,
+          "median_cpu_ms": 125.75299999999999
+        },
+        "delta_cpu_ms": -1.7029999999999177,
+        "delta_wall_ms": -1.7046250868588686,
+        "fixture_equal": true,
+        "environment_equal": true
+      },
+      {
+        "name": "dense-map-material-contours.json",
+        "before": {
+          "median_wall_ms": 121.59762508235872,
+          "median_cpu_ms": 121.58900000000006
+        },
+        "after": {
+          "median_wall_ms": 9.63404169306159,
+          "median_cpu_ms": 9.634000000000015
+        },
+        "delta_cpu_ms": -111.95500000000004,
+        "delta_wall_ms": -111.96358338929713,
+        "fixture_equal": true,
+        "environment_equal": true
+      },
+      {
+        "name": "dense-map-height.json",
+        "before": {
+          "median_wall_ms": 123.58791672158986,
+          "median_cpu_ms": 123.58899999999994
+        },
+        "after": {
+          "median_wall_ms": 12.15724996291101,
+          "median_cpu_ms": 12.157999999999987
+        },
+        "delta_cpu_ms": -111.43099999999995,
+        "delta_wall_ms": -111.43066675867885,
+        "fixture_equal": true,
+        "environment_equal": true
+      }
+    ],
+    "scope": "Dense synthetic 1024x1024 Top Surface with stepped known depths, alpha-zero samples and unknown samples. All input arrays prebuilt. One process per timing invocation, three warm samples. No game resources, world I/O or GPU.",
+    "final_combined_reports": {
+      "dense-map-relief.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 31347,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 124.56200000000013,
+            "footprintAfter": 117605192,
+            "footprintBefore": 117605192,
+            "milliseconds": 124.56970836501569,
+            "residentAfter": 151732224,
+            "residentBefore": 151732224,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 120.54500000000007,
+            "footprintAfter": 117605192,
+            "footprintBefore": 117605192,
+            "milliseconds": 120.55466661695391,
+            "residentAfter": 151732224,
+            "residentBefore": 151732224,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 125.33100000000013,
+            "footprintAfter": 117605192,
+            "footprintBefore": 117605192,
+            "milliseconds": 125.499791582115,
+            "residentAfter": 151732224,
+            "residentBefore": 151732224,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-relief",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      },
+      "dense-map-slope.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 31347,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 127.73299999999995,
+            "footprintAfter": 117605192,
+            "footprintBefore": 117605192,
+            "milliseconds": 127.74154171347618,
+            "residentAfter": 151732224,
+            "residentBefore": 151732224,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 132.08500000000004,
+            "footprintAfter": 117605192,
+            "footprintBefore": 117605192,
+            "milliseconds": 132.0937917334959,
+            "residentAfter": 151732224,
+            "residentBefore": 151732224,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 131.83000000000004,
+            "footprintAfter": 117605192,
+            "footprintBefore": 117605192,
+            "milliseconds": 131.83920830488205,
+            "residentAfter": 151732224,
+            "residentBefore": 151732224,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-slope",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      },
+      "dense-map-material-contours.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 31347,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 9.658999999999992,
+            "footprintAfter": 117588808,
+            "footprintBefore": 117588808,
+            "milliseconds": 9.658041642978787,
+            "residentAfter": 151715840,
+            "residentBefore": 151715840,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 9.615000000000009,
+            "footprintAfter": 117588808,
+            "footprintBefore": 117588808,
+            "milliseconds": 9.615249931812286,
+            "residentAfter": 151715840,
+            "residentBefore": 151715840,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 9.677999999999997,
+            "footprintAfter": 117588808,
+            "footprintBefore": 117588808,
+            "milliseconds": 9.677750058472157,
+            "residentAfter": 151715840,
+            "residentBefore": 151715840,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-material-contours",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      },
+      "dense-map-height.json": {
+        "absoluteMilliseconds": 2000,
+        "cache": "ready-depths-known-pixels",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "1024x1024 CPU colors; no GPU or window"
+        },
+        "fixtureDigest": "8584580849aaf4bbf95d40407ccec44f21379e35056ed4b25a470622c38455b0",
+        "format": 2,
+        "mode": "off",
+        "processID": 31347,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 12.930999999999983,
+            "footprintAfter": 108151600,
+            "footprintBefore": 108151600,
+            "milliseconds": 12.928458396345377,
+            "residentAfter": 140787712,
+            "residentBefore": 140771328,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 11.867000000000019,
+            "footprintAfter": 108200752,
+            "footprintBefore": 108200752,
+            "milliseconds": 11.866458342410624,
+            "residentAfter": 140836864,
+            "residentBefore": 140836864,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 11.916999999999973,
+            "footprintAfter": 108200752,
+            "footprintBefore": 108200752,
+            "milliseconds": 11.917166644707322,
+            "residentAfter": 140836864,
+            "residentBefore": 140836864,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "dense-map-height",
+        "status": "complete",
+        "units": 1048576,
+        "work": {}
+      }
+    },
+    "final_combined_summary": {
+      "dense-map-relief.json": {
+        "median_wall_ms": 124.56970836501569,
+        "median_cpu_ms": 124.56200000000013
+      },
+      "dense-map-slope.json": {
+        "median_wall_ms": 131.83920830488205,
+        "median_cpu_ms": 131.83000000000004
+      },
+      "dense-map-material-contours.json": {
+        "median_wall_ms": 9.658041642978787,
+        "median_cpu_ms": 9.658999999999992
+      },
+      "dense-map-height.json": {
+        "median_wall_ms": 11.917166644707322,
+        "median_cpu_ms": 11.916999999999973
+      }
+    }
+  },
+  "pixels": {
+    "baseline": {
+      "height": "fa4057a27dc63e4bdb8a491c963a617e37ae9338084d320507a6305b1842996e",
+      "material-contours": "42e8e44b2cc09c17fb0ec5b45470311b79a40459fce3ad5a1ddd426dd6fed4aa",
+      "relief": "eb5d3e6201eaf230034eb977f83171c41a278c0e1e8022cc1252a31ba8802766",
+      "slope": "7bec0ac16ccc6b1721e55b02d22992d086e906830253911aec16078b2307ed28"
+    },
+    "initial_after": {
+      "height": "fa4057a27dc63e4bdb8a491c963a617e37ae9338084d320507a6305b1842996e",
+      "material-contours": "42e8e44b2cc09c17fb0ec5b45470311b79a40459fce3ad5a1ddd426dd6fed4aa",
+      "relief": "eb5d3e6201eaf230034eb977f83171c41a278c0e1e8022cc1252a31ba8802766",
+      "slope": "7bec0ac16ccc6b1721e55b02d22992d086e906830253911aec16078b2307ed28"
+    },
+    "initial_equal": true,
+    "final_after": {
+      "height": "fa4057a27dc63e4bdb8a491c963a617e37ae9338084d320507a6305b1842996e",
+      "material-contours": "42e8e44b2cc09c17fb0ec5b45470311b79a40459fce3ad5a1ddd426dd6fed4aa",
+      "relief": "eb5d3e6201eaf230034eb977f83171c41a278c0e1e8022cc1252a31ba8802766",
+      "slope": "7bec0ac16ccc6b1721e55b02d22992d086e906830253911aec16078b2307ed28"
+    },
+    "all_identical": true
+  },
+  "trial": {
+    "reason": "First conditional-gradient version reduced Height/Contours by about 111 ms CPU but combined-run Relief increased 2.196 ms, 0.196 over the declared 2 ms control tolerance. Existing behavior tests and pixel hashes passed.",
+    "response": "Direct consumer branches remove the additional gradient condition from the pixel loop. An isolated final measurement will match baseline's single-test selection, independently of functional tests running in the same process.",
+    "initial_timing_limit": "Baseline selected only the measurement; the first combined after run also selected functional tests. Its timings are retained as a trial, not a controlled final performance conclusion."
+  },
+  "resources": {
+    "jobs": 2,
+    "new_cache": 0,
+    "source_tree_copy": 0,
+    "input_arrays": "in-memory fixture only",
+    "cleanup": {
+      "removed_folded_output_bytes": 23244,
+      "output_files": [
+        {
+          "path": "build/map-coloring-2026-11-10/before/dense-map-relief.json",
+          "bytes": 1848,
+          "sha256": "969148f64b84977d77e4c71e064782d662e7957d49ebeee37d7a517d674a6b8b"
+        },
+        {
+          "path": "build/map-coloring-2026-11-10/before/pixels.json",
+          "bytes": 336,
+          "sha256": "00d8c11631fd31290953578b441212fc7ee3d6ba3aed9d60e939b950c7151113"
+        },
+        {
+          "path": "build/map-coloring-2026-11-10/before/dense-map-slope.json",
+          "bytes": 1845,
+          "sha256": "215af9e977facd63aea6313be2c644af816aa77c45efbd6d4b36002a0df62550"
+        },
+        {
+          "path": "build/map-coloring-2026-11-10/before/dense-map-material-contours.json",
+          "bytes": 1859,
+          "sha256": "747344f19ec11eab821e003d850bc63949bb3d30e7097c43a913c4fdedd49197"
+        },
+        {
+          "path": "build/map-coloring-2026-11-10/before/dense-map-height.json",
+          "bytes": 1848,
+          "sha256": "8da30021c73d35c59ffe869377d87fd33709a0eaa8f6621bd446c1d3406b8ab3"
+        },
+        {
+          "path": "build/map-coloring-2026-11-10/after/dense-map-relief.json",
+          "bytes": 1858,
+          "sha256": "59149c06723b73c8b40bcb8982ca80ebb42b477aa6bef43266fb1071ce2ba597"
+        },
+        {
+          "path": "build/map-coloring-2026-11-10/after/pixels.json",
+          "bytes": 336,
+          "sha256": "00d8c11631fd31290953578b441212fc7ee3d6ba3aed9d60e939b950c7151113"
+        },
+        {
+          "path": "build/map-coloring-2026-11-10/after/dense-map-slope.json",
+          "bytes": 1858,
+          "sha256": "85e82ddb62d9c2c08d847f9d1818a42c448e2064cdc8aaceae5c99bc41d5e225"
+        },
+        {
+          "path": "build/map-coloring-2026-11-10/after/dense-map-material-contours.json",
+          "bytes": 1865,
+          "sha256": "de3d319bc844eaabb01bfabd66768c6e4bb0afbb33072b013f7bf71555876716"
+        },
+        {
+          "path": "build/map-coloring-2026-11-10/after/dense-map-height.json",
+          "bytes": 1860,
+          "sha256": "090d36b2a317e7cad85e5e22f51a7bf9329f46f70467f6f136bdaa5abbb462e3"
+        },
+        {
+          "path": "build/map-coloring-2026-11-10/isolated/dense-map-relief.json",
+          "bytes": 1847,
+          "sha256": "9d58b5066e9cad3c455ec7f6d54fe9d79e599af6cffcf72e2fe7dc35b1ddb5fa"
+        },
+        {
+          "path": "build/map-coloring-2026-11-10/isolated/pixels.json",
+          "bytes": 336,
+          "sha256": "00d8c11631fd31290953578b441212fc7ee3d6ba3aed9d60e939b950c7151113"
+        },
+        {
+          "path": "build/map-coloring-2026-11-10/isolated/dense-map-slope.json",
+          "bytes": 1847,
+          "sha256": "c8a762a632e3808a36e0aeb735a00cf13b2103e4f4217f8582944e511987aee4"
+        },
+        {
+          "path": "build/map-coloring-2026-11-10/isolated/dense-map-material-contours.json",
+          "bytes": 1854,
+          "sha256": "1f24aec177b7252fa32a98387c655668ee9ec66dbcd2d73594785f06c40412bd"
+        },
+        {
+          "path": "build/map-coloring-2026-11-10/isolated/dense-map-height.json",
+          "bytes": 1847,
+          "sha256": "51d97b7037761bebc4c84e7405d65ef6d90a5f10517faebe49cf46a2ab99040d"
+        }
+      ],
+      "retained": "All timing samples, pixel hashes, source patch and trial outcomes in this report; no raw array/image files or extra cache retained."
+    }
+  },
+  "boundaries": [
+    "Three samples in one process per phase do not establish general map speed, live input-to-present, GPU/frame rate or energy.",
+    "ScenarioBenchmark measures process CPU and wall time; resident/footprint fields are endpoint observations, not exact allocation events or peak memory.",
+    "The existing S4 cartography route remains separate; a dense CPU color kernel does not measure world loading, ray/tile assembly or native mixed texture preparation.",
+    "No mods, downloads, dependency, visible window, source-world mutation or general survival/format change."
+  ],
+  "result": {
+    "height_median_cpu_ms": 12.158,
+    "material_contours_median_cpu_ms": 9.634,
+    "slope_relief_within_declared_limits": true,
+    "absolute_cpu_saved_ms": [
+      {
+        "scenario": "dense-map-material-contours.json",
+        "saved": 111.95500000000004
+      },
+      {
+        "scenario": "dense-map-height.json",
+        "saved": 111.43099999999995
+      }
+    ],
+    "new_state_or_cache": 0
+  }
+}

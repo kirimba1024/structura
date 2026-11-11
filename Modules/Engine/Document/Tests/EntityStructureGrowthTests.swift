@@ -46,6 +46,33 @@ final class EntityStructureGrowthTests: XCTestCase {
         }
     }
 
+    func testGroupMoveAndDeleteUseTheSameStructureExtentAndUndoRestoresBoth() async throws {
+        let (document, entities) = try fixture()
+        let group = try EntitySelection([entities[0], entities[2]])
+        let moved = try group.moved(by: SIMD3(-17, 2, 17))
+        let proposal = EditProposal.entityGroup(EntityGroupEdit(before: group, after: moved))
+        _ = try await document.edit(proposal.validatedEdits(), label: proposal.label, id: UUID())
+        let grown = bounds.union(moved.bounds)
+        let movedBounds = await document.bounds
+        XCTAssertEqual(movedBounds, grown)
+        let actual = try await roots(document, in: grown)
+        XCTAssertEqual(Set(actual), Set(moved.entities.map(\.data)))
+        let deleting = EditProposal.entityGroup(EntityGroupEdit(before: moved, after: nil))
+        _ = try await document.edit(deleting.validatedEdits(), label: deleting.label, id: UUID())
+        let deleted = try await roots(document, in: grown)
+        let deletedBounds = await document.bounds
+        XCTAssertTrue(deleted.isEmpty)
+        XCTAssertEqual(deletedBounds, grown)
+        _ = try await document.undo(id: UUID())
+        let restoredGroup = try await roots(document, in: grown)
+        XCTAssertEqual(Set(restoredGroup), Set(actual))
+        _ = try await document.undo(id: UUID())
+        let originalBounds = await document.bounds
+        let original = try await roots(document, in: bounds)
+        XCTAssertEqual(originalBounds, bounds)
+        XCTAssertEqual(Set(original), Set([entities[0].data, entities[2].data]))
+    }
+
     func testEntityMoveStillRejectsAnUnavailableWorldColumnAndInvalidWorldHeight() async throws {
         for delta in [SIMD3(32, 0, 0), SIMD3(0, 400, 0)] {
             let (document, entities) = try fixture(isWorld: true)

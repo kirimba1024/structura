@@ -1,7 +1,7 @@
-import Minecraft
 import Foundation
+import Minecraft
 
-package struct MapEntityFilter: Equatable,Sendable {
+package struct MapEntityFilter: Equatable, Sendable {
     package private(set) var identifiers: [String] = []
     package var isAll: Bool { identifiers.isEmpty }
 

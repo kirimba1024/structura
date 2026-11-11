@@ -63,7 +63,7 @@ package struct ResourceTexturesPanel: View {
         var names = Set<String>()
         for state in states {
             try check()
-            names.formUnion(ResourceTextureNames.block(state, materials: materials))
+            names.formUnion(try ResourceTextureNames.block(state, materials: materials))
         }
         for item in items {
             try check()

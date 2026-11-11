@@ -10,30 +10,36 @@ import XCTest
 
 @MainActor final class WaterPlacementWorkflowTests: XCTestCase {
     func testFoliageCleanupShowsWaterInItsExactPreviewAndKeepsOneUndo() async throws {
-        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
         await fixture.open()
-        let editing = try XCTUnwrap(fixture.session.editing),point = BlockPosition(x: 10,y: 1,z: 2)
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let point = BlockPosition(x: 10, y: 1, z: 2)
         let water = try BlockCatalog.resolve("water")
-        for name in ["kelp","mangrove_leaves[waterlogged=true]"] {
+        for name in ["kelp", "mangrove_leaves[waterlogged=true]"] {
             let source = try BlockCatalog.resolve(name)
-            _ = try await editing.document.fill(BlockSelection(point,point),with: source,id: UUID())
-            editing.select(BlockSelection(point,point))
-            editing.removeFoliage(); await editing.waitForAction(); await editing.previewWork.wait()
-            let prepared = try XCTUnwrap(editing.presentedPreview?.edit,editing.previewDetail)
-            XCTAssertEqual(prepared.command.changedBlocks,1)
-            XCTAssertEqual(prepared.command.pages.first?.after.page.state(10,1,2),water)
+            _ = try await editing.document.fill(BlockSelection(point, point), with: source, id: UUID())
+            editing.select(BlockSelection(point, point))
+            editing.removeFoliage()
+            await editing.waitForAction()
+            await editing.previewWork.wait()
+            let prepared = try XCTUnwrap(editing.presentedPreview?.edit, editing.previewDetail)
+            XCTAssertEqual(prepared.command.changedBlocks, 1)
+            XCTAssertEqual(prepared.command.pages.first?.after.page.state(10, 1, 2), water)
             let before = try await editing.document.column(point.column)
-            XCTAssertEqual(before?.sections[0]?.state(10,1,2),source)
+            XCTAssertEqual(before?.sections[0]?.state(10, 1, 2), source)
             let previous = await editing.document.history()
-            editing.apply(); await editing.waitForAction()
+            editing.apply()
+            await editing.waitForAction()
             let history = await editing.document.history()
-            XCTAssertEqual(history.entries.count,previous.entries.count+1)
-            XCTAssertEqual(history.entries.last?.commandID,prepared.command.identifier)
+            XCTAssertEqual(history.entries.count, previous.entries.count + 1)
+            XCTAssertEqual(history.entries.last?.commandID, prepared.command.identifier)
             let cleared = try await editing.document.column(point.column)
-            XCTAssertEqual(cleared?.sections[0]?.state(10,1,2),water)
-            editing.undo(); await editing.waitForAction()
+            XCTAssertEqual(cleared?.sections[0]?.state(10, 1, 2), water)
+            editing.undo()
+            await editing.waitForAction()
             let restored = try await editing.document.column(point.column)
-            XCTAssertEqual(restored?.sections[0]?.state(10,1,2),source)
+            XCTAssertEqual(restored?.sections[0]?.state(10, 1, 2), source)
         }
         await fixture.session.shutdown()
     }

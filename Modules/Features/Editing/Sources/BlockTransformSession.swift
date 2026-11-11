@@ -8,7 +8,7 @@ import WorldModel
 @Observable @MainActor package final class BlockTransformSession {
     package init() {}
 
-    private struct Expansion: Sendable {
+    fileprivate struct Expansion: Sendable {
         let axis: BlockAxis
         let distance: Int
     }
@@ -18,7 +18,9 @@ import WorldModel
     }
     private let input = InputQueue<Request>()
     private var original: PlacementPlan?
+    private var contextID = UUID()
     private var initial: PlacementPlan?
+    private var anchor = BlockPosition.zero
     private var source: SelectionRequest?
     private var reference: BlockSelection?
     private var revision: UInt64 = 0
@@ -32,6 +34,58 @@ import WorldModel
     private var released = false
     private var expansion: Expansion?
     private var finishing: Task<Void, Never>?
+    package struct HistoryState: Equatable {
+        fileprivate let id: UUID
+        fileprivate let original: PlacementPlan?
+        fileprivate let initial: PlacementPlan?
+        fileprivate let anchor: BlockPosition
+        fileprivate let source: SelectionRequest?
+        fileprivate let reference: BlockSelection?
+        fileprivate let candidate: PlacementPlan?
+        fileprivate let rendered: GridTransform?
+        fileprivate let requested: GridTransform
+        fileprivate let history: [GridTransform]
+        fileprivate let cursor: Int
+        fileprivate let expansion: Expansion?
+        fileprivate let turns: Int
+        fileprivate let failed: Bool
+        package var isActive: Bool { reference != nil }
+        package var isFailed: Bool { failed }
+        package var estimatedBytes: Int {
+            max(
+                original.map { editorClipboardBytes($0.clipboard) } ?? 0, initial.map { editorClipboardBytes($0.clipboard) } ?? 0,
+                candidate.map { editorClipboardBytes($0.clipboard) } ?? 0) * 3 + history.count * 256
+        }
+        package static func == (lhs: Self, rhs: Self) -> Bool {
+            if lhs.reference == nil, rhs.reference == nil { return true }
+            return lhs.id == rhs.id && lhs.requested == rhs.requested
+                && lhs.expansion?.axis == rhs.expansion?.axis && lhs.expansion?.distance == rhs.expansion?.distance
+        }
+    }
+    package var historyState: HistoryState {
+        HistoryState(
+            id: contextID, original: original, initial: initial, anchor: anchor, source: source, reference: reference, candidate: candidate,
+            rendered: rendered, requested: requested, history: history, cursor: cursor, expansion: expansion, turns: turns, failed: failed)
+    }
+    package func restoreHistory(_ value: HistoryState, in editing: EditingSession) {
+        freeze()
+        contextID = value.id
+        original = value.original
+        initial = value.initial
+        anchor = value.anchor
+        source = value.source
+        reference = value.reference
+        candidate = value.candidate
+        rendered = value.rendered
+        requested = value.requested
+        history = value.history
+        cursor = value.cursor
+        expansion = value.expansion
+        turns = value.turns
+        revision = editing.documentRevision
+        selectionVersion = editing.selectionModel.targetVersion
+        failed = value.failed
+    }
     package private(set) var publishing = false
     package private(set) var turns = 0
     package var rotation: GridOrientation { requested.orientation }
@@ -118,21 +172,28 @@ import WorldModel
                 editing.statusModel.showActionError("Apply or cancel this preview before adding more transform steps")
                 return false
             }
+            if failed {
+                requested = rendered ?? .identity
+                failed = false
+            }
             return reference.volume > 0
         }
         initial = editing.preview?.placement
+        anchor = editing.placementAnchor
         source = initial == nil ? editing.selectionRequest : initial?.source
         let rootBounds = initial.map { BlockSelection($0.origin, $0.origin + ($0.clipboard.size &- SIMD3(repeating: 1))) }
-        guard let bounds = rootBounds ?? source?.selection, expanding || initial?.clipboard.isEntityOnly != true,
-            expanding || source?.entity == nil
+        guard let bounds = rootBounds ?? source?.selection, expanding || source?.entity == nil
         else { return false }
         reference = bounds
+        contextID = UUID()
         revision = editing.documentRevision
         selectionVersion = editing.selectionModel.targetVersion
         return true
     }
 
     private func render(_ value: GridTransform, in editing: EditingSession) {
+        let label = expansion != nil ? "Expand" : value.orientation.reflected ? "Mirror" : value.orientation == .identity ? "Move" : "Rotate"
+        editing.beginPreviewHistoryChange(label)
         requested = value
         failed = false
         let expectedRevision = revision
@@ -177,7 +238,8 @@ import WorldModel
                     }
                     var plan = cached ?? original
                     if cached == nil, request.transform.orientation != .identity {
-                        plan = try plan.transformed(BlockTransform(orientation: request.transform.orientation, allowLoss: true), allowed: allowed)
+                        plan = try plan.transformed(
+                            BlockTransform(orientation: request.transform.orientation, allowLoss: !request.transform.orientation.reflected), allowed: allowed)
                     }
                     plan.origin = request.transform.origin(of: reference)
                     if original.source != nil {
@@ -194,16 +256,23 @@ import WorldModel
                 if let proposal = placed.map(EditProposal.placement) { _ = try proposal.validatedEdits() }
                 candidate = placed
                 rendered = request.transform
+                let followsCursor = editing.placement.followsCursor
                 editing.placement.freezePlacement()
-                editing.keepPlacing = false
+                if original.source == nil {
+                    editing.placement.followsCursor = followsCursor
+                    if let placed {
+                        let transformedAnchor = BlockTransform(orientation: request.transform.orientation).point(anchor, size: original.clipboard.size)
+                        try editing.placement.transformStamp(clipboard: placed.clipboard, anchor: transformedAnchor)
+                    }
+                }
                 publishing = true
-                editing.preview = placed.map(EditProposal.placement)
+                editing.replacePreview(placed.map(EditProposal.placement), accepting: editing.pendingNBTDraft)
                 publishing = false
                 editing.statusModel.message = request.expansion == nil ? "Transform preview · Apply to accept · Undo steps back" : "Expand · Release to finish"
             } catch {
                 if input.accepts(ticket), !(error is CancellationError) {
                     failed = true
-                    editing.statusModel.showActionError(error.localizedDescription)
+                    editing.fail(WorldError.invalid(label + ": " + error.localizedDescription))
                 }
             }
         }
@@ -232,7 +301,7 @@ import WorldModel
         released = false
         guard !failed else { return }
         if expansion != nil {
-            if immediately, candidate?.actionLabel == "Expand" { editing.apply() }
+            if immediately, candidate?.isExpansion == true { editing.apply() }
             cancel()
             return
         }

@@ -19,7 +19,8 @@ final class PaintPlacementProfileTests: XCTestCase {
                 XCTAssertEqual(state.name, name)
                 XCTAssertEqual(state.properties["powered"], "false")
             }
-            XCTAssertEqual(try SurfacePlacement.state(name + "[rotation=5,powered=true]", on: .init(normal: .up, heading: .east)),
+            XCTAssertEqual(
+                try SurfacePlacement.state(name + "[rotation=5,powered=true]", on: .init(normal: .up, heading: .east)),
                 try catalog.state(name + "[rotation=5,powered=true]"))
         }
     }
@@ -30,8 +31,10 @@ final class PaintPlacementProfileTests: XCTestCase {
             (.north, "south", "north"), (.east, "west", "east"),
             (.south, "north", "south"), (.west, "east", "west"),
         ]
-        for (identifier, opposite) in [("small_dripleaf", true), ("big_dripleaf[tilt=partial]", true),
-            ("decorated_pot[cracked=true]", false), ("calibrated_sculk_sensor[power=3]", false)] {
+        for (identifier, opposite) in [
+            ("small_dripleaf", true), ("big_dripleaf[tilt=partial]", true),
+            ("decorated_pot[cracked=true]", false), ("calibrated_sculk_sensor[power=3]", false),
+        ] {
             for (heading, away, toward) in headings {
                 var expected = try catalog.state(identifier).properties
                 expected["facing"] = opposite ? away : toward
@@ -45,8 +48,10 @@ final class PaintPlacementProfileTests: XCTestCase {
 
     func testAllFourRailsUseHeadingAndKeepExplicitCurvesSlopesAndWater() throws {
         for identifier in ["rail", "powered_rail", "detector_rail", "activator_rail"] {
-            for (heading, shape) in [(BlockDirection.north, "north_south"), (.south, "north_south"),
-                (.east, "east_west"), (.west, "east_west")] {
+            for (heading, shape) in [
+                (BlockDirection.north, "north_south"), (.south, "north_south"),
+                (.east, "east_west"), (.west, "east_west"),
+            ] {
                 for normal in BlockDirection.allCases {
                     let surface = SurfacePlacement.Surface(normal: normal, heading: heading)
                     let state = try SurfacePlacement.state(identifier, on: surface)
@@ -57,7 +62,8 @@ final class PaintPlacementProfileTests: XCTestCase {
                 }
             }
         }
-        XCTAssertEqual(try SurfacePlacement.state("rail[shape=south_east]", on: .init(normal: .up, heading: .west)),
+        XCTAssertEqual(
+            try SurfacePlacement.state("rail[shape=south_east]", on: .init(normal: .up, heading: .west)),
             try BlockCatalog.resolve("rail[shape=south_east]"))
     }
 
@@ -78,33 +84,35 @@ final class PaintPlacementProfileTests: XCTestCase {
     }
 
     func testWallDripstoneUsesTheOppositeVerticalLookAndKeepsExplicitDirection() throws {
-        let cases: [(SIMD3<Double>,String)] = [(SIMD3(1,0.01,0),"down"),(SIMD3(1,-0.01,0),"up"),
-            (SIMD3(0,2,-1),"down"),(SIMD3(0,-2,-1),"up"),(SIMD3(-1,0,0),"up"),(SIMD3(0,-0.0,1),"up")]
-        for normal in [BlockDirection.north,.south,.east,.west] {
-            for (look,expected) in cases {
-                let surface = SurfacePlacement.Surface(normal: normal,look: look)
-                let state = try SurfacePlacement.state("pointed_dripstone",on: surface)
-                XCTAssertEqual(state.properties["vertical_direction"],expected)
-                XCTAssertEqual(state.properties["thickness"],"tip")
-                XCTAssertEqual(state.properties["waterlogged"],"false")
-                for direction in ["up","down"] {
+        let cases: [(SIMD3<Double>, String)] = [
+            (SIMD3(1, 0.01, 0), "down"), (SIMD3(1, -0.01, 0), "up"),
+            (SIMD3(0, 2, -1), "down"), (SIMD3(0, -2, -1), "up"), (SIMD3(-1, 0, 0), "up"), (SIMD3(0, -0.0, 1), "up"),
+        ]
+        for normal in [BlockDirection.north, .south, .east, .west] {
+            for (look, expected) in cases {
+                let surface = SurfacePlacement.Surface(normal: normal, look: look)
+                let state = try SurfacePlacement.state("pointed_dripstone", on: surface)
+                XCTAssertEqual(state.properties["vertical_direction"], expected)
+                XCTAssertEqual(state.properties["thickness"], "tip")
+                XCTAssertEqual(state.properties["waterlogged"], "false")
+                for direction in ["up", "down"] {
                     let explicit = "pointed_dripstone[vertical_direction=\(direction),thickness=frustum,waterlogged=true]"
-                    XCTAssertEqual(try SurfacePlacement.state(explicit,on: surface),try BlockCatalog.resolve(explicit))
+                    XCTAssertEqual(try SurfacePlacement.state(explicit, on: surface), try BlockCatalog.resolve(explicit))
                 }
             }
         }
     }
 
     func testSurfaceIdentityDistinguishesShallowVerticalLookWithoutDependingOnItsMagnitude() {
-        let upward = SurfacePlacement.Surface(normal: .east,look: SIMD3(-1,0.01,0))
-        let downward = SurfacePlacement.Surface(normal: .east,look: SIMD3(-1,-0.01,0))
-        XCTAssertEqual(upward.heading,downward.heading)
-        XCTAssertEqual(upward.direction,downward.direction)
-        XCTAssertEqual(upward.rotation,downward.rotation)
-        XCTAssertNotEqual(upward,downward)
-        XCTAssertEqual(upward,.init(normal: .east,look: SIMD3(-2,0.02,0)))
-        XCTAssertEqual(downward,.init(normal: .east,look: SIMD3(-1,-0.2,0)))
-        XCTAssertEqual(downward,.init(normal: .east,look: SIMD3(-1,0,0)))
+        let upward = SurfacePlacement.Surface(normal: .east, look: SIMD3(-1, 0.01, 0))
+        let downward = SurfacePlacement.Surface(normal: .east, look: SIMD3(-1, -0.01, 0))
+        XCTAssertEqual(upward.heading, downward.heading)
+        XCTAssertEqual(upward.direction, downward.direction)
+        XCTAssertEqual(upward.rotation, downward.rotation)
+        XCTAssertNotEqual(upward, downward)
+        XCTAssertEqual(upward, .init(normal: .east, look: SIMD3(-2, 0.02, 0)))
+        XCTAssertEqual(downward, .init(normal: .east, look: SIMD3(-1, -0.2, 0)))
+        XCTAssertEqual(downward, .init(normal: .east, look: SIMD3(-1, 0, 0)))
     }
 
     func testCrafterUsesAllTwelveFrontAndTopOrientationsIncludingVerticalTwist() throws {
@@ -125,21 +133,27 @@ final class PaintPlacementProfileTests: XCTestCase {
                 XCTAssertEqual(state.properties["crafting"], "false")
                 XCTAssertEqual(state.properties["triggered"], "false")
                 let explicit = "crafter[orientation=\(orientation),crafting=true,triggered=true]"
-                XCTAssertEqual(try SurfacePlacement.state(explicit, on: .init(normal: normal, look: -look)),
+                XCTAssertEqual(
+                    try SurfacePlacement.state(explicit, on: .init(normal: normal, look: -look)),
                     try BlockCatalog.resolve(explicit))
             }
         }
     }
 
     func testPlacementWithoutSurfaceAndExplicitFacingKeepExactCatalogStates() throws {
-        for identifier in ["player_head", "small_dripleaf", "big_dripleaf", "decorated_pot", "calibrated_sculk_sensor",
-            "rail", "powered_rail", "detector_rail", "activator_rail", "pointed_dripstone", "crafter"] {
+        for identifier in [
+            "player_head", "small_dripleaf", "big_dripleaf", "decorated_pot", "calibrated_sculk_sensor",
+            "rail", "powered_rail", "detector_rail", "activator_rail", "pointed_dripstone", "crafter",
+        ] {
             XCTAssertEqual(try SurfacePlacement.state(identifier), try BlockCatalog.resolve(identifier))
         }
-        for identifier in ["small_dripleaf[facing=east,half=upper,waterlogged=true]", "big_dripleaf[facing=west,tilt=full]",
-            "decorated_pot[facing=south,waterlogged=true]", "calibrated_sculk_sensor[facing=north,power=7]"] {
+        for identifier in [
+            "small_dripleaf[facing=east,half=upper,waterlogged=true]", "big_dripleaf[facing=west,tilt=full]",
+            "decorated_pot[facing=south,waterlogged=true]", "calibrated_sculk_sensor[facing=north,power=7]",
+        ] {
             for normal in BlockDirection.allCases {
-                XCTAssertEqual(try SurfacePlacement.state(identifier, on: .init(normal: normal, heading: .south)),
+                XCTAssertEqual(
+                    try SurfacePlacement.state(identifier, on: .init(normal: normal, heading: .south)),
                     try BlockCatalog.resolve(identifier))
             }
         }

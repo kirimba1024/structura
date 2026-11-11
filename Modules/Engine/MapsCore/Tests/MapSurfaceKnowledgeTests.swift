@@ -10,25 +10,30 @@ import XCTest
 
 final class MapSurfaceKnowledgeTests: XCTestCase {
     func testSurfaceHistoryKeepsGroundThroughPartialModelsAndDeepCutouts() throws {
-        let materials = try TestResources.java1211Materials(), cache = MapTileCache()
+        let materials = try TestResources.java1211Materials()
+        let cache = MapTileCache()
         let grass = try BlockCatalog.resolve("grass_block")
         for name in ["acacia_fence", "cobblestone_wall", "glass_pane", "torch", "lantern", "oak_stairs", "oak_leaves"] {
             let shape = try BlockCatalog.resolve(name)
-            let value = BlockClipboard(dataVersion: 3955, size: SIMD3(1, 11, 1), palette: [grass, shape],
+            let value = BlockClipboard(
+                dataVersion: 3955, size: SIMD3(1, 11, 1), palette: [grass, shape],
                 indices: [0] + Array(repeating: 1, count: 10), objects: [])
             let columns = try ClipboardColumns.build(value)
             var colors: [BlockState: UInt32] = [:]
-            let tiles = columns.values.map { MapOverviewColumn.build($0, materials: materials, colors: &colors, includeVolume: false) }
+            let tiles = try columns.values.map { try MapOverviewColumn.build($0, materials: materials, colors: &colors, includeVolume: false) }
             let geometry = MapGeometry(bounds: value.selection(at: .zero), projection: .top, mode: .surface, plane: 0)
-            let expected = try cache.tile(Array(repeating: MapTileKey(state: shape, biome: "minecraft:plains"), count: 10)
-                + [MapTileKey(state: grass, biome: "minecraft:plains")], projection: .top, materials: materials)
+            let expected = try cache.tile(
+                Array(repeating: MapTileKey(state: shape, biome: "minecraft:plains"), count: 10)
+                    + [MapTileKey(state: grass, biome: "minecraft:plains")], projection: .top, materials: materials)
             for native in [false, true] {
                 let frame = try MapHistoryRaster.build(tiles, geometry: geometry, materials: materials, check: {}, nativeTextures: native, cache: cache)
                 let pixels: [UInt8]
                 if native {
                     let grid = try XCTUnwrap(frame.textures)
                     pixels = grid.tiles[Int(try XCTUnwrap(grid.indices.first)) - 1].pixels
-                } else { pixels = Array(frame.pixels) }
+                } else {
+                    pixels = Array(frame.pixels)
+                }
                 XCTAssertEqual(pixels.count, expected.pixels.count)
                 XCTAssertEqual(zip(pixels, expected.pixels).filter { $0 != $1 }.count, 0, "\(name), native \(native)")
                 XCTAssertTrue(stride(from: 3, to: pixels.count, by: 4).allSatisfy { pixels[$0] == 255 }, name)
@@ -40,19 +45,22 @@ final class MapSurfaceKnowledgeTests: XCTestCase {
 
     func testSurfaceSamplesStopAtFullTopOcclusionAndKeepUnknownGroundUnknown() throws {
         let materials = try TestResources.java1211Materials()
-        let grass = try BlockCatalog.resolve("grass_block"), stone = try BlockCatalog.resolve("stone")
-        let fence = try BlockCatalog.resolve("acacia_fence"), glass = try BlockCatalog.resolve("glass")
+        let grass = try BlockCatalog.resolve("grass_block")
+        let stone = try BlockCatalog.resolve("stone")
+        let fence = try BlockCatalog.resolve("acacia_fence")
+        let glass = try BlockCatalog.resolve("glass")
         for (top, middle, expected) in [(stone, UInt32(1), [stone]), (glass, BlockClipboard.omitted, [glass])] {
             let value = BlockClipboard(dataVersion: 3955, size: SIMD3(1, 3, 1), palette: [grass, fence, top], indices: [0, middle, 2], objects: [])
             let column = try XCTUnwrap(ClipboardColumns.build(value).values.first)
             var colors: [BlockState: UInt32] = [:]
-            let tile = MapOverviewColumn.build(column, materials: materials, colors: &colors, includeVolume: false)
+            let tile = try MapOverviewColumn.build(column, materials: materials, colors: &colors, includeVolume: false)
             XCTAssertEqual(tile.samples?[0].states, expected)
             let restored = try PropertyListDecoder().decode(MapOverviewColumn.self, from: PropertyListEncoder().encode(tile))
             XCTAssertEqual(restored.samples, tile.samples)
             let geometry = MapGeometry(bounds: value.selection(at: .zero), projection: .top, mode: .surface, plane: 0)
             let frame = try MapHistoryRaster.build([restored], geometry: geometry, materials: materials, check: {}, nativeTextures: true)
-            let grid = try XCTUnwrap(frame.textures), id = try XCTUnwrap(grid.indices.first)
+            let grid = try XCTUnwrap(frame.textures)
+            let id = try XCTUnwrap(grid.indices.first)
             let image = grid.tiles[Int(id) - 1]
             XCTAssertEqual(image.pixels.count, 1024)
             XCTAssertEqual(stride(from: 3, to: image.pixels.count, by: 4).allSatisfy { image.pixels[$0] == 255 }, top == stone)
@@ -64,7 +72,7 @@ final class MapSurfaceKnowledgeTests: XCTestCase {
     private let address = ColumnAddress(x: -1, z: -1)
     private let bounds = BlockSelection(.init(x: -16, y: -16, z: -16), .init(x: -1, y: 15, z: -1))
 
-    private func tile() -> MapOverviewColumn {
+    private func tile() throws -> MapOverviewColumn {
         let stone = BlockState(name: "minecraft:stone", properties: [:])
         var ground = [UInt16](repeating: 0, count: 4096)
         for z in 0..<16 { for x in 0..<16 { ground[x + z * 16] = 1 } }
@@ -74,12 +82,14 @@ final class MapSurfaceKnowledgeTests: XCTestCase {
         for z in 0..<2 { for x in 0..<2 { upper[x + z * 16] = 1 } }
         upper[2] = 1
         upper[2 + 8 * 256] = 2
-        let column = ChunkColumn(address: address, dataVersion: 3955, sections: [
-            -1: SectionPage(y: -1, palette: [.air, stone], indices: ground),
-            0: SectionPage(y: 0, palette: [.air, .omitted, stone], indices: upper)
-        ], sourceBytes: 0, fingerprint: 0)
+        let column = ChunkColumn(
+            address: address, dataVersion: 3955,
+            sections: [
+                -1: SectionPage(y: -1, palette: [.air, stone], indices: ground),
+                0: SectionPage(y: 0, palette: [.air, .omitted, stone], indices: upper),
+            ], sourceBytes: 0, fingerprint: 0)
         var colors: [BlockState: UInt32] = [:]
-        return MapOverviewColumn.build(column, materials: materials, colors: &colors, includeVolume: false)
+        return try MapOverviewColumn.build(column, materials: materials, colors: &colors, includeVolume: false)
     }
 
     func testHistoryPreservesUnknownRaysKnownEmptyAndExactHitsAfterEncoding() throws {
@@ -113,8 +123,9 @@ final class MapSurfaceKnowledgeTests: XCTestCase {
             XCTAssertTrue(frame.isApproximate)
             XCTAssertEqual(frame.known?.first, step == 2 ? 0 : 255)
             let expected: [UInt8]
-            if step == 2 { expected = [0, 0, 0, 0] }
-            else {
+            if step == 2 {
+                expected = [0, 0, 0, 0]
+            } else {
                 let color = materials.averageColor(for: .init(name: "minecraft:stone", properties: [:]))
                 expected = [color.x, color.y, color.z, 255]
             }

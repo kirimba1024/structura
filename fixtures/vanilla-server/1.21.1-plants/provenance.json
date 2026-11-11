@@ -1,0 +1,536 @@
+{
+  "creator": "vanilla headless server",
+  "version": "1.21.1",
+  "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+  "command": [
+    "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+    "-Xms256M",
+    "-Xmx1G",
+    "-XX:ActiveProcessorCount=2",
+    "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+    "-jar",
+    "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+    "nogui"
+  ],
+  "columns": [
+    [
+      31,
+      0
+    ],
+    [
+      32,
+      0
+    ],
+    [
+      31,
+      1
+    ],
+    [
+      32,
+      1
+    ]
+  ],
+  "files": {
+    "level.dat": "e0e68973328c630b03287ecfcc6015b35b4664352ebd06a2a96418d2f7a7dd75",
+    "region/r.0.0.mca": "3aa21ea0fb9be8da62077faeaebaaf413e140a58fce02685582146abeca31662",
+    "region/r.1.0.mca": "891b025d96ab528bf9c97a01d7252709a67bbc413f5431ae8fcc584232b6ef34"
+  },
+  "generation_run": "<PROJECT>/build/dev/runs/20261110T014855.062338Z-d5dcf7",
+  "scenario": {
+    "columns": [
+      [
+        31,
+        0
+      ],
+      [
+        32,
+        0
+      ],
+      [
+        31,
+        1
+      ],
+      [
+        32,
+        1
+      ]
+    ],
+    "block": [
+      526,
+      64,
+      30
+    ],
+    "parentTag": "unused",
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "edits": [
+      {
+        "lower": [
+          526,
+          64,
+          30
+        ],
+        "upper": [
+          526,
+          64,
+          30
+        ],
+        "block": "minecraft:glass",
+        "paint": false
+      },
+      {
+        "lower": [
+          499,
+          64,
+          3
+        ],
+        "upper": [
+          499,
+          64,
+          3
+        ],
+        "block": "minecraft:sunflower[half=lower]",
+        "paint": true
+      },
+      {
+        "lower": [
+          505,
+          64,
+          3
+        ],
+        "upper": [
+          505,
+          64,
+          3
+        ],
+        "block": "minecraft:lilac[half=lower]",
+        "paint": true
+      },
+      {
+        "lower": [
+          511,
+          64,
+          3
+        ],
+        "upper": [
+          511,
+          64,
+          3
+        ],
+        "block": "minecraft:rose_bush[half=lower]",
+        "paint": true
+      },
+      {
+        "lower": [
+          517,
+          64,
+          3
+        ],
+        "upper": [
+          517,
+          64,
+          3
+        ],
+        "block": "minecraft:peony[half=lower]",
+        "paint": true
+      },
+      {
+        "lower": [
+          523,
+          64,
+          3
+        ],
+        "upper": [
+          523,
+          64,
+          3
+        ],
+        "block": "minecraft:tall_grass[half=lower]",
+        "paint": true
+      },
+      {
+        "lower": [
+          499,
+          64,
+          9
+        ],
+        "upper": [
+          499,
+          64,
+          9
+        ],
+        "block": "minecraft:large_fern[half=lower]",
+        "paint": true
+      },
+      {
+        "lower": [
+          505,
+          64,
+          9
+        ],
+        "upper": [
+          505,
+          64,
+          9
+        ],
+        "block": "minecraft:pitcher_plant[half=lower]",
+        "paint": true
+      },
+      {
+        "lower": [
+          511,
+          64,
+          9
+        ],
+        "upper": [
+          511,
+          64,
+          9
+        ],
+        "block": "minecraft:small_dripleaf[half=lower,facing=north]",
+        "paint": true
+      },
+      {
+        "lower": [
+          517,
+          64,
+          9
+        ],
+        "upper": [
+          517,
+          64,
+          9
+        ],
+        "block": "minecraft:pitcher_crop[age=0,half=lower]",
+        "paint": true
+      },
+      {
+        "lower": [
+          523,
+          64,
+          9
+        ],
+        "upper": [
+          523,
+          64,
+          9
+        ],
+        "block": "minecraft:pitcher_crop[age=3,half=lower]",
+        "paint": true
+      },
+      {
+        "lower": [
+          499,
+          64,
+          15
+        ],
+        "upper": [
+          499,
+          64,
+          15
+        ],
+        "block": "minecraft:pitcher_crop[age=4,half=lower]",
+        "paint": true
+      },
+      {
+        "lower": [
+          505,
+          64,
+          15
+        ],
+        "upper": [
+          505,
+          64,
+          15
+        ],
+        "block": "minecraft:wheat[age=7]",
+        "paint": true
+      },
+      {
+        "lower": [
+          511,
+          64,
+          15
+        ],
+        "upper": [
+          511,
+          64,
+          15
+        ],
+        "block": "minecraft:carrots[age=7]",
+        "paint": true
+      },
+      {
+        "lower": [
+          517,
+          64,
+          15
+        ],
+        "upper": [
+          517,
+          64,
+          15
+        ],
+        "block": "minecraft:potatoes[age=7]",
+        "paint": true
+      },
+      {
+        "lower": [
+          523,
+          64,
+          15
+        ],
+        "upper": [
+          523,
+          64,
+          15
+        ],
+        "block": "minecraft:beetroots[age=3]",
+        "paint": true
+      },
+      {
+        "lower": [
+          499,
+          64,
+          21
+        ],
+        "upper": [
+          499,
+          64,
+          21
+        ],
+        "block": "minecraft:sweet_berry_bush[age=3]",
+        "paint": true
+      },
+      {
+        "lower": [
+          505,
+          64,
+          21
+        ],
+        "upper": [
+          505,
+          64,
+          21
+        ],
+        "block": "minecraft:nether_wart[age=3]",
+        "paint": true
+      },
+      {
+        "lower": [
+          511,
+          64,
+          21
+        ],
+        "upper": [
+          511,
+          64,
+          21
+        ],
+        "block": "minecraft:seagrass",
+        "paint": true
+      },
+      {
+        "lower": [
+          517,
+          64,
+          21
+        ],
+        "upper": [
+          517,
+          64,
+          21
+        ],
+        "block": "minecraft:kelp[age=25]",
+        "paint": true
+      },
+      {
+        "lower": [
+          523,
+          64,
+          21
+        ],
+        "upper": [
+          523,
+          64,
+          21
+        ],
+        "block": "minecraft:sugar_cane[age=0]",
+        "paint": true
+      },
+      {
+        "lower": [
+          499,
+          64,
+          27
+        ],
+        "upper": [
+          499,
+          64,
+          27
+        ],
+        "block": "minecraft:cactus[age=0]",
+        "paint": true
+      },
+      {
+        "lower": [
+          505,
+          64,
+          27
+        ],
+        "upper": [
+          505,
+          64,
+          27
+        ],
+        "block": "minecraft:lily_pad",
+        "paint": true
+      },
+      {
+        "lower": [
+          511,
+          64,
+          27
+        ],
+        "upper": [
+          511,
+          64,
+          27
+        ],
+        "block": "minecraft:bamboo[age=0,leaves=none,stage=0]",
+        "paint": true
+      },
+      {
+        "lower": [
+          517,
+          64,
+          27
+        ],
+        "upper": [
+          517,
+          64,
+          27
+        ],
+        "block": "minecraft:red_mushroom",
+        "paint": true
+      },
+      {
+        "lower": [
+          523,
+          64,
+          27
+        ],
+        "upper": [
+          523,
+          64,
+          27
+        ],
+        "block": "minecraft:crimson_fungus",
+        "paint": true
+      },
+      {
+        "lower": [
+          499,
+          80,
+          3
+        ],
+        "upper": [
+          499,
+          80,
+          3
+        ],
+        "block": "minecraft:warped_fungus",
+        "paint": true
+      },
+      {
+        "lower": [
+          505,
+          80,
+          3
+        ],
+        "upper": [
+          505,
+          80,
+          3
+        ],
+        "block": "minecraft:vine[east=true]",
+        "paint": true
+      },
+      {
+        "lower": [
+          511,
+          80,
+          3
+        ],
+        "upper": [
+          511,
+          80,
+          3
+        ],
+        "block": "minecraft:glow_lichen[up=true]",
+        "paint": true
+      },
+      {
+        "lower": [
+          517,
+          80,
+          3
+        ],
+        "upper": [
+          517,
+          80,
+          3
+        ],
+        "block": "minecraft:hanging_roots",
+        "paint": true
+      },
+      {
+        "lower": [
+          523,
+          80,
+          3
+        ],
+        "upper": [
+          523,
+          80,
+          3
+        ],
+        "block": "minecraft:torch",
+        "paint": true
+      },
+      {
+        "lower": [
+          499,
+          80,
+          9
+        ],
+        "upper": [
+          499,
+          80,
+          9
+        ],
+        "block": "minecraft:wall_torch[facing=west]",
+        "paint": true
+      },
+      {
+        "lower": [
+          505,
+          80,
+          9
+        ],
+        "upper": [
+          505,
+          80,
+          9
+        ],
+        "block": "minecraft:lantern[hanging=true]",
+        "paint": true
+      }
+    ]
+  },
+  "dimension": "overworld",
+  "unclassified_warnings": []
+}

@@ -8,10 +8,6 @@ import PixelUI
 import SwiftUI
 import Voxel
 
-extension DocumentSession {
-    var sceneRightPanelWidth: CGFloat { sidePanelsShown ? Appearance.panelWidth : 0 }
-}
-
 struct WorkspaceOverlays: View {
     static let compassSize: CGFloat = 112
     @Bindable var session: DocumentSession
@@ -43,24 +39,13 @@ struct WorkspaceSceneControls: View {
         GeometryReader { geometry in
             let compassSize = WorkspaceOverlays.compassSize
             let hasSelection = WorkspaceSelectionOverlay.hasSelection(in: session, editing: editing)
-            let selectionShown =
-                hasSelection && !session.paintCatalogShown && session.sidePanelsShown && session.showsScene && !session.maps.shown && !session.atlasShown
-            let layout = WorkspaceSelectionLayout(size: geometry.size, rightInset: session.sceneRightPanelWidth)
+            let selectionAvailable = hasSelection && session.sidePanelsShown && session.showsScene && !session.maps.shown && !session.atlasShown
+            let selectionShown = selectionAvailable && !session.paintCatalogShown
+            let layout = WorkspaceSelectionLayout(size: geometry.size, rightInset: 0)
             let selectionArea = selectionShown ? layout.model : nil
             ZStack {
                 if session.lookMode, !session.isLocalWorkspace { Crosshair().allowsHitTesting(false) }
                 SceneTargetLabels(session: session, editing: editing)
-                JigsawConnectorOverlay(session: session, editing: editing)
-                HStack(alignment: .top, spacing: 0) {
-                    Spacer(minLength: 0)
-                    if session.editsJigsawPart, session.application.jigsaw.shown {
-                        JigsawGraphPanel(session: session).frame(width: Appearance.panelWidth, height: geometry.size.height)
-                    } else {
-                        WorkspaceMaps(session: session, height: geometry.size.height)
-                    }
-                }.opacity(session.sidePanelsShown ? 1 : 0)
-                    .hoverHintsEnabled(session.sidePanelsShown && !session.maps.shown && !session.atlasShown)
-                    .allowsHitTesting(session.sidePanelsShown).accessibilityHidden(!session.sidePanelsShown)
                 VStack(alignment: .center, spacing: 4) {
                     WorkspaceCompass(session: session).frame(width: compassSize, height: compassSize)
                     CameraCoordinates(session: session).frame(width: WorkspaceSelectionLayout.hudWidth)
@@ -69,7 +54,7 @@ struct WorkspaceSceneControls: View {
                 }
                 .frame(width: WorkspaceSelectionLayout.hudWidth)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                .padding(.trailing, session.sceneRightPanelWidth + 8).padding(.top, 8)
+                .padding(.trailing, 8).padding(.top, 8)
                 if selectionShown {
                     WorkspaceSelectionOverlay(session: session, editing: editing, projections: editing.projections, modelSize: layout.model.size)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -79,10 +64,18 @@ struct WorkspaceSceneControls: View {
                     WorkspaceToolDock(session: session, editing: editing, top: 8, selectionOverlay: hasSelection, selectionArea: selectionArea)
                         .hoverHintsEnabled(!session.maps.shown && !session.atlasShown)
                 }
+                WorkspaceSelectionActions(session: session, editing: editing)
+                if selectionAvailable, !session.isFlying, session.selectionInspectorPage != .model {
+                    WorkspaceSelectionDetails(
+                        session: session, editing: editing,
+                        maximumSize: CGSize(width: max(1, geometry.size.width - 16), height: max(1, geometry.size.height - 16))
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                }
                 if let message = session.framingMessage {
                     Text(message).font(Appearance.note).padding(6).background(Appearance.paper)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                        .padding(.leading, session.scenePanelWidth + 8).padding(.trailing, session.sceneRightPanelWidth + 8).padding(.bottom, 44)
+                        .padding(.leading, session.scenePanelWidth + 8).padding(.trailing, 8).padding(.bottom, 44)
                         .allowsHitTesting(false)
                 }
             }.clipped().workspaceToolLayout(in: session)
@@ -115,6 +108,7 @@ struct MapCrossSection: View {
     @Bindable var session: DocumentSession
     @ObservedObject var plane: MapPlaneSession
     var imageHeight: CGFloat = Self.imageHeight
+    var width: CGFloat = Appearance.mapWidth
     @State private var controlFrames: [String: CGRect] = [:]
 
     private var coordinateSpace: String { "cross-section.\(plane.projection)" }
@@ -133,7 +127,7 @@ struct MapCrossSection: View {
             navigationControls: { region in AnyView(controls(region: region)) }
         )
         .frame(height: imageHeight)
-        .frame(width: Appearance.mapWidth).coordinateSpace(name: coordinateSpace)
+        .frame(width: width).coordinateSpace(name: coordinateSpace)
     }
 
     private func controls(region: MapViewRegion) -> some View {
@@ -160,20 +154,8 @@ struct MapCrossSection: View {
                     )
                     .accessibilityLabel(plane.projects ? "Projection" : "Slice")
             }
-            control("center") { MapCenterButton(maps: session.maps, projection: direction) }
-            control("zoom-out") {
-                IconActionButton(
-                    "minus.magnifyingglass", title: "Zoom map out",
-                    detail: "Show a wider area in this cross-section. Camera and document contents stay unchanged.",
-                    disabledReason: session.maps.canZoomCrossSection(direction, factor: 0.5) ? nil : "The whole cross-section is already in view."
-                ) { session.maps.zoomCrossSection(direction, factor: 0.5, region: region) }
-            }
-            control("zoom-in") {
-                IconActionButton(
-                    "plus.magnifyingglass", title: "Zoom map in",
-                    detail: "Show more detail in this cross-section. Camera and document contents stay unchanged.",
-                    disabledReason: session.maps.canZoomCrossSection(direction, factor: 2) ? nil : "This is the closest zoom."
-                ) { session.maps.zoomCrossSection(direction, factor: 2, region: region) }
+            control("navigation") {
+                MapMiniNavigationControls(maps: session.maps, projection: direction, region: region)
             }
         }.font(Appearance.note).padding(4)
     }

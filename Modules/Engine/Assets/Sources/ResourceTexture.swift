@@ -1,9 +1,9 @@
+import CoreGraphics
 import Formats
+import Foundation
+import ImageIO
 import Minecraft
 import WorldModel
-import Foundation
-import CoreGraphics
-import ImageIO
 
 package struct ResourceTexture: Identifiable, Sendable {
     package let id: String
@@ -18,7 +18,8 @@ package struct ResourceTexture: Identifiable, Sendable {
         guard names.count <= countLimit else { throw WorldError.invalid("Select fewer materials to inspect their textures") }
         try check()
         let archive = try ZipArchive(url: first, packs: Array(archives.dropFirst()))
-        var result: [Self] = [], bytes = 0
+        var result: [Self] = []
+        var bytes = 0
         for name in names.sorted() {
             try check()
             let resource = ResourceIdentifier(name)
@@ -36,11 +37,11 @@ package struct ResourceTexture: Identifiable, Sendable {
             let decodedBytes = image.bytesPerRow * image.height
             guard decodedBytes + data.count <= byteLimit - bytes else { throw WorldError.invalid("Original textures exceed the image memory limit") }
             bytes += decodedBytes + data.count
-            guard let pixels = TexturePixel.rgba(image),let display = PixelImage.rgba(pixels,width: width,height: height) else {
-                throw WorldError.invalid("Unable to decode original texture: "+path)
+            guard let pixels = TexturePixel.rgba(image), let display = PixelImage.rgba(pixels, width: width, height: height) else {
+                throw WorldError.invalid("Unable to decode original texture: " + path)
             }
             try check()
-            result.append(Self(id: path,image: display,pixels: pixels,png: data))
+            result.append(Self(id: path, image: display, pixels: pixels, png: data))
         }
         return result
     }

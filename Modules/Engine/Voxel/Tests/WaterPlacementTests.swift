@@ -47,17 +47,18 @@ final class WaterPlacementTests: XCTestCase {
             for identifier in ["oak_stairs[facing=east,half=top]", "oak_slab[type=top]", "oak_leaves[distance=2]", "sea_pickle"] {
                 let choice = try SurfacePlacement.choice(identifier)
                 XCTAssertTrue(choice.retainsWater)
-                let change = try XCTUnwrap(BlockFill.changes(in: column(water),edit: edit(choice)).first)
+                let change = try XCTUnwrap(BlockFill.changes(in: column(water), edit: edit(choice)).first)
                 var expected = choice.state.properties
                 expected["waterlogged"] = level == 0 ? "true" : "false"
-                XCTAssertEqual(change.page.state(15,15,15),BlockState(name: choice.state.name,properties: expected),
+                XCTAssertEqual(
+                    change.page.state(15, 15, 15), BlockState(name: choice.state.name, properties: expected),
                     "\(identifier) over water level \(level)")
             }
             for explicit in ["false", "true"] {
                 let choice = try SurfacePlacement.choice("oak_stairs[waterlogged=\(explicit)]")
                 XCTAssertFalse(choice.retainsWater)
-                let change = try XCTUnwrap(BlockFill.changes(in: column(water),edit: edit(choice)).first)
-                XCTAssertEqual(change.page.state(15,15,15),choice.state,"Explicit \(explicit) over water level \(level)")
+                let change = try XCTUnwrap(BlockFill.changes(in: column(water), edit: edit(choice)).first)
+                XCTAssertEqual(change.page.state(15, 15, 15), choice.state, "Explicit \(explicit) over water level \(level)")
             }
         }
     }
@@ -66,44 +67,47 @@ final class WaterPlacementTests: XCTestCase {
         let choice = try SurfacePlacement.choice("oak_stairs")
         var expected = choice.state.properties
         expected["waterlogged"] = "true"
-        let sources = ["bubble_column[drag=false]", "bubble_column[drag=true]", "seagrass", "tall_seagrass[half=lower]",
-            "tall_seagrass[half=upper]", "kelp[age=7]", "kelp_plant", "oak_fence[waterlogged=true]"]
+        let sources = [
+            "bubble_column[drag=false]", "bubble_column[drag=true]", "seagrass", "tall_seagrass[half=lower]",
+            "tall_seagrass[half=upper]", "kelp[age=7]", "kelp_plant", "oak_fence[waterlogged=true]",
+        ]
         for identifier in sources {
             let source = try BlockCatalog.resolve(identifier)
-            let change = try XCTUnwrap(BlockFill.changes(in: column(source),edit: edit(choice)).first)
-            XCTAssertEqual(change.page.state(15,15,15),BlockState(name: choice.state.name,properties: expected),identifier)
+            let change = try XCTUnwrap(BlockFill.changes(in: column(source), edit: edit(choice)).first)
+            XCTAssertEqual(change.page.state(15, 15, 15), BlockState(name: choice.state.name, properties: expected), identifier)
         }
     }
 
     func testImplicitWaterLevelUsesTheVerifiedSourceDefault() throws {
-        let water = BlockState(name: "minecraft:water",properties: [:]),choice = try SurfacePlacement.choice("oak_stairs")
+        let water = BlockState(name: "minecraft:water", properties: [:])
+        let choice = try SurfacePlacement.choice("oak_stairs")
         var expected = choice.state.properties
         expected["waterlogged"] = "true"
-        for version in [3700,3837,3955] {
-            let change = try XCTUnwrap(BlockFill.changes(in: column(water,version: version),edit: edit(choice)).first)
-            XCTAssertEqual(change.page.state(15,15,15),BlockState(name: choice.state.name,properties: expected))
+        for version in [3700, 3837, 3955] {
+            let change = try XCTUnwrap(BlockFill.changes(in: column(water, version: version), edit: edit(choice)).first)
+            XCTAssertEqual(change.page.state(15, 15, 15), BlockState(name: choice.state.name, properties: expected))
         }
     }
 
     func testDrySourcesClearImplicitWetDefaultsButKeepExplicitWaterlogged() throws {
         let automatic = try SurfacePlacement.choice("sea_pickle")
         XCTAssertTrue(automatic.retainsWater)
-        XCTAssertEqual(automatic.state.properties["waterlogged"],"true")
+        XCTAssertEqual(automatic.state.properties["waterlogged"], "true")
         var expected = automatic.state.properties
         expected["waterlogged"] = "false"
         for source in [BlockState.air, try BlockCatalog.resolve("stone"), try BlockCatalog.resolve("lava")] {
-            let change = try XCTUnwrap(BlockFill.changes(in: column(source),edit: edit(automatic)).first)
-            XCTAssertEqual(change.page.state(15,15,15),BlockState(name: automatic.state.name,properties: expected))
+            let change = try XCTUnwrap(BlockFill.changes(in: column(source), edit: edit(automatic)).first)
+            XCTAssertEqual(change.page.state(15, 15, 15), BlockState(name: automatic.state.name, properties: expected))
             for explicit in ["false", "true"] {
                 let choice = try SurfacePlacement.choice("sea_pickle[waterlogged=\(explicit)]")
                 XCTAssertFalse(choice.retainsWater)
-                let change = try XCTUnwrap(BlockFill.changes(in: column(source),edit: edit(choice)).first)
-                XCTAssertEqual(change.page.state(15,15,15),choice.state)
+                let change = try XCTUnwrap(BlockFill.changes(in: column(source), edit: edit(choice)).first)
+                XCTAssertEqual(change.page.state(15, 15, 15), choice.state)
             }
         }
-        let unknown = BlockState(name: "test:unknown",properties: [:])
-        XCTAssertThrowsError(try SurfacePlacement.waterState(automatic,replacing: unknown,dataVersion: 3955))
-        XCTAssertThrowsError(try SurfacePlacement.waterState(automatic,replacing: .air,dataVersion: 3465))
+        let unknown = BlockState(name: "test:unknown", properties: [:])
+        XCTAssertThrowsError(try SurfacePlacement.waterState(automatic, replacing: unknown, dataVersion: 3955))
+        XCTAssertThrowsError(try SurfacePlacement.waterState(automatic, replacing: .air, dataVersion: 3465))
     }
 
     func testIdenticalMixtureStatesKeepDistinctExplicitWaterChoices() throws {
@@ -120,7 +124,10 @@ final class WaterPlacementTests: XCTestCase {
 
     func testEraseRestoresOnlyWaterContainedInTheRemovedBlock() throws {
         let choice = BlockPattern.Entry(state: .air, weight: 1, retainsWater: true)
-        for identifier in ["oak_fence[waterlogged=true]", "oak_slab[waterlogged=true]", "oak_stairs[waterlogged=true]", "seagrass", "tall_seagrass[half=lower]", "tall_seagrass[half=upper]", "kelp[age=7]", "kelp_plant"] {
+        for identifier in [
+            "oak_fence[waterlogged=true]", "oak_slab[waterlogged=true]", "oak_stairs[waterlogged=true]", "seagrass", "tall_seagrass[half=lower]",
+            "tall_seagrass[half=upper]", "kelp[age=7]", "kelp_plant",
+        ] {
             let source = try BlockCatalog.resolve(identifier)
             let change = try XCTUnwrap(BlockFill.changes(in: column(source), edit: edit(choice)).first)
             XCTAssertEqual(change.page.state(15, 15, 15), try BlockCatalog.resolve("water"))
@@ -147,15 +154,15 @@ final class WaterPlacementTests: XCTestCase {
         let foreign = BlockState(name: "test:waterlogged", properties: ["waterlogged": "true"])
         XCTAssertThrowsError(try BlockFill.changes(in: column(foreign), edit: edit(choice)))
         let fill = try SurfacePlacement.choice("oak_stairs")
-        XCTAssertThrowsError(try BlockFill.changes(in: column(foreign),edit: edit(fill)))
+        XCTAssertThrowsError(try BlockFill.changes(in: column(foreign), edit: edit(fill)))
         for properties in [["level": "unknown"], ["level": "-1"], ["level": "16"]] {
-            let malformed = BlockState(name: "minecraft:water",properties: properties)
-            XCTAssertThrowsError(try BlockFill.changes(in: column(malformed),edit: edit(fill)))
+            let malformed = BlockState(name: "minecraft:water", properties: properties)
+            XCTAssertThrowsError(try BlockFill.changes(in: column(malformed), edit: edit(fill)))
         }
         let flowing = try BlockCatalog.resolve("water[level=1]")
-        XCTAssertThrowsError(try BlockFill.changes(in: column(flowing,version: 3465),edit: edit(fill)))
-        let unknown = BlockPattern.Entry(state: BlockState(name: "test:stairs",properties: ["waterlogged": "false"]),weight: 1,retainsWater: true)
-        XCTAssertThrowsError(try SurfacePlacement.waterState(unknown,replacing: flowing,dataVersion: 3955))
+        XCTAssertThrowsError(try BlockFill.changes(in: column(flowing, version: 3465), edit: edit(fill)))
+        let unknown = BlockPattern.Entry(state: BlockState(name: "test:stairs", properties: ["waterlogged": "false"]), weight: 1, retainsWater: true)
+        XCTAssertThrowsError(try SurfacePlacement.waterState(unknown, replacing: flowing, dataVersion: 3955))
     }
 
     func testPairExpansionKeepsWaterMetadataAndPasteKeepsItsExactAirPolicy() throws {
@@ -171,7 +178,7 @@ final class WaterPlacementTests: XCTestCase {
         let water = try BlockCatalog.resolve("water")
         let clipboard = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: [])
         for includeAir in [true, false] {
-            let paste = RegionEdit(selection: BlockSelection(point, point), state: .air, clipboard: clipboard, includeAir: includeAir)
+            let paste = RegionEdit(selection: BlockSelection(point, point), pasting: clipboard, includeAir: includeAir)
             let changes = try BlockFill.changes(in: column(water), edit: paste)
             if includeAir { XCTAssertEqual(changes.first?.page.state(15, 15, 15), .air) } else { XCTAssertTrue(changes.isEmpty) }
         }

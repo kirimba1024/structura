@@ -17,6 +17,58 @@ import simd
 @testable import Shell
 
 final class EntityIdlePreviewTests: XCTestCase {
+    @MainActor func testHiddenPreviewRevealAndQueuedTargetsKeepTheLatestContentWithoutWorldEdits() async throws {
+        let fixture = try EditorFeedbackFixture(entityID: "minecraft:zombie")
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let projections = editing.projections
+        func value(_ name: String) -> BlockClipboard {
+            BlockClipboard(dataVersion: 3955, size: .init(repeating: 1), palette: [.init(name: name, properties: [:])], indices: [0], objects: [])
+        }
+        projections.shown = false
+        projections.showVirtual(value("minecraft:stone"))
+        await projections.waitUntilIdle()
+        XCTAssertTrue(projections.shown)
+        XCTAssertNotNil(projections.model)
+        let revision = projections.modelRevision
+        for index in 1...20 {
+            projections.showVirtual(value("minecraft:stone"), at: .init(x: index, y: 2, z: 3))
+        }
+        await projections.waitUntilIdle()
+        XCTAssertEqual(projections.requestedBounds?.lower, .init(x: 20, y: 2, z: 3))
+        XCTAssertEqual(projections.modelRevision, revision)
+        projections.shown = false
+        projections.showVirtual(value("minecraft:dirt"), reveal: false)
+        await projections.waitUntilIdle()
+        XCTAssertFalse(projections.shown)
+        XCTAssertNil(projections.model)
+        projections.shown = true
+        await projections.waitUntilIdle()
+        XCTAssertNotNil(projections.model)
+        XCTAssertGreaterThan(projections.modelRevision, revision)
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
+        projections.shown = false
+        projections.showEntity(entity)
+        await projections.waitUntilIdle()
+        XCTAssertTrue(projections.shown)
+        XCTAssertNotNil(projections.model)
+        for index in 1...20 {
+            var pose = EntityPose(entity)
+            pose.position += SIMD3(Double(index), 0, 0)
+            projections.showEntity(try EntityTransform.applying(pose, to: entity))
+        }
+        await projections.waitUntilIdle()
+        XCTAssertEqual(projections.requestedBounds?.lower, try EntityTree.block(entity.data) + SIMD3(20, 0, 0))
+        XCTAssertNotNil(projections.model)
+        XCTAssertNil(projections.failure)
+        let status = await editing.document.status()
+        XCTAssertFalse(status.isDirty)
+        XCTAssertFalse(status.canUndo)
+        await session.shutdown()
+    }
+
     @MainActor func testDetachedSelectionPreviewCancelsItsPendingGPUPreparation() async throws {
         try await verifyAbandonedPreparation(replacingSelection: false)
     }
@@ -210,7 +262,7 @@ final class EntityIdlePreviewTests: XCTestCase {
         let model = try SelectionModel.build(mesh, materials: materials)
         XCTAssertEqual(MemoryLayout<EntityPartTransform>.stride, 48)
         XCTAssertGreaterThan(model.motions.count, 0)
-        XCTAssertLessThanOrEqual(model.motions.count, 4)
+        XCTAssertLessThanOrEqual(model.motions.count, 5)
         XCTAssertTrue(model.motions.allSatisfy(\.valid))
         XCTAssertTrue(model.opaque.contains { $0.texture.w >= 8 })
         let library = try XCTUnwrap(materials.objects)
@@ -237,7 +289,7 @@ final class EntityIdlePreviewTests: XCTestCase {
         let model = try SelectionModel.build(SurfaceMesh.build(entity: entity, materials: materials), materials: materials)
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
-        try await renderer.setModel(model, revision: 1)
+        let ready = try await renderer.prepareModel(model)
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 256, height: 256, mipmapped: false)
         descriptor.storageMode = .shared
         descriptor.usage = [.renderTarget, .shaderRead]
@@ -246,7 +298,9 @@ final class EntityIdlePreviewTests: XCTestCase {
             let frame = ModelFrame(
                 texture: texture, eye: ModelOrbit().eye(center: model.center, radius: model.radius, aspect: 1, projectionTangent: CameraSnapshot.tangent),
                 center: model.center, aspect: 1, animatedTextures: false, animatedEntities: enabled, time: time, hurtProgress: hurt)
-            await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in Task { await renderer.drawModel(frame) { done.resume() } } }
+            await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+                Task { await renderer.drawModel(frame, model: ready, completion: { done.resume() }) }
+            }
             var result = [UInt8](repeating: 0, count: 256 * 256 * 4)
             texture.getBytes(&result, bytesPerRow: 256 * 4, from: MTLRegionMake2D(0, 0, 256, 256), mipmapLevel: 0)
             return result

@@ -149,11 +149,16 @@ struct TargetModelView: NSViewRepresentable {
         let aspect = Float(max(1, size.width) / max(1, size.height))
         let now = CACurrentMediaTime()
         let orbit = ModelOrbit(azimuth: 35 + (reduceMotion ? 0 : (now - started) * 24))
-        let frame = ModelFrame(
+        var frame = ModelFrame(
             texture: update.drawable.texture, drawable: update.drawable,
             eye: orbit.eye(center: model.center, halfExtent: model.halfExtent, aspect: aspect, projectionTangent: CameraSnapshot.tangent),
             center: model.center, aspect: aspect, animatedTextures: !reduceMotion && session?.viewOptions.animatedTextures == true,
+            animatedEntities: !reduceMotion && !model.motions.isEmpty,
             time: reduceMotion ? 0 : now, transparentBackground: true)
+        frame.presentationIsPrimary = false
+        frame.presentationState = surface.presentationState
+        frame.presentationActivity = surface.currentActivity.rawValue
+        frame.targetFPS = surface.targetFPS > 0 ? surface.targetFPS : nil
         submitted = true
         let key = ModelFrameKey(renderer: renderer, content: .target(token), generation: generation)
         Task { [weak self] in

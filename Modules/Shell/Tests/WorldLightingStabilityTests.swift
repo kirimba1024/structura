@@ -163,7 +163,7 @@ import XCTest
         let address = ColumnAddress(x: 0, z: 0)
         let geometry = PreviewGeometry(
             vertices: [], origin: .zero, changedCells: 1,
-            replacedBlocks: [.init(x: 15, y: 15, z: 15)], invalidatedLight: [address])
+            replacedBlocks: [.init(x: 15, y: 15, z: 15)], remeshColumns: [address])
         let prepared = try await scene.renderer.preparePreview(geometry)
         let preview = try XCTUnwrap(prepared)
         for reference in [false, true] {

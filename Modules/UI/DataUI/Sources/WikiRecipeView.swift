@@ -8,32 +8,42 @@ package struct WikiRecipeView: View {
     package let materials: MaterialLibrary?
     package let openResource: (WikiSchema.Resource) -> Void
 
-    package init(recipe: WikiSchema.Recipe,library: WikiLibrary,materials: MaterialLibrary?,openResource: @escaping (WikiSchema.Resource) -> Void) {
-        self.recipe = recipe; self.library = library; self.materials = materials
+    package init(recipe: WikiSchema.Recipe, library: WikiLibrary, materials: MaterialLibrary?, openResource: @escaping (WikiSchema.Resource) -> Void) {
+        self.recipe = recipe
+        self.library = library
+        self.materials = materials
         self.openResource = openResource
     }
 
     package var body: some View {
-        RecipeCard(title: title,hint: "Java "+library.index.clientVersion+" recipe\nInstalled-client reference. World data packs may change recipes.") {
-            if recipe.state == .resolved,let result = recipe.result {
+        RecipeCard(title: title, hint: "Java " + library.index.clientVersion + " recipe\nInstalled-client reference. World data packs may change recipes.") {
+            if recipe.state == .resolved, let result = recipe.result {
                 HStack(spacing: 12) {
                     if recipe.layout == .grid || recipe.layout == .shapeless || recipe.layout == .special {
-                        let columns = recipe.layout == .shapeless ? min(3,max(1,recipe.slots.count)) : recipe.width ?? 3
-                        let rows = recipe.layout == .shapeless ? max(1,(recipe.slots.count+columns-1)/columns) : recipe.height ?? 3
-                        RecipeGrid(columns: 0..<columns,rows: 0..<rows) { row,column in cell(at: row*columns+column) }
+                        let columns = recipe.layout == .shapeless ? min(3, max(1, recipe.slots.count)) : recipe.width ?? 3
+                        let rows = recipe.layout == .shapeless ? max(1, (recipe.slots.count + columns - 1) / columns) : recipe.height ?? 3
+                        RecipeGrid(columns: 0..<columns, rows: 0..<rows) { row, column in cell(at: row * columns + column) }
                             .accessibilityLabel(recipe.layout == .shapeless ? "Shapeless ingredients" : "Crafting grid")
                     } else {
-                        HStack(spacing: 4) { ForEach(recipe.slots,id: \.index) { WikiIngredient(slot: $0,library: library,materials: materials,openResource: openResource) } }
+                        HStack(spacing: 4) {
+                            ForEach(recipe.slots, id: \.index) { WikiIngredient(slot: $0, library: library, materials: materials, openResource: openResource) }
+                        }
                     }
                     RecipeArrow(ticks: recipe.cookingTicks)
-                    Button { openResource(.init(resourceID: result.resourceID,kind: .item)) } label: {
-                        RecipeItemIcon(identifier: result.resourceID,name: library.manifest.record(.init(resourceID: result.resourceID,kind: .item))?.name ?? result.resourceID,
-                            count: result.count,materials: materials,showsCount: true)
+                    Button {
+                        openResource(.init(resourceID: result.resourceID, kind: .item))
+                    } label: {
+                        RecipeItemIcon(
+                            identifier: result.resourceID,
+                            name: library.manifest.record(.init(resourceID: result.resourceID, kind: .item))?.name ?? result.resourceID,
+                            count: result.count, materials: materials, showsCount: true)
                     }.buttonStyle(.plain).accessibilityIdentifier("wiki.recipe.result")
-                        .hoverHint((library.manifest.record(.init(resourceID: result.resourceID,kind: .item))?.name ?? result.resourceID)+" ×\(result.count)\nOpen local reference.")
-                }.frame(maxWidth: .infinity,alignment: .center)
+                        .hoverHint(
+                            (library.manifest.record(.init(resourceID: result.resourceID, kind: .item))?.name ?? result.resourceID)
+                                + " ×\(result.count)\nOpen local reference.")
+                }.frame(maxWidth: .infinity, alignment: .center)
             } else {
-                Text(recipe.blocker ?? "This recipe needs a Minecraft interaction.").font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+                Text(recipe.blocker ?? "This recipe needs a Minecraft interaction.").font(Appearance.note).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -60,8 +70,11 @@ package struct WikiRecipeView: View {
 
     @ViewBuilder private func cell(at index: Int) -> some View {
         let slot = recipe.layout == .shapeless ? recipe.slots.dropFirst(index).first : recipe.slots.first { $0.index == index }
-        if let slot { WikiIngredient(slot: slot,library: library,materials: materials,openResource: openResource) }
-        else { Rectangle().fill(Appearance.paper.opacity(0.5)).frame(width: 32,height: 32).accessibilityHidden(true) }
+        if let slot {
+            WikiIngredient(slot: slot, library: library, materials: materials, openResource: openResource)
+        } else {
+            Rectangle().fill(Appearance.paper.opacity(0.5)).frame(width: 32, height: 32).accessibilityHidden(true)
+        }
     }
 }
 
@@ -77,36 +90,42 @@ private struct WikiIngredient: View {
     var body: some View {
         if let identifier = selected ?? identifiers.first {
             Button {
-                if identifiers.count > 1 { choices.toggle() }
-                else { openResource(.init(resourceID: identifier,kind: .item)) }
+                if identifiers.count > 1 { choices.toggle() } else { openResource(.init(resourceID: identifier, kind: .item)) }
             } label: {
-                RecipeItemIcon(identifier: identifier,name: name(identifier),count: slot.alternatives.first?.count ?? 1,materials: materials)
+                RecipeItemIcon(identifier: identifier, name: name(identifier), count: slot.alternatives.first?.count ?? 1, materials: materials)
                     .overlay(alignment: .topTrailing) {
-                        if identifiers.count > 1 { Text("+").font(.system(size: 10,weight: .bold)).padding(.horizontal,2).background(Appearance.input) }
+                        if identifiers.count > 1 { Text("+").font(.system(size: 10, weight: .bold)).padding(.horizontal, 2).background(Appearance.input) }
                     }
             }.buttonStyle(.plain).accessibilityIdentifier("wiki.recipe.ingredient.\(slot.index)")
-                .hoverHint(name(identifier)+(identifiers.count > 1 ? "\nChoose from \(identifiers.count) interchangeable ingredients." : "\nOpen local reference."))
+                .hoverHint(
+                    name(identifier) + (identifiers.count > 1 ? "\nChoose from \(identifiers.count) interchangeable ingredients." : "\nOpen local reference.")
+                )
                 .hintPopover(isPresented: $choices) {
                     VStack(spacing: 8) {
                         ScrollView {
-                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 40))],spacing: 8) {
-                                ForEach(identifiers,id: \.self) { id in
-                                    Button { selected = id; choices = false } label: {
-                                        RecipeItemIcon(identifier: id,name: name(id),count: 1,materials: materials)
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 40))], spacing: 8) {
+                                ForEach(identifiers, id: \.self) { id in
+                                    Button {
+                                        selected = id
+                                        choices = false
+                                    } label: {
+                                        RecipeItemIcon(identifier: id, name: name(id), count: 1, materials: materials)
                                     }.buttonStyle(.plain).hoverHint(name(id))
                                 }
                             }
-                        }.frame(height: min(240,CGFloat((identifiers.count+4)/5)*40))
-                        Button("Read selected ingredient") {
-                            choices = false; openResource(.init(resourceID: identifier,kind: .item))
-                        }.font(Appearance.note).buttonStyle(PixelButtonStyle(expands: true))
-                            .hoverHint(name(identifier)+"\nOpen local reference for the currently shown ingredient.")
+                        }.frame(height: min(240, CGFloat((identifiers.count + 4) / 5) * 40))
+                        IconActionButton("book", title: "Read selected ingredient", detail: name(identifier) + "\nOpen local reference for this ingredient.") {
+                            choices = false
+                            openResource(.init(resourceID: identifier, kind: .item))
+                        }
                     }.padding(8).frame(width: 248).background(Appearance.paper)
                 }
-        } else { Text("?").font(Appearance.note).frame(width: 32,height: 32).background(Appearance.input).hoverHint("Ingredient group unavailable") }
+        } else {
+            Text("?").font(Appearance.note).frame(width: 32, height: 32).background(Appearance.input).hoverHint("Ingredient group unavailable")
+        }
     }
 
     private func name(_ identifier: String) -> String {
-        library.manifest.record(.init(resourceID: identifier,kind: .item))?.name ?? identifier
+        library.manifest.record(.init(resourceID: identifier, kind: .item))?.name ?? identifier
     }
 }

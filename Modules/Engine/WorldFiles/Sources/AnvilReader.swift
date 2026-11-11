@@ -1,8 +1,8 @@
-import Voxel
-import Minecraft
 import Formats
-import WorldModel
 import Foundation
+import Minecraft
+import Voxel
+import WorldModel
 
 package struct AnvilReader: Sendable {
     package let world: URL
@@ -15,12 +15,13 @@ package struct AnvilReader: Sendable {
     }
 
     package func read(_ address: ColumnAddress) throws -> ChunkColumn? {
-        try source(address).map { try Self.decode($0,address: address) }
+        try source(address).map { try Self.decode($0, address: address) }
     }
 
     package func source(_ address: ColumnAddress, folder: String = "region") throws -> ChunkSource? {
         let regions = world.appendingPathComponent(folder)
-        let rx = floorDiv(address.x, 32), rz = floorDiv(address.z, 32)
+        let rx = floorDiv(address.x, 32)
+        let rz = floorDiv(address.z, 32)
         let path = regions.appendingPathComponent(Self.regionFileName(address))
         guard FileManager.default.fileExists(atPath: path.path) else { return nil }
         let file = try FileHandle(forReadingFrom: path)
@@ -34,11 +35,13 @@ package struct AnvilReader: Sendable {
         var header = BinaryInput(stamp)
         let location = try header.u32()
         if location == 0 { return nil }
-        let sector = Int(location >> 8), count = Int(location & 255)
+        let sector = Int(location >> 8)
+        let count = Int(location & 255)
         guard sector >= 2, count > 0, UInt64(sector * 4096 + 5) <= fileSize else { throw WorldError.invalid("Invalid region sector") }
         try file.seek(toOffset: UInt64(sector * 4096))
         var length = BinaryInput(try exact(file, 5))
-        let size = Int(try length.u32()), encoding = try length.u8()
+        let size = Int(try length.u32())
+        let encoding = try length.u8()
         guard size >= 1, size <= count * 4096 - 4, UInt64(sector * 4096 + 4 + size) <= fileSize else { throw WorldError.invalid("Invalid chunk length") }
         let compressed: Data
         if encoding & 128 != 0 {
@@ -47,19 +50,21 @@ package struct AnvilReader: Sendable {
             defer { try? external.close() }
             compressed = try external.read(upToCount: (64 << 20) + 1) ?? Data()
             guard compressed.count <= 64 << 20 else { throw WorldError.invalid("External chunk exceeds read limit") }
-        } else { compressed = try exact(file, size - 1) }
+        } else {
+            compressed = try exact(file, size - 1)
+        }
         try file.seek(toOffset: UInt64(index * 4))
         guard try exact(file, 4) == stamp else { throw WorldError.invalid("World changed while reading; reopen this world") }
         let compression = encoding & 127
         guard (1...4).contains(compression) else { throw WorldError.invalid("Chunk compression \(compression) is not supported yet") }
-        return ChunkSource(compression: compression,payload: compressed,external: encoding & 128 != 0)
+        return ChunkSource(compression: compression, payload: compressed, external: encoding & 128 != 0)
     }
 
     package static func payload(_ source: ChunkSource) throws -> Data {
         let data: Data
         switch source.compression {
-        case 1: data = try Inflater.decode(source.payload,windowBits: 31)
-        case 2: data = try Inflater.decode(source.payload,windowBits: 15)
+        case 1: data = try Inflater.decode(source.payload, windowBits: 31)
+        case 2: data = try Inflater.decode(source.payload, windowBits: 15)
         case 3: data = source.payload
         case 4: data = try LZ4Chunk.decode(source.payload)
         default: throw WorldError.invalid("Unsupported chunk compression")
@@ -67,62 +72,78 @@ package struct AnvilReader: Sendable {
         return data
     }
 
-    package static func entities(_ source: ChunkSource,address: ColumnAddress) throws -> [WorldEntity] {
-        try entityRecords(source,address: address).values
+    package static func entities(_ source: ChunkSource, address: ColumnAddress) throws -> [WorldEntity] {
+        try entityRecords(source, address: address).values
     }
 
-    package static func entityRecords(_ source: ChunkSource,address: ColumnAddress) throws -> EntityChunkRecords {
+    package static func entityRecords(_ source: ChunkSource, address: ColumnAddress) throws -> EntityChunkRecords {
         let data = try payload(source)
         var reader = NBTReader(data)
         let root = try reader.read()
         let version: Int?
         if case .int(let value)? = root["DataVersion"] { version = Int(value) } else { version = nil }
         guard case .ints(let position)? = root["Position"], position.count == 2,
-              Int(position[0]) == address.x, Int(position[1]) == address.z else {
-            return EntityChunkRecords(values: [],quarantined: [QuarantinedRecord(column: address,folder: "entities",path: [],index: nil,
-                payload: data,reason: "Entity chunk address does not match its region entry; its original container is quarantined",position: nil,dataVersion: version)])
+            Int(position[0]) == address.x, Int(position[1]) == address.z
+        else {
+            return EntityChunkRecords(
+                values: [],
+                quarantined: [
+                    QuarantinedRecord(
+                        column: address, folder: "entities", path: [], index: nil,
+                        payload: data, reason: "Entity chunk address does not match its region entry; its original container is quarantined", position: nil,
+                        dataVersion: version)
+                ])
         }
-        return try WorldRecordRead.entities(root["Entities"],address: address,folder: "entities",path: ["Entities"],dataVersion: version,data: { data })
+        return try WorldRecordRead.entities(root["Entities"], address: address, folder: "entities", path: ["Entities"], dataVersion: version, data: { data })
     }
 
-    package static func decode(_ source: ChunkSource,address: ColumnAddress) throws -> ChunkColumn {
+    package static func decode(_ source: ChunkSource, address: ColumnAddress) throws -> ChunkColumn {
         let data = try payload(source)
         var nbt = NBTReader(data)
-        return try column(nbt.read(),address: address,sourceBytes: source.payload.count,fingerprint: Inflater.checksum(data),raw: data)
+        return try column(nbt.read(), address: address, sourceBytes: source.payload.count, fingerprint: Inflater.checksum(data), raw: data)
     }
 
-    package static func column(_ root: NBT, address: ColumnAddress, sourceBytes: Int, fingerprint: UInt32,raw: Data? = nil) throws -> ChunkColumn {
+    package static func column(_ root: NBT, address: ColumnAddress, sourceBytes: Int, fingerprint: UInt32, raw: Data? = nil) throws -> ChunkColumn {
         guard case .int(let version)? = root["DataVersion"], version >= 1451 else { throw WorldError.invalid("This viewer requires Java 1.13 or later") }
         let body = root["Level"] ?? root
         guard case .compound = body else { throw WorldError.invalid("Chunk must be a compound") }
         if let status = body["Status"] {
             guard let value = status.text else { throw WorldError.invalid("Invalid chunk generation status") }
-            guard JavaChunkStatus.canRead(value,dataVersion: Int(version)) else { throw WorldError.notGenerated }
+            guard JavaChunkStatus.canRead(value, dataVersion: Int(version)) else { throw WorldError.notGenerated }
         }
         guard case .int(let x)? = body["xPos"], case .int(let z)? = body["zPos"],
-              Int(x) == address.x, Int(z) == address.z else { throw WorldError.invalid("Chunk address does not match its region entry") }
+            Int(x) == address.x, Int(z) == address.z
+        else { throw WorldError.invalid("Chunk address does not match its region entry") }
         guard let sections = body["sections"] ?? body["Sections"] else { throw WorldError.invalid("Chunk has no section list") }
-        guard case .list(let sectionType,let sectionValues) = sections,sectionType == 10 || sectionType == 0 && sectionValues.isEmpty else { throw WorldError.invalid("Invalid section list type") }
-        var pages: [Int: SectionPage] = [:],biomes: [Int: BiomePage] = [:], seen = Set<Int>()
-        var lights: [Int: SavedLightSection] = [:],lightIssues: [String] = []
+        guard case .list(let sectionType, let sectionValues) = sections, sectionType == 10 || sectionType == 0 && sectionValues.isEmpty else {
+            throw WorldError.invalid("Invalid section list type")
+        }
+        var pages: [Int: SectionPage] = [:]
+        var biomes: [Int: BiomePage] = [:]
+        var seen = Set<Int>()
+        var lights: [Int: SavedLightSection] = [:]
+        var lightIssues: [String] = []
         let lightValid = body["isLightOn"]?.integer != 0
         for section in try sections.compounds("sections") {
-            guard let yValue = section["Y"]?.number, yValue >= -128, yValue < 128, yValue.rounded() == yValue else { throw WorldError.invalid("Invalid section Y coordinate") }
+            guard let yValue = section["Y"]?.number, yValue >= -128, yValue < 128, yValue.rounded() == yValue else {
+                throw WorldError.invalid("Invalid section Y coordinate")
+            }
             let y = Int(yValue)
             guard seen.insert(y).inserted else { throw WorldError.invalid("Duplicate section Y") }
             if lightValid {
                 func light(_ name: String) -> Data? {
                     guard let value = section[name] else { return nil }
-                    guard case .bytes(let bytes) = value,bytes.count == 2048 else {
+                    guard case .bytes(let bytes) = value, bytes.count == 2048 else {
                         lightIssues.append("Invalid saved \(name) in section \(y); light is unavailable")
                         return nil
                     }
                     return bytes
                 }
                 let issueCount = lightIssues.count
-                let sky = light("SkyLight"),block = light("BlockLight")
+                let sky = light("SkyLight")
+                let block = light("BlockLight")
                 if lightIssues.count == issueCount && (sky != nil || block != nil || body["isLightOn"]?.integer == 1) {
-                    lights[y] = SavedLightSection(sky: sky,block: block)
+                    lights[y] = SavedLightSection(sky: sky, block: block)
                 }
             }
             if let data = section["biomes"] { biomes[y] = try BiomePage.read(data) }
@@ -139,9 +160,10 @@ package struct AnvilReader: Sendable {
                 var properties: [String: String] = [:]
                 if let value = entry["Properties"] {
                     guard case .compound(let fields) = value else { throw WorldError.invalid("Block properties must be a compound") }
-                    properties = try fields.mapValues { field in
-                        guard let text = field.text else { throw WorldError.invalid("Invalid block property") }
-                        return text
+                    for (key, field) in fields {
+                        guard let text = field.text, properties.updateValue(text, forKey: key) == nil else {
+                            throw WorldError.invalid("Invalid or ambiguous block property")
+                        }
                     }
                 }
                 return BlockState(name: name, properties: properties)
@@ -151,54 +173,63 @@ package struct AnvilReader: Sendable {
             if let payload {
                 guard case .longs(let values) = payload else { throw WorldError.invalid("Packed block states must be a long array") }
                 words = values
-            } else { words = nil }
+            } else {
+                words = nil
+            }
             let bits = max(4, Int.bitWidth - (palette.count - 1).leadingZeroBitCount)
-            let indices = try unpack(words,bits: bits,paletteCount: palette.count,dense: version < 2529)
-            pages[y] = SectionPage(y: y,palette: palette,indices: indices)
+            let indices = try unpack(words, bits: bits, paletteCount: palette.count, dense: version < 2529)
+            pages[y] = SectionPage(y: y, palette: palette, indices: indices)
         }
         let prefix = root["Level"] == nil ? [String]() : ["Level"]
         let data = { try raw ?? NBTWriter.encode(root) }
-        let entities = try WorldRecordRead.entities(body["Entities"],address: address,folder: "region",path: prefix+["Entities"],dataVersion: Int(version),data: data)
+        let entities = try WorldRecordRead.entities(
+            body["Entities"], address: address, folder: "region", path: prefix + ["Entities"], dataVersion: Int(version), data: data)
         let name = body["block_entities"] == nil ? "TileEntities" : "block_entities"
-        let objects = try WorldRecordRead.blockEntities(body[name],address: address,path: prefix+[name],data: data)
-        let records = (entities.quarantined ?? [])+objects.records
-        if lightValid,!lights.isEmpty,lightIssues.isEmpty {
-            for (y,page) in pages where lights[y] == nil && page.palette.contains(where: { !$0.isAir }) {
-                lights[y] = SavedLightSection(sky: nil,block: nil)
+        let objects = try WorldRecordRead.blockEntities(body[name], address: address, path: prefix + [name], data: data)
+        let records = (entities.quarantined ?? []) + objects.records
+        if lightValid, !lights.isEmpty, lightIssues.isEmpty {
+            for (y, page) in pages where lights[y] == nil && page.palette.contains(where: { !$0.isAir }) {
+                lights[y] = SavedLightSection(sky: nil, block: nil)
             }
         }
-        lights = lights.filter { y,light in
+        lights = lights.filter { y, light in
             light.sky != nil || light.block != nil || pages[y]?.palette.contains(where: { !$0.isAir }) == true
         }
-        return ChunkColumn(address: address,dataVersion: Int(version),sections: pages,sourceBytes: sourceBytes,fingerprint: fingerprint,
-            entities: entities.values,blockEntities: objects.values,biomes: biomes.isEmpty ? nil : biomes,generationStatus: body["Status"]?.text,
-            quarantined: records.isEmpty ? nil : records,light: lights.isEmpty && (body["isLightOn"]?.integer != 1 || !lightIssues.isEmpty) ? nil : lights,
-            lightIssues: lightIssues.isEmpty ? nil : lightIssues,motionBlocking: readHeightmap(body,version: Int(version)))
+        return ChunkColumn(
+            address: address, dataVersion: Int(version), sections: pages, sourceBytes: sourceBytes, fingerprint: fingerprint,
+            entities: entities.values, blockEntities: objects.values, biomes: biomes.isEmpty ? nil : biomes, generationStatus: body["Status"]?.text,
+            quarantined: records.isEmpty ? nil : records, light: lights.isEmpty && (body["isLightOn"]?.integer != 1 || !lightIssues.isEmpty) ? nil : lights,
+            lightIssues: lightIssues.isEmpty ? nil : lightIssues, motionBlocking: readHeightmap(body, version: Int(version)))
     }
 
-    private static func readHeightmap(_ body: NBT,version: Int) -> [Int]? {
+    private static func readHeightmap(_ body: NBT, version: Int) -> [Int]? {
         guard case .longs(let words)? = body["Heightmaps"]?["MOTION_BLOCKING"] else { return nil }
         let bits = words.count == 37 || words.count == 36 ? 9 : 0
         guard bits > 0 else { return nil }
-        let dense = version < 2529,perWord = 64/bits
-        guard words.count == (dense ? (256*bits+63)/64 : (256+perWord-1)/perWord) else { return nil }
+        let dense = version < 2529
+        let perWord = 64 / bits
+        guard words.count == (dense ? (256 * bits + 63) / 64 : (256 + perWord - 1) / perWord) else { return nil }
         guard version < 2825 || body["yPos"]?.integer != nil else { return nil }
-        let minimum = (body["yPos"]?.integer ?? 0)*16
+        let minimum = (body["yPos"]?.integer ?? 0) * 16
         return (0..<256).map { index in
-            let word = dense ? index*bits/64 : index/perWord,shift = dense ? index*bits%64 : index%perWord*bits
+            let word = dense ? index * bits / 64 : index / perWord
+            let shift = dense ? index * bits % 64 : index % perWord * bits
             var value = words[word] >> shift
-            if dense && shift+bits > 64 { value |= words[word+1] << (64-shift) }
-            return minimum+Int(value & 511)
+            if dense && shift + bits > 64 { value |= words[word + 1] << (64 - shift) }
+            return minimum + Int(value & 511)
         }
     }
 
     package static func unpack(_ words: [UInt64]?, bits: Int, paletteCount: Int, dense: Bool) throws -> [UInt16] {
-        guard (4...12).contains(bits), (1...4096).contains(paletteCount), paletteCount <= 1 << bits else { throw WorldError.invalid("Invalid packed block layout") }
+        guard (4...12).contains(bits), (1...4096).contains(paletteCount), paletteCount <= 1 << bits else {
+            throw WorldError.invalid("Invalid packed block layout")
+        }
         guard let words else {
             guard paletteCount == 1 else { throw WorldError.invalid("Missing packed block states") }
             return [UInt16](repeating: 0, count: 4096)
         }
-        let perWord = 64 / bits, mask = (UInt64(1) << bits) - 1
+        let perWord = 64 / bits
+        let mask = (UInt64(1) << bits) - 1
         let expected = dense ? (4096 * bits + 63) / 64 : (4096 + perWord - 1) / perWord
         guard words.count == expected else { throw WorldError.invalid("Incorrect packed block array length") }
         var result = [UInt16](repeating: 0, count: 4096)
@@ -216,7 +247,8 @@ package struct AnvilReader: Sendable {
 
     private func exact(_ file: FileHandle, _ count: Int) throws -> Data {
         let data = try file.read(upToCount: count) ?? Data()
-        guard data.count == count else { throw WorldError.invalid("Truncated chunk payload") }; return data
+        guard data.count == count else { throw WorldError.invalid("Truncated chunk payload") }
+        return data
     }
     package init(world: URL) {
         self.world = world

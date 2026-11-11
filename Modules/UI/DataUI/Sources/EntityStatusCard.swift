@@ -107,8 +107,17 @@ package struct EntityStatusCard: View {
         let layout = EntityStatusLayout(status, width: availableWidth)
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(status.name).font(Appearance.body).lineLimit(1).truncationMode(.tail).frame(width: layout.nameWidth)
-                    .accessibilityLabel(status.name + (selected ? " · Selected entity" : " · Hovered entity")).hoverHint(status.name)
+                Button {
+                    details.toggle()
+                } label: {
+                    Text(status.name).font(Appearance.body).lineLimit(1).truncationMode(.tail).frame(width: layout.nameWidth)
+                }.buttonStyle(.plain)
+                    .accessibilityLabel(status.name + (selected ? " · Selected entity" : " · Hovered entity"))
+                    .hoverHint("Saved entity details\n" + status.detail)
+                    .onHover {
+                        overDetails = $0
+                        retainTarget?($0 || details)
+                    }
                 if let health = status.health {
                     EntityHealthRow(health: health, maximum: status.maximumHealth, compact: true).frame(width: layout.healthWidth, alignment: .leading)
                 }
@@ -134,16 +143,8 @@ package struct EntityStatusCard: View {
             if !layout.inline, layout.height > 24 { symbols(layout).frame(height: 20) }
         }.frame(width: availableWidth, height: layout.height, alignment: .leading)
             .foregroundStyle(selected ? Color.yellow : Color.white)
-            .shadow(color: .black, radius: 0, x: -1, y: -1).shadow(color: .black, radius: 0, x: 1, y: 1)
-            .shadow(color: .black, radius: 0, x: 1, y: -1).shadow(color: .black, radius: 0, x: -1, y: 1)
+            .modifier(SceneOutline())
             .popover(isPresented: $details) { EntityStatusDetails(status: status, materials: materials) }
-            .onChange(of: layout.detailsWidth) { _, width in
-                if width == 0 {
-                    details = false
-                    overDetails = false
-                    retainTarget?(false)
-                }
-            }
             .onChange(of: details) { _, value in retainTarget?(overDetails || value) }
             .onDisappear { retainTarget?(false) }
     }
@@ -255,20 +256,23 @@ package struct EntityStatusDetails: View {
 }
 
 @MainActor package enum EntityStatusPlacement {
-    package static func frame(target: CGRect, status: EntityStatus, in bounds: CGRect, excluding: [CGRect] = [], maximumGap: CGFloat? = nil) -> CGRect? {
+    package static func frame(
+        target: CGRect, status: EntityStatus, in bounds: CGRect, excluding: [CGRect] = [], maximumGap: CGFloat? = nil, accessoryWidth: CGFloat = 0
+    ) -> CGRect? {
         let area = bounds.insetBy(dx: 8, dy: 8)
-        let preferred = EntityStatusCard.width(status, available: bounds.width)
+        let preferred = EntityStatusCard.width(status, available: max(1, bounds.width - accessoryWidth))
         guard area.width >= 160, !target.isNull, !target.isInfinite else { return nil }
         let minimum = min(preferred, EntityStatusLayout.minimumWidth(status))
         let name = EntityStatusLayout(status, width: preferred).nameWidth
-        let anchored = min(preferred, max(minimum, area.maxX - target.midX + name / 2))
+        let anchored = min(preferred, max(minimum, area.maxX - target.midX + name / 2 - accessoryWidth))
         var widths: [CGFloat] = []
         for width in [anchored, min(anchored, max(minimum, 240)), min(anchored, max(minimum, 176))] where !widths.contains(width) { widths.append(width) }
         for width in widths {
-            let height = EntityStatusCard.height(status, width: width)
+            let height = max(accessoryWidth > 0 ? 28 : 0, EntityStatusCard.height(status, width: width))
             let name = EntityStatusLayout(status, width: width).nameWidth
             if let frame = frame(
-                target: target, size: CGSize(width: width, height: height), in: bounds, excluding: excluding, anchorX: name / 2, maximumGap: maximumGap)
+                target: target, size: CGSize(width: width + accessoryWidth, height: height), in: bounds, excluding: excluding, anchorX: name / 2,
+                maximumGap: maximumGap)
             {
                 return frame
             }

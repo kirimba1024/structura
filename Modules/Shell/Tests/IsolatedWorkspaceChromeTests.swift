@@ -1,5 +1,4 @@
 import AppKit
-import CoreText
 import Editing
 import Maps
 import Meshing
@@ -43,6 +42,7 @@ import XCTest
                 for tool in [PointerTool.select, .paint] {
                     child.chooseIsolateTool(tool)
                     try await layout(child, size: size, name: "isolated-\(entityOnly ? "entity" : "region")-\(Int(size.width))-\(tool)") { host in
+                        XCTAssertEqual(host.window?.toolbar?.items.first { $0.itemIdentifier.rawValue == "returnToSource" }?.label, child.returnDocumentTitle)
                         let controls = self.descendants(host)
                         let hints = self.hints(host)
                         XCTAssertFalse(controls.contains { $0 is MapScrollInput.Control || $0 is MapMetalView })
@@ -54,12 +54,13 @@ import XCTest
                             let matches = controls.compactMap { $0 as? HoverHintTarget }.filter { $0.accessibilityHelp()?.hasPrefix(prefix) == true }
                             XCTAssertFalse(matches.isEmpty, prefix)
                             for target in matches {
-                                XCTAssertTrue(host.bounds.contains(target.convert(target.bounds, to: host)), prefix)
+                                let canvas = host.window?.contentView?.superview ?? host
+                                XCTAssertTrue(canvas.bounds.contains(target.convert(target.bounds, to: canvas)), prefix)
                             }
                         }
                         XCTAssertFalse(WorkspaceDocumentContext(session: child, editing: editing).subtitle.contains("Same document"))
                     }
-                    XCTAssertEqual(child.sceneRightPanelWidth, Appearance.panelWidth)
+                    XCTAssertEqual(child.preferences.sidebarWidth, Appearance.panelWidth)
                     XCTAssertFalse(child.maps.shown)
                     XCTAssertTrue(parent.editing === source)
                 }
@@ -135,7 +136,7 @@ import XCTest
         for title in ["Open map (M)", "Go to coordinates…", "Lighting…", "Water and lava fog", "Chunk columns", "Section grid"] {
             XCTAssertNil(view.item(withTitle: title), title)
         }
-        XCTAssertEqual(world.items.map(\.title), [child.returnDocumentTitle])
+        XCTAssertEqual(world.items.map(\.title), [child.returnDocumentTitle, "Place in source"])
         XCTAssertNotNil(view.item(withTitle: "Frame selection (F)"))
         let paint = try XCTUnwrap(blocks.item(withTitle: PointerTool.paint.rawValue))
         let paintAction = try XCTUnwrap(paint.action)
@@ -148,16 +149,28 @@ import XCTest
         await parent.shutdown()
     }
 
-    private func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
+    private func descendants(_ view: NSView) -> [NSView] {
+        let chrome =
+            view.window?.contentView === view
+            ? (view.window?.toolbar?.items.compactMap(\.view) ?? []) + (view.window?.titlebarAccessoryViewControllers.map(\.view) ?? []) : []
+        return [view] + (view.subviews + chrome).flatMap(descendants)
+    }
     private func hints(_ view: NSView) -> [String] { descendants(view).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() } }
 
     private func layout(_ session: DocumentSession, size: CGSize, name: String, inspect: (NSView) throws -> Void) async throws {
-        if let font = PixelUI.bundle.url(forResource: "Monocraft", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil) }
         let host = NSHostingView(rootView: WorkspaceView(session: session).frame(width: size.width, height: size.height))
         host.appearance = NSAppearance(named: .aqua)
         host.frame = CGRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: host.frame, styleMask: [.titled, .resizable], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        defer {
+            window.contentView = nil
+            window.close()
+        }
         host.layoutSubtreeIfNeeded()
         try await Task.sleep(for: .milliseconds(400))
+        window.setContentSize(size)
         host.layoutSubtreeIfNeeded()
         try inspect(host)
         if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {

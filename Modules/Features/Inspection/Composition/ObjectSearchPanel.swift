@@ -1,13 +1,13 @@
+import DataUI
+import Document
 import Editing
 import Inspection
-import DataUI
-import PixelUI
-import Voxel
-import Meshing
 import MapsCore
-import WorldModel
-import Document
+import Meshing
+import PixelUI
 import SwiftUI
+import Voxel
+import WorldModel
 
 struct ObjectSearchPanel: View {
     @ObservedObject var search: ObjectSearchSession
@@ -20,22 +20,31 @@ struct ObjectSearchPanel: View {
     @State private var catalog: ResourceBrowserSession?
     @State private var catalogKind = ResourceCatalogKind.block
 
-    init(search: ObjectSearchSession,editing: EditingSession,session: DocumentSession,expanded: Bool = false,fillsSpace: Bool = false,standalone: Bool = false,resultHeight: CGFloat? = nil) {
-        self.search = search; self.editing = editing; self.session = session
+    init(
+        search: ObjectSearchSession, editing: EditingSession, session: DocumentSession, expanded: Bool = false, fillsSpace: Bool = false,
+        standalone: Bool = false, resultHeight: CGFloat? = nil
+    ) {
+        self.search = search
+        self.editing = editing
+        self.session = session
         self.fillsSpace = fillsSpace
-        self.standalone = standalone; self.resultHeight = resultHeight
+        self.standalone = standalone
+        self.resultHeight = resultHeight
         _expanded = State(initialValue: expanded)
     }
 
     var body: some View {
         Group {
-            if standalone { content }
-            else {
-                DisclosureGroup(isExpanded: $expanded) { content } label: {
+            if standalone {
+                content
+            } else {
+                DisclosureGroup(isExpanded: $expanded) {
+                    content
+                } label: {
                     HStack {
                         Text("Search")
                         Spacer(minLength: 4)
-                        SearchScopeActions(search: search,editing: editing)
+                        SearchScopeActions(search: search, editing: editing)
                     }
                 }
             }
@@ -43,55 +52,86 @@ struct ObjectSearchPanel: View {
     }
 
     private var content: some View {
-            VStack(alignment: .leading,spacing: 6) {
-                HStack {
-                    TextField(session.players.world == nil ? "Name, ID or UUID" : "Name, ID or player UUID",text: $search.text).modifier(PixelTextFieldAppearance()).onSubmit(find)
-                    IconActionButton("square.grid.2x2",title: "Choose search target",detail: "Choose a block, entity, item or world effect by picture. The exact ID fills this query; Find starts the search.") {
-                        openCatalog(search.kinds == [.inventory] || search.kinds == [.items] ? .item : search.kinds == [.creatures] ? .entity : .block)
-                    }.hintPopover(isPresented: Binding(get: { catalog != nil },set: { if !$0 { catalog = nil } }),arrowEdge: .leading) {
-                        if let catalog {
-                            ResourceBrowser(browser: catalog,selected: search.text,types: [.block,.entity,.item,.worldEffect],
-                                typeSelection: Binding(get: { catalogKind },set: openCatalog)) { choice in
-                                if session.chooseSearchTarget(choice,editing: editing) { self.catalog = nil }
-                            }.id(catalogKind)
-                        }
-                    }
-                    IconActionButton(search.running ? "stop.fill" : "magnifyingglass",title: search.running ? "Stop search" : "Find objects · Return",
-                        detail: search.running ? "Stop reading more data and keep the results found so far, marked as partial." : "Search the selected categories by name, ID or UUID in "+(search.inSelection ? "the selection." : editing.structure == nil ? "the chosen world area." : "this structure."),
-                        disabledReason: !search.running && search.kinds.isEmpty ? "Choose at least one search category." : nil) { search.running ? search.cancel() : find() }
-                }
-                PixelActionGroup {
-                    ForEach(ObjectSearchKind.allCases,id: \.self) { kind in
-                        let selected = kind == .all ? search.kinds.count == ObjectSearchKind.selectable.count : search.kinds.contains(kind)
-                        IconActionButton(symbol(kind),title: kind.rawValue,
-                            detail: kind == .players && session.players.world == nil ? "Open a world to search saved player profiles. You can turn off this category here." : "Toggle this category. Other search categories stay selected.",
-                            selected: selected,disabledReason: kind == .players && session.players.world == nil && !selected ? "Open a world to search saved player profiles." : nil) {
-                            if kind == .all { search.kinds = selected ? [] : Set(ObjectSearchKind.selectable) }
-                            else if selected { search.kinds.remove(kind) }
-                            else { search.kinds.insert(kind) }
-                        }
-                    }
-                    if search.kinds.contains(.inventory) {
-                        IconActionButton("person.crop.rectangle",title: "Include saved player inventories",detail: "Include stored player inventory, equipment, nested containers and Ender chest items in inventory search.",selected: search.includesPlayers,
-                            disabledReason: session.players.world == nil && !search.includesPlayers ? "Open a world to include saved player profiles." : nil) { search.includesPlayers.toggle() }
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                TextField(session.players.world == nil ? "Name, ID or UUID" : "Name, ID or player UUID", text: $search.text).modifier(
+                    PixelTextFieldAppearance()
+                ).onSubmit(find)
+                IconActionButton(
+                    "square.grid.2x2", title: "Choose search target",
+                    detail: "Choose a block, entity, item or world effect by picture. The exact ID fills this query; Find starts the search."
+                ) {
+                    openCatalog(search.kinds == [.inventory] || search.kinds == [.items] ? .item : search.kinds == [.creatures] ? .entity : .block)
+                }.hintPopover(isPresented: Binding(get: { catalog != nil }, set: { if !$0 { catalog = nil } }), arrowEdge: .leading) {
+                    if let catalog {
+                        ResourceBrowser(
+                            browser: catalog, selected: search.text, types: [.block, .entity, .item, .worldEffect],
+                            typeSelection: Binding(get: { catalogKind }, set: openCatalog)
+                        ) { choice in
+                            if session.chooseSearchTarget(choice, editing: editing) { self.catalog = nil }
+                        }.id(catalogKind)
                     }
                 }
-                if let target = search.target { PanelNote("Exact \(target.kind.rawValue) ID · \(target.id)") }
-                PanelNote(search.resultQuery.isEmpty ? (search.inSelection ? "Search in selection" : editing.structure == nil ? "Search "+search.scope.rawValue.lowercased() : "Search this structure") : search.status)
-                if search.stale { PanelNote("The document changed after this search; Find again for current results.") }
-                if let result = search.result,!result.matches.isEmpty {
-                    results(result)
+                IconActionButton(
+                    search.running ? "stop.fill" : "magnifyingglass", title: search.running ? "Stop search" : "Find objects · Return",
+                    detail: search.running
+                        ? "Stop reading more data and keep the results found so far, marked as partial."
+                        : "Search the selected categories by name, ID or UUID in "
+                            + (search.inSelection ? "the selection." : editing.structure == nil ? "the chosen world area." : "this structure."),
+                    disabledReason: !search.running && search.kinds.isEmpty ? "Choose at least one search category." : nil
+                ) { search.running ? search.cancel() : find() }
+            }
+            PixelActionGroup {
+                ForEach(ObjectSearchKind.allCases, id: \.self) { kind in
+                    let selected = kind == .all ? search.kinds.count == ObjectSearchKind.selectable.count : search.kinds.contains(kind)
+                    IconActionButton(
+                        symbol(kind), title: kind.rawValue,
+                        detail: kind == .players && session.players.world == nil
+                            ? "Open a world to search saved player profiles. You can turn off this category here."
+                            : "Toggle this category. Other search categories stay selected.",
+                        selected: selected,
+                        disabledReason: kind == .players && session.players.world == nil && !selected ? "Open a world to search saved player profiles." : nil
+                    ) {
+                        if kind == .all {
+                            search.kinds = selected ? [] : Set(ObjectSearchKind.selectable)
+                        } else if selected {
+                            search.kinds.remove(kind)
+                        } else {
+                            search.kinds.insert(kind)
+                        }
+                    }
+                }
+                if search.kinds.contains(.inventory) {
+                    IconActionButton(
+                        "person.crop.rectangle", title: "Include saved player inventories",
+                        detail: "Include stored player inventory, equipment, nested containers and Ender chest items in inventory search.",
+                        selected: search.includesPlayers,
+                        disabledReason: session.players.world == nil && !search.includesPlayers ? "Open a world to include saved player profiles." : nil
+                    ) { search.includesPlayers.toggle() }
                 }
             }
+            if let target = search.target { PanelNote("Exact \(target.kind.rawValue) ID · \(target.id)") }
+            PanelNote(
+                search.resultQuery.isEmpty
+                    ? (search.inSelection
+                        ? "Search in selection" : editing.structure == nil ? "Search " + search.scope.rawValue.lowercased() : "Search this structure")
+                    : search.status)
+            if search.stale { PanelNote("The document changed after this search; Find again for current results.") }
+            if let result = search.result, !result.matches.isEmpty {
+                results(result)
+            }
+        }
     }
 
     private func openCatalog(_ kind: ResourceCatalogKind) {
         catalogKind = kind
-        catalog = ResourceBrowserSession(materials: editing.exportMaterials,kind: kind == .worldEffect ? "entity" : kind.rawValue,accepts: { entry in
-            if kind == .worldEffect { return EntityEffect.supports(entry.id) }
-            if kind == .entity { return entry.id != "minecraft:player" && !EntityEffect.supports(entry.id) }
-            return true
-        })
+        catalog = ResourceBrowserSession(
+            materials: editing.exportMaterials, kind: kind == .worldEffect ? "entity" : kind.rawValue,
+            accepts: { entry in
+                if kind == .worldEffect { return EntityEffect.supports(entry.id) }
+                if kind == .entity { return entry.id != "minecraft:player" && !EntityEffect.supports(entry.id) }
+                return true
+            })
     }
 
     private func symbol(_ kind: ObjectSearchKind) -> String {
@@ -107,129 +147,231 @@ struct ObjectSearchPanel: View {
     }
 
     private func results(_ result: ObjectSearchResult) -> some View {
-        VStack(alignment: .leading,spacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
+            if result.matches.contains(where: { $0.entity != nil && $0.playerID == nil }) {
+                PixelActionGroup {
+                    IconActionButton(
+                        "checkmark.square", title: "Mark page entities",
+                        detail: "Mark the entities on this page. A group supports up to \(EntitySelection.limit) objects; vehicles include their passengers.",
+                        enabled: search.canMarkPage
+                    ) { search.markPage() }
+                    IconActionButton("square", title: "Clear marked entities", detail: "Clear the marks on all result pages.", enabled: !search.marked.isEmpty)
+                    { search.clearMarks() }
+                    IconActionButton(
+                        "cursorarrow", title: "Select marked entities",
+                        detail: "Select exactly the marked entities for a shared move or deletion. Blocks and unmarked entities stay outside the selection.",
+                        disabledReason: groupSelectionUnavailable
+                    ) { selectMarkedEntities() }
+                    Text("\(search.marked.count) marked").font(Appearance.note)
+                }
+            }
             ContentSizedScrollView(maximumHeight: resultHeight ?? (fillsSpace ? 420 : 160)) {
-                VStack(alignment: .leading,spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
                     ForEach(search.rows) { match in row(match) }
                 }
             }
             if search.pageCount > 1 {
                 HStack {
-                    IconActionButton("chevron.left",title: "Previous results",detail: "Show the previous page of up to 64 matches.",disabledReason: search.page == 0 ? "This is the first page." : nil) { search.turnPage(-1) }
-                    let first = search.page*ObjectSearchSession.pageSize
+                    IconActionButton(
+                        "chevron.left", title: "Previous results", detail: "Show the previous page of up to 64 matches.",
+                        disabledReason: search.page == 0 ? "This is the first page." : nil
+                    ) { search.turnPage(-1) }
+                    let first = search.page * ObjectSearchSession.pageSize
                     Text("\((first+1).formatted())–\((first+search.rows.count).formatted()) of \(result.matches.count.formatted())")
-                    IconActionButton("chevron.right",title: "Next results",detail: "Show the next page of up to 64 matches.",disabledReason: search.page+1 >= search.pageCount ? "This is the last page." : nil) { search.turnPage(1) }
+                    IconActionButton(
+                        "chevron.right", title: "Next results", detail: "Show the next page of up to 64 matches.",
+                        disabledReason: search.page + 1 >= search.pageCount ? "This is the last page." : nil
+                    ) { search.turnPage(1) }
                 }
             }
             if let match = search.chosen {
                 Text(match.identity).font(Appearance.note).lineLimit(3).textSelection(.enabled)
                 if let dimension = match.dimension { Text(dimension).font(Appearance.note) }
-                if let item = match.item { Text(item.pathText+(item.slot.map { " · Slot \($0)" } ?? "")).font(Appearance.note).textSelection(.enabled) }
+                if let item = match.item { Text(item.pathText + (item.slot.map { " · Slot \($0)" } ?? "")).font(Appearance.note).textSelection(.enabled) }
                 PixelActionGroup {
-                    IconActionButton("location",title: "Go to result",detail: "Move the camera to this result. A saved player opens its dimension; document data stays unchanged.",disabledReason: search.stale ? "Search again for current results." : nil) { go(match) }
-                    IconActionButton("cursorarrow",title: "Select result",detail: "Select this object in the active document without changing its data.",
-                        disabledReason: search.stale ? "Search again for current results." : match.playerID != nil ? "Use Inspect result to open this saved player profile." : editing.busy ? "Wait for the current operation." : editing.preview != nil ? "Apply or cancel the current preview first." : nil) {
+                    IconActionButton(
+                        "location", title: "Go to result",
+                        detail: "Move the camera to this result. A saved player opens its dimension; document data stays unchanged.",
+                        disabledReason: search.stale ? "Search again for current results." : nil
+                    ) { go(match) }
+                    IconActionButton(
+                        "cursorarrow", title: "Select result", detail: "Select this object in the active document without changing its data.",
+                        disabledReason: search.stale
+                            ? "Search again for current results."
+                            : match.playerID != nil
+                                ? "Use Inspect result to open this saved player profile."
+                                : editing.busy ? "Wait for the current operation." : editing.preview != nil ? "Apply or cancel the current preview first." : nil
+                    ) {
                         let generation = search.generation
-                        Task { _ = await session.selectSearchResult(match,editing: editing,generation: generation) }
+                        Task { _ = await session.selectSearchResult(match, editing: editing, generation: generation) }
                     }
-                    IconActionButton("slider.horizontal.3",title: "Inspect result",detail: "Open the shared data editor for this object or saved player. An inventory match opens its exact item field.",
-                        disabledReason: search.stale ? "Search again for current results." : editing.busy || editing.fileBusy ? "Wait for the current operation." : editing.preview != nil ? "Apply or cancel the current preview first." : nil) { inspect(match) }
+                    IconActionButton(
+                        "slider.horizontal.3", title: "Inspect result",
+                        detail: "Open the shared data editor for this object or saved player. An inventory match opens its exact item field.",
+                        disabledReason: search.stale
+                            ? "Search again for current results."
+                            : editing.busy || editing.fileBusy
+                                ? "Wait for the current operation." : editing.preview != nil ? "Apply or cancel the current preview first." : nil
+                    ) { inspect(match) }
                 }
             }
         }
     }
 
     private func row(_ match: ObjectMatch) -> some View {
-        Button { search.chosen = match } label: {
-            HStack(spacing: 4) {
-                if match.playerID != nil { ActionIcon("person.crop.square").frame(width: 24,height: 24) }
-                else { ResourceIcon(match.item?.identity ?? match.identity,kind: match.item != nil ? "item" : match.isCreature ? "entity" : "block",materials: editing.exportMaterials,entity: match.item == nil ? match.entity : nil) }
-                Text(match.name).lineLimit(1).truncationMode(.tail)
-                Spacer(minLength: 4)
-                PositionCoordinates(position: SIMD3<Double>(Double(match.block.x),Double(match.block.y),Double(match.block.z)),integral: true)
+        HStack(spacing: 4) {
+            if match.entity != nil, match.playerID == nil {
+                IconActionButton(
+                    search.marked.contains(match.id) ? "checkmark.square.fill" : "square", title: "Mark " + match.name,
+                    detail: "Include this entity in the group. Up to \(EntitySelection.limit) entities can move together.",
+                    enabled: !search.running && !search.stale && (search.marked.contains(match.id) || search.marked.count < EntitySelection.limit),
+                    selected: search.marked.contains(match.id)
+                ) { search.toggleMark(match) }
             }
-            .padding(.vertical,2).padding(.horizontal,4)
-            .background(search.chosen == match ? Appearance.highlight : .clear)
-            .contentShape(Rectangle())
+            Button {
+                search.chosen = match
+            } label: {
+                HStack(spacing: 4) {
+                    if match.playerID != nil {
+                        ActionIcon("person.crop.square").frame(width: 24, height: 24)
+                    } else {
+                        ResourceIcon(
+                            match.item?.identity ?? match.identity, kind: match.item != nil ? "item" : match.isCreature ? "entity" : "block",
+                            materials: editing.exportMaterials, entity: match.item == nil ? match.entity : nil)
+                    }
+                    Text(match.name).lineLimit(1).truncationMode(.tail)
+                    Spacer(minLength: 4)
+                    PositionCoordinates(position: SIMD3<Double>(Double(match.block.x), Double(match.block.y), Double(match.block.z)), integral: true)
+                }
+                .padding(.vertical, 2).padding(.horizontal, 4)
+                .background(search.chosen == match ? Appearance.highlight : .clear)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .simultaneousGesture(
+                TapGesture(count: 2).onEnded {
+                    search.chosen = match
+                    go(match)
+                }
+            )
+            .hoverHint("Double-click to go to \(match.name) · \(match.identity)")
         }
-        .buttonStyle(.plain)
-        .simultaneousGesture(TapGesture(count: 2).onEnded {
-            search.chosen = match
-            go(match)
-        })
-        .hoverHint("Double-click to go to \(match.name) · \(match.identity)")
+    }
+
+    private var groupSelectionUnavailable: String? {
+        if !session.canNavigateWorkspace { return "Open an active document first." }
+        if search.running { return "Wait for the search or stop it before selecting a group." }
+        if search.stale { return "Search again for current results." }
+        if search.marked.isEmpty { return "Mark the entities to select." }
+        if editing.busy || editing.fileBusy { return "Wait for the current operation." }
+        if editing.preview != nil { return "Apply or cancel the current preview first." }
+        return nil
+    }
+
+    private func selectMarkedEntities() {
+        let generation = search.generation
+        let entities = search.markedEntities
+        let marks = search.marked
+        Task {
+            guard await search.validate(generation: generation), session.editing === editing, session.canNavigateWorkspace else { return }
+            do {
+                try await editing.selectEntities(
+                    entities,
+                    current: {
+                        search.generation == generation && search.marked == marks && !search.stale && session.editing === editing
+                            && session.canNavigateWorkspace
+                    })
+                session.scenePlayer.clear()
+                session.entityTransform.reset()
+                session.closeTools()
+                session.startSelecting()
+            } catch is CancellationError {} catch { editing.fail(error, "Select marked entities") }
+        }
     }
 
     private func find() {
-        search.find(selection: editing.selection,cells: editing.selectedCells,center: session.camera.position,playersWorld: session.players.world,dimension: session.dimensionID,documentRevision: editing.documentRevision)
+        search.find(
+            selection: editing.selection, cells: editing.selectedCells, center: session.camera.position, playersWorld: session.players.world,
+            dimension: session.dimensionID, documentRevision: editing.documentRevision)
     }
 
     private func inspect(_ match: ObjectMatch) {
         let generation = search.generation
         Task {
-            guard await search.validate(generation: generation),session.editing === editing else { return }
+            guard await search.validate(generation: generation), session.editing === editing else { return }
             if let playerID = match.playerID {
                 await session.players.loadIfNeeded()
                 guard session.editing === editing else { return }
                 let loaded = await session.players.choose(playerID)
-                guard loaded,await search.validate(generation: generation),session.editing === editing else { return }
-                session.openPlayerDataEditor(focusPath: match.item.map { $0.path+[.key($0.countKey)] },tab: match.item == nil ? .properties : .fields)
+                guard loaded, await search.validate(generation: generation), session.editing === editing else { return }
+                session.openPlayerDataEditor(focusPath: match.item.map { $0.path + [.key($0.countKey)] }, tab: match.item == nil ? .properties : .fields)
                 return
             }
-            guard await session.selectSearchResult(match,editing: editing,generation: generation) else { return }
-            let path = match.item.map { (match.isCreature ? [.key("Entities"),.index(0)] : [])+$0.path+[.key($0.countKey)] }
+            guard await session.selectSearchResult(match, editing: editing, generation: generation) else { return }
+            let path = match.item.map { (match.isCreature ? [.key("Entities"), .index(0)] : []) + $0.path + [.key($0.countKey)] }
             session.openDataEditor(focusPath: path)
         }
     }
 
     private func go(_ match: ObjectMatch) {
         let generation = search.generation
-        Task { await session.goToSearchResult(match,editing: editing,generation: generation) }
+        Task { await session.goToSearchResult(match, editing: editing, generation: generation) }
     }
 }
 
 extension DocumentSession {
-    @discardableResult func chooseSearchTarget(_ choice: CatalogChoice,editing: EditingSession) -> Bool {
-        guard self.editing === editing,case .resource(let entry,let kind) = choice else { return false }
+    @discardableResult func chooseSearchTarget(_ choice: CatalogChoice, editing: EditingSession) -> Bool {
+        guard self.editing === editing, case .resource(let entry, let kind) = choice else { return false }
         let search = editing.search
-        let items = search.kinds.intersection([.items,.inventory])
+        let items = search.kinds.intersection([.items, .inventory])
         let kinds: Set<ObjectSearchKind>
         switch kind {
         case "block":
-            kinds = !items.isEmpty && search.kinds.isSubset(of: [.items,.inventory]) && entry.kinds.contains("item") ? items : [.blocks]
+            kinds = !items.isEmpty && search.kinds.isSubset(of: [.items, .inventory]) && entry.kinds.contains("item") ? items : [.blocks]
         case "item": kinds = items.isEmpty ? [.items] : items
         case "entity": kinds = [entry.id == "minecraft:item" ? .items : .creatures]
         default: return false
         }
-        guard let resourceKind = ObjectSearchTarget.Kind(rawValue: kind == "block" && kinds.isSubset(of: [.items,.inventory]) ? "item" : kind) else { return false }
-        search.chooseTarget(.init(id: choice.identifier,kind: resourceKind),kinds: kinds)
+        guard let resourceKind = ObjectSearchTarget.Kind(rawValue: kind == "block" && kinds.isSubset(of: [.items, .inventory]) ? "item" : kind) else {
+            return false
+        }
+        search.chooseTarget(.init(id: choice.identifier, kind: resourceKind), kinds: kinds)
         return true
     }
 
-    func selectSearchResult(_ match: ObjectMatch,editing: EditingSession,generation: UInt64? = nil) async -> Bool {
-        let search = editing.search,request = generation ?? editing.search.generation
-        guard await search.validate(generation: request),self.editing === editing,canNavigateWorkspace,
-              !editing.busy,editing.preview == nil,!editing.brushModel.strokeActive,match.playerID == nil else { return false }
-        if let entity = match.entity { editing.selectCreature(entity) }
-        else if match.isCreature { editing.selectCreature(at: match.block) }
-        else { editing.choose(match.block,extending: false) }
+    func selectSearchResult(_ match: ObjectMatch, editing: EditingSession, generation: UInt64? = nil) async -> Bool {
+        let search = editing.search
+        let request = generation ?? editing.search.generation
+        guard await search.validate(generation: request), self.editing === editing, canNavigateWorkspace,
+            !editing.busy, editing.preview == nil, !editing.brushModel.strokeActive, match.playerID == nil
+        else { return false }
+        if let entity = match.entity {
+            editing.selectCreature(entity)
+        } else if match.isCreature {
+            editing.selectCreature(at: match.block)
+        } else {
+            editing.choose(match.block, extending: false)
+        }
         await editing.waitForSelection()
-        guard await search.validate(generation: request),self.editing === editing,canNavigateWorkspace else { return false }
+        guard await search.validate(generation: request), self.editing === editing, canNavigateWorkspace else { return false }
         return true
     }
 
-    func goToSearchResult(_ match: ObjectMatch,editing: EditingSession,generation: UInt64? = nil) async {
+    func goToSearchResult(_ match: ObjectMatch, editing: EditingSession, generation: UInt64? = nil) async {
         let search = editing.search
         let request = generation ?? search.generation
-        guard await search.validate(generation: request),self.editing === editing,canNavigateWorkspace else { return }
+        guard await search.validate(generation: request), self.editing === editing, canNavigateWorkspace else { return }
         guard let playerID = match.playerID else {
-            closeTools(); await goToObject(match.position,entity: match.entity)?.value; return
+            closeTools()
+            await goToObject(match.position, entity: match.entity)?.value
+            return
         }
         await players.loadIfNeeded()
         guard self.editing === editing else { return }
         let chosen = await players.choose(playerID)
-        guard chosen,await search.validate(generation: request),self.editing === editing,let player = players.selected else { return }
-        closeTools(); await goToPlayer(player)?.value
+        guard chosen, await search.validate(generation: request), self.editing === editing, let player = players.selected else { return }
+        closeTools()
+        await goToPlayer(player)?.value
     }
 }
 
@@ -240,16 +382,31 @@ struct SearchScopeActions: View {
     var body: some View {
         PixelActionGroup {
             if editing.structure == nil {
-                ForEach(ObjectSearchScope.allCases,id: \.self) { scope in
-                    IconActionButton(scope == .nearby ? "location.circle" : "globe",title: scope.rawValue,
-                        detail: scope == .nearby ? "Search within 8 chunks of the camera." : "Search saved chunks in this dimension. Stop keeps the results found so far.",
-                        selected: !search.inSelection && search.scope == scope) { search.inSelection = false; search.scope = scope }
+                ForEach(ObjectSearchScope.allCases, id: \.self) { scope in
+                    IconActionButton(
+                        scope == .nearby ? "location.circle" : "globe", title: scope.rawValue,
+                        detail: scope == .nearby
+                            ? "Search within 8 chunks of the camera." : "Search saved chunks in this dimension. Stop keeps the results found so far.",
+                        selected: !search.inSelection && search.scope == scope
+                    ) {
+                        search.inSelection = false
+                        search.scope = scope
+                    }
                 }
             } else {
-                IconActionButton("cube",title: "This structure",detail: "Search throughout this structure.",selected: !search.inSelection) { search.inSelection = false }
+                PixelChoiceToggle(
+                    selection: $search.inSelection, values: (false, true), symbol: { $0 ? "selection.pin.in.out" : "cube" },
+                    title: { $0 ? "In selection" : "This structure" },
+                    detail: { $0 ? "Search only inside the selected shape." : "Search throughout this structure." }
+                ).disabled(reason: editing.selection == nil && !search.inSelection ? "Select a block or region first." : nil)
             }
-            IconActionButton("selection.pin.in.out",title: "In selection",detail: "Search only inside the selected shape. Turn off to use the current world or structure scope.",selected: search.inSelection,
-                disabledReason: editing.selection == nil && !search.inSelection ? "Select a block or region first." : nil) { search.inSelection = true }
+            if editing.structure == nil {
+                IconActionButton(
+                    "selection.pin.in.out", title: "In selection",
+                    detail: "Search only inside the selected shape. Turn off to use the current world or structure scope.", selected: search.inSelection,
+                    disabledReason: editing.selection == nil && !search.inSelection ? "Select a block or region first." : nil
+                ) { search.inSelection = true }
+            }
         }
     }
 }

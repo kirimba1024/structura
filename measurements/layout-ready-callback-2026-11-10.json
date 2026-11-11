@@ -1,0 +1,428 @@
+{
+  "date_local": "2026-11-10",
+  "block": "ST3: event before callback-backed interface layout",
+  "status": "closed_in_declared_scope",
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "before_sha256": "45139f6cfbac9a652cfb2840c24b1c160e5f0ff9d5689740bd9f65e6e31c5f6f",
+    "sha256": "65782ba7eaabc14f0bda57f49b9623e591b990d507e8c0ac73b5c63b88ce0437",
+    "patch": {
+      "path": "measurements/layout-ready-callback-2026-11-10.patch",
+      "bytes": 3419,
+      "sha256": "930f07c44d7a073d35945cad8f4fa1c49cbf290ea2f7032f1c5317e82cee8e13"
+    },
+    "files": [
+      {
+        "path": "Modules/Shell/Tests/InterfaceTests.swift",
+        "before_sha256": "dd57d9396768163022e84de148c2c8da0cda0fb7ee01f6c69540e98f85446056",
+        "after_sha256": "b69812e9782c9d8b373fc40f902904c11c9496554fd07032836926acf7017f66",
+        "bytes": 199492
+      }
+    ]
+  },
+  "scope": {
+    "helper": "InterfaceTests.loadedLayout",
+    "callers_with_afterLayout": 6,
+    "selected_tests": [
+      "InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+      "InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes",
+      "InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel",
+      "InterfaceTests/testUnavailableDataDoesNotRestartInspectionAfterEveryFailure",
+      "InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate",
+      "InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+      "InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid",
+      "InterfaceTests/testPlayerProfileHeaderKeepsItsIconAfterStoneChestAndClearInEveryTab"
+    ],
+    "change": "Only explicit contentReady=true replaces the initial 400ms sleep with existing waitForLayout(host).",
+    "preserved": "History and all other callers use the original loading wait. Every assertion and callback body remains byte-identical.",
+    "existing_layout_deadline_seconds": 5,
+    "new_bitmap_capture": false,
+    "production_changes": false,
+    "ready_callers": 5
+  },
+  "acceptance": {
+    "set_before_change": true,
+    "scope": "Only initial 400ms wait for five explicitly ready callers; default loading and nil-callback 400+100ms preserved.",
+    "tests": "Five ready callers, History as a callback-with-loading control, resource browser and player portrait as nil-callback controls.",
+    "invariants": [
+      "Every existing assertion and callback body unchanged",
+      "Default asynchronous-content wait preserved per 0411",
+      "Explicit owner data/preview waits remain in callbacks",
+      "Actual run-loop layout cycle occurs before callback and after it"
+    ],
+    "new_production_code": false,
+    "performance_claim": "400ms unconditional pause removed per callback-backed layout; no strict wall speedup or new readiness profiler"
+  },
+  "mechanical_review": {
+    "outside_explicit_readiness_arguments_and_conditional_byte_identical": true,
+    "all_assertions_callbacks_and_default_waits_unchanged": true,
+    "production_source_unchanged": true,
+    "fixed_wait_removed_per_explicit_ready_layout_ms": 400,
+    "ready_callers": 5,
+    "history_default_wait_preserved": true,
+    "source_inventory_changed_only": [
+      "Modules/Shell/Tests/InterfaceTests.swift"
+    ]
+  },
+  "verification": {
+    "baseline_debug": {
+      "command": "test InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel InterfaceTests/testUnavailableDataDoesNotRestartInspectionAfterEveryFailure InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid InterfaceTests/testPlayerProfileHeaderKeepsItsIconAfterStoneChestAndClearInEveryTab",
+      "status": "passed",
+      "pid": 47714,
+      "source_sha256": "45139f6cfbac9a652cfb2840c24b1c160e5f0ff9d5689740bd9f65e6e31c5f6f",
+      "directory": "<PROJECT>/build/dev/runs/20261110T062117.374535Z-e76ff0",
+      "seconds": 70.519,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T062117.374535Z-e76ff0/debug.xcresult",
+            "-only-testing:StructuraTests/InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes",
+            "-only-testing:StructuraTests/InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+            "-only-testing:StructuraTests/InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+            "-only-testing:StructuraTests/InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel",
+            "-only-testing:StructuraTests/InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate",
+            "-only-testing:StructuraTests/InterfaceTests/testPlayerProfileHeaderKeepsItsIconAfterStoneChestAndClearInEveryTab",
+            "-only-testing:StructuraTests/InterfaceTests/testUnavailableDataDoesNotRestartInspectionAfterEveryFailure",
+            "-only-testing:StructuraTests/InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T062117.374535Z-e76ff0/tests.log",
+          "storage": {
+            "free_bytes": 136675254272,
+            "build_bytes": 14673231872,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 47725,
+          "seconds": 70.22,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T062117.374535Z-e76ff0/debug.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "debug": {
+      "command": "test InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel InterfaceTests/testUnavailableDataDoesNotRestartInspectionAfterEveryFailure InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid InterfaceTests/testPlayerProfileHeaderKeepsItsIconAfterStoneChestAndClearInEveryTab",
+      "status": "passed",
+      "pid": 47963,
+      "source_sha256": "65782ba7eaabc14f0bda57f49b9623e591b990d507e8c0ac73b5c63b88ce0437",
+      "directory": "<PROJECT>/build/dev/runs/20261110T062943.724454Z-c64586",
+      "seconds": 42.756,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T062943.724454Z-c64586/debug.xcresult",
+            "-only-testing:StructuraTests/InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes",
+            "-only-testing:StructuraTests/InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+            "-only-testing:StructuraTests/InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+            "-only-testing:StructuraTests/InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel",
+            "-only-testing:StructuraTests/InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate",
+            "-only-testing:StructuraTests/InterfaceTests/testPlayerProfileHeaderKeepsItsIconAfterStoneChestAndClearInEveryTab",
+            "-only-testing:StructuraTests/InterfaceTests/testUnavailableDataDoesNotRestartInspectionAfterEveryFailure",
+            "-only-testing:StructuraTests/InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T062943.724454Z-c64586/tests.log",
+          "storage": {
+            "free_bytes": 136441352192,
+            "build_bytes": 14749171712,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 47973,
+          "seconds": 42.455,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T062943.724454Z-c64586/debug.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "release": {
+      "command": "test InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel InterfaceTests/testUnavailableDataDoesNotRestartInspectionAfterEveryFailure InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid InterfaceTests/testPlayerProfileHeaderKeepsItsIconAfterStoneChestAndClearInEveryTab --configuration Release",
+      "status": "passed",
+      "pid": 48028,
+      "source_sha256": "65782ba7eaabc14f0bda57f49b9623e591b990d507e8c0ac73b5c63b88ce0437",
+      "directory": "<PROJECT>/build/dev/runs/20261110T063229.212142Z-7b792b",
+      "seconds": 165.602,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T063229.212142Z-7b792b/release.xcresult",
+            "-only-testing:StructuraTests/InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes",
+            "-only-testing:StructuraTests/InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+            "-only-testing:StructuraTests/InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+            "-only-testing:StructuraTests/InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel",
+            "-only-testing:StructuraTests/InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate",
+            "-only-testing:StructuraTests/InterfaceTests/testPlayerProfileHeaderKeepsItsIconAfterStoneChestAndClearInEveryTab",
+            "-only-testing:StructuraTests/InterfaceTests/testUnavailableDataDoesNotRestartInspectionAfterEveryFailure",
+            "-only-testing:StructuraTests/InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T063229.212142Z-7b792b/tests.log",
+          "storage": {
+            "free_bytes": 136364642304,
+            "build_bytes": 14749425664,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 48038,
+          "seconds": 165.24,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T063229.212142Z-7b792b/release.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 48117,
+      "source_sha256": "65782ba7eaabc14f0bda57f49b9623e591b990d507e8c0ac73b5c63b88ce0437",
+      "directory": "<PROJECT>/build/dev/runs/20261110T063723.639665Z-398465",
+      "seconds": 50.504,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T063723.639665Z-398465/repository-policy.log",
+          "pid": 48126,
+          "seconds": 0.033,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T063723.639665Z-398465/source-format.log",
+          "pid": 48128,
+          "seconds": 26.275,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T063723.639665Z-398465/architecture.log",
+          "pid": 49546,
+          "seconds": 6.564,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T063723.639665Z-398465/module-map.log",
+          "pid": 49551,
+          "seconds": 0.133,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T063723.639665Z-398465/tool-tests.log",
+          "pid": 49552,
+          "seconds": 17.286,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "initial_callback_presence_trial": {
+      "command": "test InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel InterfaceTests/testUnavailableDataDoesNotRestartInspectionAfterEveryFailure InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid InterfaceTests/testPlayerProfileHeaderKeepsItsIconAfterStoneChestAndClearInEveryTab",
+      "status": "failed",
+      "pid": 47834,
+      "source_sha256": "10ebdb19d21dd6ef0b782d9e890982c708f6acd4be89e97b32204fadcf8f1c85",
+      "directory": "<PROJECT>/build/dev/runs/20261110T062326.932969Z-c95672",
+      "seconds": 37.784,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T062326.932969Z-c95672/debug.xcresult",
+            "-only-testing:StructuraTests/InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes",
+            "-only-testing:StructuraTests/InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+            "-only-testing:StructuraTests/InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+            "-only-testing:StructuraTests/InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel",
+            "-only-testing:StructuraTests/InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate",
+            "-only-testing:StructuraTests/InterfaceTests/testPlayerProfileHeaderKeepsItsIconAfterStoneChestAndClearInEveryTab",
+            "-only-testing:StructuraTests/InterfaceTests/testUnavailableDataDoesNotRestartInspectionAfterEveryFailure",
+            "-only-testing:StructuraTests/InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261110T062326.932969Z-c95672/tests.log",
+          "storage": {
+            "free_bytes": 136597069824,
+            "build_bytes": 14672965632,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 47844,
+          "seconds": 37.479,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 8,
+            "passedTests": 7,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"HoverHintTarget\" - History state 80 at (1040.0, 480.0)",
+                "targetName": "StructuraTests",
+                "testIdentifier": 3,
+                "testIdentifierString": "InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+                "testName": "testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending()"
+              }
+            ]
+          }
+        }
+      ],
+      "sources_unchanged": true
+    }
+  },
+  "boundaries": [
+    "Only five explicitly ready paths of ST3 are changed; the whole ST3 remains open.",
+    "Default asynchronous-content wait from 0411 is preserved. Replacing other waits needs per-scenario readiness.",
+    "400ms per callback layout is a control-flow fact; build/Xcode process time and total suite speedup are not claimed.",
+    "No new tests mirroring implementation, renderer changes, production state, cache, dependency or source copy.",
+    "ASan not repeated for a branch in test-only timing; existing event helper and memory ownership are unchanged.",
+    "Windows stay offscreen; live focus/mouse are not tested."
+  ],
+  "resources": {
+    "jobs": 2,
+    "new_cache": false,
+    "source_tree_copy": false,
+    "generated_images": 0,
+    "removed_failed_trial_xcresult_bytes": 68393227
+  },
+  "diagnosis": {
+    "initial_trial": "Using callback presence alone was too broad: 7/8 passed, History state 80 was not ready. History now retains original loading wait.",
+    "source_observation": "EditorInteractionHistory schedules a yield then flush; the exact missing-row timing cause is not instrumented. No production history code is changed."
+  }
+}

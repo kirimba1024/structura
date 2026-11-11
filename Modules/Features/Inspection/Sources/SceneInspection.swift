@@ -6,7 +6,6 @@ import Formats
 import Foundation
 import Meshing
 import Observation
-import Rendering
 import Voxel
 import WorldModel
 

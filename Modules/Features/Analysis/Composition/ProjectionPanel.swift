@@ -96,7 +96,7 @@ struct ProjectionControls: View {
             if panelWidth <= ProjectionPanel.width, allowsExpansion {
                 Button {
                     projections.rotationPaused = true
-                    session.isolateSelection(expanded: true)
+                    session.isolateSelection()
                 } label: {
                     ActionIcon("arrow.up.left.and.arrow.down.right")
                 }
@@ -107,7 +107,7 @@ struct ProjectionControls: View {
             Button {
                 projections.orbit = ModelOrbit()
             } label: {
-                ActionIcon("arrow.counterclockwise")
+                ActionIcon("arrow.triangle.2.circlepath")
             }
             .frame(width: Appearance.controlHeight).hoverHint("Reset view\nRestore the preview camera and zoom without changing the object.")
             .accessibilityLabel("Reset view")

@@ -201,7 +201,7 @@ final class WorkbenchFeedbackTests: XCTestCase {
         let address = ColumnAddress(x: 0, z: 0)
         let column = ChunkColumn(address: address, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0)
         let bounds = BlockSelection(BlockPosition.zero, BlockPosition(x: 15, y: 15, z: 15))
-        for direction in [MapProjection.top, .south, .east] {
+        for direction in [OrthographicProjection.top, .south, .east] {
             let geometry = MapGeometry(bounds: bounds, projection: direction, mode: .surface, plane: 8)
             let map = try MapProjectionRaster.build(geometry, columns: [address: column], materials: MaterialLibrary(textures: [], layers: [:]))
             XCTAssertTrue(map.pixels.allSatisfy { $0 == 0 })

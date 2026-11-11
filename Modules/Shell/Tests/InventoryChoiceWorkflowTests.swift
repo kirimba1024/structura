@@ -2,30 +2,32 @@ import DataEditing
 import Document
 import Editing
 import Formats
+import Observation
 import TestSupport
 import WorldFiles
 import WorldModel
-import Observation
 import XCTest
 
 @testable import Shell
 
 @MainActor final class InventoryChoiceWorkflowTests: XCTestCase {
     func testCorrectingInventoryInputClearsItsRefusalAndKeepsTheSlotThroughApply() async throws {
-        for preview in [false,true] {
+        for preview in [false, true] {
             let fixture = try EditorFeedbackFixture()
             defer { fixture.remove() }
             await fixture.open()
-            let session = fixture.session,editing = try XCTUnwrap(session.editing)
-            let point = BlockPosition(x: 5,y: 1,z: 5)
-            editing.choose(point,extending: false)
+            let session = fixture.session
+            let editing = try XCTUnwrap(session.editing)
+            let point = BlockPosition(x: 5, y: 1, z: 5)
+            editing.choose(point, extending: false)
             await editing.waitForSelection()
             session.openDataEditor(tab: .inventory)
             await editing.waitForAction()
             let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
-            let input = draft.inventory.editor(key: "Items",path: [],dataVersion: 3955)
-            input.choose(16,entries: [:])
-            input.item = "minecraft:diamond"; input.countText = "many"
+            let input = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)
+            input.choose(16, entries: [:])
+            input.item = "minecraft:diamond"
+            input.countText = "many"
             EditorCommand.apply.perform(in: session)
             await session.waitForDataAcceptance()
             XCTAssertTrue(editing.statusModel.fileMessage.contains("Enter a whole number"))
@@ -40,21 +42,21 @@ import XCTest
                 session.applyDataEditorChanges(try XCTUnwrap(session.activeDataContext))
                 await session.waitForDataAcceptance()
             }
-            XCTAssertEqual(editing.statusModel.fileMessage,"")
+            XCTAssertEqual(editing.statusModel.fileMessage, "")
             editing.inspectBlock(reload: false)
             await editing.waitForAction()
             let refreshed = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
-            let next = refreshed.inventory.editor(key: "Items",path: [],dataVersion: 3955)
-            let entries = Dictionary(uniqueKeysWithValues: try InventoryEditing.items(SNBT.decode(refreshed.text)).map { ($0["Slot"]!.integer!,$0) })
+            let next = refreshed.inventory.editor(key: "Items", path: [], dataVersion: 3955)
+            let entries = Dictionary(uniqueKeysWithValues: try InventoryEditing.items(SNBT.decode(refreshed.text)).map { ($0["Slot"]!.integer!, $0) })
             next.reconcile(entries: entries)
-            XCTAssertEqual(next.selected,16)
-            XCTAssertEqual(next.item,"minecraft:diamond")
-            XCTAssertEqual(next.count,6)
+            XCTAssertEqual(next.selected, 16)
+            XCTAssertEqual(next.item, "minecraft:diamond")
+            XCTAssertEqual(next.count, 6)
             editing.statusModel.fileMessage = "Injected file write failure"
             next.countText = "7"
             session.applyDataEditorChanges(try XCTUnwrap(session.activeDataContext))
             await session.waitForDataAcceptance()
-            XCTAssertEqual(editing.statusModel.fileMessage,"Injected file write failure")
+            XCTAssertEqual(editing.statusModel.fileMessage, "Injected file write failure")
             await session.shutdown()
         }
     }
@@ -81,7 +83,7 @@ import XCTest
         XCTAssertEqual(try Data(contentsOf: fixture.file), source)
         EditorCommand.apply.perform(in: session)
         await session.waitForDataAcceptance()
-        XCTAssertEqual(try Data(contentsOf: fixture.file),source)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), source)
         EditorCommand.save.perform(in: session)
         await editing.waitForAcceptedWrites()
         let saved = try XCTUnwrap(StructureFormat.read(fixture.file).objects.first { $0.position == point })
@@ -91,15 +93,23 @@ import XCTest
         XCTAssertEqual(saved.data["CustomChest"], .long(99))
         XCTAssertFalse(editing.objectModel.drafts.isDirty)
         XCTAssertFalse(editing.hasUnsavedChanges, editing.statusModel.fileMessage)
-        XCTAssertEqual(editing.statusModel.history.entries.count, 1)
+        XCTAssertEqual(editing.statusModel.history.worldActions, 1)
         let undoStarted = expectation(description: "Undo disables the inspector")
-        withObservationTracking { _ = editing.busy } onChange: { undoStarted.fulfill() }
+        withObservationTracking {
+            _ = editing.busy
+        } onChange: {
+            undoStarted.fulfill()
+        }
         editing.undo()
         XCTAssertTrue(editing.busy)
         let undoFinished = expectation(description: "Undo lets the inspector refresh")
-        withObservationTracking { _ = editing.busy } onChange: { undoFinished.fulfill() }
+        withObservationTracking {
+            _ = editing.busy
+        } onChange: {
+            undoFinished.fulfill()
+        }
         await editing.waitForAction()
-        await fulfillment(of: [undoStarted,undoFinished],timeout: 1)
+        await fulfillment(of: [undoStarted, undoFinished], timeout: 1)
         XCTAssertFalse(editing.busy)
         XCTAssertEqual(editing.statusModel.fileMessage, "")
         let undone = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(point, point)))
@@ -119,7 +129,9 @@ import XCTest
         XCTAssertEqual(nextInput.item, "minecraft:diamond")
         XCTAssertTrue(editing.objectModel.drafts.isDirty)
         let redone = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(point, point)))
-        XCTAssertEqual(redone.value.objects.first?.data["Items"]?.items.first?["id"], .string("minecraft:stone"))
+        XCTAssertEqual(redone.value.objects.first?.data["Items"]?.items, [])
+        XCTAssertFalse(editing.statusModel.canRedo)
+        XCTAssertEqual(editing.statusModel.history.entries.last?.label, "Edit object input")
         await session.shutdown()
     }
 

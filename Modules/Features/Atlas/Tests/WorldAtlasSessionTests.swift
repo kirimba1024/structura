@@ -60,14 +60,16 @@ import XCTest
         }
         XCTAssertEqual(session.imageRevision, revision)
         XCTAssertEqual(session.images.mapValues(\.id), ids)
+        session.pointFailure = "No saved surface is available at this coordinate"
         session.retire()
+        XCTAssertNil(session.pointFailure)
         let retired = session.imageRevision
         session.retire()
         XCTAssertEqual(session.imageRevision, retired)
         await WorldAtlasProcess.waitUntilIdle()
     }
 
-    func testProvisionalFootprintSupportsPanZoomAndStopButNeverTerrainNavigation() async throws {
+    func testProvisionalFootprintAllowsPointVerificationWithoutClaimingTerrainAndStopCancelsIt() async throws {
         let world = try makeTestWorld()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -92,7 +94,8 @@ import XCTest
         XCTAssertEqual(session.footprint, footprint)
         XCTAssertNil(session.index)
         XCTAssertTrue(session.images.isEmpty)
-        XCTAssertFalse(session.canNavigate)
+        XCTAssertTrue(session.canNavigate)
+        XCTAssertNotNil(session.point(at: .init(360, 240)))
         XCTAssertNil(session.surface(at: .init(360, 240)))
         let before = session.viewport
         session.pan(.init(20, 30))
@@ -172,7 +175,8 @@ import XCTest
         }
         XCTAssertEqual(session.overviews, [coarse, replacement, fine])
         XCTAssertEqual(session.overview, fine)
-        XCTAssertFalse(session.canNavigate)
+        XCTAssertTrue(session.canNavigate)
+        XCTAssertNil(session.surface(at: .init(360, 240)))
         session.cancel()
         await WorldAtlasProcess.waitUntilIdle()
         XCTAssertEqual(session.overviews, [coarse, replacement, fine])
@@ -215,7 +219,7 @@ import XCTest
         XCTAssertEqual(Set(session.images.keys.map(\.level)), [4])
         session.resize(SIMD2(720, 480), displayScale: 2)
         await session.wait()
-        XCTAssertEqual(Set(session.images.keys.map(\.level)), [3])
+        XCTAssertEqual(Set(session.images.keys.map(\.level)), [3, 4])
         XCTAssertEqual(session.viewport, viewport)
         XCTAssertNil(session.failure)
         session.retire()

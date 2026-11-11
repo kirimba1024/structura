@@ -6,33 +6,72 @@ import Formats
 import Meshing
 import TestSupport
 import Voxel
+import WorldFiles
 import WorldModel
 import XCTest
+
 @testable import Shell
 
 @MainActor final class PlacementIsolationTests: XCTestCase {
-    func testCatalogIntentChoosesItsCategoryBeforePreparationAndNeverEnablesAnUnrelatedBrush() async throws {
-        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+    func testProtectedSpaceCopyExportsASeparateVariantWithoutEditingItsSource() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let original = try Data(contentsOf: fixture.file)
         await fixture.open()
-        let session = fixture.session,editing = try XCTUnwrap(session.editing)
-        for (identifier,kind,tab) in [
-            ("minecraft:diamond",IndividualKind.item,ScenePaletteTab.items),
-            ("minecraft:lightning_bolt",.entity,.effects),("minecraft:pig",.entity,.entities),("minecraft:gold_block",.block,.blocks),
+        let editing = try XCTUnwrap(fixture.session.editing)
+        editing.select(fixture.value.selection(at: .zero))
+        let history = await editing.document.history()
+        for space in PlacementSpace.allCases {
+            editing.copyProtectedSpace(space)
+            await editing.waitForAction()
+            let copied = try XCTUnwrap(editing.clipboard, editing.statusModel.message)
+            XCTAssertEqual(copied.objects.first?.data["CustomChest"], .long(99))
+            XCTAssertEqual(copied.entities?.count, 2)
+            XCTAssertTrue(copied.entities?.allSatisfy { $0["CustomCow"] == .long(42) } == true)
+            XCTAssertGreaterThanOrEqual(copied.size.x, fixture.value.size.x)
+            let origin = try XCTUnwrap(editing.clipboardOrigin)
+            XCTAssertEqual(copied.objects.first!.position + origin, fixture.value.objects.first!.position)
+            let destination = fixture.root.appendingPathComponent(space.rawValue + ".nbt")
+            editing.exportStructure(to: destination)
+            await editing.settleCurrentAction()
+            let reopened = try StructureSource(file: destination)
+            XCTAssertEqual(reopened.clipboard.size, copied.size)
+            XCTAssertEqual(reopened.clipboard.objects, copied.objects)
+            XCTAssertEqual(reopened.clipboard.entities, copied.entities)
+            let after = await editing.document.history()
+            XCTAssertEqual(after, history)
+            XCTAssertNil(editing.preview)
+            XCTAssertEqual(try Data(contentsOf: fixture.file), original)
+        }
+        await fixture.session.shutdown()
+    }
+
+    func testCatalogIntentChoosesItsCategoryBeforePreparationAndNeverEnablesAnUnrelatedBrush() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        for (identifier, kind, tab) in [
+            ("minecraft:diamond", IndividualKind.item, ScenePaletteTab.items),
+            ("minecraft:lightning_bolt", .entity, .effects), ("minecraft:pig", .entity, .entities), ("minecraft:gold_block", .block, .blocks),
         ] {
-            session.choosePalette(identifier,kind: kind)
-            XCTAssertEqual(session.paletteTab,tab)
-            XCTAssertEqual(session.editorMode,.paint)
+            session.choosePalette(identifier, kind: kind)
+            XCTAssertEqual(session.paletteTab, tab)
+            XCTAssertEqual(session.editorMode, .paint)
             XCTAssertFalse(session.canBrushScene)
             await session.palettePlacement.wait()
-            XCTAssertEqual(session.paletteTab,tab)
-            XCTAssertEqual(session.canBrushScene,kind == .block)
+            XCTAssertEqual(session.paletteTab, tab)
+            XCTAssertEqual(session.canBrushScene, kind == .block)
             if kind != .block {
                 XCTAssertTrue(editing.isStamping)
-                session.hover(fixture.ray(1.5)); await session.inspection.waitUntilIdle()
+                session.hover(fixture.ray(1.5))
+                await session.inspection.waitUntilIdle()
                 XCTAssertNil(session.hoverBlock)
-                XCTAssertTrue(session.cancelGhost())
+                XCTAssertFalse(session.cancelGhost())
                 XCTAssertFalse(session.canBrushScene)
-                XCTAssertEqual(session.palettePrompt,tab.prompt)
+                XCTAssertNil(session.palettePrompt)
+                XCTAssertTrue(editing.isStamping)
             }
         }
         let history = await editing.document.history()
@@ -41,146 +80,198 @@ import XCTest
     }
 
     func testPasteApplyAndUndoKeepTheCopiedObjectCategoryWithoutFallingBackToBlockPainting() async throws {
-        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
         await fixture.open()
-        let session = fixture.session,editing = try XCTUnwrap(session.editing)
-        for (index,choice) in [
-            ("minecraft:diamond",IndividualKind.item,ScenePaletteTab.items),
-            ("minecraft:lightning_bolt",.entity,.effects),("minecraft:pig",.entity,.entities),
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        for (index, choice) in [
+            ("minecraft:diamond", IndividualKind.item, ScenePaletteTab.items),
+            ("minecraft:lightning_bolt", .entity, .effects), ("minecraft:pig", .entity, .entities),
         ].enumerated() {
-            let value = try IndividualTemplate.create(kind: choice.1,identifier: choice.0,dataVersion: 3955).clipboard()
+            let value = try IndividualTemplate.create(kind: choice.1, identifier: choice.0, dataVersion: 3955).clipboard()
             session.choosePaletteTab(.blocks)
             editing.retainClipboard(value)
-            session.pasteClipboard()
-            editing.keepPlacing = false
-            XCTAssertEqual(session.paletteTab,choice.2)
-            XCTAssertEqual(session.editorMode,.paint)
+            session.pasteClipboard(usingOptions: true)
+            XCTAssertEqual(session.paletteTab, choice.2)
+            XCTAssertEqual(session.editorMode, .paint)
             XCTAssertFalse(session.canBrushScene)
             XCTAssertTrue(editing.placement.followsCursor)
-            let position = SIMD3(10.5+Double(index)*2,1,2.5)
+            let position = SIMD3(10.5 + Double(index) * 2, 1, 2.5)
             XCTAssertTrue(editing.moveEntityPreview(to: position))
-            editing.apply(); await editing.waitForAction()
+            editing.apply()
+            await editing.waitForAction()
             XCTAssertNil(editing.preview)
-            let column = try await editing.document.column(.init(x: 0,z: 0))
+            let column = try await editing.document.column(.init(x: 0, z: 0))
             let entity = try XCTUnwrap(column?.entities.first { $0.position == position })
-            XCTAssertEqual(entity.id,choice.1 == .item ? "minecraft:item" : choice.0)
-            XCTAssertEqual(session.paletteTab,choice.2)
+            XCTAssertEqual(entity.id, choice.1 == .item ? "minecraft:item" : choice.0)
+            XCTAssertEqual(session.paletteTab, choice.2)
             XCTAssertFalse(session.canBrushScene)
-            editing.undo(); await editing.waitForAction()
-            let undone = try await editing.document.column(.init(x: 0,z: 0))
+            editing.undo()
+            await editing.waitForAction()
+            let undone = try await editing.document.column(.init(x: 0, z: 0))
             XCTAssertFalse(undone?.entities.contains { $0.position == position } ?? true)
-            XCTAssertEqual(session.paletteTab,choice.2)
+            XCTAssertEqual(session.paletteTab, choice.2)
             XCTAssertFalse(session.canBrushScene)
         }
         editing.retainClipboard(fixture.value)
         session.pasteClipboard()
-        XCTAssertEqual(session.paletteTab,.blocks)
+        XCTAssertEqual(session.paletteTab, .blocks)
         XCTAssertFalse(session.canBrushScene)
-        XCTAssertTrue(session.canManipulateScene)
-        session.hover(fixture.ray(1.5)); await session.inspection.waitUntilIdle()
+        XCTAssertTrue(editing.isStamping)
+        session.hover(fixture.ray(1.5))
+        await session.inspection.waitUntilIdle()
         XCTAssertNil(session.hoverBlock)
-        XCTAssertTrue(session.cancelGhost())
+        XCTAssertFalse(session.cancelGhost())
+        session.choosePalette("minecraft:stone", kind: .block)
+        await session.palettePlacement.wait()
         XCTAssertTrue(session.canBrushScene)
         await session.shutdown()
     }
 
     func testLateImportCannotInstallAGhostAfterLeavingAndReturningToPaint() async throws {
-        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
         await fixture.open()
-        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
         let file = fixture.root.appendingPathComponent("item.nbt")
-        let value = try IndividualTemplate.create(kind: .item,identifier: "minecraft:diamond",dataVersion: 3955).clipboard()
-        try StructureFormat.write(value,to: file)
-        session.importClipboard(from: file); await editing.settleCurrentAction()
-        XCTAssertEqual(session.paletteTab,.items)
-        XCTAssertNotNil(editing.preview)
-        XCTAssertTrue(editing.placement.followsCursor)
+        let value = try IndividualTemplate.create(kind: .item, identifier: "minecraft:diamond", dataVersion: 3955).clipboard()
+        try StructureFormat.write(value, to: file)
+        session.importClipboard(from: file)
+        await editing.settleCurrentAction()
+        XCTAssertEqual(session.paletteTab, .items)
+        XCTAssertNil(editing.preview)
+        XCTAssertTrue(editing.isStamping)
         XCTAssertFalse(session.canBrushScene)
         session.choosePaletteTab(.blocks)
         let prior = editing.virtualStructure?.id
         let gate = DispatchSemaphore(value: 0)
         defer { gate.signal() }
         let started = expectation(description: "Import worker held")
-        let holding = Task { try await editing.files.run { started.fulfill(); gate.wait(); return true } }
-        await fulfillment(of: [started],timeout: 5)
+        let holding = Task {
+            try await editing.files.run {
+                started.fulfill()
+                gate.wait()
+                return true
+            }
+        }
+        await fulfillment(of: [started], timeout: 5)
         session.importClipboard(from: fixture.file)
         XCTAssertFalse(session.canBrushScene)
-        session.openMap(.north); session.toggleMap()
-        XCTAssertEqual(session.editorMode,.paint)
-        gate.signal(); _ = try await holding.value; await editing.settleCurrentAction()
-        XCTAssertEqual(editing.virtualStructure?.id,prior)
-        XCTAssertEqual(editing.clipboard?.entities?.first?["Item"]?["id"],.string("minecraft:diamond"))
+        session.openMap(.north)
+        session.toggleMap()
+        XCTAssertEqual(session.editorMode, .paint)
+        gate.signal()
+        _ = try await holding.value
+        await editing.settleCurrentAction()
+        XCTAssertEqual(editing.virtualStructure?.id, prior)
+        XCTAssertEqual(editing.clipboard?.entities?.first?["Item"]?["id"], .string("minecraft:diamond"))
         XCTAssertNil(editing.preview)
-        XCTAssertEqual(session.paletteTab,.blocks)
+        XCTAssertEqual(session.paletteTab, .blocks)
         let history = await editing.document.history()
         XCTAssertTrue(history.entries.isEmpty)
         await session.shutdown()
     }
 
     func testLateIndividualPlacementCannotReplaceTheDestinationsNewerModeEvenAfterReturning() async throws {
-        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
-        let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"LevelName":.string("Placement context")])])
-        try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
-        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("logs").path]))
-        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: 255,count: 1024))],layers: ["stone":0])
-        session.open(world,preparedMaterials: materials); await session.waitForOpening()
-        let parent = try XCTUnwrap(session.editing),individual = session.individual
-        session.workshop.createEmpty(); await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.editor),copy = try XCTUnwrap(child.editing)
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(3955), "LevelName": .string("Placement context")])])
+        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", world.appendingPathComponent("logs").path]))
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: Array(repeating: 255, count: 1024))], layers: ["stone": 0])
+        session.open(world, preparedMaterials: materials)
+        await session.waitForOpening()
+        let parent = try XCTUnwrap(session.editing)
+        let individual = session.individual
+        session.workshop.createEmpty()
+        await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.editor)
+        let copy = try XCTUnwrap(child.editing)
         session.workshop.returnToDocument()
         session.openTemplateFields()
-        individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
+        individual.choose("minecraft:diamond", kind: .item, in: session)
+        await individual.waitUntilIdle()
         let gate = DispatchSemaphore(value: 0)
         defer { gate.signal() }
         let started = expectation(description: "Individual placement worker held")
-        let holding = Task { try await parent.files.run { started.fulfill(); gate.wait(); return true } }
-        await fulfillment(of: [started],timeout: 5)
-        XCTAssertTrue(individual.canPlace(in: session,target: .structure))
-        individual.place(in: session,target: .structure)
-        child.choosePaletteTab(.effects); child.choosePaletteTab(.blocks)
-        gate.signal(); _ = try await holding.value; await individual.waitUntilIdle()
+        let holding = Task {
+            try await parent.files.run {
+                started.fulfill()
+                gate.wait()
+                return true
+            }
+        }
+        await fulfillment(of: [started], timeout: 5)
+        XCTAssertTrue(individual.canPlace(in: session, target: .structure))
+        individual.place(in: session, target: .structure)
+        child.choosePaletteTab(.effects)
+        child.choosePaletteTab(.blocks)
+        gate.signal()
+        _ = try await holding.value
+        await individual.waitUntilIdle()
         XCTAssertTrue(session.templateFieldsShown)
         XCTAssertFalse(session.workshop.active)
-        XCTAssertNil(copy.preview); XCTAssertNil(parent.preview)
-        XCTAssertEqual(child.paletteTab,.blocks)
-        let parentHistory = await parent.document.history(),childHistory = await copy.document.history()
-        XCTAssertTrue(parentHistory.entries.isEmpty); XCTAssertTrue(childHistory.entries.isEmpty)
+        XCTAssertNil(copy.preview)
+        XCTAssertNil(parent.preview)
+        XCTAssertEqual(child.paletteTab, .blocks)
+        let parentHistory = await parent.document.history()
+        let childHistory = await copy.document.history()
+        XCTAssertTrue(parentHistory.entries.isEmpty)
+        XCTAssertTrue(childHistory.entries.isEmpty)
         await session.shutdown()
     }
 
     func testLateStructurePlacementCannotExitANewerSourceModeOrDiscardTheWorldsPreview() async throws {
-        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
         await fixture.open()
-        let session = fixture.session,parent = try XCTUnwrap(session.editing)
-        try await session.workshop.create(fixture.value,to: fixture.root.appendingPathComponent("copy.nbt"))
-        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
-        for sourceChanges in [true,false] {
+        let session = fixture.session
+        let parent = try XCTUnwrap(session.editing)
+        try StructureFormat.write(fixture.value, to: fixture.root.appendingPathComponent("copy.nbt"))
+        try await session.workshop.openForEditing(fixture.root.appendingPathComponent("copy.nbt"))
+        let child = try XCTUnwrap(session.workshop.activeEditor)
+        let copy = try XCTUnwrap(child.editing)
+        for sourceChanges in [true, false] {
             let worker = await copy.document.compute
             let gate = DispatchSemaphore(value: 0)
             defer { gate.signal() }
             let started = expectation(description: "Structure capture worker held")
-            let holding = Task { try await worker.run { started.fulfill(); gate.wait(); return true } }
-            await fulfillment(of: [started],timeout: 5)
+            let holding = Task {
+                try await worker.run {
+                    started.fulfill()
+                    gate.wait()
+                    return true
+                }
+            }
+            await fulfillment(of: [started], timeout: 5)
             let placing = Task { try await session.workshop.placeInDocument() }
             let deadline = ContinuousClock.now.advanced(by: .seconds(5))
-            while !session.workshop.busy,ContinuousClock.now < deadline { await Task.yield() }
+            while !session.workshop.busy, ContinuousClock.now < deadline { await Task.yield() }
             XCTAssertTrue(session.workshop.busy)
             let changing = sourceChanges ? child : session
-            changing.choosePointerTool(.erase); changing.choosePointerTool(.select)
-            gate.signal(); _ = try await holding.value
-            do { try await placing.value; XCTFail("A changed workspace must reject the late transfer") }
-            catch { XCTAssertTrue(error is CancellationError) }
+            changing.choosePointerTool(.erase)
+            changing.choosePointerTool(.select)
+            gate.signal()
+            _ = try await holding.value
+            do {
+                try await placing.value
+                XCTFail("A changed workspace must reject the late transfer")
+            } catch { XCTAssertTrue(error is CancellationError) }
             XCTAssertTrue(session.workshop.activeEditor === child)
-            XCTAssertEqual(child.editorMode,.select)
+            XCTAssertEqual(child.editorMode, .isolate)
             XCTAssertNil(parent.preview)
         }
         parent.retainClipboard(fixture.value)
-        session.pasteClipboard()
+        session.pasteClipboard(usingOptions: true)
         let preview = parent.preview?.placement?.origin
-        do { try await session.workshop.placeInDocument(); XCTFail("A destination preview must remain available") }
-        catch { XCTAssertTrue(error.localizedDescription.contains("destination preview")) }
+        do {
+            try await session.workshop.placeInDocument()
+            XCTFail("A destination preview must remain available")
+        } catch { XCTAssertTrue(error.localizedDescription.contains("destination preview")) }
         XCTAssertTrue(session.workshop.activeEditor === child)
-        XCTAssertEqual(parent.preview?.placement?.origin,preview)
+        XCTAssertEqual(parent.preview?.placement?.origin, preview)
         await session.shutdown()
     }
 }

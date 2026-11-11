@@ -1,0 +1,5014 @@
+{
+  "date_local": "2026-11-10",
+  "block": "Known soil for pumpkin/melon stems, torchflower crop, dead bush and wither rose",
+  "status": "closed_in_five_families_manual_soil_scope",
+  "native": {
+    "run": {
+      "command": "native crop endpoints, dead bush and wither rose on 33 soils",
+      "status": "passed",
+      "pid": 72483,
+      "source_sha256": "4619628eef7b228169565498b954d2b0f4dcf51e284c46a4888dabb8872caa7a",
+      "directory": "<PROJECT>/build/dev/runs/20261110T095422.564789Z-14e8f9",
+      "seconds": 19.374,
+      "steps": [
+        {
+          "name": "special-soils",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/probe_plant_soils.py",
+            "--profile",
+            "special",
+            "--version",
+            "1.21.1",
+            "--server-jar",
+            "build/minecraft-runtime/1.21.1/server.jar",
+            "--eula-file",
+            "build/minecraft-runtime/1.21.1/eula.txt",
+            "--java",
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261110T095422.564789Z-14e8f9"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T095422.564789Z-14e8f9/special-soils.log",
+          "pid": 72487,
+          "seconds": 19.192,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "matrix": {
+      "status": "passed",
+      "profile": "special",
+      "storage": {
+        "free_bytes": 136166350848,
+        "build_bytes": 14678061056,
+        "minimum_free_bytes": 32212254720,
+        "maximum_build_bytes": 21474836480
+      },
+      "version": "1.21.1",
+      "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+      "game_sha256": "c301de10f575027d13eac18c7f34409d60648cf56a35d566aa1f530ff617840a",
+      "dirt_tag": [
+        "minecraft:dirt",
+        "minecraft:grass_block",
+        "minecraft:podzol",
+        "minecraft:coarse_dirt",
+        "minecraft:mycelium",
+        "minecraft:rooted_dirt",
+        "minecraft:moss_block",
+        "minecraft:mud",
+        "minecraft:muddy_mangrove_roots"
+      ],
+      "terracotta_tag": [
+        "minecraft:terracotta",
+        "minecraft:white_terracotta",
+        "minecraft:orange_terracotta",
+        "minecraft:magenta_terracotta",
+        "minecraft:light_blue_terracotta",
+        "minecraft:yellow_terracotta",
+        "minecraft:lime_terracotta",
+        "minecraft:pink_terracotta",
+        "minecraft:gray_terracotta",
+        "minecraft:light_gray_terracotta",
+        "minecraft:cyan_terracotta",
+        "minecraft:purple_terracotta",
+        "minecraft:blue_terracotta",
+        "minecraft:brown_terracotta",
+        "minecraft:green_terracotta",
+        "minecraft:red_terracotta",
+        "minecraft:black_terracotta"
+      ],
+      "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+      "cases": [
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": true,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:wither_rose",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:grass_block",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:grass_block",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:grass_block",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:grass_block",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:grass_block",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:grass_block",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:grass_block",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:grass_block",
+          "supported": true,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:wither_rose",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:podzol",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:podzol",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:podzol",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:podzol",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:podzol",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:podzol",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:podzol",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:podzol",
+          "supported": true,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:wither_rose",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:coarse_dirt",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:coarse_dirt",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:coarse_dirt",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:coarse_dirt",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:coarse_dirt",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:coarse_dirt",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:coarse_dirt",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:coarse_dirt",
+          "supported": true,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:wither_rose",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mycelium",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mycelium",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mycelium",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mycelium",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mycelium",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mycelium",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mycelium",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mycelium",
+          "supported": true,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:wither_rose",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:rooted_dirt",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            14
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:rooted_dirt",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            14
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:rooted_dirt",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            14
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:rooted_dirt",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            14
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:rooted_dirt",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            14
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:rooted_dirt",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            14
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:rooted_dirt",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            14
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:rooted_dirt",
+          "supported": true,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            14
+          ],
+          "actual": [
+            "minecraft:wither_rose",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:moss_block",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            14
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:moss_block",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            14
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:moss_block",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            17
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:moss_block",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            17
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:moss_block",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            17
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:moss_block",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            17
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:moss_block",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            17
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:moss_block",
+          "supported": true,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            17
+          ],
+          "actual": [
+            "minecraft:wither_rose",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mud",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            17
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mud",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            17
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mud",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            17
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mud",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            17
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mud",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            20
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mud",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            20
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mud",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            20
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:mud",
+          "supported": true,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            20
+          ],
+          "actual": [
+            "minecraft:wither_rose",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:muddy_mangrove_roots",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            20
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:muddy_mangrove_roots",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            20
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:muddy_mangrove_roots",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            20
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:muddy_mangrove_roots",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            20
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:muddy_mangrove_roots",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            20
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:muddy_mangrove_roots",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            20
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:muddy_mangrove_roots",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            23
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:muddy_mangrove_roots",
+          "supported": true,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            23
+          ],
+          "actual": [
+            "minecraft:wither_rose",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": true,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            23
+          ],
+          "actual": [
+            "minecraft:pumpkin_stem",
+            [
+              [
+                "age",
+                "0"
+              ]
+            ]
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": true,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            23
+          ],
+          "actual": [
+            "minecraft:pumpkin_stem",
+            [
+              [
+                "age",
+                "7"
+              ]
+            ]
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": true,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            23
+          ],
+          "actual": [
+            "minecraft:melon_stem",
+            [
+              [
+                "age",
+                "0"
+              ]
+            ]
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": true,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            23
+          ],
+          "actual": [
+            "minecraft:melon_stem",
+            [
+              [
+                "age",
+                "7"
+              ]
+            ]
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": true,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            23
+          ],
+          "actual": [
+            "minecraft:torchflower_crop",
+            [
+              [
+                "age",
+                "0"
+              ]
+            ]
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": true,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            23
+          ],
+          "actual": [
+            "minecraft:torchflower_crop",
+            [
+              [
+                "age",
+                "1"
+              ]
+            ]
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": false,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            23
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": true,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            23
+          ],
+          "actual": [
+            "minecraft:wither_rose",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:stone",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            26
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:stone",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            26
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:stone",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            26
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:stone",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            26
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:stone",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            26
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:stone",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            26
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:stone",
+          "supported": false,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            26
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:stone",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            26
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:sand",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            26
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:sand",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            26
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:sand",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            29
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:sand",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            29
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:sand",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            29
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:sand",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            29
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:sand",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            29
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:sand",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            29
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_sand",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            29
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_sand",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            29
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_sand",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            29
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_sand",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            29
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_sand",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            32
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_sand",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            32
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_sand",
+          "supported": false,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            32
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_sand",
+          "supported": true,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            32
+          ],
+          "actual": [
+            "minecraft:wither_rose",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_soil",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            32
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_soil",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            32
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_soil",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            32
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_soil",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            32
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_soil",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            32
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_soil",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            32
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_soil",
+          "supported": false,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            35
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:soul_soil",
+          "supported": true,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            35
+          ],
+          "actual": [
+            "minecraft:wither_rose",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_sand",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            35
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_sand",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            35
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_sand",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            35
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_sand",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            35
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_sand",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            35
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_sand",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            35
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_sand",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            35
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_sand",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            35
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:netherrack",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            38
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:netherrack",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            38
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:netherrack",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            38
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:netherrack",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            38
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:netherrack",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            38
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:netherrack",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            38
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:netherrack",
+          "supported": false,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            38
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:netherrack",
+          "supported": true,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            38
+          ],
+          "actual": [
+            "minecraft:wither_rose",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            38
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            38
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            41
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            41
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            41
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            41
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            41
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            41
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:white_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            41
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:white_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            41
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:white_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            41
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:white_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            41
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:white_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            44
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:white_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            44
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:white_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            44
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:white_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            44
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:orange_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            44
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:orange_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            44
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:orange_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            44
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:orange_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            44
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:orange_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            44
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:orange_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            44
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:orange_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            47
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:orange_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            47
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:magenta_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            47
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:magenta_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            47
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:magenta_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            47
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:magenta_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            47
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:magenta_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            47
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:magenta_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            47
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:magenta_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            47
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:magenta_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            47
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_blue_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            50
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_blue_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            50
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_blue_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            50
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_blue_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            50
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_blue_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            50
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_blue_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            50
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_blue_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            50
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_blue_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            50
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:yellow_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            50
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:yellow_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            50
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:yellow_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            53
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:yellow_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            53
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:yellow_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            53
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:yellow_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            53
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:yellow_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            53
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:yellow_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            53
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:lime_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            53
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:lime_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            53
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:lime_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            53
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:lime_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            53
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:lime_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            56
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:lime_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            56
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:lime_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            56
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:lime_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            56
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:pink_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            56
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:pink_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            56
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:pink_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            56
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:pink_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            56
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:pink_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            56
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:pink_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            56
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:pink_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            59
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:pink_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            59
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:gray_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            59
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:gray_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            59
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:gray_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            59
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:gray_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            59
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:gray_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            59
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:gray_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            59
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:gray_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            59
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:gray_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            59
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_gray_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            62
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_gray_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            62
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_gray_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            62
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_gray_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            62
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_gray_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            62
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_gray_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            62
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_gray_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            62
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:light_gray_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            62
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:cyan_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            62
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:cyan_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            62
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:cyan_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            65
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:cyan_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            65
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:cyan_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            65
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:cyan_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            65
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:cyan_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            65
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:cyan_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            65
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:purple_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            65
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:purple_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            65
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:purple_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            65
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:purple_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            65
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:purple_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            68
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:purple_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            68
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:purple_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            68
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:purple_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            68
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:blue_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            68
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:blue_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            68
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:blue_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            68
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:blue_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            68
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:blue_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            68
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:blue_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            68
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:blue_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            71
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:blue_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            71
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:brown_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            71
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:brown_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            71
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:brown_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            71
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:brown_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            71
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:brown_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            71
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:brown_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            71
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:brown_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            71
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:brown_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            71
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:green_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            74
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:green_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            74
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:green_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            74
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:green_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            74
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:green_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            74
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:green_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            74
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:green_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            74
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:green_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            74
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            74
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            74
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            77
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            77
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            77
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            77
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            77
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:red_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            77
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:black_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            77
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:black_terracotta",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            77
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:black_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            77
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:black_terracotta",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            77
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:black_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            80
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:black_terracotta",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            80
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:black_terracotta",
+          "supported": true,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            80
+          ],
+          "actual": [
+            "minecraft:dead_bush",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:black_terracotta",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            80
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        }
+      ],
+      "cases_checked": 264,
+      "supported_cases": 47,
+      "ticks": {
+        "before": 282,
+        "after": 484,
+        "minimum": 200
+      },
+      "server_pid": 72491,
+      "server_exit_code": 0,
+      "reader": "independent Python Anvil/NBT",
+      "states_sha256": "b88f4176f8f39823ad301421335c601784f8a4dbbaadcd1f54fd9e2412289f4e"
+    },
+    "server": {
+      "command": [
+        "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+        "-jar",
+        "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+        "nogui"
+      ],
+      "pid": 72491,
+      "cwd": "<PROJECT>/build/dev/runs/20261110T095422.564789Z-14e8f9/server",
+      "status": "passed",
+      "version": "1.21.1",
+      "ticks": {
+        "before": 282,
+        "after": 484,
+        "minimum": 200
+      },
+      "exit_code": 0
+    },
+    "review": {
+      "errors": [],
+      "unclassified_warnings": []
+    }
+  },
+  "cleanup": {
+    "probe_world_bytes_removed": 4054721,
+    "path": "build/dev/runs/20261110T095422.564789Z-14e8f9/server/world",
+    "paint_world_bytes_removed": 6717817,
+    "paint_world_path": "build/dev/runs/20261110T100749.985334Z-79019a/server/world"
+  },
+  "scope": {
+    "families": 5,
+    "native": "Eight endpoint/special states on 33 soils, 1.21.1 Overworld, random ticks off and 202 actual ticks.",
+    "unit": "All 18 crop ages across 3700/3837/3955 plus dead bush and wither rose.",
+    "exact_operations": "Fill/Replace/Paste keep their chosen states."
+  },
+  "limits": [
+    "Attached stems/fruit connections, mangrove propagule, support removal, random growth and other native versions remain open."
+  ],
+  "reproduction": {
+    "command": "test CropPlacementTests/testStemAndTorchflowerCropsNeedKnownFarmlandAtEveryAge CropPlacementTests/testDeadBushAndWitherRoseKeepTheirDistinctKnownSoils",
+    "status": "failed",
+    "pid": 72536,
+    "source_sha256": "a5bf815903b982ffb28f228597f280d3b1d40a1f6fe541f17895b930313bdc29",
+    "directory": "<PROJECT>/build/dev/runs/20261110T095751.488855Z-bf3765",
+    "seconds": 10.086,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "VoxelTests\\.CropPlacementTests/testDeadBushAndWitherRoseKeepTheirDistinctKnownSoils|VoxelTests\\.CropPlacementTests/testStemAndTorchflowerCropsNeedKnownFarmlandAtEveryAge"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T095751.488855Z-bf3765/package-tests.log",
+        "storage": {
+          "free_bytes": 136164855808,
+          "build_bytes": 14678560768,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 72546,
+        "seconds": 9.831,
+        "exit_code": 1,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 2,
+          "passedTests": 0,
+          "failedTests": 2,
+          "skippedTests": 0,
+          "assertionFailures": 422,
+          "testFailures": [
+            {
+              "testIdentifierString": "-[VoxelTests.CropPlacementTests testDeadBushAndWitherRoseKeepTheirDistinctKnownSoils]",
+              "failureText": "Test case failed; see full log"
+            },
+            {
+              "testIdentifierString": "-[VoxelTests.CropPlacementTests testStemAndTorchflowerCropsNeedKnownFarmlandAtEveryAge]",
+              "failureText": "Test case failed; see full log"
+            }
+          ]
+        }
+      }
+    ],
+    "sources_unchanged": true
+  },
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "before_sha256": "1621bb41a8ae447cb468ff02565c7d44de061886823587d2eae3bd235a3a40ac",
+    "sha256": "11c341be55125699aeb0e8b4a76b1de636ee74594b21f238fb5419b5ee0c256f",
+    "files": [
+      {
+        "path": "tools/probe_plant_soils.py",
+        "before_sha256": "81a16d1ef6b5eae0460a4e463bf330d378b4eec01873000c154bebf0ee0d1564",
+        "after_sha256": "ff5d1d7558090cd9aa2e19b5820d19f7cb587c76b698afa3fdc969837aa60bde",
+        "bytes": 13547
+      },
+      {
+        "path": "Modules/Engine/Voxel/Sources/SurfacePlacement.swift",
+        "before_sha256": "28b6e9caa6e8f31a036fa1da0d395f53c714787f22b016eca5987cfd42963843",
+        "after_sha256": "d8a88fe36a55462515ef78ddb680cce463bcacfa3b22af45a751c2ebc8c15954",
+        "bytes": 14935
+      },
+      {
+        "path": "Modules/Engine/Voxel/Tests/CropPlacementTests.swift",
+        "before_sha256": "c147c0e8c5dbc01276c5f0f722163372b8a6321f925d60508fadbe5b54ebda20",
+        "after_sha256": "d01d776e3b0f6c13d84362ddb919ab13741fad0b349bc598ec8770e6b02a0cd5",
+        "bytes": 14398
+      },
+      {
+        "path": "Modules/Engine/Document/Tests/CropPlacementDocumentTests.swift",
+        "before_sha256": "b5454e74cb4cba7178866a386bd26a40a89f9e12df7cf8ce499d1f95cbfa473f",
+        "after_sha256": "c838d73f5b230a8868425daa33358d8136528f94266d432372496ed92e735afd",
+        "bytes": 6750
+      },
+      {
+        "path": "Modules/Engine/WorldFiles/Tests/CropPlacementWorldTests.swift",
+        "before_sha256": "70c2a07497ca4fe9eaf84228dfb8e8b8f49958d74a3ed529d7f7430344a7720d",
+        "after_sha256": "65565f8762a8133b937d9df3732cb87130159ccbda6c00520e7b14cf3fa08a3b",
+        "bytes": 3612
+      }
+    ],
+    "patch": {
+      "path": "measurements/special-plant-soil-2026-11-10.patch",
+      "bytes": 19006,
+      "sha256": "ea2b4584e6785ab102e88eb4ed80ea98cab83f6110497c5373f1db85f1a405a8"
+    }
+  },
+  "review": {
+    "outside_soil_rules_byte_identical": true,
+    "former_three_soil_branches_unchanged": true,
+    "terracotta_set_matches_native_jar_tag_17_names": true,
+    "new_runtime_fields_queues_caches": 0,
+    "new_per_cell_allocations": 0,
+    "new_data": "Two cases in existing Soil enum and one immutable shared 17-name Set; existing dirt set reused."
+  },
+  "verification": {
+    "debug": {
+      "command": "test CropPlacementTests CropPlacementDocumentTests CropPlacementWorldTests PairedPlacementTests PairedPlacementDocumentTests WaterPlacementTests MaterialFillTests",
+      "status": "passed",
+      "pid": 72730,
+      "source_sha256": "11c341be55125699aeb0e8b4a76b1de636ee74594b21f238fb5419b5ee0c256f",
+      "directory": "<PROJECT>/build/dev/runs/20261110T100106.555326Z-ce730d",
+      "seconds": 28.608,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|VoxelTests\\.CropPlacementTests|VoxelTests\\.MaterialFillTests|VoxelTests\\.PairedPlacementTests|VoxelTests\\.WaterPlacementTests|WorldFilesTests\\.CropPlacementWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T100106.555326Z-ce730d/package-tests.log",
+          "storage": {
+            "free_bytes": 136152555520,
+            "build_bytes": 14678818816,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 72740,
+          "seconds": 28.352,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 43,
+            "passedTests": 43,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "release": {
+      "command": "test CropPlacementTests CropPlacementDocumentTests CropPlacementWorldTests PairedPlacementTests PairedPlacementDocumentTests WaterPlacementTests MaterialFillTests --configuration Release",
+      "status": "passed",
+      "pid": 73254,
+      "source_sha256": "11c341be55125699aeb0e8b4a76b1de636ee74594b21f238fb5419b5ee0c256f",
+      "directory": "<PROJECT>/build/dev/runs/20261110T100259.412243Z-9ced39",
+      "seconds": 158.156,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|VoxelTests\\.CropPlacementTests|VoxelTests\\.MaterialFillTests|VoxelTests\\.PairedPlacementTests|VoxelTests\\.WaterPlacementTests|WorldFilesTests\\.CropPlacementWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T100259.412243Z-9ced39/package-tests.log",
+          "storage": {
+            "free_bytes": 136147320832,
+            "build_bytes": 14679228416,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 73266,
+          "seconds": 157.877,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 43,
+            "passedTests": 43,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "oracle_build": {
+      "command": "build WorldOracle Release for stems and special flowers",
+      "status": "passed",
+      "pid": 73807,
+      "source_sha256": "11c341be55125699aeb0e8b4a76b1de636ee74594b21f238fb5419b5ee0c256f",
+      "directory": "<PROJECT>/build/dev/runs/20261110T100618.784904Z-ba5730",
+      "seconds": 70.297,
+      "steps": [
+        {
+          "name": "world-oracle-build",
+          "command": [
+            "swift",
+            "build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "-c",
+            "release",
+            "--product",
+            "structura-world-oracle"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T100618.784904Z-ba5730/world-oracle-build.log",
+          "storage": {
+            "free_bytes": 136140062720,
+            "build_bytes": 14679498752,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 73813,
+          "seconds": 70.101,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "oracle_binary": {
+      "path": "build/dev/derived/swift-release/release/structura-world-oracle",
+      "bytes": 9650600,
+      "sha256": "18fef8f041a6594a9a5350bb676061471b9157c2e2440132c8a0dcb0ee0bd4f9"
+    },
+    "native_paint": {
+      "run": {
+        "command": "special-plant Paint: 49 edits, Undo/Redo, Save/reopen and native ticks",
+        "status": "passed",
+        "pid": 73941,
+        "source_sha256": "11c341be55125699aeb0e8b4a76b1de636ee74594b21f238fb5419b5ee0c256f",
+        "directory": "<PROJECT>/build/dev/runs/20261110T100749.985334Z-79019a",
+        "seconds": 6.414,
+        "steps": [
+          {
+            "name": "native-paint",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "<PROJECT>/tools/probe_plant_soils.py",
+              "--profile",
+              "special",
+              "--version",
+              "1.21.1",
+              "--server-jar",
+              "build/minecraft-runtime/1.21.1/server.jar",
+              "--eula-file",
+              "build/minecraft-runtime/1.21.1/eula.txt",
+              "--java",
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "--paint-world",
+              "fixtures/vanilla-server/1.21.1-plants",
+              "--oracle",
+              "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+              "--run-directory",
+              "<PROJECT>/build/dev/runs/20261110T100749.985334Z-79019a"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261110T100749.985334Z-79019a/native-paint.log",
+            "pid": 73945,
+            "seconds": 6.227,
+            "exit_code": 0,
+            "tests": null
+          }
+        ],
+        "sources_unchanged": true
+      },
+      "result": {
+        "status": "passed",
+        "profile": "special",
+        "cases": [
+          {
+            "point": [
+              499,
+              112,
+              3
+            ],
+            "block": "pumpkin_stem[age=0]",
+            "paired": false
+          },
+          {
+            "point": [
+              504,
+              112,
+              3
+            ],
+            "block": "pumpkin_stem[age=7]",
+            "paired": false
+          },
+          {
+            "point": [
+              509,
+              112,
+              3
+            ],
+            "block": "melon_stem[age=0]",
+            "paired": false
+          },
+          {
+            "point": [
+              514,
+              112,
+              3
+            ],
+            "block": "melon_stem[age=7]",
+            "paired": false
+          },
+          {
+            "point": [
+              519,
+              112,
+              3
+            ],
+            "block": "torchflower_crop[age=0]",
+            "paired": false
+          },
+          {
+            "point": [
+              524,
+              112,
+              3
+            ],
+            "block": "torchflower_crop[age=1]",
+            "paired": false
+          },
+          {
+            "point": [
+              499,
+              112,
+              7
+            ],
+            "block": "dead_bush",
+            "paired": false
+          },
+          {
+            "point": [
+              504,
+              112,
+              7
+            ],
+            "block": "wither_rose",
+            "paired": false
+          }
+        ],
+        "states": [
+          {
+            "point": [
+              499,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:pumpkin_stem",
+              [
+                [
+                  "age",
+                  "0"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              504,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:pumpkin_stem",
+              [
+                [
+                  "age",
+                  "7"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              509,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:melon_stem",
+              [
+                [
+                  "age",
+                  "0"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              514,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:melon_stem",
+              [
+                [
+                  "age",
+                  "7"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              519,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:torchflower_crop",
+              [
+                [
+                  "age",
+                  "0"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              524,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:torchflower_crop",
+              [
+                [
+                  "age",
+                  "1"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              499,
+              112,
+              7
+            ],
+            "actual": [
+              "minecraft:dead_bush",
+              []
+            ]
+          },
+          {
+            "point": [
+              504,
+              112,
+              7
+            ],
+            "actual": [
+              "minecraft:wither_rose",
+              []
+            ]
+          }
+        ],
+        "case_count": 8,
+        "states_checked": 8,
+        "retained_original": {
+          "plant_states_checked": 42,
+          "cases": 32,
+          "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+          "reader": "independent Python Anvil/NBT"
+        },
+        "source_inventory": {
+          "provenance.json": "78cb93a7f8aa9685373ef62505ea7ca539da744d7f8e1c28f9ed8930ca6b1073",
+          "level.dat": "e0e68973328c630b03287ecfcc6015b35b4664352ebd06a2a96418d2f7a7dd75",
+          "region/r.0.0.mca": "3aa21ea0fb9be8da62077faeaebaaf413e140a58fce02685582146abeca31662",
+          "region/r.1.0.mca": "891b025d96ab528bf9c97a01d7252709a67bbc413f5431ae8fcc584232b6ef34"
+        },
+        "source_unchanged": true,
+        "review": {
+          "errors": [],
+          "unclassified_warnings": []
+        },
+        "oracle_sha256": "18fef8f041a6594a9a5350bb676061471b9157c2e2440132c8a0dcb0ee0bd4f9",
+        "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb"
+      },
+      "server": {
+        "command": [
+          "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+          "-jar",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+          "nogui"
+        ],
+        "pid": 73952,
+        "cwd": "<PROJECT>/build/dev/runs/20261110T100749.985334Z-79019a/server",
+        "status": "passed",
+        "version": "1.21.1",
+        "ticks": {
+          "before": 255,
+          "after": 457,
+          "minimum": 200
+        },
+        "exit_code": 0
+      },
+      "accepted_edits": 49
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 74003,
+      "source_sha256": "11c341be55125699aeb0e8b4a76b1de636ee74594b21f238fb5419b5ee0c256f",
+      "directory": "<PROJECT>/build/dev/runs/20261110T101209.079309Z-10a301",
+      "seconds": 50.597,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T101209.079309Z-10a301/repository-policy.log",
+          "pid": 74010,
+          "seconds": 0.034,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T101209.079309Z-10a301/source-format.log",
+          "pid": 74015,
+          "seconds": 26.328,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T101209.079309Z-10a301/architecture.log",
+          "pid": 75443,
+          "seconds": 6.606,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T101209.079309Z-10a301/module-map.log",
+          "pid": 75446,
+          "seconds": 0.135,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T101209.079309Z-10a301/tool-tests.log",
+          "pid": 75449,
+          "seconds": 17.284,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    }
+  }
+}

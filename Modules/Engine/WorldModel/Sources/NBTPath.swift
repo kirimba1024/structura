@@ -1,27 +1,56 @@
 import Foundation
 
 package struct NBTPath: Sendable {
-    package enum Component: Hashable, Sendable { case key(String),index(Int) }
+    package enum Component: Hashable, Sendable {
+        case key(String)
+        case index(Int)
+
+        package static func == (lhs: Self, rhs: Self) -> Bool {
+            switch (lhs, rhs) {
+            case (.key(let left), .key(let right)): NBTString(left) == NBTString(right)
+            case (.index(let left), .index(let right)): left == right
+            default: false
+            }
+        }
+
+        package func hash(into hasher: inout Hasher) {
+            switch self {
+            case .key(let name):
+                hasher.combine(0)
+                hasher.combine(NBTString(name))
+            case .index(let index):
+                hasher.combine(1)
+                hasher.combine(index)
+            }
+        }
+    }
     package let components: [Component]
 
     package init(components: [Component]) { self.components = components }
 
     package init(_ text: String) throws {
-        let chars = Array(text)
-        var cursor = 0,result: [Component] = []
-        while cursor < chars.count {
+        let scalars = Array(text.unicodeScalars)
+        var cursor = 0
+        var result: [Component] = []
+        while cursor < scalars.count {
             let start = cursor
-            while cursor < chars.count,chars[cursor] != ".",chars[cursor] != "[" { cursor += 1 }
+            while cursor < scalars.count, scalars[cursor] != ".", scalars[cursor] != "[" { cursor += 1 }
             guard cursor > start else { throw WorldError.invalid("NBT paths use field names and [list indices]") }
-            result.append(.key(String(chars[start..<cursor])))
-            while cursor < chars.count,chars[cursor] == "[" {
-                cursor += 1; let start = cursor
-                while cursor < chars.count,chars[cursor] != "]" { cursor += 1 }
-                guard cursor < chars.count,let index = Int(String(chars[start..<cursor])),index >= 0 else { throw WorldError.invalid("Invalid NBT list index") }
-                result.append(.index(index)); cursor += 1
+            let name = String(String.UnicodeScalarView(scalars[start..<cursor]))
+            result.append(.key(name))
+            while cursor < scalars.count, scalars[cursor] == "[" {
+                cursor += 1
+                let start = cursor
+                while cursor < scalars.count, scalars[cursor] != "]" { cursor += 1 }
+                let digits = String(String.UnicodeScalarView(scalars[start..<cursor]))
+                guard cursor < scalars.count, let index = Int(digits), index >= 0 else {
+                    throw WorldError.invalid("Invalid NBT list index")
+                }
+                result.append(.index(index))
+                cursor += 1
             }
-            if cursor < chars.count {
-                guard chars[cursor] == ".",cursor+1 < chars.count else { throw WorldError.invalid("Invalid NBT path") }
+            if cursor < scalars.count {
+                guard scalars[cursor] == ".", cursor + 1 < scalars.count else { throw WorldError.invalid("Invalid NBT path") }
                 cursor += 1
             }
             guard result.count <= 64 else { throw WorldError.invalid("NBT path is too deep") }
@@ -34,13 +63,24 @@ package struct NBTPath: Sendable {
         var current = node
         for part in components {
             switch part {
-            case .key(let key): guard let next = current[key] else { return nil }; current = next
-            case .index(let i):
+            case .key(let key):
+                guard let next = current[key] else { return nil }
+                current = next
+            case .index(let index):
                 switch current {
-                case .list(_,let values): guard values.indices.contains(i) else { return nil }; current = values[i]
-                case .bytes(let values): guard values.indices.contains(i) else { return nil }; current = .byte(Int8(bitPattern: values[i]))
-                case .ints(let values): guard values.indices.contains(i) else { return nil }; current = .int(values[i])
-                case .longs(let values): guard values.indices.contains(i) else { return nil }; current = .long(Int64(bitPattern: values[i]))
+                case .list(_, let values):
+                    guard values.indices.contains(index) else { return nil }
+                    current = values[index]
+                case .bytes(let values):
+                    guard index >= 0, index < values.count else { return nil }
+                    let dataIndex = values.index(values.startIndex, offsetBy: index)
+                    current = .byte(Int8(bitPattern: values[dataIndex]))
+                case .ints(let values):
+                    guard values.indices.contains(index) else { return nil }
+                    current = .int(values[index])
+                case .longs(let values):
+                    guard values.indices.contains(index) else { return nil }
+                    current = .long(Int64(bitPattern: values[index]))
                 default: return nil
                 }
             }

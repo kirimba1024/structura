@@ -22,8 +22,10 @@ package enum VerticalPlacement: String, Sendable {
 
 package enum StairShape: String, CaseIterable, Sendable {
     case straight
-    case innerLeft = "inner_left", innerRight = "inner_right"
-    case outerLeft = "outer_left", outerRight = "outer_right"
+    case innerLeft = "inner_left"
+    case innerRight = "inner_right"
+    case outerLeft = "outer_left"
+    case outerRight = "outer_right"
 
     package var mirrored: Self {
         switch self {
@@ -37,11 +39,16 @@ package enum StairShape: String, CaseIterable, Sendable {
 }
 
 package enum RailShape: String, CaseIterable, Sendable {
-    case northSouth = "north_south", eastWest = "east_west"
-    case ascendingEast = "ascending_east", ascendingWest = "ascending_west"
-    case ascendingNorth = "ascending_north", ascendingSouth = "ascending_south"
-    case southEast = "south_east", southWest = "south_west"
-    case northWest = "north_west", northEast = "north_east"
+    case northSouth = "north_south"
+    case eastWest = "east_west"
+    case ascendingEast = "ascending_east"
+    case ascendingWest = "ascending_west"
+    case ascendingNorth = "ascending_north"
+    case ascendingSouth = "ascending_south"
+    case southEast = "south_east"
+    case southWest = "south_west"
+    case northWest = "north_west"
+    case northEast = "north_east"
 
     package func transformed(by transform: BlockTransform) -> Self {
         switch self {
@@ -71,15 +78,13 @@ package enum RailShape: String, CaseIterable, Sendable {
 package struct BlockRotation: Sendable {
     package let step: Int
     package init?(_ value: String) {
-        guard let step = Int(value),(0..<16).contains(step) else { return nil }
+        guard let step = Int(value), (0..<16).contains(step) else { return nil }
         self.step = step
     }
     package func transformed(by transform: BlockTransform) -> Int {
         let rotated: Int
-        if !transform.mirror { rotated = step+4 }
-        else if transform.axis == .x { rotated = -step }
-        else { rotated = 8-step }
-        return (rotated%16+16)%16
+        if !transform.mirror { rotated = step + 4 } else if transform.axis == .x { rotated = -step } else { rotated = 8 - step }
+        return (rotated % 16 + 16) % 16
     }
 }
 

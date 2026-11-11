@@ -8,6 +8,7 @@ import WorldModel
 
 @Observable @MainActor package final class PlacementSession {
     package var followsCursor = false
+    package var pinnedCopy = false
     package var hintChanged: (() -> Void)?
     package var targetRefined: ((SIMD3<Double>) -> Void)?
     package var hint: EditProposal? { didSet { hintChanged?() } }
@@ -21,7 +22,6 @@ import WorldModel
             hint = nil
         }
     }
-    package var contentID: UUID { stampID }
     package var spacing = 1
     package var planeY: Int?
     package private(set) var reading = false
@@ -62,11 +62,41 @@ import WorldModel
     private var hintPoint: SIMD3<Double>?
     private var stampValue: StampPlacement?
     private var stampID = UUID()
+    package var contentID: UUID { stampID }
+    package struct HistoryState: Equatable {
+        fileprivate let id: UUID
+        fileprivate let stamp: StampPlacement?
+        fileprivate let blocks: Bool
+        fileprivate let creatures: Bool
+        fileprivate let followsCursor: Bool
+        fileprivate let pinnedCopy: Bool
+        package static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.id == rhs.id && lhs.blocks == rhs.blocks && lhs.creatures == rhs.creatures && lhs.followsCursor == rhs.followsCursor
+                && lhs.pinnedCopy == rhs.pinnedCopy
+        }
+        package var estimatedBytes: Int { stamp.map { editorClipboardBytes($0.clipboard) } ?? 0 }
+    }
+    package var historyState: HistoryState {
+        HistoryState(id: stampID, stamp: stampValue, blocks: blocks, creatures: creatures, followsCursor: followsCursor, pinnedCopy: pinnedCopy)
+    }
+    package func restoreHistory(_ state: HistoryState) {
+        freezeStamping()
+        freezePlacement()
+        stamp = state.stamp
+        stampID = state.id
+        blocks = state.blocks
+        creatures = state.creatures
+        followsCursor = state.followsCursor
+        pinnedCopy = state.pinnedCopy
+    }
     private var stampSurface: (ray: BlockRay, hit: BlockRay.Hit)?
     private var gestureView: DocumentView?
     private var structureStroke: StructureStampStroke?
+    package private(set) var strokePreview: EntityStrokePreview?
+    package func clearStrokePreview() { strokePreview = nil }
     private var strokeReleased = false
     package var drawingStructureStroke: Bool { structureStroke != nil }
+    var releasingStructureStroke: Bool { structureStroke != nil && strokeReleased }
     package var pendingStructureSamples: Int { structureSamples.count }
     package var structureSampleStorageBytes: Int { structureSamples.storageBytes }
 
@@ -148,12 +178,13 @@ import WorldModel
 
     package func transformStamp(clipboard: BlockClipboard, anchor: BlockPosition) throws {
         guard var stamp else { return }
+        let surface = stampSurface
         stamp.clipboard = clipboard
         stamp.anchor = anchor
         let target = try stampSurface.map { try stamp.target(on: $0.ray, hit: $0.hit) }
         let proposal = try target.map { EditProposal.edit(try stamp.edit(at: $0, blocks: blocks, creatures: creatures), label: stamp.label) }
-        stampID = UUID()
-        stampValue = stamp
+        self.stamp = stamp
+        stampSurface = surface
         hintPoint = target
         hint = proposal
     }
@@ -276,7 +307,7 @@ import WorldModel
     package func sampleStructureStroke(
         _ ray: BlockRay, releasing: Bool = false,
         changed: @escaping @MainActor (StampStrokePlan) -> Void,
-        finished: @escaping @MainActor (Bool) -> Void, failed: @escaping @MainActor (Error) -> Void
+        finished: @escaping @MainActor (StructureStampStroke) -> Void, failed: @escaping @MainActor (Error) -> Void
     ) {
         guard structureStroke != nil, !strokeReleased else { return }
         guard structureSamples.append(ray) else {
@@ -304,17 +335,22 @@ import WorldModel
                         if let surface { targets.append(try current.stamp.target(on: ray, hit: surface)) }
                     }
                     let samples = targets
-                    let next = try await worker.runCancellable { check in
+                    let result = try await worker.runCancellable { check in
                         var next = current
                         for target in samples {
                             try check()
                             try next.append(target, check: check)
                         }
-                        return next
+                        let preview = next.edits.count != current.edits.count ? try next.entityPreview(check: check) : nil
+                        return (next, preview)
                     }
                     guard structureInput.accepts(ticket), structureStroke != nil else { return }
+                    let next = result.0
                     structureStroke = next
-                    if next.edits.count != current.edits.count { changed(try StampStrokePlan(next.edits)) }
+                    if next.edits.count != current.edits.count {
+                        strokePreview = result.1
+                        changed(try StampStrokePlan(next.edits))
+                    }
                 }
                 guard structureInput.accepts(ticket) else { return }
                 reading = false
@@ -323,7 +359,7 @@ import WorldModel
                     gestureView = nil
                     strokeReleased = false
                     structureSamples = BrushStrokeSamples()
-                    finished(!stroke.edits.isEmpty)
+                    finished(stroke)
                 }
             } catch {
                 guard structureInput.accepts(ticket) else { return }
@@ -364,15 +400,18 @@ import WorldModel
     }
 
     package func freezeStamping() {
+        pinnedCopy = false
         stamping.cancel()
         structureInput.cancel()
         structureSamples = BrushStrokeSamples()
         tracking.cancel()
         hintPoint = nil
+        hint = nil
         resetCursor()
         lastOrigin = nil
         gestureView = nil
         structureStroke = nil
+        strokePreview = nil
         strokeReleased = false
         if reading { reading = false }
     }

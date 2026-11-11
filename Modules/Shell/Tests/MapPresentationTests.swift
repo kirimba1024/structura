@@ -22,7 +22,7 @@ import XCTest
         session.maps.shown = true
         session.maps.mode = .projection
         let size = CGSize(width: 320, height: 180)
-        for projection in MapProjection.allCases {
+        for projection in OrthographicProjection.allCases {
             let geometry = MapGeometry(
                 bounds: .init(.init(x: -7, y: -5, z: -3), .init(x: -6, y: -4, z: -2)), projection: projection, mode: .projection, plane: 0)
             let frame = MapFrame(
@@ -245,7 +245,7 @@ import XCTest
     }
 
     func testFlyingPastTheReadySliceKeepsItsEdgesCoveredUntilReplacement() {
-        for projection in [MapProjection.north, .east] {
+        for projection in [OrthographicProjection.north, .east] {
             let geometry = LocalMapGeometry.plane(at: SIMD3(8, 80, 8), height: .overworld, projection: projection)
             for offset in [-1000.0, 0, 1000] {
                 var camera = SIMD3<Double>(8, 500, 8)

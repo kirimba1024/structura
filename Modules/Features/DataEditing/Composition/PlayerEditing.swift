@@ -1,54 +1,73 @@
-import Editing
+import AppKit
 import DataEditing
 import Document
+import Editing
 import Formats
-import WorldModel
 import Foundation
-import AppKit
+import WorldModel
 
 extension DocumentSession {
     func refreshPlayerDataPreview(_ context: DataEditorContext) {
-        guard context.target == .player,activeDataContext?.id == context.id,let id = context.playerID,
-              players.chosen == id,let editing,!editing.retired else { return }
+        guard context.target == .player, activeDataContext?.id == context.id, let id = context.playerID,
+            players.chosen == id, let editing, !editing.retired
+        else { return }
         let navigation = workspaceRevision
         playerData.start { [self] ticket in
             var requested = players.draftText(for: id)
             do {
                 try await players.acceptInventoryInput(for: id)
-                guard playerData.accepts(ticket),self.editing === editing,activeDataContext?.id == context.id,
-                      workspaceRevision == navigation,players.chosen == id,let text = players.draftText(for: id) else { return }
+                guard playerData.accepts(ticket), self.editing === editing, activeDataContext?.id == context.id,
+                    workspaceRevision == navigation, players.chosen == id, let text = players.draftText(for: id)
+                else { return }
                 requested = text
                 let entity = try await editing.files.run {
                     guard case .compound(var fields) = try SNBT.decode(text) else { throw WorldError.invalid("Player data must be a compound") }
                     fields["id"] = .string("minecraft:player")
-                    return try WorldEntity.read(.list(type: 10,[.compound(fields)])).first
+                    return try WorldEntity.read(.list(type: 10, [.compound(fields)])).first
                 }
-                guard playerData.accepts(ticket),self.editing === editing,!editing.retired,activeDataContext?.id == context.id,
-                      workspaceRevision == navigation,players.chosen == id,players.draftText(for: id) == text,let entity else { return }
+                guard playerData.accepts(ticket), self.editing === editing, !editing.retired, activeDataContext?.id == context.id,
+                    workspaceRevision == navigation, players.chosen == id, players.draftText(for: id) == text, let entity
+                else { return }
                 editing.projections.showEntity(entity)
                 editing.statusModel.clearDataError()
-            } catch is CancellationError { }
-            catch {
-                guard playerData.accepts(ticket),activeDataContext?.id == context.id,players.draftText(for: id) == requested else { return }
-                editing.statusModel.showDataError(error.localizedDescription); issues.report(error.localizedDescription)
+            } catch is CancellationError {} catch {
+                guard playerData.accepts(ticket), activeDataContext?.id == context.id, players.draftText(for: id) == requested else { return }
+                editing.statusModel.showDataError(error.localizedDescription)
+                issues.report(error.localizedDescription)
             }
+        }
+    }
+
+    @discardableResult func requestPlayerSupport(
+        _ action: PlayerSupportAction, id: String, completion: @escaping @MainActor (Bool) -> Void = { _ in }
+    ) -> Bool {
+        guard !dataWork.accepting, canNavigateWorkspace, let editing, players.chosen == id else { return false }
+        let scope = players.scopeID
+        return dataWork.accept { [weak self] ticket in
+            guard let self, dataWork.acceptsAcceptance(ticket), self.editing === editing, !closing,
+                players.scopeID == scope, players.chosen == id
+            else { return }
+            let applied = await applyPlayerSupport(action, id: id)
+            guard dataWork.acceptsAcceptance(ticket), self.editing === editing, !closing, players.scopeID == scope else { return }
+            completion(applied)
         }
     }
 
     func applyPlayerSupport(_ action: PlayerSupportAction, id: String) async -> Bool {
         guard canNavigateWorkspace, let editing, !editing.busy, !editing.fileBusy, editing.preview == nil,
-            !editing.playerPreview, players.chosen == id else { return false }
+            !editing.playerPreview, players.chosen == id
+        else { return false }
         let scope = players.scopeID
         do {
             let change = try await players.applySupport(action, for: id)
             guard self.editing === editing, !closing, players.scopeID == scope else { return false }
             if change.before != change.after || change.beforeValue != change.player.player {
-                await recordPlayerChange(player: change.player, before: change.before, after: change.after, editing: editing, title: action.title, beforeValue: change.beforeValue)
+                await recordPlayerChange(
+                    player: change.player, before: change.before, after: change.after, editing: editing, title: action.title, beforeValue: change.beforeValue)
             }
             await updatePlayerDisplay(change.player)
             return true
-        } catch is CancellationError { return false }
-        catch {
+        } catch is CancellationError { return false } catch {
             guard self.editing === editing, !closing, players.scopeID == scope else { return false }
             players.status = error.localizedDescription
             issues.report(action.title + ": " + error.localizedDescription)
@@ -58,15 +77,19 @@ extension DocumentSession {
 
     func restorePlayerInventory(id: String, enderChest: Bool = false) {
         guard canNavigateWorkspace, let editing, players.chosen == id, !players.busy else { return }
-        let scope = players.scopeID, revision = players.revision
+        let scope = players.scopeID
+        let revision = players.revision
         let panel = NSOpenPanel()
-        panel.canChooseFiles = true; panel.canChooseDirectories = true; panel.allowsMultipleSelection = false
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
         panel.message = "Choose this player's backup profile (.dat or .dat_old), level.dat, a world backup folder, or a ZIP."
         panel.prompt = "Restore items"
         Task {
             guard let file = await chooseFile(panel), self.editing === editing, !closing,
-                players.scopeID == scope, players.revision == revision, players.chosen == id else { return }
-            _ = await applyPlayerSupport(.restoreInventory(file, enderChest: enderChest), id: id)
+                players.scopeID == scope, players.revision == revision, players.chosen == id
+            else { return }
+            requestPlayerSupport(.restoreInventory(file, enderChest: enderChest), id: id)
         }
     }
 
@@ -79,93 +102,133 @@ extension DocumentSession {
             await goToPlayerLocation(location)?.value
         } catch {
             guard self.editing === editing, !closing, players.scopeID == scope else { return }
-            players.status = error.localizedDescription; issues.report(error.localizedDescription)
+            players.status = error.localizedDescription
+            issues.report(error.localizedDescription)
         }
     }
 
-    @discardableResult func requestPlayerSaveData() -> Task<Void,Never>? {
-        guard !closing,!exit.busy,let editing,let id = players.chosen,!players.busy,players.saveRestriction(for: players.selected) == nil else { return nil }
+    @discardableResult func requestPlayerSaveData() -> Task<Void, Never>? {
+        guard !closing, !exit.busy, let editing, let id = players.chosen, !players.busy, players.saveRestriction(for: players.selected) == nil else {
+            return nil
+        }
         let scope = players.scopeID
         players.status = "Preparing player save…"
         return Task { [weak self] in
-            guard let self,self.editing === editing,!closing,players.scopeID == scope else { return }
-            guard players.chosen == id else { players.status = "Player save cancelled: the selected profile changed"; return }
+            guard let self, self.editing === editing, !closing, players.scopeID == scope else { return }
+            guard players.chosen == id else {
+                players.status = "Player save cancelled: the selected profile changed"
+                return
+            }
             await savePlayerData()
         }
     }
 
     func saveCurrentPlayer() {
-        guard dataAcceptanceID == nil,case .player(let id) = saveOwner,let id,let editing else { return }
-        let fromScene = playerSaveContext == nil,ticket = UUID()
-        dataAcceptanceID = ticket
-        dataAcceptanceTask = Task { [weak self] in
+        guard !dataWork.accepting, case .player(let id) = saveOwner, let id, let editing else { return }
+        let fromScene = playerSaveContext == nil
+        dataWork.accept { [weak self] ticket in
             guard let self else { return }
-            defer { if dataAcceptanceID == ticket { dataAcceptanceID = nil; dataAcceptanceTask = nil } }
-            guard self.editing === editing,!closing,saveOwner == .player(id) else { return }
-            if fromScene { await entityTransform.savePlayer(in: self) }
-            else if players.chosen == id { await savePlayerData() }
+            guard dataWork.acceptsAcceptance(ticket), self.editing === editing, !closing, saveOwner == .player(id) else { return }
+            if fromScene { await entityTransform.savePlayer(in: self) } else if players.chosen == id { await savePlayerData() }
         }
     }
 
-    func recordPlayerChange(player: PlayerData,before: String,after: String,editing: EditingSession,title: String = "Move player",beforeValue: NBT? = nil) async {
+    func recordPlayerChange(player: PlayerData, before: String, after: String, editing: EditingSession, title: String = "Move player", beforeValue: NBT? = nil)
+        async
+    {
         let displayed = scenePlayer.displayed?.id == player.id
         let previous = beforeValue ?? player.player
-        let change: @MainActor (Bool,Bool) async throws -> Void = { [weak self,weak editing] forward,keepingDisplay in
-            guard let self,let editing,self.editing === editing,!closing,players.world == player.world,!players.busy,!players.hasPendingInput(for: player.id) else {
+        let change: @MainActor (Bool, Bool) async throws -> Void = { [weak self, weak editing] forward, keepingDisplay in
+            guard let self, let editing, self.editing === editing, !closing, players.world == player.world, !players.busy,
+                !players.hasPendingInput(for: player.id)
+            else {
                 throw WorldError.invalid("This player's document is no longer active")
             }
-            let expected = forward ? before : after,updated = forward ? after : before
+            let expected = forward ? before : after
+            let updated = forward ? after : before
             let value = try await players.worker.run { try SNBT.decode(updated).preservingEmptyListTypes(from: forward ? player.player : previous) }
-            guard self.editing === editing,!closing,players.world == player.world,!Task.isCancelled else { throw CancellationError() }
-            guard players.replaceDraft(player.id,expected: expected,text: updated,typeSource: value) else {
+            guard self.editing === editing, !closing, players.world == player.world, !Task.isCancelled else { throw CancellationError() }
+            guard players.replaceDraft(player.id, expected: expected, text: updated, typeSource: value) else {
                 throw WorldError.invalid("The player draft changed after this action; keep or reload those changes before using Undo")
             }
-            await updatePlayerDisplay(player.replacing(value),previouslyDisplayed: keepingDisplay ? false : displayed)
+            await updatePlayerDisplay(player.replacing(value), previouslyDisplayed: keepingDisplay ? false : displayed)
         }
-        editing.editHistory.recordPlayer(title+" · \(player.name)",identity: player.id,before: before,after: after,snapshot: { [weak self,weak editing] in
-            guard let self,let editing,self.editing === editing,!closing,players.world == player.world,!players.busy,!players.hasPendingInput(for: player.id) else { return nil }
-            return players.draftText(for: player.id)
-        },inspection: { [weak self,weak editing] text in
-            guard let self,let editing,self.editing === editing,!closing,players.world == player.world else { throw CancellationError() }
-            let value = try await players.worker.run { try SNBT.decode(text) }
-            guard self.editing === editing,!closing,players.world == player.world,let entity = ScenePlayerSession.makeEntity(player.replacing(value)) else { throw CancellationError() }
-            return entity
-        },selectiveChange: { try await change($0,true) }) { try await change($0,false) }
+        editing.editHistory.recordPlayer(
+            title + " · \(player.name)", identity: player.id, before: before, after: after,
+            snapshot: { [weak self, weak editing] in
+                guard let self, let editing, self.editing === editing, !closing, players.world == player.world, !players.busy,
+                    !players.hasPendingInput(for: player.id)
+                else { return nil }
+                return players.draftText(for: player.id)
+            },
+            available: { [weak self, weak editing] in
+                guard let self, let editing else { return false }
+                return self.editing === editing && !closing && players.world == player.world && !players.busy
+            },
+            inspection: { [weak self, weak editing] text in
+                guard let self, let editing, self.editing === editing, !closing, players.world == player.world else { throw CancellationError() }
+                let value = try await players.worker.run { try SNBT.decode(text) }
+                guard self.editing === editing, !closing, players.world == player.world, let entity = ScenePlayerSession.makeEntity(player.replacing(value))
+                else { throw CancellationError() }
+                return entity
+            }, selectiveChange: { try await change($0, true) }
+        ) { try await change($0, false) }
         editing.updateHistoryStatus()
     }
 
     func updatePlayerDisplay(_ player: PlayerData, previouslyDisplayed: Bool = false) async {
         guard previouslyDisplayed || scenePlayer.displayed?.id == player.id || scenePlayer.selected?.id == player.id else { return }
-        if player.dimension == dimensionID { showPlayer(player); await waitForPlayerGeometry() }
-        else { await hidePlayer() }
+        if player.dimension == dimensionID {
+            showPlayer(player)
+            await waitForPlayerGeometry()
+        } else {
+            await hidePlayer()
+        }
     }
 
     func savePlayerData() async {
-        guard let editing,let player = players.selected else { return }
+        guard let editing, let player = players.selected else { return }
         let saved = await players.save()
-        guard saved,self.editing === editing,!closing,players.world == player.world,
-              let current = players.players.first(where: { $0.id == player.id }) else { return }
+        guard saved, self.editing === editing, !closing, players.world == player.world,
+            let current = players.players.first(where: { $0.id == player.id })
+        else { return }
         if scenePlayer.displayed?.id == current.id || scenePlayer.selected?.id == current.id {
-            if current.dimension == dimensionID { showPlayer(current); await waitForPlayerGeometry() }
-            else { await hidePlayer() }
+            if current.dimension == dimensionID {
+                showPlayer(current)
+                await waitForPlayerGeometry()
+            } else {
+                await hidePlayer()
+            }
         }
     }
 
     func reloadPlayersDiscardingDrafts() async {
-        let revision = players.revision,editing = editing
+        let revision = players.revision
+        let editing = editing
         if players.hasUnsavedChanges {
             let alert = NSAlert()
             alert.messageText = "Discard all player drafts?"
             alert.informativeText = "Reload will discard unsaved changes for \(players.dirtyCount) players. Saved files will be read again."
-            alert.addButton(withTitle: "Discard and reload"); alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: "Discard and reload")
+            alert.addButton(withTitle: "Cancel")
             guard await dialogs.response(to: alert) == .alertFirstButtonReturn else { return }
         }
-        guard self.editing === editing,!closing,players.revision == revision else { return }
+        guard self.editing === editing, !closing, players.revision == revision else { return }
+        let owners = application.documentSessions.filter { $0.players === players }
+        let recorders = owners.compactMap(\.interactionHistory)
+        for recorder in recorders { recorder.beginSourceRead() }
+        defer { for recorder in recorders { recorder.endSourceRead() } }
         let loaded = await players.reload(discardingDrafts: true)
-        guard loaded,self.editing === editing,!closing else { return }
-        if !players.hasUnsavedChanges { editing?.editHistory.discardPlayerActions(); editing?.updateHistoryStatus() }
-        if let displayed = scenePlayer.displayed,let current = players.players.first(where: { $0.id == displayed.id }),!players.hasUnsavedChanges {
-            showPlayer(current); await waitForPlayerGeometry()
+        guard loaded, self.editing === editing, !closing else { return }
+        if !players.hasUnsavedChanges {
+            for owner in owners {
+                owner.editing?.editHistory.discardPlayerActions()
+                owner.editing?.updateHistoryStatus()
+            }
+        }
+        if let displayed = scenePlayer.displayed, let current = players.players.first(where: { $0.id == displayed.id }), !players.hasUnsavedChanges {
+            showPlayer(current)
+            await waitForPlayerGeometry()
         }
     }
 }

@@ -1,0 +1,101 @@
+{
+  "date": "2026-11-06",
+  "kind": "Product direction and selected architecture review",
+  "head": "df81c1e5db0da60b9d84a962fc7fff9b1dd4ccbb",
+  "working_tree": "Existing uncommitted work preserved; this review changes documentation only",
+  "product_intent": "Existing worlds and structure/pack authoring are equally important",
+  "scope": "Product routes and package dependencies; selected preparation, analysis, document, save, conversion and collection paths; not a line-by-line audit of all implementations",
+  "source_snapshot": {
+    "algorithm": "SHA-256 of UTF-8 json.dumps(path_to_sha256, sort_keys=True), using Python default JSON separators",
+    "sha256": "bfd3fc5bd79e2c4f9b064f9fac37a00a9b2ea1f9d3479c6ab74e8dbec3f45ddc",
+    "files": {
+      "Modules/Package.swift": "db35a807aa2f73f264f28d9ff145758018073af94349b6c1336e7de4e03cd25f",
+      "Modules/Engine/WorldModel/Sources/BlockClipboard.swift": "10df4e122a2282bf22772b59a4c5991bbc4eda5d9b5aee9b8cd2016738a6ac08",
+      "Modules/Engine/Document/Sources/PreparedDocumentEdit.swift": "6f5bcc19bb1640777ec487dfe20563fd332b69fb94d3958dc9c0b4a8cfae9815",
+      "Modules/Engine/Document/Sources/DocumentEditing.swift": "2c74bb3b2c7bcb2536f48372082fc7e36035a1ffc2b981781f86056029c324a2",
+      "Modules/Engine/Document/Sources/DocumentSave.swift": "c22fd9f10b901c842234b210bda82573aadd7a3081edcdcd3d8b281a5178e5ff",
+      "Modules/Engine/Document/Sources/DocumentBacking.swift": "0c05a8b71d4fbbbc9ea172720b4b7447d24041eef510f35c2a8980508711b136",
+      "Modules/Engine/Document/Tests/PreparedEditTests.swift": "7845b525a6a4985489ecb096bafc63094d7c20af3a430bb009d54aa6dc82ebc9",
+      "Modules/Engine/Voxel/Sources/PlacementAnalysis.swift": "4d8163d81dd4d1e3591745d90cb9bbada86327c1e81ef247addfb918d272ded0",
+      "Modules/Engine/Voxel/Sources/PlacementCleanup.swift": "b80d7879156dc2a8b910da65da191c38f1cc431f1f80349dd35b6ca3bdeb6dd7",
+      "Modules/Engine/Voxel/Sources/StructureAnalysis.swift": "00fc09d6a4c39f69c7f83ab81c0794c3a861f07c8ed32bf60ac2e5e0d755e307",
+      "Modules/Engine/Voxel/Sources/AestheticAnalysis.swift": "97fd09ae9b1a6aa74cbc23bd25bf0baddad35a09fc02a4fa312fa9f35f7f99b9",
+      "Modules/Engine/Voxel/Tests/PlacementPreparationTests.swift": "de2752f11ca8b112469f0433c164f977759e2688d835b217ebfcd54ddc92c5d8",
+      "Modules/Engine/Formats/Sources/StructureConversionLoss.swift": "0947a115ca7a6bc042dc1f91e1d40c3b6f80d1bcf0ceb3cc2c9135bff437a6d8",
+      "Modules/Engine/Formats/Sources/JavaHorizontalConnections.swift": "b2bff3817787ed541a1f96063050276b4f0aad8e50d46e3741507f5545d39826",
+      "Modules/Engine/WorldFiles/Sources/StructureConversion.swift": "019931de68b70363062a723182101084c4291b82b64d1fae8c29fd5b0e2242e2",
+      "Modules/Features/Batch/Sources/NativeBatch.swift": "823005a4204b6e17818ad37abe45c23d3d489e5f4ded98b1d377a2704979b3d4",
+      "Modules/Features/Editing/Sources/EditingExports.swift": "91d8e5d1cc70462b53c960f0777eff532dc5780a48cc74d7d4200ff09986d5f2",
+      "Modules/Features/Editing/Composition/SelectionEditor.swift": "6d15a706e25c22de928beb9f6239cd484af4a8244ed9558d585e72f1ab7148f9",
+      "Modules/Features/Workshop/Sources/StructureCollection.swift": "becc85d7b06f5189e2bde7f7e73a5817e7cfe4ef66080013887ed5ec875c4d60",
+      "Modules/Shell/Sources/App/EditorCommand.swift": "79070eef83b33a031ded98729967e1ed579d6edcb21b7947aebec5b4c8539bb6",
+      "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "d8983c18959d63afdc89213cbe4c2b424ae9ce76c13a1e52023ddcf8ca02eaef"
+    },
+    "unchanged_since_before_document_edits": true
+  },
+  "document_sha256": {
+    "docs/product/core.md": "1bef1afaf74257b2fbc70cb66d004122ed490ddb8324cc3b182311aa9cb66314",
+    "docs/proposals/2026-11-06-core-strengthening.md": "e9ef5a919fa4af8b86edd49dfa11bbaffeb9991e223f8fe460e4e5f3f6429cc2",
+    "docs/decisions/0427-durable-product-core.md": "53803767c116c8df86a5e1420bbe066ce86bff58c6c576c32cbb3c30e6b381ee",
+    "docs/product/README.md": "988d634643d57caa6b126404abb9c2c9dbec743bf91778e8cbfdb371b12b82b9",
+    "docs/proposals/README.md": "568336815271dd0b4d8317f807a3d749a5fef73214acbf5fd02ec3fea42f9e86",
+    "docs/architecture.md": "9e6d4440915493648caaac02ea896ac90beb604c2c81b02448f716dc9146babc",
+    "docs/plan.md": "eeb8a94de742a6a3daf57e23b748a6fb3548ee80d6520bf6239b42495a71ad66",
+    "docs/decisions/README.md": "aeee3a1e5c2fd56fc1933c44b2d6a3934010bb219773ce8999afe7ab230359fb"
+  },
+  "checks": [
+    {
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "tools/agent-map.py",
+        "--check"
+      ],
+      "pid": 29034,
+      "exit_code": 0,
+      "seconds": 0.117,
+      "output": "Passed"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "docs/product/core.md",
+        "docs/proposals/2026-11-06-core-strengthening.md",
+        "docs/decisions/0427-durable-product-core.md",
+        "docs/product/README.md",
+        "docs/proposals/README.md",
+        "docs/architecture.md",
+        "docs/plan.md",
+        "docs/decisions/README.md"
+      ],
+      "pid": 29035,
+      "exit_code": 0,
+      "seconds": 0.01,
+      "output": "Passed"
+    }
+  ],
+  "documentation_verification": {
+    "command": "Inline read-only verification of recorded source/document hashes, aggregate SHA-256, local Markdown link targets, whitespace and file/plan budgets",
+    "pid": 30776,
+    "exit_code": 0,
+    "source_files": 21,
+    "markdown_files": 8,
+    "local_link_targets": 570,
+    "plan_lines": 59,
+    "output": "Passed"
+  },
+  "quick_check": {
+    "command": [
+      "./dev",
+      "check",
+      "--quick"
+    ],
+    "status": "not_started_runner_busy",
+    "exit_code": 1,
+    "output": "Another dev run is active. Use ./dev status to inspect it."
+  },
+  "application_validation": "No application build, Swift tests, runtime launch, downloads or source-world writes in this documentation block",
+  "next_candidates": "Analyzer wording; one explicit preparation profile; concrete gaps in the two end-to-end routes. Implementation has not been selected."
+}

@@ -82,7 +82,9 @@ final class JigsawTemplateCompressionTests: XCTestCase {
     }
 
     private func gunzip(_ file: URL) throws -> Data {
-        let process = Process(), output = Pipe(), errors = Pipe()
+        let process = Process()
+        let output = Pipe()
+        let errors = Pipe()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/gzip")
         process.arguments = ["-dc", file.path]
         process.standardOutput = output

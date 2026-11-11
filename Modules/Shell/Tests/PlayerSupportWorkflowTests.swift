@@ -10,28 +10,33 @@ import XCTest
 
 @MainActor final class PlayerSupportWorkflowTests: XCTestCase {
     func testRejectedBackupKeepsUnacceptedInventoryInputAndProfileText() async throws {
-        let scenario = try PlayerSaveScenario(nested: true,rich: true); defer { scenario.remove() }
-        let players = PlayerSession(); players.world = scenario.world
+        let scenario = try PlayerSaveScenario(nested: true, rich: true)
+        defer { scenario.remove() }
+        let players = PlayerSession()
+        players.world = scenario.world
         await players.loadIfNeeded()
         let selected = await players.choose(scenario.player.id)
         XCTAssertTrue(selected)
-        let input = players.inventoryInput(for: scenario.player.id).editor(key: "Inventory",path: [],dataVersion: 3955)
-        let entries = try InventoryEditing.items(scenario.player.player,key: "Inventory")
-        input.choose(3,entries: Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!,$0) }))
+        let input = players.inventoryInput(for: scenario.player.id).editor(key: "Inventory", path: [], dataVersion: 3955)
+        let entries = try InventoryEditing.items(scenario.player.player, key: "Inventory")
+        input.choose(3, entries: Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!, $0) }))
         input.countText = "9"
         let text = players.text
         let folder = scenario.world.appendingPathComponent("backup")
-        try FileManager.default.createDirectory(at: folder,withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let file = folder.appendingPathComponent("level.dat")
         guard case .compound(var data) = scenario.player.player else { return XCTFail("Player compound") }
         data["UUID"] = .string("not-a-uuid")
-        let root = try NBTPath(components: [.key("Data"),.key("Player")]).replacing(in: scenario.player.root,with: .compound(data))
-        try Deflater.encode(NBTWriter.encode(root),gzip: true).write(to: file)
-        do { _ = try await players.applySupport(.restoreInventory(file,enderChest: false),for: scenario.player.id); XCTFail("A malformed backup was accepted") }
-        catch { XCTAssertTrue(error.localizedDescription.contains("UUID")) }
-        XCTAssertEqual(players.text,text)
-        XCTAssertEqual(input.countText,"9"); XCTAssertTrue(input.hasInputChanges)
-        XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
+        let root = try NBTPath(components: [.key("Data"), .key("Player")]).replacing(in: scenario.player.root, with: .compound(data))
+        try Deflater.encode(NBTWriter.encode(root), gzip: true).write(to: file)
+        do {
+            _ = try await players.applySupport(.restoreInventory(file, enderChest: false), for: scenario.player.id)
+            XCTFail("A malformed backup was accepted")
+        } catch { XCTAssertTrue(error.localizedDescription.contains("UUID")) }
+        XCTAssertEqual(players.text, text)
+        XCTAssertEqual(input.countText, "9")
+        XCTAssertTrue(input.hasInputChanges)
+        XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
     }
 
     func testMoveAndInventoryRecoveryUseDraftHistoryThenSaveOnlyTheSelectedProfile() async throws {
@@ -48,8 +53,11 @@ import XCTest
         session.showPlayer(scenario.player)
         await session.waitForPlayerGeometry()
         let destination = AsyncTestCheckpoint(PlayerDestination(position: SIMD3(-20.125, 82.5, 9.25), dimension: "minecraft:the_nether"))
-        let moved = await session.applyPlayerSupport(.move(destination.value), id: scenario.player.id)
-        XCTAssertTrue(moved, session.players.status)
+        var completed: [Bool] = []
+        XCTAssertTrue(session.requestPlayerSupport(.move(destination.value), id: scenario.player.id) { completed.append($0) })
+        XCTAssertFalse(session.requestPlayerSupport(.move(destination.value), id: scenario.player.id))
+        await session.dataWork.waitForAcceptance()
+        XCTAssertEqual(completed, [true], session.players.status)
         XCTAssertEqual(try SNBT.decode(session.players.text)["Dimension"], .string(destination.value.dimension))
         XCTAssertNil(session.scenePlayer.displayed)
         XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
@@ -152,11 +160,11 @@ import XCTest
         let previous = session.camera.position
         session.openPlayerDataEditor()
         await session.goToLastDeath(id: scenario.player.id)
-        try verifyDeathNavigation(session,scenario: scenario,previous: previous,draft: draft)
+        try verifyDeathNavigation(session, scenario: scenario, previous: previous, draft: draft)
         await session.shutdown()
     }
 
-    private func verifyDeathNavigation(_ session: DocumentSession,scenario: PlayerSaveScenario,previous: SIMD3<Double>,draft: String) throws {
+    private func verifyDeathNavigation(_ session: DocumentSession, scenario: PlayerSaveScenario, previous: SIMD3<Double>, draft: String) throws {
         XCTAssertTrue(session.showsScene)
         XCTAssertNotEqual(session.camera.position, previous)
         let toward = SIMD3<Double>(session.camera.forward) * 8

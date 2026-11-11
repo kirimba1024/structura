@@ -1,7 +1,6 @@
 import Document
 import Foundation
 import Meshing
-import Rendering
 import Voxel
 import WorldModel
 
@@ -10,7 +9,7 @@ import WorldModel
     package var invalidated: (() -> Void)?
     package var aligned: (() -> Void)?
     package var motionEnabled = true
-    package private(set) var preview: RenderPreview?
+    package private(set) var preview: PreparedPreview?
     package private(set) var degrees = 0.0
     package private(set) var active = false
     private var ending = false

@@ -1,8 +1,9 @@
-import Meshing
 import Assets
 import Concurrency
-import WorldModel
 import Foundation
+import MapsCore
+import Meshing
+import WorldModel
 
 package actor MapOverview {
     package static let surfacePreparationConcurrency = 2
@@ -10,16 +11,16 @@ package actor MapOverview {
     package let materials: MaterialLibrary
     package let tileCache = MapTileCache()
     package let rasterCache = MapHistoryCache()
-    package let compute = WorkPool(name: "Local surface",count: surfacePreparationConcurrency)
+    package let compute = WorkPool(name: "Local surface", count: surfacePreparationConcurrency)
     package let changed: @MainActor @Sendable () -> Void
     package let waitForNotice: @Sendable () async throws -> Void
-    private var localCenter = ColumnAddress(x: 0,z: 0)
+    private var localCenter = ColumnAddress(x: 0, z: 0)
     private var stopped = false
     package var surfaceRequestsAllowed: Bool { !stopped }
     package var surfaceTiles: MapSurfaceRetention
     package var historyTiles: [ColumnAddress: MapSurfaceSnapshot] { surfaceTiles.snapshots }
     package var historyRevision: UInt64 = 0
-    package var noticeTask: Task<Void,Never>?
+    package var noticeTask: Task<Void, Never>?
     package var surfaceSources: [ColumnAddress: MapSurfaceSource] = [:]
     package var surfaceQueuedAt: [ColumnAddress: Double] = [:]
     package var surfaceSourceOrder: [ColumnAddress] = []
@@ -28,26 +29,33 @@ package actor MapOverview {
     package var surfaceSourceActiveBytes = 0
     package var surfaceSourceActiveCount = 0
     package var surfaceSourceSignatures: [ColumnAddress: MapSurfaceSource.Signature] = [:]
-    package var surfaceSourceTask: Task<Void,Never>?
+    package var surfaceSourceTask: Task<Void, Never>?
     package var surfaceSourceMetrics = MapSurfaceSourceMetrics()
+    private(set) var reportSurfaceIssue: @Sendable (MapIssue?) async -> Void = { _ in }
     package var lastMissingColumns = 0
     package var lastMissingSources = 0
 
     package func statistics() -> MapHistoryMetrics {
-        MapHistoryMetrics(columns: surfaceTiles.count,bytes: surfaceTiles.activeBytes,revision: historyRevision,
-            missingColumns: lastMissingColumns,missingKnownColumns: lastMissingSources,source: cachedSurfaceStatistics(),raster: rasterCache.statistics,
+        MapHistoryMetrics(
+            columns: surfaceTiles.count, bytes: surfaceTiles.activeBytes, revision: historyRevision,
+            missingColumns: lastMissingColumns, missingKnownColumns: lastMissingSources, source: cachedSurfaceStatistics(), raster: rasterCache.statistics,
             retained: surfaceTiles.statistics)
     }
 
-    package init(store: WorldStore,materials: MaterialLibrary,surfaceByteLimit: Int = 256 << 20,changed: @escaping @MainActor @Sendable () -> Void = {}) {
-        self.init(store: store,materials: materials,surfaceByteLimit: surfaceByteLimit,
-                  waitForNotice: { try await Task.sleep(for: .milliseconds(200)) },changed: changed)
+    package init(store: WorldStore, materials: MaterialLibrary, surfaceByteLimit: Int = 256 << 20, changed: @escaping @MainActor @Sendable () -> Void = {}) {
+        self.init(
+            store: store, materials: materials, surfaceByteLimit: surfaceByteLimit,
+            waitForNotice: { try await Task.sleep(for: .milliseconds(200)) }, changed: changed)
     }
 
-    package init(store: WorldStore,materials: MaterialLibrary,surfaceByteLimit: Int = 256 << 20,
-                 waitForNotice: @escaping @Sendable () async throws -> Void,
-                 changed: @escaping @MainActor @Sendable () -> Void = {}) {
-        self.store = store; self.materials = materials; self.changed = changed
+    package init(
+        store: WorldStore, materials: MaterialLibrary, surfaceByteLimit: Int = 256 << 20,
+        waitForNotice: @escaping @Sendable () async throws -> Void,
+        changed: @escaping @MainActor @Sendable () -> Void = {}
+    ) {
+        self.store = store
+        self.materials = materials
+        self.changed = changed
         self.waitForNotice = waitForNotice
         surfaceTiles = MapSurfaceRetention(byteLimit: surfaceByteLimit)
     }
@@ -59,11 +67,15 @@ package actor MapOverview {
         discardSurfaceRequests(in: Set(surfaceSourceSignatures.keys.filter { !containsLocally($0) }))
     }
 
-    package func containsLocally(_ address: ColumnAddress) -> Bool {
-        abs(address.x-localCenter.x) <= TerrainRange.chunks+2 && abs(address.z-localCenter.z) <= TerrainRange.chunks+2
+    func reportSurfaceIssues(_ handler: @escaping @Sendable (MapIssue?) async -> Void) {
+        reportSurfaceIssue = handler
     }
 
-    package func distanceFromCenter(_ address: ColumnAddress) -> Int { abs(address.x-localCenter.x)+abs(address.z-localCenter.z) }
+    package func containsLocally(_ address: ColumnAddress) -> Bool {
+        abs(address.x - localCenter.x) <= TerrainRange.chunks + 2 && abs(address.z - localCenter.z) <= TerrainRange.chunks + 2
+    }
+
+    package func distanceFromCenter(_ address: ColumnAddress) -> Int { abs(address.x - localCenter.x) + abs(address.z - localCenter.z) }
 
     package func waitUntilIdle() async { while let task = surfaceSourceTask { await task.value } }
 

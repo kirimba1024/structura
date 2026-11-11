@@ -1,0 +1,1035 @@
+{
+  "date_local": "2026-11-10",
+  "block": "RAILS06-08",
+  "status": "closed_automatic",
+  "result": "NSSplitViewController owns the permanent right pane. The real primary NSView width drives rendering, framing and picking.",
+  "scope": [
+    "World Surface plus two cross-sections and Isolate's six existing local projections use hosted SwiftUI at 240–480 pt, initially 320 pt.",
+    "Persist actual width with WorkspacePreferences; hide/show and Map/Isolate/return restore it. Map and Atlas collapse the right item; Jigsaw has no permanent pane.",
+    "Keep transient left forms and spatial controls inside the primary viewport.",
+    "Remove the old right-panel subtraction from frame visibleArea, controls and framing; retain camera values and document/source contents.",
+    "Forward the outer SwiftUI environment to both hosts and clear resize observation/host contents on dismantle."
+  ],
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "baseline": "Exact working files captured before this block; inherited changes are excluded from the incremental patch.",
+    "before_sha256": "82ca435e02d0f41e4a3ef7c93683e95d3e6a429693b113ed1d253ad2483b0cf0",
+    "sha256": "3333a54fe4d91745fbde26035166731ce7339e4462aeb9bf420f3f553558f518",
+    "patch": {
+      "path": "measurements/native-pane-2026-11-10.patch",
+      "bytes": 57460,
+      "sha256": "0426ec647cc6f1e82076a61e571fe10758ecf239e1a58a3fb4b58340bf01d000",
+      "reverse_check": "passed against final working files, without changing them"
+    },
+    "files": [
+      {
+        "path": "Modules/Shell/Sources/App/WorkspaceView.swift",
+        "changed": true,
+        "before_sha256": "7a5f3f90bfc28afe0ee2b5a39da82f2ccbbbbd37e37876d4661798406d2b2a81",
+        "after_sha256": "17cce14ad7e53eec9618ef2e87b69e9a53dbc4a1ef03a99be918a82618c28448",
+        "before_bytes": 5977,
+        "after_bytes": 6654,
+        "diff_bytes": 4052
+      },
+      {
+        "path": "Modules/Shell/Sources/App/WorkspaceOverlays.swift",
+        "changed": true,
+        "before_sha256": "1f8b059139cb8141d90cbe7d3e1901e096e9a089b7d5c8fcc9cf85e4e820a993",
+        "after_sha256": "18ef11c7d4dec496aac3f82bde1a25f24835a18a11353cbb79612885ede07540",
+        "before_bytes": 8879,
+        "after_bytes": 8180,
+        "diff_bytes": 3975
+      },
+      {
+        "path": "Modules/Shell/Sources/App/WorkspacePreferences.swift",
+        "changed": true,
+        "before_sha256": "5fddc18126737b9393e4a502e2258d0cf22565e61a5c07d7c8b12f54acecfe6f",
+        "after_sha256": "4edbe01d9fa8938fe5eff18eea16694723f96ef58d67a5f4dd6a746229fa677b",
+        "before_bytes": 5773,
+        "after_bytes": 6213,
+        "diff_bytes": 1056
+      },
+      {
+        "path": "Modules/Shell/Sources/App/DocumentSession.swift",
+        "changed": true,
+        "before_sha256": "42ac7bb1636c820aa7489192ff6e82b2bd179c495392db6e6b5d4cb569ea586f",
+        "after_sha256": "a3e47f48bb7f69cc49fe25403ef9e00510c8c644cd279576afcb38fe6ab4de94",
+        "before_bytes": 75459,
+        "after_bytes": 75398,
+        "diff_bytes": 1065
+      },
+      {
+        "path": "Modules/Shell/Sources/App/MetalViewport.swift",
+        "changed": true,
+        "before_sha256": "89bd409720bc0812fbe89380610c3cd6e339203df0b7c20178a6b3b4a2fdc5cb",
+        "after_sha256": "ea483d6d97cdd43efb2edbbf9d70c15210fbaaa991d5ea92db0e75f64aa689a5",
+        "before_bytes": 56731,
+        "after_bytes": 56538,
+        "diff_bytes": 1920
+      },
+      {
+        "path": "Modules/Features/Maps/Composition/WorkspaceMaps.swift",
+        "changed": true,
+        "before_sha256": "da1027ff2575dd54df835adff633cae1a15e3c103ebbcdccc5c182dfe1c3becc",
+        "after_sha256": "9333ed37f1ee1360ea088e1daa91b836a2c062924b9a8e7b7e69b25eefdc9526",
+        "before_bytes": 1484,
+        "after_bytes": 1627,
+        "diff_bytes": 2305
+      },
+      {
+        "path": "Modules/Features/Maps/Composition/MapPanel.swift",
+        "changed": true,
+        "before_sha256": "394d325914a1d2045c43f357e5a9779b349a9944f69381444997c68489a4db41",
+        "after_sha256": "aec5deb41c6a028d3af225615f03922812f88290e8881757821932af88439557",
+        "before_bytes": 19074,
+        "after_bytes": 19096,
+        "diff_bytes": 810
+      },
+      {
+        "path": "Modules/Features/Analysis/Composition/IsolateProjectionPanel.swift",
+        "changed": true,
+        "before_sha256": "4fed508c8d1b57a902a6c3aa653d5324b6e799dd8001f8ee996b7646f2a49856",
+        "after_sha256": "2be9e9e919d182b5934ec56f35dd1e4e1dcaf5bc1a580b99ef17df9933f04ca0",
+        "before_bytes": 11715,
+        "after_bytes": 11737,
+        "diff_bytes": 1064
+      },
+      {
+        "path": "Modules/Shell/Tests/WorkspaceToolDockTests.swift",
+        "changed": true,
+        "before_sha256": "4e69c5a93b246bcdb8e0fbde6ab32e9646ce175c3ec12fa10a3a83b128da7e7f",
+        "after_sha256": "0b6cd9fbff8d638378f0dfe690da66d0cf414b64d0ce01cabc35973d8aa4aae2",
+        "before_bytes": 73230,
+        "after_bytes": 74271,
+        "diff_bytes": 8108
+      },
+      {
+        "path": "Modules/Shell/Tests/InterfaceTests.swift",
+        "changed": true,
+        "before_sha256": "4cd598da4de2491c54fd7e1ea0a2c41a59218e2cd332c09dd138360ac3d3d2e8",
+        "after_sha256": "dd57d9396768163022e84de148c2c8da0cda0fb7ee01f6c69540e98f85446056",
+        "before_bytes": 198711,
+        "after_bytes": 199268,
+        "diff_bytes": 1484
+      },
+      {
+        "path": "Modules/Shell/Tests/IsolatedWorkspaceChromeTests.swift",
+        "changed": true,
+        "before_sha256": "c3f1ca9de1c3468a5e7e9ba01cbc11d149da14e9e7446990d5c3a26d8aa9e05e",
+        "after_sha256": "6642eeb6512791f33473222f1ffadfae719a8f3516eecf1ed16550ea7eea5205",
+        "before_bytes": 9802,
+        "after_bytes": 9806,
+        "diff_bytes": 638
+      },
+      {
+        "path": "Modules/Shell/Tests/GoToFramingTests.swift",
+        "changed": true,
+        "before_sha256": "158da9675b9542ad9637689ddcfcf2d381db99ef846120a795b81d06636ab131",
+        "after_sha256": "e7628ba0f88a4781c336bab9b1e0a31fd07444bafc997ee3ac81db30f471469a",
+        "before_bytes": 8705,
+        "after_bytes": 8770,
+        "diff_bytes": 1598
+      },
+      {
+        "path": "Modules/Shell/Tests/PreferencesTests.swift",
+        "changed": true,
+        "before_sha256": "24020074b76bfa9e892ba7d85303a77c9d520bd731bdfb65ce365e777caee2eb",
+        "after_sha256": "553a74c5cb9fd0e326ff42df353b05691e827ed6a2cbcbbf4468f667b94c133a",
+        "before_bytes": 21528,
+        "after_bytes": 22662,
+        "diff_bytes": 1568
+      },
+      {
+        "path": "Modules/Shell/Sources/App/WorkspaceSplitView.swift",
+        "changed": true,
+        "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_sha256": "9202bf21d24a49b7272d76efeae96a3bbb88fbf6a9893be71a092d61d353e52b",
+        "before_bytes": 0,
+        "after_bytes": 4947,
+        "diff_bytes": 5147
+      },
+      {
+        "path": "Modules/Shell/Tests/NativeWorkspaceSplitTests.swift",
+        "changed": true,
+        "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_sha256": "e85f565dd9fd431b224ae78d5ce9225653a596efb35d53da63448562a5cc1fe0",
+        "before_bytes": 0,
+        "after_bytes": 6437,
+        "diff_bytes": 6656
+      },
+      {
+        "path": "Modules/Shell/Tests/NativeWorkspacePaneTests.swift",
+        "changed": true,
+        "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_sha256": "850f5dd8f82885a2b0954c4192a889b87ab4c788c01f86860352673d560e5e74",
+        "before_bytes": 0,
+        "after_bytes": 13775,
+        "diff_bytes": 14115
+      }
+    ]
+  },
+  "verification": {
+    "initial_layout_trial": {
+      "command": "test NativeWorkspaceSplitTests",
+      "status": "failed",
+      "pid": 2538,
+      "source_sha256": "2f9e5838a2f24e58e42e0a9d63e9e0a85dc3856e714d4a9bc357a021843cc539",
+      "directory": "<PROJECT>/build/dev/runs/20261109T232359.453167Z-0cbd48",
+      "seconds": 47.17,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261109T232359.453167Z-0cbd48/debug.xcresult",
+            "-only-testing:StructuraTests/NativeWorkspaceSplitTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261109T232359.453167Z-0cbd48/tests.log",
+          "storage": {
+            "free_bytes": 151825305600,
+            "build_bytes": 14655983616,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 2564,
+          "seconds": 46.83,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 2,
+            "passedTests": 0,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqualWithAccuracy failed: (\"240.0\") is not equal to (\"420.0\") +/- (\"0.5\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "NativeWorkspaceSplitTests/testNativeDividerResizesWithinThePanelBudgetAndReportsItsActualWidth()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeWorkspaceSplitTests/testNativeDividerResizesWithinThePanelBudgetAndReportsItsActualWidth",
+                "testName": "testNativeDividerResizesWithinThePanelBudgetAndReportsItsActualWidth()"
+              },
+              {
+                "failureText": "XCTAssertEqualWithAccuracy failed: (\"240.0\") is not equal to (\"320.0\") +/- (\"0.5\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "NativeWorkspaceSplitTests/testNativePaneStartsAtPreferredWidthAndRemembersItAcrossHideAndWindowResize()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeWorkspaceSplitTests/testNativePaneStartsAtPreferredWidthAndRemembersItAcrossHideAndWindowResize",
+                "testName": "testNativePaneStartsAtPreferredWidthAndRemembersItAcrossHideAndWindowResize()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "native_layout_debug": {
+      "command": "test NativeWorkspaceSplitTests",
+      "status": "passed",
+      "pid": 3161,
+      "source_sha256": "71ff728c2deb6ac7f47a54aaca5a35eef39cb77d76616b9db5ef10237caf17f6",
+      "directory": "<PROJECT>/build/dev/runs/20261109T235537.076236Z-89d9fa",
+      "seconds": 11.92,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261109T235537.076236Z-89d9fa/debug.xcresult",
+            "-only-testing:StructuraTests/NativeWorkspaceSplitTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261109T235537.076236Z-89d9fa/tests.log",
+          "storage": {
+            "free_bytes": 151075033088,
+            "build_bytes": 14950744064,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 3171,
+          "seconds": 11.622,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261109T235537.076236Z-89d9fa/debug.xcresult"
+        }
+      ]
+    },
+    "targeted_debug": {
+      "command": "test NativeWorkspaceSplitTests NativeWorkspacePaneTests PreferencesTests",
+      "status": "passed",
+      "pid": 3632,
+      "source_sha256": "bcac19aeb4af2c78da2fde12fad11e611a6e1ff747cc7aeff343da26f73b87ac",
+      "directory": "<PROJECT>/build/dev/runs/20261110T000801.385451Z-a55139",
+      "seconds": 24.423,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T000801.385451Z-a55139/debug.xcresult",
+            "-only-testing:StructuraTests/NativeWorkspacePaneTests",
+            "-only-testing:StructuraTests/NativeWorkspaceSplitTests",
+            "-only-testing:StructuraTests/PreferencesTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T000801.385451Z-a55139/tests.log",
+          "storage": {
+            "free_bytes": 151287226368,
+            "build_bytes": 14729412608,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 3643,
+          "seconds": 24.126,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 20,
+            "passedTests": 20,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T000801.385451Z-a55139/debug.xcresult"
+        }
+      ]
+    },
+    "integration_debug": [
+      {
+        "command": "test NativeWorkspaceSplitTests NativeWorkspacePaneTests PreferencesTests/testSidebarWidthRestoresAndClampsWithoutChangingOtherPreferences",
+        "status": "passed",
+        "pid": 3511,
+        "source_sha256": "0a31e8c22276bd3e82d48220b2c4a1babc91dd2c443ea6c0ecf9d1ea9125f7a8",
+        "directory": "<PROJECT>/build/dev/runs/20261110T000355.859495Z-5404c1",
+        "seconds": 47.325,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261110T000355.859495Z-5404c1/debug.xcresult",
+              "-only-testing:StructuraTests/NativeWorkspacePaneTests",
+              "-only-testing:StructuraTests/NativeWorkspaceSplitTests",
+              "-only-testing:StructuraTests/PreferencesTests/testSidebarWidthRestoresAndClampsWithoutChangingOtherPreferences",
+              "test"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261110T000355.859495Z-5404c1/tests.log",
+            "storage": {
+              "free_bytes": 151215730688,
+              "build_bytes": 14802636800,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 3523,
+            "seconds": 47.023,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 4,
+              "passedTests": 4,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T000355.859495Z-5404c1/debug.xcresult"
+          }
+        ]
+      },
+      {
+        "command": "test NativeWorkspaceSplitTests",
+        "status": "passed",
+        "pid": 3767,
+        "source_sha256": "a717c076bc4892c0c28adf7fbf322e60afca5839b4085f9b11fab017d919d32c",
+        "directory": "<PROJECT>/build/dev/runs/20261110T001127.990675Z-68ae02",
+        "seconds": 9.932,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261110T001127.990675Z-68ae02/debug.xcresult",
+              "-only-testing:StructuraTests/NativeWorkspaceSplitTests",
+              "test"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261110T001127.990675Z-68ae02/tests.log",
+            "storage": {
+              "free_bytes": 151287152640,
+              "build_bytes": 14655483904,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 3777,
+            "seconds": 9.636,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 3,
+              "passedTests": 3,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T001127.990675Z-68ae02/debug.xcresult"
+          }
+        ]
+      }
+    ],
+    "broad_debug": {
+      "command": "test chrome NativeWorkspaceSplitTests NativeWorkspacePaneTests NativeWorkspaceToolbarTests NativeWorkspaceToolbarLifetimeTests InterfaceTests SelectionPreviewRegressionTests GoToFramingTests PreferencesTests MapViewportTests MapMiniViewportTests IsolateRoomRenderingTests VolumeOverlayRenderingTests",
+      "status": "failed",
+      "pid": 3823,
+      "source_sha256": "a717c076bc4892c0c28adf7fbf322e60afca5839b4085f9b11fab017d919d32c",
+      "directory": "<PROJECT>/build/dev/runs/20261110T001243.218198Z-4d5572",
+      "seconds": 385.169,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T001243.218198Z-4d5572/debug.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/GoToFramingTests",
+            "-only-testing:StructuraTests/InspectorPresentationTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/IsolateRoomRenderingTests",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/MapMiniViewportTests",
+            "-only-testing:StructuraTests/MapViewportTests",
+            "-only-testing:StructuraTests/NativeWorkspacePaneTests",
+            "-only-testing:StructuraTests/NativeWorkspaceSplitTests",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarLifetimeTests",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+            "-only-testing:StructuraTests/PreferencesTests",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+            "-only-testing:StructuraTests/SelectionPreviewRegressionTests",
+            "-only-testing:StructuraTests/VolumeOverlayRenderingTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261110T001243.218198Z-4d5572/tests.log",
+          "storage": {
+            "free_bytes": 151285272576,
+            "build_bytes": 14655479808,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 3834,
+          "seconds": 384.833,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 181,
+            "passedTests": 175,
+            "failedTests": 5,
+            "skippedTests": 1,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"(719.0, 684.0)\") is not equal to (\"(1040.0, 684.0)\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 39,
+                "testIdentifierString": "InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight",
+                "testName": "testDraftContextNeverAddsABannerOrChangesTheCanvasHeight()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 10,
+                "testIdentifierString": "GoToFramingTests/testEnclosedTargetKeepsTheCameraUntilLayerRevealsIt()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/GoToFramingTests/testEnclosedTargetKeepsTheCameraUntilLayerRevealsIt",
+                "testName": "testEnclosedTargetKeepsTheCameraUntilLayerRevealsIt()"
+              },
+              {
+                "failureText": "XCTAssertEqualWithAccuracy failed: (\"520.0\") is not equal to (\"360.0\") +/- (\"0.5\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 173,
+                "testIdentifierString": "WorkspaceToolDockTests/testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows",
+                "testName": "testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 13,
+                "testIdentifierString": "GoToFramingTests/testSearchChoosesTheClearSideOfAWallAndKeepsCursorAndSelection()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/GoToFramingTests/testSearchChoosesTheClearSideOfAWallAndKeepsCursorAndSelection",
+                "testName": "testSearchChoosesTheClearSideOfAWallAndKeepsCursorAndSelection()"
+              },
+              {
+                "failureText": "XCTAssertEqualWithAccuracy failed: (\"359.5\") is not equal to (\"520.0\") +/- (\"1.0\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 176,
+                "testIdentifierString": "WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls",
+                "testName": "testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "debug_followup": {
+      "command": "test GoToFramingTests InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight WorkspaceToolDockTests/testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls",
+      "status": "failed",
+      "pid": 3981,
+      "source_sha256": "6cb14ba087d252ed0ee8521f754c17b077eea5c3d7c6e79f4392c1cc07dfa53d",
+      "directory": "<PROJECT>/build/dev/runs/20261110T002211.675925Z-a472fd",
+      "seconds": 54.396,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T002211.675925Z-a472fd/debug.xcresult",
+            "-only-testing:StructuraTests/GoToFramingTests",
+            "-only-testing:StructuraTests/InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261110T002211.675925Z-a472fd/tests.log",
+          "storage": {
+            "free_bytes": 151135031296,
+            "build_bytes": 14737580032,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 3992,
+          "seconds": 54.036,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 7,
+            "passedTests": 6,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqualWithAccuracy failed: (\"550.4999899864197\") is not equal to (\"390.0\") +/- (\"0.5\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 6,
+                "testIdentifierString": "WorkspaceToolDockTests/testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows",
+                "testName": "testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "corrected_debug": {
+      "command": "test NativeWorkspacePaneTests GoToFramingTests InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight WorkspaceToolDockTests/testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls",
+      "status": "passed",
+      "pid": 4179,
+      "source_sha256": "e0abda4876a692c1f43493f8f87edfff5f6292a7d8756505ce5cecacc7821423",
+      "directory": "<PROJECT>/build/dev/runs/20261110T002641.511018Z-938f1b",
+      "seconds": 63.476,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T002641.511018Z-938f1b/debug.xcresult",
+            "-only-testing:StructuraTests/GoToFramingTests",
+            "-only-testing:StructuraTests/InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight",
+            "-only-testing:StructuraTests/NativeWorkspacePaneTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T002641.511018Z-938f1b/tests.log",
+          "storage": {
+            "free_bytes": 150983229440,
+            "build_bytes": 14812995584,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 4190,
+          "seconds": 63.174,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T002641.511018Z-938f1b/debug.xcresult"
+        }
+      ]
+    },
+    "minimum_height_debug": {
+      "command": "test NativeWorkspacePaneTests/testResizingAndHideRestoreUseTheActualViewportWithoutChangingTheDocumentOrCamera NativeWorkspacePaneTests/testFullMapAndIsolateRestoreTheSamePanelWidthAndKeepTheSources",
+      "status": "passed",
+      "pid": 4272,
+      "source_sha256": "3333a54fe4d91745fbde26035166731ce7339e4462aeb9bf420f3f553558f518",
+      "directory": "<PROJECT>/build/dev/runs/20261110T002841.482425Z-96f2df",
+      "seconds": 28.397,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T002841.482425Z-96f2df/debug.xcresult",
+            "-only-testing:StructuraTests/NativeWorkspacePaneTests/testFullMapAndIsolateRestoreTheSamePanelWidthAndKeepTheSources",
+            "-only-testing:StructuraTests/NativeWorkspacePaneTests/testResizingAndHideRestoreUseTheActualViewportWithoutChangingTheDocumentOrCamera",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T002841.482425Z-96f2df/tests.log",
+          "storage": {
+            "free_bytes": 150972694528,
+            "build_bytes": 14819139584,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 4282,
+          "seconds": 28.096,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T002841.482425Z-96f2df/debug.xcresult"
+        }
+      ]
+    },
+    "release": {
+      "command": "test chrome NativeWorkspaceSplitTests NativeWorkspacePaneTests NativeWorkspaceToolbarTests NativeWorkspaceToolbarLifetimeTests InterfaceTests SelectionPreviewRegressionTests GoToFramingTests PreferencesTests MapViewportTests MapMiniViewportTests IsolateRoomRenderingTests VolumeOverlayRenderingTests --configuration Release",
+      "status": "passed",
+      "pid": 4340,
+      "source_sha256": "3333a54fe4d91745fbde26035166731ce7339e4462aeb9bf420f3f553558f518",
+      "directory": "<PROJECT>/build/dev/runs/20261110T002924.301349Z-4fcde4",
+      "seconds": 503.318,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T002924.301349Z-4fcde4/release.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/GoToFramingTests",
+            "-only-testing:StructuraTests/InspectorPresentationTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/IsolateRoomRenderingTests",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/MapMiniViewportTests",
+            "-only-testing:StructuraTests/MapViewportTests",
+            "-only-testing:StructuraTests/NativeWorkspacePaneTests",
+            "-only-testing:StructuraTests/NativeWorkspaceSplitTests",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarLifetimeTests",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+            "-only-testing:StructuraTests/PreferencesTests",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+            "-only-testing:StructuraTests/SelectionPreviewRegressionTests",
+            "-only-testing:StructuraTests/VolumeOverlayRenderingTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T002924.301349Z-4fcde4/tests.log",
+          "storage": {
+            "free_bytes": 151028051968,
+            "build_bytes": 14744535040,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 4350,
+          "seconds": 502.945,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 181,
+            "passedTests": 180,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T002924.301349Z-4fcde4/release.xcresult"
+        }
+      ]
+    },
+    "asan": {
+      "command": "test NativeWorkspaceSplitTests NativeWorkspacePaneTests NativeWorkspaceToolbarLifetimeTests --asan",
+      "status": "passed",
+      "pid": 4506,
+      "source_sha256": "3333a54fe4d91745fbde26035166731ce7339e4462aeb9bf420f3f553558f518",
+      "directory": "<PROJECT>/build/dev/runs/20261110T003812.345699Z-1ed3ba",
+      "seconds": 93.834,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T003812.345699Z-1ed3ba/debug-asan.xcresult",
+            "-only-testing:StructuraTests/NativeWorkspacePaneTests",
+            "-only-testing:StructuraTests/NativeWorkspaceSplitTests",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarLifetimeTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T003812.345699Z-1ed3ba/tests.log",
+          "storage": {
+            "free_bytes": 150927892480,
+            "build_bytes": 14740893696,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 4514,
+          "seconds": 93.533,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T003812.345699Z-1ed3ba/debug-asan.xcresult"
+        }
+      ]
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 4664,
+      "source_sha256": "3333a54fe4d91745fbde26035166731ce7339e4462aeb9bf420f3f553558f518",
+      "directory": "<PROJECT>/build/dev/runs/20261110T004002.697244Z-f5fca5",
+      "seconds": 51.583,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T004002.697244Z-f5fca5/repository-policy.log",
+          "pid": 4670,
+          "seconds": 0.031,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T004002.697244Z-f5fca5/source-format.log",
+          "pid": 4672,
+          "seconds": 26.981,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T004002.697244Z-f5fca5/architecture.log",
+          "pid": 6083,
+          "seconds": 6.692,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T004002.697244Z-f5fca5/module-map.log",
+          "pid": 6087,
+          "seconds": 0.136,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T004002.697244Z-f5fca5/tool-tests.log",
+          "pid": 6090,
+          "seconds": 17.552,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    }
+  },
+  "findings": [
+    "A sidebar-style split item with excessive holding priority prevented native resizing. The final normal split item uses Auto Layout width priority 300 and holding priority 260, below the native drag constraint.",
+    "Ignore AppKit's intermediate minimum width until the desired width is restored, avoiding an accidental persistent 240 pt during attach/unhide.",
+    "The broad Debug run had 175 passes, five failures and one opt-in skip. Failures were old whole-window/fixed-320 geometry assumptions and two UI-history-vs-content-history assertions from the pre-0446 contract. All affected scenarios passed in the 10-case follow-up; the minimum-height additions then passed separately.",
+    "The viewport test performs a real NSView hit test and mouseDown/mouseUp with window coordinates at 240/420/480 pt. It selects the expected off-center block without document dirtiness or source writes.",
+    "Width changes, hide/show and window resize preserve camera and selection. Offscreen Map/Isolate transitions restore the same width; prefs restore/clamp independently of other preferences.",
+    "The initial Isolate snapshot had the natural content height after a root/toolbar replacement. Explicitly setting the required 1040×480 content size verified the compact three-column layout; 1440×900 uses two columns."
+  ],
+  "artifacts": [
+    {
+      "path": "measurements/native-pane-2026-11-10/world-1040x600-pane-240.png",
+      "bytes": 42823,
+      "sha256": "59a8da8423cf4aee32b8a017a90bbe522fc46aa67392709837eb167a65e02e0b",
+      "pixels": [
+        480,
+        1200
+      ],
+      "scale": 2,
+      "scope": "Offscreen native hosted right pane; MapMetalView raster inserted for bitmap capture, Isolate uses its normal six projection images."
+    },
+    {
+      "path": "measurements/native-pane-2026-11-10/world-1440x900-pane-480.png",
+      "bytes": 81572,
+      "sha256": "735e10ff251a8071598c39375e56e61284128b6e23f9d69a12de6767e96cbaa1",
+      "pixels": [
+        960,
+        1800
+      ],
+      "scale": 2,
+      "scope": "Offscreen native hosted right pane; MapMetalView raster inserted for bitmap capture, Isolate uses its normal six projection images."
+    },
+    {
+      "path": "measurements/native-pane-2026-11-10/isolate-1040x480-pane-240.png",
+      "bytes": 85169,
+      "sha256": "315d919b176d92cac0ea44096b34c2fb1caa771ad92be64997b52c499507efb5",
+      "pixels": [
+        480,
+        960
+      ],
+      "scale": 2,
+      "scope": "Offscreen native hosted right pane; MapMetalView raster inserted for bitmap capture, Isolate uses its normal six projection images."
+    },
+    {
+      "path": "measurements/native-pane-2026-11-10/isolate-1440x900-pane-480.png",
+      "bytes": 128376,
+      "sha256": "a34289f3808adc5c01b612a4f524818d4ac7f398274de7a271484bc44dfefb4b",
+      "pixels": [
+        960,
+        1800
+      ],
+      "scale": 2,
+      "scope": "Offscreen native hosted right pane; MapMetalView raster inserted for bitmap capture, Isolate uses its normal six projection images."
+    }
+  ],
+  "resources": {
+    "discarded_png_count": 31,
+    "discarded_bytes": 5663294,
+    "retention": "Four unique PNGs moved out of build; no source tree copies, downloads, user-world writes or visible windows.",
+    "before": {
+      "free_kib": 147200000,
+      "build_kib": 14465480
+    }
+  },
+  "boundaries": [
+    "This block verifies automated offscreen behavior, not live pointer dragging, divider keyboard navigation, focus or VoiceOver.",
+    "The whole broad Debug set was not rerun after correcting the legacy assertions. Corrected methods and new minimum-height checks were rerun; the full selected set is run in Release.",
+    "Map/Atlas collapse uses the same boolean path. The integration fixture exercised expanded Map, Isolate and return; no live whole-world Atlas session is claimed.",
+    "No frame-rate, energy or GPU speedup is claimed."
+  ]
+}

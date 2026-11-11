@@ -1,4 +1,5 @@
 import Assets
+import Formats
 import Foundation
 import TestSupport
 import WorldModel
@@ -9,6 +10,17 @@ import simd
 
 final class EndermanCarriedBlockTests: XCTestCase {
     private struct NativeLayer: Decodable { let endermanCarriedBlockTransform: [Float] }
+
+    func testCarriedBlockDefaultsUseThePreparedCatalogAndKeepExplicitProperties() {
+        let catalog = BlockCatalog(
+            version: "prepared", dataVersion: 3955,
+            blocks: ["minecraft:grass_block": .init(defaults: ["snowy": "true"], properties: ["snowy": ["false", "true"]])])
+        let saved = NBT.compound(["Name": .string("minecraft:grass_block")])
+        XCTAssertEqual(EndermanPose.block(saved, catalog: catalog)?.properties, ["snowy": "true"])
+        let explicit = NBT.compound(["Name": .string("minecraft:grass_block"), "Properties": .compound(["snowy": .string("false")])])
+        XCTAssertEqual(EndermanPose.block(explicit, catalog: catalog)?.properties, ["snowy": "false"])
+        XCTAssertNil(EndermanPose.block(.compound(["Name": .string("example:unknown")]), catalog: catalog))
+    }
 
     func testCarriedBlockLayerMatchesNativeRendererAtDifferentSavedYaws() throws {
         let materials = try TestResources.java1211Materials()
@@ -94,12 +106,22 @@ final class EndermanCarriedBlockTests: XCTestCase {
             let plain = try XCTUnwrap(ArticulatedModel.anchor(root, name: name, data: entity.data))
             let held = try XCTUnwrap(ArticulatedModel.anchor(root, name: name, data: .compound(equipped)))
             XCTAssertEqual(plain, held)
-            XCTAssertNil(ArticulatedModel.motion(root, name: name, data: .compound(equipped)))
+            XCTAssertNil(ArticulatedModel.motion(root, name: name, data: .compound(equipped), supportsReaction: false))
+            let reaction = try XCTUnwrap(ArticulatedModel.motion(root, name: name, data: .compound(equipped)))
+            XCTAssertEqual(EntityMotion.sample(reaction, at: 2).matrix, matrix_identity_float4x4)
+            XCTAssertNotEqual(EntityMotion.sample(reaction, at: 2, clip: .death, clipTime: 1).matrix, matrix_identity_float4x4)
         }
         let column = ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [entity])
         let empty = TerrainPacket(address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 16, sourceFingerprint: 0, approximateStates: [])
         let animated = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, animate: true)
-        XCTAssertTrue(animated.motions.isEmpty)
+        for time in [0.0, 0.5, 2.0] {
+            for motion in animated.motions {
+                let pose = EntityMotion.sample(motion, at: time).matrix
+                for column in 0..<4 {
+                    for row in 0..<4 { XCTAssertEqual(pose[column][row], matrix_identity_float4x4[column][row], accuracy: 0.00001) }
+                }
+            }
+        }
         equipped.removeValue(forKey: "HandItems")
         equipped["Invisible"] = .byte(1)
         let invisible = try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(equipped)])).first)

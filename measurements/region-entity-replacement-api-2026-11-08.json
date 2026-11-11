@@ -1,0 +1,778 @@
+{
+  "status": "complete",
+  "decision": "0476",
+  "scope": "K3 first variant: full entity replacement construction only; other RegionEdit variants remain open",
+  "before_source_sha256": "b0371293d4a69bd4c09744e060492edf0aa5da93633cd807cd886ecbc2e91650",
+  "source_sha256": "82fc80b2478ce3218fd9c1b11af8b7ec9e024b883a046a6ef6ccaa501861ee43",
+  "changed_swift_files": [
+    {
+      "path": "Modules/Engine/Voxel/Sources/RegionEdit.swift",
+      "before_sha256": "23a6b2d078887a4766dd6f5cd9aeabe493cb9b148ff2015f677e2452259b6077",
+      "after_sha256": "b3657653864cb424cde70016e356f6be7dfe1c7184932ccbddcd41c13507b007"
+    },
+    {
+      "path": "Modules/Engine/Document/Sources/EntityNBTEdit.swift",
+      "before_sha256": "74c28d18322b729994a29a7b47cbfd588bfec1e941d81091343f38544e2633fe",
+      "after_sha256": "516d09ee50d22a6d5d6462b5fe500201d78007105e853f8282824c244633b33e"
+    },
+    {
+      "path": "Modules/Engine/Document/Sources/DocumentEditing.swift",
+      "before_sha256": "a6456d329ffc330ef4d7a28c61d0a73a32802fed6c64980b597f959b275313fa",
+      "after_sha256": "75267909397fb9b4d5be2e4b45227bb06521396995e69e8db252bbbf4dca6f97"
+    },
+    {
+      "path": "Modules/Features/Editing/Sources/BrushHover.swift",
+      "before_sha256": "5ccc8a1f0c3480c59dffca4966bcc415f2bd5ea2ec2bb6b07c28d48ab1bbb880",
+      "after_sha256": "a263934a5b46c354576ad101fce32b96acf7e477700df2c028dd8dcca23fe93f"
+    },
+    {
+      "path": "Modules/Features/Editing/Sources/EditingMaterialModel.swift",
+      "before_sha256": "7eea420c8b209169ec103f06abb927153bc3998c3978a6c4a45d641392f96b2e",
+      "after_sha256": "38f84198b84f84646a51d19dcbd82a66b4543e43cc9f6054cd7c27ba9f3f371c"
+    },
+    {
+      "path": "Modules/Engine/Document/Tests/EntityRegionReplacementTests.swift",
+      "before_sha256": "c4955011b2e34983491efa128c9ee68e4109e932739eb126f51d75359d04247b",
+      "after_sha256": "d577d78eed02451e4fef4d19d48963950f16d881b9c35a696e797d4d14689fdd"
+    }
+  ],
+  "unchanged_kernel_files": {
+    "Modules/Engine/Voxel/Sources/BlockFill.swift": "4b5dca52d6dd37a0aac82f65f421807fd0641bd678ba71637f5e3fef59f973dc",
+    "Modules/Engine/Document/Sources/EditPreparation.swift": "658b002cd99b47972d478ad4a6a5679e45a530218c77aecc80331dcc90f0e893",
+    "Modules/Engine/Formats/Sources/EntityTree.swift": "f59b5bfed23143673d400ed3bff39ef774f4356b8bc03caa1ba9070758c22a85",
+    "Modules/Features/Editing/Sources/EditingTerrain.swift": "4ab665f62b43e190c998a5293aff55375d817d5ad3e27d5e142e962218c1aabf"
+  },
+  "changes": [
+    "Separate init(selection:replacingEntities:) uses the existing RegionEntityReplacement payload",
+    "clipboard, entityPatch, entityPatches, entityReplacement and changesBlocks are immutable",
+    "Ordinary constructor cannot accept an entity replacement; clipboard plus per-column entity patches remains supported",
+    "Erase passes the same changesBlocks value at creation",
+    "Only the now-unreachable conflict guard removed; NBT, DataVersion, coordinates and source validation retained"
+  ],
+  "validation_plan": [
+    "Shared targeted Debug and Release with the independent GC block",
+    "Shared check --quick",
+    "Compiler positive and negative API examples against the built Voxel module"
+  ],
+  "selectors": [
+    "EntityRegionReplacementTests",
+    "EntityGroupWorkflowTests",
+    "TerrainMovingTests",
+    "CurrentEraseTests",
+    "SceneEditingRegressionTests/testEraseHoverRefreshesItsTargetsAndMatchesTheStroke"
+  ],
+  "scenarios": [
+    "Cross-column entity replacement preserves blocks, anonymous roots and typed NBT",
+    "Empty replacement affects only the selected region",
+    "Malformed roots and out-of-bounds positions fail with zero source reads and no dirty state/history",
+    "DataVersion mismatch is still refused",
+    "Group and terrain workflows cover UUID/passengers, atomic clipboard plus patches, Undo/Redo and Save/reopen",
+    "Selective Erase hover and stroke retain the same target flags"
+  ],
+  "resources": {
+    "new_modules": 0,
+    "new_production_types": 0,
+    "new_queues": 0,
+    "new_caches": 0,
+    "source_copies": 0,
+    "shared_runner_count": 1,
+    "maximum_build_jobs": 2,
+    "final_free_bytes": 217907200000,
+    "final_build_bytes": 14455369728
+  },
+  "performance_scope": "API construction only. Field types/order, dense block kernel, per-column preparation, entity translation and terrain algorithm are unchanged. No speedup or phase-memory claim.",
+  "runs": [
+    {
+      "status": "passed",
+      "pid": 17701,
+      "source_sha256": "82fc80b2478ce3218fd9c1b11af8b7ec9e024b883a046a6ef6ccaa501861ee43",
+      "sources_unchanged": true,
+      "seconds": 46.587,
+      "exit_code": 0,
+      "command": "test WorldAtlasCacheTests WorldAtlasSessionTests NativeCreativeCatalogTests ResourceCatalogIndexTests EndCrystalModelTests IndividualWorkflowTests IndividualCountInputTests ResourceBrowserWorkflowTests ControlContractTests NativeHurtPreviewTests EntitySelectionTests EntityRegionReplacementTests EntityGroupWorkflowTests TerrainMovingTests CurrentEraseTests SceneEditingRegressionTests/testEraseHoverRefreshesItsTargetsAndMatchesTheStroke",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T223443.587824Z-12fb2d",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 17709,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.NativeCreativeCatalogTests|AssetsTests\\.ResourceCatalogIndexTests|AtlasTests\\.WorldAtlasCacheTests|AtlasTests\\.WorldAtlasSessionTests|DocumentTests\\.EntityRegionReplacementTests|MeshingTests\\.EndCrystalModelTests"
+          ],
+          "status": "passed",
+          "seconds": 19.119,
+          "log": "<PROJECT>/build/dev/runs/20261107T223443.587824Z-12fb2d/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 33,
+            "passedTests": 33,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 17847,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261107T223443.587824Z-12fb2d/debug.xcresult",
+            "-only-testing:StructuraTests/ControlContractTests",
+            "-only-testing:StructuraTests/CurrentEraseTests",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+            "-only-testing:StructuraTests/EntitySelectionTests",
+            "-only-testing:StructuraTests/IndividualCountInputTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests",
+            "-only-testing:StructuraTests/NativeHurtPreviewTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests/testEraseHoverRefreshesItsTargetsAndMatchesTheStroke",
+            "-only-testing:StructuraTests/TerrainMovingTests",
+            "test"
+          ],
+          "status": "passed",
+          "seconds": 27.158,
+          "log": "<PROJECT>/build/dev/runs/20261107T223443.587824Z-12fb2d/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 63,
+            "passedTests": 63,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "pid": 17909,
+      "source_sha256": "82fc80b2478ce3218fd9c1b11af8b7ec9e024b883a046a6ef6ccaa501861ee43",
+      "sources_unchanged": true,
+      "seconds": 646.492,
+      "exit_code": 0,
+      "command": "test WorldAtlasCacheTests WorldAtlasSessionTests NativeCreativeCatalogTests ResourceCatalogIndexTests EndCrystalModelTests IndividualWorkflowTests IndividualCountInputTests ResourceBrowserWorkflowTests ControlContractTests NativeHurtPreviewTests EntitySelectionTests EntityRegionReplacementTests EntityGroupWorkflowTests TerrainMovingTests CurrentEraseTests SceneEditingRegressionTests/testEraseHoverRefreshesItsTargetsAndMatchesTheStroke --configuration Release",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T223606.669480Z-dc2094",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 17920,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AssetsTests\\.NativeCreativeCatalogTests|AssetsTests\\.ResourceCatalogIndexTests|AtlasTests\\.WorldAtlasCacheTests|AtlasTests\\.WorldAtlasSessionTests|DocumentTests\\.EntityRegionReplacementTests|MeshingTests\\.EndCrystalModelTests"
+          ],
+          "status": "passed",
+          "seconds": 263.079,
+          "log": "<PROJECT>/build/dev/runs/20261107T223606.669480Z-dc2094/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 33,
+            "passedTests": 33,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 18607,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261107T223606.669480Z-dc2094/release.xcresult",
+            "-only-testing:StructuraTests/ControlContractTests",
+            "-only-testing:StructuraTests/CurrentEraseTests",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+            "-only-testing:StructuraTests/EntitySelectionTests",
+            "-only-testing:StructuraTests/IndividualCountInputTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests",
+            "-only-testing:StructuraTests/NativeHurtPreviewTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests/testEraseHoverRefreshesItsTargetsAndMatchesTheStroke",
+            "-only-testing:StructuraTests/TerrainMovingTests",
+            "test"
+          ],
+          "status": "passed",
+          "seconds": 383.052,
+          "log": "<PROJECT>/build/dev/runs/20261107T223606.669480Z-dc2094/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 63,
+            "passedTests": 63,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "pid": 18909,
+      "source_sha256": "82fc80b2478ce3218fd9c1b11af8b7ec9e024b883a046a6ef6ccaa501861ee43",
+      "sources_unchanged": true,
+      "seconds": 50.14,
+      "exit_code": 0,
+      "command": "check --quick",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T224656.933830Z-6a9b51",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 18915,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "seconds": 0.036,
+          "log": "<PROJECT>/build/dev/runs/20261107T224656.933830Z-6a9b51/repository-policy.log",
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "pid": 18917,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "seconds": 26.438,
+          "log": "<PROJECT>/build/dev/runs/20261107T224656.933830Z-6a9b51/source-format.log",
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "pid": 20279,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "seconds": 6.729,
+          "log": "<PROJECT>/build/dev/runs/20261107T224656.933830Z-6a9b51/architecture.log",
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "pid": 20284,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "seconds": 0.186,
+          "log": "<PROJECT>/build/dev/runs/20261107T224656.933830Z-6a9b51/module-map.log",
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "pid": 20287,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "seconds": 16.533,
+          "log": "<PROJECT>/build/dev/runs/20261107T224656.933830Z-6a9b51/tool-tests.log",
+          "tests": null
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "pid": 21147,
+      "source_sha256": "82fc80b2478ce3218fd9c1b11af8b7ec9e024b883a046a6ef6ccaa501861ee43",
+      "sources_unchanged": true,
+      "seconds": 2.86,
+      "exit_code": 0,
+      "command": "probe RegionEdit API",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T224908.001607Z-2bd3cb",
+      "steps": [
+        {
+          "name": "api-contract",
+          "pid": 21151,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "/tmp/structura-k3-api-probe.py",
+            "check",
+            "<PROJECT>/build/dev/runs/20261107T224908.001607Z-2bd3cb"
+          ],
+          "status": "passed",
+          "seconds": 2.682,
+          "log": "<PROJECT>/build/dev/runs/20261107T224908.001607Z-2bd3cb/api-contract.log",
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "diagnostic": {
+    "command": "test WorldAtlasCacheTests WorldAtlasSessionTests NativeCreativeCatalogTests ResourceCatalogIndexTests EndCrystalModelTests IndividualWorkflowTests IndividualCountInputTests ResourceBrowserWorkflowTests ControlContractTests NativeHurtPreviewTests EntitySelectionTests EntityRegionReplacementTests EntityGroupWorkflowTests TerrainMovingTests CurrentEraseTests SceneEditingRegressionTests/testEraseHoverRefreshesItsTargetsAndMatchesTheStroke",
+    "pid": 15503,
+    "source_sha256": "12e2693743d5dff526e56e018530020252ef54214e0f3cfde9c13d6332d91c03",
+    "sources_unchanged": true,
+    "seconds": 261.206,
+    "status": "failed",
+    "run": "20261107T222230.127684Z-607618",
+    "reason": "All 20 K3 cases passed. Six failures are in the independently owned IndividualWorkflowTests and ControlContractTests; overall Debug is not passed.",
+    "root_package_cases": [
+      "Test Case '-[DocumentTests.EntityRegionReplacementTests testAmbiguousAnonymousMoveWithTypedEmptyListsIsRefusedWithoutMutation]' passed (0.003 seconds).",
+      "Test Case '-[DocumentTests.EntityRegionReplacementTests testEmptyReplacementRemovesOnlyTheSelectedRegion]' passed (0.002 seconds).",
+      "Test Case '-[DocumentTests.EntityRegionReplacementTests testEntityGroupCrossesColumnsWithoutBlockPayloadAndKeepsAnonymousRootsAndHistory]' passed (0.004 seconds).",
+      "Test Case '-[DocumentTests.EntityRegionReplacementTests testEntityReplacementStillChecksTheSourceDataVersion]' passed (0.000 seconds).",
+      "Test Case '-[DocumentTests.EntityRegionReplacementTests testInvalidReplacementDataAndBoundsAreRefusedBeforeReadingOrChangingTheDocument]' passed (0.000 seconds)."
+    ],
+    "root_hosted_cases": [
+      {
+        "test": "CurrentEraseTests/testEraseSeparatesDroppedItemsCreaturesAndPlayersAndUndoRestoresEverything()",
+        "result": "Passed"
+      },
+      {
+        "test": "EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData()",
+        "result": "Passed"
+      },
+      {
+        "test": "EntityGroupWorkflowTests/testDistantEntitiesDoNotReadTheCuboidBetweenThemAndStaleGroupCannotPartlyApply()",
+        "result": "Passed"
+      },
+      {
+        "test": "EntityGroupWorkflowTests/testGroupControlsFitThePanelWithoutAWindow()",
+        "result": "Passed"
+      },
+      {
+        "test": "EntityGroupWorkflowTests/testGroupLimitAmbiguousPassengersAndCancelledMoveCannotChangeTheDocument()",
+        "result": "Passed"
+      },
+      {
+        "test": "EntityGroupWorkflowTests/testGroupPreviewMasksOnlyItsEntitiesAndDeletionUsesRemovalFaces()",
+        "result": "Passed"
+      },
+      {
+        "test": "EntityGroupWorkflowTests/testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep()",
+        "result": "Passed"
+      },
+      {
+        "test": "EntityGroupWorkflowTests/testSearchAcrossPagesMovesOnlyMarkedEntitiesWithOneUndoAndSaveReopen()",
+        "result": "Passed"
+      },
+      {
+        "test": "SceneEditingRegressionTests/testEraseHoverRefreshesItsTargetsAndMatchesTheStroke()",
+        "result": "Passed"
+      },
+      {
+        "test": "TerrainMovingTests/testLowerMovesTheWholeTreeBeyondTheBrushAndKeepsGroundCover()",
+        "result": "Passed"
+      },
+      {
+        "test": "TerrainMovingTests/testPartialSupportAndBlockedDestinationSkipTheWholeConnectedObject()",
+        "result": "Passed"
+      },
+      {
+        "test": "TerrainMovingTests/testRaiseMovesChestNBTAndPlantWithoutReplacingThemWithSoil()",
+        "result": "Passed"
+      },
+      {
+        "test": "TerrainMovingTests/testRepeatedTerrainClicksMoveTreeAndPassengersAndUndoAndSaveRoundTrip()",
+        "result": "Passed"
+      },
+      {
+        "test": "TerrainMovingTests/testSmoothUsesTheOriginalNeighborhoodAndLimitsEachStroke()",
+        "result": "Passed"
+      },
+      {
+        "test": "TerrainMovingTests/testStoneBuildingCustomBlocksContainersAndRoofEntitiesMoveAcrossChunksInPreviewAndApply()",
+        "result": "Passed"
+      }
+    ]
+  },
+  "shared_test_expectation_update": {
+    "from_source_sha256": "12e2693743d5dff526e56e018530020252ef54214e0f3cfde9c13d6332d91c03",
+    "to_source_sha256": "82fc80b2478ce3218fd9c1b11af8b7ec9e024b883a046a6ef6ccaa501861ee43",
+    "changed_files": [
+      "Modules/Shell/Tests/ControlContractTests.swift",
+      "Modules/Shell/Tests/IndividualWorkflowTests.swift"
+    ],
+    "root_swift_and_kernel_hashes_unchanged": true
+  },
+  "compiler_contract": {
+    "helper_sha256": "53378739e4c93b729578b8606ff0de0b2b72b3d325d8f53ea170bf27493f067e",
+    "temporary_helper_removed": true,
+    "voxel_module_sha256": "3cdb35cdf35be9b68641e82dd9720e0703eac00b763c15bda84c4e09e43b9189",
+    "cases": [
+      {
+        "name": "allowed",
+        "passed": true,
+        "pid": 21156,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "RegionEditAPIProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug/out/ModuleCache.noindex",
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift"
+        ],
+        "exit_code": 0,
+        "source": "import Voxel\nimport WorldModel\nfunc check(selection: BlockSelection, clipboard: BlockClipboard, patch: EntityPatch, replacement: RegionEntityReplacement) {\n\n_ = RegionEdit(selection: selection, state: .air, clipboard: clipboard, entityPatches: [selection.lower.column: patch])\n_ = RegionEdit(selection: selection, replacingEntities: replacement)\n\n}\n",
+        "errors": [],
+        "diagnostics_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "mixed_clipboard",
+        "passed": true,
+        "pid": 21158,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "RegionEditAPIProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug/out/ModuleCache.noindex",
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift"
+        ],
+        "exit_code": 1,
+        "source": "import Voxel\nimport WorldModel\nfunc check(selection: BlockSelection, clipboard: BlockClipboard, patch: EntityPatch, replacement: RegionEntityReplacement) {\n_ = RegionEdit(selection: selection, state: .air, clipboard: clipboard, entityReplacement: replacement)\n}\n",
+        "errors": [
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift:4:92: error: extra argument 'entityReplacement' in call",
+          "  |                                                                                            `- error: extra argument 'entityReplacement' in call"
+        ],
+        "diagnostics_sha256": "e9634d5e92e4e570cf01443b1650e06d473237630b398a2aedf96e9181306ccd"
+      },
+      {
+        "name": "mixed_patch",
+        "passed": true,
+        "pid": 21159,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "RegionEditAPIProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug/out/ModuleCache.noindex",
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift"
+        ],
+        "exit_code": 1,
+        "source": "import Voxel\nimport WorldModel\nfunc check(selection: BlockSelection, clipboard: BlockClipboard, patch: EntityPatch, replacement: RegionEntityReplacement) {\n_ = RegionEdit(selection: selection, state: .air, entityPatch: patch, entityReplacement: replacement)\n}\n",
+        "errors": [
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift:4:90: error: extra argument 'entityReplacement' in call",
+          "  |                                                                                          `- error: extra argument 'entityReplacement' in call"
+        ],
+        "diagnostics_sha256": "3c62e081571e7b143a47868943ded4014bb4cd4d3145f9726213b9ab43c6e13b"
+      },
+      {
+        "name": "mixed_blocks",
+        "passed": true,
+        "pid": 21160,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "RegionEditAPIProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug/out/ModuleCache.noindex",
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift"
+        ],
+        "exit_code": 1,
+        "source": "import Voxel\nimport WorldModel\nfunc check(selection: BlockSelection, clipboard: BlockClipboard, patch: EntityPatch, replacement: RegionEntityReplacement) {\n_ = RegionEdit(selection: selection, replacingEntities: replacement, changesBlocks: true)\n}\n",
+        "errors": [
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift:4:85: error: extra argument 'changesBlocks' in call",
+          "  |                                                                                     `- error: extra argument 'changesBlocks' in call"
+        ],
+        "diagnostics_sha256": "ad6e377e39399da652c4426d086dbd3f441c84d6571bf22f36e299f87094e456"
+      },
+      {
+        "name": "write_clipboard",
+        "passed": true,
+        "pid": 21161,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "RegionEditAPIProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug/out/ModuleCache.noindex",
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift"
+        ],
+        "exit_code": 1,
+        "source": "import Voxel\nimport WorldModel\nfunc check(selection: BlockSelection, clipboard: BlockClipboard, patch: EntityPatch, replacement: RegionEntityReplacement) {\nvar edit = RegionEdit(selection: selection, replacingEntities: replacement)\nedit.clipboard = clipboard\n}\n",
+        "errors": [
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift:5:6: error: cannot assign to property: 'clipboard' is a 'let' constant",
+          "  |      `- error: cannot assign to property: 'clipboard' is a 'let' constant"
+        ],
+        "diagnostics_sha256": "35e67e5c1c80b845a5856715dde38204d1edb4eb2e644106bbb95cd5ce9ca8b2"
+      },
+      {
+        "name": "write_entityPatch",
+        "passed": true,
+        "pid": 21162,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "RegionEditAPIProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug/out/ModuleCache.noindex",
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift"
+        ],
+        "exit_code": 1,
+        "source": "import Voxel\nimport WorldModel\nfunc check(selection: BlockSelection, clipboard: BlockClipboard, patch: EntityPatch, replacement: RegionEntityReplacement) {\nvar edit = RegionEdit(selection: selection, replacingEntities: replacement)\nedit.entityPatch = patch\n}\n",
+        "errors": [
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift:5:6: error: cannot assign to property: 'entityPatch' is a 'let' constant",
+          "  |      `- error: cannot assign to property: 'entityPatch' is a 'let' constant"
+        ],
+        "diagnostics_sha256": "0cf64e802e44c59dd54adbd681fe46895e81b02b3c44409eb4252a0c1f41beda"
+      },
+      {
+        "name": "write_entityPatches",
+        "passed": true,
+        "pid": 21163,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "RegionEditAPIProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug/out/ModuleCache.noindex",
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift"
+        ],
+        "exit_code": 1,
+        "source": "import Voxel\nimport WorldModel\nfunc check(selection: BlockSelection, clipboard: BlockClipboard, patch: EntityPatch, replacement: RegionEntityReplacement) {\nvar edit = RegionEdit(selection: selection, replacingEntities: replacement)\nedit.entityPatches = [selection.lower.column: patch]\n}\n",
+        "errors": [
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift:5:6: error: cannot assign to property: 'entityPatches' is a 'let' constant",
+          "  |      `- error: cannot assign to property: 'entityPatches' is a 'let' constant"
+        ],
+        "diagnostics_sha256": "4d9564a01d0e43ebe25d88d9e5ac3528e1c11a136706dfeca70215b1c42e5458"
+      },
+      {
+        "name": "write_changesBlocks",
+        "passed": true,
+        "pid": 21164,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "RegionEditAPIProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug/out/ModuleCache.noindex",
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift"
+        ],
+        "exit_code": 1,
+        "source": "import Voxel\nimport WorldModel\nfunc check(selection: BlockSelection, clipboard: BlockClipboard, patch: EntityPatch, replacement: RegionEntityReplacement) {\nvar edit = RegionEdit(selection: selection, replacingEntities: replacement)\nedit.changesBlocks = true\n}\n",
+        "errors": [
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift:5:6: error: cannot assign to property: 'changesBlocks' is a 'let' constant",
+          "  |      `- error: cannot assign to property: 'changesBlocks' is a 'let' constant"
+        ],
+        "diagnostics_sha256": "a62b516eab9c676544bf782a38b3a9136b5cd8aa80560c1e18135ddbf1a49c1f"
+      },
+      {
+        "name": "write_entityReplacement",
+        "passed": true,
+        "pid": 21165,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "RegionEditAPIProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug/out/ModuleCache.noindex",
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift"
+        ],
+        "exit_code": 1,
+        "source": "import Voxel\nimport WorldModel\nfunc check(selection: BlockSelection, clipboard: BlockClipboard, patch: EntityPatch, replacement: RegionEntityReplacement) {\nvar edit = RegionEdit(selection: selection, replacingEntities: replacement)\nedit.entityReplacement = replacement\n}\n",
+        "errors": [
+          "<LOCAL>/structura-k3-api-9adxkbvc/Probe.swift:5:6: error: cannot assign to property: 'entityReplacement' is a 'let' constant",
+          "  |      `- error: cannot assign to property: 'entityReplacement' is a 'let' constant"
+        ],
+        "diagnostics_sha256": "112759c4cd0d69a513a5ce53db3f00603284d8d8b57876112398726563fc584f"
+      }
+    ]
+  },
+  "verification_counts": {
+    "shared_debug": 96,
+    "shared_release": 96,
+    "k3_cases_per_configuration": 20,
+    "compiler_examples": 9,
+    "tool_tests": 235,
+    "skipped": 0
+  },
+  "completed_at_utc": "2026-11-07T22:51:25.033814+00:00"
+}

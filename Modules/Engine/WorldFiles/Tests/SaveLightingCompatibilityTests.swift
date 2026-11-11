@@ -28,9 +28,10 @@ final class SaveLightingCompatibilityTests: XCTestCase {
             _ = try await document.apply(prepared.edit, id: UUID())
             try await fixture.assertCompatible(document)
             _ = try await document.fill(BlockSelection(fixture.emitter, fixture.emitter), with: .air, id: UUID())
-            let changed = await document.snapshot()
-            XCTAssertTrue(changed.invalidatesSavedLight(at: fixture.first))
-            XCTAssertTrue(changed.invalidatesSavedLight(at: fixture.second))
+            for address in fixture.addresses {
+                let column = try await document.column(address)
+                XCTAssertEqual(column?.light, fixture.original[address]?.light)
+            }
             _ = try await document.undo(id: UUID())
             try await fixture.assertCompatible(document)
             XCTAssertEqual(try fixture.files(), files)
@@ -74,17 +75,17 @@ final class SaveLightingCompatibilityTests: XCTestCase {
         let root = try fixture.root(fixture.first)
         XCTAssertEqual(root["isLightOn"], .byte(0))
         XCTAssertTrue(root["sections"]?.items.allSatisfy { $0["SkyLight"] == nil && $0["BlockLight"] == nil } == true)
-        XCTAssertEqual(try fixture.payload(fixture.second), fixture.neighborPayload)
+        XCTAssertEqual(try fixture.root(fixture.second)["isLightOn"], .byte(0))
+        XCTAssertTrue(try fixture.root(fixture.second)["sections"]!.items.allSatisfy { $0["SkyLight"] == nil && $0["BlockLight"] == nil })
         XCTAssertEqual(try fixture.payload(fixture.far), fixture.farPayload)
-        let view = await document.snapshot()
-        XCTAssertTrue(view.invalidatesSavedLight(at: fixture.first))
-        XCTAssertTrue(view.invalidatesSavedLight(at: fixture.second))
-        XCTAssertFalse(view.invalidatesSavedLight(at: fixture.far))
         let reopened = fixture.document()
         let saved = try await reopened.column(fixture.first)
         XCTAssertNil(saved?.light)
         _ = try await document.undo(id: UUID())
-        try await fixture.assertCompatible(document)
+        let restored = try await document.column(fixture.first)
+        XCTAssertEqual(restored?.light, fixture.original[fixture.first]?.light)
+        let neighbour = try await document.column(fixture.second)
+        XCTAssertNil(neighbour?.light)
         _ = try await document.save()
         try fixture.capture("undo-save")
         XCTAssertEqual(try fixture.root(fixture.first)["isLightOn"], .byte(0))
@@ -212,14 +213,12 @@ private struct SaveLightFixture {
         let value = BlockClipboard(
             dataVersion: copied.dataVersion, size: copied.size, palette: copied.palette, indices: copied.indices,
             objects: [BlockEntity(position: object.position, data: .compound(fields))])
-        return RegionEdit(selection: selection, state: .air, clipboard: value)
+        return RegionEdit(selection: selection, pasting: value)
     }
 
     func assertCompatible(_ document: WorldDocument, file: StaticString = #filePath, line: UInt = #line) async throws {
-        let snapshot = await document.snapshot()
         for address in addresses {
             let column = try await document.column(address)
-            XCTAssertFalse(snapshot.invalidatesSavedLight(at: address), "Metadata marked a block-light dependency dirty", file: file, line: line)
             XCTAssertTrue(column?.light == original[address]?.light, "Compatible saved light was discarded", file: file, line: line)
             XCTAssertTrue(column?.motionBlocking == original[address]?.motionBlocking, "Compatible heightmap was discarded", file: file, line: line)
         }

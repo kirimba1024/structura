@@ -15,11 +15,16 @@ import WorldModel
 
 @Observable @MainActor final class StructureWorkshop {
     var editor: DocumentSession? {
-        jigsawActive ? parent?.jigsawDocument : isolatedActive ? parent?.isolatedDocument : parent?.workshopDocument ?? parent?.isolatedDocument
+        if jigsawActive {
+            guard let scene = parent?.jigsawAssemblyDocument, scene.jigsawScene?.projectID == application?.jigsaw.identifier else { return nil }
+            return scene
+        }
+        return parent?.isolatedDocument
     }
-    var documents: [DocumentSession] { [parent?.workshopDocument, parent?.isolatedDocument, parent?.jigsawDocument].compactMap { $0 } }
+    var documents: [DocumentSession] { [parent?.isolatedDocument, parent?.jigsawAssemblyDocument].compactMap { $0 } }
     var isJigsawRoom: Bool { active && jigsawActive }
     var active = false { didSet { updateTerrainActivity() } }
+    var preparingEditor: Bool { opening != nil || creation != nil || choosing || capturingIsolation }
     let collection: StructureCollection
     var collectionShown = false {
         didSet {
@@ -93,7 +98,7 @@ import WorldModel
     }
 
     func showJigsaw(from source: DocumentSession) {
-        guard !busy, !source.closing, source.canChangeEditorMode else { return }
+        guard !busy, !source.closing, isJigsawRoom || source.editing == nil || source.canChangeEditorMode else { return }
         if !isJigsawRoom {
             if !source.isIsolatedWorkspace || !isolationReturnsToJigsaw { jigsawSource = source }
             source.showScene(preservingPreview: true)
@@ -146,30 +151,11 @@ import WorldModel
         let source = activeEditor ?? parent
         let origin = source?.isIsolatedWorkspace == true ? isolationReturnDocument : source
         let returningToJigsaw = source?.isIsolatedWorkspace == true ? isolationReturnsToJigsaw : isJigsawRoom
-        try await replace(with: file, isolated: true, origin: origin, returnToJigsaw: returningToJigsaw)
+        try await replace(with: file, origin: origin, returnToJigsaw: returningToJigsaw)
     }
-    func openJigsawPart(_ file: URL) async throws { try await replace(with: file, jigsaw: true) }
-
-    func openForPlacement(_ file: URL) async throws {
-        let previous = editor
-        let target = parent?.editing
-        try await replace(with: file)
-        guard let child = editor, child !== previous else { return }
-        await child.waitForOpening()
-        guard editor === child else { throw CancellationError() }
-        guard parent?.editing === target else { throw CancellationError() }
-        guard parent?.editing != nil else { return }
-        guard child.editing != nil else {
-            returnToDocument()
-            throw WorldError.invalid(child.details)
-        }
-        try await placeInDocument()
-    }
-
-    func editSelected() { parent?.isolateSelection() }
 
     func createEmptyIsolation(from source: DocumentSession) {
-        guard !busy, !choosing, source.isolateWorkspaceUnavailable == nil, let editing = source.editing else { return }
+        guard !busy, !choosing, source.commandContext != .jigsaw, source.isolateWorkspaceUnavailable == nil, let editing = source.editing else { return }
         let navigation = source.workspaceRevision
         let returningToJigsaw = source.isIsolatedWorkspace ? isolationReturnsToJigsaw : isJigsawRoom
         let clipboard = editing.clipboard
@@ -188,9 +174,7 @@ import WorldModel
             }
             do {
                 guard !source.closing, source.editing === editing, source.workspaceRevision == navigation else { return }
-                try await create(
-                    value, to: location, newStructure: true, isolated: true, origin: source.isIsolatedWorkspace ? isolationReturnDocument : source,
-                    returnToJigsaw: returningToJigsaw)
+                try await create(value, to: location, origin: source.isIsolatedWorkspace ? isolationReturnDocument : source, returnToJigsaw: returningToJigsaw)
                 guard let child = activeEditor, child.isIsolatedWorkspace, let copy = child.editing else { return }
                 copy.isolationTracksSelection = false
                 copy.isolation = copy.documentBounds
@@ -203,7 +187,7 @@ import WorldModel
     }
 
     func captureIsolation(from source: DocumentSession) {
-        guard !busy, !choosing, let editing = source.editing else { return }
+        guard !busy, !choosing, source.commandContext != .jigsaw, let editing = source.editing else { return }
         let request = editing.selectionRequest
         let virtual = editing.virtualStructure
         guard request != nil || virtual != nil else { return }
@@ -227,7 +211,7 @@ import WorldModel
                     throw WorldError.invalid("The source data changed. Copy to Isolate again to include the latest input.")
                 }
                 let value: BlockClipboard
-                let draft: NBTDraftSession.Draft?
+                let draft: NBTDraftSession.Snapshot?
                 if let virtual {
                     value = virtual.value
                     draft = nil
@@ -248,8 +232,7 @@ import WorldModel
                 let location = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString)
                     .appendingPathComponent("Isolated selection.nbt")
                 let previous = parent?.isolatedDocument
-                try await create(
-                    value, to: location, newStructure: true, isolated: true, origin: source, returnToJigsaw: returningToJigsaw, stillCurrent: current)
+                try await create(value, to: location, origin: source, returnToJigsaw: returningToJigsaw, stillCurrent: current)
                 try Task.checkCancellation()
                 guard let child = activeEditor, child !== previous, child.isIsolatedWorkspace, let copy = child.editing else {
                     guard current() else { throw WorldError.invalid("The source data changed. Copy to Isolate again to include the latest input.") }
@@ -280,29 +263,20 @@ import WorldModel
     }
 
     func create(
-        _ value: BlockClipboard, to file: URL, newStructure: Bool = false, isolated: Bool = false, origin: DocumentSession? = nil, returnToJigsaw: Bool = false,
-        stillCurrent: (@MainActor () -> Bool)? = nil
+        _ value: BlockClipboard, to file: URL, origin: DocumentSession? = nil, returnToJigsaw: Bool = false, stillCurrent: (@MainActor () -> Bool)? = nil
     ) async throws {
-        if newStructure {
-            let source = try await files.run { try StructureSource(value: isolated ? IsolateSpace.preparing(value) : value, file: file) }
-            try await replace(
-                with: file, newStructure: true, structure: source, isolated: isolated, origin: origin, returnToJigsaw: returnToJigsaw,
-                stillCurrent: stillCurrent)
-        } else {
-            try await replace(
-                with: file, isolated: isolated, origin: origin, returnToJigsaw: returnToJigsaw, stillCurrent: stillCurrent,
-                write: { try StructureFormat.write(value, to: file) })
-        }
+        let source = try await files.run { try StructureSource(value: IsolateSpace.preparing(value), file: file) }
+        try await replace(with: file, structure: source, origin: origin, returnToJigsaw: returnToJigsaw, stillCurrent: stillCurrent)
     }
 
     private func replace(
-        with file: URL, newStructure: Bool = false, structure: StructureSource? = nil, isolated: Bool = false, origin: DocumentSession? = nil,
-        jigsaw: Bool = false, returnToJigsaw: Bool = false, stillCurrent: (@MainActor () -> Bool)? = nil, write: (@Sendable () throws -> Void)? = nil
+        with file: URL, structure: StructureSource? = nil, origin: DocumentSession? = nil, returnToJigsaw: Bool = false,
+        stillCurrent: (@MainActor () -> Bool)? = nil
     ) async throws {
         guard !busy, let parent, !parent.closing, !parent.exit.busy else { return }
         busy = true
         defer { busy = false }
-        let previous = jigsaw ? parent.jigsawDocument : isolated ? parent.isolatedDocument : parent.workshopDocument
+        let previous = parent.isolatedDocument
         let previousEditing = previous?.editing
         let document = parent.editing
         let navigation = parent.workspaceRevision
@@ -313,26 +287,19 @@ import WorldModel
         let selection = originEditing?.selectionRequest
         let virtual = originEditing?.virtualStructure?.id
         func isCurrent() -> Bool {
-            let current = jigsaw ? parent.jigsawDocument : isolated ? parent.isolatedDocument : parent.workshopDocument
+            let current = parent.isolatedDocument
             return stillCurrent?() != false && !parent.closing && !parent.exit.busy && current === previous && parent.editing === document
                 && parent.workspaceRevision == navigation && previous?.editing === previousEditing && previous?.workspaceRevision == previousNavigation
                 && !Task.isCancelled && origin?.closing != true && origin?.editing === originEditing && origin?.workspaceRevision == originNavigation
                 && originEditing?.documentRevision == originRevision && originEditing?.selectionRequest == selection
                 && originEditing?.virtualStructure?.id == virtual
         }
-        if let write { try await files.run(write) }
         guard isCurrent() else { return }
-        let child = DocumentSession(options: parent.options, application: parent.application)
-        child.isIsolatedWorkspace = isolated
-        if jigsaw { child.jigsawProjectID = application?.jigsaw.identifier }
+        let child = DocumentSession(options: parent.options, application: parent.application, role: .isolate)
         child.dialogs.window = parent.dialogs.window
-        if !isolated && !jigsaw {
-            child.inheritedEnvironment = parent.sceneEnvironment
-            child.inheritedDimension = parent.sceneDimension
-        }
         opening = child
         defer { opening = nil }
-        child.open(file, preparedMaterials: parent.editing?.exportMaterials, newStructure: newStructure, preparedStructure: structure)
+        child.open(file, preparedMaterials: parent.editing?.exportMaterials, newStructure: structure != nil, preparedStructure: structure)
         do {
             await withTaskCancellationHandler {
                 await child.waitForOpening()
@@ -346,23 +313,15 @@ import WorldModel
             }
             if let previous, !(await previous.confirmClose()) { throw CancellationError() }
             guard opening === child, isCurrent() else { throw CancellationError() }
-            if jigsaw {
-                if !isJigsawRoom { jigsawSource = activeEditor ?? parent }
-                parent.jigsawDocument = child
-                application?.jigsaw.shown = true
-            } else if isolated {
-                parent.isolatedDocument = child
-                isolationSource = origin ?? parent
-                isolationReturnsToJigsaw = returnToJigsaw
-                application?.jigsaw.shown = false
-            } else {
-                parent.workshopDocument = child
-            }
-            isolatedActive = isolated
-            jigsawActive = jigsaw
+            parent.isolatedDocument = child
+            isolationSource = origin ?? parent
+            isolationReturnsToJigsaw = returnToJigsaw
+            application?.jigsaw.shown = false
+            isolatedActive = true
+            jigsawActive = false
             opening = nil
             parent.individual.cancel()
-            parent.releaseInput(preservingPreview: isolated)
+            parent.releaseInput(preservingPreview: true)
             active = true
             collectionShown = false
             await previous?.shutdown()
@@ -385,7 +344,7 @@ import WorldModel
     func resume(_ document: DocumentSession? = nil) {
         guard let parent, let editor = document ?? editor, editor === parent || documents.contains(where: { $0 === editor }), editor.canNavigateWorkspace, !busy
         else { return }
-        jigsawActive = editor === parent.jigsawDocument
+        jigsawActive = editor === parent.jigsawAssemblyDocument
         application?.jigsaw.shown = jigsawActive
         isolatedActive = editor === parent.isolatedDocument
         active = editor !== parent
@@ -394,6 +353,10 @@ import WorldModel
     }
 
     @discardableResult func returnToDocument() -> DocumentSession? {
+        if jigsawActive {
+            application?.jigsaw.cancel()
+            application?.jigsawCommandTask?.cancel()
+        }
         creation?.cancel()
         if let pending = opening {
             opening = nil
@@ -405,7 +368,7 @@ import WorldModel
         let returningToJigsaw = isolatedActive && isolationReturnsToJigsaw
         let destination = jigsawActive ? jigsawReturnDocument : isolatedActive ? isolationReturnDocument : parent
         isolatedActive = destination === parent?.isolatedDocument
-        jigsawActive = returningToJigsaw || destination === parent?.jigsawDocument
+        jigsawActive = returningToJigsaw || destination === parent?.jigsawAssemblyDocument
         active = returningToJigsaw || destination != nil && destination !== parent
         application?.jigsaw.shown = jigsawActive
         destination?.showScene(preservingPreview: true)
@@ -413,7 +376,7 @@ import WorldModel
     }
 
     func placeInDocument() async throws {
-        guard !busy, let child = editor, let parent = child.isIsolatedWorkspace ? isolationReturnDocument : parent, let source = child.editing,
+        guard !busy, let child = editor, child.isIsolatedWorkspace, let parent = isolationReturnDocument, let source = child.editing,
             let target = parent.editing,
             parent.canChangeEditorMode, child.canChangeEditorMode
         else { return }
@@ -447,21 +410,6 @@ import WorldModel
         try parent.placeCopy(captured.value, blocks: true, creatures: true, anchor: anchor)
     }
 
-    func useInDocument() async throws {
-        guard !busy, let child = editor, let parent = child.isIsolatedWorkspace ? isolationReturnDocument : parent, let source = child.editing,
-            let target = parent.editing, source.structure != nil
-        else { return }
-        busy = true
-        defer { busy = false }
-        await source.settleCurrentAction()
-        guard source.preview == nil else { throw WorldError.invalid("Apply or cancel the preview before using the structure") }
-        guard let bounds = await source.document.bounds else { return }
-        let captured = try await source.document.readSelection(SelectionRequest(selection: bounds))
-        guard parent.editing === target else { throw CancellationError() }
-        target.showVirtual(captured.value, name: source.structure?.file.deletingPathExtension().lastPathComponent ?? "Structure")
-        returnToDocument()
-    }
-
     func close(_ document: DocumentSession? = nil) async {
         guard !busy, let parent, !parent.closing, !parent.exit.busy, let editor = document ?? editor, documents.contains(where: { $0 === editor }) else {
             return
@@ -471,8 +419,7 @@ import WorldModel
         guard await editor.confirmClose(), documents.contains(where: { $0 === editor }), !parent.closing, !parent.exit.busy else { return }
         if activeEditor === editor { returnToDocument() }
         if parent.isolatedDocument === editor { parent.isolatedDocument = nil }
-        if parent.workshopDocument === editor { parent.workshopDocument = nil }
-        if parent.jigsawDocument === editor { parent.jigsawDocument = nil }
+        if parent.jigsawAssemblyDocument === editor { parent.jigsawAssemblyDocument = nil }
         await editor.shutdown()
     }
 }

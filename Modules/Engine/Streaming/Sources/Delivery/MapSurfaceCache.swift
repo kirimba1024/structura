@@ -1,22 +1,23 @@
-import Meshing
-import MapsCore
 import Assets
 import Document
-import WorldModel
 import Foundation
+import MapsCore
+import Meshing
 import Synchronization
+import WorldModel
 
 package final class MapSurfaceCache: Sendable {
     private struct Key: Hashable, Sendable {
         let address: ColumnAddress
         let minimum: Int
         let maximum: Int
-        let projection: MapProjection
+        let projection: OrthographicProjection
         let mode: MapMode
         let plane: Int
         let startsAtPlane: Bool
         let source: UInt32
         let version: DocumentColumnVersion
+        let materials: Data
     }
     private struct Entry {
         let raster: ProjectedMap
@@ -61,7 +62,7 @@ package final class MapSurfaceCache: Sendable {
                 source: column.fingerprint,
                 version: view.version(
                     at: address, sections: geometry.bounds.lower.section...geometry.bounds.upper.section,
-                    entities: false))
+                    entities: false), materials: materials.fingerprint)
             let cached = state.withLock { state -> ProjectedMap? in
                 guard let entry = state.entries[key] else { return nil }
                 state.hits += 1
@@ -76,13 +77,14 @@ package final class MapSurfaceCache: Sendable {
                 BlockPosition(x: address.x * 16, y: geometry.low.y, z: address.z * 16),
                 BlockPosition(x: address.x * 16 + 15, y: geometry.high.y, z: address.z * 16 + 15))
             let tile = MapGeometry(
-                bounds: bounds, projection: geometry.projection, mode: geometry.mode, plane: geometry.plane,startsAtPlane: geometry.startsAtPlane)
+                bounds: bounds, projection: geometry.projection, mode: geometry.mode, plane: geometry.plane, startsAtPlane: geometry.startsAtPlane)
             let raster = try MapSurfaceRaster.build(
                 tile, columns: [address: column], materials: materials, check: check)
             state.withLock { state in
                 state.builds += 1
                 let bytes =
-                    raster.pixels.count + raster.depths.count * 4 + (raster.terrainHeights?.count ?? 0)*4 + (raster.known?.count ?? 0) + 256 + RecencyOrder<Key>.entryBytes + key.version.pages
+                    raster.pixels.count + raster.depths.count * 4 + (raster.terrainHeights?.count ?? 0) * 4 + (raster.known?.count ?? 0) + 256
+                    + RecencyOrder<Key>.entryBytes + key.version.pages
                     .count * 128
                 state.bytes -= state.entries[key]?.bytes ?? 0
                 state.entries[key] = Entry(raster: raster, bytes: bytes)
@@ -100,7 +102,7 @@ package final class MapSurfaceCache: Sendable {
         var pixels = [UInt32](repeating: 0, count: geometry.width * geometry.height)
         var depths = [Int32](repeating: -1, count: geometry.width * geometry.height)
         var known = [UInt8](repeating: 0, count: geometry.width * geometry.height)
-        var terrainHeights = geometry.mode == .surface && geometry.projection == .top ? [Int32](repeating: .min,count: geometry.width*geometry.height) : nil
+        var terrainHeights = geometry.mode == .surface && geometry.projection == .top ? [Int32](repeating: .min, count: geometry.width * geometry.height) : nil
         for (address, tile) in tiles {
             try check()
             let step = geometry.step
@@ -124,6 +126,6 @@ package final class MapSurfaceCache: Sendable {
                 }
             }
         }
-        return ProjectedMap(pixels: pixels.withUnsafeBytes { Data($0) }, depths: depths, known: Data(known),terrainHeights: terrainHeights)
+        return ProjectedMap(pixels: pixels.withUnsafeBytes { Data($0) }, depths: depths, known: Data(known), terrainHeights: terrainHeights)
     }
 }

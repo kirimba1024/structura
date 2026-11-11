@@ -1,5 +1,6 @@
-import WorldModel
+import Formats
 import Foundation
+import WorldModel
 import simd
 
 package struct ModelQuad: Sendable, Hashable {
@@ -11,7 +12,9 @@ package struct ModelQuad: Sendable, Hashable {
     package let uv1: SIMD2<Float>
     package let uv2: SIMD2<Float>
     package let uv3: SIMD2<Float>
-    package init(p0: SIMD4<Float>, p1: SIMD4<Float>, p2: SIMD4<Float>, p3: SIMD4<Float>, uv0: SIMD2<Float>, uv1: SIMD2<Float>, uv2: SIMD2<Float>, uv3: SIMD2<Float>) {
+    package init(
+        p0: SIMD4<Float>, p1: SIMD4<Float>, p2: SIMD4<Float>, p3: SIMD4<Float>, uv0: SIMD2<Float>, uv1: SIMD2<Float>, uv2: SIMD2<Float>, uv3: SIMD2<Float>
+    ) {
         self.p0 = p0
         self.p1 = p1
         self.p2 = p2
@@ -46,8 +49,11 @@ package struct ModelFace: Sendable {
     package var translucent = false
     package var forceTranslucent = false
     package var overlay = false
-    package var ambientCorners = SIMD4<UInt8>(0,1,2,3)
-    package init(shape: UInt32, texture: UInt16, direction: Int, cull: Int?, coverage: FaceMask, tinted: Bool, doubleSided: Bool = false, translucent: Bool = false, overlay: Bool = false, ambientCorners: SIMD4<UInt8> = SIMD4<UInt8>(0,1,2,3),forceTranslucent: Bool? = nil) {
+    package var ambientCorners = SIMD4<UInt8>(0, 1, 2, 3)
+    package init(
+        shape: UInt32, texture: UInt16, direction: Int, cull: Int?, coverage: FaceMask, tinted: Bool, doubleSided: Bool = false, translucent: Bool = false,
+        overlay: Bool = false, ambientCorners: SIMD4<UInt8> = SIMD4<UInt8>(0, 1, 2, 3), forceTranslucent: Bool? = nil
+    ) {
         self.shape = shape
         self.texture = texture
         self.direction = direction
@@ -69,7 +75,7 @@ package struct BakedModel: Sendable {
     package let missing: Bool
     package let contained: Bool
     package let nativeOcclusion: [FaceMask]?
-    package init(faces: [ModelFace], boundary: [FaceMask], occlusion: [FaceMask], missing: Bool, contained: Bool,nativeOcclusion: [FaceMask]? = nil) {
+    package init(faces: [ModelFace], boundary: [FaceMask], occlusion: [FaceMask], missing: Bool, contained: Bool, nativeOcclusion: [FaceMask]? = nil) {
         self.faces = faces
         self.boundary = boundary
         self.occlusion = occlusion
@@ -107,15 +113,15 @@ package struct ModelGroup: Sendable {
 }
 
 package indirect enum ModelCondition: Sendable {
-    case property(String,Set<String>)
+    case property(String, Set<String>)
     case all([ModelCondition])
     case any([ModelCondition])
 
-    package func matches(_ properties: [String:String]) -> Bool {
+    package func matches(_ properties: [String: String]) -> Bool {
         switch self {
-        case let .property(name,values): properties[name].map(values.contains) ?? false
-        case let .all(conditions): conditions.allSatisfy { $0.matches(properties) }
-        case let .any(conditions): conditions.contains { $0.matches(properties) }
+        case .property(let name, let values): properties[name].map(values.contains) ?? false
+        case .all(let conditions): conditions.allSatisfy { $0.matches(properties) }
+        case .any(let conditions): conditions.contains { $0.matches(properties) }
         }
     }
 }
@@ -130,7 +136,7 @@ package struct ModelRule: Sendable {
 }
 
 package struct BlockModels: Sendable {
-    package let rules: [String:[ModelRule]]
+    package let rules: [String: [ModelRule]]
     package let multipart: Set<String>
     package let quads: [ModelQuad]
     package let fingerprint: Data
@@ -141,7 +147,7 @@ package struct BlockModels: Sendable {
         if multipart.contains(state.name) { return matches }
         return matches.first.map { [$0] }
     }
-    package init(rules: [String:[ModelRule]], multipart: Set<String>, quads: [ModelQuad], fingerprint: Data) {
+    package init(rules: [String: [ModelRule]], multipart: Set<String>, quads: [ModelQuad], fingerprint: Data) {
         self.rules = rules
         self.multipart = multipart
         self.quads = quads
@@ -165,46 +171,60 @@ package struct RenderBlock: Sendable {
     package let joinDirections: UInt8
     package var isAir: Bool { groups.isEmpty && fallback == nil }
 
-    package static let air = RenderBlock(groups: [],occlusion: Array(repeating: FaceMask(),count: 6),
-        boundary: Array(repeating: FaceMask(),count: 6),kind: .opaque,tint: 0xffffffff,water: false,fallback: nil,approximate: false)
+    package static let air = RenderBlock(
+        groups: [], occlusion: Array(repeating: FaceMask(), count: 6),
+        boundary: Array(repeating: FaceMask(), count: 6), kind: .opaque, tint: 0xffff_ffff, water: false, fallback: nil, approximate: false)
 
-    package init(state: BlockState,materials: MaterialLibrary) {
+    package init(state: BlockState, materials: MaterialLibrary) {
+        let display = LegacyBlockContext.displayState(state)
+        let state = display ?? state
         if state.isAir || state.isOmitted || (materials.objects?.block(state) != nil && state.name != "minecraft:bell") {
-            self = .air; return
+            self = .air
+            return
         }
         let modelGroups = materials.models?.groups(for: state)
-        let emptyPlant = state.name == "minecraft:pitcher_crop" && state.properties["half"] == "upper" &&
-            ["0","1","2"].contains(state.properties["age"] ?? "")
-        if !["minecraft:water","minecraft:bubble_column","minecraft:lava"].contains(state.name),let modelGroups,
-           modelGroups.allSatisfy({ $0.choices.allSatisfy { $0.model.faces.isEmpty && (!$0.model.missing || emptyPlant) } }) {
-            self = .air; return
+        let emptyPlant =
+            state.name == "minecraft:pitcher_crop" && state.properties["half"] == "upper" && ["0", "1", "2"].contains(state.properties["age"] ?? "")
+        if !["minecraft:water", "minecraft:bubble_column", "minecraft:lava"].contains(state.name), let modelGroups,
+            modelGroups.allSatisfy({ $0.choices.allSatisfy { $0.model.faces.isEmpty && (!$0.model.missing || emptyPlant) } })
+        {
+            self = .air
+            return
         }
         let material = materials.material(state)
         let rule = materials.surfaceRules?.rules[state.name]
         surfaceRule = rule
         surface = material.surface
         joinDirections = rule?.joinDirections(state) ?? (material.kind == .translucent ? 63 : 0)
-        kind = material.kind; tint = state.name == "minecraft:grass_block" ? MaterialLibrary.grassTint : material.tint; water = ["minecraft:water","minecraft:bubble_column"].contains(state.name)
+        kind = material.kind
+        tint = state.name == "minecraft:grass_block" ? MaterialLibrary.grassTint : material.tint
+        water = ["minecraft:water", "minecraft:bubble_column"].contains(state.name)
         if !water, state.name != "minecraft:lava",
-           let groups = modelGroups, groups.contains(where: { $0.choices.contains(where: { !$0.model.faces.isEmpty }) }) {
-            self.groups = groups; fallback = nil
+            let groups = modelGroups, groups.contains(where: { $0.choices.contains(where: { !$0.model.faces.isEmpty }) })
+        {
+            self.groups = groups
+            fallback = nil
             contained = groups.allSatisfy { $0.choices.allSatisfy { $0.model.contained } }
-            var opaque = Array(repeating: FaceMask(),count: 6), bounds = opaque
+            var opaque = Array(repeating: FaceMask(), count: 6)
+            var bounds = opaque
             for group in groups {
                 for face in 0..<6 {
-                    let guaranteed = group.choices.reduce(FaceMask.full) { $0.intersection(rule == nil ? $1.model.occlusion[face] : ($1.model.nativeOcclusion ?? $1.model.boundary)[face]) }
+                    let guaranteed = group.choices.reduce(FaceMask.full) {
+                        $0.intersection(rule == nil ? $1.model.occlusion[face] : ($1.model.nativeOcclusion ?? $1.model.boundary)[face])
+                    }
                     opaque[face] = opaque[face].union(guaranteed)
                     let coverage = group.choices.reduce(FaceMask.full) { $0.intersection($1.model.boundary[face]) }
                     bounds[face] = bounds[face].union(coverage)
                 }
             }
-            occlusion = rule.map { $0.canOcclude ? opaque : Array(repeating: FaceMask(),count: 6) }
-                ?? (kind == .translucent ? Array(repeating: FaceMask(),count: 6) : opaque)
+            occlusion =
+                rule.map { $0.canOcclude ? opaque : Array(repeating: FaceMask(), count: 6) }
+                ?? (kind == .translucent ? Array(repeating: FaceMask(), count: 6) : opaque)
             boundary = bounds
-            var backs = Array(repeating: FaceMask(),count: 6)
+            var backs = Array(repeating: FaceMask(), count: 6)
             for group in groups {
                 for side in 0..<6 {
-                    let guaranteed = group.choices.reduce(FaceMask.full) { mask,choice in
+                    let guaranteed = group.choices.reduce(FaceMask.full) { mask, choice in
                         let coverage = choice.model.faces.filter { rule == nil && $0.doubleSided && $0.cull == side }
                             .reduce(FaceMask()) { $0.union($1.coverage) }
                         return mask.intersection(coverage)
@@ -213,27 +233,40 @@ package struct RenderBlock: Sendable {
                 }
             }
             doubleSidedBoundary = backs
-            approximate = groups.contains { $0.choices.contains { $0.model.missing } }
+            approximate = display != nil || groups.contains { $0.choices.contains { $0.model.missing } }
         } else {
-            groups = []; fallback = material; contained = true
-            occlusion = Array(repeating: (rule?.canOcclude ?? material.isOpaque) && FluidKind.of(state) == 0 ? .full : FaceMask(),count: 6)
-            boundary = Array(repeating: material.isCross ? FaceMask() : .full,count: 6)
-            doubleSidedBoundary = Array(repeating: rule == nil && kind == .cutout && !material.isCross ? .full : FaceMask(),count: 6)
-            approximate = !water && state.name != "minecraft:lava"
+            groups = []
+            fallback = material
+            contained = true
+            occlusion = Array(repeating: (rule?.canOcclude ?? material.isOpaque) && FluidKind.of(state) == 0 ? .full : FaceMask(), count: 6)
+            boundary = Array(repeating: material.isCross ? FaceMask() : .full, count: 6)
+            doubleSidedBoundary = Array(repeating: rule == nil && kind == .cutout && !material.isCross ? .full : FaceMask(), count: 6)
+            approximate = display != nil || !water && state.name != "minecraft:lava"
         }
     }
 
-    private init(groups: [ModelGroup],occlusion: [FaceMask],boundary: [FaceMask],kind: MaterialKind,tint: UInt32,
-                 water: Bool,fallback: BlockMaterial?,approximate: Bool) {
-        self.doubleSidedBoundary = Array(repeating: FaceMask(),count: 6)
-        self.surfaceRule = nil; self.surface = .legacy(kind); self.joinDirections = 0
-        self.groups = groups; self.occlusion = occlusion; self.boundary = boundary; self.kind = kind
-        self.tint = tint; self.water = water; self.fallback = fallback; self.approximate = approximate; self.contained = true
+    private init(
+        groups: [ModelGroup], occlusion: [FaceMask], boundary: [FaceMask], kind: MaterialKind, tint: UInt32,
+        water: Bool, fallback: BlockMaterial?, approximate: Bool
+    ) {
+        self.doubleSidedBoundary = Array(repeating: FaceMask(), count: 6)
+        self.surfaceRule = nil
+        self.surface = .legacy(kind)
+        self.joinDirections = 0
+        self.groups = groups
+        self.occlusion = occlusion
+        self.boundary = boundary
+        self.kind = kind
+        self.tint = tint
+        self.water = water
+        self.fallback = fallback
+        self.approximate = approximate
+        self.contained = true
     }
 
     package func surface(for face: ModelFace) -> BlockSurface {
         if face.forceTranslucent { return .translucent }
-        if face.overlay,surfaceRule != nil { return .cutoutMipped }
+        if face.overlay, surfaceRule != nil { return .cutoutMipped }
         if surfaceRule != nil { return surface }
         return face.translucent ? .translucent : surface
     }
@@ -241,15 +274,15 @@ package struct RenderBlock: Sendable {
 
 extension BlockModels {
     package var propertyValues: [String: [String: Set<String>]] {
-        func collect(_ condition: ModelCondition,into values: inout [String: Set<String>]) {
+        func collect(_ condition: ModelCondition, into values: inout [String: Set<String>]) {
             switch condition {
-            case .property(let name,let options): values[name,default: []].formUnion(options)
-            case .all(let items),.any(let items): for item in items { collect(item,into: &values) }
+            case .property(let name, let options): values[name, default: []].formUnion(options)
+            case .all(let items), .any(let items): for item in items { collect(item, into: &values) }
             }
         }
         return rules.mapValues { rules in
             var values: [String: Set<String>] = [:]
-            for rule in rules { collect(rule.condition,into: &values) }
+            for rule in rules { collect(rule.condition, into: &values) }
             return values
         }
     }

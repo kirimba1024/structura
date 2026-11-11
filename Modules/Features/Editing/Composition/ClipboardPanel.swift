@@ -41,7 +41,7 @@ struct ClipboardPanel: View {
                 }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil)
             }
             if let clipboard = editing.clipboard {
-                DisclosureGroup("Clipboard · \(clipboard.size.x) × \(clipboard.size.y) × \(clipboard.size.z)") {
+                Section("Clipboard · \(clipboard.size.x) × \(clipboard.size.y) × \(clipboard.size.z)") {
                     PixelActionGroup {
                         IconActionButton(
                             "selection.pin.in.out", title: "Restore selection",
@@ -66,12 +66,12 @@ struct ClipboardPanel: View {
                         IconActionButton(
                             "doc.on.clipboard", title: "Paste with options",
                             detail: "Preview clipboard copies using Copies, Step and the destination filter. Ordinary Paste uses default options."
-                        ) { session.pasteClipboard(usingOptions: true) }.disabled(editing.preview != nil || editing.isStamping)
+                        ) { session.pasteClipboard(usingOptions: true) }.disabled(editing.preview != nil)
                         IconActionButton(
                             "slider.horizontal.3", title: "Paste options…",
                             detail: "Open clipboard copy count, step and destination filter. Opening the form does not change the document."
-                        ) { optionsShown = true }.disabled(editing.isStamping)
-                            .hintPopover(isPresented: $optionsShown) { PasteOptionsEditor(editing: editing) { optionsShown = false } }
+                        ) { optionsShown = true }
+                        .hintPopover(isPresented: $optionsShown) { PasteOptionsEditor(editing: editing) { optionsShown = false } }
                         IconActionButton(
                             "square.and.arrow.up", title: "Export clipboard…",
                             detail: "Write the clipboard contents to a separate structure file. The source document stays unchanged."

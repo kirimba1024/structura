@@ -1,9 +1,10 @@
 import Editing
-@testable import Document
 import Formats
 import Meshing
 import WorldModel
 import XCTest
+
+@testable import Document
 @testable import Shell
 
 @MainActor final class PaintPlacementWorkflowTests: XCTestCase {
@@ -11,45 +12,60 @@ import XCTest
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
-        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
         let bytes = try Data(contentsOf: fixture.file)
-        let support = BlockPosition(x: 9,y: 1,z: 2),point = support+SIMD3(1,0,0)
-        _ = try await editing.document.fill(BlockSelection(support,support),with: BlockCatalog.resolve("stone"),id: UUID())
+        let support = BlockPosition(x: 9, y: 1, z: 2)
+        let point = support + SIMD3(1, 0, 0)
+        _ = try await editing.document.fill(BlockSelection(support, support), with: BlockCatalog.resolve("stone"), id: UUID())
         await editing.refreshStatus()
-        editing.choosePointerTool(.paint); editing.brushModel.placeBlocks = true
-        editing.setApplyImmediately(false); editing.chooseMaterial("pointed_dripstone")
-        let before = await editing.document.history(),revision = editing.documentRevision
-        var lastRay: BlockRay?,lastGhost: BlockState?
-        for y in [0.01,-0.01,0.01] {
-            let ray = BlockRay(origin: SIMD3(12.5,1.5-2.5*y,2.5),direction: SIMD3(-1,y,0))
-            session.inspection.update(ray,entities: false,placing: true)
+        editing.choosePointerTool(.paint)
+        editing.brushModel.placeBlocks = true
+        editing.setApplyImmediately(false)
+        editing.chooseMaterial("pointed_dripstone")
+        let before = await editing.document.history()
+        let revision = editing.documentRevision
+        var lastRay: BlockRay?
+        var lastGhost: BlockState?
+        for y in [0.01, -0.01, 0.01] {
+            let ray = BlockRay(origin: SIMD3(12.5, 1.5 - 2.5 * y, 2.5), direction: SIMD3(-1, y, 0))
+            session.inspection.update(ray, entities: false, placing: true)
             await session.inspection.waitUntilIdle()
-            await editing.brushHoverWork.wait(); await editing.previewWork.wait()
+            await editing.brushHoverWork.wait()
+            await editing.previewWork.wait()
             let hint = try XCTUnwrap(editing.placement.hint?.validatedEdits().first)
-            let ghost = hint.pattern?.state(at: point,in: hint.selection) ?? hint.state
-            XCTAssertEqual(hint.selection,BlockSelection(point,point))
-            XCTAssertEqual(ghost.properties["vertical_direction"],y > 0 ? "down" : "up")
-            XCTAssertEqual(editing.documentRevision,revision)
-            lastRay = ray; lastGhost = ghost
+            let ghost = hint.pattern?.state(at: point, in: hint.selection) ?? hint.state
+            XCTAssertEqual(hint.selection, BlockSelection(point, point))
+            XCTAssertEqual(ghost.properties["vertical_direction"], y > 0 ? "down" : "up")
+            XCTAssertEqual(editing.documentRevision, revision)
+            lastRay = ray
+            lastGhost = ghost
         }
-        let ray = try XCTUnwrap(lastRay),ghost = try XCTUnwrap(lastGhost)
-        editing.beginStroke(ray); editing.releaseStroke(ray)
-        await editing.waitForStroke(); await editing.previewWork.wait()
-        let preview = try XCTUnwrap(editing.preview?.validatedEdits().first,editing.previewDetail)
-        XCTAssertEqual(preview.pattern?.state(at: point,in: preview.selection) ?? preview.state,ghost)
+        let ray = try XCTUnwrap(lastRay)
+        let ghost = try XCTUnwrap(lastGhost)
+        editing.beginStroke(ray)
+        editing.releaseStroke(ray)
+        await editing.waitForStroke()
+        await editing.previewWork.wait()
+        let preview = try XCTUnwrap(editing.preview?.validatedEdits().first, editing.previewDetail)
+        XCTAssertEqual(preview.pattern?.state(at: point, in: preview.selection) ?? preview.state, ghost)
         let unchanged = try await editing.document.column(point.column)
-        XCTAssertEqual(unchanged?.sections[point.section]?.state(point.x,point.y,point.z),.air)
-        editing.apply(); await editing.waitForAction()
-        let applied = try await editing.document.column(point.column),history = await editing.document.history()
-        XCTAssertEqual(applied?.sections[point.section]?.state(point.x,point.y,point.z),ghost)
-        XCTAssertEqual(history.cursor,before.cursor+1)
-        editing.undo(); await editing.waitForAction()
+        XCTAssertEqual(unchanged?.sections[point.section]?.state(point.x, point.y, point.z), .air)
+        editing.apply()
+        await editing.waitForAction()
+        let applied = try await editing.document.column(point.column)
+        let history = await editing.document.history()
+        XCTAssertEqual(applied?.sections[point.section]?.state(point.x, point.y, point.z), ghost)
+        XCTAssertEqual(history.cursor, before.cursor + 1)
+        editing.undo()
+        await editing.waitForAction()
         let undone = try await editing.document.column(point.column)
-        XCTAssertEqual(undone?.sections[point.section]?.state(point.x,point.y,point.z),.air)
-        editing.redo(); await editing.waitForAction()
+        XCTAssertEqual(undone?.sections[point.section]?.state(point.x, point.y, point.z), .air)
+        editing.redo()
+        await editing.waitForAction()
         let redone = try await editing.document.column(point.column)
-        XCTAssertEqual(redone?.sections[point.section]?.state(point.x,point.y,point.z),ghost)
-        XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+        XCTAssertEqual(redone?.sections[point.section]?.state(point.x, point.y, point.z), ghost)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
         await session.shutdown()
     }
 
@@ -57,9 +73,11 @@ import XCTest
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
-        let session = fixture.session, editing = try XCTUnwrap(session.editing)
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
         let source = try Data(contentsOf: fixture.file)
-        let floor = BlockPosition(x: 9, y: 1, z: 2), ceiling = BlockPosition(x: 9, y: 3, z: 2)
+        let floor = BlockPosition(x: 9, y: 1, z: 2)
+        let ceiling = BlockPosition(x: 9, y: 3, z: 2)
         let support = ceiling + SIMD3(0, 1, 0)
         _ = try await editing.document.fill(BlockSelection(support, support), with: BlockCatalog.resolve("stone"), id: UUID())
         await editing.refreshStatus()

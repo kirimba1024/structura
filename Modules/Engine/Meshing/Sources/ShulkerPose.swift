@@ -1,4 +1,5 @@
 import Foundation
+import Minecraft
 import WorldModel
 import simd
 
@@ -6,8 +7,7 @@ package enum ShulkerPose {
     private static let lids: [SIMD2<Float>] = (0...100).map { peek in
         let progress = Float(peek) * 0.01
         let angle = (0.5 + progress) * Float(3.1415927)
-        let index = Int(angle * 10430.378) & 65535
-        let sine = Float(sin(Double(index) * Double.pi * 2 / 65536))
+        let sine = MinecraftMath.sine(angle)
         let closed = sine - 1
         let rotation = progress > 0.3 ? closed * closed * closed * closed * Float(3.1415927) * 0.125 : 0
         return SIMD2(16 + sine * 8, rotation)
@@ -25,7 +25,7 @@ package enum ShulkerPose {
             result[4] = lids[peek].y
         } else if name == "head" {
             let yaw = data["Rotation"]?.items.first?.number ?? 0
-            result[4] = yaw.isFinite ? Float(yaw.truncatingRemainder(dividingBy: 360)-180)*0.017453292 : -3.1415927
+            result[4] = yaw.isFinite ? Float(yaw.truncatingRemainder(dividingBy: 360) - 180) * 0.017453292 : -3.1415927
         }
         return result
     }

@@ -8,7 +8,7 @@ import PixelUI
 import SwiftUI
 
 @MainActor @Observable final class WikiSession {
-    private struct Page: Equatable, Sendable {
+    fileprivate struct Page: Equatable, Sendable {
         var id: String?
         var title: String?
         var kind: String?
@@ -35,6 +35,23 @@ import SwiftUI
     private var retired = false
     private var loadID = UUID()
     private var history: [Page] = []
+    struct Navigation: Equatable {
+        fileprivate let current: Page
+        fileprivate let history: [Page]
+    }
+    var navigation: Navigation {
+        func fixed(_ value: Page) -> Page {
+            var value = value
+            value.offset = 0
+            return value
+        }
+        return Navigation(current: fixed(current), history: history.map(fixed))
+    }
+    func restoreNavigation(_ value: Navigation) {
+        current = value.current
+        history = value.history
+        invalidate()
+    }
     var canGoBack: Bool { !history.isEmpty }
 
     func prepareIndex(materials: MaterialLibrary?) {

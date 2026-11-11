@@ -1,0 +1,155 @@
+{
+  "initial_debug": {
+    "command": "render model cleanup: targeted Debug/Release + quick",
+    "pid": 64661,
+    "head": "a926caebe3fb06a8fdc626871508f827017f6b61",
+    "source_sha256": "4406dc663dfab4fe207971d20a651ce9e66dbe897b2e59c60b02989a675d0654",
+    "status": "failed",
+    "directory": "<PROJECT>/build/dev/runs/20261106T115848.146253Z-42904c",
+    "steps": [
+      {
+        "name": "debug-tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261106T115848.146253Z-42904c/debug.xcresult",
+          "-only-testing:StructuraTests/ArmadilloPoseRenderingTests",
+          "-only-testing:StructuraTests/CamelPoseRenderingTests",
+          "-only-testing:StructuraTests/CatalogRotationTests",
+          "-only-testing:StructuraTests/DragonRenderingTests",
+          "-only-testing:StructuraTests/EndCrystalRenderingTests",
+          "-only-testing:StructuraTests/EntityIdlePreviewTests",
+          "-only-testing:StructuraTests/EntityPreviewTests",
+          "-only-testing:StructuraTests/EntitySelectionTests",
+          "-only-testing:StructuraTests/FoxAppearanceRenderingTests",
+          "-only-testing:StructuraTests/MetalResourceRegressionTests",
+          "-only-testing:StructuraTests/ModelInspectionTests",
+          "-only-testing:StructuraTests/NamedEntityPoseRenderingTests",
+          "-only-testing:StructuraTests/NativeHurtPreviewTests",
+          "-only-testing:StructuraTests/PortalRenderingTests",
+          "-only-testing:StructuraTests/PreparedRenderModelTests",
+          "-only-testing:StructuraTests/RenderContractCaptureTests",
+          "-only-testing:StructuraTests/SavedAnimalPoseRenderingTests",
+          "-only-testing:StructuraTests/ShulkerPoseRenderingTests",
+          "-only-testing:StructuraTests/SurfacePolicyRenderingTests",
+          "-only-testing:StructuraTests/VillagerRenderingTests",
+          "-only-testing:StructuraTests/WolfPoseRenderingTests",
+          "-only-testing:StructuraTests/WolfTailPoseRenderingTests",
+          "-only-testing:StructuraTests/WorkbenchParityTests",
+          "test"
+        ],
+        "pid": 65335,
+        "seconds": 61.821,
+        "exit_code": 65,
+        "tests": {
+          "totalTestCount": 85,
+          "passedTests": 83,
+          "failedTests": 2,
+          "skippedTests": 0
+        },
+        "failures": [
+          {
+            "test": "RenderContractCaptureTests/testCacheCreatedBeforeSharedShaderContractIsAccepted()",
+            "reason": "XCTAssertEqual failed: (\"13080 bytes\") is not equal to (\"13040 bytes\")"
+          },
+          {
+            "test": "EntitySelectionTests/testCoincidentGrassSidesMatchASingleVisibleFaceFromBothDirections()",
+            "reason": "XCTAssertEqual failed: (\"[239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199,"
+          }
+        ]
+      }
+    ]
+  },
+  "debug_retry": {
+    "run_id": "20261106T121528.506071Z-df152c",
+    "runner_pid": 68738,
+    "test_pid": 74929,
+    "seconds": 22.138,
+    "source_scope_sha256": "a6ead15093df5c50555d99b8175cf6bdc9ccd86ef87d7cbc6a7c7951b630e343",
+    "selected": [
+      "EntitySelectionTests/testCoincidentGrassSidesMatchASingleVisibleFaceFromBothDirections",
+      "RenderContractCaptureTests/testCacheCreatedBeforeSharedShaderContractIsAccepted"
+    ],
+    "tests": 2,
+    "passed": 1,
+    "failed": 1,
+    "failure": "The historical translucent geometry was still compared with the current mesher; the final test now pins all recorded geometry and metadata."
+  },
+  "pending_commands": [],
+  "date": "2026-11-06",
+  "status": "passed_targeted_checks",
+  "head": "0bfdc169c374ecaee357abc4fc364ae175535bd1",
+  "source_scope_sha256": "7f02acb8bf5c278694e06b612bf4bf8d7a52d4a3f4b4ca1a1b4408917f0b386a",
+  "source_files": {
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "a44938cd9483b1d32cf6314177748cea3de261e8c295bb8b8f5ae45f812905f0",
+    "Modules/Shell/Tests/ArmadilloPoseRenderingTests.swift": "54a4ae772ad14c6db5e35aa43417e0efb60906ec6c4891c7be8e512fac233b23",
+    "Modules/Shell/Tests/CamelPoseRenderingTests.swift": "e26aa957fdbae7dd5fe0fbe5b39e276c8e1e921cbbe4f368390bbd4eeafca5d1",
+    "Modules/Shell/Tests/CatalogRotationTests.swift": "52fdadef44b0f279c5155ee20f79fee8f436eb0c274366acf8342722cc1bf455",
+    "Modules/Shell/Tests/CreaturePlaneScenario.swift": "0174853fff61a7ca61b52a636bdf225c914fa1293a628454a209266a99219c5a",
+    "Modules/Shell/Tests/DragonRenderingTests.swift": "1c77e225f0d0006ba8707e6bc4a6f73533ad0c40cf3aaf2be1f2875142637c3a",
+    "Modules/Shell/Tests/EndCrystalRenderingTests.swift": "f477e3b56b78428ebb103bdf8e0c96c7f585598c38c0c72ff31fa1efe89e0d27",
+    "Modules/Shell/Tests/EntityIdlePreviewTests.swift": "3272e486f6bbee1126d08960f054aac97dee5f29e2b4a893437c4a3a693a0d2f",
+    "Modules/Shell/Tests/EntityPreviewTests.swift": "6f75a0d29d6a230633a65bb8bf031799e2f7c88346e60d99e20a0ed454a4673e",
+    "Modules/Shell/Tests/EntitySelectionTests.swift": "9a65f4ad940e8f13b4f59872d1cc336741e8692e3246678dfe78e8bd01b94d23",
+    "Modules/Shell/Tests/FoxAppearanceRenderingTests.swift": "523ec744171e6dd95113ea9ba79a3c37e2ae26d2570ba7d7eccfc115abdcd48f",
+    "Modules/Shell/Tests/MetalResourceRegressionTests.swift": "ede1449f969a2b69eab7be259284492687cffde2d40e00b2d59b45c5082318a0",
+    "Modules/Shell/Tests/ModelInspectionTests.swift": "6f6da45cc0c3329bc22e72d9d67ad0feb5b8d303075355b7608d7afbbd398bd1",
+    "Modules/Shell/Tests/NamedEntityPoseRenderingTests.swift": "53f19e93536e85c4098e53e7b877c64a7f8550a47b1d2884646e2aa630851ab6",
+    "Modules/Shell/Tests/NativeHurtPreviewTests.swift": "4a4b8c965060a01c8bfb8839772cf8ceb72fc530291b438165f72639565c21a7",
+    "Modules/Shell/Tests/PortalRenderingTests.swift": "1c1a322947e8ff090416219ba65c975cc44233a18cf96b3e1a9bf53e5f177637",
+    "Modules/Shell/Tests/PreparedRenderModelTests.swift": "65fd4573f4ce34e314f015a1662520ca06b23ee174671f843d1c8c98eb5ef161",
+    "Modules/Shell/Tests/RenderContractCaptureTests.swift": "97894f0cebaf4c02a0afd2a037ed7a4dcefb99963e033dbfc0f392e8dfaacc25",
+    "Modules/Shell/Tests/SavedAnimalPoseRenderingTests.swift": "51e12ece24c6df3dbefd82b628e505a89a064f64be32b3db5b2b9d1d08d8181a",
+    "Modules/Shell/Tests/ShulkerPoseRenderingTests.swift": "4ab6990b654f2d047effedfb12b99adf2cc803766b9ea9cfc3f0857ce2753ecf",
+    "Modules/Shell/Tests/SurfacePolicyRenderingTests.swift": "e01f5e02b024f020ebd940b8119a74190291f535555482249e8b9e6589f21a40",
+    "Modules/Shell/Tests/VillagerRenderingTests.swift": "8a71e9799513fcc2bc0f28b496f1c61e93b02250a2adf6e87e8712a501489812",
+    "Modules/Shell/Tests/WolfPoseRenderingTests.swift": "963c1e418c312779dd9db1707f9a293b3d04317bca3f7ad0aa64f4d1e9bc4613",
+    "Modules/Shell/Tests/WolfTailPoseRenderingTests.swift": "fd76ae7ccd8838a69e3cf9792cc34cea8667f936a3b33eae25573363bfa206a0",
+    "Modules/Shell/Tests/WorkbenchParityTests.swift": "cad030ad51b6e660dac173320518b1cde9078e997df149044e052149d105da84"
+  },
+  "local_checks": {
+    "swift_format_25_files": "passed",
+    "diff_check": "passed"
+  },
+  "historical_fixture": {
+    "path": "Modules/Shell/Tests/Fixtures/terrain-recipe27.bin",
+    "sha256": "5524c376d674b78ab6894686490b03489033183f047a3240bbfd4306fbf0ea5e",
+    "unchanged_from_head": true,
+    "geometry_sha256": "683ab20b9509ac5995d4c231423c0e009335b0bd0911583da877cf0d6733ea06",
+    "opaque": 654,
+    "translucent": 36
+  },
+  "final_validation": {
+    "record": "measurements/workspace-routes-2026-11-06.json",
+    "run": "20261106T164325.736496Z-7e9195",
+    "source_sha256": "22529946d2586186a3d70878eed963c22777425434a9c821e981502f3b05a37c",
+    "sources_unchanged": true,
+    "debug_historical_cache": "passed in the initial 184-test workspace run",
+    "release_classes": [
+      "PreparedRenderModelTests",
+      "ModelInspectionTests",
+      "EntitySelectionTests",
+      "RenderContractCaptureTests"
+    ],
+    "release_combined_result": {
+      "passed": 207,
+      "total": 207
+    },
+    "quick": "passed",
+    "scope": "Release concentrates on model ownership, explicit draws, coincident faces and frame/cache contracts; the earlier full Debug pixel corpus remains recorded above."
+  }
+}

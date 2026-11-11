@@ -7,11 +7,11 @@ import WorldModel
 import XCTest
 
 @MainActor final class JigsawMinecraftExamplesTests: XCTestCase {
-    func testBrowsingAndCancellingDoNotReplaceTheDirtyProjectOrItsFields() async throws {
+    func testBrowsingAndCancellingDoNotReplaceTheViewedPack() async throws {
         let fixture = try MinecraftWorkspaceFixture()
         defer { fixture.remove() }
         let workspace = fixture.workspace
-        try workspace.create(name: "Keep my work")
+        try await workspace.openExample().value
         let before = try fixture.snapshot()
         let identifier = workspace.identifier
         workspace.browsingMinecraftExamples = true
@@ -39,63 +39,43 @@ import XCTest
         let fixture = try MinecraftWorkspaceFixture()
         defer { fixture.remove() }
         let workspace = fixture.workspace
-        try workspace.create(name: "Keep my work")
+        try await workspace.openExample().value
         let before = try fixture.snapshot()
         let identifier = workspace.identifier
-        workspace.importMinecraftExample("minecraft:sample", client: fixture.client, name: "Ignored copy", accept: { false })
+        workspace.importMinecraftExample("minecraft:sample", client: fixture.client, accept: { false })
         await workspace.waitUntilIdle()
         XCTAssertEqual(try fixture.snapshot(), before)
         XCTAssertEqual(workspace.identifier, identifier)
         XCTAssertTrue(workspace.error.isEmpty)
-        workspace.importMinecraftExample("minecraft:missing", client: fixture.client, name: "Failed copy")
+        workspace.importMinecraftExample("minecraft:missing", client: fixture.client)
         await workspace.waitUntilIdle()
         XCTAssertEqual(try fixture.snapshot(), before)
         XCTAssertFalse(workspace.error.isEmpty)
         workspace.browsingMinecraftExamples = true
-        workspace.importMinecraftExample("minecraft:sample", client: fixture.client, name: "My copied rooms")
+        workspace.importMinecraftExample("minecraft:sample", client: fixture.client)
         await workspace.waitUntilIdle()
         XCTAssertNotEqual(workspace.identifier, identifier)
-        XCTAssertEqual(workspace.project?.title, "My copied rooms")
+        XCTAssertEqual(workspace.project?.title, "Sample")
         XCTAssertEqual(workspace.project?.parts.count, 5)
-        XCTAssertEqual(workspace.selectedPart, workspace.project?.extras["minecraft_start_part"]?.text)
-        XCTAssertTrue(workspace.isDirty)
+        XCTAssertNil(workspace.selectedInstance)
         XCTAssertNil(workspace.file)
         XCTAssertFalse(workspace.browsingMinecraftExamples)
-        XCTAssertFalse(workspace.hasPendingInput)
-        XCTAssertFalse(workspace.writing)
         XCTAssertEqual(try Data(contentsOf: fixture.client), fixture.source)
-    }
-
-    func testPendingFieldsBlockCopyWithoutLosingTheirInput() async throws {
-        let fixture = try MinecraftWorkspaceFixture()
-        defer { fixture.remove() }
-        let workspace = fixture.workspace
-        workspace.createExample(id: "mine:main")
-        await workspace.waitUntilIdle()
-        let before = try fixture.snapshot()
-        try workspace.readConnector(.init(point: .zero), revision: 1, part: "mine:start")
-        workspace.connectorInput?.finalState = "minecraft:stone"
-        workspace.importMinecraftExample("minecraft:sample", client: fixture.client, name: "Copy")
-        XCTAssertTrue(workspace.hasPendingInput)
-        XCTAssertEqual(workspace.connectorInput?.finalState, "minecraft:stone")
-        XCTAssertEqual(try fixture.snapshot(), before)
-        XCTAssertFalse(workspace.error.isEmpty)
     }
 
     func testARejectedSourceGetsAnExplanationAndCanBeRetriedAfterItChanges() async throws {
         let fixture = try MinecraftWorkspaceFixture()
         defer { fixture.remove() }
         let workspace = fixture.workspace
-        try workspace.create(name: "Keep my work")
+        try await workspace.openExample().value
         let before = try fixture.snapshot()
         workspace.browsingMinecraftExamples = true
         workspace.loadMinecraftExamples(fixture.client)
         await workspace.waitForMinecraftExamples()
-        workspace.importMinecraftExample("minecraft:sample", client: fixture.client, name: " ")
         XCTAssertTrue(workspace.minecraftExampleFailures.isEmpty)
         let corrupt = Data([1, 2, 3])
         try corrupt.write(to: fixture.client)
-        workspace.importMinecraftExample("minecraft:sample", client: fixture.client, name: "Copy")
+        workspace.importMinecraftExample("minecraft:sample", client: fixture.client)
         await workspace.waitUntilIdle()
         XCTAssertEqual(workspace.minecraftExampleFailures.count, 1)
         XCTAssertFalse(try XCTUnwrap(workspace.minecraftExampleFailures["minecraft:sample"]).isEmpty)
@@ -129,7 +109,8 @@ import XCTest
     }
 
     func snapshot() throws -> Data {
-        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
         return try encoder.encode(workspace.project)
     }
 

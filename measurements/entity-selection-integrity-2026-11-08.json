@@ -1,0 +1,410 @@
+{
+  "date": "2026-11-08",
+  "status": "in_progress",
+  "scope": "Exact entity NBT target, shaped entity removal and passenger storage ownership",
+  "issues": [
+    {
+      "id": "NBT-single-entity",
+      "priority": "P1",
+      "status": "complete: Debug 20/20, Release 20/20 and targeted ASan 6/6 passed on one unchanged snapshot",
+      "expected": "One selected UUID changes; same-cell neighbor, passengers, unrelated NBT, terrain and profiles stay unchanged; explicit passenger paths remain available"
+    },
+    {
+      "id": "entity-removal-shape",
+      "priority": "P1",
+      "status": "complete: Debug 20/20, Release 20/20 and targeted ASan 6/6 passed on one unchanged snapshot",
+      "expected": "Entities and blocks follow the same shape, thickness and explicit cell mask; Undo/Redo restores the exact source"
+    },
+    {
+      "id": "passenger-storage",
+      "priority": "P2",
+      "status": "open",
+      "expected": "Passenger coordinates do not replace the vehicle container address"
+    }
+  ],
+  "checks": [
+    {
+      "command": "test EntityRemovalShapeTests EntityRegionReplacementTests EntityNBTTargetTests NBTEditingTests EntitySelectionTests/testMovingOneSelectedEntityPreservesItsNeighborAndUndo EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData --configuration Debug",
+      "pid": 24578,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "e61c89309fcb6c9b6ea0afc62954f81b34348043bf9fb887c98a2836a9f219e4",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261108T172300.878334Z-30f39e",
+      "status": "passed",
+      "seconds": 28.227,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.EntityRemovalShapeTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T172300.878334Z-30f39e/package-tests.log",
+          "storage": {
+            "free_bytes": 213792845824,
+            "build_bytes": 14758297600,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 24585,
+          "seconds": 12.07,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261108T172300.878334Z-30f39e/debug.xcresult",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData",
+            "-only-testing:StructuraTests/EntityNBTTargetTests",
+            "-only-testing:StructuraTests/EntitySelectionTests/testMovingOneSelectedEntityPreservesItsNeighborAndUndo",
+            "-only-testing:StructuraTests/NBTEditingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T172300.878334Z-30f39e/tests.log",
+          "storage": {
+            "free_bytes": 213770162176,
+            "build_bytes": 14775914496,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 24835,
+          "seconds": 15.77,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261108T172300.878334Z-30f39e/debug.xcresult"
+        }
+      ]
+    },
+    {
+      "command": "test EntityRemovalShapeTests EntityRegionReplacementTests EntityNBTTargetTests NBTEditingTests EntitySelectionTests/testMovingOneSelectedEntityPreservesItsNeighborAndUndo EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData --configuration Release",
+      "pid": 25839,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "e61c89309fcb6c9b6ea0afc62954f81b34348043bf9fb887c98a2836a9f219e4",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261108T173509.362243Z-2968a2",
+      "status": "passed",
+      "seconds": 403.298,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.EntityRemovalShapeTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T173509.362243Z-2968a2/package-tests.log",
+          "storage": {
+            "free_bytes": 213356544000,
+            "build_bytes": 14776737792,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 25847,
+          "seconds": 160.53,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261108T173509.362243Z-2968a2/release.xcresult",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData",
+            "-only-testing:StructuraTests/EntityNBTTargetTests",
+            "-only-testing:StructuraTests/EntitySelectionTests/testMovingOneSelectedEntityPreservesItsNeighborAndUndo",
+            "-only-testing:StructuraTests/NBTEditingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T173509.362243Z-2968a2/tests.log",
+          "storage": {
+            "free_bytes": 213255335936,
+            "build_bytes": 14779088896,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 26388,
+          "seconds": 242.405,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261108T173509.362243Z-2968a2/release.xcresult"
+        }
+      ]
+    },
+    {
+      "command": "test EntityNBTTargetTests EntitySelectionTests/testMovingOneSelectedEntityPreservesItsNeighborAndUndo EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData --asan",
+      "pid": 25839,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "e61c89309fcb6c9b6ea0afc62954f81b34348043bf9fb887c98a2836a9f219e4",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261108T174152.757210Z-73c66f",
+      "status": "passed",
+      "seconds": 18.538,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261108T174152.757210Z-73c66f/debug-asan.xcresult",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData",
+            "-only-testing:StructuraTests/EntityNBTTargetTests",
+            "-only-testing:StructuraTests/EntitySelectionTests/testMovingOneSelectedEntityPreservesItsNeighborAndUndo",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T174152.757210Z-73c66f/tests.log",
+          "storage": {
+            "free_bytes": 213112684544,
+            "build_bytes": 14780071936,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 26615,
+          "seconds": 18.217,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261108T174152.757210Z-73c66f/debug-asan.xcresult"
+        }
+      ]
+    }
+  ],
+  "source_files": {
+    "Modules/Features/Editing/Sources/EditingEntities.swift": {
+      "sha256": "70dc658d8bf970d72a89565f125dddd260347c36f37a8a32296551c92c579d54",
+      "bytes": 6356
+    },
+    "Modules/Features/Editing/Composition/EditingPanel.swift": {
+      "sha256": "86991cea0a2b3b66d6edc1038c0384969027f559b3a9d6da833f826f0c0ea7f3",
+      "bytes": 15127
+    },
+    "Modules/Engine/Document/Sources/NBTEditing.swift": {
+      "sha256": "0834eb3e86332d1bfa0e20ea0c227f38fe0a0c3172c406454862d83e1f901360",
+      "bytes": 1793
+    },
+    "Modules/Engine/Document/Sources/EditPreparation.swift": {
+      "sha256": "b833601bc5558577ff9f56c082053dd8801613d1be1f81a4b79914ecdccd64e7",
+      "bytes": 7900
+    },
+    "Modules/Shell/Tests/EntityNBTTargetTests.swift": {
+      "sha256": "8e1c3d1cfb3b8ea1c245ff77d76184f6a53e7900286c6d01959d3edb87dcfd64",
+      "bytes": 5700
+    },
+    "Modules/Engine/Document/Tests/EntityRemovalShapeTests.swift": {
+      "sha256": "b6ccdf95876ce3417185a0745b1a92b1f6c442daffc05d4bd58aaa2c8d35b6a2",
+      "bytes": 3446
+    }
+  },
+  "baseline_reproductions": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sha256": {
+      "Modules/Engine/Document/Tests/DocumentLogicReviewTests.swift": "1842cf7cccfe90edab2ab9c072461b7d2d18d5da8f69c3d73f0e54ee805ba1b7",
+      "Modules/Shell/Tests/EditingLogicReviewTests.swift": "51109af51b82bd1af2abb5908046b3746bdca05141416e5f9c7398dccae1f2b1",
+      "Modules/Engine/Document/Sources/EditPreparation.swift": "658b002cd99b47972d478ad4a6a5679e45a530218c77aecc80331dcc90f0e893",
+      "Modules/Engine/Document/Sources/SelectionRequest.swift": "a54963a5e9b1880c410f62f5e7ac20ccd2b68930ff2f8f7aa63cff7819794941",
+      "Modules/Features/Editing/Sources/EditingEntities.swift": "ec7cc277b44850d182b85efa186d50242b803c9d4e5d12ef342c68ad2f513968",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "c5bd123608b02a15307a77181d8c7a72c18e589dc3674af439b99e6b5805f94a"
+    },
+    "verification": {
+      "result": "3 logic defects reproduced by 3 failing tests",
+      "configuration": "Debug",
+      "runs": [
+        {
+          "command": "test DocumentLogicReviewTests",
+          "status": "failed",
+          "pid": 15232,
+          "seconds": 10.782,
+          "source_sha256": "0d780d5fc1539d59d79231ebe27ed42316f8f7a3056ac21c4bfd4ef2fe29e0f1",
+          "sources_unchanged": true,
+          "report": "<PROJECT>/build/dev/runs/20261108T151611.758058Z-71e418/run.json",
+          "steps": [
+            {
+              "name": "package-tests",
+              "pid": 15242,
+              "log": "<PROJECT>/build/dev/runs/20261108T151611.758058Z-71e418/package-tests.log",
+              "tests": {
+                "result": "Failed",
+                "totalTestCount": 2,
+                "passedTests": 0,
+                "failedTests": 2,
+                "skippedTests": 0,
+                "assertionFailures": 2,
+                "testFailures": [
+                  {
+                    "testIdentifierString": "-[DocumentTests.DocumentLogicReviewTests testEllipsoidDeleteKeepsEntityOutsideTheShape]",
+                    "failureText": "Test case failed; see full log"
+                  },
+                  {
+                    "testIdentifierString": "-[DocumentTests.DocumentLogicReviewTests testPassengerInNeighboringCoordinateChunkCanBeReadFromItsVehicle]",
+                    "failureText": "Test case failed; see full log"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "command": "test EditingLogicReviewTests",
+          "status": "failed",
+          "pid": 15364,
+          "seconds": 12.854,
+          "source_sha256": "0d780d5fc1539d59d79231ebe27ed42316f8f7a3056ac21c4bfd4ef2fe29e0f1",
+          "sources_unchanged": true,
+          "report": "<PROJECT>/build/dev/runs/20261108T151622.672219Z-eb7e57/run.json",
+          "steps": [
+            {
+              "name": "tests",
+              "pid": 15372,
+              "log": "<PROJECT>/build/dev/runs/20261108T151622.672219Z-eb7e57/tests.log",
+              "tests": {
+                "result": "Failed",
+                "totalTestCount": 1,
+                "passedTests": 0,
+                "failedTests": 1,
+                "skippedTests": 0,
+                "testFailures": [
+                  {
+                    "failureText": "XCTAssertEqual failed: (\"Optional(WorldModel.NBT.float(1.0))\") is not equal to (\"Optional(WorldModel.NBT.float(10.0))\")",
+                    "targetName": "StructuraTests",
+                    "testIdentifier": 1,
+                    "testIdentifierString": "EditingLogicReviewTests/testBatchNBTChangesOnlyTheSelectedEntitySharingABlock()",
+                    "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EditingLogicReviewTests/testBatchNBTChangesOnlyTheSelectedEntitySharingABlock",
+                    "testName": "testBatchNBTChangesOnlyTheSelectedEntitySharingABlock()"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "production_sources_match_tested": true,
+    "workspace_test_files_removed": true
+  },
+  "limits": [
+    "Headless and temporary data only",
+    "No world A write, no download, no GUI window",
+    "Passenger ownership is not declared fixed by the two P1 changes"
+  ],
+  "p1_acceptance": {
+    "status": "complete",
+    "debug": 20,
+    "release": 20,
+    "asan": 6,
+    "source_sha256": "e61c89309fcb6c9b6ea0afc62954f81b34348043bf9fb887c98a2836a9f219e4",
+    "shape_cases": 13,
+    "selected_entity_modes": [
+      "Preview/Apply",
+      "Immediate"
+    ],
+    "save": "Fresh document reopen, exact unrelated terrain/profile bytes and typed passenger/neighbor data"
+  }
+}

@@ -1,11 +1,12 @@
-import Meshing
-import MapsCore
-import WorldModel
 import Foundation
+import MapsCore
+import Meshing
 import Synchronization
+import WorldModel
 
 package final class MapProjectionCache: Sendable {
-    package init() {}
+    package init(byteLimit: Int = 96 << 20) { limit = max(0, byteLimit) }
+    private let limit: Int
     package let rasters = MapRasterCache()
     private struct Entry {
         let geometry: MapGeometry
@@ -14,28 +15,31 @@ package final class MapProjectionCache: Sendable {
         let historyRevision: UInt64
         let frame: MapFrame
 
-        var bytes: Int {
-            frame.pixels.count+(frame.depths?.count ?? 0)*4+(frame.terrainHeights?.count ?? 0)*4+(frame.known?.count ?? 0)+frame.coverage.count*32+(frame.textures?.byteCount ?? 0)
-        }
+        let bytes: Int
     }
     private let entries = Mutex<[Entry]>([])
 
-    package func frame(_ geometry: MapGeometry,dependencies: DocumentDependencies,sourceRevision: UInt64,historyRevision: UInt64) -> MapFrame? {
+    package func frame(_ geometry: MapGeometry, dependencies: DocumentDependencies, sourceRevision: UInt64, historyRevision: UInt64) -> MapFrame? {
         entries.withLock { values in
-            guard let index = values.firstIndex(where: {
-                $0.geometry == geometry && $0.dependencies == dependencies && $0.sourceRevision == sourceRevision && $0.historyRevision == historyRevision
-            }) else { return nil }
+            guard
+                let index = values.firstIndex(where: {
+                    $0.geometry == geometry && $0.dependencies == dependencies && $0.sourceRevision == sourceRevision && $0.historyRevision == historyRevision
+                })
+            else { return nil }
             let entry = values.remove(at: index)
             values.append(entry)
             return entry.frame
         }
     }
 
-    package func remember(_ frame: MapFrame,geometry: MapGeometry,dependencies: DocumentDependencies,sourceRevision: UInt64,historyRevision: UInt64) {
+    package func remember(_ frame: MapFrame, geometry: MapGeometry, dependencies: DocumentDependencies, sourceRevision: UInt64, historyRevision: UInt64) {
+        let entry = Entry(
+            geometry: geometry, dependencies: dependencies, sourceRevision: sourceRevision, historyRevision: historyRevision, frame: frame,
+            bytes: MemoryLayout<Entry>.stride + frame.estimatedBytes + dependencies.byteCount)
         entries.withLock { values in
             values.removeAll { $0.geometry == geometry }
-            values.append(Entry(geometry: geometry,dependencies: dependencies,sourceRevision: sourceRevision,historyRevision: historyRevision,frame: frame))
-            while values.count > 12 || values.reduce(0,{ $0+$1.bytes }) > 96 << 20 { values.removeFirst() }
+            values.append(entry)
+            while values.count > 12 || values.reduce(0, { $0 + $1.bytes }) > limit { values.removeFirst() }
         }
     }
 }

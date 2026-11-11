@@ -1,18 +1,26 @@
-import Voxel
 import Formats
-import WorldModel
 import Foundation
+import Voxel
+import WorldModel
 
 package struct PlacementPlan: Sendable {
     package struct Tail: Sendable {
         package let clipboard: BlockClipboard
         package let offset: SIMD3<Int>
-        package init(clipboard: BlockClipboard,offset: SIMD3<Int>) { self.clipboard = clipboard; self.offset = offset }
+        package init(clipboard: BlockClipboard, offset: SIMD3<Int>) {
+            self.clipboard = clipboard
+            self.offset = offset
+        }
     }
     package private(set) var contentID = UUID()
     package var clipboard: BlockClipboard { didSet { contentID = UUID() } }
     package var origin: BlockPosition
-    package var source: SelectionRequest? = nil { didSet { contentID = UUID(); sourceEntities = source == nil ? nil : clipboard.entities } }
+    package var source: SelectionRequest? = nil {
+        didSet {
+            contentID = UUID()
+            sourceEntities = source == nil ? nil : clipboard.entities
+        }
+    }
     package private(set) var sourceEntities: [NBT]?
     package var predicate: BlockPredicate = .any
     package var includeAir = true
@@ -21,55 +29,64 @@ package struct PlacementPlan: Sendable {
     package var blocks = true
     package var creatures = true
     package var actionLabel: String?
+    package var isExpansion = false
     package var tail: Tail?
 
-    package var selection: BlockSelection { let part = fragment(0); return part.clipboard.selection(at: part.origin) }
+    package var selection: BlockSelection {
+        let part = fragment(0)
+        return part.clipboard.selection(at: part.origin)
+    }
     package var position: SIMD3<Double> {
-        guard clipboard.isEntityOnly,let first = clipboard.entities?.first,let offset = try? EntityTree.position(first) else { return origin.vector }
-        return origin.vector+offset
+        guard clipboard.isEntityOnly, let first = clipboard.entities?.first, let offset = try? EntityTree.position(first) else { return origin.vector }
+        return origin.vector + offset
     }
 
-    package func transformed(_ transform: BlockTransform,allowed: [String: [String: Set<String>]] = [:]) throws -> Self {
+    package func transformed(_ transform: BlockTransform, allowed: [String: [String: Set<String>]] = [:]) throws -> Self {
         var result = self
-        result.clipboard = try clipboard.transformed(transform,allowed: allowed)
+        result.clipboard = try clipboard.transformed(transform, allowed: allowed)
         if let tail {
-            let first = transform.point(BlockPosition.zero+tail.offset,size: clipboard.size)
-            let last = transform.point(BlockPosition.zero+(tail.offset &+ tail.clipboard.size &- SIMD3(repeating: 1)),size: clipboard.size)
-            let offset = SIMD3(min(first.x,last.x),min(first.y,last.y),min(first.z,last.z))
-            result.tail = Tail(clipboard: try tail.clipboard.transformed(transform,allowed: allowed),offset: offset)
+            let first = transform.point(BlockPosition.zero + tail.offset, size: clipboard.size)
+            let last = transform.point(BlockPosition.zero + (tail.offset &+ tail.clipboard.size &- SIMD3(repeating: 1)), size: clipboard.size)
+            let offset = SIMD3(min(first.x, last.x), min(first.y, last.y), min(first.z, last.z))
+            result.tail = Tail(clipboard: try tail.clipboard.transformed(transform, allowed: allowed), offset: offset)
         }
         return result
     }
 
-    package func repeating(_ count: Int,step: SIMD3<Int>) -> Self {
+    package func repeating(_ count: Int, step: SIMD3<Int>) -> Self {
         var result = self
         if count != repeatCount || step != self.step {
             result.tail = nil
-            if actionLabel == "Expand" { result.actionLabel = nil }
+            if isExpansion { result.actionLabel = nil }
+            result.isExpansion = false
         }
-        result.repeatCount = count; result.step = step
+        result.repeatCount = count
+        result.step = step
         return result
     }
 
     package func movingEntity(to point: SIMD3<Double>) throws -> Self {
         var placed = self
         let origin = try BlockPosition.containing(point)
-        placed.clipboard.entities = try EntityTree.translated(clipboard.entities ?? [],by: point-origin.vector-(position-self.origin.vector),dataVersion: clipboard.dataVersion,scope: .entity)
+        placed.clipboard.entities = try EntityTree.translated(
+            clipboard.entities ?? [], by: point - origin.vector - (position - self.origin.vector), dataVersion: clipboard.dataVersion, scope: .entity)
         placed.origin = origin
         return placed
     }
 
-    package var label: String { actionLabel ?? (source != nil ? "Move" : repeatCount > 1 ? "Repeat" : "Paste") }
+    package var label: String { actionLabel ?? (isExpansion ? "Expand" : source != nil ? "Move" : repeatCount > 1 ? "Repeat" : "Paste") }
     package var extent: BlockSelection {
-        let last = fragment(max(0,repeatCount-1)),end = last.clipboard.selection(at: last.origin)
-        return BlockSelection(BlockPosition(x: min(selection.lower.x,end.lower.x),y: min(selection.lower.y,end.lower.y),z: min(selection.lower.z,end.lower.z)),
-            BlockPosition(x: max(selection.upper.x,end.upper.x),y: max(selection.upper.y,end.upper.y),z: max(selection.upper.z,end.upper.z)))
+        let last = fragment(max(0, repeatCount - 1))
+        let end = last.clipboard.selection(at: last.origin)
+        return BlockSelection(
+            BlockPosition(x: min(selection.lower.x, end.lower.x), y: min(selection.lower.y, end.lower.y), z: min(selection.lower.z, end.lower.z)),
+            BlockPosition(x: max(selection.upper.x, end.upper.x), y: max(selection.upper.y, end.upper.y), z: max(selection.upper.z, end.upper.z)))
     }
 
-    private func fragment(_ index: Int) -> (clipboard: BlockClipboard,origin: BlockPosition) {
-        let tail = index == repeatCount-1 ? tail : nil
+    private func fragment(_ index: Int) -> (clipboard: BlockClipboard, origin: BlockPosition) {
+        let tail = index == repeatCount - 1 ? tail : nil
         let offset = step &* SIMD3(repeating: index) &+ (tail?.offset ?? .zero)
-        return (tail?.clipboard ?? clipboard,origin+offset)
+        return (tail?.clipboard ?? clipboard, origin + offset)
     }
 
     package func edits() throws -> [RegionEdit] {
@@ -77,19 +94,36 @@ package struct PlacementPlan: Sendable {
             throw WorldError.invalid("One placement supports 1–\(EditLimits.copies) copies")
         }
         var result: [RegionEdit] = []
-        if let source {
-            let patch = creatures ? source.entity.map { EntityPatch(before: [$0.data],after: [],scoped: false,selected: true) } : nil
-            result.append(RegionEdit(selection: source.selection,state: BlockState.air,cells: source.cells,
-                removeEntities: creatures && source.entity == nil,changesBlocks: blocks,entityPatch: patch))
+        let selected = creatures ? source?.entity : nil
+        if let selected {
+            let part = fragment(0)
+            let roots = try EntityTree.translated(
+                part.clipboard.entities ?? [], by: part.origin.vector, dataVersion: part.clipboard.dataVersion, scope: .entity)
+            guard roots.count == 1,
+                let after = try WorldEntity.read(.list(type: 10, roots), dataVersion: part.clipboard.dataVersion).first
+            else { throw WorldError.invalid("Move needs one selected entity") }
+            result += try EntityTransformPlan(before: selected, after: after, label: label).edits()
+        } else if let source {
+            result.append(
+                RegionEdit(
+                    selection: source.selection, clearingBlocks: blocks, cells: source.cells,
+                    removingEntities: creatures && source.entity == nil))
         }
         for i in 0..<repeatCount {
-            let part = fragment(i),placed = creatures ? part.clipboard : part.clipboard.withoutEntities
-            result.append(RegionEdit(selection: placed.selection(at: part.origin),state: BlockState.air,clipboard: placed,
-                predicate: predicate,includeAir: includeAir,preserveEntityIDs: source != nil && i == 0,changesBlocks: blocks))
+            if i == 0, selected != nil { continue }
+            let part = fragment(i)
+            let placed = creatures ? part.clipboard : part.clipboard.withoutEntities
+            result.append(
+                RegionEdit(
+                    selection: placed.selection(at: part.origin), pasting: placed, predicate: predicate, includeAir: includeAir,
+                    preserveEntityIDs: source != nil && i == 0, blocks: blocks))
         }
         return result
     }
-    package init(clipboard: BlockClipboard, origin: BlockPosition, source: SelectionRequest? = nil, predicate: BlockPredicate = .any, includeAir: Bool = true, repeatCount: Int = 1, step: SIMD3<Int> = .zero, blocks: Bool = true, creatures: Bool = true, label: String? = nil) {
+    package init(
+        clipboard: BlockClipboard, origin: BlockPosition, source: SelectionRequest? = nil, predicate: BlockPredicate = .any, includeAir: Bool = true,
+        repeatCount: Int = 1, step: SIMD3<Int> = .zero, blocks: Bool = true, creatures: Bool = true, label: String? = nil
+    ) {
         self.clipboard = clipboard
         self.origin = origin
         self.source = source

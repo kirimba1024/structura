@@ -14,7 +14,50 @@ import XCTest
 @testable import Shell
 
 @MainActor final class WorldAtlasWorkflowTests: XCTestCase {
-    func testAtlasReturnsWithoutChangingCameraSelectionHistoryOrSourceAndNavigatesKnownTerrain() async throws {
+    func testDoubleClickChecksTheCurrentColumnBeforeTheOverviewHasAnyColors() async throws {
+        let world = try makeTestWorld()
+        let root = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: world)
+            try? FileManager.default.removeItem(at: root)
+        }
+        let metadata: NBT = .compound([
+            "Data": .compound(["DataVersion": .int(Int32(MinecraftTarget.dataVersion)), "SpawnX": .int(8), "SpawnY": .int(30), "SpawnZ": .int(8)])
+        ])
+        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let session = DocumentSession(
+            options: try LaunchOptions([
+                "--no-cache", "--diagnostics", "off", "--assets", root.appendingPathComponent("client.jar").path, "--logs",
+                root.appendingPathComponent("logs").path,
+            ]))
+        session.open(world, preparedMaterials: materials())
+        await session.waitForOpening()
+        XCTAssertNotNil(session.editing, session.details)
+        let before = try WorldAtlasSource.read(world: world)
+        let footprint = try AtlasFootprint(catalog: AtlasCatalog.read(world: world, level: 2, side: 256))
+        let event = try JSONEncoder().encode(WorldAtlasEvent.footprint(footprint)).base64EncodedString()
+        let executable = root.appendingPathComponent("loading.py")
+        try "#!/usr/bin/env python3\nimport base64,time\nprint('STRUCTURA_ATLAS '+base64.b64decode('\(event)').decode(),flush=True)\ntime.sleep(10)\n".write(
+            to: executable, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
+        session.openAtlas(cache: root.appendingPathComponent("cache"), executable: executable)
+        for _ in 0..<200 {
+            if session.atlas.footprint != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertTrue(session.atlas.running)
+        XCTAssertNil(session.atlas.manifest)
+        XCTAssertTrue(session.atlas.images.isEmpty)
+        session.goToAtlasPoint(SIMD2(360, 240))
+        await session.maps.waitForPicking()
+        XCTAssertTrue(session.showsScene, session.atlas.pointFailure ?? "")
+        XCTAssertEqual(session.camera.position, SIMD3(7.5, 17, 7.5))
+        XCTAssertEqual(try WorldAtlasSource.read(world: world), before)
+        await session.shutdown()
+        await WorldAtlasProcess.waitUntilIdle()
+    }
+
+    func testAtlasReturnsWithoutChangingCameraSelectionWorldHistoryOrSourceAndNavigatesKnownTerrain() async throws {
         let world = try makeTestWorld()
         let root = try temporaryDirectory()
         defer {
@@ -43,7 +86,7 @@ import XCTest
         session.camera.position = SIMD3(1, 70, 1)
         editing.select(BlockSelection(.zero, .init(x: 4, y: 2, z: 4)))
         let selection = editing.selection
-        let history = editing.statusModel.history.entries.count
+        let history = editing.statusModel.history.worldActions
         let camera = session.camera.position
         let (cache, executable) = try await prepare(world: world, root: root)
         session.openAtlas(cache: cache, executable: executable)
@@ -61,7 +104,7 @@ import XCTest
         XCTAssertFalse(session.maps.shown)
         XCTAssertEqual(session.camera.position, camera)
         XCTAssertEqual(editing.selection, selection)
-        XCTAssertEqual(editing.statusModel.history.entries.count, history)
+        XCTAssertEqual(editing.statusModel.history.worldActions, history)
         session.toggleMap()
         assertAtlas(session)
         XCTAssertFalse(session.atlas.running)
@@ -114,28 +157,33 @@ import XCTest
         XCTAssertEqual(session.issues.occurrenceCount, issues)
         session.escapeWorkspace()
         XCTAssertEqual(editing.selection, selection)
-        XCTAssertEqual(editing.statusModel.history.entries.count, history)
+        XCTAssertEqual(editing.statusModel.history.worldActions, history)
         XCTAssertEqual(try WorldAtlasSource.read(world: world), before)
         XCTAssertEqual(try Data(contentsOf: level), levelBytes)
         await session.shutdown()
         await WorldAtlasProcess.waitUntilIdle()
     }
 
-    func testAtlasEntryRemainsVisibleInBothMapsAndCanvasHelpBelongsToInformation() async throws {
+    func testAtlasEntryBelongsToExpandedMapAndCanvasHelpBelongsToInformation() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session
         XCTAssertNotNil(session.atlasDisabledReason)
-        for content in [AnyView(MapPanel(session: session)), AnyView(MapWorkspace(session: session, usesMetal: false))] {
+        for (expanded, content) in [(false, AnyView(MapPanel(session: session))), (true, AnyView(MapWorkspace(session: session, usesMetal: false)))] {
             let host = NSHostingView(rootView: content.font(Appearance.body).hoverHints())
             host.frame = .init(x: 0, y: 0, width: 1040, height: 650)
             host.layoutSubtreeIfNeeded()
             try await Task.sleep(for: .milliseconds(150))
             host.layoutSubtreeIfNeeded()
             let targets = hints(host)
-            let atlas = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("World atlas\n") == true })
-            XCTAssertTrue(host.bounds.contains(atlas.convert(atlas.bounds, to: host)))
+            let atlas = targets.first { $0.accessibilityHelp()?.hasPrefix("World atlas\n") == true }
+            if expanded {
+                let atlas = try XCTUnwrap(atlas)
+                XCTAssertTrue(host.bounds.contains(atlas.convert(atlas.bounds, to: host)))
+            } else {
+                XCTAssertNil(atlas)
+            }
             XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("Map navigation\n") == true })
             if targets.contains(where: { $0.accessibilityHelp()?.hasPrefix("Document information\n") == true }) {
                 XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.contains(MapWorkspace.navigationHelp) == true })
@@ -145,7 +193,6 @@ import XCTest
     }
 
     func testAtlasCanvasAndCompactControlsRenderAtBothScalesWithoutAWindow() async throws {
-        PixelUI.registerFonts()
         let world = try makeTestWorld()
         let root = try temporaryDirectory()
         defer {
@@ -279,7 +326,8 @@ import XCTest
         }
         XCTAssertEqual(session.atlas.footprint, footprint)
         XCTAssertNil(session.atlas.index)
-        XCTAssertFalse(session.atlas.canNavigate)
+        XCTAssertTrue(session.atlas.canNavigate)
+        XCTAssertNil(session.atlas.surface(at: SIMD2(360, 240)))
         session.atlas.cancel()
         await WorldAtlasProcess.waitUntilIdle()
         for width in [304, 960] {

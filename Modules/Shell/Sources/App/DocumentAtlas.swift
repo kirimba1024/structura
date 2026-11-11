@@ -1,6 +1,7 @@
 import Atlas
 import Foundation
 import Maps
+import MapsCore
 import Meshing
 import WorldModel
 
@@ -23,7 +24,10 @@ extension DocumentSession {
         guard atlasDisabledReason == nil, let world = atlasWorld, let client,
             let executable = executable ?? Bundle.main.executableURL
         else { return }
-        if case .atlas = destination { atlas.resume(); return }
+        if case .atlas = destination {
+            atlas.resume()
+            return
+        }
         guard
             let base = cache
                 ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("Structura/WorldAtlas", isDirectory: true)
@@ -34,10 +38,10 @@ extension DocumentSession {
         atlasReturn = destination
         lastMapWasAtlas = true
         lightingShown = false
-        showWorkspace(.atlas,preservingPreview: true)
+        showWorkspace(.atlas, preservingPreview: true)
         atlas.issue = { [weak self] in self?.issues.report($0, code: "atlas.preparation") }
-        if retained,atlas.reopen(world: world,client: client,packs: resourcePacks) { return }
-        atlas.open(WorldAtlasRequest(world: world, client: client, packs: resourcePacks, cache: base), executable: executable)
+        if retained, atlas.reopen(world: world, client: client, packs: resourcePacks) { return }
+        atlas.open(WorldAtlasRequest(world: world, client: client, packs: resourcePacks, cache: base, interactive: true), executable: executable)
     }
 
     func selectLocalMap(_ mode: MapMode) {
@@ -45,7 +49,7 @@ extension DocumentSession {
         if atlasShown {
             atlas.pause()
             atlasReturn = nil
-            showWorkspace(.map(nil),preservingPreview: true)
+            showWorkspace(.map(nil), preservingPreview: true)
         }
         maps.chooseMode(mode)
     }
@@ -57,19 +61,19 @@ extension DocumentSession {
         let target = toScene ? WorkspaceDestination.scene : atlasReturn ?? .scene
         if case .map = target { lastMapWasAtlas = false }
         atlasReturn = nil
-        showWorkspace(target,preservingPreview: true)
+        showWorkspace(target, preservingPreview: true)
     }
 
     func goToAtlasPoint(_ pointer: SIMD2<Double>) {
-        guard case .atlas = destination, let point = atlas.surface(at: pointer) else {
-            atlas.pointFailure = "Choose verified saved terrain before moving the camera"
+        guard case .atlas = destination, let point = atlas.point(at: pointer) else {
+            atlas.pointFailure = atlas.canNavigate ? "No saved terrain is indexed at this coordinate" : "Saved areas are still being located"
             return
         }
         atlas.pointFailure = nil
         let revision = workspaceRevision
         let source = atlasWorld
         _ = maps.resolvePoint(point, projection: .top) { [weak self] result in
-            guard let self, case .atlas = destination, workspaceRevision == revision, atlasWorld == source, atlas.canNavigate else { return }
+            guard let self, case .atlas = destination, workspaceRevision == revision, atlasWorld == source else { return }
             switch result {
             case .success(let point):
                 guard let point else {

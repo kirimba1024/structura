@@ -1,9 +1,9 @@
-import Document
 import Concurrency
+import Document
 import Foundation
 import Observation
 
-@Observable @MainActor  package final class EditingStatusModel {
+@Observable @MainActor package final class EditingStatusModel {
     package init() {}
 
     package var canUndo = false
@@ -13,7 +13,7 @@ import Observation
     package private(set) var actionError: String?
     package var saveProgress: LoadingProgress?
     package var saveNotice: String?
-    private enum MessageKind { case file,saved,data }
+    private enum MessageKind { case file, saved, data }
     package var fileMessage = "" { didSet { messageKind = .file } }
     private var messageKind = MessageKind.file
     package var isDirty = false

@@ -1,5 +1,6 @@
 import DataEditing
 import Document
+import Formats
 import Foundation
 import Meshing
 import Minecraft
@@ -11,14 +12,12 @@ package struct PasteOptions: Equatable, Sendable {
     package var copies = 1
     package var step = SIMD3<Int>.zero
     package var filter = ""
-    package var keepPlacing = false
 
-    package init(includeAir: Bool = true, copies: Int = 1, step: SIMD3<Int> = .zero, filter: String = "", keepPlacing: Bool = false) {
+    package init(includeAir: Bool = true, copies: Int = 1, step: SIMD3<Int> = .zero, filter: String = "") {
         self.includeAir = includeAir
         self.copies = copies
         self.step = step
         self.filter = filter
-        self.keepPlacing = keepPlacing
     }
 
     func applying(to original: PlacementPlan) throws -> PlacementPlan {
@@ -39,7 +38,7 @@ extension EditingSession {
         if clipboard == nil { return "Copy a selection or import a structure first" }
         if clipboardOrigin == nil { return "This clipboard has no known source position" }
         if busy || fileBusy { return "Wait for the current operation to finish" }
-        if preview != nil || isStamping { return "Apply or cancel the current placement first" }
+        if preview != nil { return "Apply or cancel the current placement first" }
         return nil
     }
 
@@ -53,7 +52,7 @@ extension EditingSession {
     }
 
     package func updatePasteOptions(_ options: PasteOptions) throws {
-        guard !retired, !busy, !fileBusy, !isStamping, let clipboard else {
+        guard !retired, !busy, !fileBusy, !placement.drawingStructureStroke, let clipboard = paintClipboard ?? clipboard else {
             throw WorldError.invalid("Finish the current operation before changing paste options")
         }
         if let proposal = preview {
@@ -63,22 +62,46 @@ extension EditingSession {
             let plan = try options.applying(to: original)
             blockTransform.cancel()
             pasteOptions = options
-            preview = .placement(plan)
+            replacePreview(.placement(plan), accepting: pendingNBTDraft)
         } else {
             _ = try options.applying(to: PlacementPlan(clipboard: clipboard, origin: (cornerA ?? virtualStructure?.origin ?? .zero) - clipboardAnchor))
             pasteOptions = options
+        }
+        if let stamp = placement.stamp {
+            placement.stamp = StampPlacement(
+                clipboard: preview?.placement?.clipboard ?? stamp.clipboard, anchor: stamp.anchor,
+                predicate: try BlockExpression.predicate(options.filter), includeAir: options.includeAir, label: stamp.label)
         }
     }
 
     package func resetPasteOptions() {
         do {
             try updatePasteOptions(PasteOptions())
-            setPlacement(blocks: clipboard?.isEntityOnly == false, creatures: true)
+            setPlacement(blocks: (paintClipboard ?? clipboard)?.isEntityOnly == false, creatures: true)
         } catch { fail(error) }
     }
 
     package func setPlacementCoordinate(_ axis: BlockAxis, to value: Double) {
-        guard let plan = preview?.placement, value.isFinite, abs(value) <= Double(WorldLimits.horizontal.upperBound) else { return }
+        guard value.isFinite, abs(value) <= Double(WorldLimits.horizontal.upperBound) else { return }
+        if preview == nil, isStamping, let stamp = placement.stamp {
+            do {
+                var plan = PlacementPlan(
+                    clipboard: stamp.clipboard, origin: (cornerA ?? documentBounds?.lower ?? .zero) - stamp.anchor,
+                    blocks: placement.blocks, creatures: placement.creatures, label: stamp.label)
+                plan.predicate = stamp.predicate
+                plan.includeAir = stamp.includeAir
+                let proposal = EditProposal.placement(plan)
+                _ = try proposal.validatedEdits()
+                placement.freezeStamping()
+                placement.freezePlacement()
+                placement.pinnedCopy = true
+                replacePreview(proposal, accepting: pendingNBTDraft)
+            } catch {
+                fail(error)
+                return
+            }
+        }
+        guard let plan = preview?.placement else { return }
         let changed: Bool
         if plan.clipboard.isEntityOnly {
             var point = plan.position
@@ -112,9 +135,11 @@ extension EditingSession {
         guard let plan = preview?.placement else { return }
         let generation = previewGeneration
         let tracked = placement.track(
-            ray(), anchor: clipboardAnchor, entityOnly: plan.clipboard.isEntityOnly, predicting: placementBody != nil,
+            ray(), anchor: placementAnchor, entityOnly: plan.clipboard.isEntityOnly, predicting: placementBody != nil,
             content: plan.contentID, revision: documentRevision
         ) { [self] target in
+            cursorPreview = true
+            defer { cursorPreview = false }
             if plan.clipboard.isEntityOnly {
                 if preview?.placement?.position != target { moveEntityPreview(to: target) }
             } else {
@@ -132,7 +157,7 @@ extension EditingSession {
         do {
             let moved = EditProposal.placement(try plan.movingEntity(to: point))
             _ = try moved.validatedEdits()
-            preview = moved
+            replacePreview(moved, accepting: pendingNBTDraft)
             return true
         } catch {
             fail(error)
@@ -140,7 +165,24 @@ extension EditingSession {
         }
     }
 
+    package func updateEntityPlacement(_ entity: WorldEntity) throws {
+        guard !busy, !fileBusy, var plan = preview?.placement, plan.clipboard.isEntityOnly, plan.clipboard.entities?.count == 1 else {
+            throw WorldError.invalid("Select one placed entity to adjust its pose")
+        }
+        plan.origin = try BlockPosition.containing(entity.position)
+        plan.clipboard.entities = try EntityTree.translated(
+            [entity.data], by: -plan.origin.vector, dataVersion: plan.clipboard.dataVersion, scope: .entity)
+        let proposal = EditProposal.placement(plan)
+        _ = try proposal.validatedEdits()
+        placement.freezePlacement()
+        if plan.source == nil { try placement.transformStamp(clipboard: plan.clipboard, anchor: placementAnchor) }
+        replacePreview(proposal, accepting: pendingNBTDraft)
+        statusModel.message =
+            plan.source == nil ? "Copy pinned · Move with XYZ or rotate · Apply to place" : "Move preview · Apply to accept, Cancel to keep the original"
+    }
+
     package func stamp(_ ray: BlockRay, spaced: Bool = false) {
+        guard isStamping else { return }
         placement.planeY = brushModel.planeY
         let immediate = brushModel.applyImmediately
         placement.sampleStamp(ray, spaced: spaced) { [self] edit, point in
@@ -152,6 +194,7 @@ extension EditingSession {
     }
 
     package func stamp(at point: BlockPosition, spaced: Bool = false) throws {
+        guard isStamping else { return }
         guard let edit = try placement.stampEdit(at: point, spaced: spaced) else { return }
         try acceptStamp(edit, at: point.vector, immediately: brushModel.applyImmediately)
     }
@@ -169,7 +212,7 @@ extension EditingSession {
         placement.planeY = brushModel.planeY
         guard let plan = preview?.placement else { return }
         let immediate = immediately ?? brushModel.applyImmediately
-        placement.confirm(ray, anchor: clipboardAnchor, entityOnly: plan.clipboard.isEntityOnly, predicting: placementBody != nil) { [weak self] point in
+        placement.confirm(ray, anchor: placementAnchor, entityOnly: plan.clipboard.isEntityOnly, predicting: placementBody != nil) { [weak self] point in
             guard let self else { return false }
             if plan.clipboard.isEntityOnly { return moveEntityPreview(to: point) }
             return movePreview(to: BlockPosition(x: Int(point.x), y: Int(point.y), z: Int(point.z)))
@@ -189,6 +232,6 @@ extension EditingSession {
 
     private func placementTargetFailed(_ error: Error) {
         statusModel.message = error.localizedDescription
-        if presentedPreview?.awaitingSurface == true { previewDetail = "Unconfirmed placement · " + error.localizedDescription }
+        if presentedPreview?.awaitingSurface == true { describePreview("Unconfirmed placement · " + error.localizedDescription) }
     }
 }

@@ -1,34 +1,36 @@
 import AppKit
-import CoreText
 import Editing
 import PixelUI
 import SwiftUI
 import WorldModel
 import XCTest
+
 @testable import Shell
 
 @MainActor final class WorkspaceNoticeTests: XCTestCase {
     func testSceneKeepsIssuesAccessibleWithoutRepeatingErrorsOrMovingActions() async throws {
-        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
         await fixture.open()
-        let session = fixture.session,editing = try XCTUnwrap(session.editing)
-        let messages = ["Chunk is not fully generated",String(repeating: "Unreadable world data. ",count: 40).trimmingCharacters(in: .whitespacesAndNewlines)]
-        if let font = PixelUI.bundle.url(forResource: "Monocraft",withExtension: "ttf") {
-            CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil)
-        }
-        for width in [CGFloat(680),CGFloat(1040)] {
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let messages = [
+            "Chunk is not fully generated", String(repeating: "Unreadable world data. ", count: 40).trimmingCharacters(in: .whitespacesAndNewlines),
+        ]
+        for width in [CGFloat(680), CGFloat(1040)] {
             editing.statusModel.message = ""
-            let host = NSHostingView(rootView: WorkspaceToolbar(session: session,editing: editing)
-                .font(Appearance.body).foregroundStyle(Appearance.ink).buttonStyle(PixelButtonStyle())
-                .frame(width: width,alignment: .topLeading))
+            let host = NSHostingView(
+                rootView: WorkspaceToolbar(session: session, editing: editing)
+                    .font(Appearance.body).foregroundStyle(Appearance.ink).buttonStyle(PixelButtonStyle())
+                    .frame(width: width, alignment: .topLeading))
             host.appearance = NSAppearance(named: .aqua)
-            host.frame = CGRect(x: 0,y: 0,width: width,height: 160)
+            host.frame = CGRect(x: 0, y: 0, width: width, height: 160)
             host.layoutSubtreeIfNeeded()
             try await Task.sleep(for: .milliseconds(200))
             host.layoutSubtreeIfNeeded()
             let before = try frames(in: host)
             let height = host.fittingSize.height
-            for (index,message) in messages.enumerated() {
+            for (index, message) in messages.enumerated() {
                 editing.fail(WorldError.invalid(message))
                 host.layoutSubtreeIfNeeded()
                 try await Task.sleep(for: .milliseconds(100))
@@ -37,31 +39,32 @@ import XCTest
                 XCTAssertFalse(targets.contains { $0.accessibilityHelp() == message })
                 XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.hasPrefix("Issues ·") == true })
                 XCTAssertTrue(session.issues.issues.contains { $0.text == message })
-                XCTAssertEqual(try frames(in: host),before)
-                XCTAssertEqual(host.fittingSize.height,height,accuracy: 0.5)
-                try save(host,name: "scene-issues-without-banner-\(Int(width))-\(index)")
+                XCTAssertEqual(try frames(in: host), before)
+                XCTAssertEqual(host.fittingSize.height, height, accuracy: 0.5)
+                try save(host, name: "scene-issues-without-banner-\(Int(width))-\(index)")
             }
         }
         await session.shutdown()
     }
 
-    private func descendants(_ view: NSView) -> [NSView] { [view]+view.subviews.flatMap(descendants) }
+    private func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
     private func hints(in view: NSView) -> [HoverHintTarget] { descendants(view).compactMap { $0 as? HoverHintTarget } }
 
-    private func frames(in host: NSView) throws -> [String:CGRect] {
+    private func frames(in host: NSView) throws -> [String: CGRect] {
         let targets = hints(in: host)
-        return try Dictionary(uniqueKeysWithValues: ["Undo","Redo","Save"].map { title in
-            let control = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(title+" ") == true },title)
-            return (title,control.convert(control.bounds,to: host))
-        })
+        return try Dictionary(
+            uniqueKeysWithValues: ["Undo", "Redo", "Save"].map { title in
+                let control = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(title + " ") == true }, title)
+                return (title, control.convert(control.bounds, to: host))
+            })
     }
 
-    private func save(_ host: NSView,name: String) throws {
+    private func save(_ host: NSView, name: String) throws {
         guard let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] else { return }
-        let file = URL(fileURLWithPath: directory).appendingPathComponent(name+".png")
-        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(),withIntermediateDirectories: true)
+        let file = URL(fileURLWithPath: directory).appendingPathComponent(name + ".png")
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-        host.cacheDisplay(in: host.bounds,to: bitmap)
-        try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: file)
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to: file)
     }
 }

@@ -32,13 +32,15 @@ package enum ProjectionScope: Equatable, Sendable {
         var virtualRevision = 0
         var layers: ProjectionLayers = []
         var coloring: ProjectionColoring = .blocks
+        var section: VolumeSection?
     }
     private struct SheetEntry {
         let key: ContentKey
         let sheet: ProjectionSheet
         let images: [CGImage]
         var bytes: Int {
-            sheet.views.reduce(0) { $0 + $1.pixels.count * 2 + $1.depths.count * 4 }
+            sheet.views.reduce(0) { $0 + $1.pixels.count * 2 + $1.depths.count * 4 } + (sheet.volumeOverlay?.geometryBytes ?? 0)
+                + (sheet.volumeData?.byteCount ?? 0)
         }
     }
     private struct BlockContent: Equatable {
@@ -72,8 +74,20 @@ package enum ProjectionScope: Equatable, Sendable {
             if coloring != oldValue { refresh() }
         }
     }
+    package var section: VolumeSection? {
+        didSet { if section != oldValue { refresh() } }
+    }
+    package var volumeContours = false
+    package var volumeDensity = VolumeOverlay.defaultDensity
     private var ready: SheetEntry?
+    private var preparedVolumes: (key: ContentKey, value: ProjectionVolumeData)?
     package var sheet: ProjectionSheet? { ready?.sheet }
+    package var volumeOverlay: VolumeOverlay? {
+        guard mode == .sides, failure == nil, let ready, ready.key.request == request, ready.key.layers == layers,
+            ready.key.virtualRevision == virtualRevision, ready.key.dependencies == view.dependencies(in: ready.key.request.selection)
+        else { return nil }
+        return ready.sheet.volumeOverlay
+    }
     package var images: [CGImage] { ready?.images ?? [] }
     package private(set) var model: SelectionModel?
     package private(set) var composition: SelectionComposition?
@@ -122,7 +136,6 @@ package enum ProjectionScope: Equatable, Sendable {
     private var captured: (request: Request, content: CapturedSelection)?
     private var sheets: [SheetEntry] = []
     package var requestedBounds: BlockSelection? { request?.selection }
-    package var isSingleBlock: Bool { !isEntity && request?.selection.volume == 1 }
     package var isEntity: Bool { request?.entity != nil || virtualValue.map(\.isEntityOnly) == true }
 
     package init(
@@ -164,8 +177,11 @@ package enum ProjectionScope: Equatable, Sendable {
         virtualValue = value
         request = Request(selection: value.selection(at: origin))
         captured = nil
-        if reveal { shown = true }
-        refresh()
+        if reveal, !shown {
+            shown = true
+        } else {
+            refresh()
+        }
     }
 
     package func preparePreview(_ message: String = "Preparing exact preview…", matching value: BlockClipboard? = nil) {
@@ -186,8 +202,11 @@ package enum ProjectionScope: Equatable, Sendable {
         virtualValue = nil
         request = Request(selection: BlockSelection(point, point), entity: entity)
         captured = nil
-        shown = true
-        refresh()
+        if shown {
+            refresh()
+        } else {
+            shown = true
+        }
     }
 
     package func documentChanged(_ view: DocumentView) {
@@ -237,6 +256,7 @@ package enum ProjectionScope: Equatable, Sendable {
         modelKey = nil
         captured = nil
         sheets = []
+        preparedVolumes = nil
     }
 
     private static func sameEntity(_ first: WorldEntity?, _ second: WorldEntity?) -> Bool {
@@ -255,10 +275,11 @@ package enum ProjectionScope: Equatable, Sendable {
             modelKey = nil
             captured = nil
             sheets = []
+            preparedVolumes = nil
             status = "Select an area to see it."
             return
         }
-        guard shown else {
+        guard shown || scope == .structure && !layers.isEmpty else {
             running = false
             return
         }
@@ -268,14 +289,14 @@ package enum ProjectionScope: Equatable, Sendable {
             reuseModel(model)
             return
         }
-        let dependencies = view.dependencies(in: request.selection)
+        let dependencies = view.dependencies(in: request.dependencyBounds)
         let baseKey = ContentKey(request: request, dependencies: dependencies, materials: materials?.fingerprint, virtualRevision: virtualRevision)
         let key =
             mode != .sides
             ? baseKey
             : ContentKey(
                 request: request, dependencies: dependencies, materials: materials?.fingerprint, virtualRevision: virtualRevision, layers: layers,
-                coloring: coloring)
+                coloring: coloring, section: section)
         if mode == .sides, let index = sheets.firstIndex(where: { $0.key == key }) {
             let ready = sheets.remove(at: index)
             sheets.append(ready)
@@ -288,6 +309,31 @@ package enum ProjectionScope: Equatable, Sendable {
             running = false
             reuseModel(model)
             return
+        }
+        if mode == .sides, let ready {
+            var previousKey = ready.key
+            previousKey.section = key.section
+            if previousKey == key {
+                running = true
+                let section = section
+                work.start { [self] ticket in
+                    defer { if work.accepts(ticket) { running = false } }
+                    do {
+                        let sheet = try await pool.runCancellable { check in
+                            try SelectionProjections.section(ready.sheet, layers: key.layers, section: section, check: check)
+                        }
+                        guard work.accepts(ticket) else { return }
+                        remember(sheet, key: key, images: ready.images)
+                        status = Self.summary(sheet)
+                    } catch is CancellationError {
+                    } catch {
+                        guard work.accepts(ticket) else { return }
+                        status = error.localizedDescription
+                        failure = status
+                    }
+                }
+                return
+            }
         }
         let limit = mode != .sides ? SelectionModel.cellLimit : SelectionProjections.cellLimit
         guard request.selection.volume <= limit else {
@@ -308,6 +354,10 @@ package enum ProjectionScope: Equatable, Sendable {
         let materials = materials
         let mode = mode
         let scope = scope
+        let section = section
+        let volumes = preparedVolumes.flatMap {
+            $0.key.request == key.request && $0.key.dependencies == key.dependencies && $0.key.virtualRevision == key.virtualRevision ? $0.value : nil
+        }
         let virtualContent = virtualValue.map { CapturedSelection(revision: 0, value: $0, dependencies: dependencies) }
         let entityOnly = isEntity
         let standaloneEntity = standaloneEntity
@@ -345,7 +395,7 @@ package enum ProjectionScope: Equatable, Sendable {
                 if let virtualContent {
                     content = virtualContent
                 } else if let captured, captured.request == request, captured.content.dependencies == key.dependencies,
-                    await document.matches(captured.content.dependencies, in: request.selection)
+                    await document.matches(captured.content.dependencies, in: request.dependencyBounds)
                 {
                     content = captured.content
                 } else {
@@ -356,7 +406,7 @@ package enum ProjectionScope: Equatable, Sendable {
                 guard work.accepts(ticket) else { return }
                 let readyKey = ContentKey(
                     request: request, dependencies: content.dependencies, materials: key.materials, virtualRevision: key.virtualRevision, layers: key.layers,
-                    coloring: key.coloring)
+                    coloring: key.coloring, section: key.section)
                 let preview = Self.preview(
                     content, excludingEntities: scope == .selection && virtualContent == nil && request.entity == nil && request.selection.volume == 1)
                 let composition = try await pool.runCancellable { check in try SelectionComposition(preview.value, check: check) }
@@ -370,7 +420,7 @@ package enum ProjectionScope: Equatable, Sendable {
                     guard let materials else { return }
                     let blockContent = entityOnly ? nil : Self.blockContent(preview, materials: materials.fingerprint)
                     if let blockContent, blockContent == modelBlockContent, let model {
-                        let current = virtualContent != nil ? true : await document.matches(content.dependencies, in: request.selection)
+                        let current = virtualContent != nil ? true : await document.matches(content.dependencies, in: request.dependencyBounds)
                         guard current, work.accepts(ticket) else { return }
                         modelKey = readyKey
                         reuseModel(model)
@@ -380,7 +430,7 @@ package enum ProjectionScope: Equatable, Sendable {
                         try SelectionModel.build(
                             entityOnly && !preservesPose ? try EntityTransform.aligned(preview.value) : preview.value, materials: materials, check: check)
                     }
-                    let current = virtualContent != nil ? true : await document.matches(content.dependencies, in: request.selection)
+                    let current = virtualContent != nil ? true : await document.matches(content.dependencies, in: request.dependencyBounds)
                     guard current, work.accepts(ticket)
                     else { return }
                     publish(model: built, entityContent: entityContent, blockContent: blockContent)
@@ -403,9 +453,10 @@ package enum ProjectionScope: Equatable, Sendable {
                     }
                     return try SelectionProjections.render(
                         preview.value, origin: request.selection.lower, materials: materials, coloring: coloring,
-                        layers: scope == .structure && composition.blocks == 0 ? [] : layers, scope: scope, check: check)
+                        layers: scope == .structure && composition.blocks == 0 ? [] : layers, scope: scope,
+                        volumes: volumes, section: section, check: check)
                 }
-                let current = virtualContent != nil ? true : await document.matches(content.dependencies, in: request.selection)
+                let current = virtualContent != nil ? true : await document.matches(content.dependencies, in: request.dependencyBounds)
                 guard current, work.accepts(ticket) else {
                     return
                 }
@@ -441,8 +492,9 @@ package enum ProjectionScope: Equatable, Sendable {
         return .compound(fields)
     }
 
-    private func remember(_ sheet: ProjectionSheet, key: ContentKey) {
-        let entry = SheetEntry(key: key, sheet: sheet, images: sheet.views.compactMap(Self.image))
+    private func remember(_ sheet: ProjectionSheet, key: ContentKey, images: [CGImage]? = nil) {
+        if let data = sheet.volumeData { preparedVolumes = (key, data) }
+        let entry = SheetEntry(key: key, sheet: sheet, images: images ?? sheet.views.compactMap(Self.image))
         ready = entry
         guard entry.bytes <= 32 << 20 else {
             sheets.removeAll()
@@ -456,7 +508,17 @@ package enum ProjectionScope: Equatable, Sendable {
         var parts: [String] = []
         if let radius = sheet.cavernRadius { parts.append("Cavern radius \(radius.formatted())") }
         if let ground = sheet.groundY { parts.append("ground Y \(ground)") }
-        parts.append(contentsOf: sheet.limitations.map { "View warning: " + $0 })
+        parts.append(
+            contentsOf: sheet.limitations.map { limitation in
+                if limitation.hasPrefix("Entity: ") {
+                    return "Approximate entity model: " + limitation.dropFirst("Entity: ".count)
+                        + ". Check the selected Minecraft client and resource packs."
+                }
+                if limitation.contains(":"), !limitation.contains(where: \.isWhitespace) {
+                    return "Approximate block model: " + limitation + ". Check the selected Minecraft client and resource packs."
+                }
+                return limitation
+            })
         return parts.joined(separator: " · ")
     }
 

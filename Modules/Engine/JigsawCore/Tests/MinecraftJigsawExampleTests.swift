@@ -14,9 +14,11 @@ final class MinecraftJigsawExampleTests: XCTestCase {
         XCTAssertNil(entries[0].unavailableReason)
         XCTAssertTrue(try XCTUnwrap(entries[1].unavailableReason).contains("variable start height"))
         XCTAssertThrowsError(try JigsawMinecraftExamples.project(entries[1].id, archive: archive, name: "Trial copy"))
-        for replacement in [Data(#"{"id":"26.3","world_version":3955,"pack_version":{"data":48}}"#.utf8),
-                            Data(#"{"id":"1.21.1","world_version":3953,"pack_version":{"data":48}}"#.utf8),
-                            Data(#"{"id":"1.21.1","world_version":3955,"pack_version":{"data":47}}"#.utf8)] {
+        for replacement in [
+            Data(#"{"id":"26.3","world_version":3955,"pack_version":{"data":48}}"#.utf8),
+            Data(#"{"id":"1.21.1","world_version":3953,"pack_version":{"data":48}}"#.utf8),
+            Data(#"{"id":"1.21.1","world_version":3955,"pack_version":{"data":47}}"#.utf8),
+        ] {
             XCTAssertThrowsError(try JigsawMinecraftExamples.catalog(self.archive(replacing: ["version.json": replacement])))
         }
     }
@@ -42,7 +44,9 @@ final class MinecraftJigsawExampleTests: XCTestCase {
         let original = try root(template())
         var expected = try XCTUnwrap(original["blocks"]?.items)
         if case .compound(var block) = expected[0], case .compound(var nbt)? = block["nbt"] {
-            nbt["pool"] = .string("my_village:rooms"); block["nbt"] = .compound(nbt); expected[0] = .compound(block)
+            nbt["pool"] = .string("my_village:rooms")
+            block["nbt"] = .compound(nbt)
+            expected[0] = .compound(block)
         }
         var expectedRoot = try fields(original)
         expectedRoot["blocks"] = .list(type: 10, expected)
@@ -78,7 +82,8 @@ final class MinecraftJigsawExampleTests: XCTestCase {
             XCTAssertEqual(archive.data, before)
         }
         XCTAssertThrowsError(try JigsawMinecraftExamples.project("other:village_plains", archive: archive(), name: "Copy"))
-        XCTAssertThrowsError(try JigsawMinecraftExamples.project("minecraft:village_plains", archive: archive(), name: "Copy", check: { throw CancellationError() }))
+        XCTAssertThrowsError(
+            try JigsawMinecraftExamples.project("minecraft:village_plains", archive: archive(), name: "Copy", check: { throw CancellationError() }))
         XCTAssertThrowsError(try JigsawMinecraftExamples.catalog(archive(), check: { throw CancellationError() }))
     }
 
@@ -93,7 +98,9 @@ final class MinecraftJigsawExampleTests: XCTestCase {
             XCTAssertTrue(error.localizedDescription.contains("256 pools"))
         }
         let collision: [String: Data?] = [
-            "data/minecraft/worldgen/template_pool/rooms.json": Data(#"{"fallback":"other:rooms","elements":[{"weight":1,"element":{"element_type":"minecraft:single_pool_element","location":"minecraft:room","projection":"rigid","processors":"minecraft:rules"}}]}"#.utf8),
+            "data/minecraft/worldgen/template_pool/rooms.json": Data(
+                #"{"fallback":"other:rooms","elements":[{"weight":1,"element":{"element_type":"minecraft:single_pool_element","location":"minecraft:room","projection":"rigid","processors":"minecraft:rules"}}]}"#
+                    .utf8),
             "data/other/worldgen/template_pool/rooms.json": Data(#"{"fallback":"minecraft:empty","elements":[]}"#.utf8),
         ]
         XCTAssertThrowsError(try JigsawMinecraftExamples.project("minecraft:village_plains", archive: archive(replacing: collision), name: "Copy")) { error in
@@ -145,17 +152,22 @@ final class MinecraftJigsawExampleTests: XCTestCase {
     }
 
     private func archive(replacing changes: [String: Data?] = [:]) throws -> ZipArchive {
-        let structure = ##"{"type":"minecraft:jigsaw","start_pool":"minecraft:rooms","size":6,"max_distance_from_center":80,"start_height":{"absolute":0},"biomes":"#minecraft:has_structure/village_plains","project_start_to_heightmap":"WORLD_SURFACE_WG","mod:long":9007199254740993}"##
-        let pool = #"{"fallback":"minecraft:rooms","elements":[{"weight":1,"element":{"element_type":"minecraft:single_pool_element","location":"minecraft:room","projection":"rigid","processors":"minecraft:rules","mod:long":9007199254740993}},{"weight":2,"element":{"element_type":"minecraft:list_pool_element","projection":"rigid","elements":[{"element_type":"minecraft:single_pool_element","location":"minecraft:room","projection":"rigid","processors":"minecraft:rules"},{"element_type":"minecraft:feature_pool_element","feature":"minecraft:tree","projection":"rigid","location":"minecraft:room"}]}}]}"#
+        let structure =
+            ##"{"type":"minecraft:jigsaw","start_pool":"minecraft:rooms","size":6,"max_distance_from_center":80,"start_height":{"absolute":0},"biomes":"#minecraft:has_structure/village_plains","project_start_to_heightmap":"WORLD_SURFACE_WG","mod:long":9007199254740993}"##
+        let pool =
+            #"{"fallback":"minecraft:rooms","elements":[{"weight":1,"element":{"element_type":"minecraft:single_pool_element","location":"minecraft:room","projection":"rigid","processors":"minecraft:rules","mod:long":9007199254740993}},{"weight":2,"element":{"element_type":"minecraft:list_pool_element","projection":"rigid","elements":[{"element_type":"minecraft:single_pool_element","location":"minecraft:room","projection":"rigid","processors":"minecraft:rules"},{"element_type":"minecraft:feature_pool_element","feature":"minecraft:tree","projection":"rigid","location":"minecraft:room"}]}}]}"#
         var files: [String: Data] = [
             "version.json": Data(#"{"id":"1.21.1","world_version":3955,"pack_version":{"data":48}}"#.utf8),
             "data/minecraft/worldgen/structure/village_plains.json": Data(structure.utf8),
-            "data/minecraft/worldgen/structure/trial_chambers.json": Data(structure.replacingOccurrences(of: #"{"absolute":0}"#, with: #"{"type":"minecraft:uniform"}"#).utf8),
+            "data/minecraft/worldgen/structure/trial_chambers.json": Data(
+                structure.replacingOccurrences(of: #"{"absolute":0}"#, with: #"{"type":"minecraft:uniform"}"#).utf8),
             "data/minecraft/worldgen/template_pool/rooms.json": Data(pool.utf8),
             "data/minecraft/worldgen/processor_list/rules.json": Data(#"{"processors":[],"mod:long":9007199254740993}"#.utf8),
             "data/minecraft/worldgen/placed_feature/tree.json": Data(#"{"feature":"minecraft:oak","placement":[]}"#.utf8),
             "data/minecraft/tags/worldgen/biome/has_structure/village_plains.json": Data(#"{"values":["minecraft:plains"]}"#.utf8),
-            "data/minecraft/worldgen/structure_set/villages.json": Data(#"{"placement":{"type":"minecraft:random_spread","spacing":34,"separation":8,"salt":123,"exclusion_zone":{"other_set":"minecraft:villages","chunk_count":10}},"structures":[{"structure":"minecraft:village_plains","weight":3},{"structure":"minecraft:village_desert","weight":1}],"mod:long":9007199254740993}"#.utf8),
+            "data/minecraft/worldgen/structure_set/villages.json": Data(
+                #"{"placement":{"type":"minecraft:random_spread","spacing":34,"separation":8,"salt":123,"exclusion_zone":{"other_set":"minecraft:villages","chunk_count":10}},"structures":[{"structure":"minecraft:village_plains","weight":3},{"structure":"minecraft:village_desert","weight":1}],"mod:long":9007199254740993}"#
+                    .utf8),
             "data/minecraft/structure/room.nbt": try template(), "data/minecraft/structure/unreachable.nbt": Data([7]),
         ]
         for (name, value) in changes { files[name] = value }
@@ -168,16 +180,20 @@ final class MinecraftJigsawExampleTests: XCTestCase {
         root["Foreign"] = .compound(["Exact": .long(9_007_199_254_740_993), "Empty": .list(type: 4, []), "Pool": .string("minecraft:rooms")])
         root["size"] = .list(type: 3, [.int(2), .int(1), .int(1)])
         root["palette"] = .list(type: 10, try XCTUnwrap(root["palette"]?.items) + [.compound(["Name": .string("minecraft:chest")])])
-        root["blocks"] = .list(type: 10, try XCTUnwrap(root["blocks"]?.items) + [.compound([
-            "pos": .list(type: 3, [.int(1), .int(0), .int(0)]), "state": .int(1),
-            "nbt": .compound(["id": .string("minecraft:chest"), "pool": .string("minecraft:rooms"), "Exact": .long(9_007_199_254_740_993)]),
-        ])])
+        root["blocks"] = .list(
+            type: 10,
+            try XCTUnwrap(root["blocks"]?.items) + [
+                .compound([
+                    "pos": .list(type: 3, [.int(1), .int(0), .int(0)]), "state": .int(1),
+                    "nbt": .compound(["id": .string("minecraft:chest"), "pool": .string("minecraft:rooms"), "Exact": .long(9_007_199_254_740_993)]),
+                ])
+            ])
         return try StructureFormat.encodedRoot(.compound(root), extension: "nbt")
     }
 
     private func root(_ data: Data) throws -> NBT { try StructureFormat.decode(data, text: false) }
 
-    private func fields(_ value: NBT) throws -> [String: NBT] {
+    private func fields(_ value: NBT) throws -> NBTCompound {
         guard case .compound(let fields) = value else { throw WorldError.invalid("Expected a compound fixture") }
         return fields
     }

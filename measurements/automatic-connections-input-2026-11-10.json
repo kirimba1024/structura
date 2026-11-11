@@ -1,0 +1,315 @@
+{
+  "date_local": "2026-11-10",
+  "block": "K3: validate automatic-connection request before I/O",
+  "status": "closed_in_declared_scope",
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "before_sha256": "65782ba7eaabc14f0bda57f49b9623e591b990d507e8c0ac73b5c63b88ce0437",
+    "sha256": "b4242dcd05736be5c92fc986a4d7da86e9b1260b08399b553823b415346556d8",
+    "patch": {
+      "path": "measurements/automatic-connections-input-2026-11-10.patch",
+      "bytes": 4201,
+      "sha256": "2b1464aa355ca489a6d88c5e18bf87289ef26d732c3a512405dcec95f7b74aab"
+    },
+    "files": [
+      {
+        "path": "Modules/Engine/Document/Sources/DocumentEditing.swift",
+        "before_sha256": "75267909397fb9b4d5be2e4b45227bb06521396995e69e8db252bbbf4dca6f97",
+        "after_sha256": "0fa7841a7cc5fcda075e1594c8b9da11c2f0d3c297db075949679cc0a043c4ef",
+        "bytes": 20541
+      },
+      {
+        "path": "Modules/Engine/Document/Tests/RegionEditInputTests.swift",
+        "before_sha256": "b363c267356646157d22889c50547c2a7d63a01b3c5e3cfa63c8d29737229364",
+        "after_sha256": "1d9f8174ece553583f3eb29017ec183cc92b0f48ab36115297b1f0b8083f7a44",
+        "bytes": 10444
+      }
+    ]
+  },
+  "scope": {
+    "owner": "WorldDocument.preparation",
+    "change": "Relocate existing automatic-connection guard before snapshot, growth, height and source reads. Compute its immutable request predicate once.",
+    "negative_requests": [
+      "[automatic stroke, plain edit]",
+      "[plain edit, automatic stroke]",
+      "automatic clipboard",
+      "automatic material replacement"
+    ],
+    "entry_points": [
+      "prepareEdit",
+      "edit"
+    ],
+    "internal_corrections": "Existing EditLimits.validate(combined) stays unchanged; internal corrections may contain multiple edits."
+  },
+  "review": {
+    "outside_guard_relocation_and_local_boolean_byte_identical": true,
+    "guard_predicate_and_message_unchanged": true,
+    "one_contains_evaluation_per_request": true,
+    "internal_correction_edit_validation_unchanged": true,
+    "no_new_fields_types_caches_or_per_cell_work": true
+  },
+  "verification": {
+    "reproduction": {
+      "run": {
+        "command": "test RegionEditInputTests/testAutomaticConnectionsRejectConflictingRequestsBeforeReadingTheWorld",
+        "status": "failed",
+        "pid": 50431,
+        "source_sha256": "979655cb0327c224653c6da2df47741e9be414a8edda55eef11d4365d6a93a41",
+        "directory": "<PROJECT>/build/dev/runs/20261110T064554.293718Z-6e4e38",
+        "seconds": 10.469,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug",
+              "--configuration",
+              "debug",
+              "--filter",
+              "DocumentTests\\.RegionEditInputTests/testAutomaticConnectionsRejectConflictingRequestsBeforeReadingTheWorld"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261110T064554.293718Z-6e4e38/package-tests.log",
+            "storage": {
+              "free_bytes": 136328458240,
+              "build_bytes": 14674116608,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 50441,
+            "seconds": 10.215,
+            "exit_code": 1,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 8,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[DocumentTests.RegionEditInputTests testAutomaticConnectionsRejectConflictingRequestsBeforeReadingTheWorld]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            }
+          }
+        ],
+        "sources_unchanged": true
+      },
+      "failures": [
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:37: error: -[DocumentTests.RegionEditInputTests testAutomaticConnectionsRejectConflictingRequestsBeforeReadingTheWorld] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:37: error: -[DocumentTests.RegionEditInputTests testAutomaticConnectionsRejectConflictingRequestsBeforeReadingTheWorld] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:37: error: -[DocumentTests.RegionEditInputTests testAutomaticConnectionsRejectConflictingRequestsBeforeReadingTheWorld] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:37: error: -[DocumentTests.RegionEditInputTests testAutomaticConnectionsRejectConflictingRequestsBeforeReadingTheWorld] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:37: error: -[DocumentTests.RegionEditInputTests testAutomaticConnectionsRejectConflictingRequestsBeforeReadingTheWorld] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:37: error: -[DocumentTests.RegionEditInputTests testAutomaticConnectionsRejectConflictingRequestsBeforeReadingTheWorld] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:37: error: -[DocumentTests.RegionEditInputTests testAutomaticConnectionsRejectConflictingRequestsBeforeReadingTheWorld] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+        "<PROJECT>/Modules/Engine/Document/Tests/RegionEditInputTests.swift:37: error: -[DocumentTests.RegionEditInputTests testAutomaticConnectionsRejectConflictingRequestsBeforeReadingTheWorld] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")"
+      ]
+    },
+    "debug": {
+      "command": "test RegionEditInputTests HorizontalPlacementDocumentTests ChestPlacementDocumentTests WallPlacementDocumentTests CircuitPlacementDocumentTests PairedPlacementDocumentTests CropPlacementDocumentTests",
+      "status": "passed",
+      "pid": 50638,
+      "source_sha256": "b4242dcd05736be5c92fc986a4d7da86e9b1260b08399b553823b415346556d8",
+      "directory": "<PROJECT>/build/dev/runs/20261110T070419.448574Z-483a8d",
+      "seconds": 15.831,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ChestPlacementDocumentTests|DocumentTests\\.CircuitPlacementDocumentTests|DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.HorizontalPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|DocumentTests\\.RegionEditInputTests|DocumentTests\\.WallPlacementDocumentTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T070419.448574Z-483a8d/package-tests.log",
+          "storage": {
+            "free_bytes": 136337342464,
+            "build_bytes": 14674391040,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 50648,
+          "seconds": 15.576,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 59,
+            "passedTests": 59,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "release": {
+      "command": "test RegionEditInputTests HorizontalPlacementDocumentTests ChestPlacementDocumentTests WallPlacementDocumentTests CircuitPlacementDocumentTests PairedPlacementDocumentTests CropPlacementDocumentTests --configuration Release",
+      "status": "passed",
+      "pid": 51117,
+      "source_sha256": "b4242dcd05736be5c92fc986a4d7da86e9b1260b08399b553823b415346556d8",
+      "directory": "<PROJECT>/build/dev/runs/20261110T070709.265880Z-8da01f",
+      "seconds": 37.594,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests\\.ChestPlacementDocumentTests|DocumentTests\\.CircuitPlacementDocumentTests|DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.HorizontalPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|DocumentTests\\.RegionEditInputTests|DocumentTests\\.WallPlacementDocumentTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T070709.265880Z-8da01f/package-tests.log",
+          "storage": {
+            "free_bytes": 136337211392,
+            "build_bytes": 14674579456,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 51127,
+          "seconds": 37.337,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 59,
+            "passedTests": 59,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 51634,
+      "source_sha256": "b4242dcd05736be5c92fc986a4d7da86e9b1260b08399b553823b415346556d8",
+      "directory": "<PROJECT>/build/dev/runs/20261110T071344.541415Z-796f94",
+      "seconds": 50.166,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T071344.541415Z-796f94/repository-policy.log",
+          "pid": 51644,
+          "seconds": 0.032,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T071344.541415Z-796f94/source-format.log",
+          "pid": 51646,
+          "seconds": 26.322,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T071344.541415Z-796f94/architecture.log",
+          "pid": 53071,
+          "seconds": 6.403,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T071344.541415Z-796f94/module-map.log",
+          "pid": 53076,
+          "seconds": 0.132,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T071344.541415Z-796f94/tool-tests.log",
+          "pid": 53079,
+          "seconds": 17.017,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    }
+  },
+  "result": {
+    "reproduced_unnecessary_reads": 8,
+    "expected_after_guard": "zero source reads; clean revision, dirty, undo, busy and history",
+    "successful_route": "unchanged guard condition, message and correction algorithm; seven selected Document test classes"
+  },
+  "boundaries": [
+    "Only unsupported request validation timing changes; already supported edits, NBT, versions, undo/save and preparation lifetime code remain unchanged.",
+    "No new API, stored fields, type, queue, cache or per-cell operation.",
+    "One local Bool reuses the existing contains predicate; no strict performance claim.",
+    "No native-server or ASan repeat for this scalar guard relocation; positive Document connection/Undo paths selected instead.",
+    "Remaining K3 combinations are not closed by this finite block."
+  ],
+  "resources": {
+    "jobs": 2,
+    "source_tree_copy": false,
+    "new_cache": false,
+    "world_write": false
+  }
+}

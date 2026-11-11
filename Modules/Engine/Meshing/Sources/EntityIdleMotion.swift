@@ -3,11 +3,42 @@ import WorldModel
 import simd
 
 enum EntityIdleMotion {
-    static func append(parent: simd_float4x4, rest: [Float], name: String, data: NBT, inherited: EntityPartMotion?) -> EntityPartMotion? {
+    static let kinds: Set<String> = [
+        "blaze", "ghast", "cod", "tropical_fish", "salmon", "tadpole", "pufferfish", "enderman", "zombie", "husk", "drowned",
+        "zombie_villager", "giant", "skeleton", "stray", "bogged", "wither_skeleton", "piglin", "piglin_brute", "zombified_piglin", "player",
+        "allay", "vex", "bee", "breeze", "phantom", "silverfish", "endermite", "warden", "wither", "strider",
+    ]
+
+    static func supports(_ data: NBT) -> Bool {
+        guard let id = data["id"]?.text, id.hasPrefix("minecraft:") else { return false }
+        return kinds.contains(String(id.dropFirst(10)))
+            || id == "minecraft:fox" && data["Sleeping"]?.integer == 1 && data["Crouching"]?.integer != 1
+    }
+
+    static func append(
+        parent: simd_float4x4, rest: [Float], name: String, data: NBT, inherited: EntityPartMotion?,
+        animations: [String: EntityAnimationDefinition] = [:], animationRest: [Float]? = nil, bone: String? = nil, supportsReaction: Bool = true
+    ) -> EntityPartMotion? {
+        guard let id = data["id"]?.text, id.hasPrefix("minecraft:"), !LivingRootPose.dying(data), LivingRootPose.sleepingPosition(data) == nil else {
+            return inherited
+        }
+        let kind = String(id.dropFirst(10))
         let channels = channels(name: name, data: data, rest: rest)
-        guard !channels.isEmpty else { return inherited }
-        let joint = EntityPartMotion.Joint(parent: parent, rest: rest, channels: channels)
-        return EntityPartMotion(joints: (inherited?.joints ?? []) + [joint], phaseTicks: inherited?.phaseTicks ?? phase(data))
+        let walking = EntityWalkMotion.channels(name: name, data: data, rest: rest)
+        let combined = walking.isEmpty ? [] : channels + walking
+        let walk = combined.filter(\.absolute) + combined.filter { !$0.absolute }
+        let clips = animations.mapValues { definition in
+            EntityAnimationTrack(length: definition.length, looping: definition.looping, channels: definition.bones[bone ?? name] ?? [])
+        }
+        let reaction = supportsReaction && name.isEmpty && kind != "armor_stand"
+        guard reaction || !channels.isEmpty || !walk.isEmpty || !clips.isEmpty else { return inherited }
+        let joint = EntityPartMotion.Joint(
+            parent: parent, rest: rest, channels: channels, walk: walk, clips: clips, animationRest: animationRest,
+            program: kind == "wither" && name == "tail"
+                ? .witherTail : kind == "enderman" && (name.hasSuffix("_leg") || name.hasSuffix("_arm") && !EndermanPose.carrying(data)) ? .endermanLimb : nil)
+        if let inherited { return inherited.appending(joint) }
+        let angle: Float = ["squid", "glow_squid"].contains(kind) ? 0 : ["spider", "cave_spider", "silverfish", "endermite"].contains(kind) ? .pi : .pi / 2
+        return EntityPartMotion(joints: [joint], phaseTicks: phase(data), deathAngle: reaction ? angle : 0)
     }
 
     static func phase(_ data: NBT) -> Double {
@@ -23,9 +54,101 @@ enum EntityIdleMotion {
         }
         let kind = String(id.dropFirst(10))
         func wave(_ component: Int, constant: Float = 0, amplitude: Float, frequency: Float, phase: Float = 0) -> EntityPartMotion.Channel {
-            .init(component, offset: constant - rest[component], amplitude: amplitude, frequency: frequency, phase: phase)
+            .init(component, offset: constant - rest[component], amplitude: amplitude, frequency: frequency, phase: phase, absolute: true)
         }
         switch kind {
+        case "fox":
+            return name == "head" && supports(data) ? [wave(5, amplitude: 1 / 22, frequency: 0.027, phase: .pi / 2)] : []
+        case "breeze":
+            let frequency: Float = -.pi * 0.1
+            switch name {
+            case "head": return [wave(1, constant: 4, amplitude: 0.25, frequency: frequency, phase: .pi / 2)]
+            case "wind_top": return [wave(0, amplitude: 0.6, frequency: frequency, phase: .pi / 2), wave(2, amplitude: 0.6, frequency: frequency)]
+            case "wind_mid": return [wave(0, amplitude: 0.4, frequency: frequency), wave(2, amplitude: 0.8, frequency: frequency, phase: .pi / 2)]
+            case "wind_bottom": return [wave(0, amplitude: -0.25, frequency: frequency, phase: .pi / 2), wave(2, amplitude: -0.25, frequency: frequency)]
+            case "rods": return [.init(4, offset: -rest[4], amplitude: 1, frequency: .pi * 0.1, waveform: 3, absolute: true)]
+            default: return []
+            }
+        case "phantom":
+            let frequency: Float = 7.448451 * .pi / 180
+            if name.contains("wing") { return [wave(5, amplitude: (name.hasPrefix("left") ? 16 : -16) * .pi / 180, frequency: frequency, phase: .pi / 2)] }
+            if name == "tail_base" || name == "tail_tip" {
+                return [wave(3, constant: -5 * .pi / 180, amplitude: -5 * .pi / 180, frequency: frequency * 2, phase: .pi / 2)]
+            }
+            return []
+        case "silverfish", "endermite":
+            let index =
+                name.hasPrefix("segment")
+                ? Int(name.dropFirst(7))
+                : kind == "silverfish" && name.hasPrefix("layer") ? Int(name.dropFirst(5)).flatMap { (0..<3).contains($0) ? [2, 4, 1][$0] : nil } : nil
+            guard let index else { return [] }
+            let distance = Float(abs(index - 2))
+            let phase = Float(index) * .pi * 0.15
+            var result = [wave(4, amplitude: .pi * (kind == "silverfish" ? 0.05 : 0.01) * (1 + distance), frequency: 0.9, phase: phase + .pi / 2)]
+            if name != "layer0" { result.append(wave(0, amplitude: .pi * (kind == "silverfish" ? 0.2 : 0.1) * distance, frequency: 0.9, phase: phase)) }
+            return result
+        case "warden":
+            if name == "head" { return [wave(3, amplitude: 0.06, frequency: 0.1), wave(5, amplitude: 0.06, frequency: 0.1, phase: .pi / 2)] }
+            if name == "body" { return [wave(3, amplitude: 0.025, frequency: 0.1, phase: .pi / 2), wave(5, amplitude: 0.025, frequency: 0.1)] }
+            return []
+        case "wither":
+            if name == "ribcage" { return [wave(3, constant: 0.065 * .pi, amplitude: 0.05 * .pi, frequency: 0.1, phase: .pi / 2)] }
+            if name == "tail" { return [wave(3, constant: 0.265 * .pi, amplitude: 0.1 * .pi, frequency: 0.1, phase: .pi / 2)] }
+            return []
+        case "allay":
+            if name == "root" { return [wave(1, constant: rest[1], amplitude: 0.25, frequency: 9 * .pi / 180, phase: .pi / 2)] }
+            if name.hasSuffix("_wing") {
+                let sign: Float = name.hasPrefix("left") ? 1 : -1
+                return [
+                    wave(3, constant: 0.43633232, amplitude: 0, frequency: 0),
+                    wave(4, constant: sign * .pi / 4, amplitude: -sign * .pi * 0.15, frequency: 20 * .pi / 180, phase: .pi / 2),
+                ]
+            }
+            if name.hasSuffix("_arm") {
+                let sign: Float = name.hasPrefix("left") ? -1 : 1
+                return [wave(5, constant: sign * 0.43633232, amplitude: -sign * .pi * 0.075, frequency: 9 * .pi / 180, phase: 2 * .pi)]
+            }
+            return []
+        case "vex":
+            if name == "body" { return [wave(3, constant: 0.15707964, amplitude: 0, frequency: 0)] }
+            if name.hasSuffix("_arm") {
+                let sign: Float = name.hasPrefix("left") ? -1 : 1
+                return [wave(5, constant: sign * 0.62831855, amplitude: sign * 0.1, frequency: 5.5 * .pi / 180, phase: .pi / 2)]
+            }
+            if name.hasSuffix("_wing") {
+                let sign: Float = name.hasPrefix("left") ? 1 : -1
+                return [
+                    wave(3, constant: 0.47123888, amplitude: 0, frequency: 0), wave(5, constant: -sign * 0.47123888, amplitude: 0, frequency: 0),
+                    wave(4, constant: sign * 1.0995574, amplitude: sign * 16.2 * .pi / 180, frequency: 45.836624 * .pi / 180, phase: .pi / 2),
+                ]
+            }
+            return []
+        case "bee":
+            guard data["OnGround"]?.integer != 1 else { return [] }
+            switch name {
+            case "bone":
+                return [
+                    wave(1, constant: 19, amplitude: -0.9, frequency: 0.18, phase: .pi / 2),
+                    wave(3, constant: 0.1, amplitude: .pi * 0.025, frequency: 0.18, phase: .pi / 2),
+                ]
+            case "left_wing", "right_wing":
+                return [
+                    wave(4, amplitude: 0, frequency: 0),
+                    wave(5, amplitude: (name == "left_wing" ? -1 : 1) * .pi * 0.15, frequency: 120.32113 * .pi / 180, phase: .pi / 2),
+                ]
+            case "left_antenna", "right_antenna": return [wave(3, amplitude: .pi * 0.03, frequency: 0.18, phase: .pi / 2)]
+            case "front_legs": return [wave(3, constant: .pi / 8, amplitude: -.pi * 0.1, frequency: 0.18, phase: .pi / 2)]
+            case "middle_legs": return [wave(3, constant: .pi / 4, amplitude: 0, frequency: 0)]
+            case "back_legs": return [wave(3, constant: .pi / 4, amplitude: -.pi * 0.05, frequency: 0.18, phase: .pi / 2)]
+            default: return []
+            }
+        case "strider":
+            if name == "body" { return [wave(1, constant: 2, amplitude: 0, frequency: 0)] }
+            let names = ["right_bottom_bristle", "right_middle_bristle", "right_top_bristle", "left_top_bristle", "left_middle_bristle", "left_bottom_bristle"]
+            guard let index = names.firstIndex(of: name) else { return [] }
+            let speeds: [Float] = [-0.4, 0.2, 0.4, 0.4, 0.2, -0.4]
+            let amplitudes: [Float] = [0.05, 0.1, 0.1, 0.1, 0.1, 0.05]
+            return [wave(5, constant: rest[5], amplitude: amplitudes[index], frequency: speeds[index])]
         case "blaze":
             guard name.hasPrefix("part"), let index = Int(name.dropFirst(4)), (0..<12).contains(index) else { return [] }
             let ring = index / 4
@@ -57,7 +180,11 @@ enum EntityIdleMotion {
             return [wave(5, constant: left ? 0.2 : -0.2, amplitude: left ? -0.4 : 0.4, frequency: 0.2)]
         case "enderman":
             guard ["left_arm", "right_arm"].contains(name), !EndermanPose.carrying(data) else { return [] }
-            return [wave(3, amplitude: name.hasPrefix("left") ? -0.025 : 0.025, frequency: 0.067)]
+            let sign: Float = name.hasPrefix("left") ? -1 : 1
+            return [
+                .init(3, amplitude: sign * 0.025, frequency: 0.067),
+                wave(5, constant: sign * 0.05, amplitude: sign * 0.05, frequency: 0.09, phase: .pi / 2),
+            ]
         case "zombie", "husk", "drowned", "zombie_villager", "giant", "skeleton", "stray", "bogged", "wither_skeleton", "piglin", "piglin_brute",
             "zombified_piglin", "player":
             guard ["left_arm", "right_arm", "left_sleeve", "right_sleeve"].contains(name), !EndermanPose.carrying(data) else { return [] }

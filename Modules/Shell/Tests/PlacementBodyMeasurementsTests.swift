@@ -25,7 +25,7 @@ import XCTest
         editing.paste(followCursor: true)
         await editing.previewWork.wait()
         let coldMilliseconds = (ProcessInfo.processInfo.systemUptime - coldAt) * 1000
-        XCTAssertNotNil(editing.presentedPreview?.render, editing.previewDetail)
+        XCTAssertNotNil(fixture.renderer.resolvePreview(editing.presentedPreview?.render), editing.previewDetail)
         let before = ProcessMemory.read()
         let warm = fixture.probe.snapshot
         editing.movePreview(to: .init(x: 80, y: 16, z: 0))
@@ -40,7 +40,7 @@ import XCTest
             XCTAssertTrue(editing.movePreview(to: target))
             timings.append((ProcessInfo.processInfo.systemUptime - started) * 1000)
             if editing.presentedPreview?.proposal.placement?.origin == target { current += 1 }
-            if let buffer = editing.presentedPreview?.render?.geometry?.buffer { buffers.insert(ObjectIdentifier(buffer)) }
+            if let buffer = fixture.renderer.resolvePreview(editing.presentedPreview?.render)?.geometry?.buffer { buffers.insert(ObjectIdentifier(buffer)) }
         }
         let movingMilliseconds = (ProcessInfo.processInfo.systemUptime - movingAt) * 1000
         let blocked = fixture.probe.snapshot
@@ -113,8 +113,11 @@ import XCTest
             document: document,
             showPreview: { geometry in
                 if geometry != nil, probe.prepare() == heldUpload, let uploadGate { await uploadGate.wait() }
-                return try await renderer.preparePreview(geometry)
-            }, acceptPreview: { render, change, _ in probe.accept(render, change: change) }
+                return try await renderer.prepareEditorPreview(geometry)
+            },
+            acceptPreview: { render, change, _ in
+                if let ready = renderer.resolvePreview(render) { probe.accept(ready, change: change) }
+            }
         ) { change in
             probe.change(change)
             changed?.fulfill()

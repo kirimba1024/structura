@@ -1,17 +1,19 @@
-import Meshing
 import MapsCore
-import WorldModel
+import Meshing
 import Metal
+import WorldModel
 
 package struct MapTextureUpload {
     package let patch: MapImagePatch
     package let texture: any MTLTexture
     package let bytesPerPixel: Int
-    private var rowBytes: Int { (patch.rect.width*bytesPerPixel+255)/256*256 }
-    private var byteCount: Int { rowBytes*patch.rect.height }
+    private var rowBytes: Int { (patch.rect.width * bytesPerPixel + 255) / 256 * 256 }
+    private var byteCount: Int { rowBytes * patch.rect.height }
 
-    package static func encode(_ requests: [Self],device: any MTLDevice,command: any MTLCommandBuffer,
-                       mipmaps: [any MTLTexture]) throws {
+    package static func encode(
+        _ requests: [Self], device: any MTLDevice, command: any MTLCommandBuffer,
+        mipmaps: [any MTLTexture]
+    ) throws {
         var size = 0
         for request in requests {
             try request.validate()
@@ -19,20 +21,23 @@ package struct MapTextureUpload {
             guard !total.overflow else { throw WorldError.invalid("Map upload exceeds its numeric range") }
             size = total.partialValue
         }
-        guard let buffer = device.makeBuffer(length: size,options: .storageModeShared),
-              let blit = command.makeBlitCommandEncoder() else { throw WorldError.invalid("Map upload is unavailable") }
+        guard let buffer = device.makeBuffer(length: size, options: .storageModeShared),
+            let blit = command.makeBlitCommandEncoder()
+        else { throw WorldError.invalid("Map upload is unavailable") }
         var offset = 0
         for request in requests {
-            let rect = request.patch.rect,stride = rect.width*request.bytesPerPixel
+            let rect = request.patch.rect
+            let stride = rect.width * request.bytesPerPixel
             request.patch.pixels.withUnsafeBytes { bytes in
                 for row in 0..<rect.height {
-                    buffer.contents().advanced(by: offset+row*request.rowBytes)
-                        .copyMemory(from: bytes.baseAddress!.advanced(by: row*stride),byteCount: stride)
+                    buffer.contents().advanced(by: offset + row * request.rowBytes)
+                        .copyMemory(from: bytes.baseAddress!.advanced(by: row * stride), byteCount: stride)
                 }
             }
-            blit.copy(from: buffer,sourceOffset: offset,sourceBytesPerRow: request.rowBytes,sourceBytesPerImage: request.byteCount,
-                sourceSize: MTLSize(width: rect.width,height: rect.height,depth: 1),to: request.texture,
-                destinationSlice: 0,destinationLevel: 0,destinationOrigin: MTLOrigin(x: rect.x,y: rect.y,z: 0))
+            blit.copy(
+                from: buffer, sourceOffset: offset, sourceBytesPerRow: request.rowBytes, sourceBytesPerImage: request.byteCount,
+                sourceSize: MTLSize(width: rect.width, height: rect.height, depth: 1), to: request.texture,
+                destinationSlice: 0, destinationLevel: 0, destinationOrigin: MTLOrigin(x: rect.x, y: rect.y, z: 0))
             offset += request.byteCount
         }
         for texture in mipmaps where texture.mipmapLevelCount > 1 { blit.generateMipmaps(for: texture) }
@@ -47,11 +52,12 @@ package struct MapTextureUpload {
         case .r16Uint: expectedBytes = 2
         default: throw WorldError.invalid("Invalid map upload texture format")
         }
-        guard bytesPerPixel == expectedBytes,rect.x >= 0,rect.y >= 0,rect.width > 0,rect.height > 0,
-              rect.x <= texture.width,rect.width <= texture.width-rect.x,
-              rect.y <= texture.height,rect.height <= texture.height-rect.y,
-              rect.width <= (Int.max-255)/bytesPerPixel,rect.height <= Int.max/rowBytes,
-              patch.pixels.count == rect.width*rect.height*bytesPerPixel else {
+        guard bytesPerPixel == expectedBytes, rect.x >= 0, rect.y >= 0, rect.width > 0, rect.height > 0,
+            rect.x <= texture.width, rect.width <= texture.width - rect.x,
+            rect.y <= texture.height, rect.height <= texture.height - rect.y,
+            rect.width <= (Int.max - 255) / bytesPerPixel, rect.height <= Int.max / rowBytes,
+            patch.pixels.count == rect.width * rect.height * bytesPerPixel
+        else {
             throw WorldError.invalid("Map upload dimensions do not match its data")
         }
     }

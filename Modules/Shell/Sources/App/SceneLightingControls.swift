@@ -1,3 +1,4 @@
+import Assets
 import PixelUI
 import Rendering
 import SwiftUI
@@ -9,6 +10,11 @@ struct SceneLightingControls: View {
     private var time: Int { session.sceneViewOptions.dayTime ?? session.worldDayTime ?? 6000 }
     private var isWorld: Bool { session.sceneViewOptions.isWorldLighting }
     private var isEditor: Bool { !isWorld }
+    private var dimension: DimensionAtmosphere {
+        session.editing?.exportMaterials?.atmosphere.dimensions[session.sceneDimension] ?? .builtin(session.sceneDimension)
+    }
+    private var hasWeather: Bool { dimension.sky != .nether && dimension.sky != .end }
+    private var hasClouds: Bool { dimension.cloudHeight != nil }
     private var incompleteLight: Bool { isWorld && session.missingLightColumns > 0 && session.sceneViewOptions.savedLighting == true }
     private var savedLightInfo: String {
         incompleteLight
@@ -34,22 +40,20 @@ struct SceneLightingControls: View {
                 HStack(spacing: 4) {
                     Text("Viewport lighting")
                     Spacer(minLength: 4)
-                    IconActionButton(
-                        "sun.max", title: "Editor lighting", detail: "Use clear working light without weather. Saved world lighting stays unchanged.",
-                        selected: isEditor
-                    ) {
-                        session.viewOptions.dayTime = nil
-                        session.viewOptions.useWorldTime = nil
-                        session.viewOptions.savedLighting = false
-                    }
-                    IconActionButton(
-                        "globe", title: "World lighting",
-                        detail: "Show the world's sky and saved lighting with the selected time and weather. World files stay unchanged.", selected: isWorld
-                    ) {
-                        session.viewOptions.dayTime = time
-                        session.viewOptions.useWorldTime = session.worldDayTime != nil
-                        session.viewOptions.savedLighting = true
-                    }
+                    PixelChoiceToggle(
+                        selection: Binding(
+                            get: { isEditor },
+                            set: { editor in
+                                session.viewOptions.dayTime = editor ? nil : time
+                                session.viewOptions.useWorldTime = editor ? nil : session.worldDayTime != nil
+                                session.viewOptions.savedLighting = !editor
+                            }), values: (true, false), symbol: { $0 ? "sun.max" : "globe" },
+                        title: { $0 ? "Editor lighting" : "World lighting" },
+                        detail: {
+                            $0
+                                ? "Use clear working light without weather. Saved world lighting stays unchanged."
+                                : "Show the world's sky and saved lighting with the selected time and weather. World files stay unchanged."
+                        })
                     PanelHelp(
                         "Editor provides clear working light without weather. World shows the sky and saved lighting, with optional time and weather overrides. These settings only change the view. The biome and altitude choose rain or snow. Light is never calculated."
                     )
@@ -101,12 +105,16 @@ struct SceneLightingControls: View {
                     in: 0...1
                 )
                 .tint(Appearance.accent).accessibilityLabel("World light brightness").disabled(session.sceneViewOptions.savedLighting != true)
-                PixelPicker(
-                    title: "Weather", selection: Binding(get: { session.viewOptions.effectiveWeather }, set: { session.viewOptions.weatherMode = $0 }),
-                    values: WeatherPreview.allCases, label: { $0.title }
-                )
-                .hoverHint("Preview around the camera. Rain becomes snow in cold biomes; dry biomes have no precipitation. World restores saved weather.")
-                .disabled(isEditor)
+                if hasWeather {
+                    PixelPicker(
+                        title: "Weather", selection: Binding(get: { session.viewOptions.effectiveWeather }, set: { session.viewOptions.weatherMode = $0 }),
+                        values: WeatherPreview.allCases, label: { $0.title }
+                    )
+                    .hoverHint("Preview around the camera. Rain becomes snow in cold biomes; dry biomes have no precipitation. World restores saved weather.")
+                    .disabled(isEditor)
+                } else {
+                    Text("No rain, snow or thunderstorms here.").font(Appearance.note).fixedSize(horizontal: false, vertical: true)
+                }
                 Text(
                     "At camera · "
                         + (session.environment.biome(at: session.camera.position)?.minecraftPath.replacingOccurrences(of: "_", with: " ") ?? "biome unavailable")
@@ -115,8 +123,8 @@ struct SceneLightingControls: View {
                 PixelActionGroup {
                     PixelIconToggle(
                         "cloud", title: "Clouds", detail: "Show clouds in the world lighting preview. World files stay unchanged.",
-                        isOn: Binding(get: { session.viewOptions.clouds != false }, set: { session.viewOptions.clouds = $0 })
-                    ).disabled(isEditor)
+                        isOn: Binding(get: { hasClouds && session.viewOptions.clouds != false }, set: { session.viewOptions.clouds = $0 })
+                    ).disabled(reason: !hasClouds ? "Clouds are unavailable in this dimension." : isEditor ? "Switch to World lighting to show clouds." : nil)
                     PixelIconToggle(
                         "cloud.fog", title: "Distance fog", detail: "Fade distant terrain into the sky in the world lighting preview.",
                         isOn: Binding(get: { session.viewOptions.distanceFog != false }, set: { session.viewOptions.distanceFog = $0 })

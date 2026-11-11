@@ -1,0 +1,266 @@
+{
+  "format": 1,
+  "date": "2026-11-07",
+  "decision": "docs/decisions/0448-jigsaw-result-first-workflow.md",
+  "scenario": "One prepared project or whole datapack import, whole assembly in Metal, instance and connection hover, move/rotate, shared source edit, same-camera return, Undo and Save/reopen.",
+  "verification": [
+    {
+      "label": "broad-debug",
+      "command": "test JigsawCore Jigsaw JigsawAssemblyWorkflowTests JigsawStartTests JigsawRoomTests JigsawWorkflowTests JigsawCollectionWorkflowTests SaveOwnerRoutingTests WorkshopReplacementTests WorkspaceOwnerContractTests --configuration Debug",
+      "pid": 1877,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "451dbc1bc4b3877a2faac9b8cf934a50264a4d56fb9e3bc628f12a853e04752e",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 65.944,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 1892,
+          "status": "passed",
+          "seconds": 30.248,
+          "log": "<PROJECT>/build/dev/runs/20261107T113554.444236Z-489777/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 84,
+            "passedTests": 83,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 2050,
+          "status": "passed",
+          "seconds": 35.384,
+          "log": "<PROJECT>/build/dev/runs/20261107T113554.444236Z-489777/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 36,
+            "passedTests": 36,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "broad-release",
+      "command": "test JigsawCore Jigsaw JigsawAssemblyWorkflowTests JigsawStartTests JigsawRoomTests JigsawWorkflowTests JigsawCollectionWorkflowTests SaveOwnerRoutingTests WorkshopReplacementTests WorkspaceOwnerContractTests --configuration Release",
+      "pid": 7714,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "8f027dc0e853ed3b8f0e19fe6884fc7ab0853f649b32b10aeaea346e7d5a1298",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 194.649,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 7724,
+          "status": "passed",
+          "seconds": 181.911,
+          "log": "<PROJECT>/build/dev/runs/20261107T115433.557154Z-583452/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 84,
+            "passedTests": 83,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 8594,
+          "status": "passed",
+          "seconds": 12.432,
+          "log": "<PROJECT>/build/dev/runs/20261107T115433.557154Z-583452/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 36,
+            "passedTests": 36,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "final-asan",
+      "command": "test JigsawAssemblyWorkflowTests --asan",
+      "pid": 14254,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "5b0b135c3b43ad7eb813025bd9f74d96df79b690e26f15ec556a72d4a048fe10",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 27.676,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 14265,
+          "status": "passed",
+          "seconds": 27.381,
+          "log": "<PROJECT>/build/dev/runs/20261107T121106.871492Z-8455dc/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "final-debug-test",
+      "command": "test JigsawAssemblyWorkflowTests --configuration Debug",
+      "pid": 14326,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "5b0b135c3b43ad7eb813025bd9f74d96df79b690e26f15ec556a72d4a048fe10",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 11.019,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 14336,
+          "status": "passed",
+          "seconds": 10.717,
+          "log": "<PROJECT>/build/dev/runs/20261107T121134.749796Z-5842f7/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "final-release-test",
+      "command": "test JigsawAssemblyWorkflowTests --configuration Release",
+      "pid": 14364,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "5b0b135c3b43ad7eb813025bd9f74d96df79b690e26f15ec556a72d4a048fe10",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 373.253,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 14371,
+          "status": "passed",
+          "seconds": 372.8,
+          "log": "<PROJECT>/build/dev/runs/20261107T121145.970682Z-de1068/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "quick": {
+    "command": "check --quick",
+    "pid": 16970,
+    "source_sha256": "ed6d99b1c923644c32db7e75349a6713b7426210a41966d72a5bbe49885a8bdf",
+    "sources_unchanged": true,
+    "status": "passed",
+    "seconds": 31.729,
+    "steps": [
+      {
+        "name": "repository-policy",
+        "pid": 16977,
+        "status": "passed",
+        "seconds": 0.03,
+        "log": "<PROJECT>/build/dev/runs/20261107T123100.378994Z-875414/repository-policy.log"
+      },
+      {
+        "name": "swift-format",
+        "pid": 16979,
+        "status": "passed",
+        "seconds": 8.98,
+        "log": "<PROJECT>/build/dev/runs/20261107T123100.378994Z-875414/swift-format.log"
+      },
+      {
+        "name": "architecture",
+        "pid": 17466,
+        "status": "passed",
+        "seconds": 6.234,
+        "log": "<PROJECT>/build/dev/runs/20261107T123100.378994Z-875414/architecture.log"
+      },
+      {
+        "name": "module-map",
+        "pid": 17468,
+        "status": "passed",
+        "seconds": 0.166,
+        "log": "<PROJECT>/build/dev/runs/20261107T123100.378994Z-875414/module-map.log"
+      },
+      {
+        "name": "tool-tests",
+        "pid": 17470,
+        "status": "passed",
+        "seconds": 16.131,
+        "log": "<PROJECT>/build/dev/runs/20261107T123100.378994Z-875414/tool-tests.log"
+      }
+    ]
+  },
+  "source_files_sha256": {
+    "Modules/Engine/JigsawCore/Sources/JigsawAssembly.swift": "81ebfb5ae159d530821f6c030a7f6a2258bdf936e0c5498af0f4ae18c8b4fabb",
+    "Modules/Engine/JigsawCore/Sources/JigsawExample.swift": "676e84a5ef1c0be36163b0564b7d630b6a9a113657c37fbd3849cb1fc6078d5c",
+    "Modules/Engine/JigsawCore/Sources/JigsawPackImport.swift": "1193faf8a803ecc754e5901b9aed2edd6ce5cffc37940ac388c5d401a1139a90",
+    "Modules/Engine/JigsawCore/Sources/JigsawProject.swift": "8812b6b8ff1482cef94944c9c60ef326d3d07fc8b67bbede1d88807f1b8c0048",
+    "Modules/Engine/JigsawCore/Tests/JigsawAssemblyTests.swift": "cef3c19e425f4e69a7decbf15232bad83d2534f189a44218df3eef230643d9a3",
+    "Modules/Features/Jigsaw/Composition/JigsawActions.swift": "2609a16ebbd407b2d0d02076223c62723610800341eb2eb42779830a77c0e724",
+    "Modules/Features/Jigsaw/Composition/JigsawAssemblyOverlay.swift": "79f56b98bf9b5d935b5dc2c89fd6a53f8fdfc91af20e9637bdb769a5b85080ae",
+    "Modules/Features/Jigsaw/Composition/JigsawConnectorOverlay.swift": "fbbeedf53e1694e77ccdf74d9301843330cb73fb64e0f81ec0bb45a5a13e7fd3",
+    "Modules/Features/Jigsaw/Composition/JigsawRoomView.swift": "31828000129de2496ee16d83eecdc4b7408c917c7e9dfd1dae544f956a0ea34f",
+    "Modules/Features/Jigsaw/Composition/JigsawSceneActions.swift": "7535ebbbbe108c415d4d6ff4cafa4f878413a4c6cfc9b4d71efccf5f9c2cc87a",
+    "Modules/Features/Jigsaw/Composition/JigsawStartView.swift": "aca410e9675f18f714e9670b4d07d02c74ceeb6a57dc47573c9af2a3e069b2ed",
+    "Modules/Features/Jigsaw/Sources/JigsawRuntimeScene.swift": "a6b340806890e22d8148209a199022b797be4e7acf9859551d476a51c988d8a8",
+    "Modules/Features/Jigsaw/Sources/JigsawScene.swift": "1d3b40872f08d35675a30b7a874dc70aa8ad55f98913b5a962129d336729d23a",
+    "Modules/Features/Jigsaw/Sources/JigsawWorkspace.swift": "b9808e094be2268c1cbb1063d89f4419184b139fcdea3de8eab29e1ab0c012d6",
+    "Modules/Features/Jigsaw/Tests/JigsawSceneTests.swift": "e967c6e4694ad12a38d2233f262aa97b2bd2fcdf9d808987df54736317b787a5",
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "6ba663820b692f7580e2ef410dfdb79809e34853f05c4beca5cd2825248b358a",
+    "Modules/Package.swift": "a2477169fc8857edd5805e610564bb2cb3b939dae43c48a950f00268e6ff92fd",
+    "Modules/Shell/Sources/App/AppSession.swift": "bfca13582be88d6a728ff3e9c5aa490112af8fcb94bfb724356069e07c4800f9",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "10dd058786bb4c259ebf506093d51a8abd44bdc7607aa4e78a8e65e3a926be01",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "7a11b1749d8b289f7958387ec92fa9536598e3237db71f6ca8dd864906ade248",
+    "Modules/Shell/Sources/App/WelcomeScreen.swift": "dd0e88fa16ffa5c911e8ebcda6d973f3856df560d2fe919be2e37a62b6aad537",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "ed44c6a048c2d0c940c831af75fb0a74c3ede9937fd76f2d408f8b79b2d09a23",
+    "Modules/Shell/Sources/App/WorkspaceOverlays.swift": "f9176f6b2d0471feb96e514702992ee529f12ec79b1da50f2c5c3bab6712658a",
+    "Modules/Shell/Sources/App/WorkspacePreferences.swift": "847dccd80ef9e4f4aef4509012c8a4e86b9deca50c946d19ba4f8d6059855fdc",
+    "Modules/Shell/Sources/App/WorkspaceView.swift": "67f8dbfeb3e9bbb81d97d05a5ada7a46793f34eb985bfc8430feb419359e3e9e",
+    "Modules/Shell/Tests/JigsawAssemblyWorkflowTests.swift": "80487fe2baddb562d485b970eabd6f17dd7caee78dcb97ebb63012371923a11a",
+    "Modules/Shell/Tests/JigsawRoomTests.swift": "f7c2d6066ceb4107ea715dff2f15c426a45c63ea1394ab51b95a47b6681ae3f9",
+    "Modules/Shell/Tests/JigsawStartTests.swift": "a85a807b9bbd1e017fb759e719ad8055af0c44c07d7ff1ead633ba5f596d6a19"
+  },
+  "async_test_correction": {
+    "command": "test JigsawAssemblyWorkflowTests --asan",
+    "run": "20261107T120129.809887Z-476398",
+    "source_sha256": "35ed8d44eff59a775cc88f1b7ca40f5c5a6a02299074fc750239ac7f2e353604",
+    "xcodebuild_pid": 9500,
+    "xctest_pid": 10402,
+    "finding": "ASan reported an 8-byte write at offset 4896, immediately after the test's 4896-byte async context, at the save await continuation.",
+    "change": "Split setup, edit, synchronous scene checks and saved-project checks into short stages; use the existing AsyncTestCheckpoint for the camera. All operations and assertions retained; no production change or sanitizer suppression.",
+    "related_decision": "docs/decisions/0093-bounded-async-measurement-stages.md"
+  },
+  "limits": [
+    "Real Minecraft was not launched; JIG27 remains deferred. Runtime metadata and preserved processed geometry use local and synthetic inputs.",
+    "Headless/offscreen checks do not validate native focus, mouse gestures or file sheets.",
+    "Runner durations include compilation and are not performance measurements.",
+    "Raw successful xcresults are deleted; runner retains only five recent reports. This file preserves the compact outcome and source hashes."
+  ]
+}

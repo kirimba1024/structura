@@ -40,6 +40,11 @@ final class JigsawConsole {
         process.standardError = output
         process.qualityOfService = .utility
         guard fcntl(input.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1) != -1 else { throw WorldError.invalid("Cannot prepare the server console") }
+        let descriptor = input.fileHandleForWriting.fileDescriptor
+        let flags = fcntl(descriptor, F_GETFL)
+        guard flags != -1, fcntl(descriptor, F_SETFL, flags | O_NONBLOCK) != -1 else {
+            throw WorldError.invalid("Cannot prepare a cancellable server console")
+        }
     }
 
     func start() throws {
@@ -58,8 +63,33 @@ final class JigsawConsole {
         guard process.isRunning, commands.count < 8192, !value.contains("\n"), value.utf8.count <= 8192 else {
             throw WorldError.invalid("The test server console is closed or exceeded its command budget")
         }
-        try input.fileHandleForWriting.write(contentsOf: Data((value + "\n").utf8))
+        try write(Data((value + "\n").utf8), until: min(deadline, ProcessInfo.processInfo.systemUptime + 5))
         commands.append(value)
+    }
+
+    private func write(_ data: Data, until limit: Double, cancellable: Bool = true) throws {
+        let descriptor = input.fileHandleForWriting.fileDescriptor
+        try data.withUnsafeBytes { bytes in
+            var offset = 0
+            while offset < bytes.count {
+                if cancellable { try check() }
+                guard process.isRunning else { throw WorldError.invalid("The Minecraft console is closed") }
+                guard ProcessInfo.processInfo.systemUptime < limit else { throw WorldError.invalid("Minecraft timed out while accepting a console command") }
+                let written = Darwin.write(descriptor, bytes.baseAddress!.advanced(by: offset), bytes.count - offset)
+                if written > 0 {
+                    offset += written
+                    continue
+                }
+                let cause = errno
+                if written < 0, cause == EINTR { continue }
+                guard written < 0, cause == EAGAIN || cause == EWOULDBLOCK else {
+                    throw POSIXError(POSIXErrorCode(rawValue: cause) ?? .EIO)
+                }
+                var pending = pollfd(fd: descriptor, events: Int16(POLLOUT), revents: 0)
+                let result = Darwin.poll(&pending, 1, 50)
+                if result < 0, errno != EINTR { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+            }
+        }
     }
 
     func wait(_ phase: String, until ready: (String) -> Bool) throws {
@@ -128,9 +158,13 @@ final class JigsawConsole {
 
     func stop() {
         if process.isRunning {
-            try? input.fileHandleForWriting.write(contentsOf: Data("stop\n".utf8))
             let end = ProcessInfo.processInfo.systemUptime + 5
-            while process.isRunning && ProcessInfo.processInfo.systemUptime < end { Thread.sleep(forTimeInterval: 0.05) }
+            let sent: Bool
+            do {
+                try write(Data("stop\n".utf8), until: min(end, ProcessInfo.processInfo.systemUptime + 0.1), cancellable: false)
+                sent = true
+            } catch { sent = false }
+            while sent && process.isRunning && ProcessInfo.processInfo.systemUptime < end { Thread.sleep(forTimeInterval: 0.05) }
             if process.isRunning {
                 process.terminate()
                 let end = ProcessInfo.processInfo.systemUptime + 2

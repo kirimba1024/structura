@@ -1,5 +1,5 @@
-import WorldModel
 import Foundation
+import WorldModel
 
 package struct ExportTooLarge: LocalizedError {
     package let format: String
@@ -18,7 +18,7 @@ package final class ExportFile {
     package private(set) var written = 0
 
     package init(_ url: URL) throws {
-        guard FileManager.default.createFile(atPath: url.path,contents: nil) else { throw WorldError.invalid("Unable to create \(url.lastPathComponent)") }
+        guard FileManager.default.createFile(atPath: url.path, contents: nil) else { throw WorldError.invalid("Unable to create \(url.lastPathComponent)") }
         handle = try FileHandle(forWritingTo: url)
         buffer.reserveCapacity(1 << 20)
     }
@@ -27,7 +27,8 @@ package final class ExportFile {
 
     package func write(_ data: Data) throws {
         guard !closed else { throw WorldError.invalid("The export file is closed") }
-        buffer.append(data); written += data.count
+        buffer.append(data)
+        written += data.count
         if buffer.count >= 1 << 20 { try flush() }
     }
 

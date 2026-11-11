@@ -15,13 +15,55 @@ final class MaterialFillTests: XCTestCase {
 
     private func edit(_ target: String, source: String, masked: Bool = false) throws -> RegionEdit {
         var edit = RegionEdit(selection: bounds, state: try BlockCatalog.resolve(target), predicate: .name(try BlockState(identifier: source).name))
-        edit.materialReplacement = try BlockState(identifier: target)
+        edit = try edit.replacingMaterial(with: BlockState(identifier: target))
         if masked { edit.cells = Set((0..<4096).map { position($0) }) }
         return edit
     }
 
     private func position(_ index: Int) -> BlockPosition {
         BlockPosition(x: -16 + index % 16, y: -16 + index / 256, z: -16 + (index / 16) % 16)
+    }
+
+    func testMaterialConstructionRejectsConflictingInputsAndKeepsTheOriginalEdit() throws {
+        let target = try BlockState(identifier: "glass")
+        let pattern = BlockPattern(entries: [.init(state: target, weight: 1)], seed: 0)
+        let clipboard = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: [])
+        let invalid = [
+            RegionEdit(selection: bounds, state: .air),
+            RegionEdit(selection: bounds, state: target, pattern: pattern),
+            RegionEdit(selection: bounds, pasting: clipboard),
+            RegionEdit(selection: bounds, state: target, shape: .hollow),
+            RegionEdit(selection: bounds, removingEntities: false),
+        ]
+        for edit in invalid {
+            XCTAssertThrowsError(try edit.replacingMaterial(with: target)) { error in
+                XCTAssertTrue(error.localizedDescription.contains("Material replacement uses one target block"))
+            }
+            XCTAssertNil(edit.materialReplacement)
+        }
+        var paired = RegionEdit(selection: bounds, state: target)
+        paired.pairedPlacement = [bounds.lower: bounds.lower + SIMD3(0, 1, 0)]
+        XCTAssertThrowsError(try paired.replacingMaterial(with: target)) { error in
+            XCTAssertTrue(error.localizedDescription.contains("Paired placement needs a plain Paint stroke"))
+        }
+        XCTAssertNil(paired.materialReplacement)
+    }
+
+    func testMaterialConstructionPreservesExplicitTargetAndRechecksLaterRefinements() throws {
+        let target = try BlockState(identifier: "spruce_leaves[persistent=true]")
+        let old = try BlockCatalog.resolve("oak_leaves[distance=4,persistent=false,waterlogged=true]")
+        let request = try edit(target.identifier, source: "oak_leaves")
+        XCTAssertEqual(request.materialReplacement, target)
+        let change = try XCTUnwrap(BlockFill.changes(in: column([old]), edit: request).first)
+        let replaced = change.page.state(0, 0, 0)
+        XCTAssertEqual(replaced.name, "minecraft:spruce_leaves")
+        XCTAssertEqual(replaced.properties["distance"], "4")
+        XCTAssertEqual(replaced.properties["persistent"], "true")
+        XCTAssertEqual(replaced.properties["waterlogged"], "true")
+        var refined = request
+        refined.shape = .hollow
+        XCTAssertThrowsError(try BlockFill.changes(in: column([old]), edit: refined))
+        XCTAssertEqual(request.shape, .box)
     }
 
     func testPaletteAndCellPathsPreserveTwentyLeafStatesAndOnlyTheRequestedBlockType() throws {
@@ -95,13 +137,13 @@ final class MaterialFillTests: XCTestCase {
                 let change = try XCTUnwrap(BlockFill.changes(in: source, edit: edit(target, source: old.name, masked: masked)).first)
                 XCTAssertEqual(change.removedObjects, [point])
                 XCTAssertEqual(change.addedObjects.filter { $0.position == point }, [object])
-                XCTAssertEqual(change.addedObjects.count,4096)
+                XCTAssertEqual(change.addedObjects.count, 4096)
                 for created in change.addedObjects where created.position != point {
-                    XCTAssertEqual(created.data["id"],fields["id"])
+                    XCTAssertEqual(created.data["id"], fields["id"])
                     XCTAssertNil(created.data["mod:foreign"])
-                    XCTAssertEqual(created.data["x"],.int(Int32(created.position.x)))
-                    XCTAssertEqual(created.data["y"],.int(Int32(created.position.y)))
-                    XCTAssertEqual(created.data["z"],.int(Int32(created.position.z)))
+                    XCTAssertEqual(created.data["x"], .int(Int32(created.position.x)))
+                    XCTAssertEqual(created.data["y"], .int(Int32(created.position.y)))
+                    XCTAssertEqual(created.data["z"], .int(Int32(created.position.z)))
                 }
                 let state = change.page.palette[Int(change.page.indices[point.index])]
                 XCTAssertEqual(state.name, "minecraft:" + target)

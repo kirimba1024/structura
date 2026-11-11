@@ -18,7 +18,11 @@ struct PointerTools: View {
             if settingsTool != .select {
                 if settingsTool == .paint, !editing.usesTerrainBrush {
                     HStack(alignment: .top, spacing: 4) {
-                        ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier], materials: editing.exportMaterials, kind: "block")
+                        ResourcePicker(
+                            identifier: Binding(
+                                get: { editing.materialModel.blockIdentifier },
+                                set: { if let session { session.choosePalette($0, kind: .block) } else { editing.chooseMaterial($0) } }),
+                            materials: editing.exportMaterials, kind: "block")
                         if let bounds = editing.editingBounds {
                             PixelIntegerField(
                                 "Build plane Y", value: Binding(get: { editing.buildPlaneY ?? bounds.lower.y }, set: { editing.brushModel.planeY = $0 }),
@@ -66,7 +70,7 @@ struct PointerTools: View {
                     }
                 }.disabled(reason: settingsUnavailable)
             }
-        }
+        }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
     var terrainSettings: some View {
@@ -88,7 +92,7 @@ struct PointerTools: View {
     }
 
     private var sceneToolUnavailable: String? {
-        if let session, session.commandContext == .jigsawProject { return "Open a structure part to edit its contents" }
+        if let session, session.commandContext == .jigsaw { return "Jigsaw is view only" }
         return toolUnavailable
     }
 
@@ -99,15 +103,14 @@ struct PointerTools: View {
                     IconActionButton(
                         tool == .select ? "cursorarrow" : tool == .paint ? "paintbrush" : "eraser", title: tool.rawValue,
                         detail: tool == .select
-                            ? "Choose blocks, regions or entities to inspect and edit. Shift-click extends a block selection."
+                            ? "Choose blocks, regions or entities. Right-click, I or the i beside the target opens selection actions. Shift-click extends a block selection; triple-click frames the target."
                             : tool == .paint
                                 ? "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone. Switching tools cancels the unfinished edit."
                                 : "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke.",
                         selected: selected(tool), disabledReason: sceneToolUnavailable
                     ) {
-                        let wasFlying = session?.isFlying == true
                         if let session { session.choosePointerTool(tool) } else { editing.choosePointerTool(tool) }
-                        if !wasFlying { activated?() }
+                        activated?()
                     }.accessibilityLabel(tool.rawValue).accessibilityAddTraits(selected(tool) ? .isSelected : [])
                         .workspaceToolFrame("anchor." + tool.rawValue)
                 }
@@ -116,9 +119,8 @@ struct PointerTools: View {
                     selected: session.map { !$0.isFlying && $0.selectedPointerTool == .paint && editing.usesTerrainBrush } ?? editing.usesTerrainBrush,
                     disabledReason: sceneToolUnavailable
                 ) {
-                    let wasFlying = session?.isFlying == true
                     if let session { session.choosePointerTool(.paint, terrain: true) } else { editing.choosePointerTool(.paint, terrain: true) }
-                    if !wasFlying { activated?() }
+                    activated?()
                 }.accessibilityLabel("Terrain").accessibilityAddTraits(
                     (session.map { !$0.isFlying && $0.editorMode == .terrain } ?? editing.usesTerrainBrush) ? .isSelected : []
                 )
@@ -161,7 +163,7 @@ struct PointerTools: View {
             case .erase: return session.editorMode == .erase
             }
         }
-        return editing.brushModel.pointerTool == tool && !editing.isStamping && (tool != .paint || !editing.usesTerrainBrush)
+        return editing.brushModel.pointerTool == tool && (tool != .paint || !editing.usesTerrainBrush)
     }
 
 }

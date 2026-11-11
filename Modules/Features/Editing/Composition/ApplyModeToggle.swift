@@ -29,8 +29,8 @@ struct ApplyModeToggle: View {
         IconActionButton(
             editing.brushModel.applyImmediately ? "bolt.fill" : "eye",
             hint: editing.brushModel.applyImmediately
-                ? "Apply immediately\nAccept each completed action without a preview. Click to switch to Preview. Save writes changes to the document. An existing preview still needs Apply or Cancel."
-                : "Preview\nReview each change, then use Apply to accept it. Click to apply subsequent actions immediately. Save writes changes to the document.",
+                ? "Apply immediately\nOne mode for the editor. Completed actions are accepted in memory. Click for Preview. Save writes the file."
+                : "Preview\nOne mode for the editor. Supported actions prepare a preview; Apply accepts it and Cancel discards it. Other actions apply immediately. Save writes accepted changes to the file.",
             selected: editing.brushModel.applyImmediately,
             disabledReason: session?.applyModeDisabledReason ?? (editing.canChangeApplyMode ? nil : "Finish the current gesture or operation first")
         ) {

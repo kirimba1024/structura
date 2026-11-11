@@ -7,12 +7,14 @@ package enum JavaChestConnections {
 
     private static func pose(_ state: BlockState, version: Int) throws -> (facing: BlockDirection, type: String) {
         guard isVerified(dataVersion: version), kinds.contains(state.name),
-            let definition = try JavaBlockRegistry.schema(dataVersion: version).definitions?[state.name] else {
+            let definition = try JavaBlockRegistry.schema(dataVersion: version).definitions?[state.name]
+        else {
             throw WorldError.invalid("Automatic chest connections are not verified for \(state.name) in DataVersion \(version). Use Exact state instead")
         }
         let properties = definition.defaults.merging(state.properties, uniquingKeysWith: { _, saved in saved })
         guard let facing = properties["facing"].flatMap(BlockDirection.init(rawValue:)), facing.quarterTurnsFromNorth != nil,
-            let type = properties["type"], ["single", "left", "right"].contains(type) else {
+            let type = properties["type"], ["single", "left", "right"].contains(type)
+        else {
             throw WorldError.invalid("Automatic chest connections need a known horizontal facing and single/left/right type")
         }
         return (facing, type)
@@ -23,14 +25,17 @@ package enum JavaChestConnections {
         return value.facing.rotatedY(value.type == "left" ? 1 : -1)
     }
 
-    package static func placement(_ state: BlockState, replacing previous: BlockState? = nil, dataVersion: Int,
-        neighbour: (BlockDirection) throws -> BlockState) throws -> BlockState {
+    package static func placement(
+        _ state: BlockState, replacing previous: BlockState? = nil, dataVersion: Int,
+        neighbour: (BlockDirection) throws -> BlockState
+    ) throws -> BlockState {
         let value = try pose(state, version: dataVersion)
         if let previous, previous.name == state.name {
             let old = try pose(previous, version: dataVersion)
             if old.type != "single", old.facing == value.facing {
                 let direction = try connectedDirection(previous, dataVersion: dataVersion)
-                var properties = state.properties; properties["type"] = "single"
+                var properties = state.properties
+                properties["type"] = "single"
                 let single = BlockState(name: state.name, properties: properties)
                 let restored = try reconciled(single, direction: direction, neighbour: neighbour(direction), dataVersion: dataVersion)
                 if restored.properties["type"] != "single" { return restored }
@@ -41,9 +46,13 @@ package enum JavaChestConnections {
             let other = try neighbour(direction)
             guard other.name == state.name else { continue }
             let pose = try pose(other, version: dataVersion)
-            if pose.type == "single", pose.facing == value.facing { type = candidate; break }
+            if pose.type == "single", pose.facing == value.facing {
+                type = candidate
+                break
+            }
         }
-        var properties = state.properties; properties["type"] = type
+        var properties = state.properties
+        properties["type"] = type
         return BlockState(name: state.name, properties: properties)
     }
 
@@ -53,12 +62,16 @@ package enum JavaChestConnections {
         if neighbour.name == state.name, direction.quarterTurnsFromNorth != nil {
             let other = try pose(neighbour, version: dataVersion)
             if type == "single", other.type != "single", value.facing == other.facing,
-                try connectedDirection(neighbour, dataVersion: dataVersion) == direction.opposite {
+                try connectedDirection(neighbour, dataVersion: dataVersion) == direction.opposite
+            {
                 type = other.type == "left" ? "right" : "left"
             }
-        } else if try connectedDirection(state, dataVersion: dataVersion) == direction { type = "single" }
+        } else if try connectedDirection(state, dataVersion: dataVersion) == direction {
+            type = "single"
+        }
         guard type != value.type else { return state }
-        var properties = state.properties; properties["type"] = type
+        var properties = state.properties
+        properties["type"] = type
         return BlockState(name: state.name, properties: properties)
     }
 
@@ -69,9 +82,13 @@ package enum JavaChestConnections {
         if neighbour.name == value.name {
             let other = try pose(neighbour, version: dataVersion)
             if other.facing == current.facing, other.type == (current.type == "left" ? "right" : "left"),
-                try connectedDirection(neighbour, dataVersion: dataVersion) == direction.opposite { return value }
+                try connectedDirection(neighbour, dataVersion: dataVersion) == direction.opposite
+            {
+                return value
+            }
         }
-        var properties = value.properties; properties["type"] = "single"
+        var properties = value.properties
+        properties["type"] = "single"
         return BlockState(name: value.name, properties: properties)
     }
 }

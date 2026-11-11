@@ -42,8 +42,8 @@ import WorldModel
             chooseFile: { [dialogs, preferences] request in await WorkspaceFiles.choose(request, using: dialogs, preferences: preferences) },
             cancelFileChoice: { [dialogs] in dialogs.cancel() },
             chooseFirstSaveFile: { [dialogs] in await WorkspaceSave.firstStructureFile(using: dialogs) },
-            showPreview: { geometry in try await renderer.preparePreview(geometry) },
-            showIsolation: { packets in try await renderer.prepareIsolation(packets) },
+            showPreview: { geometry in try await renderer.prepareEditorPreview(geometry) },
+            showIsolation: { packets in try await renderer.prepareEditorIsolation(packets) },
             acceptPreview: { preview, change, erasing in
                 await renderer.commitPreview(preview, revision: change.revision, addresses: change.affected, erasing: erasing)
             },
@@ -74,6 +74,7 @@ import WorldModel
         guard !materials.textures.isEmpty else {
             throw WorldError.invalid("No textures are available for the scene. Choose a valid Minecraft client in Resources.")
         }
+        _ = try materials.blockCatalog.get()
         progress(LoadingStep(title: "Preparing the view"))
         let mode = issues.mode
         let renderer = try await setup.run {

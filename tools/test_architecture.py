@@ -104,8 +104,29 @@ class ArchitectureTests(unittest.TestCase):
             "Editing/State.swift": "import SwiftUI\nstruct State { let form: Form }",
         })
         self.assertEqual(len(problems), 2)
-        self.assertTrue(any("native views belong to Shell composition" in item for item in problems))
+        self.assertTrue(any("imports UI/GPU modules: SwiftUI" in item for item in problems))
         self.assertTrue(any("depends on DataUI types: Form" in item for item in problems))
+
+    def test_editing_and_inspection_cannot_depend_on_gpu_resources(self):
+        problems = self.check({
+            "Rendering/Preview.swift": "struct RenderPreview {}",
+            "Editing/State.swift": "struct State { let preview: RenderPreview }",
+            "Inspection/State.swift": "struct Target { let preview: RenderPreview }",
+        })
+        self.assertEqual(len(problems), 2)
+        self.assertTrue(all("depends on Rendering types: RenderPreview" in item for item in problems))
+        problems = self.check({"Editing/GPU.swift": "import Metal\n", "Inspection/GPU.swift": "import MetalKit\n"})
+        self.assertEqual(len(problems), 2)
+        self.assertTrue(all("imports UI/GPU modules" in item for item in problems))
+
+    def test_shared_geometry_and_atlas_do_not_depend_on_local_maps(self):
+        problems = self.check({
+            "MapsCore/Frame.swift": "struct MapFrame {}",
+            "Meshing/Raster.swift": "struct Raster { let frame: MapFrame }",
+            "AtlasCore/Surface.swift": "struct Surface { let frame: MapFrame }",
+        })
+        self.assertEqual(len(problems), 2)
+        self.assertTrue(all("depends on MapsCore types: MapFrame" in item for item in problems))
 
     def test_model_remains_a_leaf_even_with_an_exception(self):
         problems = self.check({

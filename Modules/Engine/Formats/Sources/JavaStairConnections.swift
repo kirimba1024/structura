@@ -12,7 +12,8 @@ package enum JavaStairConnections {
             guard kinds.contains(value.name) else { return nil }
             let properties = definition.defaults.merging(value.properties, uniquingKeysWith: { _, explicit in explicit })
             guard let facing = properties["facing"].flatMap(BlockDirection.init(rawValue:)), facing.quarterTurnsFromNorth != nil,
-                let half = properties["half"], half == "bottom" || half == "top" else {
+                let half = properties["half"], half == "bottom" || half == "top"
+            else {
                 throw WorldError.invalid("Automatic stair shapes need a known horizontal facing and half")
             }
             return (facing, half)
@@ -25,11 +26,13 @@ package enum JavaStairConnections {
         var shape = "straight"
         if let front = try orientation(neighbour(original.facing)), front.half == original.half,
             front.facing.quarterTurnsFromNorth! % 2 != original.facing.quarterTurnsFromNorth! % 2,
-            try different(at: front.facing.opposite) {
+            try different(at: front.facing.opposite)
+        {
             shape = front.facing == original.facing.rotatedY(-1) ? "outer_left" : "outer_right"
         } else if let back = try orientation(neighbour(original.facing.opposite)), back.half == original.half,
             back.facing.quarterTurnsFromNorth! % 2 != original.facing.quarterTurnsFromNorth! % 2,
-            try different(at: back.facing) {
+            try different(at: back.facing)
+        {
             shape = back.facing == original.facing.rotatedY(-1) ? "inner_left" : "inner_right"
         }
         var properties = block.properties

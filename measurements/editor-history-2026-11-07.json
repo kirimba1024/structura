@@ -1,0 +1,215 @@
+{
+  "date": "2026-11-07",
+  "status": "passed",
+  "objective": "Opaque aligned editor contexts, short exit labels, and discrete editor actions in one bounded Undo/Redo history; camera movement excluded",
+  "full_validation_source_sha256": "8967a9a4ed1bcdb5f9f9fadabe528b66bf5eab331d1647465ddba5033723061a",
+  "full_validation": [
+    {
+      "configuration": "Debug",
+      "run": "20261106T233527.304917Z-3fe1f4",
+      "pid": 42184,
+      "seconds": 180.736,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 42195,
+          "seconds": 13.498,
+          "passed": 141
+        },
+        {
+          "name": "tests",
+          "pid": 42343,
+          "seconds": 166.857,
+          "passed": 152
+        }
+      ],
+      "status": "passed",
+      "skipped": 0
+    },
+    {
+      "configuration": "Release",
+      "run": "20261106T233903.466161Z-32f50d",
+      "pid": 42524,
+      "seconds": 532.649,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 42534,
+          "seconds": 174.045,
+          "passed": 141
+        },
+        {
+          "name": "tests",
+          "pid": 43188,
+          "seconds": 358.159,
+          "passed": 152
+        }
+      ],
+      "status": "passed",
+      "skipped": 0
+    },
+    {
+      "configuration": "Debug ASan",
+      "run": "20261106T234814.946525Z-97f555",
+      "pid": 43482,
+      "seconds": 198.26,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 43492,
+          "seconds": 197.923,
+          "passed": 31
+        }
+      ],
+      "status": "passed",
+      "skipped": 0
+    }
+  ],
+  "full_command": "./dev test editing HistoryInspectionTests SelectivePlayerHistoryTests DocumentHistoryTests NBTPreviewAcceptanceTests InventoryChoiceWorkflowTests PlayerTransformLifetimeTests PlayerDraftTests chrome ApplicationExitTests InterfaceTests/testPendingOwnersAndTemplateDiscardActionsFitTheMinimumWindow ToolContextSurfaceTests ResourceBrowserWorkflowTests Voxel",
+  "asan_command": "./dev test EditorInteractionHistoryTests CurrentPlacementTests HistoryInspectionTests SelectivePlayerHistoryTests InventoryChoiceWorkflowTests NBTPreviewAcceptanceTests --asan",
+  "followup": "After for-in formatting, MainActor deferred coalescing, and explicit gesture boundaries in legacy tests: 46 Debug, 46 Release, 31 ASan and the quick checks passed on the final source.",
+  "coverage": [
+    "12 tool contexts, light/dark themes, 1040x480 and 1440x900; opaque pixel samples and native hit testing",
+    "Selection corners, regions, entities, clear, brush/material/paste options, tools, tabs, catalogs, inspector, search/Wiki, map/view modes and playback",
+    "Committed text and completed gestures coalesce; 1000 camera/scroll/playback-time updates create no rows; Follow cursor and catalog resize preserve navigation",
+    "UI/world/player interleaving, direct history travel, selective undo, branches, History browsing preserves Redo, clear baseline, saved marker and dirty-state",
+    "Undo Apply restores applicable NBT and transform previews; source replacement, source availability and reload/discard reject stale state",
+    "Estimated 8192-row / 256 MiB budget includes world selection attachments; COW payloads retained in memory, no disk snapshots",
+    "Save / Quit / Main menu fit one row; destructive roles, pending-change list, Return/Command-S and Esc preserved"
+  ],
+  "limits": "Headless/offscreen verification; no manual window or Computer Use session. Tests only write temporary fixtures.",
+  "resources": {
+    "parallel_build_jobs": 2,
+    "build_kib_at_release_end": 12511640,
+    "free_kib_at_release_end": 258400000,
+    "free_kib_at_completion": 258400000
+  },
+  "evidence_policy": "Compact results retained outside build; runner logs and result bundles follow the five-run retention policy. Earlier surface proof: tool-contexts-2026-11-07.json.",
+  "final_source_sha256": "670d038a67183082623dfeb37ffb87ee36ed818c2fbeb45665d7d8e294231460",
+  "followup_results": [
+    {
+      "command": "test EditorInteractionHistoryTests CurrentPlacementTests UserJourneyTests WorkspaceNavigationTests HistoryInspectionTests SelectivePlayerHistoryTests InventoryChoiceWorkflowTests NBTPreviewAcceptanceTests",
+      "pid": 46107,
+      "source_sha256": "670d038a67183082623dfeb37ffb87ee36ed818c2fbeb45665d7d8e294231460",
+      "seconds": 32.683,
+      "status": "passed",
+      "run": "20261106T235837.440357Z-d34bf1",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 46119,
+          "seconds": 32.372,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 46,
+            "passedTests": 46,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test EditorInteractionHistoryTests CurrentPlacementTests UserJourneyTests WorkspaceNavigationTests HistoryInspectionTests SelectivePlayerHistoryTests InventoryChoiceWorkflowTests NBTPreviewAcceptanceTests --configuration Release",
+      "pid": 46197,
+      "source_sha256": "670d038a67183082623dfeb37ffb87ee36ed818c2fbeb45665d7d8e294231460",
+      "seconds": 174.255,
+      "status": "passed",
+      "run": "20261107T000005.646888Z-e18e57",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 46207,
+          "seconds": 173.819,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 46,
+            "passedTests": 46,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test EditorInteractionHistoryTests CurrentPlacementTests HistoryInspectionTests SelectivePlayerHistoryTests InventoryChoiceWorkflowTests NBTPreviewAcceptanceTests --asan",
+      "pid": 46469,
+      "source_sha256": "670d038a67183082623dfeb37ffb87ee36ed818c2fbeb45665d7d8e294231460",
+      "seconds": 46.7,
+      "status": "passed",
+      "run": "20261107T000537.838600Z-b4f597",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 46479,
+          "seconds": 46.412,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 31,
+            "passedTests": 31,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 46595,
+      "source_sha256": "670d038a67183082623dfeb37ffb87ee36ed818c2fbeb45665d7d8e294231460",
+      "seconds": 28.918,
+      "status": "passed",
+      "run": "20261107T000715.566575Z-136700",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 46602,
+          "seconds": 0.032,
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "swift-format",
+          "pid": 46606,
+          "seconds": 6.757,
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "pid": 46903,
+          "seconds": 6.022,
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "pid": 46907,
+          "seconds": 0.175,
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "pid": 46911,
+          "seconds": 15.751,
+          "status": "passed",
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "environment_attempts": [
+    {
+      "run": "20261107T000456.364198Z-d28e81",
+      "pid": 46424,
+      "source_sha256": "670d038a67183082623dfeb37ffb87ee36ed818c2fbeb45665d7d8e294231460",
+      "status": "failed",
+      "seconds": 1.646,
+      "reason": "Sandbox denied Xcode/Swift module-cache and TestReport writes before tests. Repeating the same command with required access and the same shared cache."
+    }
+  ]
+}

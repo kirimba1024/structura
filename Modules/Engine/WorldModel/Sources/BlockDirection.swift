@@ -3,8 +3,8 @@ import Foundation
 package enum BlockDirection: String, CaseIterable, Sendable {
     case north, south, east, west, up, down
 
-    package static let faces: [Self] = [.west,.east,.down,.up,.north,.south]
-    package static let horizontal: [Self] = [.north,.south,.east,.west]
+    package static let faces: [Self] = [.west, .east, .down, .up, .north, .south]
+    package static let horizontal: [Self] = [.north, .south, .east, .west]
 
     package var faceIndex: Int {
         switch self {
@@ -53,13 +53,13 @@ package enum BlockDirection: String, CaseIterable, Sendable {
     }
 
     package init?(vector: SIMD3<Int>) {
-        switch (vector.x,vector.y,vector.z) {
-        case (-1,0,0): self = .west
-        case (1,0,0): self = .east
-        case (0,-1,0): self = .down
-        case (0,1,0): self = .up
-        case (0,0,-1): self = .north
-        case (0,0,1): self = .south
+        switch (vector.x, vector.y, vector.z) {
+        case (-1, 0, 0): self = .west
+        case (1, 0, 0): self = .east
+        case (0, -1, 0): self = .down
+        case (0, 1, 0): self = .up
+        case (0, 0, -1): self = .north
+        case (0, 0, 1): self = .south
         default: return nil
         }
     }
@@ -70,13 +70,13 @@ package enum BlockDirection: String, CaseIterable, Sendable {
         case .east: 1
         case .south: 2
         case .west: 3
-        case .up,.down: nil
+        case .up, .down: nil
         }
     }
 
     package func rotatedY(_ quarterTurns: Int) -> Self {
         guard let current = quarterTurnsFromNorth else { return self }
-        switch (current+quarterTurns%4+4)%4 {
+        switch (current + quarterTurns % 4 + 4) % 4 {
         case 0: return .north
         case 1: return .east
         case 2: return .south
@@ -86,12 +86,12 @@ package enum BlockDirection: String, CaseIterable, Sendable {
 
     package var vector: SIMD3<Int> {
         switch self {
-        case .east: SIMD3(1,0,0)
-        case .west: SIMD3(-1,0,0)
-        case .up: SIMD3(0,1,0)
-        case .down: SIMD3(0,-1,0)
-        case .south: SIMD3(0,0,1)
-        case .north: SIMD3(0,0,-1)
+        case .east: SIMD3(1, 0, 0)
+        case .west: SIMD3(-1, 0, 0)
+        case .up: SIMD3(0, 1, 0)
+        case .down: SIMD3(0, -1, 0)
+        case .south: SIMD3(0, 0, 1)
+        case .north: SIMD3(0, 0, -1)
         }
     }
     package var opposite: Self {

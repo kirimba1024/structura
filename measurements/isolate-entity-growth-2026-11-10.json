@@ -1,0 +1,1548 @@
+{
+  "status": "verified",
+  "goal": "доделай план",
+  "classification": "progress",
+  "scope": "LIVE10-07: ordinary entity transforms expand schematic bounds atomically with entity changes; no entity-specific Isolate document type",
+  "requirements": [
+    "Ghast Move outside a one-cell schematic prepares the model and can Apply in Preview and Immediate.",
+    "Growing transforms preserve typed NBT, passengers, UUIDs, unrelated blocks and entities.",
+    "Apply owns entity and extent changes as one history entry; Cancel does not grow; Undo/Redo restore both.",
+    "Save/reopen preserves the expanded extent and transformed entity without changing the source.",
+    "World height and unavailable columns remain protected.",
+    "Shared single/group transform edits grow structures; group removal does not grow.",
+    "Debug/Release/targeted ASan and quick on an immutable snapshot."
+  ],
+  "regression_before_fix": {
+    "owner": "Structura dev runner",
+    "command": "test EntityStructureGrowthTests",
+    "status": "failed",
+    "pid": 22971,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.EntityStructureGrowthTests"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T175053.476054Z-99f6d5/package-tests.log",
+        "storage": {
+          "free_bytes": 104269885440,
+          "build_bytes": 14962663424,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 22981,
+        "seconds": 13.963,
+        "exit_code": 1,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 3,
+          "passedTests": 1,
+          "failedTests": 2,
+          "skippedTests": 0,
+          "assertionFailures": 2,
+          "testFailures": [
+            {
+              "testIdentifierString": "-[DocumentTests.EntityStructureGrowthTests testGroupMoveAndDeleteUseTheSameStructureExtentAndUndoRestoresBoth]",
+              "failureText": "Test case failed; see full log"
+            },
+            {
+              "testIdentifierString": "-[DocumentTests.EntityStructureGrowthTests testSingleEntityMoveGrowsStructureAtApplyAndUndoRestoresTheOriginalVolume]",
+              "failureText": "Test case failed; see full log"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T175053.476054Z",
+    "source_sha256": "b8f1b819ed1fa0a182a333e3d3cb1f8b8e4c608ae0d9a9204bbd87189b90ad80",
+    "directory": "<PROJECT>/build/dev/runs/20261110T175053.476054Z-99f6d5",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 14.34,
+    "exit_code": 1
+  },
+  "regression_reason": "Single and group moves reproduce the user-reported structure bounds error; the world refusal control passes.",
+  "remaining_goal": "All other LIVE10 issues and the rest of the authorized queue remain open.",
+  "targeted_debug_after_fix": {
+    "owner": "Structura dev runner",
+    "command": "test EntityStructureGrowthTests IsolatedEntityTransformTests",
+    "status": "passed",
+    "pid": 23296,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.EntityStructureGrowthTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T175246.571585Z-1f8214/package-tests.log",
+        "storage": {
+          "free_bytes": 104258088960,
+          "build_bytes": 14963707904,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 23306,
+        "seconds": 13.593,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T175246.571585Z-1f8214/debug.xcresult",
+          "-only-testing:StructuraTests/IsolatedEntityTransformTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T175246.571585Z-1f8214/tests.log",
+        "storage": {
+          "free_bytes": 104252563456,
+          "build_bytes": 14964195328,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 23778,
+        "seconds": 17.212,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T175246.571585Z-1f8214/debug.xcresult"
+      }
+    ],
+    "started_utc": "20261110T175246.571585Z",
+    "source_sha256": "0689501d125234947b3461722f8643d60ff730dd67db362e978a577c6438b44e",
+    "directory": "<PROJECT>/build/dev/runs/20261110T175246.571585Z-1f8214",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 31.238,
+    "exit_code": 0
+  },
+  "final_source_sha256": "4aaccbfec2ce6a7f941901d534f3fc43eb2debe872ea98bf2ddb8fb8533d83d2",
+  "source_files_sha256": {
+    "Modules/Engine/Document/Sources/EntityTransformPlan.swift": "23501302249e04792b762f7720d555ab6d0e1b5a89700c0321cc318434db081f",
+    "Modules/Engine/Document/Tests/EntityStructureGrowthTests.swift": "25ef0ebbb63ebb45be2ad4b579bcb9bf61aa704c42103da0b029131e3f7438dc",
+    "Modules/Shell/Tests/IsolatedEntityTransformTests.swift": "cdf7adccb82e02ac8a594cafad44ddef5f61c7bf3efe08b0f54c20f52cb3f495",
+    "Modules/Engine/Document/AGENTS.md": "bcf864432ceaffd5e1a8aaf508b79f0352937931a1ed977eea117b924b1ff0a4",
+    "Modules/Shell/Tests/IsolateDataCopyTests.swift": "7719eabdc39ec62ce3e7c25cb7ae669b2f2b926e293e99181b446c4cf57c040a"
+  },
+  "diff": {
+    "path": "measurements/isolate-entity-growth-2026-11-10.patch",
+    "bytes": 22490,
+    "sha256": "2b6ca4c0b2734439140a890bae5d5be1aaff02763dd5c0e4815b94849f192c0c",
+    "basis": "Actual HEAD-to-worktree diff, including prior WIP in these files; not an authorship claim or an exact-clean-commit verification.",
+    "baseline_commit": "43065a7efac9ff9f83167fb85105c1ed36fb694f"
+  },
+  "debug_before_history_alignment": {
+    "owner": "Structura dev runner",
+    "command": "test EntityStructureGrowthTests EntityRegionReplacementTests EntityRemovalShapeTests IsolatedEntityTransformTests IsolateDataCopyTests IsolatedStructureTests EntityGroupWorkflowTests EntityAttachmentWorkflowTests EntityPreviewTests DocumentShutdownTests OperationLifecycleTests PlayerLifetimeTests SessionOwnershipTests",
+    "status": "failed",
+    "pid": 23959,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.EntityRemovalShapeTests|DocumentTests\\.EntityStructureGrowthTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T175645.130265Z-fb7aaa/package-tests.log",
+        "storage": {
+          "free_bytes": 104241123328,
+          "build_bytes": 14964547584,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 23969,
+        "seconds": 8.286,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 9,
+          "passedTests": 9,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T175645.130265Z-fb7aaa/debug.xcresult",
+          "-only-testing:StructuraTests/DocumentShutdownTests",
+          "-only-testing:StructuraTests/EntityAttachmentWorkflowTests",
+          "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+          "-only-testing:StructuraTests/EntityPreviewTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/IsolatedEntityTransformTests",
+          "-only-testing:StructuraTests/IsolatedStructureTests",
+          "-only-testing:StructuraTests/OperationLifecycleTests",
+          "-only-testing:StructuraTests/PlayerLifetimeTests",
+          "-only-testing:StructuraTests/SessionOwnershipTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T175645.130265Z-fb7aaa/tests.log",
+        "storage": {
+          "free_bytes": 104242515968,
+          "build_bytes": 14964568064,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 24093,
+        "seconds": 37.963,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 53,
+          "passedTests": 49,
+          "failedTests": 4,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertTrue failed",
+              "targetName": "StructuraTests",
+              "testIdentifier": 23,
+              "testIdentifierString": "IsolateDataCopyTests/testCancellingRoomReplacementKeepsBothTheRoomAndTheSourceDraft()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateDataCopyTests/testCancellingRoomReplacementKeepsBothTheRoomAndTheSourceDraft",
+              "testName": "testCancellingRoomReplacementKeepsBothTheRoomAndTheSourceDraft()"
+            },
+            {
+              "failureText": "XCTAssertTrue failed",
+              "targetName": "StructuraTests",
+              "testIdentifier": 24,
+              "testIdentifierString": "IsolateDataCopyTests/testCurrentEntityDataPreviewCopiesWithoutApplyingAndRemovalHasAnExplicitRefusal()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateDataCopyTests/testCurrentEntityDataPreviewCopiesWithoutApplyingAndRemovalHasAnExplicitRefusal",
+              "testName": "testCurrentEntityDataPreviewCopiesWithoutApplyingAndRemovalHasAnExplicitRefusal()"
+            },
+            {
+              "failureText": "XCTAssertTrue failed",
+              "targetName": "StructuraTests",
+              "testIdentifier": 25,
+              "testIdentifierString": "IsolateDataCopyTests/testLateSourceInputRejectsTheOldCopyAndRetryIncludesTheLatestValue()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateDataCopyTests/testLateSourceInputRejectsTheOldCopyAndRetryIncludesTheLatestValue",
+              "testName": "testLateSourceInputRejectsTheOldCopyAndRetryIncludesTheLatestValue()"
+            },
+            {
+              "failureText": "XCTAssertTrue failed",
+              "targetName": "StructuraTests",
+              "testIdentifier": 26,
+              "testIdentifierString": "IsolateDataCopyTests/testStaleDataAndUnrelatedMovePreviewsAreKeptAndExplainWhyCopyMustWait()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateDataCopyTests/testStaleDataAndUnrelatedMovePreviewsAreKeptAndExplainWhyCopyMustWait",
+              "testName": "testStaleDataAndUnrelatedMovePreviewsAreKeptAndExplainWhyCopyMustWait()"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T175645.130265Z",
+    "source_sha256": "b9e687be6004e66c15ec494a8f4621f0895e132fa782f8dd1f6e6979af37c2f5",
+    "directory": "<PROJECT>/build/dev/runs/20261110T175645.130265Z-fb7aaa",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 46.715,
+    "exit_code": 65
+  },
+  "history_assertion_alignment": {
+    "contract": "docs/product/editing.md, shared History includes Select/input/tools; accepted content edits belong to WorldDocument.history().",
+    "change": "IsolateDataCopyTests assertions use authoritative accepted document history, not the mixed UI History. Existing typed NBT, draft, revision, refusal and source bytes assertions remain. Production Copy to Isolate is unchanged.",
+    "failures": [
+      {
+        "test": "testCancellingRoomReplacementKeepsBothTheRoomAndTheSourceDraft",
+        "line": 200
+      },
+      {
+        "test": "testCurrentEntityDataPreviewCopiesWithoutApplyingAndRemovalHasAnExplicitRefusal",
+        "line": 149
+      },
+      {
+        "test": "testLateSourceInputRejectsTheOldCopyAndRetryIncludesTheLatestValue",
+        "line": 115
+      },
+      {
+        "test": "testStaleDataAndUnrelatedMovePreviewsAreKeptAndExplainWhyCopyMustWait",
+        "line": 239
+      }
+    ]
+  },
+  "final_debug": {
+    "owner": "Structura dev runner",
+    "command": "test EntityStructureGrowthTests EntityRegionReplacementTests EntityRemovalShapeTests IsolatedEntityTransformTests IsolateDataCopyTests IsolatedStructureTests EntityGroupWorkflowTests EntityAttachmentWorkflowTests EntityPreviewTests DocumentShutdownTests OperationLifecycleTests PlayerLifetimeTests SessionOwnershipTests",
+    "status": "passed",
+    "pid": 25982,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.EntityRemovalShapeTests|DocumentTests\\.EntityStructureGrowthTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T181339.133770Z-33f4d8/package-tests.log",
+        "storage": {
+          "free_bytes": 103747813376,
+          "build_bytes": 15065882624,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 25990,
+        "seconds": 6.803,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 9,
+          "passedTests": 9,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T181339.133770Z-33f4d8/debug.xcresult",
+          "-only-testing:StructuraTests/DocumentShutdownTests",
+          "-only-testing:StructuraTests/EntityAttachmentWorkflowTests",
+          "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+          "-only-testing:StructuraTests/EntityPreviewTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/IsolatedEntityTransformTests",
+          "-only-testing:StructuraTests/IsolatedStructureTests",
+          "-only-testing:StructuraTests/OperationLifecycleTests",
+          "-only-testing:StructuraTests/PlayerLifetimeTests",
+          "-only-testing:StructuraTests/SessionOwnershipTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T181339.133770Z-33f4d8/tests.log",
+        "storage": {
+          "free_bytes": 103746887680,
+          "build_bytes": 15065903104,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 26112,
+        "seconds": 31.537,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 54,
+          "passedTests": 54,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T181339.133770Z-33f4d8/debug.xcresult"
+      }
+    ],
+    "started_utc": "20261110T181339.133770Z",
+    "source_sha256": "4aaccbfec2ce6a7f941901d534f3fc43eb2debe872ea98bf2ddb8fb8533d83d2",
+    "directory": "<PROJECT>/build/dev/runs/20261110T181339.133770Z-33f4d8",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 38.662,
+    "exit_code": 0
+  },
+  "final_release": {
+    "owner": "Structura dev runner",
+    "command": "test --configuration Release EntityStructureGrowthTests EntityRegionReplacementTests EntityRemovalShapeTests IsolatedEntityTransformTests IsolateDataCopyTests IsolatedStructureTests EntityGroupWorkflowTests EntityAttachmentWorkflowTests EntityPreviewTests DocumentShutdownTests OperationLifecycleTests PlayerLifetimeTests SessionOwnershipTests",
+    "status": "passed",
+    "pid": 26167,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.EntityRemovalShapeTests|DocumentTests\\.EntityStructureGrowthTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T181451.556867Z-23d2af/package-tests.log",
+        "storage": {
+          "free_bytes": 103826292736,
+          "build_bytes": 14985846784,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 26177,
+        "seconds": 6.465,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 9,
+          "passedTests": 9,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T181451.556867Z-23d2af/release.xcresult",
+          "-only-testing:StructuraTests/DocumentShutdownTests",
+          "-only-testing:StructuraTests/EntityAttachmentWorkflowTests",
+          "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+          "-only-testing:StructuraTests/EntityPreviewTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/IsolatedEntityTransformTests",
+          "-only-testing:StructuraTests/IsolatedStructureTests",
+          "-only-testing:StructuraTests/OperationLifecycleTests",
+          "-only-testing:StructuraTests/PlayerLifetimeTests",
+          "-only-testing:StructuraTests/SessionOwnershipTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T181451.556867Z-23d2af/tests.log",
+        "storage": {
+          "free_bytes": 103826038784,
+          "build_bytes": 14985863168,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 26300,
+        "seconds": 143.68,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 54,
+          "passedTests": 54,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T181451.556867Z-23d2af/release.xcresult"
+      }
+    ],
+    "started_utc": "20261110T181451.556867Z",
+    "source_sha256": "4aaccbfec2ce6a7f941901d534f3fc43eb2debe872ea98bf2ddb8fb8533d83d2",
+    "directory": "<PROJECT>/build/dev/runs/20261110T181451.556867Z-23d2af",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 150.564,
+    "exit_code": 0
+  },
+  "asan_before_investigation": {
+    "owner": "Structura dev runner",
+    "command": "test --asan EntityStructureGrowthTests IsolatedEntityTransformTests EntityGroupWorkflowTests DocumentShutdownTests PlayerLifetimeTests OperationLifecycleTests",
+    "status": "failed",
+    "pid": 25084,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.EntityStructureGrowthTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T180607.996444Z-0f01ff/package-tests.log",
+        "storage": {
+          "free_bytes": 104114274304,
+          "build_bytes": 14985986048,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 25094,
+        "seconds": 24.378,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T180607.996444Z-0f01ff/debug-asan.xcresult",
+          "-only-testing:StructuraTests/DocumentShutdownTests",
+          "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+          "-only-testing:StructuraTests/IsolatedEntityTransformTests",
+          "-only-testing:StructuraTests/OperationLifecycleTests",
+          "-only-testing:StructuraTests/PlayerLifetimeTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T180607.996444Z-0f01ff/tests.log",
+        "storage": {
+          "free_bytes": 104068481024,
+          "build_bytes": 14987554816,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 25569,
+        "seconds": 47.033,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 23,
+          "passedTests": 22,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "Crash: xctest",
+              "targetName": "StructuraTests",
+              "testIdentifier": 10,
+              "testIdentifierString": "IsolatedEntityTransformTests/testGhastMoveShowsTheModelExpandsTheSchematicAndSurvivesSaveUndoAndRedo()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolatedEntityTransformTests/testGhastMoveShowsTheModelExpandsTheSchematicAndSurvivesSaveUndoAndRedo",
+              "testName": "testGhastMoveShowsTheModelExpandsTheSchematicAndSurvivesSaveUndoAndRedo()"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T180607.996444Z",
+    "source_sha256": "ca3e17353161de9e68e978adf0299fde0fe66afc428aa3b3d39a803b268e690d",
+    "directory": "<PROJECT>/build/dev/runs/20261110T180607.996444Z-0f01ff",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 71.797,
+    "exit_code": 65
+  },
+  "asan_failure_details": {
+    "summary": "==25620==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x623000022e50 at pc 0x000105a2afbc bp 0x00016b2926b0 sp 0x00016b292688\nWRITE of size 1 at 0x623000022e50 thread T0\n    #0 0x000105a2afb8 in __asan_memset+0x1e0 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x3efb8)\n    #1 0x0001231c7868 in StructuraTests.IsolatedEntityTransformTests.testGhastMoveShowsTheModelExpandsTheSchematicAndSurvivesSaveUndoAndRedo() async throws -> ()+0xc0 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1ebb868)\n    #2 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x623000022e50 is located 0 bytes after 6480-byte region [0x623000021500,0x623000022e50)\nallocated by thread T0 here:\n    #0 0x000105a2d274 in malloc+0x78 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001944d3ed4 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1eed4)\n    #2 0x000196c8dda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x0001231dfe68 in (1) suspend resume partial function for @objc closure #1 () async -> () in StructuraTests.IsolatedEntityTransformTests.testGhastMoveShowsTheModelExpandsTheSchematicAndSurvivesSaveUndoAndRedo() async throws -> ()+0x174 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1ed3e68)\n    #4 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1ebb868) in StructuraTests.IsolatedEntityTransformTests.testGhastMoveShowsTheModelExpandsTheSchematicAndSurvivesSaveUndoAndRedo() async throws -> ()+0xc0\n",
+    "crash_attachment": "CrashReporter did not produce detailed crashlog, most likely because of rate limiting.",
+    "diagnostics_export_bytes": 260794303,
+    "disposition": "Full diagnostic export removed after extracting the ASan report; failed xcresult retained by the runner retention policy."
+  },
+  "asan_harness_alignment": {
+    "evidence": "ASan reported a WRITE by __asan_memset in the async XCTest entry, immediately after a 6480-byte task allocation. No application frame appeared in the fault stack.",
+    "change": "Split the two apply policies into separate XCTest methods calling the same complete scenario. All data, model, history, Cancel and Save assertions retained; production code and sanitizer settings unchanged.",
+    "inference": "The failure is consistent with async test-frame instrumentation/entry code generation; no standalone compiler reproduction is claimed.",
+    "verification": {
+      "owner": "Structura dev runner",
+      "command": "test --asan IsolatedEntityTransformTests",
+      "status": "passed",
+      "pid": 25891,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T181212.699370Z-10fa6b/debug-asan.xcresult",
+            "-only-testing:StructuraTests/IsolatedEntityTransformTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T181212.699370Z-10fa6b/tests.log",
+          "storage": {
+            "free_bytes": 103754797056,
+            "build_bytes": 15065845760,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 25900,
+          "seconds": 23.437,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T181212.699370Z-10fa6b/debug-asan.xcresult"
+        }
+      ],
+      "started_utc": "20261110T181212.699370Z",
+      "source_sha256": "4aaccbfec2ce6a7f941901d534f3fc43eb2debe872ea98bf2ddb8fb8533d83d2",
+      "directory": "<PROJECT>/build/dev/runs/20261110T181212.699370Z-10fa6b",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "sources_unchanged": true,
+      "seconds": 23.763,
+      "exit_code": 0
+    }
+  },
+  "debug_before_harness_alignment": {
+    "owner": "Structura dev runner",
+    "command": "test EntityStructureGrowthTests EntityRegionReplacementTests EntityRemovalShapeTests IsolatedEntityTransformTests IsolateDataCopyTests IsolatedStructureTests EntityGroupWorkflowTests EntityAttachmentWorkflowTests EntityPreviewTests DocumentShutdownTests OperationLifecycleTests PlayerLifetimeTests SessionOwnershipTests",
+    "status": "passed",
+    "pid": 24209,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.EntityRemovalShapeTests|DocumentTests\\.EntityStructureGrowthTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T175920.593682Z-4d5f82/package-tests.log",
+        "storage": {
+          "free_bytes": 104082673664,
+          "build_bytes": 15044501504,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 24217,
+        "seconds": 7.358,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 9,
+          "passedTests": 9,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T175920.593682Z-4d5f82/debug.xcresult",
+          "-only-testing:StructuraTests/DocumentShutdownTests",
+          "-only-testing:StructuraTests/EntityAttachmentWorkflowTests",
+          "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+          "-only-testing:StructuraTests/EntityPreviewTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/IsolatedEntityTransformTests",
+          "-only-testing:StructuraTests/IsolatedStructureTests",
+          "-only-testing:StructuraTests/OperationLifecycleTests",
+          "-only-testing:StructuraTests/PlayerLifetimeTests",
+          "-only-testing:StructuraTests/SessionOwnershipTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T175920.593682Z-4d5f82/tests.log",
+        "storage": {
+          "free_bytes": 104082391040,
+          "build_bytes": 15044521984,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 24348,
+        "seconds": 32.396,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 53,
+          "passedTests": 53,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T175920.593682Z-4d5f82/debug.xcresult"
+      }
+    ],
+    "started_utc": "20261110T175920.593682Z",
+    "source_sha256": "ca3e17353161de9e68e978adf0299fde0fe66afc428aa3b3d39a803b268e690d",
+    "directory": "<PROJECT>/build/dev/runs/20261110T175920.593682Z-4d5f82",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 40.076,
+    "exit_code": 0
+  },
+  "release_before_harness_alignment": {
+    "owner": "Structura dev runner",
+    "command": "test --configuration Release EntityStructureGrowthTests EntityRegionReplacementTests EntityRemovalShapeTests IsolatedEntityTransformTests IsolateDataCopyTests IsolatedStructureTests EntityGroupWorkflowTests EntityAttachmentWorkflowTests EntityPreviewTests DocumentShutdownTests OperationLifecycleTests PlayerLifetimeTests SessionOwnershipTests",
+    "status": "passed",
+    "pid": 24414,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.EntityRemovalShapeTests|DocumentTests\\.EntityStructureGrowthTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T180111.745175Z-fd4af7/package-tests.log",
+        "storage": {
+          "free_bytes": 104133246976,
+          "build_bytes": 14970064896,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 24422,
+        "seconds": 58.472,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 9,
+          "passedTests": 9,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T180111.745175Z-fd4af7/release.xcresult",
+          "-only-testing:StructuraTests/DocumentShutdownTests",
+          "-only-testing:StructuraTests/EntityAttachmentWorkflowTests",
+          "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+          "-only-testing:StructuraTests/EntityPreviewTests",
+          "-only-testing:StructuraTests/IsolateDataCopyTests",
+          "-only-testing:StructuraTests/IsolatedEntityTransformTests",
+          "-only-testing:StructuraTests/IsolatedStructureTests",
+          "-only-testing:StructuraTests/OperationLifecycleTests",
+          "-only-testing:StructuraTests/PlayerLifetimeTests",
+          "-only-testing:StructuraTests/SessionOwnershipTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T180111.745175Z-fd4af7/tests.log",
+        "storage": {
+          "free_bytes": 104118263808,
+          "build_bytes": 14980001792,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 24922,
+        "seconds": 204.06,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 53,
+          "passedTests": 53,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T180111.745175Z-fd4af7/release.xcresult"
+      }
+    ],
+    "started_utc": "20261110T180111.745175Z",
+    "source_sha256": "ca3e17353161de9e68e978adf0299fde0fe66afc428aa3b3d39a803b268e690d",
+    "directory": "<PROJECT>/build/dev/runs/20261110T180111.745175Z-fd4af7",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 262.919,
+    "exit_code": 0
+  },
+  "final_asan": {
+    "owner": "Structura dev runner",
+    "command": "test --asan EntityStructureGrowthTests IsolatedEntityTransformTests EntityGroupWorkflowTests DocumentShutdownTests PlayerLifetimeTests OperationLifecycleTests",
+    "status": "passed",
+    "pid": 26442,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.EntityStructureGrowthTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T182105.402073Z-dd80e4/package-tests.log",
+        "storage": {
+          "free_bytes": 103828078592,
+          "build_bytes": 14985564160,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 26450,
+        "seconds": 9.01,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T182105.402073Z-dd80e4/debug-asan.xcresult",
+          "-only-testing:StructuraTests/DocumentShutdownTests",
+          "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+          "-only-testing:StructuraTests/IsolatedEntityTransformTests",
+          "-only-testing:StructuraTests/OperationLifecycleTests",
+          "-only-testing:StructuraTests/PlayerLifetimeTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T182105.402073Z-dd80e4/tests.log",
+        "storage": {
+          "free_bytes": 103827959808,
+          "build_bytes": 14985580544,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 26578,
+        "seconds": 20.737,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 24,
+          "passedTests": 24,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T182105.402073Z-dd80e4/debug-asan.xcresult"
+      }
+    ],
+    "started_utc": "20261110T182105.402073Z",
+    "source_sha256": "4aaccbfec2ce6a7f941901d534f3fc43eb2debe872ea98bf2ddb8fb8533d83d2",
+    "directory": "<PROJECT>/build/dev/runs/20261110T182105.402073Z-dd80e4",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 30.06,
+    "exit_code": 0
+  },
+  "final_quick": {
+    "owner": "Structura dev runner",
+    "command": "check --quick",
+    "status": "passed",
+    "pid": 26668,
+    "steps": [
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T182344.136710Z-f053d9/repository-policy.log",
+        "pid": 26676,
+        "seconds": 0.085,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "source-format",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T182344.136710Z-f053d9/source-format.log",
+        "pid": 26692,
+        "seconds": 0.266,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T182344.136710Z-f053d9/architecture.log",
+        "pid": 26706,
+        "seconds": 6.627,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T182344.136710Z-f053d9/module-map.log",
+        "pid": 26714,
+        "seconds": 0.195,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T182344.136710Z-f053d9/tool-tests.log",
+        "pid": 26717,
+        "seconds": 16.464,
+        "exit_code": 0,
+        "tests": null
+      }
+    ],
+    "started_utc": "20261110T182344.136710Z",
+    "source_sha256": "4aaccbfec2ce6a7f941901d534f3fc43eb2debe872ea98bf2ddb8fb8533d83d2",
+    "directory": "<PROJECT>/build/dev/runs/20261110T182344.136710Z-f053d9",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 23.833,
+    "exit_code": 0
+  },
+  "git": {
+    "commit": "de714c6a6b896afaffffdcd003385133ec595fee",
+    "scope": "Six reviewed paths; one shutdown wait, standalone single-entity transform growth, matching regression cases and ignored local Swift build products. The remaining refactor and group regression stay in the working tree.",
+    "clean_commit_verification": "pending",
+    "push": {
+      "status": "passed",
+      "remote": "origin",
+      "branch": "main",
+      "before": "5935589ab9c462ef28d56bbf17ec541fd43e5f51",
+      "after": "ece2aa62b35a048ca978e6a760bb82b60439f7b0",
+      "confirmed_by": "git push output and subsequent git ls-remote --heads origin main"
+    },
+    "clean_commit_initial_check": {
+      "owner": "Structura dev runner",
+      "command": "test EntityStructureGrowthTests IsolatedEntityTransformTests DocumentShutdownTests",
+      "status": "failed",
+      "pid": 27719,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.EntityStructureGrowthTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T182743.854057Z-4fb996/package-tests.log",
+          "storage": {
+            "free_bytes": 103824916480,
+            "build_bytes": 14909628416,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 27733,
+          "seconds": 122.049,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T182743.854057Z-4fb996/debug.xcresult",
+            "-only-testing:StructuraTests/DocumentShutdownTests",
+            "-only-testing:StructuraTests/IsolatedEntityTransformTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261110T182743.854057Z-4fb996/tests.log",
+          "storage": {
+            "free_bytes": 103877005312,
+            "build_bytes": 14835404800,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 30700,
+          "seconds": 88.61,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261110T182743.854057Z",
+      "source_sha256": "e3c21edf2c8b3ad488411d5372c5ee8a38a3377a0ce8ff913397850346da1a00",
+      "directory": "<PROJECT>/build/dev/runs/20261110T182743.854057Z-4fb996",
+      "head": "de714c6a6b896afaffffdcd003385133ec595fee",
+      "sources_unchanged": true,
+      "seconds": 211.112,
+      "exit_code": 65
+    },
+    "baseline_build_failure": "The clean snapshot compiles the two new package regressions, then native test compilation fails at two pre-existing JigsawStartTests references to missing waitForLayout. The working tree contains the self-contained UILayoutWait helper and tests; they will be committed separately.",
+    "first_stash_restore": {
+      "stash": "871e672ba5513f86f098d8f8b696dab66e94e8f5",
+      "all_paths": 3655,
+      "files_and_modes_match": true,
+      "source_sha256": "4aaccbfec2ce6a7f941901d534f3fc43eb2debe872ea98bf2ddb8fb8533d83d2"
+    },
+    "published_head": "ece2aa62b35a048ca978e6a760bb82b60439f7b0",
+    "support_commits": [
+      "bafa51b21994f57bb7495b2438ab8ad0c5875771",
+      "ece2aa62b35a048ca978e6a760bb82b60439f7b0"
+    ],
+    "native_clean_commit_validation": {
+      "owner": "Structura dev runner",
+      "command": "test EntityStructureGrowthTests IsolatedEntityTransformTests DocumentShutdownTests UILayoutWaitTests JigsawStartTests",
+      "status": "passed",
+      "pid": 34511,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.EntityStructureGrowthTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T184025.522853Z-6ff347/package-tests.log",
+          "storage": {
+            "free_bytes": 103403814912,
+            "build_bytes": 14796988416,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 34532,
+          "seconds": 116.088,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T184025.522853Z-6ff347/debug.xcresult",
+            "-only-testing:StructuraTests/DocumentShutdownTests",
+            "-only-testing:StructuraTests/IsolatedEntityTransformTests",
+            "-only-testing:StructuraTests/JigsawStartTests",
+            "-only-testing:StructuraTests/UILayoutWaitTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T184025.522853Z-6ff347/tests.log",
+          "storage": {
+            "free_bytes": 103377309696,
+            "build_bytes": 14796980224,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 36617,
+          "seconds": 129.573,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T184025.522853Z-6ff347/debug.xcresult"
+        }
+      ],
+      "started_utc": "20261110T184025.522853Z",
+      "source_sha256": "7b15b60901a0abdb76ac4668b838d3ba75ccdb40bf46ed2cdd7d502909afd3be",
+      "directory": "<PROJECT>/build/dev/runs/20261110T184025.522853Z-6ff347",
+      "head": "bafa51b21994f57bb7495b2438ab8ad0c5875771",
+      "sources_unchanged": true,
+      "seconds": 246.168,
+      "exit_code": 0
+    },
+    "pre_push_before_index_regeneration": {
+      "owner": "Structura dev runner",
+      "command": "verify-head bafa51b21994f57bb7495b2438ab8ad0c5875771 --quick",
+      "status": "failed",
+      "pid": 37414,
+      "steps": [
+        {
+          "name": "head-repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T184542.288756Z-ee6819/head-repository-policy.log",
+          "pid": 37435,
+          "seconds": 0.033,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "head-swift-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T184542.288756Z-ee6819/head-swift-format.log",
+          "pid": 37439,
+          "seconds": 0.042,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "head-architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T184542.288756Z-ee6819/head-architecture.log",
+          "pid": 37442,
+          "seconds": 6.076,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "head-module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261110T184542.288756Z-ee6819/head-module-map.log",
+          "pid": 37452,
+          "seconds": 0.202,
+          "exit_code": 1,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261110T184542.288756Z",
+      "source_sha256": "7b15b60901a0abdb76ac4668b838d3ba75ccdb40bf46ed2cdd7d502909afd3be",
+      "directory": "<PROJECT>/build/dev/runs/20261110T184542.288756Z-ee6819",
+      "head": "bafa51b21994f57bb7495b2438ab8ad0c5875771",
+      "sources_unchanged": true,
+      "seconds": 6.591,
+      "exit_code": 1
+    },
+    "pre_push_validation": {
+      "owner": "Structura dev runner",
+      "command": "verify-head ece2aa62b35a048ca978e6a760bb82b60439f7b0 --quick",
+      "status": "passed",
+      "pid": 39150,
+      "steps": [
+        {
+          "name": "head-repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T184937.270896Z-d4ecd1/head-repository-policy.log",
+          "pid": 39171,
+          "seconds": 0.03,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "head-swift-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T184937.270896Z-d4ecd1/head-swift-format.log",
+          "pid": 39175,
+          "seconds": 0.037,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "head-architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T184937.270896Z-d4ecd1/head-architecture.log",
+          "pid": 39179,
+          "seconds": 5.893,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "head-module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T184937.270896Z-d4ecd1/head-module-map.log",
+          "pid": 39184,
+          "seconds": 0.117,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "head-tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T184937.270896Z-d4ecd1/head-tool-tests.log",
+          "pid": 39189,
+          "seconds": 9.946,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261110T184937.270896Z",
+      "source_sha256": "7b15b60901a0abdb76ac4668b838d3ba75ccdb40bf46ed2cdd7d502909afd3be",
+      "directory": "<PROJECT>/build/dev/runs/20261110T184937.270896Z-d4ecd1",
+      "head": "ece2aa62b35a048ca978e6a760bb82b60439f7b0",
+      "sources_unchanged": true,
+      "seconds": 16.259,
+      "exit_code": 0
+    },
+    "exact_commit": {
+      "commit": "ece2aa62b35a048ca978e6a760bb82b60439f7b0",
+      "source": "<PROJECT>",
+      "source_copy": false,
+      "scope": "quick checks; native build not performed",
+      "run_directory": "<PROJECT>/build/dev/runs/20261110T184937.270896Z-d4ecd1",
+      "exit_code": 0,
+      "passed": true
+    },
+    "restoration": {
+      "all_paths": 3655,
+      "hashes_and_modes_match": true,
+      "index_empty": true,
+      "source_sha256": "4aaccbfec2ce6a7f941901d534f3fc43eb2debe872ea98bf2ddb8fb8533d83d2",
+      "resolved": "Only generated docs/decisions/README.md overlapped the new clean-index commit; restored the exact pre-stash bytes after verifying their hash."
+    },
+    "temporary_stashes_removed": true
+  },
+  "resources_after": {
+    "free_bytes": 103219200000,
+    "build_bytes": 14457862089,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "verification_limitations": [
+    "This block closes the entity-move bounds failure and the accepted-player-save shutdown gap, not all LIVE10 findings or the full plan.",
+    "Broader worktree Debug/Release/ASan and exact clean-commit checks refer to their explicitly recorded different source snapshots. Remaining refactor/group work was preserved, not silently included in the published phase.",
+    "No live-window or physical hover verification was performed."
+  ]
+}

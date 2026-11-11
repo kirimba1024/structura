@@ -1,0 +1,242 @@
+{
+  "date": "2026-11-08",
+  "status": "targeted_passed_with_unrelated_quick_limit",
+  "scope": [
+    "Viewport priority changes between 16-column slices, with bounded retained accumulators.",
+    "Current-document point verification before overview colors or completion.",
+    "Content and terrain-resource cache identity, persisted bounded fine tiles.",
+    "One-block detail on demand, coarse coverage retained at 1x and 2x."
+  ],
+  "runs": [
+    {
+      "command": "test Atlas AtlasCore AtlasMaterialFingerprintTests WorldAtlasWorkflowTests WorldAtlasPresentationTests",
+      "pid": 41178,
+      "source_sha256": "033ebb9c4ae2f3eab172f70d8090c57ee84a07be10586aa304b92f88ba39fbc6",
+      "seconds": 38.837,
+      "status": "passed",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261108T095146.338120Z-928373",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 41186,
+          "status": "passed",
+          "seconds": 17.241,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 64,
+            "passedTests": 64,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 41340,
+          "status": "passed",
+          "seconds": 21.267,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Atlas AtlasCore AtlasMaterialFingerprintTests WorldAtlasWorkflowTests WorldAtlasPresentationTests --configuration Release",
+      "pid": 41385,
+      "source_sha256": "033ebb9c4ae2f3eab172f70d8090c57ee84a07be10586aa304b92f88ba39fbc6",
+      "seconds": 26.693,
+      "status": "passed",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261108T095225.399944Z-5ee905",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 41393,
+          "status": "passed",
+          "seconds": 12.873,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 64,
+            "passedTests": 64,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 41539,
+          "status": "passed",
+          "seconds": 13.498,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test WorldAtlasDemandTests WorldAtlasProcessTests WorldAtlasCacheTests AtlasProgressTests WorldAtlasWorkflowTests/testDoubleClickChecksTheCurrentColumnBeforeTheOverviewHasAnyColors --asan",
+      "pid": 41578,
+      "source_sha256": "033ebb9c4ae2f3eab172f70d8090c57ee84a07be10586aa304b92f88ba39fbc6",
+      "seconds": 23.649,
+      "status": "passed",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261108T095252.310617Z-5f1a85",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 41586,
+          "status": "passed",
+          "seconds": 19.011,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 23,
+            "passedTests": 23,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 41710,
+          "status": "passed",
+          "seconds": 4.321,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "source_snapshot": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "files": {
+      "Modules/Engine/Assets/Sources/Materials.swift": "fc55f4629efb1dacc54a5bc1fa82c9bb1ef4f07b56726516206260e267842b64",
+      "Modules/Engine/Assets/Sources/ObjectModels.swift": "050efe6aa7d104347d1f571a05871eb2228a565f7bfb2fc4fba16f0ebfc3e7d0",
+      "Modules/Engine/Assets/Tests/AtlasMaterialFingerprintTests.swift": "2b439e2b04f08fcf73e2d24f18d96211da55bc35485be1811be8699e3ca61585",
+      "Modules/Engine/AtlasCore/Sources/AtlasBuilder.swift": "97bb6f83f941bc984cfff0228c74181c0d3cfc337a4833c479911e59019a27db",
+      "Modules/Engine/AtlasCore/Sources/AtlasCatalog.swift": "cc6cf954343c06b3b78fff48e3cca38586b221cbf72deceff2efe9abc9aaa6e1",
+      "Modules/Engine/AtlasCore/Tests/AtlasProgressTests.swift": "00326e62b1882fa9bca67ad94395c7558e17a246ed15e3ab4c815407f230480f",
+      "Modules/Features/Atlas/Sources/WorldAtlasCache.swift": "fcb20600866e2329101fd2b1d9d257519d3d488abece4e4bebc8a0f75527b8b4",
+      "Modules/Features/Atlas/Sources/WorldAtlasDemandSource.swift": "10999e67d7848e11e78d52c91c248f59af9b392761191c8373151104eea81348",
+      "Modules/Features/Atlas/Sources/WorldAtlasImages.swift": "aeea247a6098412cd3577058232cdea3d547f1b403c19ea5a3dadef02204c503",
+      "Modules/Features/Atlas/Sources/WorldAtlasModel.swift": "2e8c3e05d14060e4978930dc95f578c46012ab76bea8fbb3bc8726ad29754524",
+      "Modules/Features/Atlas/Sources/WorldAtlasPixels.swift": "1d2c438a717425920daff1c14908c6abc37350adccecc27f9fe649990f3e2401",
+      "Modules/Features/Atlas/Sources/WorldAtlasProcess.swift": "6878556fd6cad59f285ba16828f06656e3e57f743ef55311eef99893859c39be",
+      "Modules/Features/Atlas/Sources/WorldAtlasRefinement.swift": "0666950a7c9f0bfa20556222869b52eb64b01739ccc1478916f3a4793b6e5e7f",
+      "Modules/Features/Atlas/Sources/WorldAtlasSession.swift": "5f77475128927be67cf91a8145d678fff1117509454eae6ef1616e76c49d64db",
+      "Modules/Features/Atlas/Sources/WorldAtlasSource.swift": "f359e96f4b2645b75d49b2aa226bd652d0d0e1c7bee20e55221956c6b5dce32f",
+      "Modules/Features/Atlas/Sources/WorldAtlasTilePlan.swift": "e952c713d750de0ffb120194b79361ffc4d6e976f534b6d3328294d9d61fcba9",
+      "Modules/Features/Atlas/Sources/WorldAtlasWorker.swift": "30eeea518e6e48e9e685c3255de63b451efa34129d81b68063220ef9c6c8042d",
+      "Modules/Features/Atlas/Tests/WorldAtlasCacheTests.swift": "dc8ce85b18709aef6bc877bf05d8d03cca8141ebfee04661583b5f3878a5e3cf",
+      "Modules/Features/Atlas/Tests/WorldAtlasDemandTests.swift": "aa334a6ddfb1a0ab58be075b73b3fb462dfa19fa765b8736a1fad27edd8966e3",
+      "Modules/Features/Atlas/Tests/WorldAtlasIntegrityTests.swift": "a74ac463aed70f783809edef156fa979d78987e3572dfc775289dff66a52f23b",
+      "Modules/Features/Atlas/Tests/WorldAtlasModelTests.swift": "d8fddcc7e038b06a2927ac8b1803568f1146cdc7ea07624ad4f3e4e65d8fad32",
+      "Modules/Features/Atlas/Tests/WorldAtlasPixelsTests.swift": "502349aa9303b72095d2b35ae6c680d82dabd57a03e3eec7856279295b1c779f",
+      "Modules/Features/Atlas/Tests/WorldAtlasProcessTests.swift": "b9da6bb587cf3a333f7277102dec5e31cda4fd8af0e065b8d7a66ee50cbb3c98",
+      "Modules/Features/Atlas/Tests/WorldAtlasSessionTests.swift": "afe08cb16296c6ba2d706efc3f53268c3db9fd6279b169dd3d68f98b0b1401cb",
+      "Modules/Features/Atlas/Tests/WorldAtlasTilePlanTests.swift": "c5c50aaf9aa4a553523809f795dae94fc8e06cd218c8f25dca41524ac31657d2",
+      "Modules/Features/Atlas/Tests/WorldAtlasWorkerTests.swift": "772fa4c93c67fc869496f6e525da29a43d7cb7481bd0c7d0b2c8eadd5498f7f9",
+      "Modules/Features/Maps/Composition/WorldAtlasWorkspace.swift": "53ad494e65dff4a7cacc79c142889c47eb61c6e9f57777fca4814bf7fabf1b58",
+      "Modules/Shell/Sources/App/DocumentAtlas.swift": "a721a45b681fdab703d6378b307be645378e4dce921b9fd0bde94b39e8acff47",
+      "Modules/Shell/Tests/WorldAtlasWorkflowTests.swift": "6eace3a4f3ed1f1ec25128aff49b1e87cc09e0db0f162ea0e91d63156e178b61"
+    }
+  },
+  "visual_review": {
+    "result": "passed",
+    "images": [
+      "world-atlas-960-1x.png",
+      "world-atlas-304-2x.png"
+    ],
+    "scope": "Offscreen fixture layout, coverage and compact controls; real-world appearance and live input are not measured.",
+    "sha256": {
+      "world-atlas-960-1x.png": "6164217da2e632fab0d1d9f50478dd4b0346c04c84aa5256860700cc40cd374d",
+      "world-atlas-304-2x.png": "dde4424aa6a39a955d2439628cfa6b825a60496ef464f11dc44bbd15f5d53fcf"
+    },
+    "temporary_images_removed": true
+  },
+  "limits": {
+    "workers": 1,
+    "image_cache_bytes": 67108864,
+    "disk_cache_bytes": 536870912,
+    "requested_fine_tiles": 32,
+    "retained_fine_tiles_maximum": 64
+  },
+  "not_measured": [
+    "Current A end-to-end cold and warm durations",
+    "Live input-to-present latency",
+    "Real-world landscape appearance"
+  ],
+  "quick": {
+    "status": "failed",
+    "command": "check --quick",
+    "pid": 41762,
+    "directory": "build/dev/runs/20261108T095424.799266Z-d89c40",
+    "reason": "Existing docs/ui.md is 26012 bytes, exceeding the 24 KiB documentation limit. This file was not changed by the atlas work.",
+    "steps": [
+      {
+        "name": "repository-policy",
+        "status": "passed",
+        "pid": 41768,
+        "seconds": 0.033
+      },
+      {
+        "name": "source-format",
+        "status": "passed",
+        "pid": 41772,
+        "seconds": 25.968
+      },
+      {
+        "name": "architecture",
+        "status": "passed",
+        "pid": 43137,
+        "seconds": 6.821
+      },
+      {
+        "name": "module-map",
+        "status": "failed",
+        "pid": 43141,
+        "seconds": 0.129
+      }
+    ]
+  },
+  "tool_tests": {
+    "command": [
+      "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools",
+      "-p",
+      "test_*.py"
+    ],
+    "pid": 43272,
+    "exit_code": 0,
+    "seconds": 16.244,
+    "log": "/private/tmp/structura-atlas-tool-tests.log",
+    "total": 235,
+    "passed": 235
+  }
+}

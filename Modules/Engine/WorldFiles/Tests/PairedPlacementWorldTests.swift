@@ -21,8 +21,10 @@ final class PairedPlacementWorldTests: XCTestCase {
             (bed + SIMD3(1, 0, 0), try BlockCatalog.resolve("cyan_bed[part=head,facing=east]")),
         ]
         for (index, name) in ["large_fern", "lilac", "peony", "pitcher_plant", "rose_bush", "sunflower", "tall_grass"].enumerated() {
-            let lower = BlockPosition(x: index + 1, y: 47, z: 6), upper = lower + SIMD3(0, 1, 0)
-            let lowerState = try BlockCatalog.resolve(name), upperState = try BlockCatalog.resolve(name + "[half=upper]")
+            let lower = BlockPosition(x: index + 1, y: 47, z: 6)
+            let upper = lower + SIMD3(0, 1, 0)
+            let lowerState = try BlockCatalog.resolve(name)
+            let upperState = try BlockCatalog.resolve(name + "[half=upper]")
             anchors.append(index.isMultiple(of: 2) ? (lower, lowerState) : (upper, upperState))
             expected += [(lower, lowerState), (upper, upperState)]
         }

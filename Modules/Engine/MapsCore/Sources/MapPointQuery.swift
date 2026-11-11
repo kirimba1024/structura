@@ -1,12 +1,12 @@
-import Meshing
 import Assets
-import WorldModel
 import Foundation
+import Meshing
+import WorldModel
 
 package struct MapPointQuery: Sendable {
     package let geometry: MapGeometry
 
-    package init(point: BlockPosition, projection: MapProjection, mode: MapMode, plane: Int, height: WorldHeight) {
+    package init(point: BlockPosition, projection: OrthographicProjection, mode: MapMode, plane: Int, height: WorldHeight) {
         var low = SIMD3(point.x, point.y, point.z)
         var high = low
         let axis = projection.depthAxis
@@ -17,8 +17,8 @@ package struct MapPointQuery: Sendable {
             low.y = height.minimum
             high.y = height.maximum - 1
         } else {
-            low[axis] = floorDiv(low[axis],16)*16
-            high[axis] = low[axis]+15
+            low[axis] = floorDiv(low[axis], 16) * 16
+            high[axis] = low[axis] + 15
         }
         geometry = MapGeometry(
             bounds: BlockSelection(

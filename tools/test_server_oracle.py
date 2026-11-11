@@ -1,5 +1,6 @@
 import gzip
 import json
+import math
 import os
 from pathlib import Path
 import struct
@@ -7,26 +8,215 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 
 import server_oracle as oracle
+import server_semantics
+import server_plants
+import server_fluid_interactions
 
 
 FAKE = '''import sys
 print("Starting minecraft server version 1.21.1", flush=True)
 print("Done (0.1s)! For help, type help", flush=True)
+clock = 100
 for line in sys.stdin:
     value = line.strip()
     if " run say " in value:
         print("[Server] " + value.split(" run say ", 1)[1], flush=True)
     elif value.startswith("say "):
         print("[Server] " + value[4:], flush=True)
+    elif value == "time query gametime":
+        print("[Server thread/INFO]: The time is " + str(clock), flush=True)
+    elif value.startswith("tick sprint "):
+        clock += int(value.split()[2][:-1])
+        print("[Server thread/INFO]: Sprint completed with 2000 ticks per second, or 0.5 ms per tick", flush=True)
     elif value == "stop":
         break
 '''
 
 
 class ServerOracleTests(unittest.TestCase):
+    def test_plant_corpus_waits_for_loaded_columns_and_keeps_each_edit_and_seed_bounded(self):
+        load, seed, _ = server_plants.console("create")
+        self.assertEqual(server_plants.preparation(load, "overworld")[0], load)
+        self.assertEqual(len(server_plants.preparation(load, "overworld")[1]), 4)
+        self.assertLessEqual(len(server_plants.EDITS), 128)
+        for item in server_plants.EDITS:
+            for x, y, z in [item["lower"], item["upper"]]:
+                self.assertIn([x // 16, z // 16], server_plants.SCENARIO["columns"])
+                self.assertTrue(61 <= y <= 83)
+        for command in seed:
+            words = command.split()
+            if words[0] == "fill":
+                values = [int(value) for value in words[1:7]]
+                self.assertLessEqual(math.prod(values[axis + 3] - values[axis] + 1 for axis in range(3)), 32768)
+
+    def test_missing_plant_cannot_pass_the_independent_saved_state_gate(self):
+        with mock.patch.object(server_plants, "roots", return_value={}), \
+             mock.patch.object(server_plants, "block_state", return_value=("minecraft:air", ())):
+            with self.assertRaisesRegex(ValueError, "Plant/support state differs before ticking"):
+                server_plants.verify_before_ticks(self.root)
+
+    def test_reference_server_warning_cannot_be_a_passed_oracle(self):
+        source = self.root / "source"
+        source.mkdir()
+        (source / "level.dat").write_bytes(b"mock world")
+        before = oracle.inventory(source)
+        run = self.root / "run"
+        run.mkdir()
+        jar = self.root / "mock-server.jar"
+        jar.write_bytes(b"mock jar")
+        eula = self.root / "mock-eula.txt"
+        eula.write_text("eula=true\n")
+        fake = self.root / "server.py"
+        fake.write_text('''from pathlib import Path
+warning = "[Server thread/WARN] A new reference-only warning" if Path("started").exists() else ""
+Path("started").touch()
+Path("logs").mkdir(exist_ok=True)
+Path("logs/latest.log").write_text(warning)
+if warning:
+    print(warning, flush=True)
+''' + FAKE)
+        args = oracle.parser().parse_args([
+            "check", "--semantics", "--version", "1.21.1", "--world", str(source), "--server-jar", str(jar),
+            "--eula-file", str(eula), "--oracle", str(self.root / "structura-world-oracle"), "--run-directory", str(run), "--timeout", "3"])
+        with mock.patch.object(oracle, "validate_server"), mock.patch.object(oracle, "server_command", return_value=[sys.executable, "-B", str(fake)]), \
+             mock.patch.object(oracle.subprocess, "run"), mock.patch.object(server_semantics, "verify_before_ticks", return_value={"fluid_states_checked": 0}), \
+             mock.patch.object(server_semantics, "compare", return_value={"blocks_checked": 0}), \
+             mock.patch.object(oracle, "slim_world", side_effect=lambda src, dst, columns, **kwargs: oracle.shutil.copytree(src, dst)):
+            result = oracle.execute(args)
+        reference = json.loads((run / "reference-server.json").read_text())
+        self.assertEqual(reference["status"], "inconclusive")
+        self.assertEqual(oracle.inventory(source), before)
+        self.assertEqual(result, 2, "A reference-only warning must not become a passed oracle")
+        report = json.loads((run / "oracle.json").read_text())
+        self.assertEqual(report["status"], "inconclusive")
+        self.assertEqual(report["unclassified_warnings"], ["[Server thread/WARN] A new reference-only warning"])
+
+    def test_fluid_reference_builds_isolated_trays_and_keeps_native_plant_halves(self):
+        commands = server_semantics.reference_commands()
+        expected = [
+            "fill 500 52 4 504 55 8 minecraft:stone", "fill 501 53 5 503 55 7 minecraft:air",
+            "setblock 502 53 6 minecraft:lava[level=0]", "setblock 508 53 6 minecraft:water[level=3]",
+            "setblock 514 53 6 minecraft:lava[level=4]", "setblock 511 26 3 minecraft:tall_seagrass[half=upper]",
+            "setblock 511 31 5 minecraft:pitcher_crop[age=4,half=upper]",
+        ]
+        for command in expected:
+            self.assertIn(command, commands)
+        for item in server_semantics.EDITS:
+            for x, y, z in [item["lower"], item["upper"]]:
+                self.assertIn([x // 16, z // 16], server_semantics.SCENARIO["columns"])
+                self.assertTrue(500 <= x <= 516 and 20 <= y <= 115 and 2 <= z <= 21)
+        cases = server_semantics.FLUID_CASES
+        self.assertEqual(len(cases), 32)
+        self.assertEqual({block for x, y, z, block in cases},
+                         {f"{kind}[level={level}]" for kind in ("water", "lava") for level in range(16)})
+        for index, (x, y, z, _) in enumerate(cases):
+            for ox, oy, oz, _ in cases[index + 1:]:
+                self.assertTrue(x + 4 < ox or ox + 4 < x or y + 3 < oy or oy + 3 < y or z + 4 < oz or oz + 4 < z)
+        _, _, conditions = server_semantics.console("check")
+        self.assertEqual(len(conditions), 34)
+        self.assertIn("execute if block 510 33 7 minecraft:water", conditions)
+        self.assertIn("execute if block 501 53 5 minecraft:lava", conditions)
+        self.assertIn("execute if block 508 53 6 minecraft:air", conditions)
+        self.assertIn("execute if block 514 53 6 minecraft:air", conditions)
+        self.assertEqual(server_semantics.console("create")[2], ["execute if block 510 64 4 minecraft:stone"])
+
+    def test_semantics_dimensions_scope_every_command_and_bound_the_enclosure(self):
+        for dimension in ["nether", "end"]:
+            prefix = "execute in " + server_semantics.DIMENSIONS[dimension][0] + " run "
+            load, seed, conditions = server_semantics.console("create", dimension)
+            self.assertTrue(all(value.startswith(prefix) for value in load + seed + conditions))
+            self.assertTrue(all(value.startswith(prefix) for value in server_semantics.reference_commands(dimension)))
+            self.assertIn(prefix + "fill 496 0 0 496 127 31 minecraft:stone", seed)
+            self.assertIn(prefix + "fill 497 97 1 526 126 30 minecraft:air", seed)
+            self.assertIn(prefix + "setblock 511 28 5 minecraft:glowstone", seed)
+            for value in seed:
+                command = value.removeprefix(prefix).split()
+                if command[0] == "fill":
+                    points = [int(v) for v in command[1:7]]
+                    lengths = [points[axis + 3] - points[axis] + 1 for axis in range(3)]
+                    self.assertLessEqual(lengths[0] * lengths[1] * lengths[2], 32768)
+            preparation = server_semantics.preparation(load, dimension)
+            self.assertEqual(preparation[0], load)
+            self.assertEqual(len(preparation[1]), 4)
+            self.assertIn(prefix + "execute if loaded 496 64 0", preparation[1])
+        self.assertIsNone(server_semantics.preparation([], "overworld"))
+
+    def test_slim_dimensions_keep_their_terrain_path_and_shared_world_metadata(self):
+        for dimension in ["nether", "end"]:
+            source = self.root / (dimension + "-source")
+            source.mkdir()
+            (source / "level.dat").write_bytes(b"level")
+            terrain = server_semantics.dimension_storage(source, dimension) / "region"
+            terrain.mkdir(parents=True)
+            payload = self.region([((0, 0), b"first", False), ((1, 0), b"second", False)])
+            (terrain / "r.0.0.mca").write_bytes(payload)
+            before = oracle.inventory(source)
+            output = self.root / (dimension + "-output")
+            files = oracle.slim_world(source, output, [[0, 0], [1, 0]], dimension=dimension)
+            self.assertIn(server_semantics.DIMENSIONS[dimension][1] + "/region/r.0.0.mca", files)
+            self.assertFalse((output / "region").exists())
+            self.assertEqual((output / "level.dat").read_bytes(), b"level")
+            self.assertEqual(oracle.inventory(source), before)
+
+    def test_preparation_confirms_loaded_chunks_before_world_mutation(self):
+        fake = self.root / "server.py"
+        fake.write_text(FAKE)
+        record = self.root / "server.json"
+        mutation = "setblock 0 64 0 minecraft:stone"
+        oracle.serve([sys.executable, str(fake)], self.root, [mutation], [], "1.21.1", 3, record,
+                     preparation=(["forceload add 0 0 0 0"], ["execute if loaded 0 64 0"]))
+        result = json.loads(record.read_text())
+        self.assertEqual(result["exit_code"], 0)
+        self.assertEqual(len(result["preparation_conditions"]), 1)
+        self.assertLess(next(index for index, value in enumerate(result["commands"]) if value.startswith("execute if loaded")),
+                        result["commands"].index(mutation))
+
+    def test_dimension_dry_runs_scope_commands_and_require_semantics(self):
+        command = [sys.executable, str(oracle.ROOT / "tools/server-check.py"), "create", "--version", "1.21.1",
+                   "--server-jar", str(self.root / "missing.jar"), "--eula-file", str(self.root / "missing-eula.txt"),
+                   "--oracle", str(self.root / "missing-oracle"), "--dry-run"]
+        for dimension in ["nether", "end"]:
+            result = subprocess.run(command + ["--semantics", "--dimension", dimension], capture_output=True, text=True, check=True)
+            plan = json.loads(result.stdout)
+            self.assertEqual(plan["dimension"], dimension)
+            self.assertEqual(len(plan["preparation_conditions"]), 4)
+            self.assertTrue(all(value.startswith("execute in ") for value in plan["console"] if "setblock" in value))
+            refused = subprocess.run(command + ["--dimension", dimension], capture_output=True, text=True)
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertIn("requires --semantics", refused.stderr)
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def testFluidPreTickCheckRejectsTheUneditedVanillaInput(self):
+        world = Path(__file__).resolve().parents[1] / "fixtures/vanilla-server/1.21.1-semantics"
+        with self.assertRaisesRegex(ValueError, "Saved fluid differs before ticking"):
+            server_semantics.verify_before_ticks(world)
+
+    def test_mixed_fluid_dry_run_is_bounded_and_rejects_other_profiles_without_writing(self):
+        command = [sys.executable, str(oracle.ROOT / "tools/server-check.py"), "create", "--version", "1.21.1",
+                   "--server-jar", str(self.root / "missing.jar"), "--eula-file", str(self.root / "missing-eula.txt"),
+                   "--oracle", str(self.root / "missing-oracle"), "--fluid-interactions", "--dry-run"]
+        plan = json.loads(subprocess.run(command, capture_output=True, text=True, check=True).stdout)
+        self.assertLessEqual(len(plan["scenario"]["edits"]), 128)
+        self.assertEqual(len(plan["preparation_conditions"]), 4)
+        for item in plan["scenario"]["edits"]:
+            self.assertTrue(all(b - a < 32 for a, b in zip(item["lower"], item["upper"])))
+            self.assertIn([item["lower"][0] // 16, item["lower"][2] // 16], plan["scenario"]["columns"])
+        for flags in [["--plants"], ["--semantics"], ["--sequence"], ["--dimension", "nether"], ["--version", "1.20.1"]]:
+            result = subprocess.run(command + flags, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("mixed-fluid comparison requires Overworld 1.21.1", result.stderr)
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_mixed_fluid_reference_rejects_two_identical_unedited_worlds(self):
+        with mock.patch.object(server_fluid_interactions, "roots", return_value={}), \
+             mock.patch.object(server_fluid_interactions, "block_state", return_value=("minecraft:air", ())):
+            with self.assertRaisesRegex(ValueError, "vanilla mixed-fluid control"):
+                server_fluid_interactions.compare(self.root, self.root)
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
@@ -160,6 +350,42 @@ class ServerOracleTests(unittest.TestCase):
         self.assertTrue(record.with_suffix(".log").is_file())
         self.assertGreater(saved["pid"], 0)
 
+    def test_game_ticks_require_observed_progress_before_save(self):
+        self.verify_tick_advance(FAKE, expected=True)
+        self.verify_tick_advance(FAKE.replace("clock += int(value.split()[2][:-1])", "clock += 0"), expected=False)
+
+    def test_a_condition_is_retried_while_the_server_publishes_its_entities(self):
+        program = FAKE.replace("clock = 100", "clock = 100\nprobes = 0").replace(
+            '    if " run say " in value:', '    if " run say " in value:\n        probes += 1\n        if probes == 1:\n            continue')
+        fake = self.root / "delayed.py"
+        fake.write_text(program)
+        record = self.root / "delayed.json"
+        oracle.serve([sys.executable, str(fake)], self.root, [], ["execute if entity @e[tag=parent]"], "1.21.1", 3, record)
+        self.assertGreaterEqual(json.loads(record.read_text())["conditions"][0]["attempts"], 2)
+
+    def test_a_false_condition_stays_failed_and_stops_the_owned_process(self):
+        fake = self.root / "absent.py"
+        fake.write_text(FAKE.replace('    if " run say " in value:', '    if " run say " in value:\n        continue'))
+        record = self.root / "absent.json"
+        with self.assertRaises(TimeoutError):
+            oracle.serve([sys.executable, str(fake)], self.root, [], ["execute if entity @e[tag=absent]"], "1.21.1", 0.3, record)
+        saved = json.loads(record.read_text())
+        self.assertEqual(saved["status"], "failed")
+        with self.assertRaises(ProcessLookupError):
+            os.kill(saved["pid"], 0)
+
+    def verify_tick_advance(self, program, expected):
+        fake = self.root / "ticks.py"
+        fake.write_text(program)
+        record = self.root / "ticks.json"
+        if expected:
+            oracle.serve([sys.executable, str(fake)], self.root, [], [], "1.21.1", 3, record, ticks=100)
+            self.assertEqual(json.loads(record.read_text())["ticks"], {"before": 100, "after": 200, "minimum": 100})
+        else:
+            with self.assertRaisesRegex(ValueError, "required game ticks"):
+                oracle.serve([sys.executable, str(fake)], self.root, [], [], "1.21.1", 3, record, ticks=100)
+            self.assertEqual(json.loads(record.read_text())["status"], "failed")
+
     def test_timeout_kills_owned_process_and_retains_failed_report(self):
         fake = self.root / "fake.py"
         fake.write_text("import time\nprint('Starting minecraft server version 1.21.1', flush=True)\ntime.sleep(60)\n")
@@ -195,6 +421,10 @@ class ServerOracleTests(unittest.TestCase):
                    "--oracle", str(self.root / "missing-oracle"), "--output", str(self.root / "out"), "--dry-run"]
         result = subprocess.run(command, cwd=self.root, capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(result.stdout)["status"], "planned")
+        command = json.loads(result.stdout)["java_command"]
+        self.assertIn("-XX:ActiveProcessorCount=2", command)
+        self.assertEqual([value for value in command if value.startswith("-DbundlerRepoDir=")],
+                         ["-DbundlerRepoDir=" + str(oracle.ROOT / "build/minecraft-runtime/1.21.1")])
         self.assertEqual(list(self.root.iterdir()), [])
 
 

@@ -2,7 +2,7 @@ import DataEditing
 import Foundation
 import Observation
 
-@Observable @MainActor  package final class EditingObjectModel {
+@Observable @MainActor package final class EditingObjectModel {
     package init() {}
 
     package let drafts = NBTDraftSession()

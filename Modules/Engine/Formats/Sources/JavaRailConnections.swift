@@ -26,7 +26,8 @@ package enum JavaRailConnections {
         return offsets.map { point + $0 }
     }
     private static func shape(north: Bool, east: Bool, south: Bool, west: Bool, straight: Bool, initial: String?, powered: Bool) -> String {
-        let ns = north || south, ew = east || west
+        let ns = north || south
+        let ew = east || west
         var result: String?
         if ns && !ew { result = "north_south" }
         if ew && (initial == nil || !ns) { result = "east_west" }
@@ -37,9 +38,7 @@ package enum JavaRailConnections {
             if north && east && !south && !west { result = "north_east" }
         }
         if result == nil, let initial {
-            if ns && ew { result = initial }
-            else if ns { result = "north_south" }
-            else if ew { result = "east_west" }
+            if ns && ew { result = initial } else if ns { result = "north_south" } else if ew { result = "east_west" }
             if !straight {
                 if powered {
                     if south && east { result = "south_east" }
@@ -56,8 +55,10 @@ package enum JavaRailConnections {
         }
         return result ?? initial ?? "north_south"
     }
-    package static func updates(_ block: BlockState, at point: BlockPosition, dataVersion: Int, placing: Bool = true, powered: () throws -> Bool,
-        neighbour: (BlockPosition) throws -> BlockState) throws -> [BlockPosition: BlockState] {
+    package static func updates(
+        _ block: BlockState, at point: BlockPosition, dataVersion: Int, placing: Bool = true, powered: () throws -> Bool,
+        neighbour: (BlockPosition) throws -> BlockState
+    ) throws -> [BlockPosition: BlockState] {
         let initial = try JavaCircuitConnections.properties(block, dataVersion: dataVersion)["shape"]
         guard kinds.contains(block.name), let initial else { throw WorldError.invalid("Automatic rail shapes need a verified rail") }
         var updates: [BlockPosition: BlockState] = [:]
@@ -119,10 +120,12 @@ package enum JavaRailConnections {
             }
         }
         func selected(_ power: Bool) -> String {
-            shape(north: eligible.contains(.north), east: eligible.contains(.east), south: eligible.contains(.south), west: eligible.contains(.west),
+            shape(
+                north: eligible.contains(.north), east: eligible.contains(.east), south: eligible.contains(.south), west: eligible.contains(.west),
                 straight: target.straight, initial: initial, powered: power)
         }
-        let off = selected(false), on = selected(true)
+        let off = selected(false)
+        let on = selected(true)
         let selected = try raised(off == on ? off : (try powered() ? on : off), at: point)
         guard placing || selected != initial else { return [:] }
         save(target, shape: selected)
@@ -132,7 +135,8 @@ package enum JavaRailConnections {
             var known = try soft(other)
             guard known.connects(to: point) || known.connections.count != 2 else { continue }
             known.connections.append(point)
-            let connected = shape(north: known.connects(to: known.point + BlockDirection.north.vector), east: known.connects(to: known.point + BlockDirection.east.vector),
+            let connected = shape(
+                north: known.connects(to: known.point + BlockDirection.north.vector), east: known.connects(to: known.point + BlockDirection.east.vector),
                 south: known.connects(to: known.point + BlockDirection.south.vector), west: known.connects(to: known.point + BlockDirection.west.vector),
                 straight: known.straight, initial: nil, powered: false)
             save(known, shape: try raised(connected, at: known.point))

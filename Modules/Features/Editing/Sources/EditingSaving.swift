@@ -1,36 +1,43 @@
+import Concurrency
 import Diagnostics
 import Document
-import WorldFiles
-import Concurrency
-import WorldModel
 import Foundation
+import WorldFiles
+import WorldModel
 
 extension EditingSession {
     package var canQueueSave: Bool {
-        !retired && !isNewStructure && !objectModel.drafts.isDirty && operations.active?.kind == .change
+        !retired && !isNewStructure && !objectModel.drafts.isDirty && !gestureQueue.pending && operations.active?.kind == .change
     }
 
     package func save() {
-        guard canSaveToSource else { statusModel.fileMessage = saveRestriction ?? "World saving is unavailable"; return }
+        guard !gestureQueue.pending else {
+            statusModel.fileMessage = "Finish or cancel the pending brush strokes before saving"
+            return
+        }
+        guard canSaveToSource else {
+            statusModel.fileMessage = saveRestriction ?? "World saving is unavailable"
+            return
+        }
         guard !objectModel.drafts.isDirty else {
             statusModel.fileMessage = "Review \(objectModel.drafts.dirtyCount) NBT drafts before saving. Apply or discard each draft."
             reviewDrafts()
             return
         }
         let queued = canQueueSave
-        fileAction(queued ? "Save queued · Waiting for the current edit…" : "Saving…",afterChange: queued) {
+        fileAction(queued ? "Save queued · Waiting for the current edit…" : "Saving…", afterChange: queued) {
             self.statusModel.fileMessage = "Saving…"
             try await self.saveAccepted()
         }
     }
 
-    package func saveAccepted(refreshView: Bool = true,destination: URL? = nil) async throws {
+    package func saveAccepted(refreshView: Bool = true, destination: URL? = nil) async throws {
         try validateSave()
         let target = try await firstSaveDestination(destination)
         try validateSave()
         operations.beginSave()
         defer { operations.finishSave() }
-        let progress = LoadingProgress(name: "Save",step: LoadingStep(title: "Preparing save"))
+        let progress = LoadingProgress(name: "Save", step: LoadingStep(title: "Preparing save"))
         statusModel.saveProgress = progress
         do {
             let change = try await document.save(destination: target) { progress.update($0) }
@@ -53,7 +60,7 @@ extension EditingSession {
     }
 
     private func adoptSavedStructure() async {
-        guard case .structure(let source)? = await document.persistence as? DocumentPersistence,source.isStored else { return }
+        guard case .structure(let source)? = await document.persistence as? DocumentPersistence, source.isStored else { return }
         structure = source
         isNewStructure = false
         savedStructure?(source)
@@ -61,7 +68,10 @@ extension EditingSession {
 
     package func validateSave() throws {
         guard canSaveToSource else { throw WorldError.invalid(saveRestriction ?? "World saving is unavailable") }
-        guard !objectModel.drafts.isDirty else { throw WorldError.invalid("Review your NBT drafts before saving. Apply or discard each draft; your text and inventory input are kept at their original targets.") }
+        guard !objectModel.drafts.isDirty else {
+            throw WorldError.invalid(
+                "Review your NBT drafts before saving. Apply or discard each draft; your text and inventory input are kept at their original targets.")
+        }
         guard !isNewStructure || preview == nil else { throw WorldError.invalid("Apply or cancel the preview before saving this new structure.") }
     }
 
@@ -80,22 +90,25 @@ extension EditingSession {
     }
 
     private func firstSaveDestination(_ destination: URL?) async throws -> (any DocumentBacking)? {
-        guard isNewStructure,let source = structure else {
+        guard isNewStructure, let source = structure else {
             guard destination == nil else { throw WorldError.invalid("This document already has a save location. Use Export for a separate file.") }
             return nil
         }
         let file: URL
-        if let destination { file = destination }
-        else {
+        if let destination {
+            file = destination
+        } else {
             guard let chosen = await chooseFirstSaveFile() else { throw CancellationError() }
             file = chosen
         }
         try Task.checkCancellation()
-        guard !retired,structure?.file == source.file else { throw CancellationError() }
-        guard file.pathExtension.lowercased() == "nbt",file.standardizedFileURL.resolvingSymlinksInPath() != source.file.standardizedFileURL.resolvingSymlinksInPath() else {
+        guard !retired, structure?.file == source.file else { throw CancellationError() }
+        guard file.pathExtension.lowercased() == "nbt",
+            file.standardizedFileURL.resolvingSymlinksInPath() != source.file.standardizedFileURL.resolvingSymlinksInPath()
+        else {
             throw WorldError.invalid("Choose a new .nbt file for this structure.")
         }
         guard !FileManager.default.fileExists(atPath: file.path) else { throw WorldError.invalid("Choose a new file for this structure") }
-        return DocumentPersistence.newStructure(source,file)
+        return DocumentPersistence.newStructure(source, file)
     }
 }

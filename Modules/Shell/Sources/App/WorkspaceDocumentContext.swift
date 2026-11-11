@@ -5,7 +5,7 @@ import SwiftUI
 extension DocumentSession {
     var documentContextTitle: String { editing.map { documentContextTitle(for: $0) } ?? "No document" }
     func documentContextTitle(for editing: EditingSession) -> String {
-        if let part = jigsawPartID { return "Jigsaw part · " + part }
+        if isJigsawWorkspace { return "Jigsaw · " + (application.jigsaw.project?.title ?? "Assembly") }
         return (editing.structure == nil ? "World · " : "Structure · ") + (documentName ?? editing.structure?.file.lastPathComponent ?? "Untitled")
     }
     var returnDocumentTitle: String {
@@ -17,9 +17,9 @@ extension DocumentSession {
     }
     var returnDocumentDetail: String {
         workshop.isJigsawRoom
-            ? "Return to the previous document. The jigsaw project and its part keep their own edits."
+            ? "Return to the previous document. The pack and its current view stay unchanged."
             : isIsolatedWorkspace
-                ? "Return to the source document. This independent structure keeps its own changes. Use Place in world to copy it back."
+                ? "Return to the source document. This independent structure keeps its own changes."
                 : "Return to the document view. Accepted changes and history stay with their source. Unfinished placement is cancelled."
     }
 }
@@ -47,14 +47,12 @@ struct WorkspaceDocumentContext: View {
     }
 
     var explanation: String {
-        if session.editsJigsawPart {
-            return
-                "Edits belong to this project's independent part. Save jigsaw project stores the part, pools and generation settings together. The source world and Isolate keep their own data and history."
-        }
+        if session.commandContext == .jigsaw { return "View only. The source pack is unchanged." }
         if let restriction = editing.saveRestriction { return restriction }
         if editing.structure != nil {
             if session.isWorkshop {
-                return "Edits belong to this structure. Save structure writes accepted changes to its file. Place in world creates an explicit copy."
+                return
+                    "Edits belong to this structure. Save structure writes accepted changes to its file. The World menu can place an independent copy in the source document."
             }
             return "Edits belong to this structure. Save structure writes accepted changes to its file."
         }

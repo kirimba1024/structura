@@ -1,0 +1,100 @@
+{
+  "date_local": "2026-11-08",
+  "decision": "0467",
+  "status": "complete_automatic_acceptance",
+  "scope": "SEL07 selection actions at the target, without the left Select panel",
+  "implementation_sha256": "7e96442ddcbf62370dc2a50a9e65036fed48e568e7a2f0b2e501f8f7ff5485a4",
+  "files_sha256": {
+    "Modules/Shell/Sources/App/WorkspaceSelectionActions.swift": "c1edfac74f456064c174c34ab493d2475168716cefb9e7787e11eae3661e9dc0",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "cd098438f527726ca8bc8340dfff125038dc94a9013051cb6ddc5f07c26a3dfe",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "b7e0d5d318f00fc6c911540bb0c166edccfd68bcdfc1ccd56b5f3817585869a1",
+    "Modules/Shell/Sources/App/InspectorPage.swift": "0dda30c5ec581de0a09fd6f7482aad3c701c1fb45f22468d732ce70be31e14f5",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "bf044beede4b5020ae663cb9eda2fc33b55469c01dc5beee69a6d15bf5a040fd",
+    "Modules/Shell/Sources/App/WorkspaceToolbar.swift": "74f6bdf7a8258a39474f506ce1a13c824450ba358aa8d44f70ff4f0d07cbe1d1",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "b5baecff9e4583c74f2ab1c5b15b98a15375671b5b3367fcc6adda4e408abba3",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "84130ec0455bf97429f86412c530ee021f49c1d5320081eee3c095fa0f193dc6",
+    "Modules/Shell/Sources/App/WorkspaceOverlays.swift": "2e392a10c426973b151a6fa6d9b21a82a0576610cc05597678739c753134d078",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "093ae9e7d5ed1a351382ad70d80cde5ebdf6d02624d51a9917dbb1defca5593c",
+    "Modules/Shell/Sources/App/WorkspaceSheets.swift": "6ff08929312e5589c51f5810c25c40d86e99bddacfb92e48d5f07f1de773099b",
+    "Modules/Features/Editing/Composition/EntityTransformPanel.swift": "33ce5f942b64dba1aefe3f7285ec00ee30fb2bef15c8eaf4464dafca90115627",
+    "Modules/Features/Editing/Composition/EntityGroupPanel.swift": "0175045995576968550b63e641af2edda4ab497f89766824031f23348b0feddd",
+    "Modules/Features/Editing/Composition/PointerTools.swift": "583dda73876719875a9a8dde76852a9a61b04f7ca639fa3680bf9dd7d46507da",
+    "Modules/Shell/Tests/SelectionActionsTests.swift": "cd6047de6a9b6d0857099ad1902f6b1d3775dde214305b0ff2680d8403bde165",
+    "Modules/Shell/Tests/IndividualWorkflowTests.swift": "9a995c0fb8415463c97ab9f59fdc9d3356d26c2d0dfb20e57c996033ad89bb35",
+    "Modules/Shell/Tests/SceneEntityAnimationTests.swift": "7d46b3352b8012ab65333e5feb91e8b01250fa5fc483f889f7925fcf8f87892d",
+    "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "8a1153a7b06c2b05d36608200b74388a6d4dec111ab4c2d4583abc6f0030d975",
+    "Modules/Shell/Tests/ToolContextSurfaceTests.swift": "69b25fc01c43078cab9f1944d7f7c032a7eaaf65737f28943e3d4761ef717cf2"
+  },
+  "checks": [
+    {
+      "command": "./dev test SelectionActionsTests",
+      "pid": 44692,
+      "run": "build/dev/runs/20261108T095909.133700Z-1dd0f4/run.json",
+      "source_sha256": "99e7718d79ae86270f912d153140cbdba844c14502d82bb6057d7d13b83804d7",
+      "passed": 4,
+      "failed": 1,
+      "skipped": 0,
+      "passed_scope": [
+        "I and right click target ownership; drag and modifiers",
+        "edge placement",
+        "fixed menu and preserved preview",
+        "Return, one move, Undo/Redo, Save and stale numeric input"
+      ],
+      "failure": "The hidden SwiftUI hosting view did not export the i accessibility element."
+    }
+  ],
+  "final_unverified_changes": [],
+  "limits": [
+    "No live mouse or native focus acceptance is claimed.",
+    "The i control's rendering, 28 pt hit area and interception by the actual viewport are verified; its shared Button action is reviewed. Hidden SwiftUI windows discard synthetic pointer events."
+  ],
+  "previous_implementation_sha256": "740c8a0737f0ba982ee32d2a9a0e7f11ec5de69023a487762fefdee36df9eec8",
+  "implementation_digest_definition": "SHA-256 of sorted JSON files_sha256, with the default json separators.",
+  "previous_attempt": {
+    "command": "./dev test SelectionActionsTests/testEachTargetUsesOneContextWithoutASidebarAndDoesNotChangeTheFixture",
+    "pid": 47734,
+    "run": "build/dev/runs/20261108T100852.375382Z-437d85/run.json",
+    "result": "failed",
+    "finding": "Synthetic NSEvent.window was not the deferred test window, so the i click did not reach its action.",
+    "source_sha256": "094c052c4ba86a184882cd054f394eab7f1f49d73c7eb5018224a8d4670eb63e"
+  },
+  "last_attempt": {
+    "command": "test SelectionActionsTests WorkspaceToolDockTests/testShortDataFormsFitTheirContentsAndKeepTheDraftAcrossFullHeightTabs WorkspaceToolDockTests/testFrameDeliveryKeepsOnlyTheLatestGeometryAndCancelsRetiredViews --configuration Debug --asan",
+    "pid": 93014,
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "directory": "<PROJECT>/build/dev/runs/20261108T125811.123361Z-187fb6",
+    "started_utc": "20261108T125811.123361Z",
+    "status": "passed",
+    "source_sha256": "705e54f40e548502409b6009be667f9d9d1e809876c0b67dc1d2d635785ec257",
+    "sources_unchanged": true,
+    "seconds": 178.739,
+    "steps": [
+      {
+        "name": "tests",
+        "pid": 93026,
+        "status": "passed",
+        "seconds": 178.375,
+        "log": "<PROJECT>/build/dev/runs/20261108T125811.123361Z-187fb6/tests.log",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 7,
+          "passedTests": 7,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ]
+  },
+  "verification": {
+    "report": "measurements/compact-context-panels-2026-11-08.json",
+    "debug_passed": 48,
+    "release_passed": 48,
+    "asan_passed": 7,
+    "skipped": 0,
+    "selection_actions_tests_per_configuration": 5,
+    "ui_source_files_identical_across_configurations": true,
+    "final_height_debug_passed": 5,
+    "final_height_release_passed": 5
+  }
+}

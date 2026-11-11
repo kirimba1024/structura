@@ -12,7 +12,7 @@ package enum ResourceCatalogKind: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .block: "Blocks"
         case .item: "Items"
-        case .entity: "Entities"
+        case .entity: "Creatures"
         case .effect: "Status effects"
         case .worldEffect: "World effects"
         case .player: "Saved players"
@@ -74,14 +74,12 @@ package enum CatalogChoice: Identifiable, Sendable {
 
 package struct ResourceBrowserRequest: Equatable, Sendable {
     package let search: String
-    package let category: String?
     package let page: Int
     package let pageSize: Int
     package let models: Bool
     package let sourceVersion: Int
-    package init(search: String, category: String?, page: Int, models: Bool = false, sourceVersion: Int = 0, pageSize: Int = ResourceCatalogPage.size) {
+    package init(search: String, page: Int, models: Bool = false, sourceVersion: Int = 0, pageSize: Int = ResourceCatalogPage.size) {
         self.search = search
-        self.category = category
         self.page = page
         self.pageSize = ResourceCatalogPage.limitedSize(pageSize)
         self.models = models
@@ -90,36 +88,15 @@ package struct ResourceBrowserRequest: Equatable, Sendable {
 }
 
 package struct ResourceCatalogPage: Sendable {
-    package struct Category: Identifiable, Sendable {
-        package let id: String
-        package let count: Int
-        package let name: String
-        package let icon: String
-        package var iconKind: String {
-            switch id {
-            case "structura:entities/creatures": "entity"
-            case "structura:effects": "effect"
-            default: "item"
-            }
-        }
-        package init(id: String, count: Int, name: String? = nil, icon: String = "minecraft:chest") {
-            self.id = id
-            self.count = count
-            self.name = name ?? id
-            self.icon = icon
-        }
-    }
     package static let size = 36
     package static let maximumSize = 256
     package static func limitedSize(_ size: Int) -> Int { min(maximumSize, max(1, size)) }
     package let entries: [ResourceGuide.Entry]
     package let choices: [CatalogChoice]
     package let kind: String?
-    package let categories: [Category]
     package let total: Int
     package let index: Int
     package let pageSize: Int
-    package let missingModTabs: Bool
     package var count: Int { max(1, (total + pageSize - 1) / pageSize) }
 
     package init(
@@ -128,12 +105,10 @@ package struct ResourceCatalogPage: Sendable {
         accepts: @Sendable (ResourceGuide.Entry) -> Bool = { _ in true }
     ) {
         let catalog = ResourceCatalogIndex(guide: guide, kind: kind, catalog: catalog, accepts: accepts)
-        self.init(catalog: catalog, results: catalog.search(request.search, category: request.category), page: request.page, size: request.pageSize)
+        self.init(results: catalog.search(request.search), page: request.page, size: request.pageSize)
     }
 
-    package init(catalog: ResourceCatalogIndex, results: ResourceCatalogIndex.Results, page: Int, size: Int = ResourceCatalogPage.size) {
-        missingModTabs = catalog.missingModTabs
-        categories = catalog.tabs.map { Category(id: $0.id, count: $0.entries.count, name: $0.name, icon: $0.icon) }
+    package init(results: ResourceCatalogIndex.Results, page: Int, size: Int = ResourceCatalogPage.size) {
         let matches = results.entries
         pageSize = Self.limitedSize(size)
         total = matches.count
@@ -160,27 +135,37 @@ package struct ResourceCatalogPage: Sendable {
         total = matches.count
         index = min(max(0, request.page), max(0, (total - 1) / pageSize))
         entries = []
-        categories = []
-        missingModTabs = false
         kind = "player"
         choices = matches.dropFirst(index * pageSize).prefix(pageSize).map(CatalogChoice.player)
     }
 }
 
 @MainActor @Observable package final class ResourceBrowserSession {
+    package struct Navigation: Equatable {
+        let search: String
+        let offset: Int
+        let models: Bool
+        package var estimatedBytes: Int { 512 + search.utf8.count * 2 }
+    }
+    package var navigation: Navigation { Navigation(search: search, offset: navigationOffset, models: models) }
+    package func restoreNavigation(_ value: Navigation) {
+        search = value.search
+        navigationOffset = value.offset
+        page = value.offset / pageSize
+        models = value.models
+    }
     package var search = "" {
         didSet {
             page = 0
-            if search != oldValue, !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { category = nil }
+            navigationOffset = 0
         }
     }
-    package var category: String? { didSet { page = 0 } }
     package var models = false
     package private(set) var page = 0
+    private var navigationOffset = 0
     package private(set) var pageSize = ResourceCatalogPage.size
     package private(set) var content: ResourceCatalogPage?
     package private(set) var images: [String: CGImage] = [:]
-    package private(set) var groupImages: [String: CGImage] = [:]
     package private(set) var loading = false
     package private(set) var error = ""
     package private(set) var shownRequest: ResourceBrowserRequest?
@@ -189,6 +174,7 @@ package struct ResourceCatalogPage: Sendable {
             if profiles != oldValue {
                 sourceVersion &+= 1
                 page = 0
+                navigationOffset = 0
             }
         }
     }
@@ -206,7 +192,7 @@ package struct ResourceCatalogPage: Sendable {
     private var searchInput = ResourceSearchInput()
     private var updateID = UUID()
     package var request: ResourceBrowserRequest {
-        .init(search: search, category: category, page: page, models: models, sourceVersion: sourceVersion, pageSize: pageSize)
+        .init(search: search, page: page, models: models, sourceVersion: sourceVersion, pageSize: pageSize)
     }
     package var isCurrent: Bool { shownRequest == request && !loading }
     package var catalogNotice: String? {
@@ -215,19 +201,10 @@ package struct ResourceCatalogPage: Sendable {
         if guide?.coverage == .bundledBlocks {
             return "Only bundled blocks are available. Choose a Minecraft client in Settings for items, entities and effects."
         }
-        if materials != nil, materials?.creativeCatalog == nil {
-            return "Creative categories are not available for this client. All resources remain searchable."
-        }
-        if content?.missingModTabs == true {
-            return "Some mod resources have no Creative tab data for this profile. They remain available in Other resources and Search."
-        }
         return nil
     }
-    package var categoryName: String {
-        category.flatMap { id in content?.categories.first { $0.id == id || $0.name == id }?.name } ?? category ?? "All resources"
-    }
     package var emptyMessage: String {
-        kind == "player" ? "No matching saved players." : category == nil ? "No matching resources in this catalog." : "No matches in \(categoryName)."
+        kind == "player" ? "No matching saved players." : "No matching resources in this catalog."
     }
     package var title: String {
         switch kind {
@@ -258,12 +235,13 @@ package struct ResourceCatalogPage: Sendable {
     package func turnPage(_ delta: Int) {
         guard isCurrent, let content else { return }
         page = min(max(0, page + delta), content.count - 1)
+        navigationOffset = page * pageSize
     }
 
     package func resizePage(to size: Int) {
         let size = ResourceCatalogPage.limitedSize(size)
         guard size != pageSize else { return }
-        let offset = page * pageSize
+        let offset = navigationOffset
         pageSize = size
         page = offset / size
     }
@@ -299,22 +277,11 @@ package struct ResourceCatalogPage: Sendable {
                 } else {
                     prepared = nil
                 }
-                let matches =
-                    results?.search == requested.search && results?.category == requested.category
-                    ? results : prepared?.search(requested.search, category: requested.category)
+                let matches = results?.search == requested.search ? results : prepared?.search(requested.search)
                 let content =
-                    prepared.flatMap { prepared in
-                        matches.map { ResourceCatalogPage(catalog: prepared, results: $0, page: requested.page, size: requested.pageSize) }
-                    }
+                    matches.map { ResourceCatalogPage(results: $0, page: requested.page, size: requested.pageSize) }
                     ?? ResourceCatalogPage(profiles: profiles, request: requested)
                 var pixels: [String: RasterImage] = [:]
-                var groups: [String: RasterImage] = [:]
-                for category in content.categories where catalog == nil {
-                    try check()
-                    if let materials, let image = try? InventoryItemIcon.catalog(category.icon, kind: category.iconKind, materials: materials) {
-                        groups[category.id] = image
-                    }
-                }
                 for choice in content.choices where choice.kind != "player" {
                     try check()
                     if let materials,
@@ -323,7 +290,7 @@ package struct ResourceCatalogPage: Sendable {
                         pixels[choice.identifier] = image
                     }
                 }
-                return (guide, prepared, matches, content, pixels, groups)
+                return (guide, prepared, matches, content, pixels)
             }
             guard updateID == id, !Task.isCancelled, request == requested else { return }
             self.guide = ready.0
@@ -331,7 +298,6 @@ package struct ResourceCatalogPage: Sendable {
             self.results = ready.2
             content = ready.3
             images = ready.4.compactMapValues { PixelImage.rgba(Data($0.pixels), width: $0.width, height: $0.height) }
-            if catalog == nil { groupImages = ready.5.compactMapValues { PixelImage.rgba(Data($0.pixels), width: $0.width, height: $0.height) } }
             shownRequest = requested
         } catch {
             guard updateID == id, !Task.isCancelled, request == requested else { return }

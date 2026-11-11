@@ -1,0 +1,832 @@
+{
+  "status": "verified",
+  "goal": "доделай план",
+  "classification": "progress",
+  "baseline_source_sha256": "6aa5413c1401a4557c56b8a680441d13dd1c2caa3d26e28a51086c5a0a224534",
+  "scope": "CLEAN03 ST4: explicit catalogs for active light and terrain; propagated Surface preparation failures; fresh Analyze errors",
+  "requirements": [
+    "Category-only BlockTraits performs no catalog access",
+    "Full/summary GUI and batch light reports use the requested catalog; consumed unknown fields do not become inactive lights",
+    "Surface terrain uses its materials catalog; unused Slice terrain does not force catalog data",
+    "Overview and surface caches do not accept refused preparation; original errors reach Issues and retry works",
+    "Late Analyze failures cannot publish to changed targets or material owners",
+    "Debug/Release, targeted ASan and repository checks on immutable source snapshots"
+  ],
+  "remaining_goal": "Full queue remains active; this report does not close the plan.",
+  "debug_package_and_initial_hosted": {
+    "owner": "Structura dev runner",
+    "command": "test BlockTraitCatalogTests StructureCatalogTests MapCatalogTests MapSurfaceRasterTests MapSurfaceKnowledgeTests MapSurfaceMaterialTests MapHistoryKnowledgeTests MapIssueTests BlockTraitsTests StructureAnalysisTests SelectionAnalysisWorkflowTests MapGroundDepthTests MapRasterCacheTests MapOverviewTests FollowthroughTests MapCoverageTests",
+    "status": "failed",
+    "pid": 624,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "AssetsTests\\.BlockTraitCatalogTests|MapsCoreTests\\.MapCatalogTests|MapsCoreTests\\.MapSurfaceKnowledgeTests|MapsCoreTests\\.MapSurfaceRasterTests|StreamingTests\\.MapHistoryKnowledgeTests|StreamingTests\\.MapIssueTests|StreamingTests\\.MapSurfaceMaterialTests|VoxelTests\\.StructureCatalogTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T151102.588646Z-b400eb/package-tests.log",
+        "storage": {
+          "free_bytes": 136137789440,
+          "build_bytes": 14827147264,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 634,
+        "seconds": 97.67,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 28,
+          "passedTests": 28,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T151102.588646Z-b400eb/debug.xcresult",
+          "-only-testing:StructuraTests/BlockTraitsTests",
+          "-only-testing:StructuraTests/FollowthroughTests",
+          "-only-testing:StructuraTests/MapCoverageTests",
+          "-only-testing:StructuraTests/MapGroundDepthTests",
+          "-only-testing:StructuraTests/MapOverviewTests",
+          "-only-testing:StructuraTests/MapRasterCacheTests",
+          "-only-testing:StructuraTests/SelectionAnalysisWorkflowTests",
+          "-only-testing:StructuraTests/StructureAnalysisTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T151102.588646Z-b400eb/tests.log",
+        "storage": {
+          "free_bytes": 136102019072,
+          "build_bytes": 14845759488,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 1784,
+        "seconds": 78.625,
+        "exit_code": 65,
+        "tests": {
+          "result": "unknown",
+          "totalTestCount": 0,
+          "passedTests": 0,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "started_utc": "20261110T151102.588646Z",
+    "source_sha256": "a137c88561332484c66c72ab51589a58c8c4bc598b488340807b2c86852bafb5",
+    "directory": "<PROJECT>/build/dev/runs/20261110T151102.588646Z-b400eb",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 176.601,
+    "exit_code": 65
+  },
+  "initial_hosted_build_refusal": "One MapCoverageTests method needed throws after the overview API stopped swallowing failures. Corrected the test signature; no production source changed after the 28 passed package checks.",
+  "debug_hosted": {
+    "owner": "Structura dev runner",
+    "command": "test BlockTraitsTests StructureAnalysisTests SelectionAnalysisWorkflowTests MapGroundDepthTests MapRasterCacheTests MapOverviewTests FollowthroughTests MapCoverageTests",
+    "status": "passed",
+    "pid": 2188,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T151534.387900Z-a5c928/debug.xcresult",
+          "-only-testing:StructuraTests/BlockTraitsTests",
+          "-only-testing:StructuraTests/FollowthroughTests",
+          "-only-testing:StructuraTests/MapCoverageTests",
+          "-only-testing:StructuraTests/MapGroundDepthTests",
+          "-only-testing:StructuraTests/MapOverviewTests",
+          "-only-testing:StructuraTests/MapRasterCacheTests",
+          "-only-testing:StructuraTests/SelectionAnalysisWorkflowTests",
+          "-only-testing:StructuraTests/StructureAnalysisTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T151534.387900Z-a5c928/tests.log",
+        "storage": {
+          "free_bytes": 136100556800,
+          "build_bytes": 14846054400,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 2197,
+        "seconds": 45.713,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 47,
+          "passedTests": 47,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T151534.387900Z-a5c928/debug.xcresult"
+      }
+    ],
+    "started_utc": "20261110T151534.387900Z",
+    "source_sha256": "35c81b0a8893f9d666cf8260cbe2ebfa2a0ba3fa36457975eabe880587e51567",
+    "directory": "<PROJECT>/build/dev/runs/20261110T151534.387900Z-a5c928",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 46.02,
+    "exit_code": 0
+  },
+  "configuration_regression": {
+    "owner": "Structura dev runner",
+    "command": "test MapIssueTests/testLateSurfaceCompletionCannotReturnAcrossConfigurationsIncludingReturnToA",
+    "status": "failed",
+    "pid": 2275,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "StreamingTests\\.MapIssueTests/testLateSurfaceCompletionCannotReturnAcrossConfigurationsIncludingReturnToA"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T151917.592077Z-b21627/package-tests.log",
+        "storage": {
+          "free_bytes": 136098598912,
+          "build_bytes": 14846693376,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 2284,
+        "seconds": 7.417,
+        "exit_code": 1,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 1,
+          "passedTests": 0,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "assertionFailures": 3,
+          "testFailures": [
+            {
+              "testIdentifierString": "-[StreamingTests.MapIssueTests testLateSurfaceCompletionCannotReturnAcrossConfigurationsIncludingReturnToA]",
+              "failureText": "Test case failed; see full log"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T151917.592077Z",
+    "source_sha256": "78d7acbd1b9787cbc50f03c99b9e64813ef0f2f8d5a46811e02e56a2237b2bc6",
+    "directory": "<PROJECT>/build/dev/runs/20261110T151917.592077Z-b21627",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 7.676,
+    "exit_code": 1
+  },
+  "configuration_regression_reason": "Controlled worker reproduced three wrong assertions: a retired A error reached B, two A errors were reported after A→B→A, and a retired successful B tile was recorded. Added one configuration generation and bound surface error callbacks to that generation.",
+  "configuration_fix_debug": {
+    "owner": "Structura dev runner",
+    "command": "test MapIssueTests MapSurfaceMaterialTests MapSurfaceKnowledgeTests MapHistoryKnowledgeTests MapNoticeTests MapCatalogTests",
+    "status": "passed",
+    "pid": 2482,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "MapsCoreTests\\.MapCatalogTests|MapsCoreTests\\.MapSurfaceKnowledgeTests|StreamingTests\\.MapHistoryKnowledgeTests|StreamingTests\\.MapIssueTests|StreamingTests\\.MapNoticeTests|StreamingTests\\.MapSurfaceMaterialTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T152442.857220Z-710bda/package-tests.log",
+        "storage": {
+          "free_bytes": 136079626240,
+          "build_bytes": 14846844928,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 2491,
+        "seconds": 24.361,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 25,
+          "passedTests": 25,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "started_utc": "20261110T152442.857220Z",
+    "source_sha256": "90982974d9886e2282d59b09d0ad896e41212238ee57f5375bb51df7d77c9e09",
+    "directory": "<PROJECT>/build/dev/runs/20261110T152442.857220Z-710bda",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 24.607,
+    "exit_code": 0
+  },
+  "debug_final": {
+    "owner": "Structura dev runner",
+    "command": "test BlockTraitCatalogTests StructureCatalogTests MapCatalogTests MapSurfaceRasterTests MapSurfaceKnowledgeTests MapSurfaceMaterialTests MapHistoryKnowledgeTests MapIssueTests MapNoticeTests BlockTraitsTests StructureAnalysisTests SelectionAnalysisWorkflowTests MapGroundDepthTests MapRasterCacheTests MapOverviewTests FollowthroughTests MapCoverageTests BatchPreservationTests",
+    "status": "passed",
+    "pid": 2748,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "AssetsTests\\.BlockTraitCatalogTests|MapsCoreTests\\.MapCatalogTests|MapsCoreTests\\.MapSurfaceKnowledgeTests|MapsCoreTests\\.MapSurfaceRasterTests|StreamingTests\\.MapHistoryKnowledgeTests|StreamingTests\\.MapIssueTests|StreamingTests\\.MapNoticeTests|StreamingTests\\.MapSurfaceMaterialTests|VoxelTests\\.StructureCatalogTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T152947.851711Z-d13a5e/package-tests.log",
+        "storage": {
+          "free_bytes": 136074465280,
+          "build_bytes": 14847356928,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 2760,
+        "seconds": 28.703,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 32,
+          "passedTests": 32,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T152947.851711Z-d13a5e/debug.xcresult",
+          "-only-testing:StructuraTests/BatchPreservationTests",
+          "-only-testing:StructuraTests/BlockTraitsTests",
+          "-only-testing:StructuraTests/FollowthroughTests",
+          "-only-testing:StructuraTests/MapCoverageTests",
+          "-only-testing:StructuraTests/MapGroundDepthTests",
+          "-only-testing:StructuraTests/MapOverviewTests",
+          "-only-testing:StructuraTests/MapRasterCacheTests",
+          "-only-testing:StructuraTests/SelectionAnalysisWorkflowTests",
+          "-only-testing:StructuraTests/StructureAnalysisTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T152947.851711Z-d13a5e/tests.log",
+        "storage": {
+          "free_bytes": 136071790592,
+          "build_bytes": 14847401984,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 3297,
+        "seconds": 34.181,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 49,
+          "passedTests": 49,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T152947.851711Z-d13a5e/debug.xcresult"
+      }
+    ],
+    "started_utc": "20261110T152947.851711Z",
+    "source_sha256": "b6a7ab2c76275e0e3f7387b945941b594634277f49a2724508dc902e2eb8d21e",
+    "directory": "<PROJECT>/build/dev/runs/20261110T152947.851711Z-d13a5e",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 63.196,
+    "exit_code": 0
+  },
+  "snapshot": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "source_sha256": "b6a7ab2c76275e0e3f7387b945941b594634277f49a2724508dc902e2eb8d21e",
+    "files": {
+      "Modules/Engine/Assets/Sources/BlockTraits.swift": "73e06157ee7db1d79e2fa8a65c1d550b4b6b6c47c0232b68f02351fa8043cc5e",
+      "Modules/Engine/Assets/Tests/BlockTraitCatalogTests.swift": "802011c02abf21ec15b69c5ae66c8a7653deb8821173d11884687121a2d83146",
+      "Modules/Engine/Voxel/Sources/StructureAnalysis.swift": "b3312a9f9b9ebd28d57b704142895aa04d5a89053d444e0ae4a0aedc3b655cc1",
+      "Modules/Engine/Voxel/Tests/StructureCatalogTests.swift": "d2a6b4d4ec83b608f63954d38a170126a2d3527f52b48441bd00fc5c9c0ff8b7",
+      "Modules/Engine/MapsCore/Sources/MapSurfaceRaster.swift": "d0d1dc13fbe2b969c3a2ed3b9c8cf56111ff794cdabf849c80ee29e3aac4a390",
+      "Modules/Engine/MapsCore/Sources/MapOverviewColumn.swift": "f2a81a650a03c22ccb3ac7dcf446b76532445a31f36d8ed4319a11f495629bc7",
+      "Modules/Engine/MapsCore/Tests/MapCatalogTests.swift": "a7318ef7232f96186ffdba353a30d7de73df4e44086d790e5b10ab0e1aa631ee",
+      "Modules/Engine/MapsCore/Tests/MapSurfaceKnowledgeTests.swift": "b247978e982f02cce26487988d9eef8bb07a36a2a69d9259fc049658888c0302",
+      "Modules/Engine/Streaming/Sources/Delivery/MapCachedSurface.swift": "0377f9ca9f244309ccc3db09c3160e455abf74f4578df656cec752c49ea65406",
+      "Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift": "e8b56a8c190f4a1adb5ef0aca181a50ba65b06f5d78832b020bde093b82e3dbd",
+      "Modules/Engine/Streaming/Tests/MapIssueTests.swift": "3f2c6694b3832fdd0c063c2ce006497f836232693806c0123fe4cfb120ad4724",
+      "Modules/Engine/Streaming/Tests/MapSurfaceMaterialTests.swift": "be38c82d02fe438c4a7cdd8f63fef762ce8499da80cad3c4eb29e11ed5c66304",
+      "Modules/Engine/Streaming/Tests/MapHistoryKnowledgeTests.swift": "59642eb418c49e3b0eed4fa5ed3a0cc16fc2c92bf808940106666ea513ac61b2",
+      "Modules/Features/Editing/Sources/EditingExports.swift": "f0cb81900fbb92654994d6257a5ac86428bd6350e21962b0db909b6b7bb47756",
+      "Modules/Features/Batch/Sources/NativeBatch.swift": "8d9e91e880c9532997904836e6d77d9d07f3bce36e1cc26c56fcdac3ef21fe1c",
+      "Modules/Shell/Tests/BlockTraitsTests.swift": "01e23b9904e2de99041e2a9d3de74feea8e0fa0346d760c4731f47bdaf6f1933",
+      "Modules/Shell/Tests/SelectionAnalysisWorkflowTests.swift": "bda5a2480042ac2dd57158f0fc0a5f6d0764dbb9e0601df77e77ba2ae9f45910",
+      "Modules/Shell/Tests/MapGroundDepthTests.swift": "9b8d367f53bcac6c9a0bd4299b33b6d65416509c105f20482fa43b060c31b990",
+      "Modules/Shell/Tests/MapRasterCacheTests.swift": "d3d3d292676317c87c10fca60ef7f521ed5f2725d886772dc101312d20dc3482",
+      "Modules/Shell/Tests/MapSourceAuditTests.swift": "60a0f3b9a918de5b87666920ffb91b64e6aadee5470c40972db0ffedc28f3b69",
+      "Modules/Shell/Tests/MapOverviewTests.swift": "083a15593b4cff5e714b3c78aa51d20e5221c7b3a3eaa60d76fd21b797d8d881",
+      "Modules/Shell/Tests/FollowthroughTests.swift": "099c48150a5058b1bff9095d0eb14c9873ba0820d469f0caefec228c4409777e",
+      "Modules/Shell/Tests/MapCoverageTests.swift": "d3ebbec9c1b4727e6046a34322fee8a70898fe9ecfea6db2d126a41db9e41213",
+      "Modules/Engine/Streaming/Sources/Delivery/MapOverview.swift": "ca1ead78830e1a2852fd31daae1b31ca3a72c8d6063de89970a2e5dae77050bf",
+      "Modules/Shell/Tests/BatchPreservationTests.swift": "350e2a62364d960435e0a400cfd45966af1f5cfa597ce2630f5447ecb80cc62a",
+      "Modules/Engine/Assets/AGENTS.md": "847c9d7deff74b8386c31c6891f1f18ae171f725aadfc41f406acc050a531670",
+      "Modules/Engine/Voxel/AGENTS.md": "25dc5907199bd82dd1ea08333cf730c66f56c9098ae3ba92a43e02bcfe61064b",
+      "Modules/Engine/MapsCore/AGENTS.md": "b09a38fcbe6442c1307b3f8567e6c5fff1c672051dfb10920191b0380cfadd75",
+      "Modules/Engine/Streaming/AGENTS.md": "5da3bbad2225c1f6c408a38ffffa0c4c288cbf43157966da89aa6e6f5dc5a1e4",
+      "Modules/Features/Editing/AGENTS.md": "0f08e13c283fbe0fd4ecb4c00371feabaa2c5e027046ff99cbf6816a09c35cab",
+      "Modules/Features/Batch/AGENTS.md": "3ba55e0d9ce5d70c876eb945b4f75feb65788ae1c4596abdb2c1f3dc8be6ff49",
+      "docs/decisions/0535-prepared-catalog-for-analysis-and-surface.md": "1548012e6c0508f736c9f95a1bb5ce03ba51fe67cec24907c65be4b8cf43076a",
+      "docs/product/selection-and-inspection.md": "728dc52a2927cd8c437b3e76a75c52698cef780f98c4f69817c6ec9975df36d5",
+      "docs/product/maps.md": "02b404ae42018b85dc87201930364a4d6d937ef2f8afe91da44321c46b6801b5",
+      "docs/plan.md": "826ae39d5a232a026074249c9c974eadee59a48fe2002140b6da46fa4344a0e6",
+      "docs/debt.md": "908e67a6b79b327981303f55e113d46c6860701771a31435e6b0919ab33ec89d",
+      "docs/research/2026-11-03-claude-cleanup-and-strength.md": "e3c000d95933b2421f8e2645ec5dd3726821579b3ebb66731a880405f4dbbe7b",
+      "docs/decisions/README.md": "30a8bb01fa428450a52728f589d703b574d525c5053d1f04292c0fa08a3baf7f",
+      "measurements/README.md": "19e422d71575283a5d5881717e945fc3a1e021cfac2720e6b67c90ef611ea1bf"
+    },
+    "diff": "measurements/trait-catalog-2026-11-10.patch",
+    "diff_sha256": "7e025e8f38100c518d1b77a3fd2ed5d2b02beff986542ec24f01edf28bb4011a",
+    "diff_bytes": 455594,
+    "qualification": "Exact current diff against HEAD for these paths, including pre-existing worktree changes; not an authorship assertion. Final source hash shared by Debug/Release/ASan."
+  },
+  "review": {
+    "diff_check": "passed",
+    "local_links_checked": 960,
+    "broken_links": [],
+    "external_dependencies_added": false,
+    "downloaded_files": false,
+    "source_worlds_written": false
+  },
+  "release_wait_inspection": {
+    "reason": "Hosted Release log quiet for five minutes; inspected only the current runner subtree without restarting.",
+    "runner_pid": 3514,
+    "xcodebuild_pid": 4175,
+    "compiler_pid": 4346,
+    "compiler_cpu_percent": 100.0,
+    "compiler_elapsed_at_inspection": "01:54",
+    "result": "Compiler active; awaited the existing run."
+  },
+  "release": {
+    "owner": "Structura dev runner",
+    "command": "test BlockTraitCatalogTests StructureCatalogTests MapCatalogTests MapSurfaceRasterTests MapSurfaceKnowledgeTests MapSurfaceMaterialTests MapHistoryKnowledgeTests MapIssueTests MapNoticeTests BlockTraitsTests StructureAnalysisTests SelectionAnalysisWorkflowTests MapGroundDepthTests MapRasterCacheTests MapOverviewTests FollowthroughTests MapCoverageTests BatchPreservationTests --configuration Release",
+    "status": "passed",
+    "pid": 3514,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "AssetsTests\\.BlockTraitCatalogTests|MapsCoreTests\\.MapCatalogTests|MapsCoreTests\\.MapSurfaceKnowledgeTests|MapsCoreTests\\.MapSurfaceRasterTests|StreamingTests\\.MapHistoryKnowledgeTests|StreamingTests\\.MapIssueTests|StreamingTests\\.MapNoticeTests|StreamingTests\\.MapSurfaceMaterialTests|VoxelTests\\.StructureCatalogTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T153428.701027Z-e36fcf/package-tests.log",
+        "storage": {
+          "free_bytes": 136102006784,
+          "build_bytes": 14847537152,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 3524,
+        "seconds": 166.277,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 32,
+          "passedTests": 32,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T153428.701027Z-e36fcf/release.xcresult",
+          "-only-testing:StructuraTests/BatchPreservationTests",
+          "-only-testing:StructuraTests/BlockTraitsTests",
+          "-only-testing:StructuraTests/FollowthroughTests",
+          "-only-testing:StructuraTests/MapCoverageTests",
+          "-only-testing:StructuraTests/MapGroundDepthTests",
+          "-only-testing:StructuraTests/MapOverviewTests",
+          "-only-testing:StructuraTests/MapRasterCacheTests",
+          "-only-testing:StructuraTests/SelectionAnalysisWorkflowTests",
+          "-only-testing:StructuraTests/StructureAnalysisTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T153428.701027Z-e36fcf/tests.log",
+        "storage": {
+          "free_bytes": 136081358848,
+          "build_bytes": 14867488768,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 4175,
+        "seconds": 359.866,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 49,
+          "passedTests": 49,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T153428.701027Z-e36fcf/release.xcresult"
+      }
+    ],
+    "started_utc": "20261110T153428.701027Z",
+    "source_sha256": "b6a7ab2c76275e0e3f7387b945941b594634277f49a2724508dc902e2eb8d21e",
+    "directory": "<PROJECT>/build/dev/runs/20261110T153428.701027Z-e36fcf",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 526.504,
+    "exit_code": 0
+  },
+  "asan": {
+    "owner": "Structura dev runner",
+    "command": "test BlockTraitCatalogTests StructureCatalogTests MapCatalogTests MapIssueTests MapSurfaceMaterialTests SelectionAnalysisWorkflowTests MapGroundDepthTests BatchPreservationTests --asan",
+    "status": "passed",
+    "pid": 4375,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "AssetsTests\\.BlockTraitCatalogTests|MapsCoreTests\\.MapCatalogTests|StreamingTests\\.MapIssueTests|StreamingTests\\.MapSurfaceMaterialTests|VoxelTests\\.StructureCatalogTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T154334.526179Z-b576c9/package-tests.log",
+        "storage": {
+          "free_bytes": 136062234624,
+          "build_bytes": 14868672512,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 4385,
+        "seconds": 109.812,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 20,
+          "passedTests": 20,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T154334.526179Z-b576c9/debug-asan.xcresult",
+          "-only-testing:StructuraTests/BatchPreservationTests",
+          "-only-testing:StructuraTests/MapGroundDepthTests",
+          "-only-testing:StructuraTests/SelectionAnalysisWorkflowTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T154334.526179Z-b576c9/tests.log",
+        "storage": {
+          "free_bytes": 136028823552,
+          "build_bytes": 14871969792,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 5356,
+        "seconds": 121.323,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 14,
+          "passedTests": 14,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T154334.526179Z-b576c9/debug-asan.xcresult"
+      }
+    ],
+    "started_utc": "20261110T154334.526179Z",
+    "source_sha256": "b6a7ab2c76275e0e3f7387b945941b594634277f49a2724508dc902e2eb8d21e",
+    "directory": "<PROJECT>/build/dev/runs/20261110T154334.526179Z-b576c9",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 231.495,
+    "exit_code": 0
+  },
+  "outcomes": [
+    "Category-only BlockTraits has no catalog access; explicit prepared defaults reach light and terrain consumers.",
+    "Full/summary, GUI and batch use the same catalog-aware light facts. Invalid used lit/level refuses the report; unused malformed palette entries are ignored.",
+    "Surface raster and Overview propagate original catalog causes before successful tile/cache/history acceptance; retry with valid resources succeeds.",
+    "Controlled A→B and A→B→A transitions reject retired errors and successful tiles; cached-worker errors cannot call a newer configuration handler.",
+    "Analyze late-error acceptance checks target version, dependency capture, revision and material identity, including semantically identical failed catalogs.",
+    "Snow default control preserves pixels, click depth and known coverage while terrain height changes. Slice does not fetch unused terrain defaults.",
+    "Batch refuses malformed used lit before JSON report output and preserves input bytes; a valid light positive control emits expected metrics."
+  ],
+  "limits": [
+    "This closes the two explicit default-catalog swallow sites cited by ST4 together with 0534, not every CLEAN03 item.",
+    "Light coverage retains its existing known vanilla-source heuristic; this block adds no lighting simulation or source families.",
+    "No live input-to-present, frame-rate, peak-RSS or energy claim.",
+    "The full authorized plan remains active; other reliability, semantics, maps and owner work remains in docs/plan.md."
+  ],
+  "verified_current_sources": {
+    "debug_final": {
+      "source_sha256": "b6a7ab2c76275e0e3f7387b945941b594634277f49a2724508dc902e2eb8d21e",
+      "sources_unchanged": true,
+      "run": "<PROJECT>/build/dev/runs/20261110T152947.851711Z-d13a5e",
+      "status": "passed",
+      "passed": 81
+    },
+    "release": {
+      "source_sha256": "b6a7ab2c76275e0e3f7387b945941b594634277f49a2724508dc902e2eb8d21e",
+      "sources_unchanged": true,
+      "run": "<PROJECT>/build/dev/runs/20261110T153428.701027Z-e36fcf",
+      "status": "passed",
+      "passed": 81
+    },
+    "asan": {
+      "source_sha256": "b6a7ab2c76275e0e3f7387b945941b594634277f49a2724508dc902e2eb8d21e",
+      "sources_unchanged": true,
+      "run": "<PROJECT>/build/dev/runs/20261110T154334.526179Z-b576c9",
+      "status": "passed",
+      "passed": 34
+    }
+  },
+  "quick": {
+    "owner": "Structura dev runner",
+    "command": "check --quick",
+    "status": "passed",
+    "pid": 5746,
+    "steps": [
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T154805.212429Z-fa8ed8/repository-policy.log",
+        "pid": 5752,
+        "seconds": 0.031,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "source-format",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T154805.212429Z-fa8ed8/source-format.log",
+        "pid": 5754,
+        "seconds": 28.106,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T154805.212429Z-fa8ed8/architecture.log",
+        "pid": 7191,
+        "seconds": 6.827,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T154805.212429Z-fa8ed8/module-map.log",
+        "pid": 7192,
+        "seconds": 0.142,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T154805.212429Z-fa8ed8/tool-tests.log",
+        "pid": 7193,
+        "seconds": 17.801,
+        "exit_code": 0,
+        "tests": null
+      }
+    ],
+    "started_utc": "20261110T154805.212429Z",
+    "source_sha256": "b6a7ab2c76275e0e3f7387b945941b594634277f49a2724508dc902e2eb8d21e",
+    "directory": "<PROJECT>/build/dev/runs/20261110T154805.212429Z-fa8ed8",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 53.1,
+    "exit_code": 0
+  },
+  "checks_completed": {
+    "debug": {
+      "package": 32,
+      "hosted": 49,
+      "skipped": 0
+    },
+    "release": {
+      "package": 32,
+      "hosted": 49,
+      "skipped": 0
+    },
+    "asan": {
+      "package": 20,
+      "hosted": 14,
+      "skipped": 0
+    },
+    "quick": "passed",
+    "source_sha256": "b6a7ab2c76275e0e3f7387b945941b594634277f49a2724508dc902e2eb8d21e",
+    "source_snapshots_match": true
+  },
+  "goal_progress": {
+    "classification": "progress",
+    "full_goal_status": "active",
+    "completed_block": "CLEAN03 ST4 prepared catalogs for light/terrain and fresh Analyze/Surface errors",
+    "remaining": "Other concrete failure/wait consumers, document lifetime, remaining K3/K5 and other open queue items."
+  },
+  "retained": {
+    "report_bytes_before_finalization": 33039,
+    "diff_bytes": 455594,
+    "free_GiB": 126.65,
+    "build_GiB": 13.87,
+    "temporary_worlds_created": "Only test fixtures, removed by their test defers; no user source worlds written.",
+    "successful_xcresults": "Removed by runner after compact summaries.",
+    "temporary_path_list": "Removed after final verification; no code copies or separate caches created."
+  }
+}

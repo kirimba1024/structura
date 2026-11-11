@@ -1,0 +1,385 @@
+{
+  "format": 1,
+  "date": "2026-11-08",
+  "decision": "docs/decisions/0481-jigsaw-viewer-and-variations.md",
+  "scope": "JIG08-01 through JIG08-04: immutable pack viewer, one cancellable variation request and camera presets. Minecraft generation correctness is not accepted by these tests.",
+  "status": "accepted_viewer_and_request_control",
+  "verification": [
+    {
+      "configuration": "Debug",
+      "command": "test PinnedPlacementWorkflowTests PasteWorkflowTests StampPlacementTests CurrentPlacementTests PaintContentWorkflowTests ToolGestureCancellationTests EntityPlacementWorkflowTests EntityHeadControlTests EntityAttachmentWorkflowTests EntityGroupWorkflowTests PreparedEditWorkflowTests EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor PlacementBodyTests PlacementIsolationTests GestureCompletionTests StructureStrokePathTests GenerationWorkflowTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests WorkshopReplacementTests EditorInteractionHistoryTests PalettePlacementTests --configuration Debug",
+      "pid": 94934,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "645ac7513c511faf56f467eda694b9ca389161dcec52e385d305e2d366235767",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 76.37,
+      "directory": "<PROJECT>/build/dev/runs/20261108T131652.842663Z-5c1eb7",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 94942,
+          "status": "passed",
+          "seconds": 31.864,
+          "log": "<PROJECT>/build/dev/runs/20261108T131652.842663Z-5c1eb7/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 75,
+            "passedTests": 74,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 95093,
+          "status": "passed",
+          "seconds": 44.19,
+          "log": "<PROJECT>/build/dev/runs/20261108T131652.842663Z-5c1eb7/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 141,
+            "passedTests": 141,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "configuration": "Release",
+      "command": "test PinnedPlacementWorkflowTests PasteWorkflowTests StampPlacementTests CurrentPlacementTests PaintContentWorkflowTests ToolGestureCancellationTests EntityPlacementWorkflowTests EntityHeadControlTests EntityAttachmentWorkflowTests EntityGroupWorkflowTests PreparedEditWorkflowTests EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor PlacementBodyTests PlacementIsolationTests GestureCompletionTests StructureStrokePathTests StructureGenerationTests GenerationWorkflowTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests WorkshopReplacementTests EditorInteractionHistoryTests PalettePlacementTests --configuration Release",
+      "pid": 95320,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "ae39ac6fce237916fd1dafc02b32e7055eb619486ecd011901a53d20cdc5c5fb",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 399.881,
+      "directory": "<PROJECT>/build/dev/runs/20261108T132000.556604Z-4d85cd",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 95328,
+          "status": "passed",
+          "seconds": 215.614,
+          "log": "<PROJECT>/build/dev/runs/20261108T132000.556604Z-4d85cd/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 82,
+            "passedTests": 81,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 96076,
+          "status": "passed",
+          "seconds": 183.885,
+          "log": "<PROJECT>/build/dev/runs/20261108T132000.556604Z-4d85cd/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 141,
+            "passedTests": 141,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "jigsaw_subset_per_configuration": {
+    "passed": 94,
+    "skipped": 1,
+    "package": {
+      "passed": 74,
+      "skipped": 1
+    },
+    "hosted": {
+      "passed": 20,
+      "skipped": 0
+    },
+    "selection": [
+      "JigsawCore",
+      "Jigsaw",
+      "JigsawRoomTests",
+      "JigsawStartTests",
+      "JigsawWorkflowTests",
+      "JigsawAssemblyWorkflowTests",
+      "WorkshopReplacementTests"
+    ],
+    "skip_reason": "JigsawMeasurementsTests requires explicit measurement opt-in."
+  },
+  "source_snapshot": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "preexisting_dirty_worktree": true,
+    "scoped_sha256": "fa906f9a274feb48a69d98708d71d796fc47e8a6a828eed7d1dc893c11a54a21",
+    "scoped_files_unchanged_between_configurations": true,
+    "tracked_diff_sha256": "bb6bfc4cb1aac5e519b3be71293f360223e58f1fc28abea6f445b353ef8de268",
+    "tracked_diff_bytes": 446330,
+    "files": {
+      "Modules/Engine/JigsawCore/AGENTS.md": "6bcf0408486f94ec1547b1c8acb0410a37cd9395a0e4fe3e460bbd70d704104b",
+      "Modules/Engine/JigsawCore/Sources/JigsawAssembly.swift": "81ebfb5ae159d530821f6c030a7f6a2258bdf936e0c5498af0f4ae18c8b4fabb",
+      "Modules/Engine/JigsawCore/Sources/JigsawConnections.swift": "92da7aad5aab76f6f00b29a6ec40b503795619d3c27bafb8fd14ebc76832dd97",
+      "Modules/Engine/JigsawCore/Sources/JigsawConnector.swift": "25df25b63f2f18bd24befb766765798679926fa3a902e0bd68827b576d9fb7a3",
+      "Modules/Engine/JigsawCore/Sources/JigsawExample.swift": "676e84a5ef1c0be36163b0564b7d630b6a9a113657c37fbd3849cb1fc6078d5c",
+      "Modules/Engine/JigsawCore/Sources/JigsawFiles.swift": "396df3d42fccde57e947fd0857d64b6d0fcade3038a58087f3064abc7ca27bcb",
+      "Modules/Engine/JigsawCore/Sources/JigsawFinalState.swift": "fe5b0b041dfc20330cf83e62f5cae3d693bfb309d22637ef4bbd3c8750b88efe",
+      "Modules/Engine/JigsawCore/Sources/JigsawGraph.swift": "a211debe94a84968c721a4704bb253359557f09fe5db7d8f569fd7c3085f59fe",
+      "Modules/Engine/JigsawCore/Sources/JigsawMinecraftExamples.swift": "3227392a555bec45b2fe9f864942c81fc7bdb8a55d65b950ac50502033d418e0",
+      "Modules/Engine/JigsawCore/Sources/JigsawNames.swift": "b6dc9b7e66da85f868f64f9bdbffd2d313117873ac7f6f5d037aaa6e966ad3dc",
+      "Modules/Engine/JigsawCore/Sources/JigsawPackImport.swift": "f29c67685cbc862411cc5ed0eda4739f076f9647c8218cf9affbc4793e84260c",
+      "Modules/Engine/JigsawCore/Sources/JigsawProfile.swift": "1f675daf9e19109bfc39a7bfc488091a66578ccfaaf80ed0be2531484949020a",
+      "Modules/Engine/JigsawCore/Sources/JigsawProject.swift": "8812b6b8ff1482cef94944c9c60ef326d3d07fc8b67bbede1d88807f1b8c0048",
+      "Modules/Engine/JigsawCore/Sources/JigsawProjectCopy.swift": "50179b143e6138325f60a6dc4c0246510ea7c8bc31b79a0430a6eb43b762e6ea",
+      "Modules/Engine/JigsawCore/Sources/JigsawValues.swift": "0fb8db85eff6130a222c0fdb7446730c6561cc8fcd843ff27e4595d4dda71eb5",
+      "Modules/Engine/JigsawCore/Tests/ConnectorOrientationTests.swift": "b199b907c0f29267782a5ceaaa2b9e8a14531c570184dff1976f98067d440fba",
+      "Modules/Engine/JigsawCore/Tests/Fixtures/NativeJigsawFinalStates.json": "f8f28fc86061af59d7b11a984b65ba2e62d0c18491ecb642d2893082a8621591",
+      "Modules/Engine/JigsawCore/Tests/JigsawAnchorAndNameTests.swift": "e645870770b2b3486d39fcf86a6d09dea020d20920265bc432ee082a06bc81ea",
+      "Modules/Engine/JigsawCore/Tests/JigsawAssemblyTests.swift": "1a19eff5cb6a229564ca7c2434b6feb3429856e1a0bd23ed36455ee99b0065a9",
+      "Modules/Engine/JigsawCore/Tests/JigsawCoreTests.swift": "ec9d63bfc222179976d493cd147748e92812f2e573153cba8a800b5f2eafa035",
+      "Modules/Engine/JigsawCore/Tests/JigsawExportProfileTests.swift": "78cdad5e17b3c3ae35e2a664c812ff1504c14c50814118abb8923dc040daf312",
+      "Modules/Engine/JigsawCore/Tests/JigsawFinalStateTests.swift": "3dbe7c8428a3a694276d3925caaf0cd81784560ec23d5fd1303cf0d2d2b535e4",
+      "Modules/Engine/JigsawCore/Tests/JigsawGraphTests.swift": "c6daeba69b9512195c3b39d47e2ff6bbfbe342292811ef4cd314f7633bcefe0c",
+      "Modules/Engine/JigsawCore/Tests/JigsawImportTests.swift": "86448e3c74b827b89c423e85e6d6ca9789ef1d0c1b20889bd4062b0ae83b7a1f",
+      "Modules/Engine/JigsawCore/Tests/JigsawMeasurementsTests.swift": "c2ac55ad25ae09e5dcfe550b8f25cb198647c2a25c6da174d5ab6a5b64f8aaa6",
+      "Modules/Engine/JigsawCore/Tests/JigsawNamesTests.swift": "f8daef13a3c1445c6e73986fb17aa5ea5040bbd61eaf3ca5dd6ee6d0ad9bbb06",
+      "Modules/Engine/JigsawCore/Tests/JigsawTemplateCompressionTests.swift": "e43295f73ccd44dc31161da126689ea6242452ddb48ef5a343a4c1db4f23cf05",
+      "Modules/Engine/JigsawCore/Tests/MinecraftJigsawExampleTests.swift": "a98ec9961acc4f50ec4d7977a48b8d1284ddfa7e0288094dc7579ad7820ef3a6",
+      "Modules/Features/Jigsaw/AGENTS.md": "8106d05f9d768d43e1e46c9afea2ea77ac858dbaf25bb558da724c168ae948d0",
+      "Modules/Features/Jigsaw/Composition/JigsawActions.swift": "9956260f81871b52c7e51e790e79fc48d3ae140987595ffca9189748fc1f3a96",
+      "Modules/Features/Jigsaw/Composition/JigsawAssemblyOverlay.swift": "ec66d9b3578e30949983c72ee66747c2fc744c6d79cc33aa0c9291b3bc738e05",
+      "Modules/Features/Jigsaw/Composition/JigsawMinecraftExamplesView.swift": "d996a022823659e9bcf4fa45e895e3a43b32d905e722ee3ee28665012068a663",
+      "Modules/Features/Jigsaw/Composition/JigsawPanel.swift": "33e3deb3fa5de1d8659a25fbefc9caacc159a3e03be3b35731c948fd3b789a2d",
+      "Modules/Features/Jigsaw/Composition/JigsawRoomView.swift": "a2421dcded9f8e00e1177af72427c13e4413ebbaea1a6dede9eafd0a17edf6ad",
+      "Modules/Features/Jigsaw/Composition/JigsawSceneActions.swift": "efc3ff8d79da9a582e5b4e0f60455bb0ddbd1d3c16669a0110db8ddb63c66f36",
+      "Modules/Features/Jigsaw/Composition/JigsawStartView.swift": "a631a3280e13a87cb0e829f8bc74a2710f79e2f367f8e5fcc29954546c4f14ab",
+      "Modules/Features/Jigsaw/Sources/JigsawConsole.swift": "652673cc6fde0a16a4dfcf03ca3eec3f5e3cddd7372db5e3e4865f96a2c96725",
+      "Modules/Features/Jigsaw/Sources/JigsawRuntime.swift": "5a5aa85ab0951811f7e5b52cbb01efabaef0781b3eb672bc783cccd4cbb28a84",
+      "Modules/Features/Jigsaw/Sources/JigsawRuntimeScene.swift": "a6b340806890e22d8148209a199022b797be4e7acf9859551d476a51c988d8a8",
+      "Modules/Features/Jigsaw/Sources/JigsawScene.swift": "04900ca9c1d4f82123cf5043ce5ddcb4c07f5501f1af3f44f00cc186a6915c87",
+      "Modules/Features/Jigsaw/Sources/JigsawWorkspace.swift": "2fab61b859d4183421fc3573c4beb90bb2442541ed87a0e2ff1606cde8f0dc72",
+      "Modules/Features/Jigsaw/Sources/JigsawWorldCopy.swift": "59e51726cbe211ede46ee625356dc1e8b355b798cb777499574535fca946b1df",
+      "Modules/Features/Jigsaw/Tests/JigsawMinecraftExamplesTests.swift": "89246c6a8ef7d31f98b97588531e01edebc7aae24f609c644d1bfb7f53d1d81d",
+      "Modules/Features/Jigsaw/Tests/JigsawOperationTests.swift": "96a9dea74415b201d1e9b7a88851c5d5ae4e9858a23d4f1d2b99e36a6d09d2d7",
+      "Modules/Features/Jigsaw/Tests/JigsawRuntimeTests.swift": "bbbcc54409071b1f1fedcff9118a777ef7f543506f3f6ca87564561f711240e6",
+      "Modules/Features/Jigsaw/Tests/JigsawSceneTests.swift": "fcb997e56468f54ef810ecdad19247bcad73b2da712d093aef32c1fbe4e4fe37",
+      "Modules/Features/Jigsaw/Tests/JigsawWorkspaceTests.swift": "3ba7821b9debcee40307810e5d64736d3ae80041eee61f4ae333e5eeeb447b1e",
+      "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "58850300f4c47ff73d8e36242d90fe58ada3749a1b00821882234f3b64363f2e",
+      "Modules/Package.swift": "8b3e7d816d2651216560657f658f0a6861e6db2e1835b5f8ceebfe1e2670ccf6",
+      "Modules/Shell/Sources/App/ApplicationExit.swift": "53a5cced4c34dde8c0b7508f51a425425db75e14691073550081484db518fc1a",
+      "Modules/Shell/Sources/App/ApplicationMenu.swift": "093ae9e7d5ed1a351382ad70d80cde5ebdf6d02624d51a9917dbb1defca5593c",
+      "Modules/Shell/Sources/App/DocumentSession.swift": "b7e0d5d318f00fc6c911540bb0c166edccfd68bcdfc1ccd56b5f3817585869a1",
+      "Modules/Shell/Sources/App/EditorCommand.swift": "1acc03827d0a6b209560bb09a2c4326de05b4ec7c2ad87e618e62a8b7a70ec90",
+      "Modules/Shell/Sources/App/MetalViewport.swift": "cd098438f527726ca8bc8340dfff125038dc94a9013051cb6ddc5f07c26a3dfe",
+      "Modules/Shell/Sources/App/WorkspaceEditing.swift": "395110a684de3ab65bc6eb1b10559391ae92d31e386ef1628b2fd53c75022f7e",
+      "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "bf044beede4b5020ae663cb9eda2fc33b55469c01dc5beee69a6d15bf5a040fd",
+      "Modules/Shell/Sources/App/WorkspaceOverlays.swift": "2e392a10c426973b151a6fa6d9b21a82a0576610cc05597678739c753134d078",
+      "Modules/Shell/Sources/App/WorkspaceToolbar.swift": "74f6bdf7a8258a39474f506ce1a13c824450ba358aa8d44f70ff4f0d07cbe1d1",
+      "Modules/Shell/Tests/JigsawAssemblyWorkflowTests.swift": "c7b4cd9a31a72dcdb9d50a4ef9e71319c257ef8dd29f5105b47225741a485f42",
+      "Modules/Shell/Tests/JigsawRoomTests.swift": "8290eb09b5bca7b3932da121d06ad5b5bb86deeecb398912db161f3fd6e7e2e8",
+      "Modules/Shell/Tests/JigsawStartTests.swift": "5cce3efb30d6dccd40344937148e041c496fc77d6a69d063c05a7e85cc491267",
+      "Modules/Shell/Tests/JigsawWorkflowTests.swift": "a762eca9df688f7d0ad22afa0386aa842bce7879a9cb065db17dd4e482a8c297",
+      "Modules/Shell/Tests/WorkshopReplacementTests.swift": "d488064250ec18bf41382d1cd176331e8e92b96c856102e39669383a04d270fc",
+      "Structura.xcodeproj/project.pbxproj": "745e32421306c5b3264c2cc715ac5a4230396fb6ab1ddf82a328b5199b34eb25"
+    },
+    "debug_release_full_snapshot_difference": [
+      "Modules/Shell/Tests/GenerationWorkflowTests.swift"
+    ],
+    "note": "Shared Debug and Release included other owners. The full hashes differ only in a generation test. Production sources and all 64 scoped files match. Existing shared worktree changes were preserved; no project tree copy or new cache was created."
+  },
+  "coverage": [
+    "Prepared project opens without Minecraft; source ZIP/project SHA-256 uses actual file bytes, directory digest includes sorted paths and contents.",
+    "Single- and multi-structure ZIP import retain the original pack fingerprint; inspection leaves source bytes and unknown fields unchanged.",
+    "Prepared legacy layout retains processed geometry and manual placement; its seed is identified as original generation metadata.",
+    "EditorCommand, WorkspaceCommand, stale menus and a retained source placement cannot mutate or save the viewer or the underlying document.",
+    "World and independent Isolate retain their content and history across viewing and return; the start screen also has a persistent return control.",
+    "Fixed seed replay uses one immutable recipe; new variation chooses a new seed; ten busy requests start at most one generator.",
+    "Error and Stop retain the prior geometry, seed and selection; queued cancelled opening cannot reopen the viewer; owned fixture console process is reaped.",
+    "Metal frames cover 3D, Top and Isometric with a repeated rotated template; picking distinguishes instances and confirmed joints remain separate from rule possibilities.",
+    "Selection, Focus, connections and view changes share the same assembly and do not change source data."
+  ],
+  "visual_qa": {
+    "scope": "Offscreen. Native UI captures verify layout and hints; separate Metal captures verify geometry. No visible window, live focus or physical pointer acceptance is claimed.",
+    "layout_points": [
+      [
+        1040,
+        480
+      ],
+      [
+        1440,
+        900
+      ]
+    ],
+    "metal_pixels": [
+      256,
+      160
+    ],
+    "captures": [
+      {
+        "name": "jigsaw-metal-3D.png",
+        "bytes": 47107,
+        "pixels": [
+          256,
+          160
+        ],
+        "sha256": "6bfcf36989ba34aab99e39f2aae572c7595a5ec655550e9fd148011535fd5c2e"
+      },
+      {
+        "name": "jigsaw-metal-Isometric.png",
+        "bytes": 59107,
+        "pixels": [
+          256,
+          160
+        ],
+        "sha256": "63c8c3ed737ff7e1b74332804c244c54bb2bebffbc5fad168ad18267612b64a9"
+      },
+      {
+        "name": "jigsaw-metal-Top.png",
+        "bytes": 18775,
+        "pixels": [
+          256,
+          160
+        ],
+        "sha256": "c6fd6d21d38ec6092f66d26a32f98a6b2a3f7ff68e0c7a36969471a9820abe6e"
+      },
+      {
+        "name": "jigsaw-open-1040.png",
+        "bytes": 82283,
+        "pixels": [
+          2080,
+          960
+        ],
+        "sha256": "af420cec80adf0a244d7c5f61acfc224cb78dfbf2610d674e5bf8654aad1b1a6"
+      },
+      {
+        "name": "jigsaw-open-1440.png",
+        "bytes": 141570,
+        "pixels": [
+          2880,
+          1800
+        ],
+        "sha256": "ae9e14dfdf3a39c4a862d554607a6e78182b2fa005f7b6dcde2f88f86d8a8224"
+      },
+      {
+        "name": "jigsaw-viewer-1040.png",
+        "bytes": 146065,
+        "pixels": [
+          2080,
+          960
+        ],
+        "sha256": "7e28032eba277142e6ac4ba8b17d28d64ffbeca56b309518aad6503c8d8a9e6d"
+      },
+      {
+        "name": "jigsaw-viewer-1440.png",
+        "bytes": 263977,
+        "pixels": [
+          2880,
+          1800
+        ],
+        "sha256": "1e4128ea20d733cdf24da8c5ab464fb7ade265ddce6e84d4519bc3a284f0b740"
+      }
+    ],
+    "capture_retention": "Inspected reproducible PNGs were removed from /private/tmp/structura-jig08-review."
+  },
+  "resource_budget": {
+    "minimum_free_gib": 30,
+    "maximum_build_gib": 20,
+    "free_before_df": "204 GiB",
+    "free_after_df": "204 GiB",
+    "build_before_rounded_gib": 14,
+    "build_after_kib": 14407740,
+    "max_build_jobs": 2,
+    "shared_runner": true,
+    "shared_existing_caches": true,
+    "real_minecraft_processes_started": 0,
+    "downloads": 0,
+    "project_tree_copies": 0,
+    "notes": "Only small temporary fixtures and bounded console logs; successful xcresult bundles are removed by the shared runner."
+  },
+  "supporting_compilation_fixes": [
+    {
+      "file": "Modules/Engine/Voxel/Sources/StructureGeneration.swift",
+      "change": "Convert the envelope SIMD offset to BlockPosition before subtracting it; native Swift formatting."
+    },
+    {
+      "file": "Modules/Features/Editing/Composition/StructureGenerationPanel.swift",
+      "change": "Bind to the observable generation model through a local @Bindable rather than projecting through a let reference."
+    }
+  ],
+  "historical_additional_probe": {
+    "accepted_as_jigsaw_verification": false,
+    "source_sha256": "a0cd1cd1028f30af854de3dcd7ba583caa96c4d9784fb0dd168d3608891c481f",
+    "note": "Earlier broader Debug probe: 19 passed and two IsolateIndependenceTests failed on background read counters. Neither failed case opens Jigsaw; these cases were not selected for the final Jigsaw acceptance.",
+    "failures": [
+      {
+        "test": "IsolateIndependenceTests/testIsolateEditsAndSavesAfterTheSourceWorldBecomesUnavailable()",
+        "reason": "XCTAssertEqual failed: (\"1\") is not equal to (\"0\")"
+      },
+      {
+        "test": "IsolateIndependenceTests/testNegativeWorldCoordinatesBecomeLocalWhileDirtySourceAndTypedDataStayIntact()",
+        "reason": "XCTAssertEqual failed: (\"1\") is not equal to (\"0\")"
+      }
+    ]
+  },
+  "limitations": [
+    "JIG08-05 real Minecraft fixed-seed and two additional seed acceptance remains explicitly deferred.",
+    "JIG27 natural placement quality and modpack compatibility remain deferred.",
+    "Mock/protocol tests establish request lifetime and cleanup, not Minecraft assembly correctness.",
+    "No saving variations, publishing, gallery or persistent server is included."
+  ],
+  "static_verification": {
+    "command": "check --quick",
+    "pid": 96384,
+    "status": "passed",
+    "source_sha256": "ae39ac6fce237916fd1dafc02b32e7055eb619486ecd011901a53d20cdc5c5fb",
+    "sources_unchanged": true,
+    "seconds": 49.611,
+    "directory": "<PROJECT>/build/dev/runs/20261108T133013.645818Z-7f9e27",
+    "steps": [
+      {
+        "name": "repository-policy",
+        "pid": 96390,
+        "status": "passed",
+        "seconds": 0.032,
+        "log": "<PROJECT>/build/dev/runs/20261108T133013.645818Z-7f9e27/repository-policy.log"
+      },
+      {
+        "name": "source-format",
+        "pid": 96394,
+        "status": "passed",
+        "seconds": 26.176,
+        "log": "<PROJECT>/build/dev/runs/20261108T133013.645818Z-7f9e27/source-format.log"
+      },
+      {
+        "name": "architecture",
+        "pid": 97779,
+        "status": "passed",
+        "seconds": 6.572,
+        "log": "<PROJECT>/build/dev/runs/20261108T133013.645818Z-7f9e27/architecture.log"
+      },
+      {
+        "name": "module-map",
+        "pid": 97785,
+        "status": "passed",
+        "seconds": 0.128,
+        "log": "<PROJECT>/build/dev/runs/20261108T133013.645818Z-7f9e27/module-map.log"
+      },
+      {
+        "name": "tool-tests",
+        "pid": 97786,
+        "status": "passed",
+        "seconds": 16.517,
+        "log": "<PROJECT>/build/dev/runs/20261108T133013.645818Z-7f9e27/tool-tests.log"
+      }
+    ],
+    "local_document_links": "passed",
+    "diff_whitespace": "passed"
+  }
+}

@@ -1,0 +1,858 @@
+{
+  "date": "2026-11-07",
+  "status": "passed",
+  "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "working_tree_contains_preexisting_changes": true,
+  "scope": "Actual StructureSource opening and editor column preparation for the whole recorded legacy corpus, with exact block states and typed object/entity NBT preserved through internal Sponge round-trip. No GUI or Minecraft session.",
+  "corpus": {
+    "report": "legacy-opening-corpus-2026-11-07.json",
+    "report_sha256": "22ed207563dd51c61183c6921b56f6696264e1ceedabc7f995e2671357802883",
+    "report_bytes": 341156,
+    "tree": "07da22520e3c27e10ea2df23bee765b40cf2dcd8:sources/schematics-structpro",
+    "input_sha256": "fce53c17b142e6a9b6e4fdfdd1a98f150a663500058eb3459c68b93aa4fd921e",
+    "files": 2884,
+    "compressed_bytes": 49961458,
+    "opened": 2884,
+    "rejected": 0,
+    "roundtrip_mismatch": 0,
+    "seconds": 75.64031412499025,
+    "git_pid": 62256,
+    "source_sha256": "9b787916b9034fea461a6b4112f573e8d0880779d2b58932c946518a72de6bbb",
+    "unresolved_block_files": 141,
+    "recovered_unnamed_field_files": 1,
+    "unplaced_entity_files": 1,
+    "legacy_object_or_item_warning_files": 2200
+  },
+  "native": {
+    "command": [
+      "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+      "tools/minecraft/extract-legacy-states.py"
+    ],
+    "pid": 37786,
+    "exitCode": 0,
+    "seconds": 2.112158,
+    "unchanged": true,
+    "resources": {
+      "Modules/Engine/Formats/Sources/LegacyStates.json": "e803d7418384d4eed6b432da7a675ec400bfb0b7bf4f40959d55b43c065885e3",
+      "Modules/Engine/Formats/Sources/LegacyContext.json": "3638811c57b4ea76bef50fc5b8c2d3e951b3cef743ea66c6928e20f8f88f3b0a"
+    },
+    "toolSHA256": {
+      "tools/minecraft/ExtractLegacyStates.java": "3c59c37ff2217c00b2e91ed336ca0dfc3a25a7a36f904569813aed06f79f974e",
+      "tools/minecraft/extract-legacy-states.py": "085a7321a8b7b82226c41faa08d04bc38eef8671620ff9112d4ce92b71761b28"
+    },
+    "clientSHA1": "30c73b1c5da787909b2f73340419fdf13b9def88",
+    "client_version": "1.21.1",
+    "data_version": 3955,
+    "downloaded": false,
+    "client_copied": false,
+    "vanilla_numeric_states": 4048,
+    "registry_names": 254,
+    "context_cases": 161,
+    "leaf_states": 32,
+    "head_states": 120,
+    "distance_cases": 9,
+    "fixture": "Modules/Engine/Formats/Tests/Fixtures/NativeLegacyContext.json",
+    "fixture_sha256": "483bd2aa21efdee84dc56fbbe436b771e41f88e4f6b902693d9fc0f2dc0cfe72",
+    "log_excerpt": [
+      "Note: Recompile with -Xlint:unchecked for details.",
+      "4064",
+      "4048 verified legacy states",
+      "161 native context cases"
+    ]
+  },
+  "phases": {
+    "coordinate_debug": {
+      "command": "./dev test LegacyContextTests LegacyObjectNBTTests LegacyOpeningTests StructurePreservationTests",
+      "pid": 59286,
+      "status": "passed",
+      "source_sha256": "ba72cf88117d09caf83779fe6a9ecca8e2730e0f44816f8f8ab83e76a3c819b4",
+      "sources_unchanged": true,
+      "seconds": 84.193,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.LegacyContextTests|FormatsTests\\.LegacyObjectNBTTests|WorldFilesTests\\.LegacyOpeningTests|WorldFilesTests\\.StructurePreservationTests"
+          ],
+          "pid": 59295,
+          "status": "passed",
+          "seconds": 83.95,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 26,
+            "passedTests": 26,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 260408766464,
+            "build_bytes": 14159462400,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "build/dev/runs/20261107T163454.259718Z-29c81d/package-tests.log",
+          "log_sha256": "53155e72769599ddbc0e6e6470d0be80194163f99a4d52035a6e50166d1685b4",
+          "log_excerpt": [
+            "Test Suite 'AnalysisTests.xctest' passed at 2026-11-07 19:36:17.392.",
+            "\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds",
+            "Test Suite 'Selected tests' passed at 2026-11-07 19:36:17.392.",
+            "\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds"
+          ]
+        }
+      ]
+    },
+    "coordinate_release_corpus": {
+      "command": "./dev test LegacyCorpusAuditTests LegacyContextTests LegacyObjectNBTTests LegacyOpeningTests StructurePreservationTests --configuration Release",
+      "pid": 60206,
+      "status": "passed",
+      "source_sha256": "ba72cf88117d09caf83779fe6a9ecca8e2730e0f44816f8f8ab83e76a3c819b4",
+      "sources_unchanged": true,
+      "seconds": 266.105,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "FormatsTests\\.LegacyContextTests|FormatsTests\\.LegacyObjectNBTTests|WorldFilesTests\\.LegacyCorpusAuditTests|WorldFilesTests\\.LegacyOpeningTests|WorldFilesTests\\.StructurePreservationTests"
+          ],
+          "pid": 60217,
+          "status": "passed",
+          "seconds": 265.643,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 27,
+            "passedTests": 27,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 260366278656,
+            "build_bytes": 14177480704,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "build/dev/runs/20261107T163639.204459Z-945f24/package-tests.log",
+          "log_sha256": "d40866bf5c4fc1111a6b9f4b44c7068d19a289af2923f78780663b459e0de416",
+          "log_excerpt": [
+            "Test Suite 'AnalysisTests.xctest' passed at 2026-11-07 19:41:04.019.",
+            "\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds",
+            "Test Suite 'Selected tests' passed at 2026-11-07 19:41:04.019.",
+            "\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds"
+          ]
+        }
+      ]
+    },
+    "coordinate_asan": {
+      "command": "./dev test LegacyContextTests LegacyObjectNBTTests LegacyOpeningTests StructurePreservationTests --asan",
+      "pid": 60784,
+      "status": "passed",
+      "source_sha256": "ba72cf88117d09caf83779fe6a9ecca8e2730e0f44816f8f8ab83e76a3c819b4",
+      "sources_unchanged": true,
+      "seconds": 93.293,
+      "started_utc": "20261107T164210.765107Z",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.LegacyContextTests|FormatsTests\\.LegacyObjectNBTTests|WorldFilesTests\\.LegacyOpeningTests|WorldFilesTests\\.StructurePreservationTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 60793,
+          "status": "passed",
+          "seconds": 93.036,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 26,
+            "passedTests": 26,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 260367622144,
+            "build_bytes": 14178226176,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "build/dev/runs/20261107T164210.765107Z-59852b/package-tests.log",
+          "log_sha256": "b8c8e416e54f99723272151945e849bd35648ae95929691cbd4a3b4d3b7133b8",
+          "log_excerpt": [
+            "Test Suite 'AnalysisTests.xctest' passed at 2026-11-07 19:43:42.428.",
+            "\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds",
+            "Test Suite 'Selected tests' passed at 2026-11-07 19:43:42.428.",
+            "\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds"
+          ]
+        }
+      ]
+    },
+    "diagnostics_release_corpus": {
+      "command": "./dev test LegacyCorpusAuditTests LegacyOpeningTests --configuration Release",
+      "pid": 61824,
+      "status": "passed",
+      "source_sha256": "9b787916b9034fea461a6b4112f573e8d0880779d2b58932c946518a72de6bbb",
+      "sources_unchanged": true,
+      "seconds": 118.093,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "WorldFilesTests\\.LegacyCorpusAuditTests|WorldFilesTests\\.LegacyOpeningTests"
+          ],
+          "pid": 61833,
+          "status": "passed",
+          "seconds": 117.644,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 260330352640,
+            "build_bytes": 14183866368,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "build/dev/runs/20261107T164554.222595Z-085bb9/package-tests.log",
+          "log_sha256": "a0912a3405ab5bf410851ccc4004eb98a22fbf7370b278ec6ff37aaab1d7cfef",
+          "log_excerpt": [
+            "Test Suite 'AnalysisTests.xctest' passed at 2026-11-07 19:47:51.055.",
+            "\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds",
+            "Test Suite 'Selected tests' passed at 2026-11-07 19:47:51.055.",
+            "\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds"
+          ]
+        }
+      ],
+      "environment": {
+        "STRUCTURA_LEGACY_CORPUS_REPORT": "/private/tmp/structura-legacy-native-20261107/verified-corpus.json"
+      }
+    },
+    "final_diagnostics_debug": {
+      "command": "./dev test LegacyOpeningTests",
+      "pid": 62351,
+      "status": "passed",
+      "source_sha256": "b604ea55316949683bab67037e028e3eb67a91e894fed9da2a1f4b0a4915b857",
+      "sources_unchanged": true,
+      "seconds": 14.916,
+      "started_utc": "20261107T164843.862323Z",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldFilesTests\\.LegacyOpeningTests"
+          ],
+          "pid": 62358,
+          "status": "passed",
+          "seconds": 14.671,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 260326739968,
+            "build_bytes": 14183931904,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "build/dev/runs/20261107T164843.862323Z-85c33a/package-tests.log",
+          "log_sha256": "d5b0297dc9735b0300dc375e8264dc9e0658ddbc3cb2aae1fc8d3385124c0823",
+          "log_excerpt": [
+            "Test Suite 'AnalysisTests.xctest' passed at 2026-11-07 19:48:57.753.",
+            "\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds",
+            "Test Suite 'Selected tests' passed at 2026-11-07 19:48:57.753.",
+            "\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds"
+          ]
+        }
+      ]
+    },
+    "final_quick": {
+      "pid": 62833,
+      "status": "passed",
+      "source_sha256": "b604ea55316949683bab67037e028e3eb67a91e894fed9da2a1f4b0a4915b857",
+      "sources_unchanged": true,
+      "seconds": 47.735,
+      "command": "./dev check --quick",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "pid": 62839,
+          "status": "passed",
+          "seconds": 0.032,
+          "exit_code": 0,
+          "tests": null,
+          "log": "build/dev/runs/20261107T165009.792879Z-72bc96/repository-policy.log",
+          "log_sha256": "581a846da7c20b8c68615ece84d8cff8597fc00bf0d340c76b49788fcb983d53",
+          "log_excerpt": [
+            "Repository artifact budget passed"
+          ]
+        },
+        {
+          "name": "swift-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "pid": 62843,
+          "status": "passed",
+          "seconds": 24.589,
+          "exit_code": 0,
+          "tests": null,
+          "log": "build/dev/runs/20261107T165009.792879Z-72bc96/swift-format.log",
+          "log_sha256": "d2be1efe6ab6884ebebf57fcf7225d7a2a5350e52881726d415417f810645bde",
+          "log_excerpt": [
+            "Swift formatting: 1320 changed files checked"
+          ]
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "pid": 64191,
+          "status": "passed",
+          "seconds": 6.533,
+          "exit_code": 0,
+          "tests": null,
+          "log": "build/dev/runs/20261107T165009.792879Z-72bc96/architecture.log",
+          "log_sha256": "50b1c60cc04f58dbf7778180b76be9e89c949657a3109bdf3c6a1e57e5a2ac98",
+          "log_excerpt": [
+            "Architecture boundaries passed for 761 Swift files; 0 known references, 0 cyclic groups"
+          ]
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "pid": 64192,
+          "status": "passed",
+          "seconds": 0.186,
+          "exit_code": 0,
+          "tests": null,
+          "log": "build/dev/runs/20261107T165009.792879Z-72bc96/module-map.log",
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "log_excerpt": []
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "pid": 64195,
+          "status": "passed",
+          "seconds": 16.187,
+          "exit_code": 0,
+          "tests": null,
+          "log": "build/dev/runs/20261107T165009.792879Z-72bc96/tool-tests.log",
+          "log_sha256": "ebc8c75882df555b6a812261e9e775f28d401034e6ffbc494a6ab975b3c92b7a",
+          "log_excerpt": [
+            "----------------------------------------------------------------------",
+            "Ran 228 tests in 16.098s",
+            "",
+            "OK"
+          ]
+        }
+      ]
+    }
+  },
+  "prior_shared_regressions": {
+    "evidence": "architecture-boundaries-2026-11-07.json",
+    "scope": "Shared stable snapshot before the final coordinate and external-entity fixes; those fixes were verified by the dedicated phases above.",
+    "phases": {
+      "debug": {
+        "command": "./dev test MapsCore RasterInputTests SurfaceCornerTests SurfaceMaterialFlowTests MapMiniViewportTests MapHitBoundaryTests MapCoverageTests ProjectionTests ModelInspectionTests/testGrassOverlayKeepsItsOwnLayerInTerrainCachePreviewAndEveryProjection InputBoundaryTests/testRasterRejectsInvalidDataAndClipsFarAwayGeometryBeforeIntegerConversion PreparedPreviewLifetimeTests PreviewCommandFailureTests PlacementBodyTests PlacementBodyRenderingTests TrackpadRotationTests AcceptedPreviewHandoffTests HistoryInspectionTests IsolationBoundaryTests DoubleChestPreviewTests EditingCancellationTests EditorInteractionHistoryTests SelectivePlayerHistoryTests DocumentHistoryTests BlockRenderRulesTests ItemVisualModelTests WorldHeightTests EndCrystalModelTests EntityHeadPoseTests ArticulatedHeadTests NativeEntityLayerTests ArmadilloPoseTests LivingRootPoseTests CamelPoseTests WolfTailPoseTests RendererScaleTests ShulkerPoseTests LegacyContextTests LegacyNBTRecoveryTests LegacyObjectNBTTests LegacySchematicEncodingTests NBTStructureReaderTests NBTListRecordsTests NBTPreservationTests NBTUnicodeRoundTripTests LegacyOpeningTests LegacyPlaceholderTests StructurePreservationTests SectionBiomeTests MigrationCompletionTests",
+        "pid": 53277,
+        "status": "passed",
+        "source_sha256": "6d182039a8d711ce1a316a2f4eb8c5831d3752812b5c47fcaae47c2e880b5be2",
+        "sources_unchanged": true,
+        "seconds": 58.002,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug",
+              "--configuration",
+              "debug",
+              "--filter",
+              "AssetsTests\\.BlockRenderRulesTests|AssetsTests\\.ItemVisualModelTests|AssetsTests\\.LegacyPlaceholderTests|FormatsTests\\.LegacyContextTests|FormatsTests\\.LegacyNBTRecoveryTests|FormatsTests\\.LegacyObjectNBTTests|FormatsTests\\.LegacySchematicEncodingTests|FormatsTests\\.NBTListRecordsTests|FormatsTests\\.NBTPreservationTests|FormatsTests\\.NBTStructureReaderTests|FormatsTests\\.NBTUnicodeRoundTripTests|MapsCoreTests|MeshingTests\\.ArmadilloPoseTests|MeshingTests\\.ArticulatedHeadTests|MeshingTests\\.CamelPoseTests|MeshingTests\\.EndCrystalModelTests|MeshingTests\\.EntityHeadPoseTests|MeshingTests\\.LivingRootPoseTests|MeshingTests\\.NativeEntityLayerTests|MeshingTests\\.RasterInputTests|MeshingTests\\.RendererScaleTests|MeshingTests\\.ShulkerPoseTests|MeshingTests\\.SurfaceCornerTests|MeshingTests\\.SurfaceMaterialFlowTests|MeshingTests\\.WolfTailPoseTests|WorldFilesTests\\.LegacyOpeningTests|WorldFilesTests\\.SectionBiomeTests|WorldFilesTests\\.StructurePreservationTests"
+            ],
+            "pid": 53286,
+            "status": "passed",
+            "seconds": 34.406,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 145,
+              "passedTests": 145,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "storage": {
+              "free_bytes": 260154658816,
+              "build_bytes": 14415110144,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "log": "build/dev/runs/20261107T160541.640057Z-f2583d/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261107T160541.640057Z-f2583d/debug.xcresult",
+              "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+              "-only-testing:StructuraTests/DocumentHistoryTests",
+              "-only-testing:StructuraTests/DoubleChestPreviewTests",
+              "-only-testing:StructuraTests/EditingCancellationTests",
+              "-only-testing:StructuraTests/EditorInteractionHistoryTests",
+              "-only-testing:StructuraTests/HistoryInspectionTests",
+              "-only-testing:StructuraTests/InputBoundaryTests/testRasterRejectsInvalidDataAndClipsFarAwayGeometryBeforeIntegerConversion",
+              "-only-testing:StructuraTests/IsolationBoundaryTests",
+              "-only-testing:StructuraTests/MapCoverageTests",
+              "-only-testing:StructuraTests/MapHitBoundaryTests",
+              "-only-testing:StructuraTests/MapMiniViewportTests",
+              "-only-testing:StructuraTests/MigrationCompletionTests",
+              "-only-testing:StructuraTests/ModelInspectionTests/testGrassOverlayKeepsItsOwnLayerInTerrainCachePreviewAndEveryProjection",
+              "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+              "-only-testing:StructuraTests/PlacementBodyTests",
+              "-only-testing:StructuraTests/PreparedPreviewLifetimeTests",
+              "-only-testing:StructuraTests/PreviewCommandFailureTests",
+              "-only-testing:StructuraTests/ProjectionTests",
+              "-only-testing:StructuraTests/SelectivePlayerHistoryTests",
+              "-only-testing:StructuraTests/TrackpadRotationTests",
+              "-only-testing:StructuraTests/WorldHeightTests",
+              "test"
+            ],
+            "pid": 53544,
+            "status": "passed",
+            "seconds": 23.291,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 101,
+              "passedTests": 101,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "storage": {
+              "free_bytes": 260154564608,
+              "build_bytes": 14415171584,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "log": "build/dev/runs/20261107T160541.640057Z-f2583d/tests.log"
+          }
+        ]
+      },
+      "release": {
+        "command": "./dev test MapsCore RasterInputTests SurfaceCornerTests SurfaceMaterialFlowTests MapMiniViewportTests MapHitBoundaryTests MapCoverageTests ProjectionTests ModelInspectionTests/testGrassOverlayKeepsItsOwnLayerInTerrainCachePreviewAndEveryProjection InputBoundaryTests/testRasterRejectsInvalidDataAndClipsFarAwayGeometryBeforeIntegerConversion PreparedPreviewLifetimeTests PreviewCommandFailureTests PlacementBodyTests PlacementBodyRenderingTests TrackpadRotationTests AcceptedPreviewHandoffTests HistoryInspectionTests IsolationBoundaryTests DoubleChestPreviewTests EditingCancellationTests EditorInteractionHistoryTests SelectivePlayerHistoryTests DocumentHistoryTests BlockRenderRulesTests ItemVisualModelTests WorldHeightTests EndCrystalModelTests EntityHeadPoseTests ArticulatedHeadTests NativeEntityLayerTests ArmadilloPoseTests LivingRootPoseTests CamelPoseTests WolfTailPoseTests RendererScaleTests ShulkerPoseTests LegacyContextTests LegacyNBTRecoveryTests LegacyObjectNBTTests LegacySchematicEncodingTests NBTStructureReaderTests NBTListRecordsTests NBTPreservationTests NBTUnicodeRoundTripTests LegacyOpeningTests LegacyPlaceholderTests StructurePreservationTests SectionBiomeTests MigrationCompletionTests --configuration Release",
+        "pid": 53651,
+        "status": "passed",
+        "source_sha256": "6d182039a8d711ce1a316a2f4eb8c5831d3752812b5c47fcaae47c2e880b5be2",
+        "sources_unchanged": true,
+        "seconds": 137.26,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-release",
+              "--configuration",
+              "release",
+              "--filter",
+              "AssetsTests\\.BlockRenderRulesTests|AssetsTests\\.ItemVisualModelTests|AssetsTests\\.LegacyPlaceholderTests|FormatsTests\\.LegacyContextTests|FormatsTests\\.LegacyNBTRecoveryTests|FormatsTests\\.LegacyObjectNBTTests|FormatsTests\\.LegacySchematicEncodingTests|FormatsTests\\.NBTListRecordsTests|FormatsTests\\.NBTPreservationTests|FormatsTests\\.NBTStructureReaderTests|FormatsTests\\.NBTUnicodeRoundTripTests|MapsCoreTests|MeshingTests\\.ArmadilloPoseTests|MeshingTests\\.ArticulatedHeadTests|MeshingTests\\.CamelPoseTests|MeshingTests\\.EndCrystalModelTests|MeshingTests\\.EntityHeadPoseTests|MeshingTests\\.LivingRootPoseTests|MeshingTests\\.NativeEntityLayerTests|MeshingTests\\.RasterInputTests|MeshingTests\\.RendererScaleTests|MeshingTests\\.ShulkerPoseTests|MeshingTests\\.SurfaceCornerTests|MeshingTests\\.SurfaceMaterialFlowTests|MeshingTests\\.WolfTailPoseTests|WorldFilesTests\\.LegacyOpeningTests|WorldFilesTests\\.SectionBiomeTests|WorldFilesTests\\.StructurePreservationTests"
+            ],
+            "pid": 53660,
+            "status": "passed",
+            "seconds": 10.305,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 145,
+              "passedTests": 145,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "storage": {
+              "free_bytes": 260242673664,
+              "build_bytes": 14327791616,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "log": "build/dev/runs/20261107T160711.687348Z-8ab6cd/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/release",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261107T160711.687348Z-8ab6cd/release.xcresult",
+              "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+              "-only-testing:StructuraTests/DocumentHistoryTests",
+              "-only-testing:StructuraTests/DoubleChestPreviewTests",
+              "-only-testing:StructuraTests/EditingCancellationTests",
+              "-only-testing:StructuraTests/EditorInteractionHistoryTests",
+              "-only-testing:StructuraTests/HistoryInspectionTests",
+              "-only-testing:StructuraTests/InputBoundaryTests/testRasterRejectsInvalidDataAndClipsFarAwayGeometryBeforeIntegerConversion",
+              "-only-testing:StructuraTests/IsolationBoundaryTests",
+              "-only-testing:StructuraTests/MapCoverageTests",
+              "-only-testing:StructuraTests/MapHitBoundaryTests",
+              "-only-testing:StructuraTests/MapMiniViewportTests",
+              "-only-testing:StructuraTests/MigrationCompletionTests",
+              "-only-testing:StructuraTests/ModelInspectionTests/testGrassOverlayKeepsItsOwnLayerInTerrainCachePreviewAndEveryProjection",
+              "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+              "-only-testing:StructuraTests/PlacementBodyTests",
+              "-only-testing:StructuraTests/PreparedPreviewLifetimeTests",
+              "-only-testing:StructuraTests/PreviewCommandFailureTests",
+              "-only-testing:StructuraTests/ProjectionTests",
+              "-only-testing:StructuraTests/SelectivePlayerHistoryTests",
+              "-only-testing:StructuraTests/TrackpadRotationTests",
+              "-only-testing:StructuraTests/WorldHeightTests",
+              "test"
+            ],
+            "pid": 53796,
+            "status": "passed",
+            "seconds": 126.588,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 101,
+              "passedTests": 101,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "storage": {
+              "free_bytes": 260242546688,
+              "build_bytes": 14327853056,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "log": "build/dev/runs/20261107T160711.687348Z-8ab6cd/tests.log"
+          }
+        ]
+      },
+      "asan": {
+        "command": "./dev test MapsCore PreparedPreviewLifetimeTests EditingCancellationTests MapHitBoundaryTests LegacyContextTests LegacyNBTRecoveryTests LegacyObjectNBTTests LegacySchematicEncodingTests NBTStructureReaderTests NBTListRecordsTests NBTPreservationTests NBTUnicodeRoundTripTests LegacyOpeningTests LegacyPlaceholderTests StructurePreservationTests SectionBiomeTests MigrationCompletionTests --asan",
+        "pid": 54000,
+        "status": "passed",
+        "source_sha256": "6d182039a8d711ce1a316a2f4eb8c5831d3752812b5c47fcaae47c2e880b5be2",
+        "sources_unchanged": true,
+        "seconds": 75.333,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug-asan",
+              "--configuration",
+              "debug",
+              "--filter",
+              "AssetsTests\\.LegacyPlaceholderTests|FormatsTests\\.LegacyContextTests|FormatsTests\\.LegacyNBTRecoveryTests|FormatsTests\\.LegacyObjectNBTTests|FormatsTests\\.LegacySchematicEncodingTests|FormatsTests\\.NBTListRecordsTests|FormatsTests\\.NBTPreservationTests|FormatsTests\\.NBTStructureReaderTests|FormatsTests\\.NBTUnicodeRoundTripTests|MapsCoreTests|WorldFilesTests\\.LegacyOpeningTests|WorldFilesTests\\.SectionBiomeTests|WorldFilesTests\\.StructurePreservationTests",
+              "--sanitize",
+              "address"
+            ],
+            "pid": 54009,
+            "status": "passed",
+            "seconds": 53.725,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 78,
+              "passedTests": 78,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "storage": {
+              "free_bytes": 260239962112,
+              "build_bytes": 14327488512,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "log": "build/dev/runs/20261107T160943.586404Z-11f949/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug-asan",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-enableAddressSanitizer",
+              "YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261107T160943.586404Z-11f949/debug-asan.xcresult",
+              "-only-testing:StructuraTests/EditingCancellationTests",
+              "-only-testing:StructuraTests/MapHitBoundaryTests",
+              "-only-testing:StructuraTests/MigrationCompletionTests",
+              "-only-testing:StructuraTests/PreparedPreviewLifetimeTests",
+              "test"
+            ],
+            "pid": 54415,
+            "status": "passed",
+            "seconds": 21.291,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 23,
+              "passedTests": 23,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "storage": {
+              "free_bytes": 260239781888,
+              "build_bytes": 14327525376,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "log": "build/dev/runs/20261107T160943.586404Z-11f949/tests.log"
+          }
+        ]
+      }
+    }
+  },
+  "final_source_change": "After the last full corpus pass, the warning-record list was restricted to raw Alpha roots plus normalized records, avoiding a second traversal of modern block lists. Alpha behavior is identical; the final targeted Debug phase passed. The ASan phase predates only this diagnostic list assembly and its regression test.",
+  "source_files_sha256": {
+    "Modules/Engine/Assets/Tests/LegacyPlaceholderTests.swift": "384c11ae1ce88d30ae84770af81135c9bbe1c3e7f465bdf529ea32aeabcb4ffb",
+    "Modules/Engine/Formats/Sources/LegacyBlockContext.swift": "f01d2428297e257e625cecec07469138aeb470f3bfd95e18c98bdfd53b8ba3ed",
+    "Modules/Engine/Formats/Sources/LegacyObjectNBT.swift": "6317113c37b0346d28a7574b1bd2dc6e879689ae3fccaafce6cf4acf48c39b81",
+    "Modules/Engine/Formats/Sources/LegacySchematic.swift": "d69450d795e3e304ec6da3ff41aa97a5785890bf33f1a0efff8202f009a76d62",
+    "Modules/Engine/Formats/Sources/NBTReader.swift": "f8e46e084646ab020bf45d17bf0f06334474b16cca66b060ac70682a11cfc812",
+    "Modules/Engine/Formats/Sources/NBTWriter.swift": "4e094bc0791a6a11d1a83f3005d3a43c2c773737bc59a42428c2de66b051de1b",
+    "Modules/Engine/Formats/Sources/StructureFormat.swift": "28e92fbaeaff73d67181d1fb80bf1db80bfb0b40901ecb6c305c06da34dda29d",
+    "Modules/Engine/Formats/Tests/Fixtures/NativeLegacyContext.json": "483bd2aa21efdee84dc56fbbe436b771e41f88e4f6b902693d9fc0f2dc0cfe72",
+    "Modules/Engine/Formats/Tests/LegacyContextTests.swift": "ac4d88086a7e1301cda0e98c7ffe00a910c0260096135a1809cbd5703b1c6298",
+    "Modules/Engine/Formats/Tests/LegacyNBTRecoveryTests.swift": "bbf9ad0d8397f2a5befa7ed932b7937f35e2eadfddc2865aaeec7d2f8c1510d2",
+    "Modules/Engine/Formats/Tests/LegacyObjectNBTTests.swift": "85779643d2eb460a2e9f9c11feeab729aa94968513a1d77235f96fb4ab191935",
+    "Modules/Engine/Formats/Tests/LegacySchematicEncodingTests.swift": "ba34e174da24570e01bf4531567222b0ed77b4cc84ea882e65e877fd7ffda48f",
+    "Modules/Engine/Voxel/Sources/ClipboardCapture.swift": "92972baf66951c3693c3d851bb1dc2da9882b1bc09660899d91c8466f77f0930",
+    "Modules/Engine/Voxel/Sources/ClipboardColumns.swift": "f2c11308902bc082f7aab98884489066c17d5051862a06a794bca3d521e6d9fd",
+    "Modules/Engine/WorldFiles/Sources/AnvilGrowth.swift": "3c98ac78ef55d8ea2a0a04ddbde566cccb53ec31c5117650f6c3628019a7c576",
+    "Modules/Engine/WorldFiles/Sources/AnvilWriter.swift": "58b7eff74bcb9730ee95df7e321b3d300f19b9500918a65c82dff1081584a780",
+    "Modules/Engine/WorldFiles/Sources/DocumentOpening.swift": "b9933a39bbbf9f97485ec9ec63da41dfa75caececb7aa0693846a530f9017134",
+    "Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift": "508c198d7668cf459a912768016995e874df7c4dda380cc01e821f5213b27d16",
+    "Modules/Engine/WorldFiles/Sources/StructureConversion.swift": "835143c3ee0352e54924ec5ef6b5debeeeeb1ea892d046866b2f5b98a739bdce",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "3a708c10278cffb7ee6113df9fb9aae6937670a40922a1d590a60a67a0f92a37",
+    "Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift": "34bf3fb912712c0dac1d4a9a1f2a360945f85750974e9ffa55a8c3f7bc46244c",
+    "Modules/Engine/WorldFiles/Tests/LegacyCorpusAuditTests.swift": "72c19b8d04e23715752cceac7c23d44156610730adfedbcd23430c77c9fa3e47",
+    "Modules/Engine/WorldFiles/Tests/LegacyOpeningTests.swift": "ed1d0597bd701d231632da682cb63dff6c83dc3b51c7e2df724f06fd408c2ee3",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "41251a1b56967635643bac0784e970d15df0a48ae07a0e85699fe1856d05bf5c",
+    "Modules/Shell/Tests/MigrationCompletionTests.swift": "e213bc4f62be22983cbabdc14a06c66347b4ee77278670ec033bc4ce886e039c",
+    "Modules/Engine/Formats/Sources/LegacyStates.json": "e803d7418384d4eed6b432da7a675ec400bfb0b7bf4f40959d55b43c065885e3",
+    "Modules/Engine/Formats/Sources/LegacyContext.json": "3638811c57b4ea76bef50fc5b8c2d3e951b3cef743ea66c6928e20f8f88f3b0a",
+    "Modules/Package.swift": "451f0bb088045a9bf9394fced89eaf43fcdfa870d2e910788362db6b9afffe19",
+    "tools/minecraft/ExtractLegacyStates.java": "3c59c37ff2217c00b2e91ed336ca0dfc3a25a7a36f904569813aed06f79f974e",
+    "tools/minecraft/extract-legacy-states.py": "085a7321a8b7b82226c41faa08d04bc38eef8671620ff9112d4ce92b71761b28"
+  },
+  "development_observations": {
+    "first_source_corpus": {
+      "run": "20261107T161310.734037Z-0d72ab",
+      "opened": 2800,
+      "rejected": 84,
+      "outside_voxel_bounds": 83,
+      "nonfinite_entity_positions": 1,
+      "seconds": 72.49422845838126,
+      "resolved_by": [
+        "WEOrigin group normalization when the entire group fits",
+        "mixed item-frame coordinate correction",
+        "actual entity-only columns outside the voxel bounds",
+        "protected typed records for unusable positions"
+      ]
+    },
+    "debug_full_corpus": {
+      "runner_pid": 33761,
+      "swift_pid": 33771,
+      "xctest_pid": 34608,
+      "seconds": 711.464,
+      "result": "Interrupted intentionally; full corpus moved to Release. Remaining owned XCTest was terminated separately. No completed result claimed."
+    },
+    "earlier_compile": {
+      "run": "20261107T140528.391137Z-70353d",
+      "runner_pid": 32836,
+      "result": "Failed while another coordinated source change was in progress; not accepted as a final check."
+    }
+  },
+  "limitations": [
+    "141 files contain unresolved numeric states retained with their original identity and visible placeholders; no silent air replacement.",
+    "Unusable entity positions and repeated unnamed NBT fields retain typed original records; Issues are visible and game output is refused.",
+    "2200 files carry a legacy object/item migration warning; opening does not certify full modern Minecraft migration.",
+    "Full item/entity schema migration, absent mod resources, placement after Minecraft ticks and manual artistic checks are outside this acceptance."
+  ],
+  "future_work": {
+    "plan": "../docs/product/terrain-and-bubble.md",
+    "decision": "../docs/decisions/0464-terrain-and-fitted-bubble-plan.md",
+    "queue": "GEO07",
+    "status": "planned; no generators implemented in this block"
+  },
+  "user_sources_modified": false,
+  "original_worlds_modified": false,
+  "collection_extracted": false,
+  "downloads": false,
+  "manual_actions_performed": false,
+  "verification_policy": "One shared build cache and runner, two build jobs; final corpus in Release, ASan limited to targeted cases. No new archives or full project copies.",
+  "resources": {
+    "free_bytes_after_checks": 260096000000,
+    "build_bytes_after_checks": 14184050688,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480,
+    "owned_temporary_directory_removed": "/private/tmp/structura-legacy-native-20261107",
+    "shared_working_caches_retained": true
+  }
+}

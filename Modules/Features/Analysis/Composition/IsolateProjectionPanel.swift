@@ -8,15 +8,16 @@ import WorldModel
 struct IsolateProjectionPanel: View {
     @Bindable var projections: ProjectionSession
     let height: CGFloat
+    var width = Appearance.panelWidth
     var active = true
-    @State private var viewports: [MapProjection: ProjectionViewport] = [:]
+    @State private var viewports: [OrthographicProjection: ProjectionViewport] = [:]
     private var bounds: BlockSelection? { projections.requestedBounds }
 
     private let layers: [(ProjectionLayers, String, Color, String)] = [
-        (.cavern, "Cavern", .blue, "Show the outer space reserved around the structure, cropped at its ground level."),
-        (.envelope, "Envelope", .purple, "Show the closed shell around the structure, including enclosed empty space."),
-        (.aura, "Aura", .cyan, "Show the narrow clearance outside the envelope."),
-        (.ground, "Ground", .orange, "Show the inferred local ground level in the side views."),
+        (.envelope, "Envelope", .purple, "Fill protected space with violet fog while keeping the structure visible."),
+        (.aura, "Aura", .cyan, "Show the narrow clearance outside the envelope as cyan fog."),
+        (.cavern, "Cavern", .blue, "Show the reserved exterior space as blue fog, cropped at its ground level."),
+        (.ground, "Ground", .orange, "Show the inferred local ground level."),
     ]
 
     var body: some View {
@@ -29,6 +30,8 @@ struct IsolateProjectionPanel: View {
                     }
                 }
             }
+            densityControl
+            sectionControls
             let columns = height < 640 ? 3 : 2
             VStack(spacing: Appearance.grid) {
                 ForEach(0..<(6 / columns), id: \.self) { row in
@@ -44,7 +47,7 @@ struct IsolateProjectionPanel: View {
                     .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
             }.frame(height: 40).hoverHint(note).accessibilityLabel(note)
         }
-        .padding(Appearance.panelPadding).frame(width: Appearance.panelWidth, height: height)
+        .padding(Appearance.panelPadding).frame(width: width, height: height)
         .background(Appearance.paper).overlay(alignment: .leading) { Rectangle().fill(Appearance.muted).frame(width: 1) }
         .onAppear {
             projections.mode = .sides
@@ -52,17 +55,118 @@ struct IsolateProjectionPanel: View {
         }
         .onChange(of: active) { _, value in
             projections.shown = value
-            if !value { projections.cancel() }
         }
         .onDisappear {
             projections.shown = false
-            projections.cancel()
         }
+        .onChange(of: bounds) { _, _ in
+            guard let section = projections.section else { return }
+            guard let range = sectionRange(axis: section.axis) else {
+                projections.section = sectionAxes.first.flatMap { centeredSection(axis: $0) }
+                return
+            }
+            var value = section
+            value.position = min(range.upperBound, max(range.lowerBound, value.position))
+            projections.section = value
+        }
+    }
+
+    private var densityControl: some View {
+        HStack(spacing: Appearance.grid) {
+            Text("Volume fog")
+            Slider(value: $projections.volumeDensity, in: VolumeOverlay.densityRange, step: 0.01)
+                .accessibilityLabel("Volume fog")
+                .accessibilityValue("\(Int((projections.volumeDensity * 100).rounded())) percent")
+                .accessibilityIdentifier("volumeFogDensity")
+            Text("\(Int((projections.volumeDensity * 100).rounded()))%")
+                .monospacedDigit().frame(width: 36, alignment: .trailing).accessibilityHidden(true)
+        }
+        .frame(height: Appearance.controlHeight)
+        .hoverHint("Volume fog\nAdjust the colored Envelope, Aura and Cavern fog in the 3D scene. The six side images keep their fixed colors.")
+        .disabled(
+            reason: layersUnavailable ?? (projections.layers.isDisjoint(with: .volumes) ? "Enable Envelope, Aura or Cavern first. Ground has no fog." : nil))
+    }
+
+    private var sectionControls: some View {
+        VStack(spacing: Appearance.grid) {
+            HStack(spacing: Appearance.grid) {
+                Toggle(
+                    "Cutaway",
+                    isOn: Binding(
+                        get: { projections.section != nil },
+                        set: { projections.section = $0 ? centeredSection(axis: sectionAxes.contains(1) ? 1 : sectionAxes.first ?? 1) : nil })
+                )
+                .accessibilityIdentifier("volumeCutaway")
+                .hoverHint(
+                    "3D cutaway\nHide one side of the structure at an internal block boundary to look inside. This changes the 3D view only; blocks, entities and saved data stay unchanged."
+                )
+                .disabled(reason: projections.section == nil ? sectionUnavailable : nil)
+                Spacer(minLength: Appearance.grid)
+                Toggle("Contours", isOn: $projections.volumeContours)
+                    .hoverHint("Volume contours\nAdd exact visible boundaries and faint dashed contours behind the structure.")
+                    .disabled(
+                        reason: projections.volumeContours
+                            ? nil : layersUnavailable ?? (projections.layers.isDisjoint(with: .volumes) ? "Enable Envelope, Aura or Cavern first." : nil))
+            }
+            if let section = projections.section, let range = sectionRange(axis: section.axis) {
+                HStack(spacing: Appearance.grid) {
+                    PixelChoiceMenu(
+                        selection: Binding(get: { section.axis }, set: { projections.section = centeredSection(axis: $0) }),
+                        values: sectionAxes, label: { ["X", "Y", "Z"][$0] }
+                    ).frame(width: 48).accessibilityLabel("Cutaway axis")
+                        .hoverHint("Cutaway axis\nChoose an axis with at least two block layers. The cut stays between blocks.")
+                    if range.lowerBound < range.upperBound {
+                        Slider(
+                            value: Binding(
+                                get: { Double(min(range.upperBound, max(range.lowerBound, section.position))) },
+                                set: { projections.section = VolumeSection(axis: section.axis, position: Int($0.rounded()), reversed: section.reversed) }),
+                            in: Double(range.lowerBound)...Double(range.upperBound), step: 1
+                        )
+                        .accessibilityLabel("Cutaway boundary").accessibilityValue(sectionDescription(section))
+                        .hoverHint("Cutaway boundary · blocks\n" + sectionDescription(section) + ". Move the plane between whole block layers.")
+                    } else {
+                        Spacer(minLength: 0)
+                    }
+                    Text(sectionDescription(section)).monospacedDigit().fixedSize()
+                        .hoverHint("Visible side of the 3D cutaway\n" + sectionDescription(section) + ". Coordinates are local block boundaries.")
+                    IconActionButton(
+                        "arrow.left.arrow.right", title: "Flip section", detail: "Keep the other side of the section plane. The document stays unchanged."
+                    ) {
+                        var value = section
+                        value.reversed.toggle()
+                        projections.section = value
+                    }
+                }.frame(height: Appearance.controlHeight)
+            }
+        }
+    }
+
+    private func centeredSection(axis: Int) -> VolumeSection? {
+        guard let bounds, sectionRange(axis: axis) != nil else { return nil }
+        let lower = [bounds.lower.x, bounds.lower.y, bounds.lower.z][axis]
+        return VolumeSection(axis: axis, position: lower + bounds.dimensions[axis] / 2, reversed: projections.section?.reversed ?? false)
+    }
+
+    private var sectionAxes: [Int] {
+        (0..<3).filter { sectionRange(axis: $0) != nil }
+    }
+
+    private func sectionRange(axis: Int) -> ClosedRange<Int>? {
+        guard let bounds, (0..<3).contains(axis), bounds.dimensions[axis] > 1 else { return nil }
+        return ([bounds.lower.x, bounds.lower.y, bounds.lower.z][axis] + 1)...[bounds.upper.x, bounds.upper.y, bounds.upper.z][axis]
+    }
+
+    private var sectionUnavailable: String? {
+        layersUnavailable ?? (sectionAxes.isEmpty ? "A cutaway needs at least two block layers along one axis." : nil)
+    }
+
+    private func sectionDescription(_ section: VolumeSection) -> String {
+        "Keep \(["X", "Y", "Z"][section.axis]) \(section.reversed ? "≥" : "<") \(section.position)"
     }
 
     private var header: some View {
         HStack(spacing: Appearance.grid) {
-            Text("Six sides").lineLimit(1)
+            Text("3D & six sides").lineLimit(1)
             Spacer(minLength: 0)
             if projections.running { ProgressView().controlSize(.mini) }
             if let dimensions = bounds?.dimensions {
@@ -92,8 +196,8 @@ struct IsolateProjectionPanel: View {
                 Rectangle().fill(color).frame(width: 5, height: 12)
                 Text(title).lineLimit(1)
             }.frame(maxWidth: .infinity, alignment: .leading)
-        }.disabled(reason != nil && !projections.layers.contains(layer))
-            .hoverHint(title + "\n" + (reason ?? detail)).accessibilityLabel(title).accessibilityHint(reason ?? detail)
+        }.hoverHint(title + "\n" + detail + " Applies to the 3D scene and all six views.").accessibilityLabel(title)
+            .disabled(reason: projections.layers.contains(layer) ? nil : reason)
     }
 
     private var layersUnavailable: String? {
@@ -110,11 +214,14 @@ struct IsolateProjectionPanel: View {
         if projections.composition?.blocks == 0, projections.composition?.entities == 0 {
             return "This Isolate is empty. Add blocks or entities to see its shape."
         }
+        if projections.composition?.blocks == 0 {
+            return "Volume layers need blocks. The six views show all entities in this structure."
+        }
         if !projections.status.isEmpty { return projections.status }
         return "Six sides of the whole Isolate · Drag to pan · Wheel or pinch to zoom."
     }
 
-    private func projection(_ side: MapProjection) -> some View {
+    private func projection(_ side: OrthographicProjection) -> some View {
         let sheet = projections.sheet
         let images = projections.images
         return VStack(spacing: 0) {
@@ -144,7 +251,7 @@ struct IsolateProjectionPanel: View {
         }.frame(maxWidth: .infinity, maxHeight: .infinity).border(Appearance.muted, width: 1)
     }
 
-    private func resize(_ side: MapProjection, image: SIMD2<Int>, size: CGSize) {
+    private func resize(_ side: OrthographicProjection, image: SIMD2<Int>, size: CGSize) {
         let available = SIMD2<Double>(size.width, size.height)
         var state = viewports[side, default: ProjectionViewport()]
         state.resize(image: image, in: available)

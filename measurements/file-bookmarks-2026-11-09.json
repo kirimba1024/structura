@@ -1,0 +1,400 @@
+{
+  "date": "2026-11-09",
+  "block": "RAILS06-06 — persistent file bookmarks",
+  "status": "passed",
+  "base_head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "decision": "docs/decisions/0497-persistent-file-bookmarks.md",
+  "implementation": [
+    "Persist URL and Foundation bookmark for recent worlds, client, resource packs and collection.",
+    "Resolve without UI or mounting volumes, update stale bookmark and moved path, migrate legacy URL/path encodings.",
+    "Keep unavailable recent worlds and offer Locate with cancellable explicit path selection.",
+    "Keep all paths and pack order when bookmarks exceed the existing 64 KiB preference budget.",
+    "Memory-only preferences create no bookmarks; document source checks and explicit opening remain unchanged."
+  ],
+  "snapshot": {
+    "patch": {
+      "path": "measurements/file-bookmarks-2026-11-09.patch",
+      "bytes": 118334,
+      "sha256": "54fde8cb0c950d7b5dc9f3740eb7a524e23a92b49325ef65540a9fce9f1c9479"
+    },
+    "scope": "Current worktree diff of touched source paths against HEAD includes pre-existing uncommitted edits. Before hashes distinguish the inherited baseline; unrelated paths were not staged, committed or overwritten.",
+    "files": [
+      {
+        "path": "Modules/Shell/Sources/App/WorkspacePreferences.swift",
+        "before": "847dccd80ef9e4f4aef4509012c8a4e86b9deca50c946d19ba4f8d6059855fdc",
+        "sha256": "5fddc18126737b9393e4a502e2258d0cf22565e61a5c07d7c8b12f54acecfe6f"
+      },
+      {
+        "path": "Modules/Shell/Sources/App/WorkspaceFileReference.swift",
+        "sha256": "7cb786f77bd1c76608af167e54148b192df4336540de2eb384c2e6810d0f990a"
+      },
+      {
+        "path": "Modules/Engine/WorldFiles/Sources/WorldLocations.swift",
+        "before": "e1624b0f63b8a2ed4dcb45451c3da947f96d2f9f7da9b19fa3551c662167d262",
+        "sha256": "9940b656861cf8aa16a244a5b4f7b40de702914bc5dbc5dde31847f53fe4dcd2"
+      },
+      {
+        "path": "Modules/Engine/WorldFiles/Tests/WorldLocationsTests.swift",
+        "sha256": "71aa8ad27f6b228f45d93e43b658e0f8ec8ec1f6fb492ae24b47a379ea6641f1"
+      },
+      {
+        "path": "Modules/Shell/Sources/App/DocumentSession.swift",
+        "before": "8293c412d4c624254aca75915dfbd9a8bcbf8290f659da339d5661bcd96c531c",
+        "sha256": "42ac7bb1636c820aa7489192ff6e82b2bd179c495392db6e6b5d4cb569ea586f"
+      },
+      {
+        "path": "Modules/Shell/Sources/App/WelcomeScreen.swift",
+        "before": "dd0e88fa16ffa5c911e8ebcda6d973f3856df560d2fe919be2e37a62b6aad537",
+        "sha256": "8d59b83a42f6b60e155e1c9679bd1d80f48ee2031f594689fc4d734aa8f2d203"
+      },
+      {
+        "path": "Modules/Shell/Sources/App/ApplicationMenu.swift",
+        "before": "093ae9e7d5ed1a351382ad70d80cde5ebdf6d02624d51a9917dbb1defca5593c",
+        "sha256": "83b8c3b3592650c2af8695bcd284497c1caaeee7c3cb81a3b64f04fec8cf9391"
+      },
+      {
+        "path": "Modules/Shell/Tests/PreferencesTests.swift",
+        "before": "893e646932ce828857d7b8790315fc3141f67b6d38247c8846a70125040f2977",
+        "sha256": "24020074b76bfa9e892ba7d85303a77c9d520bd731bdfb65ce365e777caee2eb"
+      },
+      {
+        "path": "Modules/Shell/Tests/OpeningTests.swift",
+        "sha256": "e549bef4b1901b5989cc36a96496212914023255635525f9881cf1989df9e05e"
+      }
+    ]
+  },
+  "verification": [
+    {
+      "command": "test PreferencesTests WorldLocationsTests OpeningTests chrome StructureCollectionWorkflowTests/testCollectionFolderPreferenceRestoresWithoutOpeningOrScanningIt InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting --configuration Debug",
+      "pid": 64014,
+      "status": "failed",
+      "seconds": 283.454,
+      "source_sha256": "b22704734a5c55109aa6c53f90c483ca8c478b14a2147dea1db2fdbec485c120",
+      "sources_unchanged": true,
+      "reason": null,
+      "report": "build/dev/runs/20261109T064636.763863Z-4df3fc/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 64025,
+          "status": "passed",
+          "seconds": 38.122,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T064636.763863Z-4df3fc/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "pid": 64617,
+          "status": "failed",
+          "seconds": 244.929,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 68,
+            "passedTests": 63,
+            "failedTests": 4,
+            "skippedTests": 1,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"Could not open missing-world\") is not equal to (\"Unable to open world\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 21,
+                "testIdentifierString": "OpeningTests/testEditorOpensAndRetiresTheWholeDocumentWithoutAWindow()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/OpeningTests/testEditorOpensAndRetiresTheWholeDocumentWithoutAWindow",
+                "testName": "testEditorOpensAndRetiresTheWholeDocumentWithoutAWindow()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional(file://<LOCAL>/structura-bookmarks-local-id-669d27fd0cfd/Original/client.jar)\") is not equal to (\"Optional(file://<LOCAL>/structura-bookmarks-local-id-669d27fd0cfd/Moved/client.jar)\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 32,
+                "testIdentifierString": "PreferencesTests/testFilePreferencesFollowMovedParentAndRefreshForAnotherRestart()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreferencesTests/testFilePreferencesFollowMovedParentAndRefreshForAnotherRestart",
+                "testName": "testFilePreferencesFollowMovedParentAndRefreshForAnotherRestart()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(file://<LOCAL>/structura-native-local-id-c1e67ec0630b/client.jar)\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 34,
+                "testIdentifierString": "PreferencesTests/testLegacyFilePreferencesGainBookmarksWithoutReselectingFiles()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreferencesTests/testLegacyFilePreferencesGainBookmarksWithoutReselectingFiles",
+                "testName": "testLegacyFilePreferencesGainBookmarksWithoutReselectingFiles()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"Could not open structura-native-local-id-6b6b940a8267\") is not equal to (\"Unable to open world\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 24,
+                "testIdentifierString": "OpeningTests/testResourceFailureKeepsThePreviousDocumentAndItsUnsavedHistory()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/OpeningTests/testResourceFailureKeepsThePreviousDocumentAndItsUnsavedHistory",
+                "testName": "testResourceFailureKeepsThePreviousDocumentAndItsUnsavedHistory()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T064636.763863Z-4df3fc/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test PreferencesTests WorldLocationsTests --configuration Debug",
+      "pid": 65018,
+      "status": "passed",
+      "seconds": 21.436,
+      "source_sha256": "fe2814aece488ca00de979120e3ed9ab63a99ef6dcddebb814913109de65e6fb",
+      "sources_unchanged": true,
+      "reason": null,
+      "report": "build/dev/runs/20261109T065409.178292Z-f9eec6/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 65029,
+          "status": "passed",
+          "seconds": 9.056,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T065409.178292Z-f9eec6/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "pid": 65168,
+          "status": "passed",
+          "seconds": 11.967,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T065409.178292Z-f9eec6/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test PreferencesTests WorldLocationsTests OpeningTests chrome StructureCollectionWorkflowTests/testCollectionFolderPreferenceRestoresWithoutOpeningOrScanningIt InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting --configuration Debug",
+      "pid": 65226,
+      "status": "passed",
+      "seconds": 186.912,
+      "source_sha256": "fe2814aece488ca00de979120e3ed9ab63a99ef6dcddebb814913109de65e6fb",
+      "sources_unchanged": true,
+      "reason": null,
+      "report": "build/dev/runs/20261109T065459.665849Z-a05f77/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 65237,
+          "status": "passed",
+          "seconds": 5.987,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T065459.665849Z-a05f77/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "pid": 65360,
+          "status": "passed",
+          "seconds": 180.609,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 68,
+            "passedTests": 67,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T065459.665849Z-a05f77/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test PreferencesTests WorldLocationsTests --configuration Debug",
+      "pid": 65462,
+      "status": "passed",
+      "seconds": 44.226,
+      "source_sha256": "8e3828410f34136ba79645adc17300ce8f0e0b34628732ae97a80a3f782bb6f4",
+      "sources_unchanged": true,
+      "reason": null,
+      "report": "build/dev/runs/20261109T065827.567596Z-0656c6/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 65473,
+          "status": "passed",
+          "seconds": 19.239,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T065827.567596Z-0656c6/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "pid": 65644,
+          "status": "passed",
+          "seconds": 24.646,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T065827.567596Z-0656c6/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test PreferencesTests WorldLocationsTests OpeningTests chrome StructureCollectionWorkflowTests/testCollectionFolderPreferenceRestoresWithoutOpeningOrScanningIt InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting --configuration Release",
+      "pid": 65730,
+      "status": "passed",
+      "seconds": 490.533,
+      "source_sha256": "8e3828410f34136ba79645adc17300ce8f0e0b34628732ae97a80a3f782bb6f4",
+      "sources_unchanged": true,
+      "reason": null,
+      "report": "build/dev/runs/20261109T065923.530523Z-2f2269/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 65740,
+          "status": "passed",
+          "seconds": 121.009,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T065923.530523Z-2f2269/package-tests.log",
+          "storage": {
+            "free_bytes": 153585639424,
+            "build_bytes": 14573649920,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 66266,
+          "status": "passed",
+          "seconds": 369.158,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 69,
+            "passedTests": 68,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261109T065923.530523Z-2f2269/tests.log",
+          "storage": {
+            "free_bytes": 153555206144,
+            "build_bytes": 14602420224,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 66959,
+      "status": "passed",
+      "seconds": 50.385,
+      "source_sha256": "8e3828410f34136ba79645adc17300ce8f0e0b34628732ae97a80a3f782bb6f4",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261109T070916.127973Z-69392f/run.json",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 66970,
+          "status": "passed",
+          "seconds": 0.031,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T070916.127973Z-69392f/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "pid": 66973,
+          "status": "passed",
+          "seconds": 26.468,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T070916.127973Z-69392f/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "pid": 68381,
+          "status": "passed",
+          "seconds": 6.614,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T070916.127973Z-69392f/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "pid": 68384,
+          "status": "passed",
+          "seconds": 0.129,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T070916.127973Z-69392f/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "pid": 68387,
+          "status": "passed",
+          "seconds": 16.96,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T070916.127973Z-69392f/tool-tests.log"
+        }
+      ]
+    }
+  ],
+  "verification_scope": {
+    "debug_regression": "67 hosted passed, one opt-in placement workflow capture skipped, and 2 package passed before the final preference-size fallback.",
+    "final_debug": "14 PreferencesTests and 2 WorldLocationsTests passed after the preference-size fallback.",
+    "final_release": "68 hosted passed, one opt-in placement workflow capture skipped, and 2 package passed on the final source snapshot.",
+    "quick": "Passed with final sources unchanged.",
+    "initial_failure": "The first Debug exposed incorrect direct URL decoding in legacy migration and old Open error text assertions. Corrected without removing document/history assertions. The extra same-path replacement expectation was removed after a small Foundation probe showed native bookmark path resolution is not file identity."
+  },
+  "boundaries": [
+    "Live mouse/focus and a visible native file sheet were not exercised; the panel presenter was injected offscreen.",
+    "Native bookmarks can resolve a file recreated at the previous path and do not replace source-version checks before Save.",
+    "Oversized bookmark lists retain URL paths and order, with relocation unavailable for that list.",
+    "Collection annotations and Jigsaw runtime URLs are outside this block.",
+    "No mods, downloads, project copies or additional build caches."
+  ],
+  "resources": {
+    "free_bytes_after": 153600000000,
+    "build_bytes_after": 14534098944,
+    "parallel_build_jobs": 2,
+    "shared_runner": true,
+    "extra_code_copies": 0
+  }
+}

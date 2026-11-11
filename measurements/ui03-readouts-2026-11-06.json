@@ -1,0 +1,161 @@
+{
+  "date": "2026-11-06",
+  "items": [
+    "ACC03-03",
+    "ACC03-05",
+    "ACC03-09",
+    "ACC03-10",
+    "ACC03-12",
+    "ACC03-21"
+  ],
+  "partial_items": {
+    "ACC03-15": "Visible Retry, Browse and Details; technical error wording remains open."
+  },
+  "status": "passed",
+  "scope": "Visible flight speed and pointer/menu shortcuts; entity details through the name with +N only for hidden statuses; History fills available height; labelled Isolate placement and opening recovery; Save action without a readiness badge.",
+  "head": "137c71247df777094a1aa709912a6df470cf9b52",
+  "files": {
+    "Modules/Shell/Sources/App/DocumentSession.swift": "bbfa73e51984ae5bf47fb8ccb2fae3c95746db78f789c3283fc0658cc37fb60a",
+    "Modules/Shell/Sources/App/CameraCoordinates.swift": "c73add89a69f81fdf848413a46d61d8b717e7970553897c31ddeae8e6ff8e1e0",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "ed5a0438f3daaa7c4c4fcd48ed5973ed7f6c5a9ec4b163c032456a08851aaa17",
+    "Modules/Shell/Sources/App/WorkspaceView.swift": "5ad26fdf756b6ab2cb08830870cba84b1d83d5d45c319c0b1f0ce02f722bbd64",
+    "Modules/Features/Workshop/Composition/IsolateRoomActions.swift": "982f63cc6b957d90c1d0da3587dc2d2f003092a5ddf4ef887ad5576a901ea1d0",
+    "Modules/UI/DataUI/Sources/EntityStatusCard.swift": "b463716e7ae9547a6b2623ae2fdeb753a929c9341b693c4bc3bb405e63eb92ac",
+    "Modules/UI/PixelUI/Sources/PixelActionSymbols.swift": "4a74af50f4c17328f163f868c87dcbeee059d1e18ef4b4c4e0ddde564d272488",
+    "Modules/Shell/Tests/CameraInteractionTests.swift": "24d88ceee61ca54569ce85fcb6a22d68d925a7015627e01f8ef689c8ac4f448d",
+    "Modules/Shell/Tests/EntityStatusUITests.swift": "1c385b2066c960f24fd8d5692bfed7a3bc7f796ec0bb2281b4e4b734b0f71193",
+    "Modules/Shell/Tests/InterfaceTests.swift": "a8f797bdf4471053aa4df6c8bc3c8525afee2363d9b717daed3c35c039d1cc6b"
+  },
+  "checks": [
+    {
+      "command": "test CameraInteractionTests EntityStatusUITests/testSharedCardShowsOneSavedHealthRowAndTheSameNamedEffectsForHoverAndSelection EntityStatusUITests/testMissingPlayerHealthDoesNotBecomeTwentyAndModMaximumDoesNotBecomeNative EntityStatusUITests/testLongUnknownModNameAndEffectDetailsStayInsideTheCompactCard HoverStatusTests/testNarrowCaptionsKeepHealthDepthEffectsAndEquipmentWithVisibleOverflow UserConvenienceTests/testFailedFirstOpenShowsItsReasonAndRetryReopensTheSameFile UserConvenienceTests/testOpeningFailurePreservesTheCurrentDocumentAndCanBeDismissed InterfaceTests/testCameraReadoutHasOnePositionRowAndOneAngleRowAndSectionsStayOpen InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testIsolateRoomActionsFitWithAndWithoutASelection PixelActionCoverageTests PlacementIsolationTests WorkspaceToolDockTests/testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts",
+      "pid": 26627,
+      "status": "passed",
+      "seconds": 32.593,
+      "source_sha256": "3b66fc5b7d1954880089410173f954372849a4f5497601710b82fb6d6f332d0b",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261106T201203.473693Z-2ebf4b/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 26638,
+          "status": "passed",
+          "seconds": 32.279,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261106T201203.473693Z-2ebf4b/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test CameraInteractionTests EntityStatusUITests/testSharedCardShowsOneSavedHealthRowAndTheSameNamedEffectsForHoverAndSelection EntityStatusUITests/testMissingPlayerHealthDoesNotBecomeTwentyAndModMaximumDoesNotBecomeNative EntityStatusUITests/testLongUnknownModNameAndEffectDetailsStayInsideTheCompactCard HoverStatusTests/testNarrowCaptionsKeepHealthDepthEffectsAndEquipmentWithVisibleOverflow UserConvenienceTests/testFailedFirstOpenShowsItsReasonAndRetryReopensTheSameFile UserConvenienceTests/testOpeningFailurePreservesTheCurrentDocumentAndCanBeDismissed InterfaceTests/testCameraReadoutHasOnePositionRowAndOneAngleRowAndSectionsStayOpen InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testIsolateRoomActionsFitWithAndWithoutASelection PixelActionCoverageTests PlacementIsolationTests WorkspaceToolDockTests/testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts --configuration Release",
+      "pid": 26727,
+      "status": "passed",
+      "seconds": 223.966,
+      "source_sha256": "3b66fc5b7d1954880089410173f954372849a4f5497601710b82fb6d6f332d0b",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261106T201300.971289Z-81bcd3/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 26737,
+          "status": "passed",
+          "seconds": 223.559,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261106T201300.971289Z-81bcd3/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 27674,
+      "status": "passed",
+      "seconds": 30.608,
+      "source_sha256": "3b66fc5b7d1954880089410173f954372849a4f5497601710b82fb6d6f332d0b",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261106T201932.548079Z-d55661/run.json",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 27681,
+          "status": "passed",
+          "seconds": 0.037,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T201932.548079Z-d55661/repository-policy.log"
+        },
+        {
+          "name": "swift-format",
+          "pid": 27685,
+          "status": "passed",
+          "seconds": 6.903,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T201932.548079Z-d55661/swift-format.log"
+        },
+        {
+          "name": "architecture",
+          "pid": 27956,
+          "status": "passed",
+          "seconds": 6.152,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T201932.548079Z-d55661/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "pid": 27961,
+          "status": "passed",
+          "seconds": 0.128,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T201932.548079Z-d55661/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "pid": 27965,
+          "status": "passed",
+          "seconds": 17.193,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T201932.548079Z-d55661/tool-tests.log"
+        }
+      ]
+    }
+  ],
+  "offscreen": {
+    "scales": [
+      1,
+      2
+    ],
+    "history": "80/81 actions; current rows 80, 6, 12, 72 and 0; 1040x480 and 1440x900; row selection does not restore history.",
+    "flight": "4 and 1024 blocks/s in the 160 pt HUD; speed observation changes before the next tick without a camera-pose change.",
+    "status": "Health and named effects/equipment at 176, 304 and 480 pt; details remain available with no hidden statuses and missing Health is preserved.",
+    "placement": "Empty and selected Isolate rooms; destination copy remains isolated from later source/destination changes.",
+    "native_history_host": "The NSTableView is attached to an offscreen NSWindow; no window is ordered on screen.",
+    "retention": "Temporary screenshots are reviewed and removed after acceptance; no binary or xcresult is added to Git."
+  },
+  "limits": [
+    "No visible window or live mouse/focus test.",
+    "No world A writes.",
+    "Remaining UI03 candidates and RAILS06 platform changes are outside this block."
+  ],
+  "resource_budget": {
+    "free_bytes": 265669001216,
+    "build_bytes": 12853174272,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "temporary_screenshots_removed": {
+    "files": 45,
+    "bytes": 6223956
+  }
+}

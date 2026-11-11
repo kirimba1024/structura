@@ -42,6 +42,9 @@ package enum AtlasBuilder {
         workers: Int, reuse: Bool, limit: Int? = nil, partialInterval: Double? = nil,
         published: @escaping @Sendable (AtlasTileRecord) -> Void = { _ in },
         colors: @escaping @Sendable (AtlasTile) throws -> Void = { _ in },
+        priority: (@Sendable (AtlasTileKey) -> Double)? = nil,
+        focus: (@Sendable () -> SIMD2<Double>?)? = nil,
+        service: (@Sendable () async throws -> Void)? = nil,
         progress: @escaping @Sendable (Int, Int) -> Void = { _, _ in }
     ) async throws -> AtlasBuildResult {
         guard (1...4).contains(workers), limit.map({ $0 > 0 }) ?? true,
@@ -66,35 +69,80 @@ package enum AtlasBuilder {
                     let assigned = Array(stride(from: worker, to: jobs.count, by: workers))
                     let ordered = partialInterval == nil ? assigned : try Self.distributed(assigned)
                     let side = jobs.first?.key.side ?? 256
-                    let activeLimit = partialInterval == nil ? 1 : max(1, (128 << 20) / (AtlasTileAccumulator.workingBytes(side: side) * workers))
+                    let activeLimit =
+                        partialInterval == nil ? 1 : max(1, (128 << 20) / (AtlasTileAccumulator.workingBytes(side: side) * workers))
                     var lastPublication = 0.0
-                    for start in stride(from: 0, to: ordered.count, by: activeLimit) {
-                        let active = try ordered[start..<min(ordered.count, start + activeLimit)].map {
-                            try AtlasTileWork(job: jobs[$0], store: store, reuse: reuse, progressive: partialInterval != nil,colors: colors)
+                    if let priority {
+                        var remaining = Set(assigned)
+                        var active: [Int: AtlasTileWork] = [:]
+                        while !remaining.isEmpty {
+                            try Task.checkCancellation()
+                            func precedes(_ a: Int, _ b: Int) -> Bool {
+                                let first = priority(jobs[a].key)
+                                let second = priority(jobs[b].key)
+                                return first == second ? jobs[a].key < jobs[b].key : first < second
+                            }
+                            let preferred = remaining.min(by: precedes)!
+                            let index = active[preferred] == nil && active.count >= activeLimit ? active.keys.min(by: precedes)! : preferred
+                            let tile: AtlasTileWork
+                            if let retained = active[index] {
+                                tile = retained
+                            } else {
+                                tile = try AtlasTileWork(
+                                    job: jobs[index], store: store, reuse: reuse, progressive: partialInterval != nil, compact: true, center: focus?(),
+                                    colors: colors)
+                                active[index] = tile
+                            }
+                            if worker == 0 { try await service?() }
+                            let count = try tile.advance(partialInterval == nil ? Int.max : 16, reader: reader, raster: raster)
+                            await collected.advance(count)
+                            if tile.complete || !tile.published
+                                || tile.hasUnpublishedColumns && ProcessInfo.processInfo.systemUptime - lastPublication >= (partialInterval ?? .infinity)
+                            {
+                                await collected.accept(try tile.publish(), complete: tile.complete)
+                                lastPublication = ProcessInfo.processInfo.systemUptime
+                            }
+                            if tile.complete {
+                                active[index] = nil
+                                remaining.remove(index)
+                            }
                         }
-                        var done = Set<Int>()
-                        var nextPublication = 0
-                        while done.count < active.count {
-                            for (index, tile) in active.enumerated() where !done.contains(index) {
-                                try Task.checkCancellation()
-                                let count = try tile.advance(partialInterval == nil ? Int.max : 16, reader: reader, raster: raster)
-                                await collected.advance(count)
-                                if tile.complete || !tile.published {
-                                    let record = try tile.publish()
-                                    await collected.accept(record, complete: tile.complete)
-                                    lastPublication = ProcessInfo.processInfo.systemUptime
-                                }
-                                if tile.complete { done.insert(index) }
-                                if let interval = partialInterval, ProcessInfo.processInfo.systemUptime - lastPublication >= interval {
-                                    for offset in 0..<active.count {
-                                        let next = (nextPublication + offset) % active.count
-                                        let pending = active[next]
-                                        guard !done.contains(next), pending.hasUnpublishedColumns else { continue }
-                                        let record = try pending.publish()
-                                        await collected.accept(record, complete: false)
-                                        nextPublication = (next + 1) % active.count
+                    } else {
+                        var pending = ordered
+                        while !pending.isEmpty {
+                            if let priority { pending.sort { priority(jobs[$0].key) < priority(jobs[$1].key) } }
+                            let selected = Array(pending.prefix(activeLimit))
+                            pending.removeFirst(selected.count)
+                            let active = try selected.map {
+                                try AtlasTileWork(
+                                    job: jobs[$0], store: store, reuse: reuse, progressive: partialInterval != nil, compact: priority != nil, center: focus?(),
+                                    colors: colors)
+                            }
+                            var done = Set<Int>()
+                            var nextPublication = 0
+                            while done.count < active.count {
+                                for (index, tile) in active.enumerated() where !done.contains(index) {
+                                    try Task.checkCancellation()
+                                    if worker == 0 { try await service?() }
+                                    let count = try tile.advance(partialInterval == nil ? Int.max : 16, reader: reader, raster: raster)
+                                    await collected.advance(count)
+                                    if tile.complete || !tile.published {
+                                        let record = try tile.publish()
+                                        await collected.accept(record, complete: tile.complete)
                                         lastPublication = ProcessInfo.processInfo.systemUptime
-                                        break
+                                    }
+                                    if tile.complete { done.insert(index) }
+                                    if let interval = partialInterval, ProcessInfo.processInfo.systemUptime - lastPublication >= interval {
+                                        for offset in 0..<active.count {
+                                            let next = (nextPublication + offset) % active.count
+                                            let pending = active[next]
+                                            guard !done.contains(next), pending.hasUnpublishedColumns else { continue }
+                                            let record = try pending.publish()
+                                            await collected.accept(record, complete: false)
+                                            nextPublication = (next + 1) % active.count
+                                            lastPublication = ProcessInfo.processInfo.systemUptime
+                                            break
+                                        }
                                     }
                                 }
                             }
@@ -120,22 +168,40 @@ package enum AtlasBuilder {
             patternHits: stats.reduce(0) { $0 + $1.hits }, limitations: Set(stats.flatMap(\.limitations)).sorted())
     }
 
-    fileprivate static func spatialOrder(_ columns: [ColumnAddress], key: AtlasTileKey) throws -> [ColumnAddress] {
+    fileprivate static func spatialOrder(_ columns: [ColumnAddress], key: AtlasTileKey, distributed: Bool = true, center: SIMD2<Double>? = nil) throws
+        -> [ColumnAddress]
+    {
+        if !distributed {
+            let center = center ?? SIMD2((Double(key.x) + 0.5) * Double(key.span), (Double(key.z) + 0.5) * Double(key.span))
+            func distance(_ address: ColumnAddress) -> Double {
+                let dx = Double(address.x * 16 + 8) - center.x
+                let dz = Double(address.z * 16 + 8) - center.y
+                return dx * dx + dz * dz
+            }
+            try Task.checkCancellation()
+            return columns.sorted { distance($0) == distance($1) ? $0 < $1 : distance($0) < distance($1) }
+        }
         let span = key.span / 16
         var visited = 0
         let ordered = try columns.map { address -> (UInt64, ColumnAddress) in
             if visited & 1023 == 0 { try Task.checkCancellation() }
             visited += 1
-            let localX = address.x - key.x * span, localZ = address.z - key.z * span
+            let localX = address.x - key.x * span
+            let localZ = address.z - key.z * span
             guard (0..<span).contains(localX), (0..<span).contains(localZ) else { throw WorldError.invalid("Column is outside its atlas tile") }
-            var x = UInt64(localX), z = UInt64(localZ), code: UInt64 = 0, bit = 0
+            var x = UInt64(localX)
+            var z = UInt64(localZ)
+            var code: UInt64 = 0
+            var bit = 0
             while x | z != 0 {
                 code |= (x & 1) << bit | (z & 1) << (bit + 1)
-                x >>= 1; z >>= 1; bit += 2
+                x >>= 1
+                z >>= 1
+                bit += 2
             }
             return (code, address)
         }.sorted { $0.0 < $1.0 }
-        return try distributed(ordered.map(\.1))
+        return try Self.distributed(ordered.map(\.1))
     }
 
     private static func distributed<T>(_ values: [T]) throws -> [T] {
@@ -159,7 +225,7 @@ package enum AtlasBuilder {
     package static func sourceKey(inputFingerprint: String, materials: MaterialLibrary, limit: Int?) -> String {
         var hash = SHA256()
         hash.update(data: Data("atlas-prototype-3:format-\(AtlasTile.format):\(inputFingerprint):\(limit ?? -1)".utf8))
-        hash.update(data: materials.fingerprint)
+        hash.update(data: materials.atlasFingerprint)
         return hash.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
@@ -238,14 +304,19 @@ private final class AtlasTileWork {
     var complete: Bool { processed == job.columns.count }
     var hasUnpublishedColumns: Bool { processed > publishedColumns }
 
-    init(job: AtlasJob, store: AtlasTileStore, reuse: Bool, progressive: Bool,colors: @escaping @Sendable (AtlasTile) throws -> Void) throws {
+    init(
+        job: AtlasJob, store: AtlasTileStore, reuse: Bool, progressive: Bool, compact: Bool = false, center: SIMD2<Double>? = nil,
+        colors: @escaping @Sendable (AtlasTile) throws -> Void
+    )
+        throws
+    {
         self.colors = colors
         self.job = job
         self.store = store
         if reuse {
             let at = ProcessInfo.processInfo.systemUptime
             do {
-                if let tile = try store.read(job.key),tile.columns == job.columns.count {
+                if let tile = try store.read(job.key), tile.columns == job.columns.count, tile.failed == 0 {
                     try colors(tile)
                     cached = AtlasTileRecord(
                         key: job.key, file: store.file(job.key).path, cached: true, columns: tile.columns, decoded: 0,
@@ -256,7 +327,9 @@ private final class AtlasTileWork {
                 }
             } catch { issues.append(AtlasIssue(error, phase: "cache", location: job.key.name)) }
         }
-        if progressive { self.job = AtlasJob(key: job.key,columns: try AtlasBuilder.spatialOrder(job.columns,key: job.key)) }
+        if progressive {
+            self.job = AtlasJob(key: job.key, columns: try AtlasBuilder.spatialOrder(job.columns, key: job.key, distributed: !compact, center: center))
+        }
         accumulator = AtlasTileAccumulator(key: job.key)
     }
 

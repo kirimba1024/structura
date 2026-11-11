@@ -11,6 +11,183 @@ import WorldModel
 import XCTest
 
 @MainActor final class MapIssueTests: XCTestCase {
+    func testLateCachedSurfaceFailureCannotUseTheNextConfigurationsIssueHandler() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let value = BlockClipboard(
+            dataVersion: 3955, size: .init(1, 1, 1), palette: [.init(name: "minecraft:stone", properties: [:])], indices: [0], objects: [])
+        let source = try StructureSource(value: value, file: root.appendingPathComponent("buffer.nbt"))
+        let store = WorldStore(world: root, structure: source)
+        let bad = MaterialLibrary(textures: [], layers: [:], blockCatalog: .failure(WorldError.invalid("Retired cached catalog")))
+        let good = MaterialLibrary(textures: [], layers: [:])
+        let a = MapOverview(store: store, materials: bad)
+        let b = MapOverview(store: store, materials: good)
+        let retired = MapIssueResults()
+        let current = MapIssueResults()
+        await store.configureCartography(materials: bad, history: a, view: DocumentView()) { retired.issues.append($0) }
+        let pool = await a.compute
+        let began = expectation(description: "Both surface workers held")
+        began.expectedFulfillmentCount = 2
+        let release = DispatchSemaphore(value: 0)
+        defer {
+            release.signal()
+            release.signal()
+        }
+        let blocking = Task {
+            try await withThrowingTaskGroup(of: Void.self) { group in
+                for _ in 0..<2 {
+                    group.addTask {
+                        try await pool.run {
+                            began.fulfill()
+                            release.wait()
+                        }
+                    }
+                }
+                try await group.waitForAll()
+            }
+        }
+        await fulfillment(of: [began], timeout: 3)
+        let address = ColumnAddress(x: 0, z: 0)
+        _ = try await store.source(address)
+        await store.prepareCartographySurface([address])
+        try await waitForQueuedWork(pool, 3)
+        await store.configureCartography(materials: good, history: b, view: DocumentView()) { current.issues.append($0) }
+        await b.waitUntilIdle()
+        release.signal()
+        release.signal()
+        try await blocking.value
+        await a.waitUntilIdle()
+        XCTAssertTrue(retired.issues.isEmpty)
+        XCTAssertTrue(current.issues.isEmpty)
+        let prepared = await b.historyTiles[address]
+        XCTAssertNotNil(prepared)
+        let obsolete = await a.historyTiles[address]
+        XCTAssertNil(obsolete)
+        await a.stop()
+        await b.stop()
+    }
+
+    func testLateSurfaceCompletionCannotReturnAcrossConfigurationsIncludingReturnToA() async throws {
+        for returnToA in [false, true] {
+            let pool = WorkPool(name: "Held cartography configuration", count: 1)
+            let address = ColumnAddress(x: 0, z: 0)
+            let column = ChunkColumn(
+                address: address, dataVersion: 3955,
+                sections: [0: SectionPage(y: 0, palette: [.init(name: "minecraft:stone", properties: [:])], indices: [UInt16](repeating: 0, count: 4096))],
+                sourceBytes: 0, fingerprint: 0)
+            let store = WorldStore(world: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), io: pool)
+            var entry = WorldStoreEntry(source: nil, entities: nil, entitiesLoaded: true, touched: 1)
+            entry.terrain = column
+            await store.retain(entry, at: address)
+            let bad = MaterialLibrary(textures: [], layers: [:], blockCatalog: .failure(WorldError.invalid("Current A catalog refused")))
+            let good = MaterialLibrary(textures: [], layers: [:])
+            let a = MapOverview(store: store, materials: bad)
+            let b = MapOverview(store: store, materials: good)
+            let retired = MapIssueResults()
+            let current = MapIssueResults()
+            let began = expectation(description: "Cartography worker held")
+            let release = DispatchSemaphore(value: 0)
+            defer { release.signal() }
+            let blocking = Task {
+                try await pool.run {
+                    began.fulfill()
+                    release.wait()
+                }
+            }
+            await fulfillment(of: [began], timeout: 3)
+            let first = Task {
+                await store.configureCartography(materials: bad, history: a, view: DocumentView()) { retired.issues.append($0) }
+            }
+            try await waitForQueuedWork(pool, 2)
+            let second = Task {
+                await store.configureCartography(materials: good, history: b, view: DocumentView()) { current.issues.append($0) }
+            }
+            try await waitForQueuedWork(pool, 3)
+            var returning: Task<Void, Never>?
+            if returnToA {
+                returning = Task {
+                    await store.configureCartography(materials: bad, history: a, view: DocumentView()) { current.issues.append($0) }
+                }
+                try await waitForQueuedWork(pool, 4)
+            }
+            release.signal()
+            try await blocking.value
+            await first.value
+            await second.value
+            await returning?.value
+            XCTAssertTrue(retired.issues.isEmpty)
+            XCTAssertEqual(current.issues.count, returnToA ? 1 : 0)
+            let old = await a.historyTiles[address]
+            XCTAssertNil(old)
+            let replacement = await b.historyTiles[address]
+            if returnToA { XCTAssertNil(replacement) } else { XCTAssertNotNil(replacement) }
+            await a.stop()
+            await b.stop()
+        }
+    }
+
+    func testRefusedCatalogReportsTheCachedSurfaceFailureAndCanRetry() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let value = BlockClipboard(
+            dataVersion: 3955, size: .init(1, 1, 1), palette: [.init(name: "minecraft:stone", properties: [:])], indices: [0], objects: [])
+        let source = try StructureSource(value: value, file: root.appendingPathComponent("buffer.nbt"))
+        let address = ColumnAddress(x: 0, z: 0)
+        let store = WorldStore(world: root, structure: source)
+        let received = MapIssueResults()
+        let refused = MaterialLibrary(textures: [], layers: [:], blockCatalog: .failure(WorldError.invalid("Cached terrain catalog refused")))
+        let overview = MapOverview(store: store, materials: refused)
+        await store.configureCartography(materials: refused, history: overview, view: DocumentView()) { received.issues.append($0) }
+        _ = try await store.source(address)
+        await store.prepareCartographySurface([address])
+        await overview.waitUntilIdle()
+        XCTAssertEqual(received.issues.count, 1)
+        XCTAssertEqual(received.issues.first?.address, address)
+        XCTAssertTrue(received.issues.first?.message.contains("Cached terrain catalog refused") == true)
+        let failed = await overview.cachedSurfaceStatistics()
+        XCTAssertEqual(failed.failed, 1)
+        let unknown = await overview.historyTiles[address]
+        XCTAssertNil(unknown)
+        await overview.stop()
+        let ready = MaterialLibrary(textures: [], layers: [:])
+        let retry = MapOverview(store: store, materials: ready)
+        await store.configureCartography(materials: ready, history: retry, view: DocumentView()) { received.issues.append($0) }
+        await store.prepareCartographySurface([address])
+        await retry.waitUntilIdle()
+        let prepared = await retry.historyTiles[address]
+        XCTAssertNotNil(prepared)
+        XCTAssertEqual(received.issues.count, 1)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: source.file.path))
+        await retry.stop()
+    }
+
+    func testRefusedCatalogInAnInMemoryColumnIsReportedWithoutRecordingAReadyTile() async throws {
+        let address = ColumnAddress(x: 0, z: 0)
+        let column = ChunkColumn(
+            address: address, dataVersion: 3955,
+            sections: [0: SectionPage(y: 0, palette: [.init(name: "minecraft:stone", properties: [:])], indices: [UInt16](repeating: 0, count: 4096))],
+            sourceBytes: 0, fingerprint: 0)
+        let store = WorldStore(world: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        var entry = WorldStoreEntry(source: nil, entities: nil, entitiesLoaded: true, touched: 1)
+        entry.terrain = column
+        await store.retain(entry, at: address)
+        let received = MapIssueResults()
+        let refused = MaterialLibrary(textures: [], layers: [:], blockCatalog: .failure(WorldError.invalid("In-memory terrain catalog refused")))
+        let overview = MapOverview(store: store, materials: refused)
+        await store.configureCartography(materials: refused, history: overview, view: DocumentView()) { received.issues.append($0) }
+        XCTAssertEqual(received.issues.count, 1)
+        XCTAssertEqual(received.issues.first?.address, address)
+        XCTAssertTrue(received.issues.first?.message.contains("In-memory terrain catalog refused") == true)
+        let unknown = await overview.historyTiles[address]
+        XCTAssertNil(unknown)
+        await overview.stop()
+        let ready = MaterialLibrary(textures: [], layers: [:])
+        let retry = MapOverview(store: store, materials: ready)
+        await store.configureCartography(materials: ready, history: retry, view: DocumentView()) { received.issues.append($0) }
+        let prepared = await retry.historyTiles[address]
+        XCTAssertNotNil(prepared)
+        XCTAssertEqual(received.issues.count, 1)
+        await retry.stop()
+    }
+
     func testStructureSurfaceUsesItsDecodedColumnInsteadOfAnvilCompression() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }

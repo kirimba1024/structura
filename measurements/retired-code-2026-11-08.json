@@ -1,0 +1,226 @@
+{
+  "status": "passed",
+  "decision": "0477",
+  "date": "2026-11-08",
+  "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "scope": [
+    "retired resource categories and unused declarations",
+    "loadPinned and setCount tests use production routes before entry removal",
+    "Monocraft/OFL and 29 font registrations removed",
+    "RenderSurface flags keep the prior values in tests"
+  ],
+  "removed_font_bytes": 210192,
+  "performance": {
+    "unchanged_files": 19,
+    "unchanged_functions": 5,
+    "abi_shader_reverse_hash_matches": [
+      "Modules/Engine/RenderStyle/include/RenderStyle.h",
+      "Modules/Engine/Rendering/Sources/Terrain.metal"
+    ],
+    "atlas_limits": {
+      "pixel_bytes": 67108864,
+      "request_tiles": 128,
+      "first_batch": 1,
+      "following_batch": 8
+    },
+    "reverse_original_sha256": {
+      "Modules/Features/Atlas/Sources/WorldAtlasImages.swift": "c85c5f6d3d1d36764d01ba58ac46c3e94abacb2ce6809301587417bbd3608f75",
+      "Modules/Features/DataEditing/Composition/IndividualSession.swift": "c91190343af5210dcfcf3dcfb4ceadeefa696e4b44459d5c3ceabf24c9b239dc",
+      "Modules/Engine/Rendering/Sources/Terrain.metal": "340b870152a5e63e494c5e381f9e10bc3105caa89d0e276f103c35b21e644e90",
+      "Modules/Engine/RenderStyle/include/RenderStyle.h": "892c0206b5b1eff7c4e38e0c2209606b3bd86bac47d6bf00fd85ccac945ddcd3"
+    },
+    "conclusion": "No new work, queues, allocations, timing changes, or GPU passes in active production paths. Existing early-tile, cancellation, repeated pan, search, count editing, undo and offscreen scenarios passed in Debug and Release. No before/after FPS or speedup claim."
+  },
+  "protected_source_sha256": {
+    "files": {
+      "Modules/Features/Atlas/Sources/WorldAtlasSession.swift": "c6c0409ce4aac69ffbe658e4ebe4c68e1f5335d98b3194f4b3861915a78d1bef",
+      "Modules/Features/Atlas/Sources/WorldAtlasCache.swift": "8a4497d5d06319291c686063767d63f7032802ae9381bf753ca7e91f1e7f24ee",
+      "Modules/Engine/Assets/Sources/ResourceCatalogIndex.swift": "7324ce861a3c26b65f30053bb912ab7c5116f8b4fef2faefe1a73faa68123621",
+      "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift": "77c56d6767e9600b03d10968b745611f68c541bfe7cc7ad62d5b6385f9825461",
+      "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "43ef8e5bf351fcee8542f6dd9795da751b13c1050994d7dceb68306d3e0e5a1c",
+      "Modules/Features/DataEditing/Sources/IndividualCountInput.swift": "e50165477c1af0793b5b1b08679b4dd25474db57362c4290d6a836871998d6b6",
+      "Modules/Features/DataEditing/Composition/IndividualQuantityField.swift": "5be3ffb5b6bf8e927946745d303ad2f4235de54fdc4e47ee469de61aac4b4514",
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "f6aca6f4ee751e45bdaf73465107d54565a711e08e17849ca5622777535c75f2",
+      "Modules/Engine/Rendering/Sources/RenderVolumes.swift": "d0fb06efc8e056e0251014e065f343d4fe984da588d99d61cd6f3e0d76784c65",
+      "Modules/Engine/Concurrency/Sources/LatestTask.swift": "49e1fc23376256cb0020e3dcc5116bb5bc07043c47e7646099aa1c7ad8f28847",
+      "Modules/Engine/Concurrency/Sources/InputQueue.swift": "40989df3ae7f0696e746ef2f6541b78fdf2811f1b4ee885145fade540c7d6459",
+      "Modules/Engine/Concurrency/Sources/WorkPool.swift": "78bded80cf7105441d11b8bdf6614bf6b30ca8288a5bf68f858e0c01823dda4f",
+      "Modules/Engine/Concurrency/Sources/WorkScheduler.swift": "fe4b49775ba5491660eede50be32e3bfe30ec390cba8a1c743b48dab0050ec9c",
+      "Modules/Engine/Assets/Sources/PixelImage.swift": "a0f0cd36e78505d685321e49b267b2d6d7af5a25cc78c15a8b633907402a06f7",
+      "Modules/Engine/Assets/Sources/PaletteTextures.swift": "f3cefe057b1610a99ecefa6793c83a012856b1824a6bedb90a519769b0ce5333",
+      "Modules/Engine/Assets/Sources/AtmosphereResources.swift": "70a90c0f2901c0a58e8581c7b0cc9c5cce5a7b3eca3584c789d8a62ef91ac42a",
+      "Modules/Engine/Rendering/Sources/EntityMotionBuffers.swift": "9aaa3e4fe4a1c8c21449caa9f3c640615642ae85baf15b57a0b26e0141cca974",
+      "Modules/Engine/Meshing/Sources/EntityMotion.swift": "ef38a8f73db480345d33c517aceaf4031115f70396bd7c28088ca53a6302fc44",
+      "Modules/Engine/Concurrency/Sources/RequestTiming.swift": "6e8c5327f1a6b0305ee81ba4907e4caf41e466c20cbee76abdb8e654961e6133"
+    },
+    "functions": {
+      "Modules/Features/Atlas/Sources/WorldAtlasImages.swift": {
+        "package func loadProgressively(": "584b6872d82bc53f9c485d997ee9abed34241d9fecb36921b9179075af482782",
+        "private func load(": "ca4e46cef9c63c9f092e71680a9661ad3156fc39af5952f5f183aa76fb14025e"
+      },
+      "Modules/Features/DataEditing/Composition/IndividualSession.swift": {
+        "func refresh(in session:": "99b632cd6843c8da01c4b3fd1eed998db95ab35434626a8dc65063d6dd8c1049",
+        "private func prepare(": "dca2ff2e7b3ff760f3350d40c723f68ff71e4c66168e094ce079a8d2507506bb",
+        "func place(in session:": "d532efd4d46762388212c31f2821881364338eccd559e042dc4e5f4075b80050"
+      }
+    },
+    "function_hash_method": "declaration through balanced closing brace; whitespace removed; compared with the original reconstructed by reversing only this cleanup patch"
+  },
+  "checks": [
+    {
+      "command": "test WorldAtlasCacheTests WorldAtlasSessionTests NativeCreativeCatalogTests ResourceCatalogIndexTests EndCrystalModelTests IndividualWorkflowTests IndividualCountInputTests ResourceBrowserWorkflowTests ControlContractTests NativeHurtPreviewTests EntitySelectionTests EntityRegionReplacementTests EntityGroupWorkflowTests TerrainMovingTests CurrentEraseTests SceneEditingRegressionTests/testEraseHoverRefreshesItsTargetsAndMatchesTheStroke",
+      "pid": 15503,
+      "result": "failed; stale test expectations corrected after inspecting xcresult",
+      "run": "build/dev/runs/20261107T222230.127684Z-607618/run.json",
+      "source_sha256": "12e2693743d5dff526e56e018530020252ef54214e0f3cfde9c13d6332d91c03",
+      "package": {
+        "passed": 33,
+        "failed": 0
+      },
+      "hosted": {
+        "passed": 57,
+        "failed": 6
+      },
+      "correction": "Tests now compare document history separately from UI history, preserve restored Preview after Undo (0446), and require native checkbox state visibility instead of the retired custom highlight color."
+    },
+    {
+      "run": "build/dev/runs/20261107T223345.378687Z-b76771/run.json",
+      "command": "test WorldAtlasCacheTests WorldAtlasSessionTests NativeCreativeCatalogTests ResourceCatalogIndexTests EndCrystalModelTests IndividualWorkflowTests IndividualCountInputTests ResourceBrowserWorkflowTests ControlContractTests NativeHurtPreviewTests EntitySelectionTests EntityRegionReplacementTests EntityGroupWorkflowTests TerrainMovingTests CurrentEraseTests SceneEditingRegressionTests/testEraseHoverRefreshesItsTargetsAndMatchesTheStroke",
+      "pid": 17497,
+      "source_sha256": "7937a6d35c6c0c03aeb5c80b5b65170c799b3d7d98ad81a428fe664280942f9c",
+      "result": "test compilation failed; new preservation assertion used non-Equatable BlockClipboard; narrowed to entity NBT plus identity and origin",
+      "package": {
+        "passed": 33,
+        "failed": 0
+      }
+    },
+    {
+      "configuration": "Debug",
+      "run": "build/dev/runs/20261107T223443.587824Z-12fb2d/run.json",
+      "command": "test WorldAtlasCacheTests WorldAtlasSessionTests NativeCreativeCatalogTests ResourceCatalogIndexTests EndCrystalModelTests IndividualWorkflowTests IndividualCountInputTests ResourceBrowserWorkflowTests ControlContractTests NativeHurtPreviewTests EntitySelectionTests EntityRegionReplacementTests EntityGroupWorkflowTests TerrainMovingTests CurrentEraseTests SceneEditingRegressionTests/testEraseHoverRefreshesItsTargetsAndMatchesTheStroke",
+      "pid": 17701,
+      "result": "passed",
+      "source_sha256": "82fc80b2478ce3218fd9c1b11af8b7ec9e024b883a046a6ef6ccaa501861ee43",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 17709,
+          "seconds": 19.119,
+          "log": "build/dev/runs/20261107T223443.587824Z-12fb2d/package-tests.log",
+          "total": 33,
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "tests",
+          "pid": 17847,
+          "seconds": 27.158,
+          "log": "build/dev/runs/20261107T223443.587824Z-12fb2d/tests.log",
+          "total": 63,
+          "passed": 63,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "configuration": "Release",
+      "run": "build/dev/runs/20261107T223606.669480Z-dc2094/run.json",
+      "command": "test WorldAtlasCacheTests WorldAtlasSessionTests NativeCreativeCatalogTests ResourceCatalogIndexTests EndCrystalModelTests IndividualWorkflowTests IndividualCountInputTests ResourceBrowserWorkflowTests ControlContractTests NativeHurtPreviewTests EntitySelectionTests EntityRegionReplacementTests EntityGroupWorkflowTests TerrainMovingTests CurrentEraseTests SceneEditingRegressionTests/testEraseHoverRefreshesItsTargetsAndMatchesTheStroke --configuration Release",
+      "pid": 17909,
+      "result": "passed",
+      "source_sha256": "82fc80b2478ce3218fd9c1b11af8b7ec9e024b883a046a6ef6ccaa501861ee43",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 17920,
+          "seconds": 263.079,
+          "log": "build/dev/runs/20261107T223606.669480Z-dc2094/package-tests.log",
+          "total": 33,
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "tests",
+          "pid": 18607,
+          "seconds": 383.052,
+          "log": "build/dev/runs/20261107T223606.669480Z-dc2094/tests.log",
+          "total": 63,
+          "passed": 63,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "configuration": "quick",
+      "run": "build/dev/runs/20261107T224656.933830Z-6a9b51/run.json",
+      "command": "check --quick",
+      "pid": 18909,
+      "result": "passed",
+      "source_sha256": "82fc80b2478ce3218fd9c1b11af8b7ec9e024b883a046a6ef6ccaa501861ee43",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T224656.933830Z-6a9b51/repository-policy.log",
+          "pid": 18915,
+          "seconds": 0.036,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T224656.933830Z-6a9b51/source-format.log",
+          "pid": 18917,
+          "seconds": 26.438,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T224656.933830Z-6a9b51/architecture.log",
+          "pid": 20279,
+          "seconds": 6.729,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T224656.933830Z-6a9b51/module-map.log",
+          "pid": 20284,
+          "seconds": 0.186,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261107T224656.933830Z-6a9b51/tool-tests.log",
+          "pid": 20287,
+          "seconds": 16.533,
+          "tests": null
+        }
+      ],
+      "tool_test_count": 235
+    }
+  ],
+  "source_sha256": "82fc80b2478ce3218fd9c1b11af8b7ec9e024b883a046a6ef6ccaa501861ee43",
+  "combined_with": "0476",
+  "sandbox_attempt": {
+    "run": "build/dev/runs/20261107T222029.906550Z-265bbb/run.json",
+    "result": "compiler cache write denied; retried with access to existing system cache, no replacement cache created"
+  },
+  "protected_scope": "PNG decoders, fixtures, and cache implementations/settings were unchanged; only existing shared build caches were used, with no manual cache cleanup.",
+  "resource_snapshot": {
+    "during_release": {
+      "processes": "one swift-frontend",
+      "total_rss_MiB": 6527
+    },
+    "parallel_build_jobs": 2
+  }
+}

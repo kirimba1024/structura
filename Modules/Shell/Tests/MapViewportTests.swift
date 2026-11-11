@@ -9,45 +9,55 @@ import SwiftUI
 import TestSupport
 import WorldModel
 import XCTest
+
 @testable import Shell
 
 @MainActor final class MapViewportTests: XCTestCase {
     func testWideAndTallViewportsKeepSquareBlocksAndNavigationAnchorsInAllDirections() {
         let maps = MapSession()
-        maps.shown = true; maps.mode = .projection
-        for direction in MapProjection.allCases {
-            for size in [CGSize(width: 960,height: 320),CGSize(width: 320,height: 960),CGSize(width: 320,height: 320)] {
-                maps.radius = 0.5; maps.pinnedCenter = SIMD3(48,64,16)
-                let base = maps.region(direction),region = maps.region(direction,size: size)
-                XCTAssertEqual(region.center,base.center)
-                XCTAssertEqual(region.span/size.width,region.height/size.height,accuracy: 1e-12)
-                XCTAssertEqual(min(region.span,region.height),base.span)
-                let anchor = SIMD2(0.95,0.85),point = region.position(anchor)
-                maps.scroll(.zoom(2),size: size,projection: direction,anchor: anchor)
-                let zoomed = maps.region(direction,size: size)
-                for axis in 0..<3 { XCTAssertEqual(zoomed.position(anchor)[axis],point[axis],accuracy: 1e-9) }
-                XCTAssertEqual(maps.region(direction).span,16)
-                let motion = CGSize(width: 30,height: -40)
-                let expected = zoomed.panned(SIMD2(motion.width/size.width,motion.height/size.height))
-                maps.pan(motion,size: size,projection: direction)
-                XCTAssertEqual(maps.pinnedCenter,expected)
-                maps.scroll(.zoom(1e20),size: size,projection: direction,anchor: anchor)
-                XCTAssertEqual(maps.region(direction).span,4,accuracy: 1e-9)
+        maps.shown = true
+        maps.mode = .projection
+        for direction in OrthographicProjection.allCases {
+            for size in [CGSize(width: 960, height: 320), CGSize(width: 320, height: 960), CGSize(width: 320, height: 320)] {
+                maps.radius = 0.5
+                maps.pinnedCenter = SIMD3(48, 64, 16)
+                let base = maps.region(direction)
+                let region = maps.region(direction, size: size)
+                XCTAssertEqual(region.center, base.center)
+                XCTAssertEqual(region.span / size.width, region.height / size.height, accuracy: 1e-12)
+                XCTAssertEqual(min(region.span, region.height), base.span)
+                let anchor = SIMD2(0.95, 0.85)
+                let point = region.position(anchor)
+                maps.scroll(.zoom(2), size: size, projection: direction, anchor: anchor)
+                let zoomed = maps.region(direction, size: size)
+                for axis in 0..<3 { XCTAssertEqual(zoomed.position(anchor)[axis], point[axis], accuracy: 1e-9) }
+                XCTAssertEqual(maps.region(direction).span, 16)
+                let motion = CGSize(width: 30, height: -40)
+                let expected = zoomed.panned(SIMD2(motion.width / size.width, motion.height / size.height))
+                maps.pan(motion, size: size, projection: direction)
+                XCTAssertEqual(maps.pinnedCenter, expected)
+                maps.scroll(.zoom(1e20), size: size, projection: direction, anchor: anchor)
+                XCTAssertEqual(maps.region(direction).span, 4, accuracy: 1e-9)
             }
         }
     }
 
     func testOffscreenMapAndItsInputReachEveryEdgeAtOneAndTwoTimesScale() async throws {
-        let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
-        session.maps.shown = true; session.maps.radius = 0.5; session.maps.creatures = .off
-        for size in [CGSize(width: 960,height: 320),CGSize(width: 320,height: 960)] {
-            let width = Int(size.width/10),height = Int(size.height/10)
-            session.maps.pinnedCenter = SIMD3(Double(width)/2,0,Double(height)/2)
-            let geometry = MapGeometry(bounds: .init(.zero,.init(x: width-1,y: 15,z: height-1)),projection: .top,mode: .surface,plane: 0)
-            let pixels = Data(Array(repeating: [UInt8(40),180,80,255],count: width*height).flatMap { $0 })
-            let frame = MapFrame(origin: .init(x: 0,z: 0),width: width,pixels: pixels,loaded: 1,total: 1,geometry: geometry)
-            let host = NSHostingView(rootView: MapCanvas(session: session,frame: frame,image: PixelImage.rgba(pixels,width: width,height: height),projection: .top,usesMetal: false))
-            host.frame = CGRect(origin: .zero,size: size)
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics", "off", "--no-cache"]))
+        session.maps.shown = true
+        session.maps.radius = 0.5
+        session.maps.creatures = .off
+        for size in [CGSize(width: 960, height: 320), CGSize(width: 320, height: 960)] {
+            let width = Int(size.width / 10)
+            let height = Int(size.height / 10)
+            session.maps.pinnedCenter = SIMD3(Double(width) / 2, 0, Double(height) / 2)
+            let geometry = MapGeometry(bounds: .init(.zero, .init(x: width - 1, y: 15, z: height - 1)), projection: .top, mode: .surface, plane: 0)
+            let pixels = Data(Array(repeating: [UInt8(40), 180, 80, 255], count: width * height).flatMap { $0 })
+            let frame = MapFrame(origin: .init(x: 0, z: 0), width: width, pixels: pixels, loaded: 1, total: 1, geometry: geometry)
+            let host = NSHostingView(
+                rootView: MapCanvas(
+                    session: session, frame: frame, image: PixelImage.rgba(pixels, width: width, height: height), projection: .top, usesMetal: false))
+            host.frame = CGRect(origin: .zero, size: size)
             host.layoutSubtreeIfNeeded()
             try await Task.sleep(for: .milliseconds(80))
             host.layoutSubtreeIfNeeded()
@@ -55,19 +65,26 @@ import XCTest
                 view as? MapScrollInput.Control ?? view.subviews.compactMap(input).first
             }
             let control = try XCTUnwrap(input(host))
-            XCTAssertEqual(control.convert(control.bounds,to: host),host.bounds)
-            for scale in [1,2] {
-                let bitmap = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil,pixelsWide: Int(size.width)*scale,pixelsHigh: Int(size.height)*scale,
-                    bitsPerSample: 8,samplesPerPixel: 4,hasAlpha: true,isPlanar: false,colorSpaceName: .deviceRGB,bytesPerRow: 0,bitsPerPixel: 0))
-                bitmap.size = size; host.cacheDisplay(in: host.bounds,to: bitmap)
-                for point in [CGPoint(x: 2,y: size.height/2),CGPoint(x: size.width-3,y: size.height/2),CGPoint(x: size.width/2,y: 2),CGPoint(x: size.width/2,y: size.height-3)] {
-                    let color = try XCTUnwrap(bitmap.colorAt(x: Int(point.x)*scale,y: Int(point.y)*scale)?.usingColorSpace(.deviceRGB))
-                    XCTAssertGreaterThan(color.greenComponent,0.6)
-                    XCTAssertLessThan(color.redComponent,0.3)
-                    XCTAssertLessThan(color.blueComponent,0.4)
+            XCTAssertEqual(control.convert(control.bounds, to: host), host.bounds)
+            for scale in [1, 2] {
+                let bitmap = try XCTUnwrap(
+                    NSBitmapImageRep(
+                        bitmapDataPlanes: nil, pixelsWide: Int(size.width) * scale, pixelsHigh: Int(size.height) * scale,
+                        bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+                bitmap.size = size
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                for point in [
+                    CGPoint(x: 2, y: size.height / 2), CGPoint(x: size.width - 3, y: size.height / 2), CGPoint(x: size.width / 2, y: 2),
+                    CGPoint(x: size.width / 2, y: size.height - 3),
+                ] {
+                    let color = try XCTUnwrap(bitmap.colorAt(x: Int(point.x) * scale, y: Int(point.y) * scale)?.usingColorSpace(.deviceRGB))
+                    XCTAssertGreaterThan(color.greenComponent, 0.6)
+                    XCTAssertLessThan(color.redComponent, 0.3)
+                    XCTAssertLessThan(color.blueComponent, 0.4)
                 }
                 if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
-                    try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent("map-viewport-\(width)x\(height)-\(scale)x.png"))
+                    try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                        to: URL(fileURLWithPath: directory).appendingPathComponent("map-viewport-\(width)x\(height)-\(scale)x.png"))
                 }
             }
         }
@@ -75,33 +92,41 @@ import XCTest
     }
 
     func testMapControlsOverlayTheWholeViewportWithoutHeaderFooterOrBackButton() async throws {
-        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session
         session.openMap(.top)
-        let host = NSHostingView(rootView: MapWorkspace(session: session,usesMetal: false).hoverHints())
-        host.frame = CGRect(x: 0,y: 0,width: 1040,height: 480)
-        for mode in [MapMode.surface,.slice,.projection,.isometric] {
+        let host = NSHostingView(rootView: MapWorkspace(session: session, usesMetal: false).hoverHints())
+        host.frame = CGRect(x: 0, y: 0, width: 1040, height: 480)
+        for mode in [MapMode.surface, .slice, .projection, .isometric] {
             session.maps.chooseMode(mode)
-            host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded()
-            func descendants(_ view: NSView) -> [NSView] { [view]+view.subviews.flatMap(descendants) }
-            let views = descendants(host),hints = views.compactMap { $0 as? HoverHintTarget }
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(100))
+            host.layoutSubtreeIfNeeded()
+            func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
+            let views = descendants(host)
+            let hints = views.compactMap { $0 as? HoverHintTarget }
             XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix("Back to scene") == true })
             let info = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Document information\n") == true })
             let close = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Close map · M / Esc\n") == true })
-            let a = info.convert(info.bounds,to: host),b = close.convert(close.bounds,to: host)
-            XCTAssertLessThan(a.minX,b.minX); XCTAssertEqual(a.midY,b.midY,accuracy: 0.5)
-            XCTAssertGreaterThan(b.minX,host.bounds.width-80)
-            for title in mode == .isometric ? ["Grid"] : mode == .surface ? ["Grid","Contours","Entity names"] : ["Grid","Entity names"] {
-                let target = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(title+"\n") == true })
-                XCTAssertEqual(target.convert(target.bounds,to: host).width,28,accuracy: 0.5)
+            let a = info.convert(info.bounds, to: host)
+            let b = close.convert(close.bounds, to: host)
+            XCTAssertLessThan(a.minX, b.minX)
+            XCTAssertEqual(a.midY, b.midY, accuracy: 0.5)
+            XCTAssertGreaterThan(b.minX, host.bounds.width - 80)
+            for title in mode == .isometric ? ["Grid"] : mode == .surface ? ["Grid", "Contours", "Entity names"] : ["Grid", "Entity names"] {
+                let target = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true })
+                XCTAssertEqual(target.convert(target.bounds, to: host).width, 28, accuracy: 0.5)
             }
             for input in views.compactMap({ $0 as? MapScrollInput.Control }) {
-                XCTAssertEqual(input.convert(input.bounds,to: host),host.bounds)
+                XCTAssertEqual(input.convert(input.bounds, to: host), host.bounds)
             }
             if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
-                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds)); host.cacheDisplay(in: host.bounds,to: bitmap)
-                try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent("map-overlay-\(mode.rawValue).png"))
+                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                    to: URL(fileURLWithPath: directory).appendingPathComponent("map-overlay-\(mode.rawValue).png"))
             }
         }
         await session.shutdown()
@@ -110,19 +135,23 @@ import XCTest
     func testSliceHasThreePlanesAndItsOtherSideKeepsTheExactPlanePanAndZoom() {
         let maps = MapSession()
         maps.chooseMode(.slice)
-        XCTAssertEqual(maps.planeDirections.map(\.depthAxis),[0,1,2])
+        XCTAssertEqual(maps.planeDirections.map(\.depthAxis), [0, 1, 2])
         for direction in maps.planeDirections {
-            maps.selectProjection(direction); maps.setPlane(47)
-            maps.pinnedCenter = SIMD3(12,34,56); maps.radius = 3
+            maps.selectProjection(direction)
+            maps.setPlane(47)
+            maps.pinnedCenter = SIMD3(12, 34, 56)
+            maps.radius = 3
             maps.flipSlice()
-            XCTAssertEqual(maps.planeSelection,direction)
-            XCTAssertNotEqual(maps.projection,direction)
-            XCTAssertEqual(maps.projection.depthAxis,direction.depthAxis)
-            XCTAssertEqual(maps.effectivePlane,47)
-            XCTAssertEqual(maps.pinnedCenter,SIMD3(12,34,56)); XCTAssertEqual(maps.radius,3)
-            maps.flipSlice(); XCTAssertEqual(maps.projection,direction)
+            XCTAssertEqual(maps.planeSelection, direction)
+            XCTAssertNotEqual(maps.projection, direction)
+            XCTAssertEqual(maps.projection.depthAxis, direction.depthAxis)
+            XCTAssertEqual(maps.effectivePlane, 47)
+            XCTAssertEqual(maps.pinnedCenter, SIMD3(12, 34, 56))
+            XCTAssertEqual(maps.radius, 3)
+            maps.flipSlice()
+            XCTAssertEqual(maps.projection, direction)
         }
         maps.chooseMode(.projection)
-        XCTAssertEqual(maps.planeDirections,MapProjection.allCases)
+        XCTAssertEqual(maps.planeDirections, OrthographicProjection.allCases)
     }
 }

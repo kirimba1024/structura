@@ -45,7 +45,7 @@ package enum BedrockObjectNBT {
 
     package static func bedrock(_ object: BlockEntity) throws -> NBT {
         guard case .compound(let source) = object.data else { throw WorldError.invalid("Invalid Java block entity") }
-        var fields: [String: NBT]
+        var fields: NBTCompound
         if case .compound(let original)? = source["StructuraBedrockNBT"] { fields = original } else { fields = source }
         fields["StructuraJavaNBT"] = .compound(source.filter { $0.key != "StructuraBedrockNBT" })
         fields["StructuraBedrockNBT"] = nil
@@ -75,7 +75,7 @@ package enum BedrockObjectNBT {
         for (from, to) in [("front_text", "FrontText"), ("back_text", "BackText")] {
             if let messages = source[from]?["messages"]?.items {
                 let lines = messages.map { TextComponent.plainText($0.text ?? "") }
-                var text: [String: NBT] = [:]
+                var text = NBTCompound()
                 if case .compound(let original)? = fields[to] { text = original }
                 text["Text"] = .string(lines.joined(separator: "\n"))
                 text["IgnoreLighting"] = source[from]?["has_glowing_text"] ?? .byte(0)

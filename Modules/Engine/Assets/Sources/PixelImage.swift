@@ -1,16 +1,35 @@
-import Foundation
 import CoreGraphics
+import Foundation
+import ImageIO
 
 package enum PixelImage {
-    package static func rgba(_ pixels: Data,width: Int,height: Int) -> CGImage? {
-        guard width > 0,height > 0 else { return nil }
+    package static func png(_ data: Data, maximumWidth: Int, maximumHeight: Int, byteBudget: Int) -> CGImage? {
+        guard byteBudget >= 0, data.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]),
+            let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
+            CGImageSourceGetCount(source) == 1,
+            let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+            let width = properties[kCGImagePropertyPixelWidth] as? Int, let height = properties[kCGImagePropertyPixelHeight] as? Int,
+            width > 0, height > 0, width <= maximumWidth, height <= maximumHeight
+        else { return nil }
+        let depth = properties[kCGImagePropertyDepth] as? Int ?? 8
+        guard (1...16).contains(depth), width <= byteBudget / (depth > 8 ? 8 : 4) / height else { return nil }
+        guard let image = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCache: false] as CFDictionary), image.width == width,
+            image.height == height, max(image.bytesPerRow, width * 4) <= byteBudget / height
+        else { return nil }
+        return image
+    }
+
+    package static func rgba(_ pixels: Data, width: Int, height: Int) -> CGImage? {
+        guard width > 0, height > 0 else { return nil }
         let row = width.multipliedReportingOverflow(by: 4)
         let size = row.partialValue.multipliedReportingOverflow(by: height)
-        guard !row.overflow,!size.overflow,pixels.count == size.partialValue,
-              let provider = CGDataProvider(data: pixels as CFData),
-              let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
-        return CGImage(width: width,height: height,bitsPerComponent: 8,bitsPerPixel: 32,bytesPerRow: row.partialValue,
-                       space: space,bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),provider: provider,
-                       decode: nil,shouldInterpolate: false,intent: .defaultIntent)
+        guard !row.overflow, !size.overflow, pixels.count == size.partialValue,
+            let provider = CGDataProvider(data: pixels as CFData),
+            let space = CGColorSpace(name: CGColorSpace.sRGB)
+        else { return nil }
+        return CGImage(
+            width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: row.partialValue,
+            space: space, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue), provider: provider,
+            decode: nil, shouldInterpolate: false, intent: .defaultIntent)
     }
 }

@@ -1,0 +1,852 @@
+{
+  "date": "2026-11-08",
+  "status": "complete_automatic_acceptance",
+  "scope": "R3 headless shared Document/WorldFiles path: twenty accepted edits, twenty Undo, twenty Redo, Save and a fresh document reopen, followed by vanilla 1.21.1 game ticks and independent Python Anvil/NBT verification",
+  "checks": [
+    {
+      "command": "check --quick",
+      "pid": 16387,
+      "source_sha256": "d30b9f2f4d76dfa1efe08d32f5663708220a798eff3efe35bed71af4a1372b93",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261108T152912.031010Z-bc1b81",
+      "status": "passed",
+      "seconds": 67.204,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T152912.031010Z-bc1b81/repository-policy.log",
+          "pid": 16390,
+          "seconds": 0.031,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T152912.031010Z-bc1b81/source-format.log",
+          "pid": 16392,
+          "seconds": 26.747,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T152912.031010Z-bc1b81/architecture.log",
+          "pid": 17837,
+          "seconds": 6.672,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T152912.031010Z-bc1b81/module-map.log",
+          "pid": 17840,
+          "seconds": 0.171,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T152912.031010Z-bc1b81/tool-tests.log",
+          "pid": 17841,
+          "seconds": 33.389,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "test WorldOracleTests EditSequenceContractTests/testTwentyAcceptedEditsUndoRedoAndReopenAcrossRegionAndSectionSeams --configuration Release",
+      "pid": 16387,
+      "source_sha256": "d30b9f2f4d76dfa1efe08d32f5663708220a798eff3efe35bed71af4a1372b93",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261108T153019.327831Z-a62412",
+      "status": "passed",
+      "seconds": 15.867,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "WorldFilesTests\\.EditSequenceContractTests/testTwentyAcceptedEditsUndoRedoAndReopenAcrossRegionAndSectionSeams|WorldOracleTests\\.WorldOracleTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T153019.327831Z-a62412/package-tests.log",
+          "storage": {
+            "free_bytes": 216927076352,
+            "build_bytes": 15196340224,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 18711,
+          "seconds": 15.604,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "server-oracle create --version 1.21.1 --sequence --server-jar <PROJECT>/build/minecraft-runtime/1.21.1/server.jar --eula-file <PROJECT>/build/minecraft-runtime/1.21.1/eula.txt --java <LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java --oracle <PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle --output <PROJECT>/fixtures/vanilla-server/1.21.1-r3",
+      "pid": 19303,
+      "source_sha256": "d30b9f2f4d76dfa1efe08d32f5663708220a798eff3efe35bed71af4a1372b93",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261108T153614.932160Z-6ac15c",
+      "status": "passed",
+      "seconds": 9.931,
+      "steps": [
+        {
+          "name": "server-oracle",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/server-check.py",
+            "create",
+            "--version",
+            "1.21.1",
+            "--sequence",
+            "--server-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "--eula-file",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+            "--java",
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "--oracle",
+            "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+            "--output",
+            "<PROJECT>/fixtures/vanilla-server/1.21.1-r3",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261108T153614.932160Z-6ac15c"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T153614.932160Z-6ac15c/server-oracle.log",
+          "pid": 19402,
+          "seconds": 9.72,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "server-oracle check --version 1.21.1 --sequence --server-jar <PROJECT>/build/minecraft-runtime/1.21.1/server.jar --eula-file <PROJECT>/build/minecraft-runtime/1.21.1/eula.txt --java <LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java --oracle <PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle --world <PROJECT>/fixtures/vanilla-server/1.21.1-r3",
+      "pid": 19303,
+      "source_sha256": "d30b9f2f4d76dfa1efe08d32f5663708220a798eff3efe35bed71af4a1372b93",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261108T153625.277274Z-6600af",
+      "status": "passed",
+      "seconds": 6.914,
+      "steps": [
+        {
+          "name": "server-oracle",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/server-check.py",
+            "check",
+            "--version",
+            "1.21.1",
+            "--sequence",
+            "--server-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "--eula-file",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+            "--java",
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "--oracle",
+            "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+            "--world",
+            "<PROJECT>/fixtures/vanilla-server/1.21.1-r3",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261108T153625.277274Z-6600af"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T153625.277274Z-6600af/server-oracle.log",
+          "pid": 19438,
+          "seconds": 6.718,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "R3 independent-reader corruption probes",
+      "pid": 19514,
+      "source_sha256": "d30b9f2f4d76dfa1efe08d32f5663708220a798eff3efe35bed71af4a1372b93",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261108T153813.236199Z-0f7196",
+      "status": "passed",
+      "seconds": 0.378,
+      "steps": [
+        {
+          "name": "reader-probes",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "-c",
+            "import copy,json,sys\nfrom pathlib import Path\nfrom unittest.mock import patch\nsys.path.insert(0,str(Path.cwd()/'tools'))\nimport server_sequence\nsource=Path(sys.argv[1]);edited=Path(sys.argv[2])\noriginal=server_sequence.roots\nbaseline={folder:original(edited,folder) for folder in ('region','entities')}\nresults=[]\nfor name in ('wrong_block','same_value_wrong_NBT_type','wrong_passenger_UUID'):\n altered=copy.deepcopy(baseline)\n if name=='wrong_block':\n  section=next(value for value in altered['region'][(31,0)]['sections'][1][1] if value['Y'][1]==4)\n  entry=next(value for value in section['block_states'][1]['palette'][1][1] if value['Name'][1]=='minecraft:glass')\n  entry['Name']=(8,'minecraft:stone')\n elif name=='same_value_wrong_NBT_type':\n  chest=next(value for value in altered['region'][(31,0)]['block_entities'][1][1] if value['x'][1]==510 and value['z'][1]==2)\n  chest['Items'][1][1][0]['count']=(2,9)\n else:\n  parent=next(value for value in altered['entities'][(32,0)]['Entities'][1][1] if 'structura-parent' in value.get('Tags',(9,(8,[])))[1][1])\n  child=parent['Passengers'][1][1][0];values=list(child['UUID'][1]);values[0]^=1;child['UUID']=(11,values)\n def read(world,folder):\n  return altered[folder] if Path(world)==edited else original(world,folder)\n with patch.object(server_sequence,'roots',side_effect=read):\n  try:server_sequence.verify(source,edited)\n  except ValueError as error:results.append({'mutation':name,'status':'rejected','reason':str(error)})\n  else:raise AssertionError('Independent reader accepted '+name)\nprint(json.dumps({'status':'passed','rejected_mutations':results},indent=2))\n",
+            "<PROJECT>/fixtures/vanilla-server/1.21.1-r3",
+            "<PROJECT>/build/dev/runs/20261108T153625.277274Z-6600af/server/world"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T153813.236199Z-0f7196/reader-probes.log",
+          "pid": 19518,
+          "seconds": 0.178,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "readiness_unit_tests": {
+    "passed": 14,
+    "run": "<PROJECT>/build/dev/runs/20261108T152608.527359Z-661b97",
+    "source_sha256": "e5c15f2b5099b3c0422cd145e83e24aa323e36f7c779a933bc78ae9c5d6e1c11",
+    "source_unchanged": true
+  },
+  "editor_sequence": {
+    "accepted_edits": 20,
+    "undo": 20,
+    "redo": 20,
+    "before_Save_disk_checks": "Original tracked block, containers and UUID positions unchanged",
+    "Save": true,
+    "fresh_WorldDocument_reopen": true,
+    "log": "Oracle sequence passed: 20 accepted edits, 20 Undo, 20 Redo, Save and independent reopen\nOracle edit-sequence passed: 3 UUIDs, minecraft:glass"
+  },
+  "game_verification": {
+    "status": "passed",
+    "action": "check",
+    "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+    "source_world": "<PROJECT>/fixtures/vanilla-server/1.21.1-r3",
+    "source_inventory": {
+      "provenance.json": "046e7738e89bb0e5436a1b7a5c45d8aa18d2c9788bcaf47074bd9273be9f60cc",
+      "level.dat": "398ea930b7407935f3243ecb6483254bcb421e673bbca63efd2da4b46f91f102",
+      "region/r.0.0.mca": "c1f47bdc6fa1b831751e0bfbc62aa570b4d2f79491f59f1f856abbe01a8c5c58",
+      "region/r.1.0.mca": "b55e39a9f31d7fe629db42a329e8ed369e225a7ff2c318fa9a44b51398d0e8ef",
+      "entities/r.0.0.mca": "cd335b36ecceb7f85ca0bcb1b4beda654bc646d8e4a41b8ec5d7a7db880baa8c",
+      "entities/r.1.0.mca": "2c4b9a8f22f8e5a5ba5e243cbcb952cea37eaaf54639bffa8582ff7c7907d5f0"
+    },
+    "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+    "version": "1.21.1",
+    "storage": {
+      "free_bytes": 216743010304,
+      "build_bytes": 14837829632,
+      "minimum_free_bytes": 32212254720,
+      "maximum_build_bytes": 21474836480
+    },
+    "before_ticks": {
+      "blocks_checked": 97,
+      "entities_checked": 3,
+      "passengers": 1,
+      "inventory_count": 9,
+      "typed_custom_data_sha256": "92dd374def365582f5b063bc047da86cf62f4dd3e96242824baccf5d05c774b6",
+      "typed_custom_data_tags": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "region_and_section_seams": true,
+      "reader": "independent Python Anvil/NBT"
+    },
+    "after_ticks": {
+      "blocks_checked": 97,
+      "entities_checked": 3,
+      "passengers": 1,
+      "inventory_count": 9,
+      "typed_custom_data_sha256": "92dd374def365582f5b063bc047da86cf62f4dd3e96242824baccf5d05c774b6",
+      "typed_custom_data_tags": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "region_and_section_seams": true,
+      "reader": "independent Python Anvil/NBT"
+    },
+    "unclassified_warnings": [],
+    "source_unchanged": true
+  },
+  "server_runs": [
+    {
+      "command": [
+        "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+        "-jar",
+        "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+        "nogui"
+      ],
+      "pid": 19406,
+      "cwd": "<PROJECT>/build/dev/runs/20261108T153614.932160Z-6ac15c/server",
+      "status": "passed",
+      "commands": [
+        "forceload add 496 0 527 31",
+        "gamerule doMobSpawning false",
+        "gamerule doWeatherCycle false",
+        "weather clear",
+        "time set day",
+        "kill @e",
+        "setblock 510 64 2 minecraft:chest",
+        "item replace block 510 64 2 container.0 with minecraft:stone[minecraft:custom_data={byte:1b,short:2s,int:3,long:9007199254740993L,float:1.25f,double:2.5d,bytes:[B;1b,-2b],ints:[I;3,-4],longs:[L;5L,-6L],text:\"kept\",list:[{value:1s}],empty:{}}] 3",
+        "setblock 511 63 2 minecraft:stone",
+        "setblock 511 64 2 minecraft:oak_sign{front_text:{messages:['{\"text\":\"Structura\"}','{\"text\":\"R3\"}','{\"text\":\"\"}','{\"text\":\"\"}']}}",
+        "setblock 510 64 4 minecraft:stone",
+        "summon minecraft:pig 503.5 65 3.5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:[\"structura-parent\"],Passengers:[{id:\"minecraft:chicken\",NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:[\"structura-passenger\"]}]}",
+        "summon minecraft:cow 519.5 65 19.5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:[\"structura-neighbor\"]}",
+        "execute if block 510 64 2 minecraft:chest run say STRUCTURA_7c278fe14ae6444bbe0d2ba4770a969d",
+        "execute if block 511 64 2 minecraft:oak_sign run say STRUCTURA_99cbd0ddc050487f99b3ea0f363d32a7",
+        "execute if data block 510 64 2 Items[{id:\"minecraft:stone\",count:3}] run say STRUCTURA_1aeea5c474a842fe81385d66018db2b4",
+        "execute if entity @e[tag=structura-parent] run say STRUCTURA_8a7afbbcf75b4a0e8146cc1d2f6462b5",
+        "execute if entity @e[tag=structura-parent] run say STRUCTURA_8a7afbbcf75b4a0e8146cc1d2f6462b5",
+        "execute if entity @e[tag=structura-passenger] run say STRUCTURA_d73de4340cda4cf292753617afd8617a",
+        "execute if entity @e[tag=structura-neighbor] run say STRUCTURA_f6707712fee44223a9f43ac73e1ce12d",
+        "execute if block 510 64 4 minecraft:stone run say STRUCTURA_2741f4510d764be5803254a336b8e593",
+        "save-all flush",
+        "say STRUCTURA_FLUSH_ac323f1d25874d2f9c70de7e49231da5",
+        "stop"
+      ],
+      "version": "1.21.1",
+      "conditions": [
+        {
+          "condition": "execute if block 510 64 2 minecraft:chest",
+          "attempts": 1,
+          "seconds": 0.083573
+        },
+        {
+          "condition": "execute if block 511 64 2 minecraft:oak_sign",
+          "attempts": 1,
+          "seconds": 0.000414
+        },
+        {
+          "condition": "execute if data block 510 64 2 Items[{id:\"minecraft:stone\",count:3}]",
+          "attempts": 1,
+          "seconds": 0.015976
+        },
+        {
+          "condition": "execute if entity @e[tag=structura-parent]",
+          "attempts": 2,
+          "seconds": 0.126001
+        },
+        {
+          "condition": "execute if entity @e[tag=structura-passenger]",
+          "attempts": 1,
+          "seconds": 0.027096
+        },
+        {
+          "condition": "execute if entity @e[tag=structura-neighbor]",
+          "attempts": 1,
+          "seconds": 0.047143
+        },
+        {
+          "condition": "execute if block 510 64 4 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.049097
+        }
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+        "-jar",
+        "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+        "nogui"
+      ],
+      "pid": 19444,
+      "cwd": "<PROJECT>/build/dev/runs/20261108T153625.277274Z-6600af/server",
+      "status": "passed",
+      "commands": [
+        "forceload add 496 0 527 31",
+        "execute if block 510 64 2 minecraft:chest run say STRUCTURA_caa14ade734a44f9bae4c521ff82ea79",
+        "execute if block 510 64 2 minecraft:chest run say STRUCTURA_caa14ade734a44f9bae4c521ff82ea79",
+        "execute if block 511 64 2 minecraft:oak_sign run say STRUCTURA_397ef108df784ad3b94f0605c26b5468",
+        "execute if data block 510 64 2 Items[{id:\"minecraft:stone\",count:9}] run say STRUCTURA_97750409205b46619b95e5b0b4afcebe",
+        "execute if entity @e[tag=structura-parent] run say STRUCTURA_7c11ff1156ce48a7a0c1122150152991",
+        "execute if entity @e[tag=structura-parent] run say STRUCTURA_7c11ff1156ce48a7a0c1122150152991",
+        "execute if entity @e[tag=structura-passenger] run say STRUCTURA_9eb4b3dfa67640f7a62cf43a9ac07631",
+        "execute if entity @e[tag=structura-neighbor] run say STRUCTURA_3561b617ed4544eba825390ecb6d7c0f",
+        "execute if block 510 64 4 minecraft:glass run say STRUCTURA_2a4d668a68aa41c58ad3234c0d5744f2",
+        "execute if block 511 15 9 minecraft:water[level=0] run say STRUCTURA_1284a6749ed7423cbe12a64aeb2c6587",
+        "execute if block 511 15 4 minecraft:oak_door[half=lower] run say STRUCTURA_7d716db3e3b447909ab5dd0248cca0b5",
+        "execute if block 511 16 4 minecraft:oak_door[half=upper] run say STRUCTURA_819e8a6e3e58428a9b9febf156ed9560",
+        "execute if block 511 15 6 minecraft:red_bed[part=foot] run say STRUCTURA_61c9804423bf4c6b82f8ad796b22d52a",
+        "execute if block 512 15 6 minecraft:red_bed[part=head] run say STRUCTURA_e2d7b9c9e839427cb9d23bdc3f4458b7",
+        "time query gametime",
+        "tick sprint 100t",
+        "time query gametime",
+        "save-all flush",
+        "say STRUCTURA_FLUSH_bfcb4a57962f43f598eb73a7f4ad0fa2",
+        "stop"
+      ],
+      "version": "1.21.1",
+      "conditions": [
+        {
+          "condition": "execute if block 510 64 2 minecraft:chest",
+          "attempts": 2,
+          "seconds": 0.130615
+        },
+        {
+          "condition": "execute if block 511 64 2 minecraft:oak_sign",
+          "attempts": 1,
+          "seconds": 0.000417
+        },
+        {
+          "condition": "execute if data block 510 64 2 Items[{id:\"minecraft:stone\",count:9}]",
+          "attempts": 1,
+          "seconds": 0.002798
+        },
+        {
+          "condition": "execute if entity @e[tag=structura-parent]",
+          "attempts": 2,
+          "seconds": 0.125624
+        },
+        {
+          "condition": "execute if entity @e[tag=structura-passenger]",
+          "attempts": 1,
+          "seconds": 0.043809
+        },
+        {
+          "condition": "execute if entity @e[tag=structura-neighbor]",
+          "attempts": 1,
+          "seconds": 0.047413
+        },
+        {
+          "condition": "execute if block 510 64 4 minecraft:glass",
+          "attempts": 1,
+          "seconds": 0.049999
+        },
+        {
+          "condition": "execute if block 511 15 9 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.050238
+        },
+        {
+          "condition": "execute if block 511 15 4 minecraft:oak_door[half=lower]",
+          "attempts": 1,
+          "seconds": 0.049663
+        },
+        {
+          "condition": "execute if block 511 16 4 minecraft:oak_door[half=upper]",
+          "attempts": 1,
+          "seconds": 0.050479
+        },
+        {
+          "condition": "execute if block 511 15 6 minecraft:red_bed[part=foot]",
+          "attempts": 1,
+          "seconds": 0.049822
+        },
+        {
+          "condition": "execute if block 512 15 6 minecraft:red_bed[part=head]",
+          "attempts": 1,
+          "seconds": 0.049634
+        }
+      ],
+      "ticks": {
+        "before": 24,
+        "after": 126,
+        "minimum": 100
+      },
+      "exit_code": 0
+    }
+  ],
+  "reader_self_checks": {
+    "status": "passed",
+    "rejected_mutations": [
+      {
+        "mutation": "wrong_block",
+        "status": "rejected",
+        "reason": "Independent block result differs at (510, 64, 4): ('minecraft:stone', ()) != ('minecraft:glass', ())"
+      },
+      {
+        "mutation": "same_value_wrong_NBT_type",
+        "status": "rejected",
+        "reason": "The container, typed item data or unedited sign changed"
+      },
+      {
+        "mutation": "wrong_passenger_UUID",
+        "status": "rejected",
+        "reason": "Independent UUID, position or passenger ownership differs"
+      }
+    ]
+  },
+  "fixture": {
+    "path": "fixtures/vanilla-server/1.21.1-r3",
+    "files": 6,
+    "bytes": 60589,
+    "source_unchanged": true,
+    "hashes": {
+      "provenance.json": "046e7738e89bb0e5436a1b7a5c45d8aa18d2c9788bcaf47074bd9273be9f60cc",
+      "level.dat": "398ea930b7407935f3243ecb6483254bcb421e673bbca63efd2da4b46f91f102",
+      "region/r.0.0.mca": "c1f47bdc6fa1b831751e0bfbc62aa570b4d2f79491f59f1f856abbe01a8c5c58",
+      "region/r.1.0.mca": "b55e39a9f31d7fe629db42a329e8ed369e225a7ff2c318fa9a44b51398d0e8ef",
+      "entities/r.0.0.mca": "cd335b36ecceb7f85ca0bcb1b4beda654bc646d8e4a41b8ec5d7a7db880baa8c",
+      "entities/r.1.0.mca": "2c4b9a8f22f8e5a5ba5e243cbcb952cea37eaaf54639bffa8582ff7c7907d5f0"
+    },
+    "provenance": {
+      "creator": "vanilla headless server",
+      "version": "1.21.1",
+      "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+      "command": [
+        "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+        "-jar",
+        "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+        "nogui"
+      ],
+      "columns": [
+        [
+          31,
+          0
+        ],
+        [
+          32,
+          0
+        ],
+        [
+          31,
+          1
+        ],
+        [
+          32,
+          1
+        ]
+      ],
+      "files": {
+        "level.dat": "398ea930b7407935f3243ecb6483254bcb421e673bbca63efd2da4b46f91f102",
+        "region/r.0.0.mca": "c1f47bdc6fa1b831751e0bfbc62aa570b4d2f79491f59f1f856abbe01a8c5c58",
+        "region/r.1.0.mca": "b55e39a9f31d7fe629db42a329e8ed369e225a7ff2c318fa9a44b51398d0e8ef",
+        "entities/r.0.0.mca": "cd335b36ecceb7f85ca0bcb1b4beda654bc646d8e4a41b8ec5d7a7db880baa8c",
+        "entities/r.1.0.mca": "2c4b9a8f22f8e5a5ba5e243cbcb952cea37eaaf54639bffa8582ff7c7907d5f0"
+      },
+      "generation_run": "<PROJECT>/build/dev/runs/20261108T153614.932160Z-6ac15c",
+      "scenario": {
+        "columns": [
+          [
+            31,
+            0
+          ],
+          [
+            32,
+            0
+          ],
+          [
+            31,
+            1
+          ],
+          [
+            32,
+            1
+          ]
+        ],
+        "block": [
+          510,
+          64,
+          4
+        ],
+        "parentTag": "structura-parent",
+        "offset": [
+          16,
+          0,
+          0
+        ]
+      },
+      "unclassified_warnings": []
+    },
+    "purpose": "Unique game-created four-chunk input for reproducible R3; no duplicate source tree or archived world"
+  },
+  "source_snapshot": {
+    "sha256": "d30b9f2f4d76dfa1efe08d32f5663708220a798eff3efe35bed71af4a1372b93",
+    "files": [
+      {
+        "path": "Modules/Tools/WorldOracle/Sources/WorldOracle.swift",
+        "bytes": 9981,
+        "sha256": "644b91b43d67923d76fb7b3dd5e60e3e1ab6c7cd30b2ff2d5e75f219ac4546a4",
+        "matches_accepted_snapshot": true,
+        "git_diff_bytes": 16812,
+        "git_diff_sha256": "d9d2752b06475907222c90618a1e31b4416412dfe56bf994972ebe9a3a93a367"
+      },
+      {
+        "path": "Modules/Tools/WorldOracle/Sources/OracleEditSequence.swift",
+        "bytes": 6103,
+        "sha256": "651eb2fcbe1ab381ba9e5b5242d780b12b65cad6a076d811f388f788b94871e4",
+        "matches_accepted_snapshot": true,
+        "git_diff_bytes": 6464,
+        "git_diff_sha256": "4d167fd9fe25a2f41df4e4bd23763aad069f038fd77b90606074498221e6cc91"
+      },
+      {
+        "path": "tools/server_oracle.py",
+        "bytes": 22283,
+        "sha256": "ce3100b92829003c57cc4bc9990a8d512e6717f99f4aa3dd0c55dc2f26faac7b",
+        "matches_accepted_snapshot": true,
+        "git_diff_bytes": 11460,
+        "git_diff_sha256": "65d79ac0c07e9c3f9aa0aef1b2e2e55f817614d7fc19f3ea259bb2f9171c8416"
+      },
+      {
+        "path": "tools/server_sequence.py",
+        "bytes": 7760,
+        "sha256": "52d6695946120249cec024207e7ae0b8763f1419567c1e4f56b3a83541350118",
+        "matches_accepted_snapshot": true,
+        "git_diff_bytes": 8074,
+        "git_diff_sha256": "7a4c4336e3ccdc6d0dc220fee873881e210639bb83c2b8aa6a23f74a798ee99b"
+      },
+      {
+        "path": "tools/test_server_oracle.py",
+        "bytes": 13217,
+        "sha256": "0095b5e6f3305e9a12693b465f85dcf80b071647cc6ab008434d53487dca1dfc",
+        "matches_accepted_snapshot": true,
+        "git_diff_bytes": 4346,
+        "git_diff_sha256": "9dd051cebea4e2acd22828c54cdcc467ca738bf3e825d19eda3965504ab3af01"
+      }
+    ],
+    "note": "All accepted checks used one immutable snapshot. Later edits only document the accepted result; the five implementation files still match that snapshot.",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f"
+  },
+  "inputs_and_binary": [
+    {
+      "path": "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+      "bytes": 9561032,
+      "sha256": "1e705e07ccf25df855cfd0b5e19e1668160cb877a0e3a023aad8662791794ab1",
+      "mtime_ns": 1794150605323466074
+    },
+    {
+      "path": "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+      "bytes": 51627615,
+      "sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb"
+    },
+    {
+      "path": "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+      "bytes": 10,
+      "sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6"
+    }
+  ],
+  "java": {
+    "executable": "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+    "version": "JAVA_VERSION=\"21.0.7\""
+  },
+  "calibration": {
+    "first_create": "The immediate entity selector did not acknowledge its marker and timed out. After shutdown the independent reader found the pig, chicken passenger and cow with the expected tags and positions. This run is not accepted. A bounded repeated condition query is prepared.",
+    "format_check": "The quick check stopped on a JigsawLiveRuntimeTests constant name owned by the parallel JIG08 chat.",
+    "read_only_inspection": {
+      "all_four_columns_ready": true,
+      "data_version": 3955,
+      "tagged_entities": 3,
+      "passengers": 1,
+      "source_item_count": 3,
+      "custom_data_tags": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "note": "After owned Java shutdown; source result still unaccepted until conditional handshake completes in a successful server run."
+    },
+    "conditional_readiness": "Fixed: a condition is queried again every 100 ms while awaiting its unique marker, within a five-second phase and the overall deadline. Unit tests accept a delayed answer and reject an absent entity, terminating the owned process."
+  },
+  "prior_diagnostics": [
+    {
+      "command": "server-oracle create --version 1.21.1 --sequence --server-jar <PROJECT>/build/minecraft-runtime/1.21.1/server.jar --eula-file <PROJECT>/build/minecraft-runtime/1.21.1/eula.txt --java <LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java --oracle <PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle --output <PROJECT>/fixtures/vanilla-server/1.21.1-r3",
+      "pid": 10809,
+      "source_sha256": "41e4adb6f4cc2046bee2bc41c3dd1ba53944209fbff86eb6a31ffcca1102f4d6",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261108T145100.287623Z-ae4400",
+      "status": "failed",
+      "seconds": 181.398,
+      "steps": [
+        {
+          "name": "server-oracle",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/server-check.py",
+            "create",
+            "--version",
+            "1.21.1",
+            "--sequence",
+            "--server-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "--eula-file",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+            "--java",
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "--oracle",
+            "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+            "--output",
+            "<PROJECT>/fixtures/vanilla-server/1.21.1-r3",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261108T145100.287623Z-ae4400"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261108T145100.287623Z-ae4400/server-oracle.log",
+          "pid": 10815,
+          "seconds": 181.193,
+          "exit_code": 1,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 8304,
+      "source_sha256": "b6ce4925debe42d3898c283b8d3b7b741eb01b1d7a8489f6072d47548227347a",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261108T144724.402785Z-f375f4",
+      "status": "failed",
+      "seconds": 28.621,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261108T144724.402785Z-f375f4/repository-policy.log",
+          "pid": 8307,
+          "seconds": 0.034,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261108T144724.402785Z-f375f4/source-format.log",
+          "pid": 8309,
+          "seconds": 28.391,
+          "exit_code": 1,
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "No live GUI input, input-to-present or physically cold performance measurement",
+    "Headless Document route; prior GUI/open/flight acceptance is separate",
+    "Physical relight, water flow, support-dependent changes, plants, other versions and modded servers remain separate",
+    "Existing local server JAR, Java and accepted EULA reused; no download or EULA acceptance",
+    "No write to world A or user originals"
+  ],
+  "retention": "Compact run data is embedded here. Shared runner logs and source lists may expire under the five-run retention policy; no rerun is needed merely because they were pruned.",
+  "server_logs": [
+    {
+      "run": "20261108T153614.932160Z-6ac15c",
+      "text": "Starting net.minecraft.server.Main\n[18:36:21] [ServerMain/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]\n[18:36:21] [ServerMain/INFO]: No existing world data, creating new world\n[18:36:21] [ServerMain/INFO]: Loaded 1290 recipes\n[18:36:21] [ServerMain/INFO]: Loaded 1399 advancements\n[18:36:21] [Server thread/INFO]: Starting minecraft server version 1.21.1\n[18:36:21] [Server thread/INFO]: Loading properties\n[18:36:21] [Server thread/INFO]: Default game type: SURVIVAL\n[18:36:21] [Server thread/INFO]: Generating keypair\n[18:36:21] [Server thread/INFO]: Starting Minecraft server on 127.0.0.1:0\n[18:36:21] [Server thread/INFO]: Using default channel type\n[18:36:21] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!\n[18:36:21] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.\n[18:36:21] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.\n[18:36:21] [Server thread/WARN]: To change this, set \"online-mode\" to \"true\" in the server.properties file.\n[18:36:21] [Server thread/INFO]: Preparing level \"world\"\n[18:36:22] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld\n[18:36:22] [Worker-Main-2/INFO]: Preparing spawn area: 2%\n[18:36:22] [Server thread/INFO]: Time elapsed: 96 ms\n[18:36:22] [Server thread/INFO]: Done (0.261s)! For help, type \"help\"\n[18:36:22] [Server thread/INFO]: Marked 4 chunks in minecraft:overworld from [31, 0] to [32, 1] to be force loaded\n[18:36:22] [Server thread/INFO]: Gamerule doMobSpawning is now set to: false\n[18:36:22] [Server thread/INFO]: Gamerule doWeatherCycle is now set to: false\n[18:36:22] [Server thread/INFO]: Set the weather to clear\n[18:36:22] [Server thread/INFO]: Set the time to 1000\n[18:36:22] [Server thread/INFO]: No entity was found\n[18:36:22] [Server thread/INFO]: Changed the block at 510, 64, 2\n[18:36:22] [Server thread/INFO]: Replaced a slot at 510, 64, 2 with [Stone]\n[18:36:22] [Server thread/INFO]: Changed the block at 511, 63, 2\n[18:36:22] [Server thread/INFO]: Changed the block at 511, 64, 2\n[18:36:22] [Server thread/INFO]: Changed the block at 510, 64, 4\n[18:36:22] [Server thread/INFO]: Summoned new Pig\n[18:36:22] [Server thread/INFO]: Summoned new Cow\n[18:36:22] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_7c278fe14ae6444bbe0d2ba4770a969d\n[18:36:22] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_99cbd0ddc050487f99b3ea0f363d32a7\n[18:36:22] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_1aeea5c474a842fe81385d66018db2b4\n[18:36:22] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_8a7afbbcf75b4a0e8146cc1d2f6462b5\n[18:36:22] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_d73de4340cda4cf292753617afd8617a\n[18:36:22] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_f6707712fee44223a9f43ac73e1ce12d\n[18:36:22] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_2741f4510d764be5803254a336b8e593\n[18:36:22] [Server thread/INFO]: Saving the game (this may take a moment!)\n[18:36:22] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved\n[18:36:22] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved\n[18:36:22] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved\n[18:36:22] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved\n[18:36:22] [Server thread/INFO]: Saved the game\n[18:36:22] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_FLUSH_ac323f1d25874d2f9c70de7e49231da5\n[18:36:22] [Server thread/INFO]: Stopping the server\n[18:36:22] [Server thread/INFO]: Stopping server\n[18:36:22] [Server thread/INFO]: Saving players\n[18:36:22] [Server thread/INFO]: Saving worlds\n[18:36:22] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld\n[18:36:22] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether\n[18:36:22] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end\n[18:36:22] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved\n[18:36:22] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved\n[18:36:22] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved\n[18:36:22] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved\n",
+      "review": {
+        "errors": [],
+        "unclassified_warnings": []
+      }
+    },
+    {
+      "run": "20261108T153625.277274Z-6600af",
+      "text": "Starting net.minecraft.server.Main\n[18:36:29] [ServerMain/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]\n[18:36:29] [ServerMain/INFO]: Loaded 1290 recipes\n[18:36:29] [ServerMain/INFO]: Loaded 1399 advancements\n[18:36:29] [Server thread/INFO]: Starting minecraft server version 1.21.1\n[18:36:29] [Server thread/INFO]: Loading properties\n[18:36:29] [Server thread/INFO]: Default game type: SURVIVAL\n[18:36:29] [Server thread/INFO]: Generating keypair\n[18:36:29] [Server thread/INFO]: Starting Minecraft server on 127.0.0.1:0\n[18:36:29] [Server thread/INFO]: Using default channel type\n[18:36:30] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!\n[18:36:30] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.\n[18:36:30] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.\n[18:36:30] [Server thread/WARN]: To change this, set \"online-mode\" to \"true\" in the server.properties file.\n[18:36:30] [Server thread/INFO]: Preparing level \"world\"\n[18:36:30] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld\n[18:36:30] [Worker-Main-1/INFO]: Preparing spawn area: 0%\n[18:36:30] [Server thread/INFO]: Time elapsed: 203 ms\n[18:36:30] [Server thread/INFO]: Done (0.243s)! For help, type \"help\"\n[18:36:30] [Server thread/INFO]: Marked 4 chunks in minecraft:overworld from [31, 0] to [32, 1] to be force loaded\n[18:36:30] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_caa14ade734a44f9bae4c521ff82ea79\n[18:36:30] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_caa14ade734a44f9bae4c521ff82ea79\n[18:36:30] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_397ef108df784ad3b94f0605c26b5468\n[18:36:30] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_97750409205b46619b95e5b0b4afcebe\n[18:36:30] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_7c11ff1156ce48a7a0c1122150152991\n[18:36:30] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_9eb4b3dfa67640f7a62cf43a9ac07631\n[18:36:30] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_3561b617ed4544eba825390ecb6d7c0f\n[18:36:30] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_2a4d668a68aa41c58ad3234c0d5744f2\n[18:36:30] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_1284a6749ed7423cbe12a64aeb2c6587\n[18:36:30] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_7d716db3e3b447909ab5dd0248cca0b5\n[18:36:30] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_819e8a6e3e58428a9b9febf156ed9560\n[18:36:30] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_61c9804423bf4c6b82f8ad796b22d52a\n[18:36:30] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_e2d7b9c9e839427cb9d23bdc3f4458b7\n[18:36:30] [Server thread/INFO]: The time is 24\n[18:36:30] [Server thread/INFO]: The game is sprinting\n[18:36:31] [Server thread/INFO]: Sprint completed with 3911 ticks per second, or 0.26 ms per tick\n[18:36:31] [Server thread/INFO]: The time is 126\n[18:36:31] [Server thread/INFO]: Saving the game (this may take a moment!)\n[18:36:31] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved\n[18:36:31] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved\n[18:36:31] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved\n[18:36:31] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved\n[18:36:31] [Server thread/INFO]: Saved the game\n[18:36:31] [Server thread/INFO]: [Not Secure] [Server] STRUCTURA_FLUSH_bfcb4a57962f43f598eb73a7f4ad0fa2\n[18:36:31] [Server thread/INFO]: Stopping the server\n[18:36:31] [Server thread/INFO]: Stopping server\n[18:36:31] [Server thread/INFO]: Saving players\n[18:36:31] [Server thread/INFO]: Saving worlds\n[18:36:31] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld\n[18:36:31] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether\n[18:36:31] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end\n[18:36:31] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved\n[18:36:31] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved\n[18:36:31] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved\n[18:36:31] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved\n",
+      "review": {
+        "errors": [],
+        "unclassified_warnings": []
+      }
+    }
+  ],
+  "final_static_checks": {
+    "git_diff_check": "passed for the changed R3 code/docs/fixture paths",
+    "repository_policy": "passed including the 60,589-byte game fixture",
+    "module_map": "python3 tools/agent-map.py --check: passed",
+    "fixture_sha256": "all six file hashes match the accepted source inventory",
+    "note": "Only accepted-result documentation changed after the runtime checks; no further app build was required."
+  },
+  "cleanup": {
+    "removed_server_work_directories": [
+      {
+        "path": "build/dev/runs/20261108T153614.932160Z-6ac15c/server",
+        "bytes": 6747503
+      },
+      {
+        "path": "build/dev/runs/20261108T153625.277274Z-6600af/server",
+        "bytes": 6761581
+      }
+    ],
+    "retained": "One 60,589-byte unique game corpus, compact JSON evidence, shared useful Java and build caches"
+  }
+}

@@ -3,21 +3,48 @@ import MetalKit
 import Observation
 import QuartzCore
 
-package enum MetalFrameActivity: Equatable, Sendable {
-    case paused, onDemand, animation, interactive
+package enum MetalFrameActivity: String, Equatable, Sendable {
+    case paused = "Paused"
+    case onDemand = "On demand"
+    case animation = "Idle"
+    case interactive = "Interactive"
 
-    package func framesPerSecond(visible: Bool, maximum: Float) -> Float {
+    package func framesPerSecond(visible: Bool, maximum: Float, active: Bool = true) -> Float {
         guard visible else { return 0 }
         switch self {
         case .paused: return 0
         case .onDemand, .animation: return min(30, maximum)
-        case .interactive: return maximum
+        case .interactive: return active ? maximum : min(30, maximum)
         }
+    }
+}
+
+package struct MetalFrameClock {
+    private var lastCallback: Double?
+    private var lastPresentation: Double?
+
+    package init() {}
+
+    package mutating func advance(callback: Double, presentation: Double) -> (seconds: Double, requestMilliseconds: Double?) {
+        guard callback.isFinite, callback > 0, presentation.isFinite, presentation > 0 else {
+            self = Self()
+            return (0, nil)
+        }
+        let seconds = lastPresentation.map { max(0, presentation - $0) } ?? 0
+        let interval = lastCallback.flatMap { callback > $0 ? (callback - $0) * 1000 : nil }
+        lastCallback = callback
+        lastPresentation = max(lastPresentation ?? presentation, presentation)
+        return (seconds, interval)
     }
 }
 
 @MainActor package final class MetalSurface: NSObject, @preconcurrency CAMetalDisplayLinkDelegate {
     package let layer = CAMetalLayer()
+    package private(set) var currentActivity = MetalFrameActivity.paused
+    package private(set) var targetFPS: Float = 0
+    package private(set) var presentationState = "Offscreen"
+    package private(set) var frameSeconds = 0.0
+    package private(set) var requestMilliseconds: Double?
     private weak var view: NSView?
     private var link: CAMetalDisplayLink?
     private var activity: @MainActor () -> MetalFrameActivity = { .paused }
@@ -28,6 +55,7 @@ package enum MetalFrameActivity: Equatable, Sendable {
     private var appliedActivity = MetalFrameActivity.paused
     private var interactiveUntil = 0.0
     private var settling: Task<Void, Never>?
+    private var clock = MetalFrameClock()
 
     package func install(in view: NSView, device: (any MTLDevice)?, frameSlots: Int, opaque: Bool = true, framebufferOnly: Bool = true) {
         self.view = view
@@ -55,12 +83,12 @@ package enum MetalFrameActivity: Equatable, Sendable {
         guard let view, let window = view.window else { return }
         let link = CAMetalDisplayLink(metalLayer: layer)
         link.delegate = self
-        link.preferredFrameLatency = 2
         link.add(to: .main, forMode: .common)
         self.link = link
         for name in [
             NSWindow.didChangeOcclusionStateNotification, NSWindow.didChangeScreenNotification,
             NSApplication.didHideNotification, NSApplication.didUnhideNotification,
+            NSApplication.didBecomeActiveNotification, NSApplication.didResignActiveNotification,
         ] {
             observers.append(
                 NotificationCenter.default.addObserver(forName: name, object: name.rawValue.hasPrefix("NSWindow") ? window : nil, queue: .main) {
@@ -81,6 +109,10 @@ package enum MetalFrameActivity: Equatable, Sendable {
         observers.removeAll()
         activity = { .paused }
         draw = { _ in }
+        currentActivity = .paused
+        targetFPS = 0
+        presentationState = "Offscreen"
+        clock = MetalFrameClock()
     }
 
     @discardableResult package func resize() -> Bool {
@@ -132,8 +164,16 @@ package enum MetalFrameActivity: Equatable, Sendable {
         let visible = view.window?.occlusionState.contains(.visible) == true && !view.isHiddenOrHasHiddenAncestor && !NSApp.isHidden
         let effective = requested != .paused && CACurrentMediaTime() < interactiveUntil ? MetalFrameActivity.interactive : requested
         let maximum = Float(view.window?.screen?.maximumFramesPerSecond ?? 60)
-        let rate = effective.framesPerSecond(visible: visible, maximum: maximum)
+        let active = NSApp.isActive
+        let rate = effective.framesPerSecond(visible: visible, maximum: maximum, active: active)
+        let presentation = !visible ? "Occluded" : active ? "Foreground" : "Background"
+        if rate != targetFPS || effective != currentActivity || presentation != presentationState { clock = MetalFrameClock() }
+        currentActivity = effective
+        targetFPS = rate
+        presentationState = presentation
         if rate > 0 {
+            let latency: Float = effective == .interactive && active ? 2 : 1
+            if link.preferredFrameLatency != latency { link.preferredFrameLatency = latency }
             let range = CAFrameRateRange(minimum: rate, maximum: rate, preferred: rate)
             let previous = link.preferredFrameRateRange
             if previous.minimum != range.minimum || previous.maximum != range.maximum || previous.preferred != range.preferred {
@@ -148,6 +188,9 @@ package enum MetalFrameActivity: Equatable, Sendable {
             refresh()
             return
         }
+        let timing = clock.advance(callback: CACurrentMediaTime(), presentation: update.targetPresentationTimestamp)
+        frameSeconds = timing.seconds
+        requestMilliseconds = timing.requestMilliseconds
         dirty = false
         draw(update)
         let current = activity()

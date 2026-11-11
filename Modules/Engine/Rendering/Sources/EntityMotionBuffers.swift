@@ -24,9 +24,14 @@ struct EntityMotionBuffers: @unchecked Sendable {
         count == 0 ? 0 : slots * device.heapBufferSizeAndAlign(length: count * MemoryLayout<EntityPartTransform>.stride, options: .storageModeShared).size
     }
 
-    func sample(slot: Int, at time: Double) {
+    func sample(
+        slot: Int, at time: Double, enabled: Bool = true, clip: EntityAnimationID = .idle, clipTime: Double? = nil, forward: SIMD3<Float>? = nil,
+        parentYaw: Float = 0
+    ) {
         let output = buffers[slot].contents().assumingMemoryBound(to: EntityPartTransform.self)
-        EntityMotion.sample(motions, at: time, into: UnsafeMutableBufferPointer(start: output, count: motions.count))
+        EntityMotion.sample(
+            motions, at: time, clip: enabled ? clip : .still, clipTime: clipTime, forward: forward, parentYaw: parentYaw,
+            into: UnsafeMutableBufferPointer(start: output, count: motions.count))
     }
 
     func transforms(slot: Int) -> UnsafeBufferPointer<EntityPartTransform> {

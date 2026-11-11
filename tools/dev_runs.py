@@ -88,7 +88,7 @@ def resource_heavy(command):
 
 
 def source_snapshot(root):
-    paths = {root / name for name in ("dev", "AGENTS.md", ".swift-format")}
+    paths = {root / name for name in ("dev", "AGENTS.md", ".swift-format", ".clang-format")}
     for directory in (root / "Modules", root / "App", root / "tools", root / "Structura.xcodeproj", root / ".claude", root / ".agents"):
         paths.update(path for path in directory.rglob("*")
                      if (path.is_file() or path.is_symlink())

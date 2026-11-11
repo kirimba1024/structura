@@ -1,0 +1,160 @@
+{
+  "date": "2026-11-08",
+  "block": "Named construction of a pure entity patch",
+  "status": "passed",
+  "base_head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "implementation": [
+    "One RegionEdit(selection:patchingEntities:) overload delegates to the existing initializer with state=.air and changesBlocks=false.",
+    "Five pure construction sites in EntityTransformPlan, EntitySelection and EntityNBTEdit use the named input.",
+    "Mixed PlacementPlan/terrain operations, layout, mutable refinements and computational loops are unchanged."
+  ],
+  "source_hashes": [
+    {
+      "path": "Modules/Engine/Voxel/Sources/RegionEdit.swift",
+      "before": "b003581668878a7371daf3f40f68bb9e081763cb001d9c735fcb885ebe8aca1e",
+      "after": "73e7a194fe6b2a0e268bac3ddf3514eb94bfd67c946529785ae3034b6c1dac24"
+    },
+    {
+      "path": "Modules/Engine/Document/Sources/EntityTransformPlan.swift",
+      "before": "50775e9bfc2c2dd58451642add6f5b56947a2d97226c3e2aea98c11d23142b71",
+      "after": "df84091de344d99d92111ccd702ddb127802e7adab86a416c6fcc7eb7c89a380"
+    },
+    {
+      "path": "Modules/Engine/Document/Sources/EntitySelection.swift",
+      "before": "898effff7bbdce4109740de3abf2d545b27f9e5d01ca4506f8c7eab195473b89",
+      "after": "e1f8a1da302c328e7d1d9db9b86036c12fc4a9debf295886c7c1d6a4d1abb9a1"
+    },
+    {
+      "path": "Modules/Engine/Document/Sources/EntityNBTEdit.swift",
+      "before": "516d09ee50d22a6d5d6462b5fe500201d78007105e853f8282824c244633b33e",
+      "after": "2340a75b49da78e3e16a032651512e1424362ab04cd220c5e95f39f416943df3"
+    },
+    {
+      "path": "Modules/Engine/Voxel/AGENTS.md",
+      "before": "92410e31bb2c3d10759281a97e93b25af7539b8d6c8779915e9b7e609da5518c",
+      "after": "d7d27e2582f0d45bf030e44b34a676e3bb8822fcd38de54c733e70d13607bfe1"
+    }
+  ],
+  "diff": "--- Modules/Engine/Voxel/Sources/RegionEdit.swift\n+++ Modules/Engine/Voxel/Sources/RegionEdit.swift\n@@ -63,6 +63,10 @@\n         self.entityReplacement = nil\n     }\n \n+    package init(selection: BlockSelection, patchingEntities patch: EntityPatch) {\n+        self.init(selection: selection, state: .air, changesBlocks: false, entityPatch: patch)\n+    }\n+\n     package init(selection: BlockSelection, replacingEntities replacement: RegionEntityReplacement) {\n         self.selection = selection\n         self.state = .air\n--- Modules/Engine/Document/Sources/EntityTransformPlan.swift\n+++ Modules/Engine/Document/Sources/EntityTransformPlan.swift\n@@ -20,14 +20,14 @@\n         if source.column == target.column {\n             return [\n                 RegionEdit(\n-                    selection: selection, state: .air, changesBlocks: false,\n-                    entityPatch: EntityPatch(before: [before.data], after: [after.data], scoped: false, selected: true))\n+                    selection: selection,\n+                    patchingEntities: EntityPatch(before: [before.data], after: [after.data], scoped: false, selected: true))\n             ]\n         }\n         let added = EntityPatch(before: [], after: [after.data], scoped: true)\n         return [\n-            RegionEdit(selection: BlockSelection(source, source), state: .air, changesBlocks: false, entityPatch: removed),\n-            RegionEdit(selection: BlockSelection(target, target), state: .air, changesBlocks: false, entityPatch: added),\n+            RegionEdit(selection: BlockSelection(source, source), patchingEntities: removed),\n+            RegionEdit(selection: BlockSelection(target, target), patchingEntities: added),\n         ]\n     }\n     package init(before: WorldEntity, after: WorldEntity, label: String) {\n--- Modules/Engine/Document/Sources/EntitySelection.swift\n+++ Modules/Engine/Document/Sources/EntitySelection.swift\n@@ -66,8 +66,8 @@\n         return try before.entities.map { entity in\n             let point = try EntityTree.block(entity.data)\n             return RegionEdit(\n-                selection: BlockSelection(point, point), state: .air, changesBlocks: false,\n-                entityPatch: EntityPatch(before: [entity.data], after: [], scoped: false, selected: true))\n+                selection: BlockSelection(point, point),\n+                patchingEntities: EntityPatch(before: [entity.data], after: [], scoped: false, selected: true))\n         }\n     }\n }\n--- Modules/Engine/Document/Sources/EntityNBTEdit.swift\n+++ Modules/Engine/Document/Sources/EntityNBTEdit.swift\n@@ -32,8 +32,8 @@\n                 proposal = .entity(plan)\n             } else {\n                 let edit = RegionEdit(\n-                    selection: selection, state: .air, changesBlocks: false,\n-                    entityPatch: EntityPatch(before: [entity.data], after: [], scoped: false, selected: true))\n+                    selection: selection,\n+                    patchingEntities: EntityPatch(before: [entity.data], after: [], scoped: false, selected: true))\n                 proposal = .edit(edit, label: \"Remove entity\")\n             }\n         } else {\n--- Modules/Engine/Voxel/AGENTS.md\n+++ Modules/Engine/Voxel/AGENTS.md\n@@ -2,6 +2,7 @@\n \n Чистые операции над блоками, выделениями и NBT; пространственный анализ.\n BlockStateTransform владеет смыслом пространственных свойств; VoxelRayTraversal — чистым обходом луча.\n+RegionEdit(selection:patchingEntities:) создаёт чистую правку сущностей; смешанные операции с блоками сохраняют обычный конструктор.\n HorizontalConnections получает колонки и маски изменений; сначала готовит углы ступеней, затем соединения и каскад стен сверху вниз в одном Paint/Erase, сохраняя явные состояния и неизвестные данные.\n После опор готовятся redstone wire и четыре вида рельсов; нужные колонки загружаются в радиусе четырёх клеток, общий предел — 65 536 кандидатов, power/powered не симулируются.\n ChestConnections готовит обе половины до стен и цепей: изменившаяся половина служит опорой для стены под ней; explicit type и содержимое сохраняются.\n",
+  "verification": [
+    {
+      "command": "test BlockEditKernelTests EntityRegionReplacementTests EntityGroupWorkflowTests EntitySelectionTests/testMovingOneSelectedEntityPreservesItsNeighborAndUndo EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor --configuration Debug",
+      "pid": 6168,
+      "status": "passed",
+      "seconds": 92.53,
+      "source_sha256": "57faa7932de980b4a6adc1c0735e36e32cfa997ca18a5c71a9c4856996cf7f2d",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261108T143434.256019Z-f3417d/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 6176,
+          "seconds": 39.388,
+          "log": "<PROJECT>/build/dev/runs/20261108T143434.256019Z-f3417d/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 6810,
+          "seconds": 52.845,
+          "log": "<PROJECT>/build/dev/runs/20261108T143434.256019Z-f3417d/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test BlockEditKernelTests EntityRegionReplacementTests EntityGroupWorkflowTests EntitySelectionTests/testMovingOneSelectedEntityPreservesItsNeighborAndUndo EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor WorkspaceToolDockTests/testCapturePinnedPlacementWorkflow PinnedPlacementWorkflowTests RenderContractCaptureTests/testOffscreenFrameCorpus ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode --configuration Release",
+      "pid": 7014,
+      "status": "passed",
+      "seconds": 538.074,
+      "source_sha256": "57faa7932de980b4a6adc1c0735e36e32cfa997ca18a5c71a9c4856996cf7f2d",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261108T143646.532348Z-bf3840/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 7022,
+          "seconds": 208.271,
+          "log": "<PROJECT>/build/dev/runs/20261108T143646.532348Z-bf3840/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 7658,
+          "seconds": 329.449,
+          "log": "<PROJECT>/build/dev/runs/20261108T143646.532348Z-bf3840/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "scope": {
+    "entity_checks_per_configuration": 23,
+    "package": 14,
+    "hosted": 9,
+    "additional_release_checks": {
+      "placement": 6,
+      "old_renderer_baseline": 2
+    }
+  },
+  "protected_cases": [
+    "Cross-column entity move without block payload; anonymous roots, typed NBT and Undo/Redo.",
+    "Group deletion preserves unmarked entities and typed passengers; Save/reopen.",
+    "Distant entities read exactly the relevant columns, without traversing their cuboid.",
+    "Moving/removing one selected entity preserves its neighbour.",
+    "Source DataVersion and invalid input rejection before document mutation."
+  ],
+  "static_checks": {
+    "swift_format_strict": "passed",
+    "architecture": "765 Swift files, 0 known references, 0 cyclic groups",
+    "agent_map": "passed after regenerating the decision index for the amended 0476",
+    "diff_check": "passed"
+  },
+  "resources": {
+    "free_bytes_before": 218726400000,
+    "build_bytes_before": 14667546624,
+    "parallel_build_jobs": 2,
+    "shared_runner": true,
+    "extra_code_copies": 0
+  },
+  "performance_scope": "The initializer supplies exactly the previous values to the previous implementation. Column reads are asserted by existing workflow tests. No entity timing or memory improvement is claimed. The additional Release scene benchmark is the baseline for the separately checked CameraFrame extraction.",
+  "followup_asan": {
+    "report": "measurements/camera-frame-preparation-2026-11-08.json",
+    "scope": "49 selected hosted cases: 46 passed initially; three test-only coroutine changes then passed targeted ASan. Swift application production inputs unchanged.",
+    "release_harness": "Three changed test contexts also verified in coordinated Release153155; selected cases passed, unrelated live UI failure recorded separately."
+  }
+}

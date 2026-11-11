@@ -14,6 +14,13 @@ struct CameraCoordinates: View {
                 CameraValueField(session: session, target: .yaw, active: $active)
                 CameraValueField(session: session, target: .pitch, active: $active)
             }
+            if session.isFlying {
+                VStack(spacing: 3) {
+                    Text("Fly · \(session.flightSpeed.formatted(.number.precision(.fractionLength(0)))) blocks/s").monospacedDigit()
+                        .accessibilityLabel("Flight speed").accessibilityValue("\(session.flightSpeed.formatted()) blocks per second")
+                    Text("Tab: pointer · Esc: menu")
+                }.font(Appearance.note).fixedSize().allowsHitTesting(false)
+            }
         }.frame(maxWidth: .infinity, alignment: .center).modifier(SceneReadoutAppearance())
     }
 

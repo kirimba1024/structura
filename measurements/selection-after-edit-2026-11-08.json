@@ -1,0 +1,230 @@
+{
+  "date": "2026-11-08",
+  "block": "Explicit selection after accepted edits",
+  "status": "passed",
+  "base_head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "implementation": {
+    "type": "EditingSession.SelectionAfterEdit",
+    "cases": [
+      "unchanged",
+      "clear",
+      "entity",
+      "blocks",
+      "group"
+    ],
+    "scope": "Replaces four independently supplied selection parameters and their precedence with one choice. Existing UUID resolution, refreshStatus, preview handoff and selection history order remain.",
+    "test_adjustment": "EntityPlacementWorkflowTests keeps its original assertions; Model/Sides switches now follow Apply/Undo/Redo because display switches are separate history actions under 0446."
+  },
+  "coordinated_changes": [
+    "With the placement chat: pinned copies do not retain a new pending preview after Apply; history navigation preserves pinnedCopy for Undo/Redo validation.",
+    "With GEO07: its Preview-ready guard changed canApplyPreview in the same EditingSession file. The selection API was unchanged by that patch."
+  ],
+  "source_hashes": {
+    "Modules/Features/Editing/Sources/EditingSession.swift": {
+      "before": "d6ce6765901642feb066147e31035225308d5a0045d864b1c2d1a5ee96be62d2",
+      "tested": "c5bd123608b02a15307a77181d8c7a72c18e589dc3674af439b99e6b5805f94a"
+    },
+    "Modules/Features/Editing/AGENTS.md": {
+      "before": "9e6d48abaabf46fd86d7ce13bd1f4efa6be31d6a4da1d812d94444d5341549e8",
+      "tested": "0e104b07d93b6bec5cffbe9e0f374d671e0439d43acdfc2da4b7114a54db2a2c"
+    },
+    "Modules/Shell/Tests/EntityPlacementWorkflowTests.swift": {
+      "before": "800caf9731edb9809774bf401218d1361b0cb01b6467ac1a231979cb5e8adcc0",
+      "tested": "295b7eb72fc2a120a2a579391069d0d918a2ef5b6e39c4ac180e3e6b06ed84f0"
+    }
+  },
+  "static_checks": [
+    {
+      "command": "xcrun swift-format lint --strict Modules/Features/Editing/Sources/EditingSession.swift Modules/Shell/Tests/EntityPlacementWorkflowTests.swift",
+      "status": "passed"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 tools/check-architecture.py",
+      "status": "passed",
+      "swift_files": 765,
+      "known_forbidden_references": 0,
+      "cyclic_groups": 0
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 tools/agent-map.py --check",
+      "status": "passed"
+    },
+    {
+      "command": "git diff --check -- Modules/Features/Editing/Sources/EditingSession.swift Modules/Features/Editing/AGENTS.md Modules/Shell/Tests/EntityPlacementWorkflowTests.swift docs/research/2026-10-26-code-readability.md",
+      "status": "passed"
+    }
+  ],
+  "verification": {
+    "debug": {
+      "status": "passed",
+      "command": "test PinnedPlacementWorkflowTests PasteWorkflowTests StampPlacementTests CurrentPlacementTests PaintContentWorkflowTests ToolGestureCancellationTests EntityPlacementWorkflowTests EntityHeadControlTests EntityAttachmentWorkflowTests EntityGroupWorkflowTests PreparedEditWorkflowTests EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor PlacementBodyTests PlacementIsolationTests GestureCompletionTests StructureStrokePathTests GenerationWorkflowTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests WorkshopReplacementTests EditorInteractionHistoryTests PalettePlacementTests --configuration Debug",
+      "source_sha256": "645ac7513c511faf56f467eda694b9ca389161dcec52e385d305e2d366235767",
+      "final_source_sha256": null,
+      "sources_unchanged": true,
+      "pid": 94934,
+      "seconds": 76.37,
+      "directory": "build/dev/runs/20261108T131652.842663Z-5c1eb7",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 94942,
+          "seconds": 31.864,
+          "log": "<PROJECT>/build/dev/runs/20261108T131652.842663Z-5c1eb7/package-tests.log",
+          "counts": {
+            "totalTestCount": 75,
+            "passedTests": 74,
+            "failedTests": 0,
+            "skippedTests": 1
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 95093,
+          "seconds": 44.19,
+          "log": "<PROJECT>/build/dev/runs/20261108T131652.842663Z-5c1eb7/tests.log",
+          "counts": {
+            "totalTestCount": 141,
+            "passedTests": 141,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ],
+      "verified_files": {
+        "Modules/Features/Editing/Sources/EditingSession.swift": {
+          "recorded": "c5bd123608b02a15307a77181d8c7a72c18e589dc3674af439b99e6b5805f94a",
+          "current": "c5bd123608b02a15307a77181d8c7a72c18e589dc3674af439b99e6b5805f94a"
+        },
+        "Modules/Features/Editing/AGENTS.md": {
+          "recorded": "0e104b07d93b6bec5cffbe9e0f374d671e0439d43acdfc2da4b7114a54db2a2c",
+          "current": "0e104b07d93b6bec5cffbe9e0f374d671e0439d43acdfc2da4b7114a54db2a2c"
+        },
+        "Modules/Shell/Tests/EntityPlacementWorkflowTests.swift": {
+          "recorded": "295b7eb72fc2a120a2a579391069d0d918a2ef5b6e39c4ac180e3e6b06ed84f0",
+          "current": "295b7eb72fc2a120a2a579391069d0d918a2ef5b6e39c4ac180e3e6b06ed84f0"
+        }
+      },
+      "all_recorded_files_match": true
+    },
+    "release": {
+      "status": "passed",
+      "command": "test PinnedPlacementWorkflowTests PasteWorkflowTests StampPlacementTests CurrentPlacementTests PaintContentWorkflowTests ToolGestureCancellationTests EntityPlacementWorkflowTests EntityHeadControlTests EntityAttachmentWorkflowTests EntityGroupWorkflowTests PreparedEditWorkflowTests EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor PlacementBodyTests PlacementIsolationTests GestureCompletionTests StructureStrokePathTests StructureGenerationTests GenerationWorkflowTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests WorkshopReplacementTests EditorInteractionHistoryTests PalettePlacementTests --configuration Release",
+      "source_sha256": "ae39ac6fce237916fd1dafc02b32e7055eb619486ecd011901a53d20cdc5c5fb",
+      "sources_unchanged": true,
+      "pid": 95320,
+      "seconds": 399.881,
+      "directory": "build/dev/runs/20261108T132000.556604Z-4d85cd",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 95328,
+          "seconds": 215.614,
+          "log": "<PROJECT>/build/dev/runs/20261108T132000.556604Z-4d85cd/package-tests.log",
+          "counts": {
+            "totalTestCount": 82,
+            "passedTests": 81,
+            "failedTests": 0,
+            "skippedTests": 1
+          },
+          "failed_tests": []
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 96076,
+          "seconds": 183.885,
+          "log": "<PROJECT>/build/dev/runs/20261108T132000.556604Z-4d85cd/tests.log",
+          "counts": {
+            "totalTestCount": 141,
+            "passedTests": 141,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failed_tests": []
+        }
+      ],
+      "verified_files": {
+        "Modules/Features/Editing/Sources/EditingSession.swift": {
+          "recorded": "c5bd123608b02a15307a77181d8c7a72c18e589dc3674af439b99e6b5805f94a",
+          "current": "c5bd123608b02a15307a77181d8c7a72c18e589dc3674af439b99e6b5805f94a"
+        },
+        "Modules/Features/Editing/AGENTS.md": {
+          "recorded": "0e104b07d93b6bec5cffbe9e0f374d671e0439d43acdfc2da4b7114a54db2a2c",
+          "current": "0e104b07d93b6bec5cffbe9e0f374d671e0439d43acdfc2da4b7114a54db2a2c"
+        },
+        "Modules/Shell/Tests/EntityPlacementWorkflowTests.swift": {
+          "recorded": "295b7eb72fc2a120a2a579391069d0d918a2ef5b6e39c4ac180e3e6b06ed84f0",
+          "current": "295b7eb72fc2a120a2a579391069d0d918a2ef5b6e39c4ac180e3e6b06ed84f0"
+        }
+      },
+      "all_recorded_files_match": true
+    },
+    "snapshot_difference": {
+      "debug_sha256": "645ac7513c511faf56f467eda694b9ca389161dcec52e385d305e2d366235767",
+      "release_sha256": "ae39ac6fce237916fd1dafc02b32e7055eb619486ecd011901a53d20cdc5c5fb",
+      "changed_paths": [
+        "Modules/Shell/Tests/GenerationWorkflowTests.swift"
+      ]
+    }
+  },
+  "prior_failed_shared_debug": {
+    "status": "failed",
+    "command": "test PinnedPlacementWorkflowTests PasteWorkflowTests StampPlacementTests CurrentPlacementTests PaintContentWorkflowTests ToolGestureCancellationTests EntityPlacementWorkflowTests EntityHeadControlTests EntityAttachmentWorkflowTests EntityGroupWorkflowTests PreparedEditWorkflowTests EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor PlacementBodyTests PlacementIsolationTests GestureCompletionTests StructureStrokePathTests StructureGenerationTests GenerationWorkflowTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests WorkshopReplacementTests EditorInteractionHistoryTests --configuration Debug",
+    "source_sha256": "a85b0791ee67c8b8b9e860dbb70dbf832e5e46c1cad00aaac69861a2bb7bbae2",
+    "pid": 93801,
+    "seconds": 187.379,
+    "directory": "build/dev/runs/20261108T130314.541638Z-aceee2",
+    "steps": [
+      {
+        "name": "package-tests",
+        "status": "passed",
+        "pid": 93809,
+        "seconds": 138.055,
+        "counts": {
+          "totalTestCount": 82,
+          "passedTests": 81,
+          "failedTests": 0,
+          "skippedTests": 1
+        },
+        "failed_tests": []
+      },
+      {
+        "name": "tests",
+        "status": "failed",
+        "pid": 94182,
+        "seconds": 48.983,
+        "counts": {
+          "totalTestCount": 136,
+          "passedTests": 132,
+          "failedTests": 4,
+          "skippedTests": 0
+        },
+        "failed_tests": [
+          "EntityPlacementWorkflowTests/testAdditionPreviewCancelApplyAndHistoryKeepOneTarget()",
+          "GenerationWorkflowTests/testCancellationAndRetargetingCannotPublishALateGeneratedPreview()",
+          "GenerationWorkflowTests/testPreviewVariationCancelApplyUndoRedoAndSaveKeepTheSourceAndForeignNBT()",
+          "GestureCompletionTests/testShiftClickExtendsBlocksFromTheAnchorWithoutStartingAMove()"
+        ]
+      }
+    ]
+  },
+  "performance_scope": {
+    "new_cell_or_frame_traversals": false,
+    "new_executors_or_caches": false,
+    "numeric_latency_comparison": "Not performed: the change selects an existing branch once per accepted edit and preserves all data preparation loops."
+  },
+  "coordination": {
+    "shared_runner": true,
+    "build_jobs": 2,
+    "isolated_source_copies": 0
+  },
+  "delta_hashes": {
+    "structura-selection-after-edit-01a1bb22.diff": "cb3898d720a5dfd9bc049289ed3c783f550cb313a0bbd31867dd13ab95cb9110",
+    "structura-pinned-copy-handoff-01a1bb22.diff": "140ac73e2a24bbbdfb3b303321e0b32d7e9c62eb199d1b4c292a825105f681b3",
+    "structura-pinned-copy-history-01a1bb22.diff": "0ce47c96329029ec01aeec41044d55a2b6290dde91042f94d72f084c558218e2",
+    "structura-entity-selection-test-01a1bb22.diff": "62c1beec2de929c4e67e606477da0e08f8457bba0c2cda0ce86756c3813e8ce9"
+  }
+}

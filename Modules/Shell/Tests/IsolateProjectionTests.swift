@@ -189,7 +189,7 @@ import XCTest
         XCTAssertNil(projections.failure, projections.status)
         XCTAssertEqual(projections.images.count, 6)
         XCTAssertTrue(projections.sheet?.limitations.contains(warning) == true)
-        XCTAssertTrue(projections.status.contains("View warning: " + warning), projections.status)
+        XCTAssertTrue(projections.status.contains(warning), projections.status)
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, [saved])).first)
         XCTAssertEqual(value.entities, [saved])
         let mesh = try SurfaceMesh.build(entity: entity, materials: materials)

@@ -91,7 +91,7 @@ struct EditingPanel: View {
             TextField("Target block", text: $editing[dynamicMember: \.materialModel.blockIdentifier]).modifier(PixelTextFieldAppearance())
             Text(editing.previewDetail).font(Appearance.note).foregroundStyle(editing.previewFailure == nil ? Appearance.ink : .red)
                 .frame(maxWidth: .infinity, minHeight: 36, alignment: .topLeading).fixedSize(horizontal: false, vertical: true)
-            DisclosureGroup("Block state") {
+            Section("Block state") {
                 IconActionButton(
                     "eyedropper", title: "Pick selected block",
                     detail: "Use the block at corner A as the brush material. The middle mouse button samples the block under the pointer. No blocks change."
@@ -109,7 +109,7 @@ struct EditingPanel: View {
                     }
                 }
             }.disabled(editing.busy || editing.preview != nil)
-            DisclosureGroup("Selection options") {
+            Section("Selection options") {
                 if editing.structure != nil {
                     IconActionButton(
                         "arrow.up.left.and.arrow.down.right", title: "Grow structure to selection…",
@@ -182,13 +182,14 @@ struct EditingPanel: View {
 
     private var objectSection: some View {
         VStack(alignment: .leading, spacing: 4) {
-            DisclosureGroup("Change NBT values") {
+            Section("Change NBT values") {
                 TextField("Path, e.g. Items[0].Count", text: $editing[dynamicMember: \.objectModel.nbtPath])
                 TextField("Typed value, e.g. 64b", text: $editing[dynamicMember: \.objectModel.nbtValue])
                     .hoverHint("NBT changes\nUpdate existing paths in selected block objects and creatures, preserving each NBT type.")
                 IconActionButton(
                     "eye", title: "Preview NBT changes",
-                    detail: "Preview changes to existing NBT paths in selected block objects and creatures. Each NBT type and unrelated field is preserved."
+                    detail: "Preview changes to existing NBT paths in selected block objects and creatures. Each NBT type and unrelated field is preserved.",
+                    disabledReason: editing.selectedGroup == nil ? nil : "Select one entity or a block region to change NBT values"
                 ) { editing.proposeNBTBatch() }.disabled(editing.busy)
             }
         }

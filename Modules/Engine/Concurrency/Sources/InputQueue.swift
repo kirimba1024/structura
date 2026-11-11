@@ -5,7 +5,7 @@ import Foundation
 
     private struct Input: Sendable {
         let value: Element
-        let process: @MainActor (Element,Bool,Ticket) async -> Void
+        let process: @MainActor (Element, Bool, Ticket) async -> Void
     }
 
     private struct Motion: Sendable {
@@ -21,7 +21,7 @@ import Foundation
     private var motionCount = 0
     private var orderedCount = 0
     private var motionVersion: UInt64 = 0
-    private var task: Task<Void,Never>?
+    private var task: Task<Void, Never>?
     package var running: Bool { task != nil }
 
     package init(orderedCapacity: Int = 16) {
@@ -29,14 +29,20 @@ import Foundation
         self.orderedCapacity = orderedCapacity
     }
 
-    deinit { task?.cancel(); motions?.finish(); ordered?.finish() }
+    deinit {
+        task?.cancel()
+        motions?.finish()
+        ordered?.finish()
+    }
 
     @discardableResult
-    package func send(_ value: Element,ordered preserveOrder: Bool = false,
-              process: @escaping @MainActor (Element,Bool,Ticket) async -> Void,
-              finished: (@MainActor (Ticket) -> Void)? = nil) -> Bool {
+    package func send(
+        _ value: Element, ordered preserveOrder: Bool = false,
+        process: @escaping @MainActor (Element, Bool, Ticket) async -> Void,
+        finished: (@MainActor (Ticket) -> Void)? = nil
+    ) -> Bool {
         if task == nil { start() }
-        let input = Input(value: value,process: process)
+        let input = Input(value: value, process: process)
         if preserveOrder {
             guard case .enqueued? = ordered?.yield(input) else { return false }
             orderedCount += 1
@@ -44,7 +50,7 @@ import Foundation
             if let finished { self.finished = finished }
             return true
         }
-        switch motions?.yield(Motion(input: input,version: motionVersion)) {
+        switch motions?.yield(Motion(input: input, version: motionVersion)) {
         case .enqueued?: motionCount += 1
         case .dropped?: break
         default: return false
@@ -70,37 +76,45 @@ import Foundation
         let ticket = current
         let motionStream = AsyncStream<Motion>.makeStream(bufferingPolicy: .bufferingNewest(1))
         let orderedStream = AsyncStream<Input>.makeStream(bufferingPolicy: .bufferingOldest(orderedCapacity))
-        motions = motionStream.continuation; ordered = orderedStream.continuation
+        motions = motionStream.continuation
+        ordered = orderedStream.continuation
         task = Task { [weak self] in
             guard let self else { return }
             var motionIterator = motionStream.stream.makeAsyncIterator()
             var orderedIterator = orderedStream.stream.makeAsyncIterator()
             while accepts(ticket) {
-                let input: Input,preserveOrder: Bool
+                let input: Input
+                let preserveOrder: Bool
                 if orderedCount > 0 {
-                    guard let next = await orderedIterator.next(),accepts(ticket) else { return }
+                    guard let next = await orderedIterator.next(), accepts(ticket) else { return }
                     orderedCount -= 1
-                    input = next; preserveOrder = true
+                    input = next
+                    preserveOrder = true
                 } else if motionCount > 0 {
-                    guard let next = await motionIterator.next(),accepts(ticket) else { return }
+                    guard let next = await motionIterator.next(), accepts(ticket) else { return }
                     motionCount -= 1
                     guard next.version == motionVersion else { continue }
-                    input = next.input; preserveOrder = false
+                    input = next.input
+                    preserveOrder = false
                 } else {
                     let completed = finished
                     finish()
                     completed?(ticket)
                     return
                 }
-                await input.process(input.value,preserveOrder,ticket)
+                await input.process(input.value, preserveOrder, ticket)
             }
         }
     }
 
     private func finish() {
-        motions?.finish(); ordered?.finish()
-        motions = nil; ordered = nil; task = nil
+        motions?.finish()
+        ordered?.finish()
+        motions = nil
+        ordered = nil
+        task = nil
         finished = nil
-        motionCount = 0; orderedCount = 0
+        motionCount = 0
+        orderedCount = 0
     }
 }

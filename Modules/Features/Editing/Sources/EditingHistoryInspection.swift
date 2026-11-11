@@ -2,14 +2,13 @@ import Concurrency
 import Document
 import Foundation
 import Meshing
-import Rendering
 import WorldModel
 
 package struct HistoryInspectionPresentation {
     package let entry: HistoryEntry
     package let revision: UInt64
     package let bounds: BlockSelection
-    package let render: RenderPreview?
+    package let render: PreparedPreview?
 }
 
 extension EditingSession {
@@ -23,7 +22,7 @@ extension EditingSession {
     }
 
     package func inspectHistory(_ entry: HistoryEntry, frame: @escaping @MainActor (BlockSelection) -> Void = { _ in }) {
-        guard canNavigateHistory, !retired else { return }
+        guard canNavigateHistory, !retired, entry.canInspect else { return }
         guard let identifier = entry.commandID, editHistory.presentation.entries.contains(where: { $0.commandID == identifier }) else {
             statusModel.message = "This history action is unavailable; choose it again"
             return

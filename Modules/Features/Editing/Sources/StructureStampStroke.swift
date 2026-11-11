@@ -14,6 +14,20 @@ package struct StructureStampStroke: Sendable {
     private var lastPlacement: SIMD3<Double>?
     private var visited: Set<BlockPosition> = []
 
+    func entityPreview(check: () throws -> Void) throws -> EntityStrokePreview? {
+        guard let first = edits.first else { return nil }
+        var preview = EntityStrokePreview(origin: first.selection.lower)
+        for edit in edits {
+            try check()
+            guard let clipboard = edit.clipboard, let entities = clipboard.entities else { continue }
+            for entity in try WorldEntity.read(.list(type: 10, entities), dataVersion: clipboard.dataVersion) {
+                try check()
+                preview.append(entity, translatedBy: edit.selection.lower.vector)
+            }
+        }
+        return preview.totalCount == 0 ? nil : preview
+    }
+
     package mutating func append(_ point: SIMD3<Double>, check: () throws -> Void = {}) throws {
         let previous = lastSample ?? point
         let delta = point - previous

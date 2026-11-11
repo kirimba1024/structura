@@ -1,0 +1,855 @@
+{
+  "date_local": "2026-11-10",
+  "block": "Native sleeping fox Idle for adult and baby; AN3",
+  "status": "closed_in_sleeping_fox_idle_scope",
+  "native": {
+    "run": {
+      "command": "native sleeping fox idle samples with 48 existing controls",
+      "status": "passed",
+      "pid": 68359,
+      "source_sha256": "3cf028e74cc0b02ec0a4b51f042ff481bb44d0c8b146b257b491bd66d3fb605f",
+      "directory": "<PROJECT>/build/dev/runs/20261110T092314.861644Z-d3ec80",
+      "seconds": 2.635,
+      "steps": [
+        {
+          "name": "native-fox-idle",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/minecraft/extract-entity-idle.py",
+            "--output",
+            "<PROJECT>/build/dev/runs/20261110T092314.861644Z-d3ec80/capture"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T092314.861644Z-d3ec80/native-fox-idle.log",
+          "pid": 68363,
+          "seconds": 2.451,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "processes": [
+      {
+        "command": [
+          "javac",
+          "-J-Xmx256m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-cp",
+          "<LOCAL>/structura-entity-idle-3gamj1my:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "-d",
+          "<LOCAL>/structura-entity-idle-3gamj1my",
+          "<PROJECT>/tools/minecraft/ExtractEntityIdle.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityLocomotion.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityAnimations.java"
+        ],
+        "pid": 68366,
+        "seconds": 0.542635,
+        "exit_code": 0,
+        "log": "compile.log"
+      },
+      {
+        "command": [
+          "java",
+          "-Xmx256m",
+          "-XX:ActiveProcessorCount=2",
+          "-cp",
+          "<LOCAL>/structura-entity-idle-3gamj1my:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "dev.structura.tools.ExtractEntityIdle"
+        ],
+        "pid": 68367,
+        "seconds": 1.8374305830000002,
+        "exit_code": 0,
+        "log": "capture.log"
+      }
+    ],
+    "fixture": "Modules/Engine/Meshing/Tests/Fixtures/NativeEntityIdle.json",
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "source_sha256": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+    "support_sources_sha256": {
+      "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+      "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a"
+    },
+    "samples": 56,
+    "unchanged_original_samples": 48,
+    "new_samples": 8,
+    "times_seconds": [
+      0,
+      0.25,
+      1,
+      5
+    ],
+    "head_z_radians": [
+      {
+        "baby": false,
+        "seconds": 0,
+        "angle": 0.045454547
+      },
+      {
+        "baby": false,
+        "seconds": 0.25,
+        "angle": 0.04504103
+      },
+      {
+        "baby": false,
+        "seconds": 1,
+        "angle": 0.038987663
+      },
+      {
+        "baby": false,
+        "seconds": 5,
+        "angle": -0.04109415
+      },
+      {
+        "baby": true,
+        "seconds": 0,
+        "angle": 0.045454547
+      },
+      {
+        "baby": true,
+        "seconds": 0.25,
+        "angle": 0.04504103
+      },
+      {
+        "baby": true,
+        "seconds": 1,
+        "angle": 0.038987663
+      },
+      {
+        "baby": true,
+        "seconds": 5,
+        "angle": -0.04109415
+      }
+    ],
+    "scope": "Existing installed 1.21.1 client, no window/world/download/client JAR copy; javac/JVM each 256MB, two active processors."
+  },
+  "scope": {
+    "entity": "minecraft:fox",
+    "state": "Sleeping=1 and Crouching!=1, alive, adult/baby",
+    "operation": "Selected preview/Isolate Idle only; Still, world pose, NBT and history retain their behavior"
+  },
+  "acceptance": {
+    "native_translation_tolerance_model_units": 0.003,
+    "release_cpu_budget_256_creatures_p95_ms": 1,
+    "per_frame_geometry_rebuilds": 0,
+    "new_time_state_or_queues": 0,
+    "old_48_native_controls_unchanged": true
+  },
+  "reproduction": {
+    "command": "test EntityIdleMotionTests/testSleepingFoxIdleMatchesNativeHeadMotionWithoutMovingItsBody",
+    "status": "failed",
+    "pid": 68397,
+    "source_sha256": "c69622eee4f1eb0c98c5ea544216a0d22d87fc52878e02da18e6e32d180de586",
+    "directory": "<PROJECT>/build/dev/runs/20261110T092554.963686Z-d8215e",
+    "seconds": 13.187,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "MeshingTests\\.EntityIdleMotionTests/testSleepingFoxIdleMatchesNativeHeadMotionWithoutMovingItsBody"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T092554.963686Z-d8215e/package-tests.log",
+        "storage": {
+          "free_bytes": 136237867008,
+          "build_bytes": 14673793024,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 68407,
+        "seconds": 12.931,
+        "exit_code": 1,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 1,
+          "passedTests": 0,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "assertionFailures": 11,
+          "testFailures": [
+            {
+              "testIdentifierString": "-[MeshingTests.EntityIdleMotionTests testSleepingFoxIdleMatchesNativeHeadMotionWithoutMovingItsBody]",
+              "failureText": "Test case failed; see full log"
+            }
+          ]
+        }
+      }
+    ],
+    "sources_unchanged": true
+  },
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "before_sha256": "d2512ca5156944b91f92f2e9d92b267f2da4469e85b647694c0c9b45d47b40ba",
+    "sha256": "1621bb41a8ae447cb468ff02565c7d44de061886823587d2eae3bd235a3a40ac",
+    "files": [
+      {
+        "path": "tools/minecraft/ExtractEntityIdle.java",
+        "before_sha256": "10cabe0d31acbf1758f5f65f3419b5c4b6cdb1ab64500708bf1e29400bd7fcb8",
+        "after_sha256": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "bytes": 5685
+      },
+      {
+        "path": "tools/minecraft/extract-entity-idle.py",
+        "before_sha256": "6f59bb39d0426e1a07d6fda43bbc13621bae341188aa7ee34ed6644b7fd35d01",
+        "after_sha256": "fd2ae66a47a97014f79f3dcc0118f5f109a5abd20fc166f04813c10a370a7101",
+        "bytes": 3255
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/EntityIdleMotion.swift",
+        "before_sha256": "06c56199fc54f0a69a8796a249c99b45ba76584b4223e6d56a0884d235cd6ba7",
+        "after_sha256": "54c820761f314e30717f94dc93fa0aad23c1aa11608326bffc46fedb165e5fbc",
+        "bytes": 12797
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift",
+        "before_sha256": "2fa1ec42457d689f789c1a4685b38a762f2749f74c4409e216616c56c9070c2a",
+        "after_sha256": "f0ac84c36af9722c2101821ee1901dbc54823181ea23062fb8fc593cc29dc33a",
+        "bytes": 2533
+      },
+      {
+        "path": "Modules/Engine/Assets/Sources/ObjectModels.swift",
+        "before_sha256": "bcb5cd1bf9497ad8f58516464021a9e15861330102b952694acd96d81d38cc60",
+        "after_sha256": "0fd3095620b012422d8cb400917149e04f98cf0fd6d5f38cc700a87c23bc2423",
+        "bytes": 10089
+      },
+      {
+        "path": "Modules/Engine/Meshing/Tests/Fixtures/NativeEntityIdle.json",
+        "before_sha256": "bd5a473173abede7f1b35622bb40beb453a4538361faef8713a80205d38b156f",
+        "after_sha256": "6a8617e081f7b6668a0d281d837e4cd834fd2b24883a97470c6cb821b8f8d868",
+        "bytes": 31749
+      },
+      {
+        "path": "Modules/Engine/Meshing/Tests/EntityIdleMotionTests.swift",
+        "before_sha256": "a703b17523e6537dcc15843c6ebfde83e067503b7d08f31011e1cc6a92a504f2",
+        "after_sha256": "e9bac163c4ffbd05b50e20200abc654de69952de965ae5bb5fceff24f03584e1",
+        "bytes": 11939
+      },
+      {
+        "path": "Modules/Engine/Meshing/Tests/EntityIdleMeasurementsTests.swift",
+        "before_sha256": "c10c25c1d5982042755c60f891d96be4847208fcabe9293faf17cd6ccb800baf",
+        "after_sha256": "f1980178e0b724e2cfbd6485af91c616abc9d730b206d35740bc03d8efde729e",
+        "bytes": 2611
+      },
+      {
+        "path": "Modules/Shell/Tests/NativeIdleRenderingTests.swift",
+        "before_sha256": "85a584edeb88e33d0f1ce5ef4c019a27ea4069c055e14b87b7daf2169c44b5c8",
+        "after_sha256": "927dc5f8c2dcbc9bc55e7b6a5693bb76b616e4ba9d18955492b69ac2bffcc815",
+        "bytes": 7719
+      }
+    ],
+    "patch": {
+      "path": "measurements/fox-sleeping-idle-2026-11-10.patch",
+      "bytes": 75466,
+      "sha256": "eb114edd3d8576379fadbfe1062f832e7c39b6d0764a99ca5adcfeb337100fb2"
+    }
+  },
+  "review": {
+    "outside_conditional_availability_and_one_head_channel_byte_identical": true,
+    "native_first_48_samples_unchanged": true,
+    "model_fingerprint": "42 -> 43",
+    "new_runtime_fields_queues_timers": 0,
+    "new_motion": "One existing-format channel only for head of saved sleeping fox, adult/baby; existing per-frame matrix path."
+  },
+  "verification": {
+    "debug": {
+      "command": "test EntityIdleMotionTests SavedAnimalPoseTests NativeEntityAnimationTests EntityObjectMotionTests NativeIdleRenderingTests EntityIdlePreviewTests",
+      "status": "passed",
+      "pid": 68638,
+      "source_sha256": "1621bb41a8ae447cb468ff02565c7d44de061886823587d2eae3bd235a3a40ac",
+      "directory": "<PROJECT>/build/dev/runs/20261110T092927.651113Z-c12f5b",
+      "seconds": 79.088,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.EntityIdleMotionTests|MeshingTests\\.EntityObjectMotionTests|MeshingTests\\.NativeEntityAnimationTests|MeshingTests\\.SavedAnimalPoseTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T092927.651113Z-c12f5b/package-tests.log",
+          "storage": {
+            "free_bytes": 136220786688,
+            "build_bytes": 14674001920,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 68648,
+          "seconds": 24.269,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T092927.651113Z-c12f5b/debug.xcresult",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests",
+            "-only-testing:StructuraTests/NativeIdleRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T092927.651113Z-c12f5b/tests.log",
+          "storage": {
+            "free_bytes": 136218103808,
+            "build_bytes": 14674075648,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 69147,
+          "seconds": 54.472,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T092927.651113Z-c12f5b/debug.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "release_environment": {
+      "STRUCTURA_ENTITY_IDLE_MEASUREMENTS": "<PROJECT>/measurements/fox-sleeping-idle-2026-11-10/matrix-cost.json",
+      "STRUCTURA_INTERFACE_SNAPSHOTS": "<PROJECT>/measurements/fox-sleeping-idle-2026-11-10"
+    },
+    "release": {
+      "command": "test EntityIdleMotionTests SavedAnimalPoseTests NativeEntityAnimationTests EntityObjectMotionTests EntityIdleMeasurementsTests NativeIdleRenderingTests EntityIdlePreviewTests --configuration Release",
+      "status": "passed",
+      "pid": 69329,
+      "source_sha256": "1621bb41a8ae447cb468ff02565c7d44de061886823587d2eae3bd235a3a40ac",
+      "directory": "<PROJECT>/build/dev/runs/20261110T093748.623598Z-eaeaba",
+      "seconds": 531.005,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.EntityIdleMeasurementsTests|MeshingTests\\.EntityIdleMotionTests|MeshingTests\\.EntityObjectMotionTests|MeshingTests\\.NativeEntityAnimationTests|MeshingTests\\.SavedAnimalPoseTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T093748.623598Z-eaeaba/package-tests.log",
+          "storage": {
+            "free_bytes": 136215777280,
+            "build_bytes": 14674485248,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 69340,
+          "seconds": 181.562,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T093748.623598Z-eaeaba/release.xcresult",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests",
+            "-only-testing:StructuraTests/NativeIdleRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T093748.623598Z-eaeaba/tests.log",
+          "storage": {
+            "free_bytes": 136206700544,
+            "build_bytes": 14678110208,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 69974,
+          "seconds": 349.084,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T093748.623598Z-eaeaba/release.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "snapshot_environment": {
+      "first_run": "Functional GPU tests passed, but plain STRUCTURA_INTERFACE_SNAPSHOTS was not delivered to the Xcode test host; no image was emitted.",
+      "correction": "Use existing TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS prefix for Xcode; rerun only NativeIdleRenderingTests to obtain visual evidence."
+    },
+    "visual_capture": {
+      "command": "test NativeIdleRenderingTests --configuration Release",
+      "status": "passed",
+      "pid": 70168,
+      "source_sha256": "1621bb41a8ae447cb468ff02565c7d44de061886823587d2eae3bd235a3a40ac",
+      "directory": "<PROJECT>/build/dev/runs/20261110T094807.209193Z-c6e302",
+      "seconds": 5.989,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T094807.209193Z-c6e302/release.xcresult",
+            "-only-testing:StructuraTests/NativeIdleRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T094807.209193Z-c6e302/tests.log",
+          "storage": {
+            "free_bytes": 136162566144,
+            "build_bytes": 14678556672,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 70179,
+          "seconds": 5.683,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T094807.209193Z-c6e302/release.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "image": {
+      "path": "measurements/fox-sleeping-idle-2026-11-10/entity-idle.png",
+      "bytes": 24716,
+      "sha256": "ae3c0ab7f901516c8a49c2290b4a4f7e7338d93fa952892c4828d3a7a2adb15a",
+      "size": [
+        480,
+        640
+      ],
+      "rows": [
+        "blaze",
+        "ghast",
+        "salmon",
+        "sleeping fox"
+      ],
+      "columns": [
+        "Idle at 0s",
+        "Idle at 0.7s; fox 5s",
+        "Still at 4s"
+      ],
+      "visual_review": "No clipping; sleeping fox changes head tilt while body and Still retain their pose. CPU/Metal parity and deterministic Pause asserted by test."
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 70233,
+      "source_sha256": "1621bb41a8ae447cb468ff02565c7d44de061886823587d2eae3bd235a3a40ac",
+      "directory": "<PROJECT>/build/dev/runs/20261110T095054.183190Z-e58db5",
+      "seconds": 50.945,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T095054.183190Z-e58db5/repository-policy.log",
+          "pid": 70243,
+          "seconds": 0.034,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T095054.183190Z-e58db5/source-format.log",
+          "pid": 70247,
+          "seconds": 26.279,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T095054.183190Z-e58db5/architecture.log",
+          "pid": 71667,
+          "seconds": 6.572,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T095054.183190Z-e58db5/module-map.log",
+          "pid": 71668,
+          "seconds": 0.136,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T095054.183190Z-e58db5/tool-tests.log",
+          "pid": 71671,
+          "seconds": 17.717,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    }
+  },
+  "performance": {
+    "geometry_rebuilt_per_frame": false,
+    "profiles": [
+      {
+        "checksum": -0.2508120536804199,
+        "cpu_ms": [
+          0.138709,
+          0.129667,
+          0.132542,
+          0.138625,
+          0.138625,
+          0.125583,
+          0.136584,
+          0.13875,
+          0.135667,
+          0.124167,
+          0.130833,
+          0.138458,
+          0.132417,
+          0.128666,
+          0.138,
+          0.138166,
+          0.12825,
+          0.132541,
+          0.138166,
+          0.138,
+          0.124375,
+          0.126791,
+          0.137875,
+          0.135792,
+          0.124833,
+          0.137959,
+          0.138167,
+          0.132,
+          0.129125,
+          0.138042,
+          0.137875,
+          0.128166
+        ],
+        "creatures": 256,
+        "definitions_bytes": 955392,
+        "kind": "zombie",
+        "moving_parts": 1280,
+        "three_frame_buffers_bytes": 184320,
+        "upload_bytes_per_frame": 61440
+      },
+      {
+        "checksum": -3.173708915710449,
+        "cpu_ms": [
+          0.505958,
+          0.505333,
+          0.504458,
+          0.505542,
+          0.506167,
+          0.505292,
+          0.504833,
+          0.504583,
+          0.504875,
+          0.505666,
+          0.504833,
+          0.505333,
+          0.506291,
+          0.506083,
+          0.505792,
+          0.508583,
+          0.505625,
+          0.505209,
+          0.505667,
+          0.505875,
+          0.507042,
+          0.506042,
+          0.506167,
+          0.50575,
+          0.511167,
+          0.505834,
+          0.50575,
+          0.505959,
+          0.505875,
+          0.507292,
+          0.508625,
+          0.505334
+        ],
+        "creatures": 256,
+        "definitions_bytes": 2786304,
+        "kind": "blaze",
+        "moving_parts": 3328,
+        "three_frame_buffers_bytes": 479232,
+        "upload_bytes_per_frame": 159744
+      },
+      {
+        "checksum": -4.76837158203125e-07,
+        "cpu_ms": [
+          0.316667,
+          0.316125,
+          0.326458,
+          0.315625,
+          0.315916,
+          0.326041,
+          0.316125,
+          0.319417,
+          0.323917,
+          0.316,
+          0.32375,
+          0.318042,
+          0.327959,
+          0.327916,
+          0.315791,
+          0.316458,
+          0.327209,
+          0.311334,
+          0.316792,
+          0.326458,
+          0.316375,
+          0.320708,
+          0.322209,
+          0.315083,
+          0.324709,
+          0.317791,
+          0.315333,
+          0.325292,
+          0.315167,
+          0.316042,
+          0.326625,
+          0.317334
+        ],
+        "creatures": 256,
+        "definitions_bytes": 1938432,
+        "kind": "ghast",
+        "moving_parts": 2560,
+        "three_frame_buffers_bytes": 368640,
+        "upload_bytes_per_frame": 122880
+      },
+      {
+        "checksum": -2.543531656265259,
+        "cpu_ms": [
+          0.047292,
+          0.047167,
+          0.047125,
+          0.047167,
+          0.047084,
+          0.047083,
+          0.047166,
+          0.047166,
+          0.047041,
+          0.0435,
+          0.04475,
+          0.047,
+          0.046958,
+          0.046958,
+          0.046917,
+          0.047,
+          0.046959,
+          0.047,
+          0.046916,
+          0.046875,
+          0.042083,
+          0.042125,
+          0.046,
+          0.046958,
+          0.046958,
+          0.046917,
+          0.046959,
+          0.047,
+          0.047125,
+          0.047125,
+          0.046417,
+          0.04225
+        ],
+        "creatures": 256,
+        "definitions_bytes": 332800,
+        "kind": "salmon",
+        "moving_parts": 512,
+        "three_frame_buffers_bytes": 73728,
+        "upload_bytes_per_frame": 24576
+      },
+      {
+        "checksum": -12.433239936828613,
+        "cpu_ms": [
+          0.047458,
+          0.047458,
+          0.047125,
+          0.042458,
+          0.042458,
+          0.047208,
+          0.047625,
+          0.047666,
+          0.047708,
+          0.050125,
+          0.047583,
+          0.047417,
+          0.047375,
+          0.045375,
+          0.042458,
+          0.043875,
+          0.047458,
+          0.047417,
+          0.047375,
+          0.047458,
+          0.047334,
+          0.047417,
+          0.047458,
+          0.047333,
+          0.044125,
+          0.0425,
+          0.045084,
+          0.0475,
+          0.047459,
+          0.047417,
+          0.047458,
+          0.047416
+        ],
+        "creatures": 256,
+        "definitions_bytes": 332800,
+        "kind": "fox",
+        "moving_parts": 512,
+        "three_frame_buffers_bytes": 73728,
+        "upload_bytes_per_frame": 24576
+      }
+    ],
+    "fox_summary": {
+      "median_cpu_ms": 0.047417,
+      "p95_cpu_ms": 0.047666,
+      "samples": 32,
+      "scope": "CPU matrix sampling only, 256 saved-sleeping adult foxes; excludes I/O, GPU/present, physical RSS and live input."
+    },
+    "budget_passed": true
+  },
+  "cleanup": {
+    "duplicate_performance_json_bytes_removed": 5468,
+    "retained_one_unique_png_bytes": 24716,
+    "successful_xcresult": "removed by common runner",
+    "native_classes_and_client_copy": "Temporary Java classes removed by extractor; no JAR copy created"
+  }
+}

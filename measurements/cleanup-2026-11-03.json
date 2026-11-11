@@ -155,6 +155,644 @@
         }
       ],
       "authoritative_report": "measurements/user-feedback-2026-11-03.json#combined_acceptance"
+    },
+    "layout-and-selector": {
+      "status": "selector-checked-layout-experiment-not-accepted",
+      "changes": [
+        "Generic InterfaceTests400+100ms waits retained: one run-loop cycle is not an async SwiftUI/model-readiness guarantee. UILayoutWait is limited to explicit layout/paint and an optional bounded bitmap condition.",
+        "test-helper references remain inside their own test target",
+        "format gate includes App and Modules, reads staged bytes when requested"
+      ],
+      "checks": [
+        {
+          "command": "python3 -B -m unittest discover -s tools -p 'test_affected_tests.py'",
+          "tests": 11,
+          "result": "passed"
+        },
+        {
+          "command": "python3 -B -m unittest discover -s tools -p 'test_format.py'",
+          "tests": 2,
+          "result": "passed"
+        },
+        {
+          "command": "xcrun swift-format lint --strict Modules/Shell/Tests/UILayoutWait.swift Modules/Shell/Tests/UILayoutWaitTests.swift Modules/Shell/Tests/InterfaceTests.swift",
+          "result": "passed"
+        }
+      ],
+      "scope": "Only UILayoutWait helper/tests are new; general InterfaceTests sleep replacement was reverted. Shared runtime validation of the revised helper is pending.",
+      "layout_runtime": {
+        "report": "build/dev/runs/20261103T124549.949083Z-734f48/run.json",
+        "source_sha256": "38f69215734aa7c9e66644592fbc4a56c0dafe63abd2a1ec46644af2b1b18370",
+        "layout_probe_test": "passed",
+        "whole_ui_block": "failed:19 of146 hosted tests; cause includes obsolete UI contracts and unresolved readiness; no blanket success claim"
+      }
+    },
+    "catalog-review": {
+      "status": "gui-contract-confirmed-batch-review-open",
+      "reason": "BlockCatalog.shared caches Result once. GUI ResourceGuide.load throws its failure through MaterialLibrary.load and ResourceMaterials.load; DocumentSession.open reports it in Issues and openingFailure. Render defaults preserve input properties and do not substitute empty world data. NativeBatch analyze can run without assets; its BlockTraits-based light report needs an explicit catalog validation boundary.",
+      "sources": [
+        "Modules/Engine/Formats/Sources/BlockCatalog.swift",
+        "Modules/Engine/Assets/Sources/ResourceGuide.swift",
+        "Modules/Engine/Assets/Sources/Materials.swift",
+        "Modules/Shell/Sources/App/ResourceMaterials.swift",
+        "Modules/Shell/Sources/App/DocumentSession.swift",
+        "Modules/Engine/Meshing/Sources/EntityBlockGeometry.swift",
+        "Modules/Engine/Assets/Sources/BlockTraits.swift",
+        "Modules/Features/Batch/Sources/NativeBatch.swift",
+        "Modules/Engine/Voxel/Sources/StructureAnalysis.swift"
+      ],
+      "decision": "No duplicate loader or global try? count gate. Consider one existing cached-catalog validation before analytical traits are built; no Swift change before the shared UI block completes."
+    },
+    "escape-contract-review": {
+      "status": "behavior-retained",
+      "decision": "0189 supersedes 0129: a repeated separate Escape in Fly opens the existing confirmation. Escape alone never quits. No navigation source changed.",
+      "sources": [
+        "docs/decisions/0189-user-review-and-compact-workspace.md",
+        "Modules/Shell/Tests/NavigationRegressionTests.swift"
+      ],
+      "followup": "Any structural extraction must preserve the tested policy; equalizing room behavior is not assumed."
+    },
+    "ui-layout-save-2026-11-06": {
+      "date": "2026-11-06",
+      "status": "passed",
+      "source_sha256": "5027cc1041b387322f3bd0b3726f2ec493d64237c15d076bdc9080e1ab21dec5",
+      "head": "a926caebe3fb06a8fdc626871508f827017f6b61",
+      "source_files_sha256": {
+        "Modules/Features/Editing/Composition/ActionBar.swift": "0627cbfd24eb46e1ec356c6512481005c2fa0361b0351cbf42c0e0b1dcdcf860",
+        "Modules/Shell/Tests/InterfaceTests.swift": "a35e0bd238f418639009f09affc18e61382c7e74f848247518375ee6736334ba",
+        "Modules/Shell/Tests/UILayoutWait.swift": "e331c6308191622f707bdf6f6672c387a80028a37307fb0d58d47ddc61212f35",
+        "Modules/Shell/Tests/UILayoutWaitTests.swift": "9a1335f3f46806fe941f9d478091a5df57bf42b14eafedb1c864d68defec6b38"
+      },
+      "changes": [
+        "Save title, hint and disabled reason are resolved in the observing parent and passed to the existing child view; the same panel follows clean/dirty player state in both directions.",
+        "Ordinary UILayoutWait does not allocate a bitmap; pixel conditions still render and inspect the view.",
+        "Fitting-size and loaded layout share snapshot serialization; explicit model-settlement callbacks wait for layout instead of a fixed post-update delay.",
+        "Isolate Escape coverage checks Paint to Select, then return to the source document."
+      ],
+      "checks": [
+        {
+          "report": "build/dev/runs/20261106T130929.378984Z-0d6a77/run.json",
+          "command": "ui-layout-cleanup: final quick",
+          "pid": 90939,
+          "sources_unchanged": true,
+          "steps": [
+            {
+              "name": "repository-policy",
+              "status": "passed",
+              "seconds": 0.031
+            },
+            {
+              "name": "swift-format",
+              "status": "passed",
+              "seconds": 4.935
+            },
+            {
+              "name": "architecture",
+              "status": "passed",
+              "seconds": 5.786
+            },
+            {
+              "name": "module-map",
+              "status": "passed",
+              "seconds": 0.115
+            },
+            {
+              "name": "tool-tests",
+              "status": "passed",
+              "seconds": 12.722
+            }
+          ]
+        },
+        {
+          "report": "build/dev/runs/20261106T131045.752065Z-caecfb/run.json",
+          "command": "ui-layout-cleanup: final targeted Debug/Release",
+          "pid": 90939,
+          "sources_unchanged": true,
+          "steps": [
+            {
+              "name": "debug-tests",
+              "pid": 91864,
+              "status": "passed",
+              "seconds": 94.196,
+              "tests": {
+                "totalTestCount": 9,
+                "passedTests": 9,
+                "failedTests": 0,
+                "skippedTests": 0
+              }
+            },
+            {
+              "name": "release-tests",
+              "pid": 92230,
+              "status": "passed",
+              "seconds": 376.749,
+              "tests": {
+                "totalTestCount": 6,
+                "passedTests": 6,
+                "failedTests": 0,
+                "skippedTests": 0
+              }
+            }
+          ]
+        }
+      ],
+      "scope": "Generic async-content waits are retained. The earlier full UI pass had 89 of 91 passing cases; the two failures were resolved and checked selectively. Remaining UI cases were not repeated after later parallel changes."
+    },
+    "editor-interaction-state-2026-11-06": {
+      "date": "2026-11-06",
+      "status": "passed",
+      "decision": "docs/decisions/0442-editor-interaction-state.md",
+      "source_sha256": "e53d8943c929b74a5a1d442d0785b96addfcf1c2fc772f0aa2cf573a92cd9417",
+      "head": "0bfdc169c374ecaee357abc4fc364ae175535bd1",
+      "changes": [
+        "EditingStrokeState groups and resets one stroke's values; the bounded sample queue and LatestTask generations keep their existing lifetime.",
+        "DataEditorWork owns preview and acceptance tasks; an old cancelled completion cannot clear the next request's observable busy state.",
+        "Integration assertions use prepared preview cells and the current shared Apply/Cancel toolbar.",
+        "Current queue conditions moved to debt.md with historical anchors retained; plan.md links directly to the active cards."
+      ],
+      "checks": [
+        {
+          "command": "editor-state cleanup: quick",
+          "status": "passed",
+          "pid": 11424,
+          "started_utc": "20261106T161237.400391Z",
+          "source_sha256": "e53d8943c929b74a5a1d442d0785b96addfcf1c2fc772f0aa2cf573a92cd9417",
+          "head": "0bfdc169c374ecaee357abc4fc364ae175535bd1",
+          "sources_unchanged": true,
+          "steps": [
+            {
+              "name": "repository-policy",
+              "command": [
+                "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+                "<PROJECT>/tools/repository_policy.py"
+              ],
+              "status": "passed",
+              "log": "<PROJECT>/build/dev/runs/20261106T161237.400391Z-e103ae/repository-policy.log",
+              "pid": 14304,
+              "seconds": 0.041,
+              "exit_code": 0,
+              "tests": null
+            },
+            {
+              "name": "swift-format",
+              "command": [
+                "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+                "<PROJECT>/tools/check-format.py"
+              ],
+              "status": "passed",
+              "log": "<PROJECT>/build/dev/runs/20261106T161237.400391Z-e103ae/swift-format.log",
+              "pid": 14306,
+              "seconds": 5.884,
+              "exit_code": 0,
+              "tests": null
+            },
+            {
+              "name": "architecture",
+              "command": [
+                "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+                "<PROJECT>/tools/check-architecture.py"
+              ],
+              "status": "passed",
+              "log": "<PROJECT>/build/dev/runs/20261106T161237.400391Z-e103ae/architecture.log",
+              "pid": 14595,
+              "seconds": 5.885,
+              "exit_code": 0,
+              "tests": null
+            },
+            {
+              "name": "module-map",
+              "command": [
+                "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+                "<PROJECT>/tools/agent-map.py",
+                "--check"
+              ],
+              "status": "passed",
+              "log": "<PROJECT>/build/dev/runs/20261106T161237.400391Z-e103ae/module-map.log",
+              "pid": 14597,
+              "seconds": 0.177,
+              "exit_code": 0,
+              "tests": null
+            },
+            {
+              "name": "tool-tests",
+              "command": [
+                "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "<PROJECT>/tools",
+                "-p",
+                "test_*.py"
+              ],
+              "status": "passed",
+              "log": "<PROJECT>/build/dev/runs/20261106T161237.400391Z-e103ae/tool-tests.log",
+              "pid": 14601,
+              "seconds": 15.54,
+              "exit_code": 0,
+              "tests": null
+            }
+          ],
+          "report": "build/dev/runs/20261106T161237.400391Z-e103ae/run.json"
+        },
+        {
+          "command": "editor-state cleanup: final targeted Debug/Release",
+          "status": "passed",
+          "pid": 15325,
+          "started_utc": "20261106T161335.359301Z",
+          "source_sha256": "e53d8943c929b74a5a1d442d0785b96addfcf1c2fc772f0aa2cf573a92cd9417",
+          "head": "0bfdc169c374ecaee357abc4fc364ae175535bd1",
+          "sources_unchanged": true,
+          "seconds": 280.342,
+          "report": "build/dev/runs/20261106T161335.359301Z-05eb7c/run.json",
+          "steps": [
+            {
+              "name": "debug-tests",
+              "command": [
+                "xcodebuild",
+                "-jobs",
+                "2",
+                "-quiet",
+                "-project",
+                "<PROJECT>/Structura.xcodeproj",
+                "-scheme",
+                "Structura",
+                "-destination",
+                "platform=macOS,arch=arm64",
+                "-configuration",
+                "Debug",
+                "-derivedDataPath",
+                "<PROJECT>/build/dev/derived/debug",
+                "CODE_SIGNING_ALLOWED=NO",
+                "-resultBundlePath",
+                "<PROJECT>/build/dev/runs/20261106T161335.359301Z-05eb7c/debug.xcresult",
+                "-only-testing:StructuraTests/BrushPathTests",
+                "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+                "-only-testing:StructuraTests/DataEntryBoundaryTests",
+                "-only-testing:StructuraTests/DataRejectionTests",
+                "-only-testing:StructuraTests/DataScenarioBoundaryTests",
+                "-only-testing:StructuraTests/EditorFeedbackRegressionTests/testEmptyStructureStartsAtGridAndPalettePlacesBlocksAndEntitiesWithUndo",
+                "-only-testing:StructuraTests/ObservationBoundaryTests",
+                "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+                "-only-testing:StructuraTests/SessionOwnershipTests",
+                "-only-testing:StructuraTests/TerrainStrokeFeedbackTests",
+                "test"
+              ],
+              "status": "passed",
+              "pid": 15332,
+              "seconds": 67.442,
+              "exit_code": 0,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 57,
+                "passedTests": 57,
+                "failedTests": 0,
+                "skippedTests": 0
+              },
+              "storage": {
+                "free_bytes": 267057098752,
+                "build_bytes": 12610097152,
+                "minimum_free_bytes": 32212254720,
+                "maximum_build_bytes": 21474836480
+              }
+            },
+            {
+              "name": "release-tests",
+              "command": [
+                "xcodebuild",
+                "-jobs",
+                "2",
+                "-quiet",
+                "-project",
+                "<PROJECT>/Structura.xcodeproj",
+                "-scheme",
+                "Structura",
+                "-destination",
+                "platform=macOS,arch=arm64",
+                "-configuration",
+                "Release",
+                "-derivedDataPath",
+                "<PROJECT>/build/dev/derived/release",
+                "CODE_SIGNING_ALLOWED=NO",
+                "ENABLE_TESTABILITY=YES",
+                "-resultBundlePath",
+                "<PROJECT>/build/dev/runs/20261106T161335.359301Z-05eb7c/release.xcresult",
+                "-only-testing:StructuraTests/BrushPathTests",
+                "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+                "-only-testing:StructuraTests/DataEntryBoundaryTests",
+                "-only-testing:StructuraTests/DataRejectionTests",
+                "-only-testing:StructuraTests/DataScenarioBoundaryTests",
+                "-only-testing:StructuraTests/EditorFeedbackRegressionTests/testEmptyStructureStartsAtGridAndPalettePlacesBlocksAndEntitiesWithUndo",
+                "-only-testing:StructuraTests/ObservationBoundaryTests",
+                "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+                "-only-testing:StructuraTests/SessionOwnershipTests",
+                "-only-testing:StructuraTests/TerrainStrokeFeedbackTests",
+                "test"
+              ],
+              "status": "passed",
+              "pid": 15428,
+              "seconds": 212.456,
+              "exit_code": 0,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 57,
+                "passedTests": 57,
+                "failedTests": 0,
+                "skippedTests": 0
+              },
+              "storage": {
+                "free_bytes": 266905219072,
+                "build_bytes": 12686864384,
+                "minimum_free_bytes": 32212254720,
+                "maximum_build_bytes": 21474836480
+              }
+            }
+          ]
+        },
+        {
+          "command": "editor-state cleanup: bounded brush after",
+          "status": "passed",
+          "pid": 11424,
+          "started_utc": "20261106T161827.940831Z",
+          "source_sha256": "e53d8943c929b74a5a1d442d0785b96addfcf1c2fc772f0aa2cf573a92cd9417",
+          "head": "0bfdc169c374ecaee357abc4fc364ae175535bd1",
+          "sources_unchanged": true,
+          "seconds": 4.539,
+          "report": "build/dev/runs/20261106T161827.940831Z-18d46a/run.json",
+          "steps": [
+            {
+              "name": "brush",
+              "command": [
+                "xcodebuild",
+                "-jobs",
+                "2",
+                "-quiet",
+                "-project",
+                "<PROJECT>/Structura.xcodeproj",
+                "-scheme",
+                "Structura",
+                "-destination",
+                "platform=macOS,arch=arm64",
+                "-configuration",
+                "Release",
+                "-derivedDataPath",
+                "<PROJECT>/build/dev/derived/release",
+                "CODE_SIGNING_ALLOWED=NO",
+                "ENABLE_TESTABILITY=YES",
+                "-resultBundlePath",
+                "<PROJECT>/build/dev/runs/20261106T161827.940831Z-18d46a/release.xcresult",
+                "-only-testing:StructuraTests/BrushPathMeasurementsTests",
+                "test"
+              ],
+              "status": "passed",
+              "pid": 15586,
+              "seconds": 4.312,
+              "exit_code": 0,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 1,
+                "passedTests": 1,
+                "failedTests": 0,
+                "skippedTests": 0
+              },
+              "storage": {
+                "free_bytes": 266896093184,
+                "build_bytes": 12608561152,
+                "minimum_free_bytes": 32212254720,
+                "maximum_build_bytes": 21474836480
+              }
+            }
+          ],
+          "measurements": [
+            {
+              "batch_size": 64,
+              "configuration": "Release",
+              "cpu_milliseconds": 280.09,
+              "enqueue_milliseconds": 6.123041734099388,
+              "exact_preview_publications": 1,
+              "expected_cells": 64,
+              "input_samples": 10000,
+              "memory_before": {
+                "compressed_bytes": 0,
+                "peak_rss_bytes": 42369024,
+                "physical_footprint_bytes": 12026552,
+                "rss_bytes": 42369024,
+                "virtual_bytes": 500708769792
+              },
+              "memory_queued": {
+                "compressed_bytes": 0,
+                "peak_rss_bytes": 52215808,
+                "physical_footprint_bytes": 21856952,
+                "rss_bytes": 52215808,
+                "virtual_bytes": 500718256128
+              },
+              "memory_ready": {
+                "compressed_bytes": 0,
+                "peak_rss_bytes": 56590336,
+                "physical_footprint_bytes": 24232656,
+                "rss_bytes": 56590336,
+                "virtual_bytes": 500718256128
+              },
+              "memory_scope": "Three boundary snapshots; peak is unknown. Includes the benchmark sample array and exact preview.",
+              "process_id": 15616,
+              "queue_capacity": 16384,
+              "queued_samples": 9999,
+              "queued_storage_bytes": 6291264,
+              "ready_storage_bytes": 0,
+              "released_to_ready_milliseconds": 230.65779160242528,
+              "sample_handler_milliseconds": {
+                "count": 9999,
+                "maximum": 0.17070828471332788,
+                "p50": 0.000500003807246685,
+                "p95": 0.0005416804924607277,
+                "p99": 0.0014583347365260124
+              },
+              "scenario": "brush-path-10000-blocked-read",
+              "scope": "Headless CPU input burst and exact preview readiness; no window, GPU frame or hardware input-to-present measurement",
+              "source_sha256": "e53d8943c929b74a5a1d442d0785b96addfcf1c2fc772f0aa2cf573a92cd9417",
+              "status": "complete",
+              "thermal_state": 0
+            }
+          ]
+        }
+      ],
+      "baseline_attempt": {
+        "status": "failed",
+        "sources_unchanged": false,
+        "source_sha256": "d14231e924edda25ba657b5111e265db986c21852bfb5ca720a001a2f8b177cd",
+        "steps": [
+          {
+            "name": "brush",
+            "status": "failed",
+            "seconds": 234.792,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ],
+        "measurements": [],
+        "report": "build/dev/runs/20261106T154634.009781Z-651aeb/run.json",
+        "reason": "Compilation input disappeared during the shared run (RenderMaterialMeasurementsTests.swift was removed by another change). No baseline test or measurement ran; no performance comparison is claimed."
+      },
+      "corrected_attempts": [
+        {
+          "command": "editor-state cleanup: targeted Debug/Release",
+          "status": "failed",
+          "pid": 11424,
+          "started_utc": "20261106T160643.577550Z",
+          "source_sha256": "675e67ece98be2a690ddd14e4bcbb139105769a689e6bf645f5cf4ffc0291558",
+          "head": "0bfdc169c374ecaee357abc4fc364ae175535bd1",
+          "sources_unchanged": true,
+          "reason": "Compilation found one remaining test reference to the replaced EditingSession.stroke field; changed to assert prepared preview cells.",
+          "steps": [
+            {
+              "name": "debug-tests",
+              "command": [
+                "xcodebuild",
+                "-jobs",
+                "2",
+                "-quiet",
+                "-project",
+                "<PROJECT>/Structura.xcodeproj",
+                "-scheme",
+                "Structura",
+                "-destination",
+                "platform=macOS,arch=arm64",
+                "-configuration",
+                "Debug",
+                "-derivedDataPath",
+                "<PROJECT>/build/dev/derived/debug",
+                "CODE_SIGNING_ALLOWED=NO",
+                "-resultBundlePath",
+                "<PROJECT>/build/dev/runs/20261106T160643.577550Z-b1e677/debug.xcresult",
+                "-only-testing:StructuraTests/BrushPathTests",
+                "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+                "-only-testing:StructuraTests/DataEntryBoundaryTests",
+                "-only-testing:StructuraTests/DataRejectionTests",
+                "-only-testing:StructuraTests/DataScenarioBoundaryTests",
+                "-only-testing:StructuraTests/ObservationBoundaryTests",
+                "-only-testing:StructuraTests/SessionOwnershipTests",
+                "-only-testing:StructuraTests/TerrainStrokeFeedbackTests",
+                "test"
+              ],
+              "status": "failed",
+              "pid": 13395,
+              "seconds": 41.924,
+              "exit_code": 65,
+              "tests": {
+                "result": "unknown",
+                "totalTestCount": 0,
+                "passedTests": 0,
+                "failedTests": 0,
+                "skippedTests": 0,
+                "testFailures": []
+              }
+            }
+          ]
+        },
+        {
+          "command": "editor-state cleanup: targeted Debug/Release",
+          "status": "failed",
+          "pid": 11424,
+          "started_utc": "20261106T160856.276118Z",
+          "source_sha256": "d527586f326cb0d6b52c193e7f61e4937c36e5c4a446c3fdb2618f55f1110d44",
+          "head": "0bfdc169c374ecaee357abc4fc364ae175535bd1",
+          "sources_unchanged": true,
+          "steps": [
+            {
+              "name": "debug-tests",
+              "command": [
+                "xcodebuild",
+                "-jobs",
+                "2",
+                "-quiet",
+                "-project",
+                "<PROJECT>/Structura.xcodeproj",
+                "-scheme",
+                "Structura",
+                "-destination",
+                "platform=macOS,arch=arm64",
+                "-configuration",
+                "Debug",
+                "-derivedDataPath",
+                "<PROJECT>/build/dev/derived/debug",
+                "CODE_SIGNING_ALLOWED=NO",
+                "-resultBundlePath",
+                "<PROJECT>/build/dev/runs/20261106T160856.276118Z-d3d3d5/debug.xcresult",
+                "-only-testing:StructuraTests/BrushPathTests",
+                "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+                "-only-testing:StructuraTests/DataEntryBoundaryTests",
+                "-only-testing:StructuraTests/DataRejectionTests",
+                "-only-testing:StructuraTests/DataScenarioBoundaryTests",
+                "-only-testing:StructuraTests/ObservationBoundaryTests",
+                "-only-testing:StructuraTests/SessionOwnershipTests",
+                "-only-testing:StructuraTests/TerrainStrokeFeedbackTests",
+                "test"
+              ],
+              "status": "failed",
+              "pid": 13947,
+              "seconds": 91.484,
+              "exit_code": 65,
+              "tests": {
+                "result": "Failed",
+                "totalTestCount": 51,
+                "passedTests": 49,
+                "failedTests": 2,
+                "skippedTests": 0,
+                "testFailures": [
+                  {
+                    "failureText": "XCTAssertEqual failed: (\"0\") is not equal to (\"2\")",
+                    "targetName": "StructuraTests",
+                    "testIdentifier": 17,
+                    "testIdentifierString": "DataEntryBoundaryTests/testDataActionsKeepTheSameCellsBeforeDuringAndAfterPreview()",
+                    "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/DataEntryBoundaryTests/testDataActionsKeepTheSameCellsBeforeDuringAndAfterPreview",
+                    "testName": "testDataActionsKeepTheSameCellsBeforeDuringAndAfterPreview()"
+                  },
+                  {
+                    "failureText": "XCTUnwrap failed: expected non-nil value of type \"HoverHintTarget\" - Apply",
+                    "targetName": "StructuraTests",
+                    "testIdentifier": 18,
+                    "testIdentifierString": "DataEntryBoundaryTests/testInspectorAndObjectToolsOpenTheSameInventoryDraftWithoutAcceptingInput()",
+                    "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/DataEntryBoundaryTests/testInspectorAndObjectToolsOpenTheSameInventoryDraftWithoutAcceptingInput",
+                    "testName": "testInspectorAndObjectToolsOpenTheSameInventoryDraftWithoutAcceptingInput()"
+                  }
+                ]
+              }
+            }
+          ],
+          "resolution": "The UI canon places Apply/Cancel in the shared toolbar. The two tests now render that toolbar with the data form; cell bounds, draft preservation, Undo and source-file assertions remain."
+        }
+      ],
+      "scope": "Targeted headless Debug/Release checks and one Release brush burst. No full matrix, live input-to-present, GPU performance or peak-memory claim. Generic content waits and hot draw decomposition remain separate work.",
+      "source_files_sha256": {
+        "Modules/Features/Editing/Sources/EditingBrush.swift": "b848c25727e45117c1fbbb72752f1f684dfc4a45b1a8279689e34e8149d91ae7",
+        "Modules/Features/Editing/Sources/EditingSession.swift": "beadb287a7e9ce08df34437b2622caa28f941fdb5571c8c048d2b478fd5ebe8a",
+        "Modules/Shell/Sources/App/DocumentSession.swift": "923431f2250822d8979bbcf5e8f069f917ffb5807f61ad627504759f6d29f378",
+        "Modules/Shell/Sources/App/DataEditorWork.swift": "7e6f1b4621c68b2408b6cc973a998ab292d77913dcdf09ccd9961408b8448034",
+        "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "7c8cc5e64bab97847530ea48098d257ad3ccc361a120fe26b52cb77355729924",
+        "Modules/Features/DataEditing/Composition/PendingNBTDraftsPanel.swift": "7dfccd30dd5a94bcb0428a53e371be799762c76abfe7b4350c3a4566304eb041",
+        "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "aa806011370dee6660d9b8a4b9a374ccc2d056cff2a1df9865784c44fbd3a12a",
+        "Modules/Engine/Concurrency/Sources/LatestTask.swift": "49e1fc23376256cb0020e3dcc5116bb5bc07043c47e7646099aa1c7ad8f28847",
+        "Modules/Shell/Tests/SessionOwnershipTests.swift": "47a9c7d6956d8fe86a20519216084f041fb0e3ae4a45bccc999dff295a5f031e",
+        "Modules/Shell/Tests/DataScenarioBoundaryTests.swift": "b18f2def905f155112cf3f0be9c0335575c7501a39732bfdf9d20bfa8942ee5a",
+        "Modules/Shell/Tests/DataRejectionTests.swift": "f1e2c6b1a27dffecd0dca24e475bf80f5cb184b59ff725bb5f0a48ff6551a8cc",
+        "Modules/Shell/Tests/EditorFeedbackRegressionTests.swift": "47c23a3710386b6b5b985374f407b0e016acd21e48eff5a37163f1b1e747916f",
+        "Modules/Shell/Tests/DataEntryBoundaryTests.swift": "a04f685d712f250d669a451872e86195a2bd99e2f9ecf5ecfff9f749a582e5b9",
+        "Modules/Shell/AGENTS.md": "dc110b6eab968cae161d3d8e2348949687a71424c78d70793a0ca2db3df1d058",
+        "Modules/Features/Editing/AGENTS.md": "ad8b22fe915787f1d8a9e9d85c865ca227da24291dcbc8b9020e4dafe2a1a3aa"
+      },
+      "documents_sha256": {
+        "docs/debt.md": "430dd87ee224dfe79f87494afb9b368415300aeaea29aba4dd896fc1368a44a6",
+        "docs/codex-plan-2026-10-11.md": "467d8f92042e4bfadde541f15dfd5e0f2d523ebaf0747345bdb7eda4a86d10f9",
+        "docs/plan.md": "1fb50446fa4a07269b560db0b72f20c3c8de19ebbcf8df5d9cb1c24faf59bca8",
+        "docs/decisions/0442-editor-interaction-state.md": "e64a6e7acb9cd4a9094bec83875d0aef7390d4d88825407234dafa204f4c27aa"
+      },
+      "runner_lease_pid": 11424
     }
   },
   "remaining": [
@@ -162,8 +800,8 @@
     "stable command IDs",
     "room and Escape policy",
     "typed overlay frames and shared layout",
-    "catalog fallback semantics",
     "hot draw stages with Release measurements",
-    "clean-corpus format-only commits and blame ignore"
+    "clean-corpus format-only commits and blame ignore",
+    "catalog validation for batch analysis"
   ]
 }

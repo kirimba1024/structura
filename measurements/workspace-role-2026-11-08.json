@@ -1,0 +1,189 @@
+{
+  "date": "2026-11-08",
+  "block": "Immutable role of the document viewing session",
+  "status": "passed",
+  "base_head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "implementation": {
+    "type": "DocumentRole",
+    "cases": [
+      "document",
+      "isolate",
+      "jigsaw(JigsawContext)"
+    ],
+    "jigsaw_fields": [
+      "projectID",
+      "revision",
+      "origin",
+      "seed",
+      "details"
+    ],
+    "contract": "Role is supplied when DocumentSession is constructed and cannot be changed. Related Jigsaw metadata is one immutable value. This prepares viewing of an already loaded file; it adds no user operation or file-format fields.",
+    "preserved": [
+      "project/generation checks across awaits",
+      "Save owner and read-only Jigsaw admission",
+      "separate screen, tool and return address",
+      "workspace, renderer and worker creation/retirement order"
+    ]
+  },
+  "source_hashes": {
+    "Modules/Shell/Sources/App/DocumentSession.swift": {
+      "before": "b7e0d5d318f00fc6c911540bb0c166edccfd68bcdfc1ccd56b5f3817585869a1",
+      "after": "07ccc13ee3421869b138ab6547302d54ae43d2be2082430f11fd681342875355"
+    },
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": {
+      "before": "58850300f4c47ff73d8e36242d90fe58ada3749a1b00821882234f3b64363f2e",
+      "after": "d070d8e320b92a6f93f779cc729d9a2dda988d605ea7782ff2311f4f7accad25"
+    },
+    "Modules/Shell/Tests/WorkshopReplacementTests.swift": {
+      "before": "d488064250ec18bf41382d1cd176331e8e92b96c856102e39669383a04d270fc",
+      "after": "87ffdbcafca427496375bf122533133f8f05379cd57543a825bd82e9d5117787"
+    },
+    "Modules/Features/Jigsaw/Composition/JigsawSceneActions.swift": {
+      "before": "efc3ff8d79da9a582e5b4e0f60455bb0ddbd1d3c16669a0110db8ddb63c66f36",
+      "after": "38fc5600da27bcce52441d2cc4f761650bfcee8da3c567161bf0a450b4ae4de3"
+    },
+    "Modules/Features/Jigsaw/Composition/JigsawAssemblyOverlay.swift": {
+      "before": "ec66d9b3578e30949983c72ee66747c2fc744c6d79cc33aa0c9291b3bc738e05",
+      "after": "b9ee82b05a17b14852af8aba26afdb1faf5bacce9bea0baa40f86c4282a5c8d1"
+    },
+    "Modules/Features/Jigsaw/Composition/JigsawRoomView.swift": {
+      "before": "a2421dcded9f8e00e1177af72427c13e4413ebbaea1a6dede9eafd0a17edf6ad",
+      "after": "2dd30db3a9ad52a94dfb7ff4af02ad766db7eb95a41388760186ca2c4d6b6c10"
+    },
+    "Modules/Features/Jigsaw/Composition/JigsawPanel.swift": {
+      "before": "33e3deb3fa5de1d8659a25fbefc9caacc159a3e03be3b35731c948fd3b789a2d",
+      "after": "8c505bd13ea04dadd1b5330a62a6dd7c364c7f1313c298355a5dfcbe9b7810f1"
+    },
+    "Modules/Shell/Sources/App/WorkspaceDocumentContext.swift": {
+      "before": "c68b3c0902367bcd03e8342b3c91212cb870e9fae552328046163e7752004f7c",
+      "after": "1996f15172f582955f5c64cccfd10e455230f6132091669af4a634d978d2918c"
+    },
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": {
+      "before": "bf044beede4b5020ae663cb9eda2fc33b55469c01dc5beee69a6d15bf5a040fd",
+      "after": "06d130bda123f2d6d8a85a1567574ad40332e1a04300efc2369e7f6928b3ecf7"
+    },
+    "Modules/Shell/Sources/App/WorkspaceChanges.swift": {
+      "before": "8e5fd2a31ee1c899101adcc20acffe131d558a09b00290995962607fdd179c8f",
+      "after": "9c6f8f90886164ec83ef79851a1f17966f67398891fa576e14b61c18d83d4ea7"
+    },
+    "Modules/Shell/Tests/JigsawAssemblyWorkflowTests.swift": {
+      "before": "c7b4cd9a31a72dcdb9d50a4ef9e71319c257ef8dd29f5105b47225741a485f42",
+      "after": "d7f79cb583e7e39405f5f38aa7f609a18f261473897139cc7556da6e70976d37"
+    },
+    "Modules/Shell/AGENTS.md": {
+      "before": "a722725e684ec65e1ecd591bf8b8f868551cf7863c98488407c7c6d018322fc5",
+      "after": "835407dca7d7310330a62944aacfea4190364b2ce95665e2fc83b971b3afc973"
+    },
+    "Modules/Shell/Tests/IsolatedStructureTests.swift": {
+      "before": "5d60ae0fbe897da757add84f74171f06f99448b10473f718af1d832ce6ed3d70",
+      "after": "50f60eb2136e4c08127ef9cf6f453ca55af0f46a98d42159375df5bea3c711bd"
+    }
+  },
+  "verification": {
+    "debug": {
+      "status": "passed",
+      "command": "test SaveOwnerRoutingTests IsolatedStructureTests JigsawAssemblyWorkflowTests WorkshopReplacementTests JigsawRoomTests --configuration Debug",
+      "source_sha256": "60609088c7fa37c98124f64b80ebec2cc45e9ce8765e271c891fed035ee392c4",
+      "sources_unchanged": true,
+      "pid": 1516,
+      "seconds": 27.337,
+      "directory": "build/dev/runs/20261108T135304.171749Z-17cc3a",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 1527,
+          "seconds": 27.035,
+          "log": "<PROJECT>/build/dev/runs/20261108T135304.171749Z-17cc3a/tests.log",
+          "counts": {
+            "totalTestCount": 23,
+            "passedTests": 23,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ],
+      "file_sha256": {
+        "Modules/Shell/Sources/App/DocumentSession.swift": "07ccc13ee3421869b138ab6547302d54ae43d2be2082430f11fd681342875355",
+        "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "d070d8e320b92a6f93f779cc729d9a2dda988d605ea7782ff2311f4f7accad25",
+        "Modules/Shell/Tests/WorkshopReplacementTests.swift": "87ffdbcafca427496375bf122533133f8f05379cd57543a825bd82e9d5117787",
+        "Modules/Features/Jigsaw/Composition/JigsawSceneActions.swift": "38fc5600da27bcce52441d2cc4f761650bfcee8da3c567161bf0a450b4ae4de3",
+        "Modules/Features/Jigsaw/Composition/JigsawAssemblyOverlay.swift": "b9ee82b05a17b14852af8aba26afdb1faf5bacce9bea0baa40f86c4282a5c8d1",
+        "Modules/Features/Jigsaw/Composition/JigsawRoomView.swift": "2dd30db3a9ad52a94dfb7ff4af02ad766db7eb95a41388760186ca2c4d6b6c10",
+        "Modules/Features/Jigsaw/Composition/JigsawPanel.swift": "8c505bd13ea04dadd1b5330a62a6dd7c364c7f1313c298355a5dfcbe9b7810f1",
+        "Modules/Shell/Sources/App/WorkspaceDocumentContext.swift": "1996f15172f582955f5c64cccfd10e455230f6132091669af4a634d978d2918c",
+        "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "06d130bda123f2d6d8a85a1567574ad40332e1a04300efc2369e7f6928b3ecf7",
+        "Modules/Shell/Sources/App/WorkspaceChanges.swift": "9c6f8f90886164ec83ef79851a1f17966f67398891fa576e14b61c18d83d4ea7",
+        "Modules/Shell/Tests/JigsawAssemblyWorkflowTests.swift": "d7f79cb583e7e39405f5f38aa7f609a18f261473897139cc7556da6e70976d37",
+        "Modules/Shell/AGENTS.md": "835407dca7d7310330a62944aacfea4190364b2ce95665e2fc83b971b3afc973",
+        "Modules/Shell/Tests/IsolatedStructureTests.swift": "50f60eb2136e4c08127ef9cf6f453ca55af0f46a98d42159375df5bea3c711bd"
+      },
+      "all_owned_files_match": true
+    },
+    "release": {
+      "status": "passed",
+      "command": "test SaveOwnerRoutingTests IsolatedStructureTests JigsawAssemblyWorkflowTests WorkshopReplacementTests JigsawRoomTests --configuration Release",
+      "source_sha256": "60609088c7fa37c98124f64b80ebec2cc45e9ce8765e271c891fed035ee392c4",
+      "sources_unchanged": true,
+      "pid": 1653,
+      "seconds": 181.629,
+      "directory": "build/dev/runs/20261108T135445.500437Z-d88654",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 1661,
+          "seconds": 181.281,
+          "log": "<PROJECT>/build/dev/runs/20261108T135445.500437Z-d88654/tests.log",
+          "counts": {
+            "totalTestCount": 23,
+            "passedTests": 23,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ],
+      "file_sha256": {
+        "Modules/Shell/Sources/App/DocumentSession.swift": "07ccc13ee3421869b138ab6547302d54ae43d2be2082430f11fd681342875355",
+        "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "d070d8e320b92a6f93f779cc729d9a2dda988d605ea7782ff2311f4f7accad25",
+        "Modules/Shell/Tests/WorkshopReplacementTests.swift": "87ffdbcafca427496375bf122533133f8f05379cd57543a825bd82e9d5117787",
+        "Modules/Features/Jigsaw/Composition/JigsawSceneActions.swift": "38fc5600da27bcce52441d2cc4f761650bfcee8da3c567161bf0a450b4ae4de3",
+        "Modules/Features/Jigsaw/Composition/JigsawAssemblyOverlay.swift": "b9ee82b05a17b14852af8aba26afdb1faf5bacce9bea0baa40f86c4282a5c8d1",
+        "Modules/Features/Jigsaw/Composition/JigsawRoomView.swift": "2dd30db3a9ad52a94dfb7ff4af02ad766db7eb95a41388760186ca2c4d6b6c10",
+        "Modules/Features/Jigsaw/Composition/JigsawPanel.swift": "8c505bd13ea04dadd1b5330a62a6dd7c364c7f1313c298355a5dfcbe9b7810f1",
+        "Modules/Shell/Sources/App/WorkspaceDocumentContext.swift": "1996f15172f582955f5c64cccfd10e455230f6132091669af4a634d978d2918c",
+        "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "06d130bda123f2d6d8a85a1567574ad40332e1a04300efc2369e7f6928b3ecf7",
+        "Modules/Shell/Sources/App/WorkspaceChanges.swift": "9c6f8f90886164ec83ef79851a1f17966f67398891fa576e14b61c18d83d4ea7",
+        "Modules/Shell/Tests/JigsawAssemblyWorkflowTests.swift": "d7f79cb583e7e39405f5f38aa7f609a18f261473897139cc7556da6e70976d37",
+        "Modules/Shell/AGENTS.md": "835407dca7d7310330a62944aacfea4190364b2ce95665e2fc83b971b3afc973",
+        "Modules/Shell/Tests/IsolatedStructureTests.swift": "50f60eb2136e4c08127ef9cf6f453ca55af0f46a98d42159375df5bea3c711bd"
+      },
+      "all_owned_files_match": true
+    },
+    "identical_snapshot": true
+  },
+  "test_adjustments": [
+    "Isolate restoration targets the recorded history position before the content edit; tool changes remain separate Undo steps under 0446.",
+    "Atomic content-command counts use WorldDocument.history; shared UI history includes Preview/Cancel/selection. Data, source bytes, camera and ownership assertions remain."
+  ],
+  "static_checks": {
+    "swift_format": "passed",
+    "architecture": "765 Swift files; 0 known references; 0 cyclic groups",
+    "agent_map": "passed",
+    "diff_whitespace": "passed"
+  },
+  "resources": {
+    "shared_runner": true,
+    "build_jobs": 2,
+    "build_bytes_before": 14608343040,
+    "free_bytes_before": 218726400000,
+    "isolated_source_copies": 0,
+    "new_workers_or_caches": 0
+  },
+  "performance_scope": "No data traversal, IO, geometry preparation or resource-ownership graph was changed. Existing twenty Isolate/return cycles remain in the validated suite.",
+  "followup_asan": {
+    "report": "measurements/camera-frame-preparation-2026-11-08.json",
+    "scope": "49 selected hosted cases: 46 passed initially; three test-only coroutine changes then passed targeted ASan. Swift application production inputs unchanged.",
+    "release_harness": "Three changed test contexts also verified in coordinated Release153155; selected cases passed, unrelated live UI failure recorded separately."
+  }
+}

@@ -29,7 +29,7 @@ struct ActionBar: View {
         if let editing = session.editing {
             ApplyModeToggle(editing: editing, session: session, includesApply: false, acceptsAction: acceptsAction)
                 .workspaceToolFrame("control.apply-mode")
-            if !editing.brushModel.applyImmediately || editing.preview != nil || editing.playerPreview || editing.preparing {
+            if !editing.brushModel.applyImmediately || editing.hasGenerationPreview || editing.preparingGeneration {
                 commandButton(.apply).workspaceToolFrame("control.apply")
                 commandButton(.cancel).workspaceToolFrame("control.cancel")
             }

@@ -1,28 +1,32 @@
-import Document
 import Diagnostics
-import WorldModel
+import Document
 import Foundation
 import Observation
+import WorldModel
 
-@Observable @MainActor  package final class EditingOperations {
+@Observable @MainActor package final class EditingOperations {
     @MainActor private final class ChangeResult {
-        private var result: Result<Void,Error>?
-        private var waiter: CheckedContinuation<Void,Error>?
+        private var result: Result<Void, Error>?
+        private var waiter: CheckedContinuation<Void, Error>?
 
         func wait() async throws {
-            if let result { try result.get(); return }
+            if let result {
+                try result.get()
+                return
+            }
             try await withCheckedThrowingContinuation { waiter = $0 }
         }
 
-        func finish<Value>(_ value: Result<Value,Error>) {
+        func finish<Value>(_ value: Result<Value, Error>) {
             let result = value.map { _ in () }
             self.result = result
-            waiter?.resume(with: result); waiter = nil
+            waiter?.resume(with: result)
+            waiter = nil
         }
     }
 
-    package enum Kind { case preparation,change }
-    package enum FileKind { case preparation,write }
+    package enum Kind { case preparation, change, history }
+    package enum FileKind { case preparation, write }
     package struct Active {
         package let id: UUID
         package let kind: Kind
@@ -37,18 +41,18 @@ import Observation
     package private(set) var retired = false
     private let document: WorldDocument
     package weak var issues: (any IssueSink)?
-    private var action: Task<Void,Never>?
+    private var action: Task<Void, Never>?
     private var actionID: UUID?
     private var changeResult: ChangeResult?
     private var fileID: UUID?
-    private var file: Task<Void,Never>?
+    private var file: Task<Void, Never>?
     private var fileKind: FileKind?
     private var saves = 0
-    private var saveWaiters: [CheckedContinuation<Void,Never>] = []
+    private var saveWaiters: [CheckedContinuation<Void, Never>] = []
 
     package init(document: WorldDocument) { self.document = document }
 
-    package var diagnosticID: String? { (active?.id ?? fileID)?.uuidString }
+    package var diagnosticID: String? { (active?.id ?? actionID ?? fileID)?.uuidString }
 
     package var busy: Bool { active != nil || retired }
     package var preparing: Bool { active?.kind == .preparation }
@@ -70,51 +74,69 @@ import Observation
         if saves > 0 { await withCheckedContinuation { saveWaiters.append($0) } }
     }
 
-    package func start<Value: Sendable>(kind: Kind,command: String = "Edit",screen: String = "World",revision: UInt64? = nil,work: @escaping @Sendable (WorldDocument,UUID) async throws -> Value,
-                               completed: @escaping @MainActor (Result<Value,Error>) async -> Void) {
+    package func start<Value: Sendable>(
+        kind: Kind, command: String = "Edit", screen: String = "World", revision: UInt64? = nil,
+        work: @escaping @Sendable (WorldDocument, UUID) async throws -> Value,
+        completed: @escaping @MainActor (Result<Value, Error>) async -> Void
+    ) {
         guard !busy else { return }
         let precedingWrite = kind == .change && fileKind == .write ? file : nil
         let id = UUID()
-        active = Active(id: id,kind: kind)
+        active = Active(id: id, kind: kind)
         actionID = id
         let change = kind == .change ? ChangeResult() : nil
         changeResult = change
-        let activity = issues?.beginActivity(command: command,screen: screen,revision: revision)
+        let activity = issues?.beginActivity(command: command, screen: screen, revision: revision)
         let issues = issues
         action = Task {
             defer {
                 issues?.endActivity(activity)
                 if active?.id == id { active = nil }
-                if actionID == id { action = nil; actionID = nil; changeResult = nil }
+                if actionID == id {
+                    action = nil
+                    actionID = nil
+                    changeResult = nil
+                }
             }
-            let result: Result<Value,Error>
+            let result: Result<Value, Error>
             do {
                 await precedingWrite?.value
                 try Task.checkCancellation()
-                let value = try await work(document,id)
+                let value = try await work(document, id)
                 if kind == .preparation { try Task.checkCancellation() }
                 result = .success(value)
             } catch { result = .failure(error) }
             change?.finish(result)
-            guard !retired,active?.id == id else { return }
-            if kind == .preparation { active = nil }
+            guard !retired, active?.id == id else { return }
+            if kind != .change { active = nil }
             await completed(result)
         }
     }
 
-    package func startFile(kind: FileKind = .write,afterChange: Bool = false,diagnostics: Bool = false,command: String = "File operation",screen: String = "World",revision: UInt64? = nil,work: @escaping @MainActor () async throws -> Void,completed: @escaping @MainActor (Error?) -> Void) {
+    package func startFile(
+        kind: FileKind = .write, afterChange: Bool = false, diagnostics: Bool = false, command: String = "File operation", screen: String = "World",
+        revision: UInt64? = nil, work: @escaping @MainActor () async throws -> Void, completed: @escaping @MainActor (Error?) -> Void
+    ) {
         let preceding = afterChange && kind == .write && active?.kind == .change ? changeResult : nil
-        guard !retired,!fileBusy,!busy || preceding != nil else { return }
-        fileBusy = true; fileID = diagnostics ? UUID() : nil
+        guard !retired, !fileBusy, !busy || preceding != nil else { return }
+        fileBusy = true
+        fileID = diagnostics ? UUID() : nil
         fileKind = kind
-        let activity = issues?.beginActivity(command: command,screen: screen,revision: revision)
+        let activity = issues?.beginActivity(command: command, screen: screen, revision: revision)
         let issues = issues
         file = Task {
-            defer { issues?.endActivity(activity); fileBusy = false; file = nil; fileID = nil; fileKind = nil }
+            defer {
+                issues?.endActivity(activity)
+                fileBusy = false
+                file = nil
+                fileID = nil
+                fileKind = nil
+            }
             do {
                 if let preceding {
-                    do { try await preceding.wait() }
-                    catch { throw WorldError.invalid("Save was not started because the edit did not complete. Review the edit and choose Save again.") }
+                    do { try await preceding.wait() } catch {
+                        throw WorldError.invalid("Save was not started because the edit did not complete. Review the edit and choose Save again.")
+                    }
                 }
                 try Task.checkCancellation()
                 try await work()
@@ -127,6 +149,12 @@ import Observation
     package func cancelPreparation() {
         if preparing { action?.cancel() }
         if preparingFile { file?.cancel() }
+    }
+
+    package func cancelHistory() -> UUID? {
+        guard let active, active.kind == .history else { return nil }
+        action?.cancel()
+        return active.id
     }
 
     package func cancel(_ id: UUID) async -> Bool {
@@ -152,6 +180,7 @@ import Observation
     }
 
     package func settleAcceptedChanges() async {
+        if active?.kind == .history { await action?.value }
         if let active { _ = await cancel(active.id) }
         await document.waitForOperation()
         await waitForAcceptedWrites()

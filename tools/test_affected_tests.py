@@ -52,15 +52,31 @@ class AffectedTests(unittest.TestCase):
         name = "Modules/Shell/Tests/Fixtures.swift"
         self.write(name, "struct SharedFixture {}\nfinal class ActualTests: XCTestCase {}")
         self.write("Modules/Shell/Tests/OtherTests.swift", "final class OtherTests: XCTestCase { let fixture: SharedFixture }")
+        self.write("Modules/Engine/Math/Tests/PrivateFixtureTests.swift",
+                   "private struct SharedFixture {}\nfinal class PrivateFixtureTests: XCTestCase { let fixture = SharedFixture() }")
         result = select_tests(self.root, [name])
         self.assertIn("StructuraTests/ActualTests", result["selection"])
         self.assertIn("StructuraTests/OtherTests", result["selection"])
+        self.assertNotIn("MathTests.PrivateFixtureTests", result["selection"])
+
+    def test_xctest_extension_selects_only_its_own_helper_consumers(self):
+        name = "Modules/Shell/Tests/LayoutWait.swift"
+        self.write(name, "extension XCTestCase { func waitForLayout() {} }")
+        self.write("Modules/Shell/Tests/LayoutTests.swift", "final class LayoutTests: XCTestCase { func testLayout() { waitForLayout() } }")
+        result = select_tests(self.root, [name])
+        self.assertEqual(result["selection"], ["StructuraTests/LayoutTests", "chrome"])
 
     def test_removed_declarations_still_select_their_consumers(self):
         name = "Modules/Engine/Math/Sources/Old.swift"
         self.write("Modules/Shell/Tests/OldConsumerTests.swift", "final class OldConsumerTests: XCTestCase { let old: OldValue }")
         result = select_tests(self.root, [name], {name: "struct OldValue {}"})
         self.assertIn("StructuraTests/OldConsumerTests", result["selection"])
+
+    def test_deleted_hosted_helper_still_selects_its_consumers(self):
+        name = "Modules/Shell/Tests/LayoutWait.swift"
+        self.write("Modules/Shell/Tests/LayoutTests.swift", "final class LayoutTests: XCTestCase { func testLayout() { waitForLayout() } }")
+        result = select_tests(self.root, [name], {name: "extension XCTestCase { func waitForLayout() {} }"})
+        self.assertEqual(result["selection"], ["StructuraTests/LayoutTests", "chrome"])
 
     def test_high_fanout_is_not_silently_truncated(self):
         for index in range(101):

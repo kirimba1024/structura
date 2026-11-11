@@ -41,13 +41,14 @@ import simd
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
+        fixture.session.setApplyImmediately(true)
         fixture.session.workshop.createEmpty()
         await fixture.session.workshop.waitUntilReady()
         let session = try XCTUnwrap(fixture.session.workshop.editor)
         let editing = try XCTUnwrap(session.editing)
         XCTAssertTrue(session.cursorMode)
         XCTAssertTrue(editing.brushModel.applyImmediately)
-        XCTAssertEqual(editing.brushModel.pointerTool,.paint)
+        XCTAssertEqual(editing.brushModel.pointerTool, .paint)
         for x in 0..<10 { await paint(editing, at: BlockPosition(x: x, y: 0, z: 2)) }
         XCTAssertNil(editing.preview)
         XCTAssertEqual(editing.statusModel.history.entries.count, 10)
@@ -74,39 +75,46 @@ import simd
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
+        fixture.session.setApplyImmediately(true)
         fixture.session.workshop.createEmpty()
         await fixture.session.workshop.waitUntilReady()
         let session = try XCTUnwrap(fixture.session.workshop.editor)
         let editing = try XCTUnwrap(session.editing)
         let before = try XCTUnwrap(editing.documentBounds)
-        let points = [BlockPosition(x: -33,y: 0,z: 4),.init(x: 48,y: 0,z: 4),.init(x: 4,y: 0,z: -33),.init(x: 4,y: 0,z: 48)]
+        let points = [BlockPosition(x: -33, y: 0, z: 4), .init(x: 48, y: 0, z: 4), .init(x: 4, y: 0, z: -33), .init(x: 4, y: 0, z: 48)]
         for point in points {
-            let ray = session.sceneRay(BlockRay(origin: point.vector+SIMD3(0.5,20,0.5),direction: SIMD3(0,-1,0)))
+            let ray = session.sceneRay(BlockRay(origin: point.vector + SIMD3(0.5, 20, 0.5), direction: SIMD3(0, -1, 0)))
             session.hover(ray)
             await session.inspection.waitUntilIdle()
             await editing.brushHoverWork.wait()
             await editing.previewWork.wait()
-            XCTAssertEqual(editing.brushHoverPoint,point)
-            XCTAssertEqual(editing.placement.hint?.extent.lower,point)
-            XCTAssertNotNil(editing.presentedPreview?.render,editing.previewDetail)
-            XCTAssertEqual(editing.documentBounds,before)
+            XCTAssertEqual(editing.brushHoverPoint, point)
+            XCTAssertEqual(editing.placement.hint?.extent.lower, point)
+            XCTAssertNotNil(editing.presentedPreview?.render, editing.previewDetail)
+            XCTAssertEqual(editing.documentBounds, before)
             XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
         }
-        for point in points { await paint(editing,at: point) }
-        XCTAssertEqual(editing.statusModel.history.entries.count,points.count,editing.statusModel.message)
+        for point in points { await paint(editing, at: point) }
+        XCTAssertEqual(editing.statusModel.history.entries.count, points.count, editing.statusModel.message)
         let grown = try XCTUnwrap(editing.documentBounds)
         for point in points {
             XCTAssertTrue(grown.contains(point))
-            let value = try await editing.document.readSelection(BlockSelection(point,point))
-            XCTAssertEqual(value.state(.zero)?.name,"minecraft:stone")
+            let value = try await editing.document.readSelection(BlockSelection(point, point))
+            XCTAssertEqual(value.state(.zero)?.name, "minecraft:stone")
         }
-        for _ in points { editing.undo(); await editing.waitForAction() }
-        XCTAssertEqual(editing.documentBounds,before)
-        for _ in points { editing.redo(); await editing.waitForAction() }
+        for _ in points {
+            editing.undo()
+            await editing.waitForAction()
+        }
+        XCTAssertEqual(editing.documentBounds, before)
+        for _ in points {
+            editing.redo()
+            await editing.waitForAction()
+        }
         let file = fixture.root.appendingPathComponent("Distant blocks.nbt")
         try await editing.saveAccepted(destination: file)
         let saved = try StructureFormat.read(file)
-        for point in points { XCTAssertEqual(saved.state(point-grown.lower)?.name,"minecraft:stone") }
+        for point in points { XCTAssertEqual(saved.state(point - grown.lower)?.name, "minecraft:stone") }
         await fixture.session.shutdown()
     }
 
@@ -114,6 +122,7 @@ import simd
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
+        fixture.session.setApplyImmediately(true)
         let editing = try XCTUnwrap(fixture.session.editing)
         let point = BlockPosition(x: 3, y: 1, z: 4)
         let originalFile = try Data(contentsOf: fixture.file)
@@ -121,6 +130,7 @@ import simd
         editing.chooseMaterial("minecraft:chest")
         editing.brushModel.placeBlocks = true
         await paint(editing, at: point)
+        let initial = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(point, point)))
         editing.choosePointerTool(.select)
         editing.choose(point, extending: false)
         await editing.waitForSelection()
@@ -139,7 +149,7 @@ import simd
         fixture.session.openDataEditor(tab: .inventory)
         EditorCommand.apply.perform(in: fixture.session)
         await fixture.session.waitForDataAcceptance()
-        XCTAssertEqual(try Data(contentsOf: fixture.file),originalFile)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), originalFile)
         EditorCommand.save.perform(in: fixture.session)
         await editing.waitForAcceptedWrites()
         XCTAssertNil(editing.preview)
@@ -153,13 +163,14 @@ import simd
         XCTAssertEqual(NBTProperties.componentText(try XCTUnwrap(chest.data["CustomName"]?.text)), "Lunch")
         let saved = AsyncTestCheckpoint(try StructureFormat.read(fixture.file))
         XCTAssertEqual(
-            saved.value.objects.first { $0.position == point }?.data["Items"]?.items.first?["count"], .int(3), "\(editing.statusModel.fileMessage) · \(saved.value.objects)"
+            saved.value.objects.first { $0.position == point }?.data["Items"]?.items.first?["count"], .int(3),
+            "\(editing.statusModel.fileMessage) · \(saved.value.objects)"
         )
         editing.undo()
         await editing.waitForAction()
         let undone = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(point, point)))
         XCTAssertEqual(undone.value.state(.zero)?.name, "minecraft:chest")
-        XCTAssertTrue(undone.value.objects.isEmpty)
+        XCTAssertEqual(undone.value.objects, initial.value.objects)
         await fixture.session.shutdown()
     }
 
@@ -297,7 +308,7 @@ import simd
         let parent = try XCTUnwrap(fixture.session.editing)
         parent.selectDocument()
         await parent.waitForSelection()
-        try await fixture.session.workshop.create(fixture.value,to: fixture.root.appendingPathComponent("placed.nbt"),newStructure: true)
+        try await fixture.session.workshop.create(fixture.value, to: fixture.root.appendingPathComponent("placed.nbt"))
         try await fixture.session.workshop.placeInDocument()
         XCTAssertFalse(fixture.session.workshop.active)
         XCTAssertTrue(parent.preview?.isPlacement == true)

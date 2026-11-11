@@ -9,8 +9,8 @@ package final class AtlasTerrainSource {
     package private(set) var decodedSections = 0
     package private(set) var sectionDecodeSeconds = 0.0
     private let nodes: [Int: NBT]
-    private let template: [String: NBT]
-    private let body: [String: NBT]
+    private let template: NBTCompound
+    private let body: NBTCompound
     private let wrapped: Bool
     private let sectionKey: String
 

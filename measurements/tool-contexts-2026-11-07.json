@@ -1,0 +1,165 @@
+{
+  "date": "2026-11-07",
+  "status": "passed",
+  "scope": "Opaque tool contexts, buttons and choices; left-aligned Erase; compact placement and Terrain spacing; whole-panel hit testing and framing.",
+  "files": {
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "eeef87adf1913aa429f22aff8c1177373caf85e0df19939a1a7d668472252ed2",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "eb0473d6499f37228b35aa910db205705e88b65d83f777a80d4f4a39958cf818",
+    "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift": "1c448ff98268b818cd9ea0977437f62d60451ca9d95b0fab8e66dc100ba7e005",
+    "Modules/Features/Editing/Composition/PointerTools.swift": "7d1c26ab84dfc77981c688b071b66dd4eb26ba6ca4f406d4ed05bc8fa7282e0b",
+    "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "f90e70ab5f23a086d1339692afb16c97f0b5db8b42f05359be38e6dae490d4bd",
+    "Modules/Features/Editing/Composition/PlacementSettings.swift": "bf321beec88b12a380e4a0c6569392c10d189ac9e7e5c20ec872d49bc931694a",
+    "Modules/UI/PixelUI/Sources/Appearance.swift": "9409936ca06cc4d2d3f2fa6bf7327dfb63b7879986211d17c67ad6dcab88838b",
+    "Modules/Shell/Tests/ToolContextSurfaceTests.swift": "200ee22eae386c0054e5a41ac75e7f4b7c1d43ed934527bce2b08a32529a7feb",
+    "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "e6e503d0e1663a87d40cefcaace45e5a52f62f413913cd9308fcd9f9e4e25faf"
+  },
+  "checks": [
+    {
+      "command": "test ToolContextSurfaceTests WorkspaceToolDockTests chrome InterfaceTests/testTerrainOperationsAreVisibleAndKeepApplyFixedInTheMinimumInspector InterfaceTests/testCompactInspectorAndDirectPaletteFitOffscreen InterfaceTests/testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize",
+      "pid": 34261,
+      "status": "passed",
+      "seconds": 132.907,
+      "source_sha256": "2637e2b10c1e193a144408eafa2751192342df1e6a9cebcdda8515e06f33c04a",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261106T214154.749281Z-e2a233/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 34272,
+          "status": "passed",
+          "seconds": 132.455,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 45,
+            "passedTests": 45,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261106T214154.749281Z-e2a233/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test ToolContextSurfaceTests WorkspaceToolDockTests chrome InterfaceTests/testTerrainOperationsAreVisibleAndKeepApplyFixedInTheMinimumInspector InterfaceTests/testCompactInspectorAndDirectPaletteFitOffscreen InterfaceTests/testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize --configuration Release",
+      "pid": 34457,
+      "status": "passed",
+      "seconds": 275.681,
+      "source_sha256": "2637e2b10c1e193a144408eafa2751192342df1e6a9cebcdda8515e06f33c04a",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261106T214555.606552Z-3a82bb/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 34467,
+          "status": "passed",
+          "seconds": 275.223,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 45,
+            "passedTests": 45,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261106T214555.606552Z-3a82bb/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 34770,
+      "status": "passed",
+      "seconds": 28.033,
+      "source_sha256": "2637e2b10c1e193a144408eafa2751192342df1e6a9cebcdda8515e06f33c04a",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261106T215345.110563Z-df79f9/run.json",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 34777,
+          "status": "passed",
+          "seconds": 0.039,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T215345.110563Z-df79f9/repository-policy.log"
+        },
+        {
+          "name": "swift-format",
+          "pid": 34779,
+          "status": "passed",
+          "seconds": 6.067,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T215345.110563Z-df79f9/swift-format.log"
+        },
+        {
+          "name": "architecture",
+          "pid": 35050,
+          "status": "passed",
+          "seconds": 5.964,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T215345.110563Z-df79f9/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "pid": 35054,
+          "status": "passed",
+          "seconds": 0.12,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T215345.110563Z-df79f9/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "pid": 35058,
+          "status": "passed",
+          "seconds": 15.663,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T215345.110563Z-df79f9/tool-tests.log"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "contexts": [
+      "Erase",
+      "Terrain Raise",
+      "Terrain Level",
+      "Paint catalog",
+      "Stamp",
+      "Paste",
+      "Selection",
+      "Data",
+      "History",
+      "Files",
+      "Search",
+      "Wiki"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "windows": [
+      "1040x480",
+      "1440x900"
+    ],
+    "scales": [
+      1,
+      2
+    ],
+    "opacity": "Panel margins and shared controls do not change when the underlying green backdrop becomes pink.",
+    "input": "Opaque panel padding consumes input; external rail gaps still reach the scene.",
+    "data": "Document revision and original structure file stay unchanged."
+  },
+  "limits": [
+    "No visible window or live-input check.",
+    "Camera motion and history semantics belong to the separate 0446 block."
+  ],
+  "removed_temporary_artifacts": {
+    "files": 205,
+    "bytes": 34295191
+  },
+  "render_library": {
+    "bundle": "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/StructuraTests.xctest/Contents/Resources/Structura_Rendering.bundle",
+    "metallib": "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/StructuraTests.xctest/Contents/Resources/Structura_Rendering.bundle/Contents/Resources/default.metallib",
+    "metallib_sha256": "8a52769acff66a9456120ea008be6150150bf4a189022213152b6e11a249afcc"
+  }
+}

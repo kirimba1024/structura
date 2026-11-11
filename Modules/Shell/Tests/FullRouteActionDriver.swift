@@ -82,7 +82,7 @@ struct FullRouteActionRecord: Codable, Sendable {
             dataVersion: column.dataVersion, size: SIMD3(repeating: 1), palette: [.air], indices: [BlockClipboard.omitted],
             objects: [], entities: [node])
         let target = BlockPosition(x: Int(floor(pigPosition.x)), y: Int(floor(pigPosition.y)), z: Int(floor(pigPosition.z)))
-        let placement = RegionEdit(selection: BlockSelection(target, target), state: .air, clipboard: value, changesBlocks: false)
+        let placement = RegionEdit(selection: BlockSelection(target, target), pasting: value, blocks: false)
         let before = await editing.document.status()
         editing.perform(label: "R512 setup Pig") { document, id in try await document.edit([placement], label: "R512 setup Pig", id: id) }
         await editing.waitForAction()

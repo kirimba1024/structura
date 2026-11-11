@@ -22,13 +22,15 @@ final class EntityPersistenceWorldTests: XCTestCase {
                     dataVersion: version, size: SIMD3(repeating: 1), palette: [.air],
                     indices: [BlockClipboard.omitted], objects: [], entities: [node], entityScope: .entity)
                 let document = fixture.document()
-                let edit = RegionEdit(selection: BlockSelection(point, point), state: .air, clipboard: clipboard, changesBlocks: false)
+                let edit = RegionEdit(selection: BlockSelection(point, point), pasting: clipboard, blocks: false)
                 let prepared = try await document.prepareEdit([edit], label: "Place zombie", context: [point.column])
                 let installed = try XCTUnwrap(prepared.after[point.column]?.entities.first { $0.id == "minecraft:zombie" })
                 XCTAssertEqual(installed.data["PersistenceRequired"], .byte(explicitFalse ? 0 : 1))
                 let property = try XCTUnwrap(
-                        NBTProperties.read(.compound(["Entities": .list(type: 10,[installed.data])]),
-                            entities: true, dataVersion: version).first { $0.title == "Prevent despawning" })
+                    NBTProperties.read(
+                        .compound(["Entities": .list(type: 10, [installed.data])]),
+                        entities: true, dataVersion: version
+                    ).first { $0.title == "Prevent despawning" })
                 XCTAssertEqual(property.text, explicitFalse ? "0" : "1")
                 let accepted = try await document.apply(prepared.edit, id: UUID())
                 XCTAssertEqual(accepted?.placedEntityID, EntityIdentity(installed.data))

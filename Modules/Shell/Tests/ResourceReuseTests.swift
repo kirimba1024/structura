@@ -67,7 +67,7 @@ import XCTest
         let options = try LaunchOptions(["--no-cache", "--assets", fixture.client.path])
         let first = DocumentSession(options: options)
         let second = DocumentSession(options: options, application: first.application)
-        first.workshopDocument = second
+        first.isolatedDocument = second
         first.open(world)
         await first.waitForOpening()
         second.open(world)
@@ -96,10 +96,10 @@ import XCTest
         try fixture.blueData.write(to: fixture.red)
         second.open(world)
         await second.waitForOpening()
-        let replacement = try XCTUnwrap(second.editing,second.details)
-        XCTAssertEqual(try color(XCTUnwrap(replacement.exportMaterials)),[40,60,210])
+        let replacement = try XCTUnwrap(second.editing, second.details)
+        XCTAssertEqual(try color(XCTUnwrap(replacement.exportMaterials)), [40, 60, 210])
         XCTAssertFalse(try XCTUnwrap(first.renderer).materialResources === XCTUnwrap(second.renderer).materialResources)
-        XCTAssertEqual(try color(materials),[100,100,100])
+        XCTAssertEqual(try color(materials), [100, 100, 100])
         XCTAssertTrue(first.editing === original)
         await second.shutdown()
         await first.shutdown()

@@ -1,16 +1,22 @@
-import Meshing
-import MapsCore
-import WorldModel
 import Foundation
+import MapsCore
+import Meshing
 import QuartzCore
+import WorldModel
 
 extension WorldMap {
     package func projected(_ request: MapProjectionRequest) async {
-        let geometry = request.geometry,view = request.view,ticket = request.ticket,includeMarkers = request.includeMarkers
-        let started = ProcessInfo.processInfo.systemUptime,published = metrics.published
+        let geometry = request.geometry
+        let view = request.view
+        let ticket = request.ticket
+        let includeMarkers = request.includeMarkers
+        let started = ProcessInfo.processInfo.systemUptime
+        let published = metrics.published
         requestStartedAt[ticket] = started
-        metrics.requests += 1; metrics.active += 1
-        metrics.sourceMilliseconds = nil; metrics.rasterMilliseconds = nil
+        metrics.requests += 1
+        metrics.active += 1
+        metrics.sourceMilliseconds = nil
+        metrics.rasterMilliseconds = nil
         defer {
             requestStartedAt[ticket] = nil
             metrics.active -= 1
@@ -22,39 +28,42 @@ extension WorldMap {
             let pending = localPresentation && geometry.mode != .surface ? await store.pendingCartographyColumns(points) : []
             prefetched = pending.isEmpty ? [:] : try await store.cartographyColumns(pending)
         } catch {
-            if !Task.isCancelled,ticket == self.ticket { await store.reportMapIssue(MapIssue(error)) }
+            if !Task.isCancelled, ticket == self.ticket { await store.reportMapIssue(MapIssue(error)) }
             return
         }
-        guard !Task.isCancelled,ticket == self.ticket else { return }
+        guard !Task.isCancelled, ticket == self.ticket else { return }
         let records = await store.recordsCartography
         let visitedOnly = localPresentation || records
-        let storeRevision = visitedOnly
+        let storeRevision =
+            visitedOnly
             ? geometry.mode == .surface ? 0 : await store.cartographySignature(geometry.columns)
             : await store.cachedRevision
         cachedRevision = storeRevision
         historyRevision = 0
-        if geometry.mode == .surface,let overview {
+        if geometry.mode == .surface, let overview {
             let revision = await overview.historyRevision
             historyRevision = revision
         }
         let dependencies = request.dependencies
-        let span = max(geometry.bounds.dimensions[geometry.projection.horizontalAxis],geometry.bounds.dimensions[geometry.projection.verticalAxis])
+        let span = max(geometry.bounds.dimensions[geometry.projection.horizontalAxis], geometry.bounds.dimensions[geometry.projection.verticalAxis])
         let needsMarkers = includeMarkers && (localPresentation || span <= 528)
-        if var frame = projections.frame(geometry,dependencies: dependencies,sourceRevision: storeRevision,historyRevision: historyRevision) {
+        if var frame = projections.frame(geometry, dependencies: dependencies, sourceRevision: storeRevision, historyRevision: historyRevision) {
             frame.revision = ticket
             frame.documentRevision = view.revision
-            if needsMarkers,!frame.hasEntityMarkers {
-                let entities = await store.cartographyEntities(geometry.columns,view: view)
-                let (markers,images) = await markers(entities,geometry: geometry)
-                guard !Task.isCancelled,ticket == self.ticket else { return }
-                frame.entities = markers; frame.icons = images; frame.hasEntityMarkers = true
-                remember(frame,geometry: geometry,dependencies: dependencies)
+            if needsMarkers, !frame.hasEntityMarkers {
+                let entities = await store.cartographyEntities(geometry.columns, view: view)
+                let (markers, images) = await markers(entities, geometry: geometry)
+                guard !Task.isCancelled, ticket == self.ticket else { return }
+                frame.entities = markers
+                frame.icons = images
+                frame.hasEntityMarkers = true
+                remember(frame, geometry: geometry, dependencies: dependencies)
             }
-            guard !Task.isCancelled,ticket == self.ticket else { return }
+            guard !Task.isCancelled, ticket == self.ticket else { return }
             await deliver(frame)
             return
         }
-        if (visitedOnly || geometry.step > 1 && span > 528),geometry.mode == .surface,geometry.projection == .top,let overview {
+        if visitedOnly || geometry.step > 1 && span > 528, geometry.mode == .surface, geometry.projection == .top, let overview {
             let resolutions = [geometry.width]
             for resolution in resolutions {
                 var request = geometry
@@ -63,66 +72,71 @@ extension WorldMap {
                 guard var frame = await overview.project(request, view: view, revision: ticket), !Task.isCancelled,
                     ticket == self.ticket
                 else { return }
-                metrics.rasterMilliseconds = (ProcessInfo.processInfo.systemUptime-rasterStarted)*1000
+                metrics.rasterMilliseconds = (ProcessInfo.processInfo.systemUptime - rasterStarted) * 1000
                 frame.documentRevision = view.revision
                 frame.dependencies = dependencies
                 frame.isComplete = frame.isComplete && resolution == resolutions.last
-                if needsMarkers,frame.isComplete {
-                    let entities = await store.cartographyEntities(geometry.columns,view: view)
-                    let (markers,images) = await markers(entities,geometry: geometry)
-                    guard !Task.isCancelled,ticket == self.ticket else { return }
-                    frame.entities = markers; frame.icons = images; frame.hasEntityMarkers = true
+                if needsMarkers, frame.isComplete {
+                    let entities = await store.cartographyEntities(geometry.columns, view: view)
+                    let (markers, images) = await markers(entities, geometry: geometry)
+                    guard !Task.isCancelled, ticket == self.ticket else { return }
+                    frame.entities = markers
+                    frame.icons = images
+                    frame.hasEntityMarkers = true
                 }
-                if frame.isComplete { remember(frame,geometry: geometry,dependencies: dependencies) }
+                if frame.isComplete { remember(frame, geometry: geometry, dependencies: dependencies) }
                 await deliver(frame)
             }
             return
         }
         let addresses = Set(points)
         let created = view.created.filter { addresses.contains($0.key) }
-        let fingerprints = localPresentation ? await store.cartographyFingerprints(points).merging(created.mapValues(\.fingerprint)) { _,new in new } : nil
+        let fingerprints = localPresentation ? await store.cartographyFingerprints(points).merging(created.mapValues(\.fingerprint)) { _, new in new } : nil
         var plan: MapRasterCache.Plan?
         let prepared: [ColumnAddress: ChunkColumn]
         let sourceStarted = ProcessInfo.processInfo.systemUptime
         do {
             let needed: [ColumnAddress]
-            if let fingerprints,geometry.step == 1 {
-                let rasters = projections.rasters,materials = materials
+            if let fingerprints, geometry.step == 1 {
+                let rasters = projections.rasters
+                let materials = materials
                 plan = try await compute.runCancellable { check in
-                    try rasters.prepare(geometry,fingerprints: fingerprints,view: view,materials: materials,check: check)
+                    try rasters.prepare(geometry, fingerprints: fingerprints, view: view, materials: materials, check: check)
                 }
                 needed = plan!.neededColumns
-            } else { needed = points }
+            } else {
+                needed = points
+            }
             let ready = fingerprints.map { fingerprints in needed.filter { fingerprints[$0] != nil } } ?? needed
             let remaining = ready.filter { prefetched[$0] == nil }
             prepared = try await store.cartographyColumns(remaining)
-                .merging(prefetched.filter { needed.contains($0.key) }) { _,new in new }
-                .merging(created.filter { needed.contains($0.key) }) { _,new in new }
-        }
-        catch {
-            if !Task.isCancelled,ticket == self.ticket { await store.reportMapIssue(MapIssue(error)) }
+                .merging(prefetched.filter { needed.contains($0.key) }) { _, new in new }
+                .merging(created.filter { needed.contains($0.key) }) { _, new in new }
+        } catch {
+            if !Task.isCancelled, ticket == self.ticket { await store.reportMapIssue(MapIssue(error)) }
             return
         }
-        metrics.sourceMilliseconds = (ProcessInfo.processInfo.systemUptime-sourceStarted)*1000
+        metrics.sourceMilliseconds = (ProcessInfo.processInfo.systemUptime - sourceStarted) * 1000
         var columns = prepared.mapValues { view.column($0) }
-        let center = geometry.bounds.lower.vector + (geometry.bounds.upper.vector - geometry.bounds.lower.vector)/2
+        let center = geometry.bounds.lower.vector + (geometry.bounds.upper.vector - geometry.bounds.lower.vector) / 2
         let missing = (visitedOnly ? [] : points.filter { columns[$0] == nil }).sorted {
-            let a = abs(Double($0.x*16+8)-center.x)+abs(Double($0.z*16+8)-center.z)
-            let b = abs(Double($1.x*16+8)-center.x)+abs(Double($1.z*16+8)-center.z)
+            let a = abs(Double($0.x * 16 + 8) - center.x) + abs(Double($0.z * 16 + 8) - center.z)
+            let b = abs(Double($1.x * 16 + 8) - center.x) + abs(Double($1.z * 16 + 8) - center.z)
             return a == b ? $0 < $1 : a < b
         }
         var loaded = fingerprints.map { Set($0.keys).union(columns.keys).count } ?? columns.count
         var lastPublish = CACurrentMediaTime()
-        if !columns.isEmpty,!missing.isEmpty {
-            await publishProjection(MapProjectionPublication(request: request,columns: columns,loaded: loaded,total: points.count,complete: false))
+        if !columns.isEmpty, !missing.isEmpty {
+            await publishProjection(MapProjectionPublication(request: request, columns: columns, loaded: loaded, total: points.count, complete: false))
         }
         let store = store
         await withTaskGroup(of: (ColumnAddress, ChunkColumn?, MapIssue?).self) { group in
             var next = 0
             func schedule(_ address: ColumnAddress) {
                 group.addTask {
-                    do { return (address,try await store.read(address) ?? view.created[address],nil) }
-                    catch { return (address,view.created[address],MapIssue(error,at: address)) }
+                    do { return (address, try await store.read(address) ?? view.created[address], nil) } catch {
+                        return (address, view.created[address], MapIssue(error, at: address))
+                    }
                 }
             }
             while next < min(4, missing.count) {
@@ -142,49 +156,63 @@ extension WorldMap {
                     next += 1
                 }
                 let now = CACurrentMediaTime()
-                if loaded < points.count,(now-lastPublish >= 0.05 || loaded == 1),!columns.isEmpty {
-                    await publishProjection(MapProjectionPublication(request: request,columns: columns,loaded: loaded,total: points.count,complete: false))
+                if loaded < points.count, now - lastPublish >= 0.05 || loaded == 1, !columns.isEmpty {
+                    await publishProjection(MapProjectionPublication(request: request, columns: columns, loaded: loaded, total: points.count, complete: false))
                     lastPublish = CACurrentMediaTime()
                 }
             }
         }
         guard !Task.isCancelled, ticket == self.ticket else { return }
-        await publishProjection(MapProjectionPublication(request: request,columns: columns,loaded: loaded,total: points.count,complete: true,fingerprints: fingerprints,plan: plan))
+        await publishProjection(
+            MapProjectionPublication(
+                request: request, columns: columns, loaded: loaded, total: points.count, complete: true, fingerprints: fingerprints, plan: plan))
     }
 
     private func publishProjection(_ publication: MapProjectionPublication) async {
         let request = publication.request
-        let geometry = request.geometry,view = request.view,ticket = request.ticket,includeMarkers = request.includeMarkers
-        let columns = publication.columns,loaded = publication.loaded,total = publication.total,complete = publication.complete
-        let fingerprints = publication.fingerprints,plan = publication.plan
-        guard !Task.isCancelled,ticket == self.ticket else { return }
+        let geometry = request.geometry
+        let view = request.view
+        let ticket = request.ticket
+        let includeMarkers = request.includeMarkers
+        let columns = publication.columns
+        let loaded = publication.loaded
+        let total = publication.total
+        let complete = publication.complete
+        let fingerprints = publication.fingerprints
+        let plan = publication.plan
+        guard !Task.isCancelled, ticket == self.ticket else { return }
         let captured = columns
         let materials = materials
         let surfaces = surfaces
-        let rasters = projections.rasters,tiles = tileCache,local = localPresentation
+        let rasters = projections.rasters
+        let tiles = tileCache
+        let local = localPresentation
         let started = ProcessInfo.processInfo.systemUptime
         let result: MapRasterProduct
         do {
             result = try await compute.runCancellable { check in
-                if local,geometry.step == 1 {
-                    return try rasters.build(geometry,columns: captured,view: view,materials: materials,fingerprints: fingerprints,plan: plan,tiles: tiles,check: check)
+                if local, geometry.step == 1 {
+                    return try rasters.build(
+                        geometry, columns: captured, view: view, materials: materials, fingerprints: fingerprints, plan: plan, tiles: tiles, check: check)
                 }
                 if geometry.projection.depthAxis == 1 {
-                    return MapRasterProduct(raster: try surfaces.build(geometry, columns: captured, view: view, materials: materials, check: check),textures: nil)
+                    return MapRasterProduct(
+                        raster: try surfaces.build(geometry, columns: captured, view: view, materials: materials, check: check), textures: nil)
                 }
-                return MapRasterProduct(raster: try MapProjectionRaster.build(geometry, columns: captured, materials: materials, check: check),textures: nil)
+                return MapRasterProduct(raster: try MapProjectionRaster.build(geometry, columns: captured, materials: materials, check: check), textures: nil)
             }
         } catch {
-            if !Task.isCancelled,ticket == self.ticket { await store.reportMapIssue(MapIssue(error)) }
+            if !Task.isCancelled, ticket == self.ticket { await store.reportMapIssue(MapIssue(error)) }
             return
         }
-        guard !Task.isCancelled,ticket == self.ticket else { return }
-        metrics.rasterMilliseconds = (ProcessInfo.processInfo.systemUptime-started)*1000
+        guard !Task.isCancelled, ticket == self.ticket else { return }
+        metrics.rasterMilliseconds = (ProcessInfo.processInfo.systemUptime - started) * 1000
         let raster = geometry.mode == .projection ? result.raster.resolvedSurface() : result.raster
-        let profile = geometry.projection.verticalAxis == 1
-            ? try? await compute.run { MapHeightProfile(raster,geometry: geometry) } : nil
-        let extent = max(geometry.width,geometry.height)
-        let scale = !localPresentation && complete && geometry.step == 1 ? [8,4,2,1].first { extent*$0 <= 1536 } ?? 1 : 1
+        let profile =
+            geometry.projection.verticalAxis == 1
+            ? try? await compute.run { MapHeightProfile(raster, geometry: geometry) } : nil
+        let extent = max(geometry.width, geometry.height)
+        let scale = !localPresentation && complete && geometry.step == 1 ? [8, 4, 2, 1].first { extent * $0 <= 1536 } ?? 1 : 1
         let pixels =
             scale == 1
             ? raster.pixels
@@ -196,29 +224,32 @@ extension WorldMap {
         var frame = MapFrame(
             origin: geometry.bounds.lower.column, width: geometry.width, pixels: pixels, loaded: loaded,
             total: total, revision: ticket, geometry: geometry,
-            depths: raster.depths,terrainHeights: raster.terrainHeights, isComplete: complete, isApproximate: geometry.step > 1,
+            depths: raster.depths, terrainHeights: raster.terrainHeights, isComplete: complete, isApproximate: geometry.step > 1,
             occupiedHeight: raster.occupiedHeight(in: geometry),
             heightProfile: profile,
             pixelScale: pixels.count == raster.pixels.count ? 1 : scale,
-            known: raster.known, coverage: MapCoverage.rectangles(raster.known, width: geometry.width, height: geometry.height), documentRevision: view.revision,dependencies: request.dependencies)
-        if localPresentation,complete {
+            known: raster.known, coverage: MapCoverage.rectangles(raster.known, width: geometry.width, height: geometry.height),
+            documentRevision: view.revision, dependencies: request.dependencies)
+        if localPresentation, complete {
             frame.textures = result.textures
+            if frame.pixelScale == 1 { frame.rasterLayout = result.layout }
         }
         frame.hasEntityMarkers = complete && includeMarkers && columns.values.allSatisfy { $0.entities.isEmpty }
-        if complete,includeMarkers {
-            let entities = localPresentation ? await store.cartographyEntities(geometry.columns,view: view) : columns.keys.sorted().flatMap { columns[$0]!.entities }
-            let (markers,images) = await markers(entities,geometry: geometry)
+        if complete, includeMarkers {
+            let entities =
+                localPresentation ? await store.cartographyEntities(geometry.columns, view: view) : columns.keys.sorted().flatMap { columns[$0]!.entities }
+            let (markers, images) = await markers(entities, geometry: geometry)
             frame.hasEntityMarkers = true
             frame.entities = markers
             frame.icons = images
         }
-        guard !Task.isCancelled,ticket == self.ticket else { return }
-        if complete { remember(frame,geometry: geometry,dependencies: request.dependencies) }
+        guard !Task.isCancelled, ticket == self.ticket else { return }
+        if complete { remember(frame, geometry: geometry, dependencies: request.dependencies) }
         await deliver(frame)
     }
 
     private func remember(_ frame: MapFrame, geometry: MapGeometry, dependencies: DocumentDependencies) {
-        projections.remember(frame,geometry: geometry,dependencies: dependencies,sourceRevision: cachedRevision,historyRevision: historyRevision)
+        projections.remember(frame, geometry: geometry, dependencies: dependencies, sourceRevision: cachedRevision, historyRevision: historyRevision)
     }
 
 }

@@ -1,0 +1,305 @@
+{
+  "status": "complete",
+  "decision": "0468",
+  "scope": [
+    "Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift",
+    "Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift",
+    "Modules/Engine/Streaming/Tests/WorldStoreReuseTests.swift",
+    "Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift"
+  ],
+  "changes": [
+    "One existing WorldFiles digest helper used by streaming, document loading and Save conflict checking",
+    "No change to digest bytes or absent terrain semantics",
+    "No new modules, cache, task owner or dependencies"
+  ],
+  "scenarios": [
+    "Terrain with external entities",
+    "Terrain without entities",
+    "Only foreign entity-container NBT changes",
+    "Only foreign terrain-container NBT changes",
+    "Absent terrain with an existing entity container"
+  ],
+  "validation_plan": [
+    "Debug and Release: WorldStoreReuseTests, WorldStoreInvalidationTests, DocumentDigestTests, DocumentBaselineTests, two source-conflict Save tests",
+    "check --quick"
+  ],
+  "resource_plan": {
+    "runner_count": 1,
+    "maximum_build_jobs": 2,
+    "new_caches": 0,
+    "source_copies": 0,
+    "asan": "not needed: only reuse of an unchanged digest formula; no memory layout, lifetime or unsafe code change"
+  },
+  "runs": [
+    {
+      "status": "passed",
+      "pid": 66004,
+      "source_sha256": "3be7d12cbb54757640c9f2e26e1e5902708dad4f75fe101ffe4bd45e04afbf63",
+      "sources_unchanged": true,
+      "seconds": 93.14,
+      "exit_code": 0,
+      "command": "./dev test WorldStoreReuseTests WorldStoreInvalidationTests DocumentDigestTests DocumentBaselineTests SaveTests/testSourceConflictDoesNotOverwriteExternalEdit SaveRetryTests/testRetryStillRejectsExternalChangesAfterPartialSave",
+      "run": "20261107T165927.462774Z-77fd56",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 66011,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.DocumentBaselineTests|DocumentTests\\.DocumentDigestTests|StreamingTests\\.WorldStoreInvalidationTests|StreamingTests\\.WorldStoreReuseTests"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261107T165927.462774Z-77fd56/package-tests.log",
+          "seconds": 7.783,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 38,
+            "passedTests": 38,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 66153,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261107T165927.462774Z-77fd56/debug.xcresult",
+            "-only-testing:StructuraTests/SaveRetryTests/testRetryStillRejectsExternalChangesAfterPartialSave",
+            "-only-testing:StructuraTests/SaveTests/testSourceConflictDoesNotOverwriteExternalEdit",
+            "test"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261107T165927.462774Z-77fd56/tests.log",
+          "seconds": 85.016,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "pid": 66560,
+      "source_sha256": "3be7d12cbb54757640c9f2e26e1e5902708dad4f75fe101ffe4bd45e04afbf63",
+      "sources_unchanged": true,
+      "seconds": 511.075,
+      "exit_code": 0,
+      "command": "./dev test WorldStoreReuseTests WorldStoreInvalidationTests DocumentDigestTests DocumentBaselineTests SaveTests/testSourceConflictDoesNotOverwriteExternalEdit SaveRetryTests/testRetryStillRejectsExternalChangesAfterPartialSave --configuration Release",
+      "run": "20261107T170113.762781Z-89d88c",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 66569,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests\\.DocumentBaselineTests|DocumentTests\\.DocumentDigestTests|StreamingTests\\.WorldStoreInvalidationTests|StreamingTests\\.WorldStoreReuseTests"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261107T170113.762781Z-89d88c/package-tests.log",
+          "seconds": 145.053,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 38,
+            "passedTests": 38,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 67110,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261107T170113.762781Z-89d88c/release.xcresult",
+            "-only-testing:StructuraTests/SaveRetryTests/testRetryStillRejectsExternalChangesAfterPartialSave",
+            "-only-testing:StructuraTests/SaveTests/testSourceConflictDoesNotOverwriteExternalEdit",
+            "test"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261107T170113.762781Z-89d88c/tests.log",
+          "seconds": 365.659,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "pid": 67329,
+      "source_sha256": "3be7d12cbb54757640c9f2e26e1e5902708dad4f75fe101ffe4bd45e04afbf63",
+      "sources_unchanged": true,
+      "seconds": 48.482,
+      "exit_code": 0,
+      "command": "./dev check --quick",
+      "run": "20261107T170959.184471Z-22543c",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 67335,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261107T170959.184471Z-22543c/repository-policy.log",
+          "seconds": 0.034,
+          "status": "passed"
+        },
+        {
+          "name": "swift-format",
+          "pid": 67339,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261107T170959.184471Z-22543c/swift-format.log",
+          "seconds": 25.108,
+          "status": "passed"
+        },
+        {
+          "name": "architecture",
+          "pid": 68685,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261107T170959.184471Z-22543c/architecture.log",
+          "seconds": 6.663,
+          "status": "passed"
+        },
+        {
+          "name": "module-map",
+          "pid": 68686,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261107T170959.184471Z-22543c/module-map.log",
+          "seconds": 0.193,
+          "status": "passed"
+        },
+        {
+          "name": "tool-tests",
+          "pid": 68689,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261107T170959.184471Z-22543c/tool-tests.log",
+          "seconds": 16.267,
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "diagnostic": {
+    "command": "test WorldStoreReuseTests WorldStoreInvalidationTests DocumentDigestTests DocumentBaselineTests SaveTests/testSourceConflictDoesNotOverwriteExternalEdit SaveRetryTests/testRetryStillRejectsExternalChangesAfterPartialSave",
+    "status": "failed",
+    "pid": 65323,
+    "source_sha256": "44cc026d3ba1f8f79d692e5ef0832c1a45ab39285d1479c9662bb754255a8d3c",
+    "sources_unchanged": true,
+    "seconds": 53.057,
+    "run": "20261107T165717.502016Z-8d82fd",
+    "tests": {
+      "result": "Failed",
+      "totalTestCount": 38,
+      "passedTests": 37,
+      "failedTests": 1,
+      "skippedTests": 0,
+      "assertionFailures": 1,
+      "testFailures": [
+        {
+          "testIdentifierString": "-[StreamingTests.WorldStoreInvalidationTests testLocalRefreshRejectsChangedTilesThroughoutQueuedMapUpdate]",
+          "failureText": "Test case failed; see full log"
+        }
+      ]
+    },
+    "cause": "Map invalidation test waited for obsolete I/O queue work after surface preparation had moved to MapOverview (0461). Both new digest scenarios passed.",
+    "resolution": "Gate both existing MapOverview compute workers, queue the update and invalidate before allowing the workers to finish. Original height and cache assertions retained."
+  },
+  "source_sha256": "3be7d12cbb54757640c9f2e26e1e5902708dad4f75fe101ffe4bd45e04afbf63",
+  "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "source_files_sha256": {
+    "Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift": "eba01a51b58ee171d5723a861dca5ef71eb8cfceb8252b611ad4186aa9fc6f65",
+    "Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift": "3caa2acb9c787f0cb6f5bc6f40e66c80cfa4b72aec2091fb5c62f98a852f2fca",
+    "Modules/Engine/Streaming/Tests/WorldStoreReuseTests.swift": "a91ac7933dc6d77a5917186ecc28133ba16831d76da0b631798fd7e6ece40c56",
+    "Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift": "f5ee0f61030cc307ab5e98a55fea2862226a26571b1d88379b258ed3ab4f2b16"
+  },
+  "resources_final": {
+    "free_bytes": 260096000000,
+    "build_bytes": 14193688576
+  }
+}

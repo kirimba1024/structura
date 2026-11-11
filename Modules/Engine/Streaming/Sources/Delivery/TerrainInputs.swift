@@ -1,9 +1,9 @@
-import Meshing
+import CryptoKit
+import Foundation
 import MapsCore
+import Meshing
 import WorldFiles
 import WorldModel
-import Foundation
-import CryptoKit
 
 package struct TerrainInputs: Sendable {
     package let address: ColumnAddress
@@ -11,12 +11,12 @@ package struct TerrainInputs: Sendable {
     package let neighbors: [ColumnAddress: ChunkSource]
     package var entities: ChunkSource? = nil
 
-    package func key(world: Data,materials: Data) -> Data {
+    package func key(world: Data, materials: Data) -> Data {
         var hash = SHA256()
-        hash.update(data: Data("Structura terrain recipe 30 native surface and neighbor rules\0".utf8))
+        hash.update(data: Data("Structura terrain recipe 31 independently sorted blend faces\0".utf8))
         hash.update(data: world)
         hash.update(data: materials)
-        for point in [address]+address.neighbors {
+        for point in [address] + address.neighbors {
             hash.update(data: Data("\(point.x),\(point.z):".utf8))
             let value = point == address ? source : neighbors[point]
             hash.update(data: Data([value == nil ? 0 : 1]))

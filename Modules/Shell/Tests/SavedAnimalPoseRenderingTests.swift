@@ -21,10 +21,12 @@ import simd
         descriptor.usage = [.renderTarget, .shaderRead]
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
         let directions = [SIMD3<Float>(0.7, 0.3, -1), SIMD3<Float>(1, 0.2, 0.1)]
-        var revision: UInt64 = 0
         for kind in ["cat", "parrot", "fox", "bat", "enderman"] {
             for age in kind == "cat" || kind == "fox" ? [0, -24000] : [0] {
-                let flags = kind == "enderman" ? ["", "carriedBlockState"] : kind == "bat" ? ["", "BatFlags"] : kind == "fox" ? ["", "Sitting", "Sleeping", "Crouching"] : ["", "Sitting"]
+                let flags =
+                    kind == "enderman"
+                    ? ["", "carriedBlockState"]
+                    : kind == "bat" ? ["", "BatFlags"] : kind == "fox" ? ["", "Sitting", "Sleeping", "Crouching"] : ["", "Sitting"]
                 let models = try flags.map {
                     try SelectionModel.build(SurfaceMesh.build(entity: entity(kind, flag: $0, age: age), materials: materials), materials: materials)
                 }
@@ -32,15 +34,14 @@ import simd
                 let radius = try XCTUnwrap(models.map(\.radius).max())
                 var baseline: [[UInt8]] = []
                 for (index, model) in models.enumerated() {
-                    revision += 1
-                    try await renderer.setModel(model, revision: revision)
+                    let ready = try await renderer.prepareModel(model)
                     for (view, direction) in directions.enumerated() {
                         let frame = ModelFrame(
                             texture: texture, eye: center + simd_normalize(direction) * radius * 3, center: center, aspect: 1,
                             animatedTextures: false, animatedEntities: false, time: 0)
                         func pixels() async -> [UInt8] {
                             await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
-                                Task { await renderer.drawModel(frame) { done.resume() } }
+                                Task { await renderer.drawModel(frame, model: ready, completion: { done.resume() }) }
                             }
                             var bytes = [UInt8](repeating: 0, count: size * size * 4)
                             texture.getBytes(&bytes, bytesPerRow: size * 4, from: MTLRegionMake2D(0, 0, size, size), mipmapLevel: 0)
@@ -74,7 +75,10 @@ import simd
         let bytes = try Data(contentsOf: fixture.file)
         let revision = editing.documentRevision
         let history = editing.statusModel.history
-        for (kind, flag) in [("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching"), ("bat", "BatFlags"), ("enderman", "carriedBlockState")] {
+        for (kind, flag) in [
+            ("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching"), ("bat", "BatFlags"),
+            ("enderman", "carriedBlockState"),
+        ] {
             let value = try entity(kind, flag: flag, age: 0)
             let original = value.data
             editing.projections.showEntity(value)

@@ -18,8 +18,12 @@ final class WaterPlacementWorldTests: XCTestCase {
         var palette = original.palette
         var indices = Array(original.indices)
         for (point, state) in states {
-            if let index = palette.firstIndex(of: state) { indices[point.index] = UInt16(index) }
-            else { indices[point.index] = UInt16(palette.count); palette.append(state) }
+            if let index = palette.firstIndex(of: state) {
+                indices[point.index] = UInt16(index)
+            } else {
+                indices[point.index] = UInt16(palette.count)
+                palette.append(state)
+            }
         }
         section["block_states"] = AnvilWriter.blockStates(SectionPage(y: 0, palette: palette, indices: indices))
         sections[0] = .compound(section)
@@ -32,43 +36,50 @@ final class WaterPlacementWorldTests: XCTestCase {
     }
 
     func testRemoving117AquaticPlantsPreservesWaterThroughPreviewApplyUndoRedoAndSave() async throws {
-        let fixture = try SaveWorldFixture(); defer { fixture.remove() }
-        let names = [String](repeating: "kelp_plant",count: 47)+[String](repeating: "tall_seagrass",count: 38)+[String](repeating: "seagrass",count: 24)+[String](repeating: "kelp",count: 8)
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        let names =
+            [String](repeating: "kelp_plant", count: 47) + [String](repeating: "tall_seagrass", count: 38) + [String](repeating: "seagrass", count: 24)
+            + [String](repeating: "kelp", count: 8)
         let plants = try names.map(BlockCatalog.resolve)
-        let points = (0..<117).map { BlockPosition(x: 1+$0%13,y: 1+$0/13,z: 4) }
-        try seed(fixture,address: SaveWorldFixture.first,states: Array(zip(points,plants)))
-        let file = fixture.world.appendingPathComponent("region/r.0.0.mca"),bytes = try Data(contentsOf: file)
-        let document = fixture.document(),selection = BlockSelection(points.first!,points.last!)
+        let points = (0..<117).map { BlockPosition(x: 1 + $0 % 13, y: 1 + $0 / 13, z: 4) }
+        try seed(fixture, address: SaveWorldFixture.first, states: Array(zip(points, plants)))
+        let file = fixture.world.appendingPathComponent("region/r.0.0.mca")
+        let bytes = try Data(contentsOf: file)
+        let document = fixture.document()
+        let selection = BlockSelection(points.first!, points.last!)
         let source = try await document.readSelection(selection)
-        let result = try FoliageCleanup.build(source,guide: nil)
-        XCTAssertEqual(result.removed,117)
-        let edit = RegionEdit(selection: selection,state: .air,clipboard: result.value,includeAir: true)
-        let prepared = try await document.prepareEdit([edit],label: "Remove foliage")
-        XCTAssertEqual(prepared.edit.command.changedBlocks,117)
-        XCTAssertEqual(try Data(contentsOf: file),bytes)
-        _ = try await document.apply(prepared.edit,id: UUID())
+        let result = try FoliageCleanup.build(source, guide: nil)
+        XCTAssertEqual(result.removed, 117)
+        let edit = RegionEdit(selection: selection, pasting: result.value, includeAir: true)
+        let prepared = try await document.prepareEdit([edit], label: "Remove foliage")
+        XCTAssertEqual(prepared.edit.command.changedBlocks, 117)
+        XCTAssertEqual(try Data(contentsOf: file), bytes)
+        _ = try await document.apply(prepared.edit, id: UUID())
         let history = await document.history()
-        XCTAssertEqual(history.entries.count,1)
-        XCTAssertEqual(history.entries.first?.commandID,prepared.edit.command.identifier)
+        XCTAssertEqual(history.entries.count, 1)
+        XCTAssertEqual(history.entries.first?.commandID, prepared.edit.command.identifier)
         let water = try BlockCatalog.resolve("water")
         for step in 0..<3 {
             if step == 1 { _ = try await document.undo(id: UUID()) }
             if step == 2 { _ = try await document.redo(id: UUID()) }
             _ = try await document.save()
-            let states = Array(zip(points,step == 1 ? plants : [BlockState](repeating: water,count: 117)))
+            let states = Array(zip(points, step == 1 ? plants : [BlockState](repeating: water, count: 117)))
             let saved = try XCTUnwrap(AnvilReader(world: fixture.world).read(SaveWorldFixture.first))
-            for (point,state) in states { XCTAssertEqual(saved.sections[0]?.state(point.x,point.y,point.z),state) }
-            XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))),fixture.neighborPayload)
-            XCTAssertEqual(try Data(contentsOf: fixture.profile),fixture.profileBytes)
-            try WorldEditNBTCheck.verify(fixture,states: states,version: 3955)
+            for (point, state) in states { XCTAssertEqual(saved.sections[0]?.state(point.x, point.y, point.z), state) }
+            XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))), fixture.neighborPayload)
+            XCTAssertEqual(try Data(contentsOf: fixture.profile), fixture.profileBytes)
+            try WorldEditNBTCheck.verify(fixture, states: states, version: 3955)
         }
     }
 
     func testWaterStatesSurviveExactPreviewApplyUndoRedoAndIndependentSaveRead() async throws {
         let water = try BlockCatalog.resolve("water")
         let fence = try BlockCatalog.resolve("oak_fence[waterlogged=true]")
-        let source = [water, try BlockCatalog.resolve("water[level=7]"), try BlockCatalog.resolve("water[level=8]"), water, fence,
-            try BlockCatalog.resolve("stone")]
+        let source = [
+            water, try BlockCatalog.resolve("water[level=7]"), try BlockCatalog.resolve("water[level=8]"), water, fence,
+            try BlockCatalog.resolve("stone"),
+        ]
         let choices = [
             try SurfacePlacement.choice("oak_stairs[facing=west,half=top]"),
             try SurfacePlacement.choice("oak_slab"),

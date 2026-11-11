@@ -1,9 +1,9 @@
-import Editing
-import DataEditing
-import WorldModel
-import Foundation
 import AppKit
+import DataEditing
+import Editing
+import Foundation
 import UniformTypeIdentifiers
+import WorldModel
 
 @MainActor enum WorkspaceSave {
     struct Target {
@@ -21,7 +21,7 @@ import UniformTypeIdentifiers
         return panel.url
     }
 
-    static func run(_ targets: [Target],checkCurrent: () throws -> Void) async throws {
+    static func run(_ targets: [Target], checkCurrent: () throws -> Void) async throws {
         try checkCurrent()
         for target in targets { await target.editing?.settleAcceptedChanges() }
         try checkCurrent()

@@ -5,6 +5,7 @@ import Atlas
 import Concurrency
 import Darwin
 import DataEditing
+import DataUI
 import Document
 import Editing
 import FileIO
@@ -32,6 +33,20 @@ enum ClipMode: String, CaseIterable, Sendable {
     case layer = "Layer"
 }
 
+enum DocumentRole: Sendable {
+    struct JigsawContext: Sendable {
+        let projectID: UUID
+        let revision: UInt64
+        let origin: BlockPosition
+        let seed: Int64?
+        let details: String
+    }
+
+    case document
+    case isolate
+    case jigsaw(JigsawContext)
+}
+
 struct TerrainRequestGate {
     private var request: (generation: Int, center: ColumnAddress)?
     mutating func accept(_ center: ColumnAddress, generation: Int) -> Bool {
@@ -45,12 +60,49 @@ struct DocumentOpenFailure {
     let id = UUID()
     let name: String
     let message: String
+    let details: String
     let retry: @MainActor () -> Void
+
+    init(name: String, error: Error, retry: @escaping @MainActor () -> Void) {
+        self.name = name
+        self.details = error.localizedDescription
+        self.retry = retry
+        if let error = error as? CocoaError {
+            switch error.code {
+            case .fileNoSuchFile, .fileReadNoSuchFile:
+                message = "This file or folder is no longer available. Choose its current location."
+            case .fileReadNoPermission:
+                message = "Structura cannot read this file or folder. Check its permissions, then choose it again."
+            case .fileReadCorruptFile:
+                message = "This file is incomplete or damaged. Try another copy."
+            default: message = details
+            }
+        } else if let error = error as? WorldError {
+            switch error {
+            case .notGenerated:
+                message = "The starting area has not finished generating. Open it in Minecraft, let it finish, then try again."
+            case .invalid(let reason):
+                switch reason {
+                case "NBT root must be a compound":
+                    message = "This file does not contain readable Minecraft data. Check its format or choose another copy."
+                case "Unsupported structure format":
+                    message = "This file is not a supported Minecraft structure. Check its format or choose another file."
+                case _ where reason.hasPrefix("Truncated binary data"), "Trailing NBT bytes":
+                    message = "The Minecraft data in this file is incomplete or damaged. Try another copy."
+                default: message = reason
+                }
+            }
+        } else {
+            message = details
+        }
+    }
 }
 
 @Observable @MainActor final class DocumentSession {
     private(set) var editing: EditingSession? {
         didSet {
+            interactionHistory = nil
+            paletteBrowsers = [:]
             oldValue?.isolationChanged = nil
             editing?.isolationChanged = { [weak self] in
                 guard let self else { return }
@@ -60,26 +112,28 @@ struct DocumentOpenFailure {
                 }
                 updateTerrainDemand()
             }
+            if let editing {
+                preparePaletteBrowsers()
+                interactionHistory = EditorInteractionHistory(session: self, editing: editing)
+            }
         }
     }
     let application: AppSession
-    var jigsawPartID: String?
-    var jigsawProjectID: UUID?
-    var isIsolatedWorkspace = false
+    let role: DocumentRole
+    var isIsolatedWorkspace: Bool { if case .isolate = role { true } else { false } }
+    var isJigsawWorkspace: Bool { if case .jigsaw = role { true } else { false } }
+    var jigsawScene: DocumentRole.JigsawContext? { if case .jigsaw(let scene) = role { scene } else { nil } }
     var templateFieldsShown = false {
         didSet { if oldValue, !templateFieldsShown { individual.cancel() } }
     }
-    var isLocalWorkspace: Bool { isIsolatedWorkspace || jigsawProjectID != nil }
+    var isLocalWorkspace: Bool { if case .document = role { false } else { true } }
     var issues: IssueLog { application.issues }
     var catalog: DocumentCatalog { application.catalog }
     @ObservationIgnored let dialogs: WindowDialogs
     private(set) var documentName: String?
     var title: String { documentName.map { $0 + " — Structura" } ?? "Structura" }
     var status = "Open a world or structure"
-    var dataAcceptanceID: UUID?
-    @ObservationIgnored var dataAcceptanceTask: Task<Void, Never>?
-    @ObservationIgnored var dataPreviewID: UUID?
-    @ObservationIgnored var dataPreviewTask: Task<Void, Never>?
+    let dataWork = DataEditorWork()
     private(set) var openingStage: String?
     private(set) var openingName = ""
     private(set) var openingFailure: DocumentOpenFailure?
@@ -94,10 +148,8 @@ struct DocumentOpenFailure {
             }
         }
     }
-    var modelStudyShown = false {
-        didSet { if !modelStudyShown { editing?.projections.preservesEntityPose = false } }
-    }
     let modelPlayback = ModelPlayback()
+    let sceneAnimation = SceneEntityAnimation()
     private(set) var lastSceneTool = PointerTool.select
     private(set) var workspaceRevision: UInt64 = 0
     var details = ""
@@ -114,8 +166,6 @@ struct DocumentOpenFailure {
     private(set) var dimensions: [WorldDimension] = []
     private(set) var dimensionID = ""
     private(set) var worldEnvironment: WorldEnvironment?
-    var inheritedEnvironment: WorldEnvironment?
-    var inheritedDimension: String?
     var worldDayTime: Int? { sceneEnvironment?.dayTime }
     var coordinates = ""
     var progress = 0.0
@@ -167,9 +217,14 @@ struct DocumentOpenFailure {
     var sceneOverlayExclusions: [CGRect] { sceneOverlayFrames.keys.sorted().compactMap { sceneOverlayFrames[$0] } }
     var toolControlsShown = false
     var selectionInspector: (target: SelectionInspectorTarget, page: InspectorPage)?
+    var selectionActions: SelectionActionsContext?
+    var inspectorPage: InspectorPage?
+    var inspectorBrushSettingsShown = false
     var toolControlsContext = ""
     var missingLightColumns = 0
     var paletteTab = ScenePaletteTab.blocks
+    private(set) var paletteBrowsers: [ScenePaletteTab: ResourceBrowserSession] = [:]
+    @ObservationIgnored private(set) var interactionHistory: EditorInteractionHistory?
     let effectPlayback = EffectPlayback()
     let palettePlacement = LatestTask()
     private(set) var sceneInputRevision: UInt64 = 0
@@ -181,10 +236,12 @@ struct DocumentOpenFailure {
     var lastMapWasAtlas = false
     var atlasWorld: URL? { workspace?.source.structure == nil ? workspace?.source.world : nil }
     private(set) var cameraPresentation = CameraPresentation(FlightCamera())
+    private(set) var flightSpeed = FlightCamera().speed
     @ObservationIgnored var camera = FlightCamera() {
         didSet {
             let updated = CameraPresentation(camera)
             if updated != cameraPresentation { cameraPresentation = updated }
+            if camera.speed != flightSpeed { flightSpeed = camera.speed }
         }
     }
     @ObservationIgnored private var pendingCameraTurn: (camera: FlightCamera, orbit: Bool)?
@@ -200,9 +257,8 @@ struct DocumentOpenFailure {
     var exit: ApplicationExit { application.exit }
     var workshop: StructureWorkshop { application.workshop }
     var individual: IndividualSession { application.individual }
-    var workshopDocument: DocumentSession?
     var isolatedDocument: DocumentSession?
-    var jigsawDocument: DocumentSession?
+    var jigsawAssemblyDocument: DocumentSession?
     var isolationCamera: FlightCamera?
     private let cache: TerrainCache?
     private let setup = WorkPool(name: "World setup", count: 1)
@@ -221,22 +277,27 @@ struct DocumentOpenFailure {
 
     init(
         options: LaunchOptions, preferences: WorkspacePreferences = WorkspacePreferences(), issues: IssueLog? = nil,
-        dialogs: WindowDialogs = WindowDialogs(), players: PlayerSession? = nil, application: AppSession? = nil
+        dialogs: WindowDialogs = WindowDialogs(), players: PlayerSession? = nil, application: AppSession? = nil, role: DocumentRole = .document
     ) {
         let application = application ?? AppSession(options: options, preferences: preferences, issues: issues)
         self.application = application
-        self.preferences = preferences
+        self.role = role
+        self.preferences = application.preferences
         self.dialogs = dialogs
-        maps = preferences.makeMapSession()
+        maps = application.preferences.makeMapSession()
         self.players = players ?? PlayerSession(issues: application.issues)
         diagnostics = PerformanceDiagnostics(issues: application.issues)
         cache = application.options.cacheDirectory.map { TerrainCache(directory: $0) }
-        viewOptions = preferences.view
+        viewOptions = application.preferences.view
         inspection.issues = application.issues
         if application.document == nil { application.document = self }
     }
 
-    func chooseShortcut(_ url: URL) {
+    func chooseShortcut(_ url: URL, available: Bool = true) {
+        guard available, FileManager.default.fileExists(atPath: url.path) else {
+            chooseWorld(replacing: url)
+            return
+        }
         Task { if await confirmClose() { open(url) } }
     }
 
@@ -268,7 +329,7 @@ struct DocumentOpenFailure {
 
     func sceneControlBounds(_ bounds: CGRect) -> CGRect {
         CGRect(
-            x: bounds.minX + scenePanelWidth + 8, y: bounds.minY + 8, width: max(1, bounds.width - scenePanelWidth - sceneRightPanelWidth - 16),
+            x: bounds.minX + scenePanelWidth + 8, y: bounds.minY + 8, width: max(1, bounds.width - scenePanelWidth - 16),
             height: max(1, bounds.height - 16))
     }
 
@@ -277,6 +338,10 @@ struct DocumentOpenFailure {
         preparedStructure: StructureSource? = nil
     ) {
         guard !closing, !exit.busy else { return }
+        if preparedStructure == nil, ["structurajigsaw", "zip"].contains(input.pathExtension.lowercased()) {
+            applicationRoot.openJigsawFile(input)
+            return
+        }
         let activity = issues.beginActivity(command: "Open", screen: "Open", revision: editing?.documentRevision)
         let world = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
         clipboard = editing?.clipboard ?? clipboard
@@ -310,7 +375,10 @@ struct DocumentOpenFailure {
         opening = Task { [self] in
             defer {
                 issues.endActivity(activity)
-                if generation == ticket { openingStage = nil }
+                if generation == ticket {
+                    if openingStage != nil { interactionHistory?.rebase() }
+                    openingStage = nil
+                }
             }
             var prepared: DocumentWorkspace?
             await previousOpening?.value
@@ -385,7 +453,6 @@ struct DocumentOpenFailure {
                 let document = workspace.document
                 self.editing = editing
                 if let structure {
-                    editing.setApplyImmediately(true)
                     editing.brushModel.placeBlocks = true
                     editing.brushModel.planeY = structure.bounds.lower.y
                     self.input.prefersLook = false
@@ -431,12 +498,14 @@ struct DocumentOpenFailure {
                     editing.hoverBrush(at: point, surface: surface)
                 }
                 environment.connect(document, colors: materials.biomes)
+                interactionHistory?.rebase()
                 openingStage = nil
                 focusScene?()
                 guard ticket == generation, !Task.isCancelled else { return }
                 for issue in source.openingIssues {
                     let environment = ["level.dat", "weather.dat", "world_clocks.dat"].contains(issue.file.lastPathComponent)
-                    issues.report((environment ? "World environment: " : "Unable to read local player: ") + issue.description)
+                    let prefix = source.structure != nil ? "Structure: " : environment ? "World environment: " : "Unable to read local player: "
+                    issues.report(prefix + issue.description)
                 }
                 if let notice = source.writeNotice {
                     for issue in notice.issues { issues.report(issue.description, code: "world.recent_write_check") }
@@ -477,15 +546,16 @@ struct DocumentOpenFailure {
                 await prepared?.retire().value
                 guard ticket == generation, !closing else { return }
                 if loading.finish(.failed) { issues.loading(loading) }
-                status = "Unable to open world"
-                details = error.localizedDescription
-                openingFailure = DocumentOpenFailure(
-                    name: world.lastPathComponent, message: error.localizedDescription,
+                status = "Could not open " + world.lastPathComponent
+                let failure = DocumentOpenFailure(
+                    name: world.lastPathComponent, error: error,
                     retry: { [weak self] in
                         self?.open(
                             input, region: region, paletteIndex: paletteIndex, preparedMaterials: preparedMaterials, newStructure: newStructure,
                             preparedStructure: preparedStructure)
                     })
+                openingFailure = failure
+                details = failure.message
                 issues.report("Unable to open \(world.lastPathComponent): \(error.localizedDescription)")
                 if let editing {
                     editing.statusModel.fileMessage =
@@ -515,10 +585,8 @@ struct DocumentOpenFailure {
     }
 
     private func retireDocument() -> Task<Void, Never> {
-        cancelDataPreview()
-        dataAcceptanceTask?.cancel()
-        dataAcceptanceTask = nil
-        dataAcceptanceID = nil
+        selectionActions = nil
+        dataWork.cancel()
         atlas.retire()
         wiki.reset()
         atlasReturn = nil
@@ -595,28 +663,33 @@ struct DocumentOpenFailure {
 
     var sceneFilter: (@Sendable (BlockPosition) -> Bool)? {
         let isolation = editing?.isolationMask
+        let section = editing?.roomVolumeSection
         let plane = clipMode == .off ? nil : maps.slice
-        guard isolation != nil || plane != nil else { return nil }
+        guard isolation != nil || plane != nil || section != nil else { return nil }
         let axis = BlockAxis.allCases[maps.projection.depthAxis]
         let reverse = maps.projection.reverseDepth
         let layer = clipMode == .layer
         return { p in
             guard isolation?.contains(p) != false else { return false }
+            guard section?.contains(SIMD3(p.x, p.y, p.z)) != false else { return false }
             guard let plane else { return true }
             let value = p[axis]
             return layer ? value == plane : reverse ? value <= plane : value >= plane
         }
     }
 
+    func invalidateSceneInput() { sceneInputRevision &+= 1 }
+
     func freezePointerInput() {
         instanceNavigation.cancel()
         cancelSceneGesture?()
-        sceneInputRevision &+= 1
+        invalidateSceneInput()
         scenePlayer.cancelPicking()
         editing?.selectionModel.picking.cancel()
         entityDrag.cancel()
         entityTransform.freeze()
         editing?.blockTransform.freeze()
+        editing?.cancelGroupMovement()
         clearHover()
         editing?.cancelStroke()
         editing?.placement.freezePlacement()
@@ -642,15 +715,13 @@ struct DocumentOpenFailure {
     }
 
     func releaseInput(preservingPreview: Bool = false) {
-        let proposal = preservingPreview ? editing?.preview : nil
-        let dataDraft = preservingPreview ? editing?.pendingNBTDraft : nil
+        let previewState = preservingPreview ? editing?.previewHistoryState : nil
         let restore = preservingPreview ? entityTransform.checkpoint(in: self) : nil
         pendingCameraTurn = nil
         freezePointerInput()
         if preservingPreview {
             restore?()
-            editing?.preview = proposal
-            editing?.pendingNBTDraft = dataDraft
+            if let previewState { editing?.restorePreviewHistory(previewState) }
         }
         camera.keys.removeAll()
         camera.inputAt = nil
@@ -738,13 +809,15 @@ struct DocumentOpenFailure {
         open(world, region: editing?.structure?.region, paletteIndex: editing?.structure?.paletteIndex ?? 0)
     }
 
-    func chooseWorld() {
+    func chooseWorld(replacing missing: URL? = nil) {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
         panel.directoryURL = WorldLocations.minecraftSaves
         panel.prompt = "Open"
-        panel.message = "Open a Java world folder, level.dat, NBT/SNBT, Sponge, Litematic, Bedrock, or legacy structure."
+        panel.message =
+            missing.map { "\($0.lastPathComponent) is unavailable at \($0.path). Choose its new location or another world." }
+            ?? "Open a Java world folder, level.dat, NBT/SNBT, Sponge, Litematic, Bedrock, or legacy structure."
         Task {
             guard let url = await chooseFile(panel), await confirmClose() else { return }
             open(url)
@@ -885,7 +958,7 @@ struct DocumentOpenFailure {
         mapClick(p, teleport: teleport, exact: known != nil, projection: frame.geometry?.projection ?? .top)
     }
 
-    func mapClick(_ p: BlockPosition, teleport: Bool, exact: Bool, projection: MapProjection) {
+    func mapClick(_ p: BlockPosition, teleport: Bool, exact: Bool, projection: OrthographicProjection) {
         maps.marker = p
         guard let editing else { return }
         maps.cancelPicking()
@@ -918,7 +991,7 @@ struct DocumentOpenFailure {
         }
     }
 
-    private func goToMapPoint(_ point: BlockPosition, exact: Bool, projection: MapProjection) {
+    private func goToMapPoint(_ point: BlockPosition, exact: Bool, projection: OrthographicProjection) {
         var destination = point.vector + SIMD3(0.5, 0, 0.5)
         if exact {
             destination[projection.depthAxis] += projection.reverseDepth ? 2 : -2
@@ -961,10 +1034,12 @@ struct DocumentOpenFailure {
 
     func showWorkspace(_ destination: WorkspaceDestination, tool: PointerTool? = nil, preservingPreview: Bool = false) {
         guard canNavigateWorkspace else { return }
+        if commandContext == .jigsaw, destination != .scene { return }
         if isLocalWorkspace || workshop.isJigsawRoom, case .map = destination { return }
         if isLocalWorkspace || workshop.isJigsawRoom, case .atlas = destination { return }
         if case .atlas = destination {} else { atlas.pause() }
-        replacementShown = false
+        let historyNavigation = destination == .tools(.history) || self.destination == .tools(.history)
+        if !historyNavigation { replacementShown = false }
         cancelDataPreview()
         workspaceRevision &+= 1
         if case .scene = destination {} else { palettePlacement.cancel() }
@@ -973,7 +1048,7 @@ struct DocumentOpenFailure {
             individual.cancel()
         }
         playerData.cancel()
-        releaseInput(preservingPreview: preservingPreview)
+        releaseInput(preservingPreview: preservingPreview || historyNavigation)
         sheet = nil
         maps.cancelPicking()
         maps.shown = false
@@ -981,10 +1056,6 @@ struct DocumentOpenFailure {
         if case .scene = self.destination, let editing { lastSceneTool = editing.brushModel.pointerTool }
         if let tool { lastSceneTool = tool }
         self.destination = destination
-        if case .scene = destination, lastSceneTool != .select { modelStudyShown = false }
-        if case .map = destination { modelStudyShown = false }
-        if case .atlas = destination { modelStudyShown = false }
-        if case .tools = destination { modelStudyShown = false }
         switch destination {
         case .scene:
             editing?.brushModel.pointerTool = lastSceneTool
@@ -1026,7 +1097,7 @@ struct DocumentOpenFailure {
         }
     }
 
-    func openMap(_ projection: MapProjection) {
+    func openMap(_ projection: OrthographicProjection) {
         guard !isLocalWorkspace, !workshop.isJigsawRoom else { return }
         lastMapWasAtlas = false
         showWorkspace(.map(projection))
@@ -1040,17 +1111,14 @@ struct DocumentOpenFailure {
             frame(history.bounds)
             return
         }
-        if modelStudyShown {
-            resetModelStudyView()
-            return
-        }
         if let player = scenePlayer.selected, let position = player.position {
             goToObject(position + SIMD3(0, 0.9, 0), entity: scenePlayer.selectedEntity, playerID: player.id)
             return
         }
         let virtual = editing.virtualStructure.flatMap { value in value.origin.map { value.value.selection(at: $0) } }
         guard
-            let box = editing.preview?.extent ?? virtual ?? editing.selection ?? (editing.structure == nil ? nil : editing.documentBounds)
+            let box = editing.preview?.extent ?? virtual ?? editing.displayedGroup?.bounds ?? editing.selection
+                ?? (editing.structure == nil ? nil : editing.documentBounds)
                 ?? editing.structure?.bounds
         else { return }
         frame(box)
@@ -1093,8 +1161,8 @@ struct DocumentOpenFailure {
     }
 
     private var framingRightInset: CGFloat {
-        guard let overlay = framingSelectionOverlay else { return sceneRightPanelWidth }
-        return max(sceneRightPanelWidth, sceneViewportSize.width - overlay.minX + Appearance.grid * 2)
+        guard let overlay = framingSelectionOverlay else { return 0 }
+        return max(0, sceneViewportSize.width - overlay.minX + Appearance.grid * 2)
     }
 
     private func frame(_ box: BlockSelection, target: Bool = false, playerID: String? = nil) {
@@ -1103,6 +1171,7 @@ struct DocumentOpenFailure {
         let document = editing.document
         let request = editing.selectionRequest
         let visibility = sceneFilter
+        let selectionVersion = editing.selectionModel.targetVersion
         let isolation = editing.isolationMask
         let searchGeneration = editing.search.generation
         let revision = editing.documentRevision
@@ -1112,7 +1181,7 @@ struct DocumentOpenFailure {
         let right = framingRightInset
         guard viewport.width - left - right > 0 else {
             framing.cancel()
-            framingMessage = "Close selection options or hide side panels to frame the selection."
+            framingMessage = "Close tool controls or hide side panels to frame the selection."
             return
         }
         let context = framingContext
@@ -1134,6 +1203,7 @@ struct DocumentOpenFailure {
                 }
                 let currentRevision = await document.revision
                 guard framing.accepts(ticket), self.editing === editing, editing.selectionRequest == request, cameraPresentation == initialCamera,
+                    editing.selectionModel.targetVersion == selectionVersion,
                     playerID == nil || scenePlayer.revision == playerRevision && scenePlayer.selected?.id == playerID,
                     editing.search.generation == searchGeneration, currentRevision == revision, sceneViewportSize == viewport,
                     framingLeftInset == left, framingRightInset == right, framingContext == context,
@@ -1225,7 +1295,7 @@ struct DocumentOpenFailure {
         camera.zoom(around: center, factor: factor, time: time)
     }
 
-    func look(at block: BlockPosition, from projection: MapProjection) {
+    func look(at block: BlockPosition, from projection: OrthographicProjection) {
         var toward = SIMD3<Double>.zero
         toward[projection.depthAxis] = projection.reverseDepth ? 1 : -1
         switch projection {
@@ -1346,19 +1416,32 @@ struct DocumentOpenFailure {
 
     func waitForPlayerGeometry() async { await scenePlayer.waitForGeometry() }
 
-    func pickTarget(_ ray: BlockRay, extending: Bool) {
+    func pickTarget(_ ray: BlockRay, extending: Bool, framing: Bool = false) {
         guard canPickScene, let editing, !editing.busy, editing.brushModel.pointerTool == .select, editing.preview == nil else { return }
         let ray = sceneRay(ray)
+        let input = sceneInputRevision
+        let initialCamera = cameraPresentation
+        let onSelection: (@MainActor () -> Void)?
+        if framing && !extending {
+            onSelection = { [weak self, weak editing] in
+                guard let self, let editing, self.editing === editing, self.canPickScene,
+                    self.sceneInputRevision == input, self.cameraPresentation == initialCamera
+                else { return }
+                self.frameSelection()
+            }
+        } else {
+            onSelection = nil
+        }
         if ray.additionalEntities.isEmpty {
             scenePlayer.clear()
-            editing.pick(ray, extending: extending)
+            editing.pick(ray, extending: extending, onSelection: onSelection)
         } else {
-            scenePlayer.pick(ray, editing: editing, extending: extending)
+            scenePlayer.pick(ray, editing: editing, extending: extending, onSelection: onSelection)
         }
     }
 
     var hasSelection: Bool {
-        editing?.selection != nil || editing?.virtualStructure != nil || scenePlayer.selected != nil
+        editing?.selection != nil || editing?.selectedGroup != nil || editing?.virtualStructure != nil || scenePlayer.selected != nil
     }
 
     func clearSelection() {
@@ -1374,7 +1457,10 @@ struct DocumentOpenFailure {
             entityTransform.cancel(in: self)
             return true
         }
-        guard let editing, editing.preview != nil || editing.brushModel.strokeActive || editing.isStamping || editing.preparing else { return false }
+        guard let editing,
+            editing.preview != nil || editing.preparingGroupMove || editing.brushModel.strokeActive || editing.placement.drawingStructureStroke
+                || editing.preparing
+        else { return false }
         entityDrag.cancel()
         entityTransform.cancel(in: self)
         editing.cancel()
@@ -1421,11 +1507,9 @@ struct DocumentOpenFailure {
     func stop() {
         guard !stopped else { return }
         stopped = true
-        cancelDataPreview()
-        dataAcceptanceTask?.cancel()
-        dataAcceptanceTask = nil
-        dataAcceptanceID = nil
+        dataWork.retire()
         modelPlayback.select(.still)
+        sceneAnimation.reset()
         atlas.retire()
         wiki.retire()
         generation += 1
@@ -1454,11 +1538,7 @@ struct DocumentOpenFailure {
 
     func confirmClose() async -> Bool {
         guard !closing, !exit.busy, !Task.isCancelled else { return false }
-        if editsJigsawPart, application.jigsaw.hasPendingInput {
-            application.jigsaw.report(WorldError.invalid("Apply or discard pending jigsaw fields before closing the part"))
-            showJigsaw()
-            return false
-        }
+        if isJigsawWorkspace { return true }
         guard let editing else { return true }
         let ticket = generation
         await editing.settleCurrentAction()
@@ -1481,7 +1561,7 @@ struct DocumentOpenFailure {
             do {
                 try await editing.validateUnsavedChanges()
                 try await players.saveAll()
-                if editsJigsawPart { try await saveJigsawProjectNow() } else { try await editing.saveUnsavedChanges() }
+                try await editing.saveUnsavedChanges()
                 let unsaved = await editing.needsSaving()
                 return ticket == generation && !closing && !exit.busy && !players.hasUnsavedChanges && !unsaved
             } catch is CancellationError {
@@ -1525,7 +1605,6 @@ struct DocumentOpenFailure {
         await retirement?.value
         await current?.value
         await players.waitForSaving()
-        await releaseJigsawFile()
         guard drainRendering else { return }
         await cache?.flush()
     }
@@ -1543,5 +1622,40 @@ struct DocumentOpenFailure {
         self.player = player
         self.storage = storage
         self.editing = editing
+    }
+}
+
+extension DocumentSession {
+    struct HistoryWorkspace: Equatable {
+        let destination: WorkspaceDestination
+        let tool: PointerTool
+        let panels: Bool
+    }
+    var historyWorkspace: HistoryWorkspace { HistoryWorkspace(destination: destination, tool: lastSceneTool, panels: sidePanelsShown) }
+
+    func restoreHistoryWorkspace(_ value: HistoryWorkspace) {
+        dataWork.preview.cancel()
+        palettePlacement.cancel()
+        playerData.cancel()
+        workspaceRevision &+= 1
+        destination = value.destination
+        lastSceneTool = value.tool
+        sidePanelsShown = value.panels
+        if case .map = destination { maps.shown = true } else { maps.shown = false }
+    }
+
+    func updateDataContext(tab: DataEditorTab? = nil, inventoryKey: String? = nil) {
+        guard case .data(var context) = destination else { return }
+        if let tab { context.tab = tab }
+        if let inventoryKey { context.inventoryKey = inventoryKey }
+        destination = .data(context)
+    }
+
+    func preparePaletteBrowsers() {
+        guard paletteBrowsers.isEmpty else { return }
+        paletteBrowsers = Dictionary(
+            uniqueKeysWithValues: ScenePaletteTab.allCases.map { tab in
+                (tab, ResourceBrowserSession(materials: editing?.exportMaterials, kind: tab.kind.resourceKind, accepts: { tab.accepts($0) }))
+            })
     }
 }

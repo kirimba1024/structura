@@ -1,0 +1,572 @@
+{
+  "date": "2026-11-07",
+  "status": "passed",
+  "working_tree_contains_preexisting_changes": true,
+  "phases": {
+    "data_debug": {
+      "command": "test NBTFieldSessionTests NBTOutlineTests ResourceIconIdentityTests ResourceIconPixelTests NBTTreeEditingTests NBTSectionTests",
+      "pid": 2211,
+      "source_sha256": "451dbc1bc4b3877a2faac9b8cf934a50264a4d56fb9e3bc628f12a853e04752e",
+      "status": "changed",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Meshing/Tests/SavedAnimalPoseTests.swift"
+      ],
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 2218,
+          "seconds": 24.7,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 3009,
+          "seconds": 13.49,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 27,
+            "passedTests": 27,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "current_source_files": {
+        "Modules/UI/DataUI/Sources/ResourceIcon.swift": "c22c8bbab7e76b469d31c464bf8e96d4dcffc37f635d7a243a5cf64a7ab00fbc",
+        "Modules/Shell/Sources/App/WorkspaceView.swift": "67f8dbfeb3e9bbb81d97d05a5ada7a46793f34eb985bfc8430feb419359e3e9e",
+        "Modules/Shell/Tests/ResourceIconIdentityTests.swift": "5f777ff755b20dcdd77d86c60ba5bc06ede3df0fd2c623138718088e5d312d24",
+        "Modules/Features/DataEditing/Sources/NBTFieldSession.swift": "72f824c9fbbb20700ccb1ce4fb7d863f25542baf7540b11cd0d45e9458af5b15",
+        "Modules/UI/DataUI/Sources/NBTOutlineView.swift": "66ff4f420a960851c55920be43be5b0fe34388743e8648ec17a05c6c11a2140d",
+        "Modules/UI/DataUI/Sources/NBTTreePanel.swift": "59e3030d70f88e13667a9372f5df752a8b01fc8f67f665c0bc307866a801481b",
+        "Modules/Shell/Tests/NBTTreeEditingTests.swift": "b815912b344dc6061f7d26a72acf5c0084ba6d83d76dffcbd24ce9a4bab5f50e"
+      },
+      "tested_source_files": {
+        "Modules/UI/DataUI/Sources/ResourceIcon.swift": "c22c8bbab7e76b469d31c464bf8e96d4dcffc37f635d7a243a5cf64a7ab00fbc",
+        "Modules/Shell/Sources/App/WorkspaceView.swift": "67f8dbfeb3e9bbb81d97d05a5ada7a46793f34eb985bfc8430feb419359e3e9e",
+        "Modules/Shell/Tests/ResourceIconIdentityTests.swift": "5f777ff755b20dcdd77d86c60ba5bc06ede3df0fd2c623138718088e5d312d24",
+        "Modules/Features/DataEditing/Sources/NBTFieldSession.swift": "72f824c9fbbb20700ccb1ce4fb7d863f25542baf7540b11cd0d45e9458af5b15",
+        "Modules/UI/DataUI/Sources/NBTOutlineView.swift": "66ff4f420a960851c55920be43be5b0fe34388743e8648ec17a05c6c11a2140d",
+        "Modules/UI/DataUI/Sources/NBTTreePanel.swift": "59e3030d70f88e13667a9372f5df752a8b01fc8f67f665c0bc307866a801481b",
+        "Modules/Shell/Tests/NBTTreeEditingTests.swift": "b815912b344dc6061f7d26a72acf5c0084ba6d83d76dffcbd24ce9a4bab5f50e"
+      },
+      "affected_files_unchanged": true
+    },
+    "data_release": {
+      "command": "test LegacyCorpusAuditTests LegacySchematicEncodingTests LegacyObjectNBTTests NBTFieldSessionTests NBTOutlineTests ResourceIconIdentityTests ResourceIconPixelTests NBTTreeEditingTests NBTSectionTests --configuration Release",
+      "status": "passed",
+      "pid": 15271,
+      "source_sha256": "bd3371e421928f8ca36ccf239e11612b5ad117f37f74c56b807db9917592e21b",
+      "source_changed": null,
+      "changed_files": null,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "started_utc": "20261107T121834.079119Z",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 15279,
+          "seconds": 198.814,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 16264,
+          "seconds": 211.149,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 28,
+            "passedTests": 28,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "transparency_debug": {
+      "command": "test BlendOrderRadixTests SurfaceOrderRenderingTests NativeClipRenderingTests LightingRegressionTests",
+      "status": "passed",
+      "pid": 19182,
+      "source_sha256": "e173485ff56b4d131ed7fa2959254c45fbd17777398fb18526a81e1c69481383",
+      "sources_unchanged": true,
+      "seconds": 40.176,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 19190,
+          "seconds": 39.88,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "map_debug": {
+      "command": "test WorldStoreReuseTests MapCachedTerrainTests MapCartographyTests MapNoticeTests PreviewCommandFailureTests",
+      "status": "passed",
+      "pid": 19654,
+      "source_sha256": "544214e2be8b6dc4c39ae77c13bf34eb92140a5de3c67a2827c5ffeb2b6899e5",
+      "sources_unchanged": true,
+      "seconds": 35.5,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 19662,
+          "seconds": 14.035,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 19,
+            "passedTests": 19,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 19871,
+          "seconds": 21.163,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "placement_history_debug": {
+      "command": "test PlacementIsolationTests EditorInteractionHistoryTests",
+      "status": "passed",
+      "pid": 21865,
+      "source_sha256": "e1135badc4cf475adac6ab55dccb1e056d13bd6acc1d39d2b2e5421242528e5d",
+      "sources_unchanged": true,
+      "seconds": 19.219,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 21873,
+          "seconds": 18.922,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "release_initial": {
+      "command": "test FluidOcclusionTests RuntimeMetricsTests WorldStoreReuseTests MapCachedTerrainTests MapCartographyTests MapNoticeTests PreviewCommandFailureTests BlendOrderRadixTests SurfaceOrderRenderingTests NativeClipRenderingTests LightingRegressionTests PlacementSpaceTests PlacementIsolationTests PlacementPreparationTests ProjectionVolumeTests EditorInteractionHistoryTests TransparencyMeasurementsTests MapSourceAuditTests/testMeasureInitialSideMapStages MemoryLifecycleMeasurementsTests/testTwentyIsolationMapReturnCyclesMeasureTheWholeProcess MemoryLifecycleMeasurementsTests/testTwentyOpenAlternateCancelCyclesReleasePreviousOwners MemoryLifecycleMeasurementsTests/testNativeMapIsolationCycleUsesTheSharedGraphicsPathWithoutChangingTheSource --configuration Release",
+      "status": "failed",
+      "pid": 21973,
+      "source_sha256": "8ef3b4c3c954f8fb52841958054065c60a5adb6545cc2b72e08ad7f5b4017684",
+      "sources_unchanged": true,
+      "seconds": 528.635,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 21983,
+          "seconds": 213.306,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 49,
+            "passedTests": 49,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 22635,
+          "seconds": 314.859,
+          "status": "failed",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 54,
+            "passedTests": 51,
+            "failedTests": 2,
+            "skippedTests": 1,
+            "testFailures": [
+              {
+                "failureText": "failed: caught error: \"invalid(\"Isolation changed its source, history or return camera\")\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 33,
+                "testIdentifierString": "MemoryLifecycleMeasurementsTests/testTwentyIsolationMapReturnCyclesMeasureTheWholeProcess()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/MemoryLifecycleMeasurementsTests/testTwentyIsolationMapReturnCyclesMeasureTheWholeProcess",
+                "testName": "testTwentyIsolationMapReturnCyclesMeasureTheWholeProcess()"
+              },
+              {
+                "failureText": "failed: caught error: \"invalid(\"Undo was lost after Cancel\")\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 34,
+                "testIdentifierString": "MemoryLifecycleMeasurementsTests/testTwentyOpenAlternateCancelCyclesReleasePreviousOwners()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/MemoryLifecycleMeasurementsTests/testTwentyOpenAlternateCancelCyclesReleasePreviousOwners",
+                "testName": "testTwentyOpenAlternateCancelCyclesReleasePreviousOwners()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "memory_and_surface_release": {
+      "command": "test TransparencyMeasurementsTests MemoryLifecycleMeasurementsTests/testTwentyIsolationMapReturnCyclesMeasureTheWholeProcess MemoryLifecycleMeasurementsTests/testTwentyOpenAlternateCancelCyclesReleasePreviousOwners --configuration Release",
+      "status": "passed",
+      "pid": 22948,
+      "source_sha256": "c3d0cd5b23e38946cd085a2787a20c6fd047c520aa7fc808d22d75eac7b399a5",
+      "sources_unchanged": true,
+      "seconds": 150.059,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 22956,
+          "seconds": 149.631,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "structural_asan": {
+      "command": "test NBTTreeEditingTests ResourceIconIdentityTests NBTFieldSessionTests LegacySchematicEncodingTests WorldStoreReuseTests MapCachedTerrainTests PreviewCommandFailureTests SurfaceOrderRenderingTests PlacementIsolationTests PlacementSpaceTests EditorInteractionHistoryTests/testTransformPreviewUsesTheSameHistoryAndSurvivesUndoApply EditorInteractionHistoryTests/testUndoApplyRestoresAnApplicableNBTPreviewWithItsInput MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners MemoryLifecycleMeasurementsTests/testNativeMapIsolationCycleUsesTheSharedGraphicsPathWithoutChangingTheSource --asan",
+      "status": "passed",
+      "pid": 23027,
+      "source_sha256": "c3d0cd5b23e38946cd085a2787a20c6fd047c520aa7fc808d22d75eac7b399a5",
+      "sources_unchanged": true,
+      "seconds": 280.73,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 23038,
+          "seconds": 137.291,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 24230,
+          "seconds": 143.059,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 39,
+            "passedTests": 39,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "crop_and_sort_release": {
+      "command": "test PlacementSpaceTests PlacementIsolationTests BlendOrderRadixTests SurfaceOrderRenderingTests TransparencyMeasurementsTests --configuration Release",
+      "status": "passed",
+      "pid": 24738,
+      "source_sha256": "c98b9dfa0d409ecf5981333772fbde3fc0d6f881e43f394a3f54aa90e6cf58af",
+      "sources_unchanged": true,
+      "seconds": 547.086,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 24748,
+          "seconds": 210.548,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 25438,
+          "seconds": 336.106,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 19,
+            "passedTests": 19,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "final_crop_sort_asan": {
+      "command": "test PlacementSpaceTests PlacementIsolationTests BlendOrderRadixTests SurfaceOrderRenderingTests --asan",
+      "status": "passed",
+      "pid": 25819,
+      "source_sha256": "0865a35ad56ebf4f8ff31b4ab3c42b940a4b0deeeee9d19815394685c9c05f97",
+      "sources_unchanged": true,
+      "seconds": 124.853,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 25827,
+          "seconds": 50.621,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 26428,
+          "seconds": 73.822,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 26625,
+      "source_sha256": "0865a35ad56ebf4f8ff31b4ab3c42b940a4b0deeeee9d19815394685c9c05f97",
+      "sources_unchanged": true,
+      "seconds": 33.911,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 26632,
+          "seconds": 0.032,
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "swift-format",
+          "pid": 26634,
+          "seconds": 9.983,
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "pid": 27043,
+          "seconds": 6.67,
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "pid": 27048,
+          "seconds": 0.196,
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "pid": 27050,
+          "seconds": 16.829,
+          "status": "passed",
+          "tests": null
+        }
+      ]
+    }
+  },
+  "results": {
+    "legacy_corpus": {
+      "input_files": 2884,
+      "translated_before": 1153,
+      "translated_after": 1491,
+      "block_or_format_rejected": 1350,
+      "objects_rejected": 43,
+      "typed_sponge_roundtrip_mismatches": 0,
+      "report": "legacy-corpus-2026-11-07.json"
+    },
+    "memory": {
+      "isolation_cycles": 20,
+      "open_cancel_cycles": 20,
+      "warmups_each": 3,
+      "interval_ms": 10,
+      "report": "memory-lifecycle-2026-11-07.json"
+    },
+    "transparency": {
+      "ice_columns": 1156,
+      "ice_sort_cpu_p95_ms_before": 6.929994,
+      "ice_sort_cpu_p95_ms_after": 5.574378,
+      "extra_resident_bytes": 1442688,
+      "report": "transparency-2026-11-07.json"
+    }
+  },
+  "deferred_by_user_manual_exclusion": [
+    "Minecraft server runtime setup/EULA and real game ticks",
+    "Physical display/input-to-present and artistic review",
+    "Choice and acceptance of a terrain-pod profile and bulk collection preparation"
+  ],
+  "remaining_limits": [
+    "Unknown numeric block/object translations still refuse explicitly; preserved typed NBT is not proof of full legacy item/entity schema migration.",
+    "Arbitrary intersecting transparent polygons and large models crossing column boundaries retain center-sort limitations.",
+    "The two small synthetic memory routes do not close large-world R512 retention or prove an application RSS ceiling."
+  ],
+  "superseded_checks": [
+    {
+      "run": "20261107T124957.531811Z-50410b",
+      "reason": "Two memory tests mixed editor navigation history with document history; corrected document/history-target checks. Surface measurement parameter was not forwarded to XCTest.",
+      "resolved_by": "20261107T130102.048730Z-d3e924"
+    }
+  ],
+  "affected_file_sha256": {
+    "Modules/UI/DataUI/Sources/ResourceIcon.swift": "860e5923bdd689d416c699d47918c24aff40cfadef4bff449f9da58831b20efc",
+    "Modules/Shell/Sources/App/WorkspaceView.swift": "67f8dbfeb3e9bbb81d97d05a5ada7a46793f34eb985bfc8430feb419359e3e9e",
+    "Modules/Shell/Tests/ResourceIconIdentityTests.swift": "5f777ff755b20dcdd77d86c60ba5bc06ede3df0fd2c623138718088e5d312d24",
+    "Modules/Features/DataEditing/Sources/NBTFieldSession.swift": "72f824c9fbbb20700ccb1ce4fb7d863f25542baf7540b11cd0d45e9458af5b15",
+    "Modules/UI/DataUI/Sources/NBTOutlineView.swift": "e20d3a7d005308ae3690462a8554caf507bf6347c57de061335d9038dc2023c5",
+    "Modules/UI/DataUI/Sources/NBTTreePanel.swift": "df073aaee3e88f7abf000e285984d8ff7a91b2630789ef648cfe529a911acf00",
+    "Modules/Shell/Tests/NBTTreeEditingTests.swift": "c85c79dd9fbdd86083e3a9fea78acf979daf2e65d550b9666b9c488147aef54d",
+    "Modules/Engine/Formats/Tests/LegacyCorpusAuditTests.swift": "858b63238abc11970a044d3ccdef4040c979aa299d93a74dd2956dc7c1c43b02",
+    "Modules/Engine/Formats/Sources/LegacySchematic.swift": "90bb55ba16c21dc4cdc9e56a0a4f32af355ab73189462f157ca0b7895a69033d",
+    "Modules/Engine/Formats/Tests/LegacySchematicEncodingTests.swift": "0895116a289babc4f2161e893000bb0ba654bec041eb42e9e2211142f09392ab",
+    "Modules/Engine/Rendering/Sources/BlendPlan.swift": "81c3f125cbe42ad6c9245dcc68083f04f58bd332eb522cafd30bc795f3b1879e",
+    "Modules/Engine/Rendering/Sources/BlendOrder.swift": "c57879db7ac34e40dd84ed46a31645c1c478d90e3001a9fbe15f5eb66f707bc8",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "049a2f446ba2b482d43d97be1b7de3439909a5a3ec7a47387fed3de79b2b1dad",
+    "Modules/Engine/Rendering/Sources/RenderPreview.swift": "a83ed65072ad95bae60559a6c45d08024941414828c345f857568e6eb11c3417",
+    "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "fd7eaf98cdff2d34b8452116a18a8921a6598ca67f15c54631cc5f86de669c40",
+    "Modules/Engine/Meshing/Tests/FluidOcclusionTests.swift": "a8170fb38823728834bb07f41149e458397292b9496a449ee4edf26b870a50f6",
+    "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift": "73b4cc1d051439f3fcc0f43f2d308ad8dd4028857c7325c9b2ed5d6c1efbbdd2",
+    "Modules/Engine/Diagnostics/Sources/RuntimeMetrics.swift": "1437f8b40a596a230072dc223c329c706094806f23916abf7c866f35b58c8021",
+    "Modules/Engine/Diagnostics/Tests/RuntimeMetricsTests.swift": "f728776dcf10a0ff7f822c456511d1420bb4af9d8cfb2e9c800152d42150af22",
+    "Modules/Shell/Sources/App/PerformanceMonitor.swift": "6f782a688c7878e5434b78471253e32dc09dae5ca0bf05633e1026bc4c0680d8",
+    "Modules/Shell/Tests/SurfaceOrderRenderingTests.swift": "3fa9ea05115d48195592db9c16150d5b4615079d536b034a15f53b37a0c8584e",
+    "Modules/Engine/Streaming/Sources/Delivery/MapCachedSurface.swift": "0f92fb751c92be80ca2f2ab98564a8f2a38d141814fd048bc5a20c68e0dca21a",
+    "Modules/Engine/Streaming/Tests/WorldStoreReuseTests.swift": "aea0ca83de2fad07fa5edf13275a6e225d4a1d0c7d0d7c776c16e3ae08ce5b66",
+    "Modules/Engine/Streaming/Tests/MapCachedTerrainTests.swift": "1e5fcc54cce926fb9d22da99e2c1bd8ccb4211e8df3cb686035bda29b57b5c1a",
+    "Modules/Engine/Voxel/Sources/PlacementSpace.swift": "9e3e1ae46151061c4698dbf26fccecc74b3a06c74911cf4758bfadc96ac6ef88",
+    "Modules/Engine/Voxel/Tests/PlacementSpaceTests.swift": "0efa99f40b400b488b33d9de5508f6c6a1898b5d5b4986d244be82e90db3b203",
+    "Modules/Features/Editing/Sources/EditingExports.swift": "7992bf6ab21880d0c72db6d2ca1e67cbf665539dafbce895b12d32262d9db653",
+    "Modules/Features/Editing/Composition/SelectionEditor.swift": "7d4473802543f701a248afa08aaf53b23a7b63185ce6cbdf3f802539df6c4c11",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "15c1b5a71a0095293a37cb731e16af5d873deb49296880a97230ba66f9469602",
+    "Modules/Shell/Tests/PlacementIsolationTests.swift": "14d58507cfdf1a822cb9f93a0563362392f7b945067c4dc2bf908051cfbc8fec",
+    "Modules/Shell/Tests/BlendOrderRadixTests.swift": "e9097e7c4631e8862efcdcf8970c49e1d40fc6fa0fef571fefd7f4dc2e3d3c42",
+    "Modules/Shell/Tests/TransparencyMeasurementsTests.swift": "63ef41fda1111aa699f8ba7843d2377709e25e29fb8405c1078f2d2ebf6d0d54",
+    "Modules/Shell/Tests/MemoryLifecycleMeasurementsTests.swift": "2edd1a0f578890bdcd000e1603029b6d80944b05eb54267a77590fce5d59981e"
+  },
+  "map_stages": {
+    "configuration": "Release",
+    "generated_columns": 1,
+    "new_anvil_decodes": 0,
+    "new_reads": 0,
+    "samples": [
+      {
+        "columns": 1,
+        "projection": "North",
+        "raster_ms": 18.084958312101662,
+        "restore_ms": 0.3065416822209954,
+        "texture_block_builds": 0,
+        "texture_cache_bytes": 0,
+        "texture_cache_hits": 0,
+        "texture_composite_builds": 0,
+        "texture_ms": 0.00037497375160455704,
+        "texture_tiles": 0,
+        "tiled_raster_and_textures_ms": 20.83408331964165
+      },
+      {
+        "columns": 1,
+        "projection": "East",
+        "raster_ms": 18.469000002369285,
+        "restore_ms": 0.28695829678326845,
+        "texture_block_builds": 0,
+        "texture_cache_bytes": 0,
+        "texture_cache_hits": 0,
+        "texture_composite_builds": 0,
+        "texture_ms": 0.00016670674085617065,
+        "texture_tiles": 0,
+        "tiled_raster_and_textures_ms": 21.196666755713522
+      }
+    ],
+    "scope": "Initial R32 side maps after sequential visited-source reads, fresh raster and texture caches; no GPU present or OS cache reset",
+    "visited_reads_and_surface_ms": 0.3921249881386757,
+    "world": "synthetic fixture"
+  },
+  "affected_files_match_final_asan": true,
+  "changed_since_final_release": [
+    "Modules/Shell/Tests/PlacementIsolationTests.swift"
+  ],
+  "production_unchanged_since_final_release": true,
+  "final_source_sha256": "0865a35ad56ebf4f8ff31b4ab3c42b940a4b0deeeee9d19815394685c9c05f97",
+  "artifact_sha256": {
+    "legacy-corpus-2026-11-07.json": "a17179a0cec0243ef89b2aa6dd6e50ffea4a1f36a8f8d1a22fe68f7cd822def3",
+    "memory-lifecycle-2026-11-07.json": "d26136dbe8682e055b3e398be81e1e7d56e2ca92e12e55430fecfa20c4a38c27",
+    "transparency-2026-11-07.json": "cae3a22242b797e8e0e51bc3bfc8c0232637d5586187db087fa3859bac76e796"
+  }
+}

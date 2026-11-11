@@ -411,19 +411,133 @@
 | 0409 | [Преобразования Preview от исходного снимка](0409-baseline-transform-preview.md) | реализовано по поручению пользователя 03.11.2026; общий неизменный снимок |
 | 0410 | [Здоровье новых существ и исходная поза паука](0410-new-creature-health-and-spider-rest-pose.md) | — |
 | 0411 | [Действующие правила и целевые проверки](0411-current-rules-and-targeted-checks.md) | — |
+| 0412 | [Общий режим применения рядом с Save](0412-editor-wide-apply-mode.md) | — |
+| 0413 | [Анимация выбранного существа в общей 3D-сцене](0413-selected-entity-animation-in-scene.md) | — |
 | 0414 | [Порядок BLEND рельефа: расстояние и повторное использование](0414-terrain-blend-order-reuse.md) | — |
 | 0415 | [Один владелец масштаба карты](0415-one-map-zoom-owner.md) | принято 04.11.2026 по MAP04-01; заменяет предел отдаления из 0367. |
 | 0416 | [Одно место для временного состояния карты](0416-one-place-for-map-status.md) | принято 04.11.2026 по MAP04-04 и MAP04-06. |
+| 0417 | [Постоянная загрузка сцены и центрированный HUD наведения](0417-persistent-loading-and-centered-target.md) | — |
+| 0418 | [Повторное использование тайлов атласа после локального Save](0418-atlas-tile-reuse-after-save.md) | — |
+| 0419 | [Неверная форма входных данных не означает пустую структуру](0419-explicit-structure-input-validation.md) | — |
+| 0420 | [Установка каталога экспорта и точные ключи карт](0420-export-publication-and-map-cache-identity.md) | — |
+| 0421 | [Контекст отказа операции сохраняется до завершения](0421-operation-refusal-context.md) | — |
 | 0422 | [Один контекст маршрутизации команд](0422-workspace-command-context.md) | — |
+| 0423 | [Ограниченные смеси Paint сохраняют ручные соединения](0423-bounded-paint-mixtures-and-explicit-connections.md) | — |
 | 0424 | [Явная публикация показанного Preview](0424-explicit-preview-presentation.md) | — |
 | 0425 | [Именованные проходы и источники прозрачности](0425-named-render-passes-and-blend-sources.md) | — |
+| 0426 | [Unicode-синтаксис и смещения в NBT-массивах](0426-unicode-syntax-and-array-offsets.md) | — |
+| 0427 | [Долговечное ядро продукта](0427-durable-product-core.md) | принято направление работы и равноправие двух назначений 06.11.2026; первый блок выполнен по 0431, остальные изменения остаются кандидатами. |
+| 0428 | [локальное устранение подтверждённых дублей](0428-local-duplicate-consolidation.md) | — |
 | 0429 | [игровой каталог и варианты размещённых блоков](0429-shared-resource-catalog.md) | — |
+| 0430 | [Явные данные и границы операций](0430-explicit-tags-motion-and-batch-options.md) | — |
+| 0431 | [Фактический анализ и явная очистка](0431-factual-analysis-and-explicit-cleanup.md) | основной блок реализован и проверен 06.11.2026; дополнительное исправление сохранности NBT ожидает целевой проверки. |
+| 0432 | [Точные группы сущностей](0432-exact-entity-groups.md) | — |
+| 0433 | [Один путь подготовки и показа модели](0433-explicit-render-models.md) | — |
+| 0434 | [Нативные механизмы платформы](0434-native-platform-mechanisms.md) | направление принято; текущие состояния блоков — в \[RAILS06\](../proposals/2026-11-06-platform-rails.md). |
+| 0435 | [Legacy-правка сохраняет свой формат](0435-native-legacy-edit-output.md) | — |
+| 0436 | [Подготовка панелей использует подтверждённые соединения](0436-verified-placement-connections.md) | — |
+| 0437 | [Точная текстовая идентичность NBT](0437-exact-nbt-text.md) | — |
+| 0438 | [общая проверка PNG и запуск Java-извлечений](0438-shared-png-and-java-capture.md) | — |
+| 0439 | [явный выход и сгруппированная справка](0439-clear-exit-and-grouped-controls.md) | — |
+| 0440 | [общий ввод и запуск извлечений профилей блоков](0440-shared-block-profile-capture.md) | — |
+| 0441 | [Только действующие маршруты рабочих документов](0441-current-workspace-routes.md) | — |
+| 0442 | [Состояние взаимодействия редактора](0442-editor-interaction-state.md) | — |
 | 0443 | [Доступный старт Jigsaw и команды графа](0443-unobstructed-jigsaw-start.md) | — |
+| 0444 | [Видимый полёт и доступные подробности](0444-visible-flight-and-accessible-details.md) | — |
+| 0445 | [Непрозрачные и выровненные параметры инструментов](0445-opaque-and-aligned-tool-contexts.md) | — |
+| 0446 | [Дискретные действия редактора в общей истории](0446-discrete-editor-actions-in-history.md) | — |
 | 0447 | [Ввод принадлежит текущему виду сцены](0447-viewport-input-ownership.md) | — |
+| 0448 | [Jigsaw открывает готовую сборку](0448-jigsaw-result-first-workflow.md) | JIG07 реализован и проверен headless; редакторский маршрут заменён решением 0481 от 08.11.2026. |
+| 0449 | [Компактный выбор из двух состояний](0449-compact-binary-mode-controls.md) | — |
+| 0450 | [Одна панель на инструмент](0450-one-panel-per-tool.md) | — |
+| 0451 | [Один список внутри типа ресурса](0451-flat-resource-catalog.md) | — |
 | 0452 | [Устойчивая камера боковых карт](0452-stable-map-navigation.md) | — |
+| 0453 | [Тройной клик в сцене и крупное превью наведения](0453-scene-triple-click-and-hover-preview.md) | — |
+| 0454 | [Общая обвязка задач History](0454-shared-history-task.md) | — |
+| 0455 | [Игровые клипы существ и общий проигрыватель](0455-native-creature-animation-clips.md) | — |
+| 0456 | [Воксельные слои в основной сцене](0456-spatial-volume-layers.md) | — |
+| 0457 | [Пространственные маркеры и отмена незавершённого жеста](0457-entity-markers-and-cancellable-gestures.md) | — |
+| 0458 | [Полное NBT-дерево и явные результаты подготовки иконок](0458-native-nbt-outline-and-icon-admission.md) | — |
+| 0459 | [Парные legacy-блоки и пофайловая проверка коллекции](0459-legacy-pairs-and-recorded-corpus.md) | — |
+| 0460 | [Прозрачность по пространству и общей глубине](0460-column-partitions-and-mixed-blend.md) | — |
+| 0461 | [Чтение колонки без подготовки карты](0461-column-read-without-map-preparation.md) | — |
+| 0462 | [Явное копирование защищённого пространства](0462-explicit-protected-space-copy.md) | — |
+| 0463 | [Цветное заполнение воксельных объёмов](0463-uniform-volume-fog.md) | — |
+| 0464 | [грунт и облегающий купол отдельным крупным блоком](0464-terrain-and-fitted-bubble-plan.md) | — |
+| 0465 | [Границы редактирования, карты и GPU](0465-explicit-feature-and-map-boundaries.md) | — |
+| 0466 | [открытие legacy без потери неизвестных данных](0466-legacy-opening-with-preserved-unknowns.md) | — |
+| 0467 | [Меню выделения рядом с целью](0467-selection-actions-at-target.md) | реализовано; автоматическая приёмка завершена 08.11.2026 после поручения пользователя продолжить работу. |
+| 0468 | [Один владелец версии исходника чанка](0468-single-document-source-digest.md) | — |
+| 0469 | [модели неполных legacy-блоков и порядок расширенных ID](0469-legacy-model-preview-and-id-order.md) | — |
+| 0470 | [Переходы preview и результат Save player](0470-preview-transitions-and-player-save-results.md) | — |
+| 0471 | [Проверки оформления из Xcode](0471-xcode-native-format-checks.md) | — |
+| 0472 | [Явный вызов смены Preview](0472-explicit-preview-calls.md) | — |
+| 0473 | [Сохранённая геометрия display и ошибки превью](0473-display-geometry-and-preview-errors.md) | — |
+| 0474 | [Штатные предупреждения и аудит безопасности](0474-native-warning-and-safety-audit.md) | — |
+| 0476 | [Отдельное создание полной замены сущностей](0476-entity-replacement-construction.md) | — |
+| 0477 | [Удаление прежних входов и неиспользуемого шрифта](0477-retired-entry-points-and-system-fonts.md) | — |
+| 0478 | [Непрерывный zoom локальных карт](0478-continuous-map-zoom.md) | — |
+| 0479 | [Частота показа и FPS по режимам](0479-frame-cadence-and-fps.md) | — |
+| 0480 | [Приоритет экрана и ранний переход в Atlas](0480-atlas-viewport-priority-and-early-navigation.md) | — |
+| 0481 | [Jigsaw — просмотр и генерация вариантов](0481-jigsaw-viewer-and-variations.md) | продуктовая граница принята пользователем 08.11.2026; JIG08-01…04 приняты в Debug/Release. Игровая часть JIG08-05 проверена отдельно, приёмка живого окна остаётся открытой. |
+| 0482 | [Контекст задачи и действующие UI-каноны](0482-task-context-and-ui-canons.md) | принято 08.11.2026 по просьбе пользователя уменьшить повторение предпочтений в новых контекстах. |
+| 0483 | [Содержимое Paint и законченный жест](0483-paint-content-and-completed-gestures.md) | реализовано; принято пользователем 08.11.2026. |
+| 0484 | [Единые команды боковых миникарт](0484-sidebar-map-control-alignment.md) | — |
+| 0485 | [Постоянные боковые карты как часть рабочего места](0485-persistent-immersive-side-maps.md) | принято пользователем 08.11.2026. |
+| 0486 | [Быстрое освоение и практическая польза](0486-easy-to-learn-and-useful.md) | принято пользователем 08.11.2026. |
+| 0487 | [Компактные рабочие контексты](0487-compact-workspace-contexts.md) | реализовано; автоматическая приёмка завершена 08.11.2026. |
+| 0488 | [генераторы грунта и облегающего купола](0488-ground-and-fitted-dome.md) | — |
+| 0489 | [Закрепление и подгонка копии в Preview](0489-pinned-copy-preview.md) | — |
+| 0490 | [Точная цель NBT и форма удаления сущностей](0490-exact-nbt-target-and-entity-removal-shape.md) | — |
+| 0491 | [Apply без ожидания GPU-preview и следующие мазки](0491-apply-independent-of-preview-and-queued-gestures.md) | принято 09.11.2026 — R1 закрыт в автоматическом headless/offscreen-охвате. |
+| 0492 | [NBT принадлежит сеансу, постоянные разделы — Section](0492-session-owned-nbt-and-native-sections.md) | — |
+| 0494 | [Понятный отказ открытия и различимые команды](0494-readable-open-failures-and-command-symbols.md) | — |
+| 0495 | [Свет соседей, тики жидкости и движение выбранных объектов](0495-game-updates-and-object-motion.md) | — |
+| 0496 | [Граница точного разбиения прозрачных поверхностей](0496-bounded-transparent-partition-experiment.md) | — |
+| 0497 | [Устойчивые ссылки на файлы в настройках](0497-persistent-file-bookmarks.md) | — |
+| 0498 | [Согласованные колонки у DocumentView](0498-document-column-state-owner.md) | — |
+| 0499 | [Лава и текущие жидкости: готовность серверной сверки](0499-fluid-oracle-readiness.md) | — |
+| 0500 | [Общий plain text и форматированный display](0500-plain-and-styled-text-components.md) | — |
+| 0501 | [Проверяемое построение Material Replace](0501-validated-material-replacement-input.md) | — |
 | 0502 | [Системные подсказки обычных контролов](0502-native-control-tooltips.md) | принято; \[целевые проверки\](../../measurements/native-help-2026-11-11.json). |
+| 0503 | [Все уровни воды и лавы в ограниченном corpus](0503-complete-fluid-level-corpus.md) | — |
+| 0504 | [Серверная сверка Nether и End](0504-native-dimension-semantics.md) | — |
+| 0505 | [Предупреждения эталона входят в общий результат](0505-reference-server-warning-status.md) | — |
 | 0506 | [Общие команды в системном toolbar](0506-native-workspace-toolbar.md) | принято; \[текущие проверки и снимок\](../../measurements/native-toolbar-2026-11-11.json). |
+| 0507 | [Постоянная правая колонка в системном split view](0507-native-workspace-pane.md) | принято и закрыто в автоматическом охвате выбранного \[0434\](0434-native-platform-mechanisms.md), RAILS06-08. |
+| 0508 | [Цена переполнения кэшей на горячем наборе](0508-measured-cache-overflow.md) | исходный замер RAILS06-11 закрыт без изменения кэшей; Release и общий quick пройдены. |
+| 0509 | [Цена вращающегося превью и изменение Reduce Motion](0509-catalog-preview-cost-and-motion.md) | RAILS06-10 закрыт сравнением без GPU-миграции; Reduce Motion исправлен и проверен. |
+| 0510 | [Vanilla-растения на известных опорах](0510-native-plants-on-known-supports.md) | закрыт автоматический охват 32 случаев на допустимых опорах 1.21.1; native-сравнение и общий quick пройдены. |
+| 0511 | [Paint культур требует известную farmland](0511-paint-crops-on-known-farmland.md) | исправлено; Debug/Release, целевой ASan и native-регрессия прошли. |
+| 0512 | [Конфликтующие источники правки отклоняются до I/O](0512-conflicting-edit-sources-before-io.md) | исправлено; целевые Debug/Release прошли по 38 проверок. |
+| 0513 | [Именованные этапы выделения и направляющих](0513-selection-and-guide-encoding-stages.md) | перенос принят; Debug — 5/5, Release — 8/8, все 24 кадра побайтно одинаковы. |
+| 0514 | [Сборкой тайлов карты владеет MapsCore](0514-map-tile-assembly-owner.md) | перенос выполнен; Debug/Release — по 56 успешных проверок из 58, |
+| 0515 | [Цена частичного обновления карты: ограниченный замер](0515-bounded-map-tile-update-cost.md) | существующий Release-замер прошёл 1/1; производственный код не изменён. |
+| 0516 | [Градиент карты вычисляется только для Slope и Relief](0516-map-colors-only-compute-needed-gradient.md) | исправление принято; Debug — 10/10, Release — 11/11 и отдельный замер 1/1. |
+| 0517 | [Ручной Paint nether wart требует известную soul sand](0517-nether-wart-needs-known-soul-sand.md) | принято; Debug/Release и native-регрессия пройдены. |
+| 0518 | [Один источник патчей сущностей в RegionEdit](0518-one-scope-for-entity-patches.md) | принято; Debug/Release прошли по 30 проверок без пропусков. |
+| 0519 | [Показ превью запрашивает одно обновление](0519-one-refresh-when-revealing-preview.md) | принято; Debug/Release — по 21 успешной проверке без пропусков. |
+| 0520 | [Перенос подготовки GPU-маркеров отклонён](0520-stroke-geometry-preparation-stage.md) | эксперимент отклонён; renderer восстановлен, Release-контроль прошёл 3/3. |
+| 0521 | [Готовое содержимое ожидает событие layout](0521-ready-layout-uses-event-before-callback.md) | принято в указанной области; Debug/Release прошли по 8 проверок. |
+| 0522 | [Неверный запрос автосвязей отклоняется до чтения мира](0522-automatic-connections-before-source-reads.md) | принято; Debug/Release прошли по 59 проверок без пропусков. |
+| 0523 | [Адреса патчей сущностей входят в область правки](0523-entity-patch-columns-inside-edit-bounds.md) | принято; Debug/Release — по 82 пакетных и 13 интеграционных проверок. |
+| 0524 | [Почвы sweet berry bush проверены vanilla 1.21.1](0524-native-sweet-berry-soils.md) | принято в указанной области; native-проверка и общий quick пройдены. |
+| 0525 | [Ручной Paint sweet berry bush требует известную почву](0525-sweet-berry-paint-on-known-soil.md) | принято; Debug/Release и native-регрессия пройдены. |
+| 0526 | [Ручной Paint наземных растений требует известную почву](0526-ground-plants-need-known-soil.md) | принято; Debug/Release и оба native-сценария пройдены. |
+| 0527 | [Idle спящей лисы следует клиенту 1.21.1](0527-native-sleeping-fox-idle.md) | принято; native, Debug/Release, offscreen и ограниченный замер пройдены. |
+| 0528 | [Почва стеблей, dead bush и wither rose проверяется перед Paint](0528-known-soil-for-stems-and-special-flowers.md) | принято; Debug/Release и оба native-сценария пройдены. |
+| 0529 | [Снятие почвы удаляет зависимое одно-клеточное растение тем же Undo](0529-remove-unsupported-single-cell-plants.md) | native 45/45 и узкий Debug 4/4 пройдены; итоговые проверки выполняются. |
+| 0530 | [Зависимые пары растений, propagule и игровая проверка роста](0530-paired-plant-supports-and-native-growth.md) | принято в указанной области; Debug/Release, native и узкий ASan пройдены. |
+| 0531 | [Изменённые тайлы проходят через сборку карты до GPU](0531-versioned-map-tiles-through-gpu.md) | принято; целевые Debug/Release, GPU-readback и узкий ASan пройдены. |
+| 0532 | [Уточнения RegionEdit проверяются до I/O, Move игрока принадлежит сеансу](0532-edit-inputs-and-player-operation-owner.md) | принято; целевые Debug/Release и узкий ASan lifetime пройдены. |
+| 0533 | [Погода и захват кадра имеют явные этапы](0533-weather-and-capture-frame-stages.md) | принято; Debug/Release и ASan пройдены, 24 кадра побайтно одинаковы. |
+| 0534 | [Геометрия блока получает проверенный каталог материалов](0534-prepared-block-catalog-for-geometry.md) | принято в указанной области; целевые Debug/Release и узкий ASan пройдены. |
+| 0535 | [Analyze и Surface используют проверенный каталог](0535-prepared-catalog-for-analysis-and-surface.md) | принято в указанной области; целевые Debug/Release и узкий ASan пройдены. |
+| 0536 | [Шаблон блока сохраняет причину отказа каталога](0536-prepared-catalog-for-individual-templates.md) | принято в указанной области; целевые Debug/Release и узкий ASan пройдены. |
+| 0537 | [Подготовка входов правки до чтения источников](0537-edit-input-preparation-before-source-reads.md) | принято в указанной области; целевые Debug/Release и узкий ASan пройдены. |
+| 0538 | [Shutdown дожидается принятого Save игрока](0538-shutdown-waits-for-accepted-player-saves.md) | принято; итог проверки — \[отчёт\](../../measurements/document-shutdown-2026-11-10.json). |
 | 0539 | [Компактный Paint и обычная структура Isolate](0539-compact-paint-and-schematic-isolate.md) | целевой контракт принят; реализация и приёмка — в \[очереди исправлений\](../research/2026-11-10-live-editor-fixes.md). |
+| 0540 | [Перенос сущности расширяет схематик вместе с данными](0540-entity-transforms-grow-schematic-extents.md) | принято; итог проверки — \[отчёт\](../../measurements/isolate-entity-growth-2026-11-10.json). |
 | 0541 | [Захват Isolate проверяет ввод, а не загрузку чистого инспектора](0541-isolate-captured-input-freshness.md) | принято; проверки — \[отчёт\](../../measurements/isolate-capture-freshness-2026-11-10.json). |
 | 0542 | [Принятый Erase сохраняет контур удаления до установки мешей](0542-erase-keeps-removal-feedback-until-mesh-install.md) | принято; целевая CPU/GPU-проверка пройдена; \[результат\](../../measurements/erase-pending-feedback-2026-11-11.json). |
 | 0543 | [Terrain следует слою первого попадания](0543-terrain-follows-the-pointed-layer.md) | принято; \[результаты\](../../measurements/terrain-local-layer-2026-11-11.json). |
@@ -431,3 +545,6 @@
 | 0545 | [Граница схематика и показ расширения](0545-schematic-bounds-and-growth-preview.md) | принято; \[проверки и границы охвата\](../../measurements/schematic-boundaries-2026-11-11.json). |
 | 0546 | [Начальное рабочее пространство Isolate](0546-minimum-isolate-workspace.md) | принято; \[проверки и границы охвата\](../../measurements/minimum-isolate-workspace-2026-11-11.json). |
 | 0547 | [Инкрементальные проверки без обычного Release](0547-incremental-checks-without-routine-release.md) | принято. |
+| 0548 | [Предсказуемые панели и простой ввод](0548-predictable-tool-panels-and-simple-input.md) | требования пользователя приняты; аудит не означает завершённую реализацию. |
+| 0549 | [Значения NBT-команды отделены от живого ввода](0549-value-snapshots-for-nbt-commands.md) | принято; код подготовлен, общий прогон ожидается. |
+| 0550 | [Подготовленная классификация сохраняет текущего владельца](0550-prepared-classification-keeps-current-owner.md) | оценка AUD11-12 завершена; перенос не выбран. |

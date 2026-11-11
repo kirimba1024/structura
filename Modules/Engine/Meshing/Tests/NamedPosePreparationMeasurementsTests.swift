@@ -22,15 +22,20 @@ final class NamedPosePreparationMeasurementsTests: XCTestCase {
                     "id": .string("minecraft:" + name), "UUID": .ints([1, 2, 3, Int32(index)]),
                     "Pos": .list(type: 6, [.double(Double(index % 8) + 0.5), .double(0), .double(Double(index / 8) + 0.5)]),
                 ]
-                if named { fields["CustomName"] = .string("{\"text\":\"Dinnerbone\"}") }
-                else if kind.hasSuffix("-other") { fields["CustomName"] = .string("\"Normal\"") }
+                if named {
+                    fields["CustomName"] = .string("{\"text\":\"Dinnerbone\"}")
+                } else if kind.hasSuffix("-other") {
+                    fields["CustomName"] = .string("\"Normal\"")
+                }
                 return try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(fields)])).first)
             }
             let column = ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: entities)
-            let empty = TerrainPacket(address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 16, sourceFingerprint: 0, approximateStates: [])
+            let empty = TerrainPacket(
+                address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 16, sourceFingerprint: 0, approximateStates: [])
             var result = try mesher.attach(to: empty, column: column)
             result = try mesher.attach(to: empty, column: column)
-            var samples: [Double] = [], checksum: UInt64 = 0
+            var samples: [Double] = []
+            var checksum: UInt64 = 0
             for _ in 0..<7 {
                 let start = ProcessInfo.processInfo.systemUptime
                 for _ in 0..<8 {

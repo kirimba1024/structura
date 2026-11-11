@@ -1,121 +1,155 @@
 import WorldModel
 
 package enum NBTTypePreservation {
-    package static func restore(_ input: NBT,from original: NBT) throws -> NBT {
-        var current: (NBT,NBT?,NBTListKind)? = (input,original,.ordered),value: NBT?,stack: [NBTTypeFrame] = []
+    package static func restore(_ input: NBT, from original: NBT) throws -> NBT {
+        var current: (NBT, NBT?, NBTListKind)? = (input, original, .ordered)
+        var value: NBT?
+        var stack: [NBTTypeFrame] = []
         while true {
-            if let (node,original,kind) = current {
-                if case .list(_,let items) = node,items.isEmpty,case .list(let tag,_)? = original {
-                    value = .list(type: tag,[])
-                } else if let original,let frame = try NBTTypeFrame(node,original: original,kind: kind) {
-                    if let next = frame.next() { stack.append(frame); current = next; continue }
+            if let (node, original, kind) = current {
+                if case .list(_, let items) = node, items.isEmpty, case .list(let tag, _)? = original {
+                    value = .list(type: tag, [])
+                } else if let original, let frame = try NBTTypeFrame(node, original: original, kind: kind) {
+                    if let next = frame.next() {
+                        stack.append(frame)
+                        current = next
+                        continue
+                    }
                     value = frame.result()
-                } else { value = node }
+                } else {
+                    value = node
+                }
                 current = nil
             }
             guard let result = value else { return input }
             guard let frame = stack.last else { return result }
             frame.accept(result)
-            if let next = frame.next() { current = next; value = nil }
-            else { stack.removeLast(); value = frame.result() }
+            if let next = frame.next() {
+                current = next
+                value = nil
+            } else {
+                stack.removeLast()
+                value = frame.result()
+            }
         }
     }
 }
 
-private enum NBTListKind { case ordered,inventory,entities }
+private enum NBTListKind { case ordered, inventory, entities }
 
 private final class NBTTypeFrame {
     private var cursor: NBTChildCursor
     private let compound: Bool
-    private let previousFields: [String:NBT]
+    private let previousFields: NBTCompound
     private let previousItems: [NBT]
-    private let slots: [Int:NBT]?
+    private let slots: [Int: NBT]?
     private let entitySources: [NBT?]?
     private let tag: UInt8
     private var name: String?
-    private var fields: [String:NBT] = [:]
+    private var fields = NBTCompound()
     private var items: [NBT] = []
 
-    init?(_ value: NBT,original: NBT,kind: NBTListKind) throws {
-        cursor = NBTChildCursor(value,depth: 0)
-        switch (value,original) {
-        case (.compound,.compound(let old)):
-            compound = true; previousFields = old; previousItems = []; slots = nil; entitySources = nil; tag = 0
-        case (.list(let type,let values),.list(let oldType,let old)):
-            compound = false; previousFields = [:]; previousItems = old; tag = values.first?.tag ?? oldType
+    init?(_ value: NBT, original: NBT, kind: NBTListKind) throws {
+        cursor = NBTChildCursor(value, depth: 0)
+        switch (value, original) {
+        case (.compound, .compound(let old)):
+            compound = true
+            previousFields = old
+            previousItems = []
+            slots = nil
+            entitySources = nil
+            tag = 0
+        case (.list(let type, let values), .list(let oldType, let old)):
+            compound = false
+            previousFields = NBTCompound()
+            previousItems = old
+            tag = values.first?.tag ?? oldType
             let inventory = kind == .inventory
             let keys = inventory && type == 10 && oldType == 10 ? values.compactMap { $0["Slot"]?.integer } : []
             let oldKeys = keys.count == values.count ? old.compactMap { $0["Slot"]?.integer } : []
-            if inventory,type == 10,oldType == 10,keys.count == values.count,oldKeys.count == old.count,
-               Set(keys).count == keys.count,Set(oldKeys).count == oldKeys.count {
-                slots = Dictionary(uniqueKeysWithValues: zip(oldKeys,old))
-            } else { slots = nil }
-            entitySources = kind == .entities && type == 10 && oldType == 10 ? try Self.matchEntities(values,old: old) : nil
+            if inventory, type == 10, oldType == 10, keys.count == values.count, oldKeys.count == old.count,
+                Set(keys).count == keys.count, Set(oldKeys).count == oldKeys.count
+            {
+                slots = Dictionary(uniqueKeysWithValues: zip(oldKeys, old))
+            } else {
+                slots = nil
+            }
+            entitySources = kind == .entities && type == 10 && oldType == 10 ? try Self.matchEntities(values, old: old) : nil
             items.reserveCapacity(values.count)
         default: return nil
         }
     }
 
-    func next() -> (NBT,NBT?,NBTListKind)? {
+    func next() -> (NBT, NBT?, NBTListKind)? {
         let index = cursor.index
-        guard let (name,value) = cursor.next() else { return nil }
+        guard let (name, value) = cursor.next() else { return nil }
         self.name = name
         if let name {
-            let kind: NBTListKind = ["Items","Inventory","EnderItems"].contains(name) ? .inventory : ["Entities","Passengers"].contains(name) ? .entities : .ordered
-            return (value,previousFields[name],kind)
+            let kind: NBTListKind =
+                ["Items", "Inventory", "EnderItems"].contains(name) ? .inventory : ["Entities", "Passengers"].contains(name) ? .entities : .ordered
+            return (value, previousFields[name], kind)
         }
-        if let slots { return (value,value["Slot"]?.integer.flatMap { slots[$0] },.ordered) }
-        if let entitySources { return (value,entitySources[index],.ordered) }
-        return (value,index < previousItems.count ? previousItems[index] : nil,.ordered)
+        if let slots { return (value, value["Slot"]?.integer.flatMap { slots[$0] }, .ordered) }
+        if let entitySources { return (value, entitySources[index], .ordered) }
+        return (value, index < previousItems.count ? previousItems[index] : nil, .ordered)
     }
 
     func accept(_ value: NBT) {
         if let name { fields[name] = value } else { items.append(value) }
     }
 
-    func result() -> NBT { compound ? .compound(fields) : .list(type: tag,items) }
+    func result() -> NBT { compound ? .compound(fields) : .list(type: tag, items) }
 
     private enum EntityKey: Hashable {
         case uuid(EntityIdentity)
-        case location(String,SIMD3<Double>)
+        case location(String, SIMD3<Double>)
         case kind(String)
     }
 
-    private static func matchEntities(_ values: [NBT],old: [NBT]) throws -> [NBT?] {
+    private static func matchEntities(_ values: [NBT], old: [NBT]) throws -> [NBT?] {
         func keys(_ value: NBT) -> [EntityKey] {
             if let identity = EntityIdentity(value) { return [.uuid(identity)] }
             guard let name = value["id"]?.text else { return [] }
             var keys: [EntityKey] = [.kind(name)]
-            if let position = try? EntityTree.position(value) { keys.insert(.location(name,position),at: 0) }
+            if let position = try? EntityTree.position(value) { keys.insert(.location(name, position), at: 0) }
             return keys
         }
-        let previous = old.map(keys),current = values.map(keys)
-        var sources: [EntityKey:[Int]] = [:],counts: [EntityKey:Int] = [:]
-        for (index,keys) in previous.enumerated() { for key in keys { sources[key,default: []].append(index) } }
-        for keys in current { for key in keys { counts[key,default: 0] += 1 } }
-        var unchanged: Bool?,typed: Bool?
+        let previous = old.map(keys)
+        let current = values.map(keys)
+        var sources: [EntityKey: [Int]] = [:]
+        var counts: [EntityKey: Int] = [:]
+        for (index, keys) in previous.enumerated() { for key in keys { sources[key, default: []].append(index) } }
+        for keys in current { for key in keys { counts[key, default: 0] += 1 } }
+        var unchanged: Bool?
+        var typed: Bool?
         return try values.indices.map { index in
             for key in current[index] {
-                if case .kind = key,values.count != 1 || old.count != 1 { continue }
-                if counts[key] == 1,let matches = sources[key],matches.count == 1 { return old[matches[0]] }
+                if case .kind = key, values.count != 1 || old.count != 1 { continue }
+                if counts[key] == 1, let matches = sources[key], matches.count == 1 { return old[matches[0]] }
             }
-            if let identity = EntityIdentity(values[index]),counts[.uuid(identity)] == 1,(sources[.uuid(identity)]?.count ?? 0) == 0 { return nil }
-            if !current[index].isEmpty,current[index].allSatisfy({ sources[$0] == nil }) { return nil }
-            if unchanged == nil { unchanged = try SNBT.encode(.list(type: 10,values)) == SNBT.encode(.list(type: 10,old)) }
+            if let identity = EntityIdentity(values[index]), counts[.uuid(identity)] == 1, (sources[.uuid(identity)]?.count ?? 0) == 0 { return nil }
+            if !current[index].isEmpty, current[index].allSatisfy({ sources[$0] == nil }) { return nil }
+            if unchanged == nil { unchanged = try SNBT.encode(.list(type: 10, values)) == SNBT.encode(.list(type: 10, old)) }
             if unchanged == true { return old[index] }
             if typed == nil { typed = old.contains(where: hasTypedEmptyLists) }
-            guard typed != true else { throw WorldError.invalid("Cannot preserve empty NBT list types after ambiguous entity changes. Keep unique UUIDs or review the typed fields before applying.") }
+            guard typed != true else {
+                throw WorldError.invalid(
+                    "Cannot preserve empty NBT list types after ambiguous entity changes. Keep unique UUIDs or review the typed fields before applying.")
+            }
             return nil
         }
     }
 
     private static func hasTypedEmptyLists(_ value: NBT) -> Bool {
-        var stack = [NBTChildCursor(value,depth: 0)]
+        var stack = [NBTChildCursor(value, depth: 0)]
         while !stack.isEmpty {
-            guard let (_,node) = stack[stack.count-1].next() else { stack.removeLast(); continue }
-            if case .list(let type,let values) = node,values.isEmpty,type != 0 { return true }
+            guard let (_, node) = stack[stack.count - 1].next() else {
+                stack.removeLast()
+                continue
+            }
+            if case .list(let type, let values) = node, values.isEmpty, type != 0 { return true }
             switch node {
-            case .compound,.list: stack.append(NBTChildCursor(node,depth: stack.count))
+            case .compound, .list: stack.append(NBTChildCursor(node, depth: stack.count))
             default: break
             }
         }

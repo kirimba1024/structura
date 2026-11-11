@@ -61,6 +61,10 @@ def forbidden_targets(owner, targets):
         forbidden.update(NUMERIC | {"FileIO", "Document", "WorldFiles", "Streaming", "Diagnostics", "Rendering"})
     if owner in NUMERIC:
         forbidden.update({"FileIO", "Concurrency", "Document", "WorldFiles", "Streaming", "Diagnostics", "Rendering"})
+    if owner == "Meshing":
+        forbidden.add("MapsCore")
+    if owner == "AtlasCore":
+        forbidden.update({"MapsCore", "Maps", "Streaming"})
     if owner == "Document":
         forbidden.update({"FileIO", "Assets", "WorldFiles", "Streaming", "Diagnostics", "Rendering"})
     if owner == "WorldFiles":
@@ -72,7 +76,9 @@ def forbidden_targets(owner, targets):
     if owner == "Batch":
         forbidden.add("Rendering")
     if owner == "Editing":
-        forbidden.update({"DataUI", "PixelUI"})
+        forbidden.update({"DataUI", "PixelUI", "Rendering"})
+    if owner == "Inspection":
+        forbidden.add("Rendering")
     return forbidden
 
 DECLARATION = re.compile(r"^(?:@\w+(?:\([^\n]*\))?\s+)*(?:(?:final|private|fileprivate|public|internal|package|open|nonisolated|indirect|distributed)\s+)*(?:struct|class|enum|actor|protocol|typealias|func)\s+(\w+)", re.MULTILINE)
@@ -229,10 +235,7 @@ def violations(sources, baseline=None, targets=None, root=ROOT):
             dialogs = sorted(set(re.findall(r"\b(?:NSOpenPanel|NSSavePanel|FormatSavePanel|DialogPresenter)\b", code)))
             if dialogs:
                 problems.append(f"{path}: native file choices belong to Shell composition: {', '.join(dialogs)}")
-            native = sorted(set(item["imports"]).intersection({"AppKit", "SwiftUI", "UIKit"}))
-            if native:
-                problems.append(f"{path}: native views belong to Shell composition: {', '.join(native)}")
-        headless = targets[owner]["path"].startswith("Engine/") and owner != "Rendering" or owner == "Batch"
+        headless = targets[owner]["path"].startswith("Engine/") and owner != "Rendering" or owner in {"Batch", "Editing", "Inspection"}
         if headless and item["imports"]:
             problems.append(f"{path} imports UI/GPU modules: {', '.join(item['imports'])}")
         forbidden = forbidden_targets(owner, targets)
@@ -336,7 +339,7 @@ def typecheck():
             inputs = [str(path) for path in sources]
             if any("Bundle.module" in path.read_text() or ".module" in path.read_text() for path in sources):
                 inputs.append(str(resource_interface))
-            result = subprocess.run(["xcrun", "swiftc", "-emit-module", "-parse-as-library", "-swift-version", "6",
+            result = subprocess.run(["xcrun", "swiftc", "-emit-module", "-parse-as-library", "-swift-version", "6", "-warnings-as-errors",
                                      "-module-name", module, "-package-name", "modules", "-I", str(modules),
                                      "-I", str(ENGINE / "RenderStyle/include"),
                                      "-module-cache-path", temporary + "/cache", "-emit-module-path", str(modules / (module + ".swiftmodule")),

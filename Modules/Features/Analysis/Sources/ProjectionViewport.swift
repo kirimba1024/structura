@@ -14,19 +14,21 @@ package struct ProjectionViewport: Equatable, Sendable {
 
     package init() {}
 
-    package func point(_ position: BlockPosition,view: ProjectionView,in viewport: SIMD2<Double>) -> SIMD2<Double>? {
+    package func point(_ position: BlockPosition, view: ProjectionView, in viewport: SIMD2<Double>) -> SIMD2<Double>? {
         let coordinate = view.geometry.coordinate(position)
-        guard (0..<view.geometry.width).contains(coordinate.x),(0..<view.geometry.height).contains(coordinate.y),
-              (0..<view.geometry.depth).contains(coordinate.z) else { return nil }
-        let rect = imageRect(image: SIMD2(view.pixelWidth,view.pixelHeight),in: viewport)
-        guard rect.size.x > 0,rect.size.y > 0 else { return nil }
-        let unit = (SIMD2(Double(coordinate.x),Double(coordinate.y))+0.5)/SIMD2(Double(view.geometry.width),Double(view.geometry.height))
-        return rect.origin+unit*rect.size
+        guard (0..<view.geometry.width).contains(coordinate.x), (0..<view.geometry.height).contains(coordinate.y),
+            (0..<view.geometry.depth).contains(coordinate.z)
+        else { return nil }
+        let rect = imageRect(image: SIMD2(view.pixelWidth, view.pixelHeight), in: viewport)
+        guard rect.size.x > 0, rect.size.y > 0 else { return nil }
+        let unit = (SIMD2(Double(coordinate.x), Double(coordinate.y)) + 0.5) / SIMD2(Double(view.geometry.width), Double(view.geometry.height))
+        return rect.origin + unit * rect.size
     }
 
     package func imageRect(image: SIMD2<Int>, in viewport: SIMD2<Double>) -> Rect {
         guard image.x > 0, image.y > 0, viewport.x > 0, viewport.y > 0,
-            viewport.x.isFinite, viewport.y.isFinite else { return Rect(origin: .zero, size: .zero) }
+            viewport.x.isFinite, viewport.y.isFinite
+        else { return Rect(origin: .zero, size: .zero) }
         let dimensions = SIMD2<Double>(Double(image.x), Double(image.y))
         let fitted = min(viewport.x / dimensions.x, viewport.y / dimensions.y)
         let scale = (fitted >= 1 ? floor(fitted) : fitted) * zoom

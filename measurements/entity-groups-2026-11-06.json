@@ -1,0 +1,298 @@
+{
+  "date": "2026-11-06",
+  "status": "passed",
+  "scope": "Exact entity groups from Search and Shift selection; bounded whole-block movement and deletion with existing Preview/Immediate, one Undo and explicit Save",
+  "limits": [
+    "At most 32 root entities; vehicles include passengers",
+    "Group Copy, Rotate and shared property forms are outside this block",
+    "Offscreen UI checks do not validate native mouse or focus interaction"
+  ],
+  "initial_validation": {
+    "command": "entity-groups: targeted Debug/Release + quick",
+    "status": "failed",
+    "pid": 61149,
+    "head": "a926caebe3fb06a8fdc626871508f827017f6b61",
+    "source_sha256": "4406dc663dfab4fe207971d20a651ce9e66dbe897b2e59c60b02989a675d0654",
+    "sources_unchanged": true,
+    "seconds": 35.988,
+    "run": "20261106T115812.154196Z-402875",
+    "steps": [
+      {
+        "name": "debug-tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261106T115812.154196Z-402875/debug.xcresult",
+          "-only-testing:StructuraTests/DocumentHistoryTests",
+          "-only-testing:StructuraTests/DocumentTests",
+          "-only-testing:StructuraTests/EntityEditingTests",
+          "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+          "-only-testing:StructuraTests/EntityLightingPreservationTests",
+          "-only-testing:StructuraTests/EntitySelectionTests",
+          "-only-testing:StructuraTests/HistoryInspectionTests",
+          "-only-testing:StructuraTests/SaveRetryTests",
+          "-only-testing:StructuraTests/SaveTests",
+          "-only-testing:StructuraTests/ScenePlayerSelectionTests",
+          "-only-testing:StructuraTests/SearchCancellationTests",
+          "-only-testing:StructuraTests/SearchWorkspaceTests",
+          "test"
+        ],
+        "pid": 64903,
+        "status": "failed",
+        "seconds": 35.549,
+        "log": "<PROJECT>/build/dev/runs/20261106T115812.154196Z-402875/debug-tests.log",
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 69,
+          "passedTests": 66,
+          "failedTests": 3,
+          "skippedTests": 0
+        },
+        "failures": [
+          "EntitySelectionTests/testCoincidentGrassSidesMatchASingleVisibleFaceFromBothDirections()",
+          "DocumentTests/testDraftChangesInvalidateTheirLightHaloAndUndoReusesBase()",
+          "DocumentTests/testFillUndoRedoStayInMemoryAndLeaveTheSourceUntouched()"
+        ]
+      }
+    ]
+  },
+  "test_review": [
+    "All six entity-group workflow tests passed in the expanded Debug run",
+    "DocumentTests still expected a two-column lighting halo; decision 0404 preserves saved light and remeshes geometry neighbors",
+    "The coincident grass-face fixture had passed TwoSided=1 while asserting culling; the shared tree now supplies RenderPreviewSingleSided. This block keeps the assertion output bounded."
+  ],
+  "retention": "Shared runner keeps five recent reports and bounded logs; successful xcresult bundles and temporary UI PNGs are removed",
+  "final_validation": {
+    "command": "entity-groups: final Debug/Release regressions + quick",
+    "status": "passed",
+    "pid": 74294,
+    "head": "a926caebe3fb06a8fdc626871508f827017f6b61",
+    "source_sha256": "6f01269618dc83fe38e812db26e9303cf3ab930e82b93898090e5c2ad9ea847d",
+    "sources_unchanged": true,
+    "seconds": 268.37,
+    "run": "20261106T122723.795009Z-fb70af",
+    "steps": [
+      {
+        "name": "debug-tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261106T122723.795009Z-fb70af/debug.xcresult",
+          "-only-testing:StructuraTests/DocumentHistoryTests",
+          "-only-testing:StructuraTests/DocumentTests",
+          "-only-testing:StructuraTests/EntityEditingTests",
+          "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+          "-only-testing:StructuraTests/EntityLightingPreservationTests",
+          "-only-testing:StructuraTests/EntitySelectionTests",
+          "-only-testing:StructuraTests/HistoryInspectionTests",
+          "-only-testing:StructuraTests/SaveRetryTests",
+          "-only-testing:StructuraTests/SaveTests",
+          "-only-testing:StructuraTests/ScenePlayerSelectionTests",
+          "-only-testing:StructuraTests/SearchCancellationTests",
+          "-only-testing:StructuraTests/SearchWorkspaceTests",
+          "test"
+        ],
+        "pid": 78082,
+        "status": "passed",
+        "seconds": 57.996,
+        "log": "<PROJECT>/build/dev/runs/20261106T122723.795009Z-fb70af/debug-tests.log",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 70,
+          "passedTests": 70,
+          "failedTests": 0,
+          "skippedTests": 0
+        },
+        "result_bundle_removed": true
+      },
+      {
+        "name": "release-tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261106T122723.795009Z-fb70af/release.xcresult",
+          "-only-testing:StructuraTests/DocumentHistoryTests",
+          "-only-testing:StructuraTests/DocumentTests",
+          "-only-testing:StructuraTests/EntityEditingTests",
+          "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+          "-only-testing:StructuraTests/EntityLightingPreservationTests",
+          "-only-testing:StructuraTests/EntitySelectionTests",
+          "-only-testing:StructuraTests/HistoryInspectionTests",
+          "-only-testing:StructuraTests/SaveRetryTests",
+          "-only-testing:StructuraTests/SaveTests",
+          "-only-testing:StructuraTests/ScenePlayerSelectionTests",
+          "-only-testing:StructuraTests/SearchCancellationTests",
+          "-only-testing:StructuraTests/SearchWorkspaceTests",
+          "test"
+        ],
+        "pid": 78645,
+        "status": "passed",
+        "seconds": 186.964,
+        "log": "<PROJECT>/build/dev/runs/20261106T122723.795009Z-fb70af/release-tests.log",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 70,
+          "passedTests": 70,
+          "failedTests": 0,
+          "skippedTests": 0
+        },
+        "result_bundle_removed": true
+      },
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "pid": 79127,
+        "status": "passed",
+        "seconds": 0.221,
+        "log": "<PROJECT>/build/dev/runs/20261106T122723.795009Z-fb70af/repository-policy.log"
+      },
+      {
+        "name": "swift-format",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "pid": 79157,
+        "status": "passed",
+        "seconds": 4.618,
+        "log": "<PROJECT>/build/dev/runs/20261106T122723.795009Z-fb70af/swift-format.log"
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "pid": 79369,
+        "status": "passed",
+        "seconds": 6.267,
+        "log": "<PROJECT>/build/dev/runs/20261106T122723.795009Z-fb70af/architecture.log"
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "pid": 79376,
+        "status": "passed",
+        "seconds": 0.165,
+        "log": "<PROJECT>/build/dev/runs/20261106T122723.795009Z-fb70af/module-map.log"
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "pid": 79378,
+        "status": "passed",
+        "seconds": 11.703,
+        "log": "<PROJECT>/build/dev/runs/20261106T122723.795009Z-fb70af/tool-tests.log"
+      }
+    ]
+  },
+  "source_files_sha256": {
+    "Modules/Engine/Document/Sources/EntitySelection.swift": "898effff7bbdce4109740de3abf2d545b27f9e5d01ca4506f8c7eab195473b89",
+    "Modules/Engine/Document/Sources/EditProposal.swift": "3ddc5cc009a4d1153fbdd997435fcc5f9a64cd771c2729799466f9d88639eb4a",
+    "Modules/Engine/Document/Sources/DocumentEditing.swift": "a6456d329ffc330ef4d7a28c61d0a73a32802fed6c64980b597f959b275313fa",
+    "Modules/Engine/Meshing/Sources/EntityPreview.swift": "4a73d95b06510afb8a20916ae3d96eec456333c7c6682cfe03cef9b91e1878fc",
+    "Modules/Features/Editing/Sources/EditingSelection.swift": "82446024103c69695bca00adbdfdd1038095440c78e2d81f945fffaffbd66b9c",
+    "Modules/Features/Editing/Sources/EditingEntityGroup.swift": "3c9abb9e3cafb58b9e7f374cfb96ddd838e91607bdb5746e21b74db75c050f12",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "85a475f2f91be0e73ba6dd8efd59a0252095a3e433712a5261be147d7b451b2a",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "5d4aec7974d006fcd3dea9466b18b0ee683c1ed12e20e43ddf37400bd6ef466d",
+    "Modules/Features/Editing/Sources/EditingAvailability.swift": "a14291e68ed251c91ee4ede821fb6c496cc4da8614701bd870b50094dd38dbb1",
+    "Modules/Features/Inspection/Sources/ObjectSearchSession.swift": "37aff441345ffb62294c76e3680825b045991012297943427139f31d6e174950",
+    "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "230ad71943bba17db76f5fb641dc284a42b2cc63a7168a9de7ad02036a4e5154",
+    "Modules/Features/Editing/Composition/EntityGroupPanel.swift": "e44c0ff3a516eee4b0333542f0bd915104c9c0c1db35fd4a751007d009a30414",
+    "Modules/Features/DataEditing/Composition/ScenePlayerSession.swift": "b00ee521f7edf6e329184e51376651d8c141f9f1f3c6208a89a5cd585c1608e4",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "faff77fbe461e4b584909f29bd993c7419d06f201b9f6f281cb3089fd298e68e",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "4f4ccfbaacc91904709b177518fe719397d1d0124fe7be69f74ac80449fb0c37",
+    "Modules/Shell/Sources/App/EditorCommand.swift": "325127760d2a977361ecfba11b9a612934af9ca4f7a6945c9ce9b55a3154e543",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "09572f84fc6e50ad4414e2c6d20a2afb1d76b3c65f76692517f523d29ba650c8",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "7d112e6dbea4158803ef711deb9ceffda6ca972b14300abba24183e5a3f735e6",
+    "Modules/Shell/Tests/EntityGroupWorkflowTests.swift": "ea91226b4bbb1b8686aab65f38b33537ee4841519010556097587b348a3c45bb",
+    "Modules/Shell/Tests/DocumentTests.swift": "f0e9d7c25a90828be1db717be558ef5eab9d324190f4ead68f096517ed1ed7fd",
+    "Modules/Shell/Tests/EntitySelectionTests.swift": "9a65f4ad940e8f13b4f59872d1cc336741e8692e3246678dfe78e8bd01b94d23"
+  },
+  "snapshot_note": "Current branch and existing mixed worktree preserved. Hashes describe actual reviewed files; several contain pre-existing edits from other work. Full-tree source hash belongs to the shared runner snapshot.",
+  "scenarios": [
+    "72 search results across pages; mark 20, exclude 2, add 1 from another page; move exactly 19 roots; Undo/Redo, explicit Save and reopen",
+    "Delete two selected roots including a passenger; preserve unmarked pig and blocks; one Undo restores exact typed data",
+    "Two selected entities 16,000,000 blocks apart read exactly their source columns; stale group edit fails atomically",
+    "Reject 33 roots, duplicate UUIDs and simultaneous vehicle/passenger selection; cancel pending movement and reject late publication",
+    "Toggle membership through the Shift selection operation; three rapid coordinate updates in Immediate become one accepted move and one history step",
+    "Preview masks exact before/after entity digests; deletion uses removal faces and no block masks",
+    "Offscreen controls at 288, 304 and 320 points have three native editable fields contained in the panel; no window"
+  ],
+  "ui_review": {
+    "widths_points": [
+      288,
+      304,
+      320
+    ],
+    "visually_inspected_points": [
+      288,
+      320
+    ],
+    "result": "Text, fields and buttons fit; native mouse/focus not exercised",
+    "temporary_pngs_removed": true
+  },
+  "document_sha256": {
+    "docs/decisions/0432-exact-entity-groups.md": "79b1a9fd04043a06ed9ef44915211d4b0e8db950e2ae56a1aae0b7ff4226a6e7",
+    "docs/product/selection-and-inspection.md": "60259f22e1f3d952a1e9c4c6d6233ef236f0570e9e0a4377316b2ea1f4886787"
+  }
+}

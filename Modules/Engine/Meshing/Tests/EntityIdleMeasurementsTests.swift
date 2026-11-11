@@ -14,11 +14,13 @@ final class EntityIdleMeasurementsTests: XCTestCase {
         }
         let library = try XCTUnwrap(TestResources.java1211Materials().objects)
         var reports: [[String: Any]] = []
-        for kind in ["zombie", "blaze", "ghast", "salmon"] {
+        for kind in ["zombie", "blaze", "ghast", "salmon", "fox"] {
             let root = try XCTUnwrap(library.parts[try XCTUnwrap(library.creatures[kind]).layer])
             var motions: [EntityPartMotion] = []
             for index in 0..<256 {
-                let data = NBT.compound(["id": .string("minecraft:" + kind), "UUID": .ints([1, 2, 3, Int32(index)])])
+                var fields: [String: NBT] = ["id": .string("minecraft:" + kind), "UUID": .ints([1, 2, 3, Int32(index)])]
+                if kind == "fox" { fields["Sleeping"] = .byte(1) }
+                let data = NBT.compound(fields)
                 let faces = ArticulatedModel.geometry(root, data: data, animate: true)
                 motions.append(contentsOf: Set(faces.compactMap(\.motion)))
             }

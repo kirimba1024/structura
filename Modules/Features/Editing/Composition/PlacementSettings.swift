@@ -113,16 +113,7 @@ private struct PaintContentThumbnail: View {
     private var request: String { editing.placement.contentID.uuidString + (editing.exportMaterials?.fingerprint.base64EncodedString() ?? "") }
 
     var body: some View {
-        CatalogThumbnail(image: image, name: editing.placementName)
-            .overlay(alignment: .bottomTrailing) {
-                if let problem {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                        .font(.system(size: 12)).hoverHint("Preview failed\n" + problem)
-                }
-            }
-            .onChange(of: problem) { _, problem in
-                if let problem { editing.fail(WorldError.invalid("Unable to preview " + editing.placementName + ": " + problem)) }
-            }
+        CatalogThumbnail(image: image, name: editing.placementName, problem: problem)
             .frame(width: Appearance.controlHeight, height: Appearance.controlHeight).accessibilityHidden(true)
             .task(id: request) {
                 image = nil

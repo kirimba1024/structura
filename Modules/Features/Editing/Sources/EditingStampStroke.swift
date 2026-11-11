@@ -5,50 +5,74 @@ import WorldModel
 
 extension EditingSession {
     package var structureStampHint: String {
-        brushModel.applyImmediately ? "Drag to paint copies · Release to place · Undo reverses the stroke" : "Drag to preview copies · Apply or Cancel"
+        brushModel.applyImmediately
+            ? "Drag to paint copies · Release to place · Undo reverses the stroke"
+            : "Click to pin a copy · Move with XYZ or rotate · Apply to place"
     }
 
     package var structureStrokeBounds: [BlockSelection] {
         guard case .stamps(let plan) = preview, placement.drawingStructureStroke || presentedPreview?.render == nil else { return [] }
-        return plan.edits.map(\.selection)
+        return plan.edits.filter { $0.changesBlocks && $0.clipboard?.isEntityOnly != true }.map(\.selection)
+    }
+
+    package var entityStrokePreview: EntityStrokePreview? {
+        guard case .stamps = preview, placement.drawingStructureStroke || presentedPreview?.render == nil else { return nil }
+        return placement.strokePreview
     }
 
     package var canPaintStructure: Bool {
-        guard !busy, !fileBusy else { return false }
-        if isStamping { return preview == nil && !placement.drawingStructureStroke }
-        return keepPlacing && placement.followsCursor && preview?.placement?.source == nil && preview?.placement?.repeatCount == 1
+        brushModel.pointerTool == .paint && !usesTerrainBrush && placement.isStamping && !fileBusy
+            && (defersBrushGesture || !busy && preview == nil && !placement.drawingStructureStroke)
     }
 
     @discardableResult package func beginStructureStroke(_ ray: BlockRay) -> Bool {
         guard canPaintStructure else { return false }
-        if let plan = preview?.placement {
-            _ = placement.setContents(blocks: plan.blocks, creatures: plan.creatures)
-            placement.beginStamping(StampPlacement(clipboard: plan.clipboard, anchor: clipboardAnchor, predicate: plan.predicate, includeAir: plan.includeAir))
-            keepPlacing = false
-        }
+        if enqueueBrushGesture(ray, structure: true) { return true }
         guard placement.beginStructureStroke() else { return false }
         selectionModel.picking.cancel()
-        preview = nil
+        replacePreview(nil, accepting: nil)
         enqueueStructureStroke(ray)
         return true
     }
 
-    package func sampleStructureStroke(_ ray: BlockRay) { enqueueStructureStroke(ray) }
-    package func releaseStructureStroke(_ ray: BlockRay) { enqueueStructureStroke(ray, releasing: true) }
+    package func sampleStructureStroke(_ ray: BlockRay) {
+        if !enqueueBrushSample(ray) { enqueueStructureStroke(ray) }
+    }
+    package func releaseStructureStroke(_ ray: BlockRay) {
+        if !enqueueBrushSample(ray, releasing: true) { enqueueStructureStroke(ray, releasing: true) }
+    }
 
     package func cancelStructureStroke() {
+        if !gestureQueue.replaying, gestureQueue.gestures.last?.structure == true { gestureQueue.cancel() }
         guard placement.drawingStructureStroke else { return }
         placement.freezeStamping()
-        if case .stamps = preview { preview = nil }
+        if case .stamps = preview { replacePreview(nil, accepting: nil) }
     }
 
     private func enqueueStructureStroke(_ ray: BlockRay, releasing: Bool = false) {
         placement.planeY = buildPlaneY
         placement.sampleStructureStroke(ray, releasing: releasing) { [self] plan in
-            preview = .stamps(plan)
-            statusModel.message = "\(plan.edits.count) structures · Release to finish the stroke"
-        } finished: { [self] hasEdits in
-            if hasEdits {
+            replacePreview(.stamps(plan), accepting: pendingNBTDraft)
+            if let markers = placement.strokePreview, structureStrokeBounds.isEmpty {
+                statusModel.message =
+                    markers.count == markers.totalCount
+                    ? "\(markers.totalCount.formatted()) objects · Release to finish the stroke"
+                    : "Showing \(markers.count.formatted()) of \(markers.totalCount.formatted()) object markers · Release to finish the stroke"
+            } else {
+                statusModel.message = "\(plan.edits.count) structures · Release to finish the stroke"
+            }
+        } finished: { [self] stroke in
+            if !brushModel.applyImmediately, stroke.edits.count == 1, let edit = stroke.edits.first {
+                let stamp = stroke.stamp
+                let plan = PlacementPlan(
+                    clipboard: stamp.clipboard.isEntityOnly ? edit.clipboard ?? stamp.clipboard : stamp.clipboard,
+                    origin: edit.selection.lower, predicate: stamp.predicate, includeAir: stamp.includeAir,
+                    blocks: stroke.blocks, creatures: stroke.creatures, label: stamp.label)
+                placement.freezePlacement()
+                placement.pinnedCopy = true
+                replacePreview(.placement(plan), accepting: pendingNBTDraft)
+                statusModel.message = "Copy pinned · Move with XYZ or rotate · Apply to place"
+            } else if !stroke.edits.isEmpty {
                 updatePreviewGeometry()
                 if brushModel.applyImmediately {
                     submitPreview(immediately: true)
@@ -59,7 +83,8 @@ extension EditingSession {
                 statusModel.message = "Point at a surface to paint structures"
             }
         } failed: { [self] error in
-            preview = nil
+            gestureQueue.cancel()
+            replacePreview(nil, accepting: nil)
             fail(error)
         }
     }

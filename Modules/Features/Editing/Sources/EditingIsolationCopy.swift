@@ -4,17 +4,17 @@ import Foundation
 import WorldModel
 
 extension EditingSession {
-    package var isolationCopyDraft: NBTDraftSession.Draft? {
+    package var isolationCopyDraft: NBTDraftSession.Snapshot? {
         guard let request = selectionRequest else { return nil }
-        if request.entity != nil { return objectModel.drafts.current(.entities(request)) }
+        if request.entity != nil { return objectModel.drafts.capture(.entities(request)) }
         guard request.selection.volume == 1 else { return nil }
-        return objectModel.drafts.current(.block(request.selection.lower))
+        return objectModel.drafts.capture(.block(request.selection.lower))
     }
 
     package var isolationCopyUnavailable: String? {
         if let request = selectionRequest, request.entity == nil,
-            request.selection.volume > 1 && objectModel.drafts.current(.block(request.selection.lower))?.isDirty == true
-                || objectModel.drafts.current(.entities(request))?.isDirty == true
+            request.selection.volume > 1 && objectModel.drafts.capture(.block(request.selection.lower))?.isDirty == true
+                || objectModel.drafts.capture(.entities(request))?.isDirty == true
         {
             return "Finish the pending data edit before copying this region. Your independent Isolate room remains available."
         }
@@ -31,20 +31,19 @@ extension EditingSession {
         }
     }
 
-    package func matchesIsolationCopyDraft(_ expected: NBTDraftSession.Draft?) -> Bool {
+    package func matchesIsolationCopyDraft(_ expected: NBTDraftSession.Snapshot?) -> Bool {
         let current = isolationCopyDraft
         guard let expected else { return current?.hasCapturedChanges != true }
         guard let current else { return !expected.hasCapturedChanges }
         if !expected.hasCapturedChanges, !current.hasCapturedChanges { return true }
-        return current.id == expected.id && current.target == expected.target && current.baseline == expected.baseline && current.text == expected.text
-            && current.inputSnapshot == expected.inputSnapshot && current.propertySnapshot == expected.propertySnapshot
+        return objectModel.drafts.matches(expected)
     }
 
-    package func readIsolationCopy(_ request: SelectionRequest) async throws -> (value: BlockClipboard, draft: NBTDraftSession.Draft?) {
+    package func readIsolationCopy(_ request: SelectionRequest) async throws -> (value: BlockClipboard, draft: NBTDraftSession.Snapshot?) {
         guard selectionRequest == request, isolationCopyUnavailable == nil else {
             throw WorldError.invalid(isolationCopyUnavailable ?? "The selection changed; copy it again")
         }
-        let input: (text: String, baseline: String, draft: NBTDraftSession.Draft)?
+        let input: (text: String, baseline: String, draft: NBTDraftSession.Snapshot)?
         if let draft = isolationCopyDraft, draft.hasCapturedChanges { input = try await acceptInventoryInput(for: draft.target) } else { input = nil }
         let captured = try await document.readSelection(request)
         let value: BlockClipboard

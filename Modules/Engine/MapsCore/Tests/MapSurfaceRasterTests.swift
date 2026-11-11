@@ -1,12 +1,12 @@
+import Assets
+import MapsCore
+import Meshing
 import TestSupport
 import Voxel
-import Meshing
-import MapsCore
 import WorldModel
-import Assets
-@testable import WorldModel
 import XCTest
 
+@testable import WorldModel
 
 final class MapSurfaceRasterTests: XCTestCase {
     func testAllDirectionsAndModesMatchExactVoxelTracingAcrossSectionGaps() throws {
@@ -27,7 +27,7 @@ final class MapSurfaceRasterTests: XCTestCase {
         let column = ChunkColumn(
             address: address, dataVersion: 3955, sections: sections, sourceBytes: 0, fingerprint: 0)
         let bounds = BlockSelection(BlockPosition(x: -16, y: -25, z: -16), BlockPosition(x: -1, y: 27, z: -1))
-        for direction in MapProjection.allCases {
+        for direction in OrthographicProjection.allCases {
             for mode in MapMode.allCases {
                 for plane in [-40, -18, -12, -8, -1, 2, 18, 40] {
                     for step in [1, 2, 4] {

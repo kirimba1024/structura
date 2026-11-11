@@ -1,0 +1,4913 @@
+{
+  "date": "2026-11-09",
+  "block": "Java 1.21.1 semantics in Nether and End with Overworld regression",
+  "status": "closed_1_21_1_three_dimension_fluid_corpus",
+  "decision": "docs/decisions/0504-native-dimension-semantics.md",
+  "snapshot": {
+    "kind": "Incremental source diff against pre-block working files; genuine generated corpus inputs are retained separately.",
+    "source_sha256": "8442e1c853a424db2c5f0135511d55baafc3c3283373750a1e835a2f294ffa2b",
+    "patch": {
+      "path": "measurements/dimension-fluid-semantics-2026-11-09.patch",
+      "bytes": 22559,
+      "sha256": "7eaa6d08d12cc173505bcd1ed8dd58daa1c482e7eb9d7eef483bc394e72cea9e",
+      "files": {
+        "tools/server_oracle.py": {
+          "before_sha256": "72e59a594f20ff0f612712e18614da60bf1b1126aff52fff44e3b0818a678c2a",
+          "after_sha256": "8c8ea6ecfc06a57f2057ec34c5316f5c78c52ade6a28685bc98f5f2e7f92b586"
+        },
+        "tools/server_semantics.py": {
+          "before_sha256": "3d89ad761df5132428eaacbec8d0be7db76f3531f0b060d95a8011e7f4db4877",
+          "after_sha256": "cf7b2de4a92425b1f07e997fdfbfe6778477b1dde74ad46dc7ad976fd7a4b48f"
+        },
+        "tools/test_server_oracle.py": {
+          "before_sha256": "ffa3ab0ec8c90bc0ced1af3d380567ff2ab96b275bec42a86dfaa05672810d7b",
+          "after_sha256": "4368e799fd97eb0cc72b110c7bed63ec361ad20deec239acedcfa82a66bfb4f4"
+        }
+      }
+    },
+    "inputs": {
+      "nether": {
+        "files": {
+          "fixtures/vanilla-server/1.21.1-nether-semantics/DIM-1/region/r.0.0.mca": {
+            "bytes": 16384,
+            "sha256": "29fac0ab1df11b4224f6725d9d76bc5dfa4e3d325c26bab01ce7c3119fe80cb6"
+          },
+          "fixtures/vanilla-server/1.21.1-nether-semantics/DIM-1/region/r.1.0.mca": {
+            "bytes": 16384,
+            "sha256": "780fa1a5e519a31bc44e5217267f9fa4001baacb0788e3c58f2762ed52f42566"
+          },
+          "fixtures/vanilla-server/1.21.1-nether-semantics/level.dat": {
+            "bytes": 1558,
+            "sha256": "1093b00685ed49aa0af8f8ee8656c5eb6a4774a2a2836fc6996a4409b00fdb2a"
+          },
+          "fixtures/vanilla-server/1.21.1-nether-semantics/provenance.json": {
+            "bytes": 25327,
+            "sha256": "449155c499dbdc9cd28a6ac190b88a52b7784ef9c3b5eada90d5d206495e2e5b"
+          }
+        },
+        "bytes": 59653
+      },
+      "end": {
+        "files": {
+          "fixtures/vanilla-server/1.21.1-end-semantics/DIM1/region/r.0.0.mca": {
+            "bytes": 16384,
+            "sha256": "e46670cb5c8194fba2d3f77eb6dfe41393eb296bf67f56d956626bf78dead6e7"
+          },
+          "fixtures/vanilla-server/1.21.1-end-semantics/DIM1/region/r.1.0.mca": {
+            "bytes": 16384,
+            "sha256": "233b29905ea346ae1d59382683cab180d8ef5e998e708bd76c9bf20f8b416e0d"
+          },
+          "fixtures/vanilla-server/1.21.1-end-semantics/level.dat": {
+            "bytes": 1560,
+            "sha256": "550b7cd61630ba60f27d1fe3e23957e566972adb48566331e540758ebc0e263a"
+          },
+          "fixtures/vanilla-server/1.21.1-end-semantics/provenance.json": {
+            "bytes": 25322,
+            "sha256": "9562d2b25317f1896ceedb1614122bcc68e2154fb22063ae8dfd28a67fe92a38"
+          }
+        },
+        "bytes": 59650
+      }
+    },
+    "cli_binary_sha256": "e7b7874efd1f3db1df188cb2689b3495fbab09c2081e2488d276f83645439264"
+  },
+  "implementation": {
+    "dimensions": {
+      "overworld": "",
+      "nether": "DIM-1",
+      "end": "DIM1"
+    },
+    "selection": "--dimension requires --semantics. Both the App CLI marker/edit path and independent reader target the selected storage; root level.dat is preserved.",
+    "preparation": "Wait for all four selected chunks before seeding. A bounded stone enclosure through Y=127 isolates other-dimension terrain; native fill commands stay within 32768 cells.",
+    "plant_precondition": "A native glowstone block below the crop soil supplies measured block light 11 in the closed fixture.",
+    "engine": "No application persistence, placement or simulation code changed."
+  },
+  "verification": [
+    {
+      "run": {
+        "command": "server-oracle create --semantics --dimension nether --version 1.21.1 --server-jar build/minecraft-runtime/1.21.1/server.jar --eula-file build/minecraft-runtime/1.21.1/eula.txt --java <LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java --oracle build/dev/derived/swift-release/release/structura-world-oracle --output fixtures/vanilla-server/1.21.1-nether-semantics",
+        "status": "passed",
+        "pid": 91877,
+        "seconds": 8.826,
+        "source_sha256": "8442e1c853a424db2c5f0135511d55baafc3c3283373750a1e835a2f294ffa2b",
+        "directory": "<PROJECT>/build/dev/runs/20261109T200947.726628Z-bac4c8",
+        "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+        "started_utc": "20261109T200947.726628Z",
+        "steps": [
+          {
+            "name": "server-oracle",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/tools/server-check.py",
+              "create",
+              "--semantics",
+              "--dimension",
+              "nether",
+              "--version",
+              "1.21.1",
+              "--server-jar",
+              "build/minecraft-runtime/1.21.1/server.jar",
+              "--eula-file",
+              "build/minecraft-runtime/1.21.1/eula.txt",
+              "--java",
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "--oracle",
+              "build/dev/derived/swift-release/release/structura-world-oracle",
+              "--output",
+              "fixtures/vanilla-server/1.21.1-nether-semantics",
+              "--run-directory",
+              "<PROJECT>/build/dev/runs/20261109T200947.726628Z-bac4c8"
+            ],
+            "status": "passed",
+            "pid": 91880,
+            "seconds": 8.549,
+            "log": "<PROJECT>/build/dev/runs/20261109T200947.726628Z-bac4c8/server-oracle.log",
+            "storage": null
+          }
+        ]
+      },
+      "oracle": {
+        "status": "passed",
+        "action": "create",
+        "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+        "source_world": null,
+        "source_inventory": null,
+        "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+        "version": "1.21.1",
+        "dimension": "nether",
+        "storage": {
+          "free_bytes": 149117796352,
+          "build_bytes": 14528397312,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "corpus": "<PROJECT>/fixtures/vanilla-server/1.21.1-nether-semantics",
+        "unclassified_warnings": []
+      },
+      "servers": [
+        {
+          "command": [
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "-Xms256M",
+            "-Xmx1G",
+            "-XX:ActiveProcessorCount=2",
+            "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+            "-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "nogui"
+          ],
+          "pid": 91884,
+          "cwd": "<PROJECT>/build/dev/runs/20261109T200947.726628Z-bac4c8/server",
+          "status": "passed",
+          "version": "1.21.1",
+          "preparation_conditions": [
+            {
+              "condition": "execute in minecraft:the_nether run execute if loaded 496 64 0",
+              "attempts": 15,
+              "seconds": 1.614391
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if loaded 512 64 0",
+              "attempts": 1,
+              "seconds": 0.041043
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if loaded 496 64 16",
+              "attempts": 1,
+              "seconds": 0.044364
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if loaded 512 64 16",
+              "attempts": 1,
+              "seconds": 0.049597
+            }
+          ],
+          "conditions": [
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 510 64 4 minecraft:stone",
+              "attempts": 1,
+              "seconds": 0.268963
+            }
+          ],
+          "ticks": {
+            "before": 38,
+            "after": 240,
+            "minimum": 200
+          },
+          "exit_code": 0,
+          "command_count": 59
+        }
+      ]
+    },
+    {
+      "run": {
+        "command": "server-oracle check --semantics --dimension nether --version 1.21.1 --server-jar build/minecraft-runtime/1.21.1/server.jar --eula-file build/minecraft-runtime/1.21.1/eula.txt --java <LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java --oracle build/dev/derived/swift-release/release/structura-world-oracle --world fixtures/vanilla-server/1.21.1-nether-semantics",
+        "status": "passed",
+        "pid": 91956,
+        "seconds": 20.697,
+        "source_sha256": "8442e1c853a424db2c5f0135511d55baafc3c3283373750a1e835a2f294ffa2b",
+        "directory": "<PROJECT>/build/dev/runs/20261109T201132.106411Z-8a1a3e",
+        "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+        "started_utc": "20261109T201132.106411Z",
+        "steps": [
+          {
+            "name": "server-oracle",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/tools/server-check.py",
+              "check",
+              "--semantics",
+              "--dimension",
+              "nether",
+              "--version",
+              "1.21.1",
+              "--server-jar",
+              "build/minecraft-runtime/1.21.1/server.jar",
+              "--eula-file",
+              "build/minecraft-runtime/1.21.1/eula.txt",
+              "--java",
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "--oracle",
+              "build/dev/derived/swift-release/release/structura-world-oracle",
+              "--world",
+              "fixtures/vanilla-server/1.21.1-nether-semantics",
+              "--run-directory",
+              "<PROJECT>/build/dev/runs/20261109T201132.106411Z-8a1a3e"
+            ],
+            "status": "passed",
+            "pid": 91960,
+            "seconds": 20.106,
+            "log": "<PROJECT>/build/dev/runs/20261109T201132.106411Z-8a1a3e/server-oracle.log",
+            "storage": null
+          }
+        ]
+      },
+      "oracle": {
+        "status": "passed",
+        "action": "check",
+        "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+        "source_world": "<PROJECT>/fixtures/vanilla-server/1.21.1-nether-semantics",
+        "source_inventory": {
+          "provenance.json": "449155c499dbdc9cd28a6ac190b88a52b7784ef9c3b5eada90d5d206495e2e5b",
+          "level.dat": "1093b00685ed49aa0af8f8ee8656c5eb6a4774a2a2836fc6996a4409b00fdb2a",
+          "DIM-1/region/r.0.0.mca": "29fac0ab1df11b4224f6725d9d76bc5dfa4e3d325c26bab01ce7c3119fe80cb6",
+          "DIM-1/region/r.1.0.mca": "780fa1a5e519a31bc44e5217267f9fa4001baacb0788e3c58f2762ed52f42566"
+        },
+        "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+        "version": "1.21.1",
+        "dimension": "nether",
+        "storage": {
+          "free_bytes": 148609548288,
+          "build_bytes": 14535348224,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "before_ticks": {
+          "fluid_states_checked": 32,
+          "states_sha256": "c6ec2eff93d0c91068d4e4c0f5c281084be3372d853e967df1467e4df24357b6",
+          "reader": "independent Python Anvil/NBT"
+        },
+        "comparison": {
+          "blocks_checked": 32640,
+          "light_channels_checked": 128,
+          "light_sha256": "cf63d670cfddea34d71a66cd68d05661dad44b5d43022af52eb25c1521c4fe52",
+          "fluid_cases": [
+            {
+              "placed": "minecraft:lava[level=0]",
+              "center": [
+                502,
+                53,
+                6
+              ],
+              "settled": "minecraft:lava",
+              "properties": {
+                "level": "0"
+              },
+              "occupied_cells": 9
+            },
+            {
+              "placed": "minecraft:water[level=3]",
+              "center": [
+                508,
+                53,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=4]",
+              "center": [
+                514,
+                53,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=0]",
+              "center": [
+                502,
+                53,
+                12
+              ],
+              "settled": "minecraft:water",
+              "properties": {
+                "level": "0"
+              },
+              "occupied_cells": 9
+            },
+            {
+              "placed": "minecraft:water[level=1]",
+              "center": [
+                508,
+                53,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=2]",
+              "center": [
+                514,
+                53,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=4]",
+              "center": [
+                502,
+                53,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=5]",
+              "center": [
+                508,
+                53,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=6]",
+              "center": [
+                514,
+                53,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=7]",
+              "center": [
+                502,
+                73,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=8]",
+              "center": [
+                508,
+                73,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=9]",
+              "center": [
+                514,
+                73,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=10]",
+              "center": [
+                502,
+                73,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=11]",
+              "center": [
+                508,
+                73,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=12]",
+              "center": [
+                514,
+                73,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=13]",
+              "center": [
+                502,
+                73,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=14]",
+              "center": [
+                508,
+                73,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=15]",
+              "center": [
+                514,
+                73,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=1]",
+              "center": [
+                502,
+                93,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=2]",
+              "center": [
+                508,
+                93,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=3]",
+              "center": [
+                514,
+                93,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=5]",
+              "center": [
+                502,
+                93,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=6]",
+              "center": [
+                508,
+                93,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=7]",
+              "center": [
+                514,
+                93,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=8]",
+              "center": [
+                502,
+                93,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=9]",
+              "center": [
+                508,
+                93,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=10]",
+              "center": [
+                514,
+                93,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=11]",
+              "center": [
+                502,
+                113,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=12]",
+              "center": [
+                508,
+                113,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=13]",
+              "center": [
+                514,
+                113,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=14]",
+              "center": [
+                502,
+                113,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=15]",
+              "center": [
+                508,
+                113,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            }
+          ],
+          "reader": "independent Python Anvil/NBT",
+          "reference": "vanilla setblock and game ticks"
+        },
+        "unclassified_warnings": [],
+        "source_unchanged": true
+      },
+      "servers": [
+        {
+          "command": [
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "-Xms256M",
+            "-Xmx1G",
+            "-XX:ActiveProcessorCount=2",
+            "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+            "-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "nogui"
+          ],
+          "pid": 91975,
+          "cwd": "<PROJECT>/build/dev/runs/20261109T201132.106411Z-8a1a3e/server",
+          "status": "passed",
+          "version": "1.21.1",
+          "preparation_conditions": [
+            {
+              "condition": "execute in minecraft:the_nether run execute if loaded 496 64 0",
+              "attempts": 16,
+              "seconds": 1.653282
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if loaded 512 64 0",
+              "attempts": 2,
+              "seconds": 0.146435
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if loaded 496 64 16",
+              "attempts": 1,
+              "seconds": 0.049684
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if loaded 512 64 16",
+              "attempts": 1,
+              "seconds": 0.050152
+            }
+          ],
+          "conditions": [
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 510 64 4 minecraft:glass",
+              "attempts": 1,
+              "seconds": 0.052149
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 510 33 7 minecraft:water",
+              "attempts": 1,
+              "seconds": 0.047986
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 501 53 5 minecraft:lava",
+              "attempts": 13,
+              "seconds": 1.300077
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 53 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049603
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 53 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049862
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 501 53 11 minecraft:water",
+              "attempts": 1,
+              "seconds": 0.050053
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 53 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.000217
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 53 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049716
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.04994
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050023
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049983
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049933
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050278
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050056
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.00025
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049489
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049922
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050088
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.000307
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049992
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049612
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050056
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049901
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050022
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050053
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049984
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.000294
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.04962
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049965
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050032
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.000312
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049627
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 113 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049913
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 113 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050016
+            }
+          ],
+          "ticks": {
+            "before": 335,
+            "after": 537,
+            "minimum": 200
+          },
+          "exit_code": 0,
+          "command_count": 79
+        },
+        {
+          "command": [
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "-Xms256M",
+            "-Xmx1G",
+            "-XX:ActiveProcessorCount=2",
+            "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+            "-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "nogui"
+          ],
+          "pid": 91985,
+          "cwd": "<PROJECT>/build/dev/runs/20261109T201132.106411Z-8a1a3e/server",
+          "status": "passed",
+          "version": "1.21.1",
+          "preparation_conditions": [
+            {
+              "condition": "execute in minecraft:the_nether run execute if loaded 496 64 0",
+              "attempts": 14,
+              "seconds": 1.455509
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if loaded 512 64 0",
+              "attempts": 2,
+              "seconds": 0.152127
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if loaded 496 64 16",
+              "attempts": 1,
+              "seconds": 0.046954
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if loaded 512 64 16",
+              "attempts": 1,
+              "seconds": 0.044841
+            }
+          ],
+          "conditions": [
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 510 64 4 minecraft:glass",
+              "attempts": 1,
+              "seconds": 0.071942
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 510 33 7 minecraft:water",
+              "attempts": 5,
+              "seconds": 0.45892
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 501 53 5 minecraft:lava",
+              "attempts": 6,
+              "seconds": 0.548591
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 53 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049864
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 53 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049913
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 501 53 11 minecraft:water",
+              "attempts": 1,
+              "seconds": 0.050147
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 53 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050379
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 53 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049505
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050018
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050214
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049767
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050334
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049726
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049827
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049958
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049919
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049914
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050076
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049983
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049969
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049973
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050066
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050003
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049976
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049974
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049933
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049988
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050054
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049954
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049964
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049981
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 514 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050051
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 502 113 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050065
+            },
+            {
+              "condition": "execute in minecraft:the_nether run execute if block 508 113 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049944
+            }
+          ],
+          "ticks": {
+            "before": 331,
+            "after": 533,
+            "minimum": 200
+          },
+          "exit_code": 0,
+          "command_count": 183
+        }
+      ]
+    },
+    {
+      "run": {
+        "command": "server-oracle create --semantics --dimension end --version 1.21.1 --server-jar build/minecraft-runtime/1.21.1/server.jar --eula-file build/minecraft-runtime/1.21.1/eula.txt --java <LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java --oracle build/dev/derived/swift-release/release/structura-world-oracle --output fixtures/vanilla-server/1.21.1-end-semantics",
+        "status": "passed",
+        "pid": 92032,
+        "seconds": 7.715,
+        "source_sha256": "8442e1c853a424db2c5f0135511d55baafc3c3283373750a1e835a2f294ffa2b",
+        "directory": "<PROJECT>/build/dev/runs/20261109T201412.795108Z-84c3d8",
+        "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+        "started_utc": "20261109T201412.795108Z",
+        "steps": [
+          {
+            "name": "server-oracle",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/tools/server-check.py",
+              "create",
+              "--semantics",
+              "--dimension",
+              "end",
+              "--version",
+              "1.21.1",
+              "--server-jar",
+              "build/minecraft-runtime/1.21.1/server.jar",
+              "--eula-file",
+              "build/minecraft-runtime/1.21.1/eula.txt",
+              "--java",
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "--oracle",
+              "build/dev/derived/swift-release/release/structura-world-oracle",
+              "--output",
+              "fixtures/vanilla-server/1.21.1-end-semantics",
+              "--run-directory",
+              "<PROJECT>/build/dev/runs/20261109T201412.795108Z-84c3d8"
+            ],
+            "status": "passed",
+            "pid": 92036,
+            "seconds": 7.268,
+            "log": "<PROJECT>/build/dev/runs/20261109T201412.795108Z-84c3d8/server-oracle.log",
+            "storage": null
+          }
+        ]
+      },
+      "oracle": {
+        "status": "passed",
+        "action": "create",
+        "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+        "source_world": null,
+        "source_inventory": null,
+        "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+        "version": "1.21.1",
+        "dimension": "end",
+        "storage": {
+          "free_bytes": 150098448384,
+          "build_bytes": 14542372864,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "corpus": "<PROJECT>/fixtures/vanilla-server/1.21.1-end-semantics",
+        "unclassified_warnings": []
+      },
+      "servers": [
+        {
+          "command": [
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "-Xms256M",
+            "-Xmx1G",
+            "-XX:ActiveProcessorCount=2",
+            "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+            "-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "nogui"
+          ],
+          "pid": 92041,
+          "cwd": "<PROJECT>/build/dev/runs/20261109T201412.795108Z-84c3d8/server",
+          "status": "passed",
+          "version": "1.21.1",
+          "preparation_conditions": [
+            {
+              "condition": "execute in minecraft:the_end run execute if loaded 496 64 0",
+              "attempts": 4,
+              "seconds": 0.375665
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if loaded 512 64 0",
+              "attempts": 1,
+              "seconds": 0.000367
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if loaded 496 64 16",
+              "attempts": 1,
+              "seconds": 0.023888
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if loaded 512 64 16",
+              "attempts": 1,
+              "seconds": 0.050688
+            }
+          ],
+          "conditions": [
+            {
+              "condition": "execute in minecraft:the_end run execute if block 510 64 4 minecraft:stone",
+              "attempts": 1,
+              "seconds": 0.142836
+            }
+          ],
+          "ticks": {
+            "before": 12,
+            "after": 214,
+            "minimum": 200
+          },
+          "exit_code": 0,
+          "command_count": 48
+        }
+      ]
+    },
+    {
+      "run": {
+        "command": "server-oracle check --semantics --dimension end --version 1.21.1 --server-jar build/minecraft-runtime/1.21.1/server.jar --eula-file build/minecraft-runtime/1.21.1/eula.txt --java <LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java --oracle build/dev/derived/swift-release/release/structura-world-oracle --world fixtures/vanilla-server/1.21.1-end-semantics",
+        "status": "passed",
+        "pid": 92071,
+        "seconds": 19.655,
+        "source_sha256": "8442e1c853a424db2c5f0135511d55baafc3c3283373750a1e835a2f294ffa2b",
+        "directory": "<PROJECT>/build/dev/runs/20261109T201519.647196Z-ddd5cb",
+        "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+        "started_utc": "20261109T201519.647196Z",
+        "steps": [
+          {
+            "name": "server-oracle",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/tools/server-check.py",
+              "check",
+              "--semantics",
+              "--dimension",
+              "end",
+              "--version",
+              "1.21.1",
+              "--server-jar",
+              "build/minecraft-runtime/1.21.1/server.jar",
+              "--eula-file",
+              "build/minecraft-runtime/1.21.1/eula.txt",
+              "--java",
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "--oracle",
+              "build/dev/derived/swift-release/release/structura-world-oracle",
+              "--world",
+              "fixtures/vanilla-server/1.21.1-end-semantics",
+              "--run-directory",
+              "<PROJECT>/build/dev/runs/20261109T201519.647196Z-ddd5cb"
+            ],
+            "status": "passed",
+            "pid": 92075,
+            "seconds": 19.279,
+            "log": "<PROJECT>/build/dev/runs/20261109T201519.647196Z-ddd5cb/server-oracle.log",
+            "storage": null
+          }
+        ]
+      },
+      "oracle": {
+        "status": "passed",
+        "action": "check",
+        "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+        "source_world": "<PROJECT>/fixtures/vanilla-server/1.21.1-end-semantics",
+        "source_inventory": {
+          "provenance.json": "9562d2b25317f1896ceedb1614122bcc68e2154fb22063ae8dfd28a67fe92a38",
+          "level.dat": "550b7cd61630ba60f27d1fe3e23957e566972adb48566331e540758ebc0e263a",
+          "DIM1/region/r.0.0.mca": "e46670cb5c8194fba2d3f77eb6dfe41393eb296bf67f56d956626bf78dead6e7",
+          "DIM1/region/r.1.0.mca": "233b29905ea346ae1d59382683cab180d8ef5e998e708bd76c9bf20f8b416e0d"
+        },
+        "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+        "version": "1.21.1",
+        "dimension": "end",
+        "storage": {
+          "free_bytes": 152805212160,
+          "build_bytes": 14549561344,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "before_ticks": {
+          "fluid_states_checked": 32,
+          "states_sha256": "c6ec2eff93d0c91068d4e4c0f5c281084be3372d853e967df1467e4df24357b6",
+          "reader": "independent Python Anvil/NBT"
+        },
+        "comparison": {
+          "blocks_checked": 32640,
+          "light_channels_checked": 128,
+          "light_sha256": "cf63d670cfddea34d71a66cd68d05661dad44b5d43022af52eb25c1521c4fe52",
+          "fluid_cases": [
+            {
+              "placed": "minecraft:lava[level=0]",
+              "center": [
+                502,
+                53,
+                6
+              ],
+              "settled": "minecraft:lava",
+              "properties": {
+                "level": "0"
+              },
+              "occupied_cells": 9
+            },
+            {
+              "placed": "minecraft:water[level=3]",
+              "center": [
+                508,
+                53,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=4]",
+              "center": [
+                514,
+                53,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=0]",
+              "center": [
+                502,
+                53,
+                12
+              ],
+              "settled": "minecraft:water",
+              "properties": {
+                "level": "0"
+              },
+              "occupied_cells": 9
+            },
+            {
+              "placed": "minecraft:water[level=1]",
+              "center": [
+                508,
+                53,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=2]",
+              "center": [
+                514,
+                53,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=4]",
+              "center": [
+                502,
+                53,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=5]",
+              "center": [
+                508,
+                53,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=6]",
+              "center": [
+                514,
+                53,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=7]",
+              "center": [
+                502,
+                73,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=8]",
+              "center": [
+                508,
+                73,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=9]",
+              "center": [
+                514,
+                73,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=10]",
+              "center": [
+                502,
+                73,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=11]",
+              "center": [
+                508,
+                73,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=12]",
+              "center": [
+                514,
+                73,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=13]",
+              "center": [
+                502,
+                73,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=14]",
+              "center": [
+                508,
+                73,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=15]",
+              "center": [
+                514,
+                73,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=1]",
+              "center": [
+                502,
+                93,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=2]",
+              "center": [
+                508,
+                93,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=3]",
+              "center": [
+                514,
+                93,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=5]",
+              "center": [
+                502,
+                93,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=6]",
+              "center": [
+                508,
+                93,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=7]",
+              "center": [
+                514,
+                93,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=8]",
+              "center": [
+                502,
+                93,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=9]",
+              "center": [
+                508,
+                93,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=10]",
+              "center": [
+                514,
+                93,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=11]",
+              "center": [
+                502,
+                113,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=12]",
+              "center": [
+                508,
+                113,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=13]",
+              "center": [
+                514,
+                113,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=14]",
+              "center": [
+                502,
+                113,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=15]",
+              "center": [
+                508,
+                113,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            }
+          ],
+          "reader": "independent Python Anvil/NBT",
+          "reference": "vanilla setblock and game ticks"
+        },
+        "unclassified_warnings": [],
+        "source_unchanged": true
+      },
+      "servers": [
+        {
+          "command": [
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "-Xms256M",
+            "-Xmx1G",
+            "-XX:ActiveProcessorCount=2",
+            "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+            "-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "nogui"
+          ],
+          "pid": 92081,
+          "cwd": "<PROJECT>/build/dev/runs/20261109T201519.647196Z-ddd5cb/server",
+          "status": "passed",
+          "version": "1.21.1",
+          "preparation_conditions": [
+            {
+              "condition": "execute in minecraft:the_end run execute if loaded 496 64 0",
+              "attempts": 4,
+              "seconds": 0.428337
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if loaded 512 64 0",
+              "attempts": 1,
+              "seconds": 0.000373
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if loaded 496 64 16",
+              "attempts": 1,
+              "seconds": 0.021237
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if loaded 512 64 16",
+              "attempts": 1,
+              "seconds": 0.054822
+            }
+          ],
+          "conditions": [
+            {
+              "condition": "execute in minecraft:the_end run execute if block 510 64 4 minecraft:glass",
+              "attempts": 1,
+              "seconds": 0.046982
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 510 33 7 minecraft:water",
+              "attempts": 2,
+              "seconds": 0.147988
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 501 53 5 minecraft:lava",
+              "attempts": 22,
+              "seconds": 2.300075
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 53 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049415
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 53 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049906
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 501 53 11 minecraft:water",
+              "attempts": 1,
+              "seconds": 0.050155
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 53 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050081
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 53 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049845
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.000227
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049667
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050009
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.04985
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.000229
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.04979
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.000214
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049822
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049905
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050193
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049776
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050101
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050029
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049943
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049974
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049965
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050015
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049893
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050072
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049971
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049981
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049964
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050157
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050038
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 113 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049766
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 113 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050006
+            }
+          ],
+          "ticks": {
+            "before": 305,
+            "after": 507,
+            "minimum": 200
+          },
+          "exit_code": 0,
+          "command_count": 76
+        },
+        {
+          "command": [
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "-Xms256M",
+            "-Xmx1G",
+            "-XX:ActiveProcessorCount=2",
+            "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+            "-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "nogui"
+          ],
+          "pid": 92097,
+          "cwd": "<PROJECT>/build/dev/runs/20261109T201519.647196Z-ddd5cb/server",
+          "status": "passed",
+          "version": "1.21.1",
+          "preparation_conditions": [
+            {
+              "condition": "execute in minecraft:the_end run execute if loaded 496 64 0",
+              "attempts": 4,
+              "seconds": 0.409958
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if loaded 512 64 0",
+              "attempts": 1,
+              "seconds": 0.039378
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if loaded 496 64 16",
+              "attempts": 1,
+              "seconds": 0.049692
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if loaded 512 64 16",
+              "attempts": 1,
+              "seconds": 0.049827
+            }
+          ],
+          "conditions": [
+            {
+              "condition": "execute in minecraft:the_end run execute if block 510 64 4 minecraft:glass",
+              "attempts": 1,
+              "seconds": 0.081239
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 510 33 7 minecraft:water",
+              "attempts": 5,
+              "seconds": 0.451733
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 501 53 5 minecraft:lava",
+              "attempts": 24,
+              "seconds": 2.498994
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 53 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.04932
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 53 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049872
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 501 53 11 minecraft:water",
+              "attempts": 1,
+              "seconds": 0.050008
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 53 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050076
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 53 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049953
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050118
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049927
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049978
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049878
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050039
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049971
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049978
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050071
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.05004
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049836
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050072
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050037
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049916
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050002
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050005
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049954
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049986
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049979
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049955
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050027
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050098
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049965
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049965
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 514 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050081
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 502 113 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050144
+            },
+            {
+              "condition": "execute in minecraft:the_end run execute if block 508 113 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.04967
+            }
+          ],
+          "ticks": {
+            "before": 321,
+            "after": 523,
+            "minimum": 200
+          },
+          "exit_code": 0,
+          "command_count": 190
+        }
+      ]
+    },
+    {
+      "run": {
+        "command": "server-oracle check --semantics --version 1.21.1 --server-jar build/minecraft-runtime/1.21.1/server.jar --eula-file build/minecraft-runtime/1.21.1/eula.txt --java <LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java --oracle build/dev/derived/swift-release/release/structura-world-oracle --world fixtures/vanilla-server/1.21.1-semantics",
+        "status": "passed",
+        "pid": 92148,
+        "seconds": 19.313,
+        "source_sha256": "8442e1c853a424db2c5f0135511d55baafc3c3283373750a1e835a2f294ffa2b",
+        "directory": "<PROJECT>/build/dev/runs/20261109T201734.941063Z-9780b7",
+        "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+        "started_utc": "20261109T201734.941063Z",
+        "steps": [
+          {
+            "name": "server-oracle",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/tools/server-check.py",
+              "check",
+              "--semantics",
+              "--version",
+              "1.21.1",
+              "--server-jar",
+              "build/minecraft-runtime/1.21.1/server.jar",
+              "--eula-file",
+              "build/minecraft-runtime/1.21.1/eula.txt",
+              "--java",
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "--oracle",
+              "build/dev/derived/swift-release/release/structura-world-oracle",
+              "--world",
+              "fixtures/vanilla-server/1.21.1-semantics",
+              "--run-directory",
+              "<PROJECT>/build/dev/runs/20261109T201734.941063Z-9780b7"
+            ],
+            "status": "passed",
+            "pid": 92151,
+            "seconds": 19.124,
+            "log": "<PROJECT>/build/dev/runs/20261109T201734.941063Z-9780b7/server-oracle.log",
+            "storage": null
+          }
+        ]
+      },
+      "oracle": {
+        "status": "passed",
+        "action": "check",
+        "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+        "source_world": "<PROJECT>/fixtures/vanilla-server/1.21.1-semantics",
+        "source_inventory": {
+          "provenance.json": "d1c07b4f1c0476707b514da0f82ce61954c96177d828b9f28902391eb6cea101",
+          "level.dat": "7e56a0c0926cd2772487deeeddfde102ea3c95772e85e06b92ac60d4b61517b3",
+          "region/r.0.0.mca": "3312a40d1be7ff4607d7ed12a06d2d66c662b3ef2bb1f1d9155c39c2e37a9881",
+          "region/r.1.0.mca": "4a6c713da3b980924a38f4bf64a465033ecf084bdfc785ec97ab2e7be50aee28"
+        },
+        "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+        "version": "1.21.1",
+        "dimension": "overworld",
+        "storage": {
+          "free_bytes": 152797597696,
+          "build_bytes": 14549819392,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "before_ticks": {
+          "fluid_states_checked": 32,
+          "states_sha256": "c6ec2eff93d0c91068d4e4c0f5c281084be3372d853e967df1467e4df24357b6",
+          "reader": "independent Python Anvil/NBT"
+        },
+        "comparison": {
+          "blocks_checked": 32640,
+          "light_channels_checked": 194,
+          "light_sha256": "07c9a92c887db0db32b88a2b665082a9c2815b8856ffddc52a17435a10bb1931",
+          "fluid_cases": [
+            {
+              "placed": "minecraft:lava[level=0]",
+              "center": [
+                502,
+                53,
+                6
+              ],
+              "settled": "minecraft:lava",
+              "properties": {
+                "level": "0"
+              },
+              "occupied_cells": 9
+            },
+            {
+              "placed": "minecraft:water[level=3]",
+              "center": [
+                508,
+                53,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=4]",
+              "center": [
+                514,
+                53,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=0]",
+              "center": [
+                502,
+                53,
+                12
+              ],
+              "settled": "minecraft:water",
+              "properties": {
+                "level": "0"
+              },
+              "occupied_cells": 9
+            },
+            {
+              "placed": "minecraft:water[level=1]",
+              "center": [
+                508,
+                53,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=2]",
+              "center": [
+                514,
+                53,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=4]",
+              "center": [
+                502,
+                53,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=5]",
+              "center": [
+                508,
+                53,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=6]",
+              "center": [
+                514,
+                53,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=7]",
+              "center": [
+                502,
+                73,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=8]",
+              "center": [
+                508,
+                73,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=9]",
+              "center": [
+                514,
+                73,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=10]",
+              "center": [
+                502,
+                73,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=11]",
+              "center": [
+                508,
+                73,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=12]",
+              "center": [
+                514,
+                73,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=13]",
+              "center": [
+                502,
+                73,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=14]",
+              "center": [
+                508,
+                73,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:water[level=15]",
+              "center": [
+                514,
+                73,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=1]",
+              "center": [
+                502,
+                93,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=2]",
+              "center": [
+                508,
+                93,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=3]",
+              "center": [
+                514,
+                93,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=5]",
+              "center": [
+                502,
+                93,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=6]",
+              "center": [
+                508,
+                93,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=7]",
+              "center": [
+                514,
+                93,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=8]",
+              "center": [
+                502,
+                93,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=9]",
+              "center": [
+                508,
+                93,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=10]",
+              "center": [
+                514,
+                93,
+                18
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=11]",
+              "center": [
+                502,
+                113,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=12]",
+              "center": [
+                508,
+                113,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=13]",
+              "center": [
+                514,
+                113,
+                6
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=14]",
+              "center": [
+                502,
+                113,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            },
+            {
+              "placed": "minecraft:lava[level=15]",
+              "center": [
+                508,
+                113,
+                12
+              ],
+              "settled": "minecraft:air",
+              "properties": {},
+              "occupied_cells": 0
+            }
+          ],
+          "reader": "independent Python Anvil/NBT",
+          "reference": "vanilla setblock and game ticks"
+        },
+        "unclassified_warnings": [],
+        "source_unchanged": true
+      },
+      "servers": [
+        {
+          "command": [
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "-Xms256M",
+            "-Xmx1G",
+            "-XX:ActiveProcessorCount=2",
+            "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+            "-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "nogui"
+          ],
+          "pid": 92157,
+          "cwd": "<PROJECT>/build/dev/runs/20261109T201734.941063Z-9780b7/server",
+          "status": "passed",
+          "version": "1.21.1",
+          "conditions": [
+            {
+              "condition": "execute if block 510 64 4 minecraft:glass",
+              "attempts": 2,
+              "seconds": 0.165485
+            },
+            {
+              "condition": "execute if block 510 33 7 minecraft:water",
+              "attempts": 4,
+              "seconds": 0.33584
+            },
+            {
+              "condition": "execute if block 501 53 5 minecraft:lava",
+              "attempts": 24,
+              "seconds": 2.4987
+            },
+            {
+              "condition": "execute if block 508 53 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049187
+            },
+            {
+              "condition": "execute if block 514 53 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.000188
+            },
+            {
+              "condition": "execute if block 501 53 11 minecraft:water",
+              "attempts": 1,
+              "seconds": 0.049818
+            },
+            {
+              "condition": "execute if block 508 53 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050022
+            },
+            {
+              "condition": "execute if block 514 53 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050145
+            },
+            {
+              "condition": "execute if block 502 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049993
+            },
+            {
+              "condition": "execute if block 508 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049875
+            },
+            {
+              "condition": "execute if block 514 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049871
+            },
+            {
+              "condition": "execute if block 502 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049987
+            },
+            {
+              "condition": "execute if block 508 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050045
+            },
+            {
+              "condition": "execute if block 514 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049974
+            },
+            {
+              "condition": "execute if block 502 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050008
+            },
+            {
+              "condition": "execute if block 508 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050025
+            },
+            {
+              "condition": "execute if block 514 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.000288
+            },
+            {
+              "condition": "execute if block 502 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.000299
+            },
+            {
+              "condition": "execute if block 508 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.04929
+            },
+            {
+              "condition": "execute if block 514 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050076
+            },
+            {
+              "condition": "execute if block 502 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050198
+            },
+            {
+              "condition": "execute if block 508 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049748
+            },
+            {
+              "condition": "execute if block 514 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.04994
+            },
+            {
+              "condition": "execute if block 502 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050013
+            },
+            {
+              "condition": "execute if block 508 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049981
+            },
+            {
+              "condition": "execute if block 514 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050078
+            },
+            {
+              "condition": "execute if block 502 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049914
+            },
+            {
+              "condition": "execute if block 508 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050036
+            },
+            {
+              "condition": "execute if block 514 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049997
+            },
+            {
+              "condition": "execute if block 502 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050057
+            },
+            {
+              "condition": "execute if block 508 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.05003
+            },
+            {
+              "condition": "execute if block 514 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049936
+            },
+            {
+              "condition": "execute if block 502 113 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049851
+            },
+            {
+              "condition": "execute if block 508 113 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049969
+            }
+          ],
+          "ticks": {
+            "before": 295,
+            "after": 497,
+            "minimum": 200
+          },
+          "exit_code": 0,
+          "command_count": 74
+        },
+        {
+          "command": [
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "-Xms256M",
+            "-Xmx1G",
+            "-XX:ActiveProcessorCount=2",
+            "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+            "-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "nogui"
+          ],
+          "pid": 92170,
+          "cwd": "<PROJECT>/build/dev/runs/20261109T201734.941063Z-9780b7/server",
+          "status": "passed",
+          "version": "1.21.1",
+          "conditions": [
+            {
+              "condition": "execute if block 510 64 4 minecraft:glass",
+              "attempts": 1,
+              "seconds": 0.141005
+            },
+            {
+              "condition": "execute if block 510 33 7 minecraft:water",
+              "attempts": 4,
+              "seconds": 0.340423
+            },
+            {
+              "condition": "execute if block 501 53 5 minecraft:lava",
+              "attempts": 24,
+              "seconds": 2.498954
+            },
+            {
+              "condition": "execute if block 508 53 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049386
+            },
+            {
+              "condition": "execute if block 514 53 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050028
+            },
+            {
+              "condition": "execute if block 501 53 11 minecraft:water",
+              "attempts": 1,
+              "seconds": 0.05013
+            },
+            {
+              "condition": "execute if block 508 53 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049946
+            },
+            {
+              "condition": "execute if block 514 53 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049888
+            },
+            {
+              "condition": "execute if block 502 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049881
+            },
+            {
+              "condition": "execute if block 508 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050032
+            },
+            {
+              "condition": "execute if block 514 53 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050053
+            },
+            {
+              "condition": "execute if block 502 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050024
+            },
+            {
+              "condition": "execute if block 508 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050011
+            },
+            {
+              "condition": "execute if block 514 73 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049901
+            },
+            {
+              "condition": "execute if block 502 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050073
+            },
+            {
+              "condition": "execute if block 508 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049911
+            },
+            {
+              "condition": "execute if block 514 73 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.05007
+            },
+            {
+              "condition": "execute if block 502 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049904
+            },
+            {
+              "condition": "execute if block 508 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050002
+            },
+            {
+              "condition": "execute if block 514 73 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050046
+            },
+            {
+              "condition": "execute if block 502 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049982
+            },
+            {
+              "condition": "execute if block 508 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050021
+            },
+            {
+              "condition": "execute if block 514 93 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049955
+            },
+            {
+              "condition": "execute if block 502 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049988
+            },
+            {
+              "condition": "execute if block 508 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049976
+            },
+            {
+              "condition": "execute if block 514 93 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050004
+            },
+            {
+              "condition": "execute if block 502 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049996
+            },
+            {
+              "condition": "execute if block 508 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050056
+            },
+            {
+              "condition": "execute if block 514 93 18 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050048
+            },
+            {
+              "condition": "execute if block 502 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049766
+            },
+            {
+              "condition": "execute if block 508 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.050127
+            },
+            {
+              "condition": "execute if block 514 113 6 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.04992
+            },
+            {
+              "condition": "execute if block 502 113 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.00025
+            },
+            {
+              "condition": "execute if block 508 113 12 minecraft:air",
+              "attempts": 1,
+              "seconds": 0.049978
+            }
+          ],
+          "ticks": {
+            "before": 297,
+            "after": 499,
+            "minimum": 200
+          },
+          "exit_code": 0,
+          "command_count": 182
+        }
+      ]
+    }
+  ],
+  "python_tests": {
+    "command": "python3 -B -m unittest discover -s tools -p test_server_oracle.py",
+    "passed": 20,
+    "failed": 0,
+    "scope": [
+      "dimension-scoped commands",
+      "bounded enclosure fills",
+      "four loaded gates before mutation",
+      "dimension region paths and unchanged root metadata",
+      "dry-run no-files and rejection without --semantics",
+      "existing process and oracle checks"
+    ]
+  },
+  "coverage": [
+    {
+      "dimension": "nether",
+      "accepted_edits": 107,
+      "undo": 107,
+      "redo": 107,
+      "save_reopen": "passed",
+      "fluid_states_before_ticks": 32,
+      "before_ticks_sha256": "c6ec2eff93d0c91068d4e4c0f5c281084be3372d853e967df1467e4df24357b6",
+      "blocks_checked": 32640,
+      "light_channels_checked": 128,
+      "light_sha256": "cf63d670cfddea34d71a66cd68d05661dad44b5d43022af52eb25c1521c4fe52",
+      "source_unchanged": true,
+      "fluid_states": [
+        {
+          "placed": "minecraft:lava[level=0]",
+          "center": [
+            502,
+            53,
+            6
+          ],
+          "settled": "minecraft:lava",
+          "properties": {
+            "level": "0"
+          },
+          "occupied_cells": 9
+        },
+        {
+          "placed": "minecraft:water[level=3]",
+          "center": [
+            508,
+            53,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=4]",
+          "center": [
+            514,
+            53,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=0]",
+          "center": [
+            502,
+            53,
+            12
+          ],
+          "settled": "minecraft:water",
+          "properties": {
+            "level": "0"
+          },
+          "occupied_cells": 9
+        },
+        {
+          "placed": "minecraft:water[level=1]",
+          "center": [
+            508,
+            53,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=2]",
+          "center": [
+            514,
+            53,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=4]",
+          "center": [
+            502,
+            53,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=5]",
+          "center": [
+            508,
+            53,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=6]",
+          "center": [
+            514,
+            53,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=7]",
+          "center": [
+            502,
+            73,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=8]",
+          "center": [
+            508,
+            73,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=9]",
+          "center": [
+            514,
+            73,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=10]",
+          "center": [
+            502,
+            73,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=11]",
+          "center": [
+            508,
+            73,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=12]",
+          "center": [
+            514,
+            73,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=13]",
+          "center": [
+            502,
+            73,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=14]",
+          "center": [
+            508,
+            73,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=15]",
+          "center": [
+            514,
+            73,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=1]",
+          "center": [
+            502,
+            93,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=2]",
+          "center": [
+            508,
+            93,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=3]",
+          "center": [
+            514,
+            93,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=5]",
+          "center": [
+            502,
+            93,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=6]",
+          "center": [
+            508,
+            93,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=7]",
+          "center": [
+            514,
+            93,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=8]",
+          "center": [
+            502,
+            93,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=9]",
+          "center": [
+            508,
+            93,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=10]",
+          "center": [
+            514,
+            93,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=11]",
+          "center": [
+            502,
+            113,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=12]",
+          "center": [
+            508,
+            113,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=13]",
+          "center": [
+            514,
+            113,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=14]",
+          "center": [
+            502,
+            113,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=15]",
+          "center": [
+            508,
+            113,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        }
+      ]
+    },
+    {
+      "dimension": "end",
+      "accepted_edits": 107,
+      "undo": 107,
+      "redo": 107,
+      "save_reopen": "passed",
+      "fluid_states_before_ticks": 32,
+      "before_ticks_sha256": "c6ec2eff93d0c91068d4e4c0f5c281084be3372d853e967df1467e4df24357b6",
+      "blocks_checked": 32640,
+      "light_channels_checked": 128,
+      "light_sha256": "cf63d670cfddea34d71a66cd68d05661dad44b5d43022af52eb25c1521c4fe52",
+      "source_unchanged": true,
+      "fluid_states": [
+        {
+          "placed": "minecraft:lava[level=0]",
+          "center": [
+            502,
+            53,
+            6
+          ],
+          "settled": "minecraft:lava",
+          "properties": {
+            "level": "0"
+          },
+          "occupied_cells": 9
+        },
+        {
+          "placed": "minecraft:water[level=3]",
+          "center": [
+            508,
+            53,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=4]",
+          "center": [
+            514,
+            53,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=0]",
+          "center": [
+            502,
+            53,
+            12
+          ],
+          "settled": "minecraft:water",
+          "properties": {
+            "level": "0"
+          },
+          "occupied_cells": 9
+        },
+        {
+          "placed": "minecraft:water[level=1]",
+          "center": [
+            508,
+            53,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=2]",
+          "center": [
+            514,
+            53,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=4]",
+          "center": [
+            502,
+            53,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=5]",
+          "center": [
+            508,
+            53,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=6]",
+          "center": [
+            514,
+            53,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=7]",
+          "center": [
+            502,
+            73,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=8]",
+          "center": [
+            508,
+            73,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=9]",
+          "center": [
+            514,
+            73,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=10]",
+          "center": [
+            502,
+            73,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=11]",
+          "center": [
+            508,
+            73,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=12]",
+          "center": [
+            514,
+            73,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=13]",
+          "center": [
+            502,
+            73,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=14]",
+          "center": [
+            508,
+            73,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=15]",
+          "center": [
+            514,
+            73,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=1]",
+          "center": [
+            502,
+            93,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=2]",
+          "center": [
+            508,
+            93,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=3]",
+          "center": [
+            514,
+            93,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=5]",
+          "center": [
+            502,
+            93,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=6]",
+          "center": [
+            508,
+            93,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=7]",
+          "center": [
+            514,
+            93,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=8]",
+          "center": [
+            502,
+            93,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=9]",
+          "center": [
+            508,
+            93,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=10]",
+          "center": [
+            514,
+            93,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=11]",
+          "center": [
+            502,
+            113,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=12]",
+          "center": [
+            508,
+            113,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=13]",
+          "center": [
+            514,
+            113,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=14]",
+          "center": [
+            502,
+            113,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=15]",
+          "center": [
+            508,
+            113,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        }
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "accepted_edits": 107,
+      "undo": 107,
+      "redo": 107,
+      "save_reopen": "passed",
+      "fluid_states_before_ticks": 32,
+      "before_ticks_sha256": "c6ec2eff93d0c91068d4e4c0f5c281084be3372d853e967df1467e4df24357b6",
+      "blocks_checked": 32640,
+      "light_channels_checked": 194,
+      "light_sha256": "07c9a92c887db0db32b88a2b665082a9c2815b8856ffddc52a17435a10bb1931",
+      "source_unchanged": true,
+      "fluid_states": [
+        {
+          "placed": "minecraft:lava[level=0]",
+          "center": [
+            502,
+            53,
+            6
+          ],
+          "settled": "minecraft:lava",
+          "properties": {
+            "level": "0"
+          },
+          "occupied_cells": 9
+        },
+        {
+          "placed": "minecraft:water[level=3]",
+          "center": [
+            508,
+            53,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=4]",
+          "center": [
+            514,
+            53,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=0]",
+          "center": [
+            502,
+            53,
+            12
+          ],
+          "settled": "minecraft:water",
+          "properties": {
+            "level": "0"
+          },
+          "occupied_cells": 9
+        },
+        {
+          "placed": "minecraft:water[level=1]",
+          "center": [
+            508,
+            53,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=2]",
+          "center": [
+            514,
+            53,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=4]",
+          "center": [
+            502,
+            53,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=5]",
+          "center": [
+            508,
+            53,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=6]",
+          "center": [
+            514,
+            53,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=7]",
+          "center": [
+            502,
+            73,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=8]",
+          "center": [
+            508,
+            73,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=9]",
+          "center": [
+            514,
+            73,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=10]",
+          "center": [
+            502,
+            73,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=11]",
+          "center": [
+            508,
+            73,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=12]",
+          "center": [
+            514,
+            73,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=13]",
+          "center": [
+            502,
+            73,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=14]",
+          "center": [
+            508,
+            73,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:water[level=15]",
+          "center": [
+            514,
+            73,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=1]",
+          "center": [
+            502,
+            93,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=2]",
+          "center": [
+            508,
+            93,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=3]",
+          "center": [
+            514,
+            93,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=5]",
+          "center": [
+            502,
+            93,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=6]",
+          "center": [
+            508,
+            93,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=7]",
+          "center": [
+            514,
+            93,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=8]",
+          "center": [
+            502,
+            93,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=9]",
+          "center": [
+            508,
+            93,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=10]",
+          "center": [
+            514,
+            93,
+            18
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=11]",
+          "center": [
+            502,
+            113,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=12]",
+          "center": [
+            508,
+            113,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=13]",
+          "center": [
+            514,
+            113,
+            6
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=14]",
+          "center": [
+            502,
+            113,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        },
+        {
+          "placed": "minecraft:lava[level=15]",
+          "center": [
+            508,
+            113,
+            12
+          ],
+          "settled": "minecraft:air",
+          "properties": {},
+          "occupied_cells": 0
+        }
+      ]
+    }
+  ],
+  "initial_failure": {
+    "runs": [
+      {
+        "run": {
+          "command": "server-oracle create --semantics --dimension nether --version 1.21.1 --server-jar build/minecraft-runtime/1.21.1/server.jar --eula-file build/minecraft-runtime/1.21.1/eula.txt --java <LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java --oracle build/dev/derived/swift-release/release/structura-world-oracle --output fixtures/vanilla-server/1.21.1-nether-semantics",
+          "status": "passed",
+          "pid": 91738,
+          "seconds": 8.463,
+          "source_sha256": "3907c6f458f6c69a48f19d7a532a3cc42983d27c10eb6d36636c758977476258",
+          "directory": "<PROJECT>/build/dev/runs/20261109T200322.419454Z-6230c1",
+          "steps": [
+            {
+              "name": "server-oracle",
+              "command": [
+                "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+                "<PROJECT>/tools/server-check.py",
+                "create",
+                "--semantics",
+                "--dimension",
+                "nether",
+                "--version",
+                "1.21.1",
+                "--server-jar",
+                "build/minecraft-runtime/1.21.1/server.jar",
+                "--eula-file",
+                "build/minecraft-runtime/1.21.1/eula.txt",
+                "--java",
+                "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+                "--oracle",
+                "build/dev/derived/swift-release/release/structura-world-oracle",
+                "--output",
+                "fixtures/vanilla-server/1.21.1-nether-semantics",
+                "--run-directory",
+                "<PROJECT>/build/dev/runs/20261109T200322.419454Z-6230c1"
+              ],
+              "status": "passed",
+              "pid": 91742,
+              "seconds": 8.06,
+              "log": "<PROJECT>/build/dev/runs/20261109T200322.419454Z-6230c1/server-oracle.log"
+            }
+          ]
+        },
+        "oracle": {
+          "status": "passed",
+          "action": "create",
+          "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+          "source_world": null,
+          "source_inventory": null,
+          "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+          "version": "1.21.1",
+          "dimension": "nether",
+          "storage": {
+            "free_bytes": 151371730944,
+            "build_bytes": 14569050112,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "corpus": "<PROJECT>/fixtures/vanilla-server/1.21.1-nether-semantics",
+          "unclassified_warnings": []
+        },
+        "servers": [
+          {
+            "command": [
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "-Xms256M",
+              "-Xmx1G",
+              "-XX:ActiveProcessorCount=2",
+              "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+              "-jar",
+              "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+              "nogui"
+            ],
+            "pid": 91747,
+            "cwd": "<PROJECT>/build/dev/runs/20261109T200322.419454Z-6230c1/server",
+            "status": "passed",
+            "version": "1.21.1",
+            "preparation_conditions": [
+              {
+                "condition": "execute in minecraft:the_nether run execute if loaded 496 64 0",
+                "attempts": 16,
+                "seconds": 1.664357
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if loaded 512 64 0",
+                "attempts": 1,
+                "seconds": 0.040647
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if loaded 496 64 16",
+                "attempts": 1,
+                "seconds": 0.044748
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if loaded 512 64 16",
+                "attempts": 1,
+                "seconds": 0.049825
+              }
+            ],
+            "conditions": [
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 510 64 4 minecraft:stone",
+                "attempts": 1,
+                "seconds": 0.278006
+              }
+            ],
+            "ticks": {
+              "before": 39,
+              "after": 241,
+              "minimum": 200
+            },
+            "exit_code": 0,
+            "command_count": 59
+          }
+        ]
+      },
+      {
+        "run": {
+          "command": "server-oracle check --semantics --dimension nether --version 1.21.1 --server-jar build/minecraft-runtime/1.21.1/server.jar --eula-file build/minecraft-runtime/1.21.1/eula.txt --java <LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java --oracle build/dev/derived/swift-release/release/structura-world-oracle --world fixtures/vanilla-server/1.21.1-nether-semantics",
+          "status": "failed",
+          "pid": 91785,
+          "seconds": 21.328,
+          "source_sha256": "3907c6f458f6c69a48f19d7a532a3cc42983d27c10eb6d36636c758977476258",
+          "directory": "<PROJECT>/build/dev/runs/20261109T200518.160542Z-b8b552",
+          "steps": [
+            {
+              "name": "server-oracle",
+              "command": [
+                "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+                "<PROJECT>/tools/server-check.py",
+                "check",
+                "--semantics",
+                "--dimension",
+                "nether",
+                "--version",
+                "1.21.1",
+                "--server-jar",
+                "build/minecraft-runtime/1.21.1/server.jar",
+                "--eula-file",
+                "build/minecraft-runtime/1.21.1/eula.txt",
+                "--java",
+                "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+                "--oracle",
+                "build/dev/derived/swift-release/release/structura-world-oracle",
+                "--world",
+                "fixtures/vanilla-server/1.21.1-nether-semantics",
+                "--run-directory",
+                "<PROJECT>/build/dev/runs/20261109T200518.160542Z-b8b552"
+              ],
+              "status": "failed",
+              "pid": 91789,
+              "seconds": 20.857,
+              "log": "<PROJECT>/build/dev/runs/20261109T200518.160542Z-b8b552/server-oracle.log"
+            }
+          ]
+        },
+        "oracle": {
+          "status": "failed",
+          "action": "check",
+          "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+          "source_world": "<PROJECT>/fixtures/vanilla-server/1.21.1-nether-semantics",
+          "source_inventory": {
+            "provenance.json": "cb2e258d780311985e4a6014f9b2575186378926de3a175f3e5e57079adca30a",
+            "level.dat": "045ec341923045223f06b4e412a100d9560f65c75f4150b935863e6e95990fa7",
+            "DIM-1/region/r.0.0.mca": "36a07c824ad8e86856fb11e934318dc40f42976406e9ac0e330395e58e21a5ab",
+            "DIM-1/region/r.1.0.mca": "6f99d1e2f98b2ef8cba282e1973d2df3a557671428197b2fa2d8995a51437fdc"
+          },
+          "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+          "version": "1.21.1",
+          "dimension": "nether",
+          "storage": {
+            "free_bytes": 151341895680,
+            "build_bytes": 14544814080,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "before_ticks": {
+            "fluid_states_checked": 32,
+            "states_sha256": "c6ec2eff93d0c91068d4e4c0f5c281084be3372d853e967df1467e4df24357b6",
+            "reader": "independent Python Anvil/NBT"
+          },
+          "reason": "Game semantics differ at (511, 30, 5): Structura ('minecraft:pitcher_crop', (('age', '4'), ('half', 'lower'))); vanilla ('minecraft:air', ())",
+          "source_unchanged": true
+        },
+        "servers": [
+          {
+            "command": [
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "-Xms256M",
+              "-Xmx1G",
+              "-XX:ActiveProcessorCount=2",
+              "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+              "-jar",
+              "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+              "nogui"
+            ],
+            "pid": 91795,
+            "cwd": "<PROJECT>/build/dev/runs/20261109T200518.160542Z-b8b552/server",
+            "status": "passed",
+            "version": "1.21.1",
+            "preparation_conditions": [
+              {
+                "condition": "execute in minecraft:the_nether run execute if loaded 496 64 0",
+                "attempts": 15,
+                "seconds": 1.614765
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if loaded 512 64 0",
+                "attempts": 1,
+                "seconds": 0.000434
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if loaded 496 64 16",
+                "attempts": 1,
+                "seconds": 0.000207
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if loaded 512 64 16",
+                "attempts": 1,
+                "seconds": 0.044605
+              }
+            ],
+            "conditions": [
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 510 64 4 minecraft:glass",
+                "attempts": 1,
+                "seconds": 0.041352
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 510 33 7 minecraft:water",
+                "attempts": 3,
+                "seconds": 0.248406
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 501 53 5 minecraft:lava",
+                "attempts": 14,
+                "seconds": 1.35029
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 53 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049652
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 53 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050013
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 501 53 11 minecraft:water",
+                "attempts": 1,
+                "seconds": 0.049927
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 53 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.04963
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 53 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050329
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 53 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050089
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 53 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.04998
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 53 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049807
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 73 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049635
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 73 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050489
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 73 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049897
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 73 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050062
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 73 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049658
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 73 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050301
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 73 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049682
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 73 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050044
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 73 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049899
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 93 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049912
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 93 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050096
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 93 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049879
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 93 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049662
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 93 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050006
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 93 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049984
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 93 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049881
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 93 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050406
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 93 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050074
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 113 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049967
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 113 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049813
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 113 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049833
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 113 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049927
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 113 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049921
+              }
+            ],
+            "ticks": {
+              "before": 341,
+              "after": 543,
+              "minimum": 200
+            },
+            "exit_code": 0,
+            "command_count": 80
+          },
+          {
+            "command": [
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "-Xms256M",
+              "-Xmx1G",
+              "-XX:ActiveProcessorCount=2",
+              "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+              "-jar",
+              "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+              "nogui"
+            ],
+            "pid": 91803,
+            "cwd": "<PROJECT>/build/dev/runs/20261109T200518.160542Z-b8b552/server",
+            "status": "passed",
+            "version": "1.21.1",
+            "preparation_conditions": [
+              {
+                "condition": "execute in minecraft:the_nether run execute if loaded 496 64 0",
+                "attempts": 15,
+                "seconds": 1.502384
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if loaded 512 64 0",
+                "attempts": 2,
+                "seconds": 0.159622
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if loaded 496 64 16",
+                "attempts": 1,
+                "seconds": 0.042686
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if loaded 512 64 16",
+                "attempts": 1,
+                "seconds": 0.044713
+              }
+            ],
+            "conditions": [
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 510 64 4 minecraft:glass",
+                "attempts": 1,
+                "seconds": 0.062247
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 510 33 7 minecraft:water",
+                "attempts": 6,
+                "seconds": 0.515889
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 501 53 5 minecraft:lava",
+                "attempts": 5,
+                "seconds": 0.450555
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 53 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049177
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 53 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049781
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 501 53 11 minecraft:water",
+                "attempts": 1,
+                "seconds": 0.050353
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 53 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.04976
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 53 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050744
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 53 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049203
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 53 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.05029
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 53 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050001
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 73 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049651
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 73 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050222
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 73 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.04962
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 73 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049966
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 73 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050103
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 73 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049947
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 73 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.05024
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 73 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049795
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 73 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.04997
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 93 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049929
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 93 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049952
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 93 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.04998
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 93 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050166
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 93 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049799
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 93 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050053
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 93 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049931
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 93 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.050195
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 93 18 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.04981
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 113 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.0003
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 113 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049698
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 514 113 6 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049947
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 502 113 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.000342
+              },
+              {
+                "condition": "execute in minecraft:the_nether run execute if block 508 113 12 minecraft:air",
+                "attempts": 1,
+                "seconds": 0.049798
+              }
+            ],
+            "ticks": {
+              "before": 330,
+              "after": 532,
+              "minimum": 200
+            },
+            "exit_code": 0,
+            "command_count": 184
+          }
+        ]
+      }
+    ],
+    "different_blocks": {
+      "different_blocks": 2,
+      "differences": [
+        {
+          "point": [
+            511,
+            30,
+            5
+          ],
+          "actual": [
+            "minecraft:pitcher_crop",
+            [
+              [
+                "age",
+                "4"
+              ],
+              [
+                "half",
+                "lower"
+              ]
+            ]
+          ],
+          "reference": [
+            "minecraft:air",
+            []
+          ]
+        },
+        {
+          "point": [
+            511,
+            31,
+            5
+          ],
+          "actual": [
+            "minecraft:pitcher_crop",
+            [
+              [
+                "age",
+                "4"
+              ],
+              [
+                "half",
+                "upper"
+              ]
+            ]
+          ],
+          "reference": [
+            "minecraft:air",
+            []
+          ]
+        }
+      ]
+    },
+    "block_light_before": 0,
+    "block_light_after": 11,
+    "soil": [
+      "minecraft:farmland",
+      [
+        [
+          "moisture",
+          "7"
+        ]
+      ]
+    ],
+    "discarded_unlit_input": {
+      "files": {
+        "fixtures/vanilla-server/1.21.1-nether-semantics/DIM-1/region/r.0.0.mca": {
+          "bytes": 16384,
+          "sha256": "36a07c824ad8e86856fb11e934318dc40f42976406e9ac0e330395e58e21a5ab"
+        },
+        "fixtures/vanilla-server/1.21.1-nether-semantics/DIM-1/region/r.1.0.mca": {
+          "bytes": 16384,
+          "sha256": "6f99d1e2f98b2ef8cba282e1973d2df3a557671428197b2fa2d8995a51437fdc"
+        },
+        "fixtures/vanilla-server/1.21.1-nether-semantics/level.dat": {
+          "bytes": 1556,
+          "sha256": "045ec341923045223f06b4e412a100d9560f65c75f4150b935863e6e95990fa7"
+        },
+        "fixtures/vanilla-server/1.21.1-nether-semantics/provenance.json": {
+          "bytes": 25327,
+          "sha256": "cb2e258d780311985e4a6014f9b2575186378926de3a175f3e5e57079adca30a"
+        }
+      },
+      "bytes": 59651
+    },
+    "diagnosis": "Only the two pitcher-crop halves differed: native reference removed the unlit crop. Seeded light changed from 0 to 11 and the full comparison passed. This corrects a fixture precondition; no application crop behavior is declared fixed.",
+    "reproduction": "Use the same native enclosure/seed commands while omitting setblock 511 28 5 minecraft:glowstone. The discarded generated setup can be recreated from this procedure and existing vanilla JAR; it is not retained as a duplicate corpus."
+  },
+  "server_log_reviews": [
+    {
+      "log": "<PROJECT>/build/dev/runs/20261109T200947.726628Z-bac4c8/server.log",
+      "sha256": "760f46820e7c915f6d5ca5c3cdb613ad05ef9cc7285862e972f6ef84adaf35d9",
+      "errors": [],
+      "unclassified_warnings": []
+    },
+    {
+      "log": "<PROJECT>/build/dev/runs/20261109T201132.106411Z-8a1a3e/server.log",
+      "sha256": "da70a4e1ed6d66219bbbde84418700f70c4589046cbfd2b8aeccfa345f180c76",
+      "errors": [],
+      "unclassified_warnings": []
+    },
+    {
+      "log": "<PROJECT>/build/dev/runs/20261109T201132.106411Z-8a1a3e/reference-server.log",
+      "sha256": "ea6d2e0baa09fcab32aba0a459761cb5397e29d955ee50e391540eb82d1e8d3b",
+      "errors": [],
+      "unclassified_warnings": []
+    },
+    {
+      "log": "<PROJECT>/build/dev/runs/20261109T201412.795108Z-84c3d8/server.log",
+      "sha256": "a8729f98d0b267b9cb6251245cfc0f4e30a7003da5feac2fa8f4c02672db9812",
+      "errors": [],
+      "unclassified_warnings": []
+    },
+    {
+      "log": "<PROJECT>/build/dev/runs/20261109T201519.647196Z-ddd5cb/server.log",
+      "sha256": "fe4306e8d8e3002291f214f77ca80d480e4fb81d71834d06e976abc1b5153b28",
+      "errors": [],
+      "unclassified_warnings": []
+    },
+    {
+      "log": "<PROJECT>/build/dev/runs/20261109T201519.647196Z-ddd5cb/reference-server.log",
+      "sha256": "d30ba36668867389dc2daf741d70df68fe8a76df2c89a2d905127d12e212a4a3",
+      "errors": [],
+      "unclassified_warnings": []
+    },
+    {
+      "log": "<PROJECT>/build/dev/runs/20261109T201734.941063Z-9780b7/server.log",
+      "sha256": "44c35760eb149d15fec74346104744b591112a2576e0283541e5a81f8005a1b1",
+      "errors": [],
+      "unclassified_warnings": []
+    },
+    {
+      "log": "<PROJECT>/build/dev/runs/20261109T201734.941063Z-9780b7/reference-server.log",
+      "sha256": "205dfab75289b9dab8b464bbe233c60484d09ec1374a97cfdfabfd721583e50a",
+      "errors": [],
+      "unclassified_warnings": []
+    }
+  ],
+  "cleanup": [
+    {
+      "path": "<PROJECT>/build/dev/runs/20261109T200322.419454Z-6230c1",
+      "already_absent": true
+    },
+    {
+      "path": "<PROJECT>/build/dev/runs/20261109T200518.160542Z-b8b552",
+      "already_absent": true
+    },
+    {
+      "path": "<PROJECT>/build/dev/runs/20261109T200947.726628Z-bac4c8/server/world",
+      "bytes_removed": 6958629
+    },
+    {
+      "path": "<PROJECT>/build/dev/runs/20261109T201132.106411Z-8a1a3e/server/world",
+      "bytes_removed": 6983793
+    },
+    {
+      "path": "<PROJECT>/build/dev/runs/20261109T201412.795108Z-84c3d8/server/world",
+      "bytes_removed": 6725001
+    },
+    {
+      "path": "<PROJECT>/build/dev/runs/20261109T201519.647196Z-ddd5cb/server/world",
+      "bytes_removed": 6750322
+    },
+    {
+      "path": "<PROJECT>/build/dev/runs/20261109T201734.941063Z-9780b7/server/world",
+      "bytes_removed": 6712607
+    }
+  ],
+  "resources": {
+    "before": {
+      "free_bytes": 152371200000,
+      "build_bytes": 14568710144
+    },
+    "java_heap_limit_bytes": 1073741824,
+    "java_processors": 2,
+    "generated_input_bytes": 119303,
+    "removed_world_bytes": 34130352,
+    "after": {
+      "free_bytes": 152780800000,
+      "build_bytes": 14514065408
+    }
+  },
+  "boundaries": [
+    "Each check uses four chunks, 107 accepted edits, full Undo/Redo and Save/reopen, 32 independently verified states before Java, observed updates and at least 200 further game ticks.",
+    "Scoped isolated trays and valid lit plant support; unlit placement differences, arbitrary fluid interactions, first-tick latency and other versions are not accepted by this corpus.",
+    "All eight retained native stdout logs were independently reviewed: no errors or unclassified warnings.",
+    "New generated input worlds are small distinct vanilla dimension corpora; no mods, downloads, visible window, extra code tree or private build cache.",
+    "Raw server worlds were removed; historical paths under build may have been pruned by the five-report retention policy. Compact commands, PIDs, hashes and results are retained here."
+  ],
+  "quick": {
+    "command": "check --quick",
+    "status": "passed",
+    "pid": 92369,
+    "seconds": 52.15,
+    "source_sha256": "8442e1c853a424db2c5f0135511d55baafc3c3283373750a1e835a2f294ffa2b",
+    "directory": "<PROJECT>/build/dev/runs/20261109T202809.983399Z-e3ff00",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "started_utc": "20261109T202809.983399Z",
+    "steps": [
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "status": "passed",
+        "pid": 92375,
+        "seconds": 0.032,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261109T202809.983399Z-e3ff00/repository-policy.log"
+      },
+      {
+        "name": "source-format",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "status": "passed",
+        "pid": 92377,
+        "seconds": 27.541,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261109T202809.983399Z-e3ff00/source-format.log"
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "pid": 93780,
+        "seconds": 6.618,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261109T202809.983399Z-e3ff00/architecture.log"
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "passed",
+        "pid": 93785,
+        "seconds": 0.191,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261109T202809.983399Z-e3ff00/module-map.log"
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "status": "passed",
+        "pid": 93786,
+        "seconds": 17.533,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261109T202809.983399Z-e3ff00/tool-tests.log"
+      }
+    ],
+    "python_test_summary": [
+      "Ran 244 tests in 17.435s",
+      "OK"
+    ]
+  }
+}

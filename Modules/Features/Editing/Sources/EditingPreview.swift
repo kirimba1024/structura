@@ -14,8 +14,7 @@ extension EditingSession {
             clearPlacementBody()
             return
         }
-        previewGeneration &+= 1
-        let generation = previewGeneration
+        let generation = beginPreviewPreparation()
         let proposal = preview ?? placement.hint
         let document = document
         let materials = exportMaterials
@@ -24,16 +23,16 @@ extension EditingSession {
             clearPlacementBody()
             previewWork.cancel()
             closeHistoryInspection()
-            presentPreview(proposal.map { PreviewPresentation(proposal: $0, shape: nil, render: nil, generation: generation) })
-            previewFailure = nil
-            previewDetail = "Structure stroke bounds · Release to prepare exact preview"
+            let detail =
+                placement.strokePreview != nil
+                ? "Object markers · Release to prepare exact preview" : "Structure stroke bounds · Release to prepare exact preview"
+            presentPreview(proposal.map { PreviewPresentation(proposal: $0, shape: nil, render: nil, generation: generation) }, detail: detail)
             return
         }
         let reusedBody = updatePlacementBody(proposal, materials: materials, generation: generation)
         if placement.pendingCursor != nil, let proposal, proposal.isPlacement {
             previewWork.cancel()
-            previewFailure = nil
-            previewDetail = placement.isProvisional ? "Approximate placement · Checking surface…" : "Checking placement surface…"
+            describePreview(placement.isProvisional ? "Approximate placement · Checking surface…" : "Checking placement surface…")
             if placementBody == nil {
                 presentPreview(PreviewPresentation(proposal: proposal, shape: nil, render: nil, generation: generation, awaitingSurface: true))
             }
@@ -42,8 +41,6 @@ extension EditingSession {
         if !reusedBody || rotationRevision != documentRevision { updateRotationAxes() }
         if proposal != nil { closeHistoryInspection() }
         let pivot = blockTransform.pivot
-        previewFailure = nil
-        previewDetail = proposal == nil ? "" : "Preparing exact preview…"
         if let proposal, proposal.displayedEntity == nil, !reusedBody { projections.preparePreview(matching: proposal.placement?.clipboard) }
         if proposal == nil {
             presentPreview(nil)
@@ -55,6 +52,7 @@ extension EditingSession {
                 _ = try? await show(nil)
                 return
             }
+            var preparedCommand: PreparedDocumentEdit?
             do {
                 try Task.checkCancellation()
                 if placementBody != nil {
@@ -64,6 +62,7 @@ extension EditingSession {
                 if case .quarantineRemoval(let entry) = proposal {
                     let edit = try await document.prepareQuarantineRemoval(entry.record, expectedSource: entry.sourceDigest)
                     guard await document.matches(edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
+                    preparedCommand = edit
                     _ = try await show(nil)
                     guard await document.matches(edit),
                         publishPreview(
@@ -75,13 +74,32 @@ extension EditingSession {
                 }
                 let edits = try proposal.validatedEdits()
                 guard !edits.isEmpty else {
-                    previewDetail = proposal.label + " · Apply or Cancel"
+                    describePreview(proposal.label + " · Apply or Cancel")
                     projections.preparePreview(proposal.label + " · bounds preview")
+                    return
+                }
+                if case .entityGroup(let plan) = proposal {
+                    let edit = try await document.prepareEdit(edits, label: proposal.label).edit
+                    guard await document.matches(edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
+                    preparedCommand = edit
+                    var geometry: PreviewGeometry?
+                    if let materials {
+                        geometry = try await previewPool.runCancellable { check in
+                            try EntityPreview.group(before: plan.before.entities, after: plan.after?.entities ?? [], materials: materials, check: check)
+                        }
+                    }
+                    guard await document.matches(edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
+                    let render = try await show(geometry)
+                    guard await document.matches(edit) else { return }
+                    publishPreview(
+                        PreviewPresentation(proposal: proposal, shape: nil, render: render, edit: edit, generation: generation),
+                        detail: proposal.label + (plan.after == nil ? " · red marks removal" : " · destination preview"), request: request)
                     return
                 }
                 if case .entity(let plan) = proposal {
                     let edit = try await document.prepareEdit(edits, label: proposal.label).edit
                     guard await document.matches(edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
+                    preparedCommand = edit
                     guard let materials else {
                         guard
                             publishPreview(
@@ -113,12 +131,14 @@ extension EditingSession {
                     }
                 }
                 let groups = grouped.0
+                if hasGenerationPreview, let reason = grouped.1 { throw WorldError.invalid(reason) }
                 let surroundings = Set(
                     groups.flatMap { group in
                         BlockSelection(group.bounds.lower + SIMD3(repeating: -1), group.bounds.upper + SIMD3(repeating: 1)).columns
                     })
                 let prepared = try await document.prepareEdit(edits, label: proposal.label, context: groups.isEmpty ? nil : surroundings)
                 guard await document.matches(prepared.edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
+                preparedCommand = prepared.edit
                 if preview != nil, !prepared.edit.hasChanges {
                     _ = try await show(nil)
                     let message = "No blocks would change. Cancel this preview to adjust the operation."
@@ -142,7 +162,7 @@ extension EditingSession {
                 }
                 let geometry = try await previewPool.runCancellable { check in
                     var geometry = try EditPreview.geometry(groups, before: prepared.before, after: prepared.after, materials: materials, check: check)
-                    geometry.invalidatedLight = prepared.edit.invalidatedLightColumns
+                    geometry.remeshColumns = prepared.edit.remeshColumns
                     return proposal.showsRemovals ? geometry : geometry.destinationOnly
                 }
                 let inspection = try await previewPool.runCancellable { check -> BlockClipboard? in
@@ -168,11 +188,13 @@ extension EditingSession {
                 if inspection == nil, proposal.displayedEntity == nil { projections.preparePreview("Preview model is unavailable for this selection") }
             } catch is CancellationError {
             } catch {
+                var retainedCommand: PreparedDocumentEdit?
+                if let preparedCommand, await document.matches(preparedCommand) { retainedCommand = preparedCommand }
                 guard
                     publishPreview(
                         PreviewPresentation(
                             proposal: proposal, shape: nil, render: presentedPreview?.isPlacementBody == true ? presentedPreview?.render : nil, pivot: pivot,
-                            generation: generation, isPlacementBody: presentedPreview?.isPlacementBody == true),
+                            edit: retainedCommand, generation: generation, isPlacementBody: presentedPreview?.isPlacementBody == true),
                         detail: error.localizedDescription, failure: error.localizedDescription, request: request)
                 else { return }
                 projections.preparePreview(error.localizedDescription)
@@ -183,9 +205,7 @@ extension EditingSession {
     @discardableResult
     func publishPreview(_ presentation: PreviewPresentation, detail: String, failure: String? = nil, request: LatestTask.Ticket) -> Bool {
         guard !retired, previewWork.accepts(request), presentation.generation == previewGeneration else { return false }
-        presentPreview(presentation)
-        previewDetail = detail
-        previewFailure = failure
+        presentPreview(presentation, detail: detail, failure: failure)
         return true
     }
 }

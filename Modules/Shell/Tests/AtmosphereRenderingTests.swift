@@ -25,13 +25,18 @@ final class AtmosphereRenderingTests: XCTestCase {
         var frame: DrawableFrame
 
         init(_ frame: DrawableFrame) throws {
-            let data: NBT = .compound(["id":.string("minecraft:area_effect_cloud"),"Pos":.list(type: 6,[.double(8),.double(5),.double(8)]),"Radius":.float(2)])
-            let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[data])).first)
+            let data: NBT = .compound([
+                "id": .string("minecraft:area_effect_cloud"), "Pos": .list(type: 6, [.double(8), .double(5), .double(8)]), "Radius": .float(2),
+            ])
+            let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, [data])).first)
             let effect = try XCTUnwrap(EntityEffect.read(entity))
-            var packet = TerrainPacket(address: .init(x: 0,z: 0),opaque: [],translucent: [],minimumY: 0,maximumY: 8,sourceFingerprint: 0,approximateStates: [])
+            var packet = TerrainPacket(
+                address: .init(x: 0, z: 0), opaque: [], translucent: [], minimumY: 0, maximumY: 8, sourceFingerprint: 0, approximateStates: [])
             packet.effects = [effect]
-            self.data = data; self.entity = entity; self.packet = packet
-            geometry = PreviewGeometry(vertices: [],origin: .zero,changedCells: 1,effects: [effect])
+            self.data = data
+            self.entity = entity
+            self.packet = packet
+            geometry = PreviewGeometry(vertices: [], origin: .zero, changedCells: 1, effects: [effect])
             self.frame = frame
         }
     }
@@ -84,9 +89,12 @@ final class AtmosphereRenderingTests: XCTestCase {
         return MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: Array(repeating: 255, count: 1024))], layers: ["stone": 0], atmosphere: resources)
     }
 
-    private func setup(installed: Bool = false, fullWorld: Bool = false, width: Int = 320, height: Int = 180,diagnostics: DiagnosticMode = .normal) throws -> (MetalRenderer, any MTLTexture) {
+    private func setup(installed: Bool = false, fullWorld: Bool = false, width: Int = 320, height: Int = 180, diagnostics: DiagnosticMode = .normal) throws -> (
+        MetalRenderer, any MTLTexture
+    ) {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
-        let renderer = try MetalRenderer(device: device, materials: materials(installed: installed, fullWorld: fullWorld), openedAt: CACurrentMediaTime(),diagnostics: diagnostics)
+        let renderer = try MetalRenderer(
+            device: device, materials: materials(installed: installed, fullWorld: fullWorld), openedAt: CACurrentMediaTime(), diagnostics: diagnostics)
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: width, height: height, mipmapped: false)
         descriptor.storageMode = .shared
         descriptor.usage = [.renderTarget, .shaderRead]
@@ -161,12 +169,14 @@ final class AtmosphereRenderingTests: XCTestCase {
         XCTAssertNotEqual(raining, before)
         wet.view.dayTime = nil
         wet.view.clouds = true
-        _ = try await render(wet,using: renderer)
+        _ = try await render(wet, using: renderer)
         let editor = pixels(texture)
-        wet.view.weatherMode = .clear; wet.view.clouds = false
-        _ = try await render(wet,using: renderer)
-        XCTAssertEqual(zip(editor,pixels(texture)).filter { $0 != $1 }.count,0,"Editor must hide saved or forced weather and clouds")
-        wet.view.dayTime = 6000; wet.view.weatherMode = nil
+        wet.view.weatherMode = .clear
+        wet.view.clouds = false
+        _ = try await render(wet, using: renderer)
+        XCTAssertEqual(zip(editor, pixels(texture)).filter { $0 != $1 }.count, 0, "Editor must hide saved or forced weather and clouds")
+        wet.view.dayTime = 6000
+        wet.view.weatherMode = nil
         wet.view.weather = false
         _ = try await render(wet, using: renderer)
         XCTAssertEqual(pixels(texture), before)
@@ -183,68 +193,81 @@ final class AtmosphereRenderingTests: XCTestCase {
     }
 
     func testEffectPreviewRendersWithoutStaticMeshAndAnimationNeverChangesTheEntity() async throws {
-        let (renderer,texture) = try setup()
-        let fixture = try EffectFixture(frame(texture,position: SIMD3(8,7,2),direction: SIMD3(0,-0.2,1)))
-        _ = await renderer.retain([fixture.packet.address],revision: 1)
+        let (renderer, texture) = try setup()
+        let fixture = try EffectFixture(frame(texture, position: SIMD3(8, 7, 2), direction: SIMD3(0, -0.2, 1)))
+        _ = await renderer.retain([fixture.packet.address], revision: 1)
         _ = try await renderer.install(fixture.packet)
-        fixture.frame.view.dayTime = nil; fixture.frame.effectTime = 0
-        _ = try await render(fixture.frame,using: renderer)
+        fixture.frame.view.dayTime = nil
+        fixture.frame.effectTime = 0
+        _ = try await render(fixture.frame, using: renderer)
         let start = pixels(texture)
         fixture.frame.effectTime = 1
-        _ = try await render(fixture.frame,using: renderer)
-        XCTAssertGreaterThan(zip(start,pixels(texture)).filter { $0 != $1 }.count,20)
+        _ = try await render(fixture.frame, using: renderer)
+        XCTAssertGreaterThan(zip(start, pixels(texture)).filter { $0 != $1 }.count, 20)
         let profile = await renderer.liveMetrics().first
-        XCTAssertEqual(profile?.effectEmitters,1)
+        XCTAssertEqual(profile?.effectEmitters, 1)
         fixture.frame.view.effectPreviews = false
-        _ = try await render(fixture.frame,using: renderer)
+        _ = try await render(fixture.frame, using: renderer)
         let hidden = pixels(texture)
-        XCTAssertGreaterThan(zip(start,hidden).filter { $0 != $1 }.count,20)
+        XCTAssertGreaterThan(zip(start, hidden).filter { $0 != $1 }.count, 20)
         let preview = try await renderer.preparePreview(fixture.geometry)
         XCTAssertNotNil(preview)
-        fixture.frame.preview = preview; fixture.frame.view.effectPreviews = true
+        fixture.frame.preview = preview
+        fixture.frame.view.effectPreviews = true
         fixture.frame.effectTime = 0
-        _ = await renderer.retain([],revision: 2)
-        _ = try await render(fixture.frame,using: renderer)
-        XCTAssertEqual(zip(start,pixels(texture)).filter { $0 != $1 }.count,0)
-        XCTAssertEqual(fixture.entity.data,fixture.data)
+        _ = await renderer.retain([], revision: 2)
+        _ = try await render(fixture.frame, using: renderer)
+        XCTAssertEqual(zip(start, pixels(texture)).filter { $0 != $1 }.count, 0)
+        XCTAssertEqual(fixture.entity.data, fixture.data)
         await renderer.finish()
     }
 
     func testEffectMetadataSurvivesTheDerivedTerrainCache() throws {
-        let data: NBT = .compound(["id":.string("minecraft:lightning_bolt"),"Pos":.list(type: 6,[.double(8),.double(5),.double(8)])])
-        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[data])).first)
-        var packet = TerrainPacket(address: .init(x: 0,z: 0),opaque: [],translucent: [],minimumY: 0,maximumY: 32,sourceFingerprint: 77,approximateStates: [])
+        let data: NBT = .compound(["id": .string("minecraft:lightning_bolt"), "Pos": .list(type: 6, [.double(8), .double(5), .double(8)])])
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, [data])).first)
+        var packet = TerrainPacket(
+            address: .init(x: 0, z: 0), opaque: [], translucent: [], minimumY: 0, maximumY: 32, sourceFingerprint: 77, approximateStates: [])
         packet.effects = try [XCTUnwrap(EntityEffect.read(entity))]
         let bytes = try XCTUnwrap(TerrainPacketCodec.encode(packet))
-        let loaded = try TerrainPacketCodec.decode(bytes,address: packet.address,layerCount: 0)
-        XCTAssertEqual(loaded.effects,packet.effects)
-        XCTAssertEqual(loaded.sourceFingerprint,77)
-        XCTAssertGreaterThan(loaded.byteCount,0)
+        let loaded = try TerrainPacketCodec.decode(bytes, address: packet.address, layerCount: 0)
+        XCTAssertEqual(loaded.effects, packet.effects)
+        XCTAssertEqual(loaded.sourceFingerprint, 77)
+        XCTAssertGreaterThan(loaded.byteCount, 0)
     }
 
     func testCoveredColumnsAreCulledWithoutMovingOrStretchingTheVisibleImage() async throws {
-        let (renderer,texture) = try setup()
-        let addresses = Set((-8...8).map { ColumnAddress(x: $0,z: 0) })
-        _ = await renderer.retain(addresses,revision: 1)
+        let (renderer, texture) = try setup()
+        let addresses = Set((-8...8).map { ColumnAddress(x: $0, z: 0) })
+        _ = await renderer.retain(addresses, revision: 1)
         for address in addresses {
-            let quad = TerrainQuad(position: UInt32(70+2048)<<8,surface: 3<<16,tint: UInt32(address.x+8)*0x00080808 | 0xff707070,shape: 0x800000ff)
-            _ = try await renderer.install(TerrainPacket(address: address,opaque: [quad],translucent: [],minimumY: 70,maximumY: 71,sourceFingerprint: 0,approximateStates: []))
+            let quad = TerrainQuad(
+                position: UInt32(70 + 2048) << 8, surface: 3 << 16, tint: UInt32(address.x + 8) * 0x0008_0808 | 0xff70_7070, shape: 0x8000_00ff)
+            _ = try await renderer.install(
+                TerrainPacket(address: address, opaque: [quad], translucent: [], minimumY: 70, maximumY: 71, sourceFingerprint: 0, approximateStates: []))
         }
-        for span in [nil,Float(128)] {
-            let camera = CameraSnapshot(position: SIMD3(8,90,-60),forward: simd_normalize(SIMD3<Float>(0,-0.25,1)),aspect: Float(texture.width)/Float(texture.height),inputAt: nil,orthographicSpan: span)
-            var submission = DrawableFrame(texture: texture,camera: camera)
-            _ = try await render(submission,using: renderer)
-            let expected = pixels(texture),full = await renderer.liveMetrics().first?.drawCalls ?? 0
-            submission.visibleArea = SIMD4(80,0,160,texture.height)
-            _ = try await render(submission,using: renderer)
-            let actual = pixels(texture),reduced = await renderer.liveMetrics().first?.drawCalls ?? 0
+        for span in [nil, Float(128)] {
+            let camera = CameraSnapshot(
+                position: SIMD3(8, 90, -60), forward: simd_normalize(SIMD3<Float>(0, -0.25, 1)), aspect: Float(texture.width) / Float(texture.height),
+                inputAt: nil, orthographicSpan: span)
+            var submission = DrawableFrame(texture: texture, camera: camera)
+            _ = try await render(submission, using: renderer)
+            let expected = pixels(texture)
+            let full = await renderer.liveMetrics().first?.drawCalls ?? 0
+            submission.visibleArea = SIMD4(80, 0, 160, texture.height)
+            _ = try await render(submission, using: renderer)
+            let actual = pixels(texture)
+            let reduced = await renderer.liveMetrics().first?.drawCalls ?? 0
             var changed = 0
-            for y in 0..<texture.height { for x in 80..<240 { for channel in 0..<4 {
-                let index = (x+y*texture.width)*4+channel
-                if expected[index] != actual[index] { changed += 1 }
-            } } }
-            XCTAssertEqual(changed,0)
-            XCTAssertLessThan(reduced,full)
+            for y in 0..<texture.height {
+                for x in 80..<240 {
+                    for channel in 0..<4 {
+                        let index = (x + y * texture.width) * 4 + channel
+                        if expected[index] != actual[index] { changed += 1 }
+                    }
+                }
+            }
+            XCTAssertEqual(changed, 0)
+            XCTAssertLessThan(reduced, full)
         }
         await renderer.finish()
     }
@@ -270,22 +293,22 @@ final class AtmosphereRenderingTests: XCTestCase {
     }
 
     func testNightCloudsBlendOverTerrainWhenLookingDownFromAboveThem() async throws {
-        let (renderer,texture) = try setup()
-        let address = ColumnAddress(x: 3,z: 0)
-        _ = await renderer.retain([address],revision: 1)
-        let top = TerrainQuad(position: UInt32(190+2048)<<8,surface: 3<<16,tint: 0xff2020ff,shape: 0x800000ff)
-        let packet = TerrainPacket(address: address,opaque: [top],translucent: [],minimumY: 190,maximumY: 191,sourceFingerprint: 0,approximateStates: [])
+        let (renderer, texture) = try setup()
+        let address = ColumnAddress(x: 3, z: 0)
+        _ = await renderer.retain([address], revision: 1)
+        let top = TerrainQuad(position: UInt32(190 + 2048) << 8, surface: 3 << 16, tint: 0xff20_20ff, shape: 0x8000_00ff)
+        let packet = TerrainPacket(address: address, opaque: [top], translucent: [], minimumY: 190, maximumY: 191, sourceFingerprint: 0, approximateStates: [])
         _ = try await renderer.install(packet)
-        var submission = frame(texture,time: 18000,position: SIMD3(58,197,8),direction: SIMD3(0,-1,0.01))
+        var submission = frame(texture, time: 18000, position: SIMD3(58, 197, 8), direction: SIMD3(0, -1, 0.01))
         submission.view.clouds = true
-        _ = try await render(submission,using: renderer)
+        _ = try await render(submission, using: renderer)
         let values = pixels(texture)
-        let red = stride(from: 0,to: values.count,by: 4).reduce(0) { $0+Int(values[$1+2]) }
-        let blue = stride(from: 0,to: values.count,by: 4).reduce(0) { $0+Int(values[$1]) }
-        XCTAssertGreaterThan(red*2,blue*3)
+        let red = stride(from: 0, to: values.count, by: 4).reduce(0) { $0 + Int(values[$1 + 2]) }
+        let blue = stride(from: 0, to: values.count, by: 4).reduce(0) { $0 + Int(values[$1]) }
+        XCTAssertGreaterThan(red * 2, blue * 3)
         submission.view.clouds = false
-        _ = try await render(submission,using: renderer)
-        XCTAssertNotEqual(values,pixels(texture))
+        _ = try await render(submission, using: renderer)
+        XCTAssertNotEqual(values, pixels(texture))
         await renderer.finish()
     }
 
@@ -354,210 +377,281 @@ final class AtmosphereRenderingTests: XCTestCase {
     }
 
     func testOptionalRiverLightingAndWorldFrameCosts() async throws {
-        guard let path = ProcessInfo.processInfo.environment["STRUCTURA_ATMOSPHERE_WORLD"],ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE"] == "1" else {
+        guard let path = ProcessInfo.processInfo.environment["STRUCTURA_ATMOSPHERE_WORLD"], ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE"] == "1"
+        else {
             throw XCTSkip("Explicit read-only world performance scenario")
         }
         let world = URL(fileURLWithPath: path)
         let environment = ProcessInfo.processInfo.environment
-        let radius = min(512,max(32,Int(environment["STRUCTURA_ATMOSPHERE_RADIUS"] ?? "192") ?? 192))
-        let width = Int(environment["STRUCTURA_ATMOSPHERE_WIDTH"] ?? "1920") ?? 1920,height = Int(environment["STRUCTURA_ATMOSPHERE_HEIGHT"] ?? "1080") ?? 1080
-        let inset = min((width-1)/2,max(0,Int(environment["STRUCTURA_ATMOSPHERE_INSET"] ?? "") ?? Int(Double(width)*320/1512)))
+        let radius = min(512, max(32, Int(environment["STRUCTURA_ATMOSPHERE_RADIUS"] ?? "192") ?? 192))
+        let width = Int(environment["STRUCTURA_ATMOSPHERE_WIDTH"] ?? "1920") ?? 1920
+        let height = Int(environment["STRUCTURA_ATMOSPHERE_HEIGHT"] ?? "1080") ?? 1080
+        let inset = min((width - 1) / 2, max(0, Int(environment["STRUCTURA_ATMOSPHERE_INSET"] ?? "") ?? Int(Double(width) * 320 / 1512)))
         let mode = DiagnosticMode(rawValue: environment["STRUCTURA_DIAGNOSTICS"] ?? "normal") ?? .normal
-        let (renderer,texture) = try setup(installed: true,fullWorld: true,width: width,height: height,diagnostics: mode)
-        let center = SIMD3<Double>(-148,85,204)
-        let preparation = try await prepareWorld(world,using: renderer,center: SIMD3(-148,100,100),radius: radius)
+        let (renderer, texture) = try setup(installed: true, fullWorld: true, width: width, height: height, diagnostics: mode)
+        let center = SIMD3<Double>(-148, 85, 204)
+        let preparation = try await prepareWorld(world, using: renderer, center: SIMD3(-148, 100, 100), radius: radius)
         let directory = try TestResources.repositoryURL("build/measurements/world-frames-r\(radius)-\(width)x\(height)-\(mode.rawValue)-compact")
-        try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
-        var top = frame(texture,time: 10617,position: center,direction: SIMD3(0,-1,0.01))
-        top.view.animatedTextures = false; top.view.clouds = false; top.view.distanceFog = false; top.view.fluidFog = false; top.view.savedLighting = true
-        _ = try await render(top,using: renderer)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        var top = frame(texture, time: 10617, position: center, direction: SIMD3(0, -1, 0.01))
+        top.view.animatedTextures = false
+        top.view.clouds = false
+        top.view.distanceFog = false
+        top.view.fluidFog = false
+        top.view.savedLighting = true
+        _ = try await render(top, using: renderer)
         let saved = pixels(texture)
         top.referenceTerrain = true
-        _ = try await render(top,using: renderer)
-        XCTAssertEqual(saved,pixels(texture),"Compact and reference shaders must preserve frozen river pixels")
+        _ = try await render(top, using: renderer)
+        XCTAssertEqual(saved, pixels(texture), "Compact and reference shaders must preserve frozen river pixels")
         top.referenceTerrain = false
         let profile = await renderer.liveMetrics().first
-        if mode != .off { XCTAssertGreaterThan(profile?.missingLightColumns ?? 0,0) }
+        if mode != .off { XCTAssertGreaterThan(profile?.missingLightColumns ?? 0, 0) }
         top.view.savedLighting = false
-        _ = try await render(top,using: renderer)
+        _ = try await render(top, using: renderer)
         top.view.savedLighting = true
-        _ = try await render(top,using: renderer)
-        XCTAssertEqual(saved,pixels(texture),"Restoring saved lighting must restore the same mixed-availability frame")
-        let buffer = try XCTUnwrap(saved.withUnsafeBytes { texture.device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) })
-        try FrameCapture(buffer: buffer,width: texture.width,height: texture.height,stride: texture.width*4,path: directory.appendingPathComponent("river.png")).save()
-        var samples: [String:[Double]] = [:],wall: [String:[Double]] = [:]
+        _ = try await render(top, using: renderer)
+        XCTAssertEqual(saved, pixels(texture), "Restoring saved lighting must restore the same mixed-availability frame")
+        let buffer = try XCTUnwrap(saved.withUnsafeBytes { texture.device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) })
+        try FrameCapture(
+            buffer: buffer, width: texture.width, height: texture.height, stride: texture.width * 4, path: directory.appendingPathComponent("river.png")
+        ).save()
+        var samples: [String: [Double]] = [:]
+        var wall: [String: [Double]] = [:]
         for cycle in 0..<28 {
-            let order = ["editor","world","reference_world","clouds","rain","cropped_editor","cropped_world","cropped_reference_world"]
+            let order = ["editor", "world", "reference_world", "clouds", "rain", "cropped_editor", "cropped_world", "cropped_reference_world"]
             let names = cycle.isMultiple(of: 2) ? order : Array(order.reversed())
             for name in names {
-                var submission = frame(texture,time: 10617,raining: name == "rain",position: SIMD3(-134,175,-15),direction: SIMD3(0,0.1,1))
+                var submission = frame(texture, time: 10617, raining: name == "rain", position: SIMD3(-134, 175, -15), direction: SIMD3(0, 0.1, 1))
                 let editor = name.hasSuffix("editor")
                 submission.view.dayTime = editor ? nil : 10617
                 submission.view.savedLighting = !editor
                 submission.view.clouds = name == "clouds" || name == "rain"
                 submission.referenceTerrain = name.contains("reference")
-                if name.hasPrefix("cropped") { submission.visibleArea = SIMD4(inset,0,width-inset*2,height) }
+                if name.hasPrefix("cropped") { submission.visibleArea = SIMD4(inset, 0, width - inset * 2, height) }
                 let started = CACurrentMediaTime()
-                let time = try await render(submission,using: renderer)
-                let elapsed = (CACurrentMediaTime()-started)*1000
-                if cycle >= 8 { samples[name,default: []].append(time); wall[name,default: []].append(elapsed) }
+                let time = try await render(submission, using: renderer)
+                let elapsed = (CACurrentMediaTime() - started) * 1000
+                if cycle >= 8 {
+                    samples[name, default: []].append(time)
+                    wall[name, default: []].append(elapsed)
+                }
             }
         }
         let report = await renderer.report()
-        func summary(_ samples: [String:[Double]]) -> [String:[String:Double]] { samples.mapValues { values in
-            let ordered = values.sorted()
-            return ["p50_ms":ordered[ordered.count/2],"p95_ms":ordered[Int(Double(ordered.count-1)*0.95)],"samples":Double(ordered.count)]
-        } }
-        let data = try JSONSerialization.data(withJSONObject: ["scope":"Offscreen GPU; no display FPS claim","world":path,
-            "radius":radius,"resolution":[width,height],"visible_width":width-inset*2,"diagnostics":mode.rawValue,
-            "preparation":try JSONSerialization.jsonObject(with: JSONEncoder().encode(preparation)),"gpu":summary(samples),"draw_to_complete":summary(wall),
-            "renderer":try JSONSerialization.jsonObject(with: report)],options: [.prettyPrinted,.sortedKeys])
+        func summary(_ samples: [String: [Double]]) -> [String: [String: Double]] {
+            samples.mapValues { values in
+                let ordered = values.sorted()
+                return ["p50_ms": ordered[ordered.count / 2], "p95_ms": ordered[Int(Double(ordered.count - 1) * 0.95)], "samples": Double(ordered.count)]
+            }
+        }
+        let data = try JSONSerialization.data(
+            withJSONObject: [
+                "scope": "Offscreen GPU; no display FPS claim", "world": path,
+                "radius": radius, "resolution": [width, height], "visible_width": width - inset * 2, "diagnostics": mode.rawValue,
+                "preparation": try JSONSerialization.jsonObject(with: JSONEncoder().encode(preparation)), "gpu": summary(samples),
+                "draw_to_complete": summary(wall),
+                "renderer": try JSONSerialization.jsonObject(with: report),
+            ], options: [.prettyPrinted, .sortedKeys])
         try data.write(to: directory.appendingPathComponent("gpu.json"))
-        print("RIVER_GPU "+String(decoding: try JSONSerialization.data(withJSONObject: summary(samples),options: [.sortedKeys]),as: UTF8.self))
+        print("RIVER_GPU " + String(decoding: try JSONSerialization.data(withJSONObject: summary(samples), options: [.sortedKeys]), as: UTF8.self))
         await renderer.finish()
     }
 
     func testOptionalTerrainFeatureFrameCosts() async throws {
         try ScenarioBenchmark.requireReleaseProfile()
         let environment = ProcessInfo.processInfo.environment
-        guard let path = environment["STRUCTURA_ATMOSPHERE_WORLD"],let output = environment["STRUCTURA_FPS_FEATURE_OUTPUT"] else {
+        guard let path = environment["STRUCTURA_ATMOSPHERE_WORLD"], let output = environment["STRUCTURA_FPS_FEATURE_OUTPUT"] else {
             throw XCTSkip("Set a read-only world and an output directory for terrain feature measurements")
         }
-        let width = 3024,height = 1760,inset = 640
+        let width = 3024
+        let height = 1760
+        let inset = 640
         let setupStarted = CACurrentMediaTime()
-        let (renderer,texture) = try setup(installed: true,fullWorld: true,width: width,height: height)
-        let setupMilliseconds = (CACurrentMediaTime()-setupStarted)*1000
-        let preparation = try await prepareWorld(URL(fileURLWithPath: path),using: renderer,center: SIMD3(-148,100,100),radius: 512)
-        let directory = URL(fileURLWithPath: output,isDirectory: true).appendingPathComponent("\(ProcessInfo.processInfo.processIdentifier)",isDirectory: true)
-        try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
-        var samples: [String:[Double]] = [:],wall: [String:[Double]] = [:],digests: [String:String] = [:]
-        let names = ["control","hidden_creatures","grid","grid_hidden_creatures"]
+        let (renderer, texture) = try setup(installed: true, fullWorld: true, width: width, height: height)
+        let setupMilliseconds = (CACurrentMediaTime() - setupStarted) * 1000
+        let preparation = try await prepareWorld(URL(fileURLWithPath: path), using: renderer, center: SIMD3(-148, 100, 100), radius: 512)
+        let directory = URL(fileURLWithPath: output, isDirectory: true).appendingPathComponent(
+            "\(ProcessInfo.processInfo.processIdentifier)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        var samples: [String: [Double]] = [:]
+        var wall: [String: [Double]] = [:]
+        var digests: [String: String] = [:]
+        let names = ["control", "hidden_creatures", "grid", "grid_hidden_creatures"]
         for cycle in 0..<40 {
             for name in names {
-                let order = cycle.isMultiple(of: 2) ? [true,false] : [false,true]
+                let order = cycle.isMultiple(of: 2) ? [true, false] : [false, true]
                 for reference in order {
-                    var submission = frame(texture,time: 10617,position: SIMD3(-134,175,-15),direction: SIMD3(0,0.1,1))
-                    submission.view.dayTime = nil; submission.view.savedLighting = false; submission.view.animatedTextures = false
-                    submission.view.showsCreatures = !name.contains("hidden"); submission.view.surfaceGrid = name.contains("grid")
-                    submission.visibleArea = SIMD4(inset,0,width-inset*2,height)
-                    submission.referenceTerrain = reference; submission.presentationState = "Feature-"+name
-                    let key = name+(reference ? "-reference" : "-optimized"),started = CACurrentMediaTime()
-                    let gpu = try await render(submission,using: renderer)
-                    let elapsed = (CACurrentMediaTime()-started)*1000
-                    if cycle >= 8 { samples[key,default: []].append(gpu); wall[key,default: []].append(elapsed) }
+                    var submission = frame(texture, time: 10617, position: SIMD3(-134, 175, -15), direction: SIMD3(0, 0.1, 1))
+                    submission.view.dayTime = nil
+                    submission.view.savedLighting = false
+                    submission.view.animatedTextures = false
+                    submission.view.showsCreatures = !name.contains("hidden")
+                    submission.view.surfaceGrid = name.contains("grid")
+                    submission.visibleArea = SIMD4(inset, 0, width - inset * 2, height)
+                    submission.referenceTerrain = reference
+                    submission.presentationState = "Feature-" + name
+                    let key = name + (reference ? "-reference" : "-optimized")
+                    let started = CACurrentMediaTime()
+                    let gpu = try await render(submission, using: renderer)
+                    let elapsed = (CACurrentMediaTime() - started) * 1000
+                    if cycle >= 8 {
+                        samples[key, default: []].append(gpu)
+                        wall[key, default: []].append(elapsed)
+                    }
                     if cycle == 8 {
                         let bytes = pixels(texture)
-                        digests[key] = SHA256.hash(data: Data(bytes)).map { String(format: "%02x",$0) }.joined()
+                        digests[key] = SHA256.hash(data: Data(bytes)).map { String(format: "%02x", $0) }.joined()
                         if !reference {
-                            let buffer = try XCTUnwrap(bytes.withUnsafeBytes { texture.device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) })
-                            try FrameCapture(buffer: buffer,width: width,height: height,stride: width*4,path: directory.appendingPathComponent(name+".png")).save()
+                            let buffer = try XCTUnwrap(
+                                bytes.withUnsafeBytes { texture.device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) })
+                            try FrameCapture(
+                                buffer: buffer, width: width, height: height, stride: width * 4, path: directory.appendingPathComponent(name + ".png")
+                            ).save()
                         }
                     }
                 }
             }
         }
-        for name in names { XCTAssertEqual(digests[name+"-reference"],digests[name+"-optimized"],name) }
-        func summary(_ source: [String:[Double]]) -> [String:[String:Any]] { source.mapValues { values in
-            let ordered = values.sorted()
-            return ["p50_ms":ordered[ordered.count/2],"p95_ms":ordered[Int(Double(ordered.count-1)*0.95)],"samples":values]
-        } }
+        for name in names { XCTAssertEqual(digests[name + "-reference"], digests[name + "-optimized"], name) }
+        func summary(_ source: [String: [Double]]) -> [String: [String: Any]] {
+            source.mapValues { values in
+                let ordered = values.sorted()
+                return ["p50_ms": ordered[ordered.count / 2], "p95_ms": ordered[Int(Double(ordered.count - 1) * 0.95)], "samples": values]
+            }
+        }
         let profiles = await renderer.liveMetrics()
-        let report: [String:Any] = ["scope":"Read-only R512 world; offscreen GPU completion; 32 samples after 8 warmups per path; alternating reference/optimized; no live FPS claim. The control already used compact terrain before this change.",
-            "pid":ProcessInfo.processInfo.processIdentifier,"device":texture.device.name,"resolution":[width,height],"visible_width":width-inset*2,
-            "setup_ms":setupMilliseconds,"preparation":try JSONSerialization.jsonObject(with: JSONEncoder().encode(preparation)),
-            "gpu":summary(samples),"draw_to_complete":summary(wall),"pixels":digests,
-            "runtime":try JSONSerialization.jsonObject(with: JSONEncoder().encode(profiles)),"memory":ProcessMemory.read()?.fields ?? [:]]
-        try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys]).write(to: directory.appendingPathComponent("frames.json"))
+        let report: [String: Any] = [
+            "scope":
+                "Read-only R512 world; offscreen GPU completion; 32 samples after 8 warmups per path; alternating reference/optimized; no live FPS claim. The control already used compact terrain before this change.",
+            "pid": ProcessInfo.processInfo.processIdentifier, "device": texture.device.name, "resolution": [width, height], "visible_width": width - inset * 2,
+            "setup_ms": setupMilliseconds, "preparation": try JSONSerialization.jsonObject(with: JSONEncoder().encode(preparation)),
+            "gpu": summary(samples), "draw_to_complete": summary(wall), "pixels": digests,
+            "runtime": try JSONSerialization.jsonObject(with: JSONEncoder().encode(profiles)), "memory": ProcessMemory.read()?.fields ?? [:],
+        ]
+        try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys]).write(to: directory.appendingPathComponent("frames.json"))
         await renderer.finish()
     }
 
     func testOptionalDirectionalCullingStudy() async throws {
         let environment = ProcessInfo.processInfo.environment
-        guard environment["STRUCTURA_PERFORMANCE"] == "1",let path = environment["STRUCTURA_ATMOSPHERE_WORLD"],
-              let output = environment["STRUCTURA_CULLING_OUTPUT"] else { throw XCTSkip("Enable optional read-only culling research") }
-        let width = 3024,height = 1760,inset = 640
-        let (renderer,texture) = try setup(installed: true,fullWorld: true,width: width,height: height)
+        guard environment["STRUCTURA_PERFORMANCE"] == "1", let path = environment["STRUCTURA_ATMOSPHERE_WORLD"],
+            let output = environment["STRUCTURA_CULLING_OUTPUT"]
+        else { throw XCTSkip("Enable optional read-only culling research") }
+        let width = 3024
+        let height = 1760
+        let inset = 640
+        let (renderer, texture) = try setup(installed: true, fullWorld: true, width: width, height: height)
         let packets = Mutex<[TerrainPacket]>([])
-        let preparation = try await prepareWorld(URL(fileURLWithPath: path),using: renderer,center: SIMD3(-148,100,100),radius: 512) { packet in
+        let preparation = try await prepareWorld(URL(fileURLWithPath: path), using: renderer, center: SIMD3(-148, 100, 100), radius: 512) { packet in
             packets.withLock { $0.append(packet) }
         }
         let source = packets.withLock { $0 }
         let directory = URL(fileURLWithPath: output).appendingPathComponent("\(ProcessInfo.processInfo.processIdentifier)")
-        try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
-        var reports: [[String:Any]] = []
-        for (name,position,direction,span) in [
-            ("forward",SIMD3<Double>(-134,175,-15),SIMD3<Float>(0,0.1,1),nil as Float?),
-            ("down",SIMD3<Double>(-134,175,-15),SIMD3<Float>(0,-0.8,0.6),nil),
-            ("orthographic",SIMD3<Double>(-134,175,-15),SIMD3<Float>(0.6,-0.6,0.6),Float(256))
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        var reports: [[String: Any]] = []
+        for (name, position, direction, span) in [
+            ("forward", SIMD3<Double>(-134, 175, -15), SIMD3<Float>(0, 0.1, 1), nil as Float?),
+            ("down", SIMD3<Double>(-134, 175, -15), SIMD3<Float>(0, -0.8, 0.6), nil),
+            ("orthographic", SIMD3<Double>(-134, 175, -15), SIMD3<Float>(0.6, -0.6, 0.6), Float(256)),
         ] {
-            let camera = CameraSnapshot(position: position,forward: simd_normalize(direction),aspect: Float(width)/Float(height),inputAt: nil,orthographicSpan: span)
+            let camera = CameraSnapshot(
+                position: position, forward: simd_normalize(direction), aspect: Float(width) / Float(height), inputAt: nil, orthographicSpan: span)
             let started = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
-            let filtered = source.map { Self.cullingStudyPacket($0,camera: camera) }
-            let filteringCPU = Double(clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)-started)/1e6
-            var gpu: [String:[Double]] = [:],wall: [String:[Double]] = [:],hashes: [String:String] = [:]
+            let filtered = source.map { Self.cullingStudyPacket($0, camera: camera) }
+            let filteringCPU = Double(clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID) - started) / 1e6
+            var gpu: [String: [Double]] = [:]
+            var wall: [String: [Double]] = [:]
+            var hashes: [String: String] = [:]
             for cycle in 0..<3 {
-                for variant in cycle.isMultiple(of: 2) ? ["full","filtered"] : ["filtered","full"] {
+                for variant in cycle.isMultiple(of: 2) ? ["full", "filtered"] : ["filtered", "full"] {
                     for packet in variant == "full" ? source : filtered { _ = try await renderer.install(packet) }
                     for sample in 0..<40 {
-                        var submission = DrawableFrame(texture: texture,camera: camera)
-                        submission.view.animatedTextures = false; submission.view.savedLighting = false; submission.view.clouds = false
-                        submission.visibleArea = SIMD4(inset,0,width-inset*2,height); submission.time = 0
-                        submission.presentationState = "CullingStudy-"+name+"-"+variant
-                        let started = CACurrentMediaTime(),time = try await render(submission,using: renderer)
-                        if sample >= 8 { gpu[variant,default: []].append(time); wall[variant,default: []].append((CACurrentMediaTime()-started)*1000) }
+                        var submission = DrawableFrame(texture: texture, camera: camera)
+                        submission.view.animatedTextures = false
+                        submission.view.savedLighting = false
+                        submission.view.clouds = false
+                        submission.visibleArea = SIMD4(inset, 0, width - inset * 2, height)
+                        submission.time = 0
+                        submission.presentationState = "CullingStudy-" + name + "-" + variant
+                        let started = CACurrentMediaTime()
+                        let time = try await render(submission, using: renderer)
+                        if sample >= 8 {
+                            gpu[variant, default: []].append(time)
+                            wall[variant, default: []].append((CACurrentMediaTime() - started) * 1000)
+                        }
                         if sample == 8 {
-                            let bytes = pixels(texture),hash = SHA256.hash(data: Data(bytes)).map { String(format: "%02x",$0) }.joined()
-                            if let previous = hashes[variant] { XCTAssertEqual(hash,previous) }
+                            let bytes = pixels(texture)
+                            let hash = SHA256.hash(data: Data(bytes)).map { String(format: "%02x", $0) }.joined()
+                            if let previous = hashes[variant] { XCTAssertEqual(hash, previous) }
                             hashes[variant] = hash
                             if cycle == 0 {
-                                let buffer = try XCTUnwrap(bytes.withUnsafeBytes { texture.device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) })
-                                try FrameCapture(buffer: buffer,width: width,height: height,stride: width*4,path: directory.appendingPathComponent(name+"-"+variant+".png")).save()
+                                let buffer = try XCTUnwrap(
+                                    bytes.withUnsafeBytes { texture.device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) })
+                                try FrameCapture(
+                                    buffer: buffer, width: width, height: height, stride: width * 4,
+                                    path: directory.appendingPathComponent(name + "-" + variant + ".png")
+                                ).save()
                             }
                         }
                     }
                 }
             }
-            XCTAssertEqual(hashes["full"],hashes["filtered"],name)
+            XCTAssertEqual(hashes["full"], hashes["filtered"], name)
             let profiles = await renderer.liveMetrics()
-            reports.append(["camera":name,"filtering_cpu_ms":filteringCPU,"gpu_samples_ms":gpu,"draw_to_complete_samples_ms":wall,"pixels":hashes,
-                "full_packet_bytes":source.reduce(0) { $0+$1.byteCount },"filtered_packet_bytes":filtered.reduce(0) { $0+$1.byteCount },
-                "full_opaque_quads":source.reduce(0) { $0+$1.opaque.count },"filtered_opaque_quads":filtered.reduce(0) { $0+$1.opaque.count },
-                "runtime":try JSONSerialization.jsonObject(with: JSONEncoder().encode(profiles))])
+            reports.append([
+                "camera": name, "filtering_cpu_ms": filteringCPU, "gpu_samples_ms": gpu, "draw_to_complete_samples_ms": wall, "pixels": hashes,
+                "full_packet_bytes": source.reduce(0) { $0 + $1.byteCount }, "filtered_packet_bytes": filtered.reduce(0) { $0 + $1.byteCount },
+                "full_opaque_quads": source.reduce(0) { $0 + $1.opaque.count }, "filtered_opaque_quads": filtered.reduce(0) { $0 + $1.opaque.count },
+                "runtime": try JSONSerialization.jsonObject(with: JSONEncoder().encode(profiles)),
+            ])
         }
-        let report: [String:Any] = ["scope":"Research ceiling: prefilter known axis-aligned backfaces before upload for each fixed camera. Both variants use current compact shaders. Per-frame dynamic filtering, range preparation and changing-camera costs are not implemented or measured; not a shipped optimization or live FPS measurement.",
-            "pid":ProcessInfo.processInfo.processIdentifier,"device":texture.device.name,"resolution":[width,height],"visible_width":width-inset*2,
-            "preparation":try JSONSerialization.jsonObject(with: JSONEncoder().encode(preparation)),"cameras":reports,"memory":ProcessMemory.read()?.fields ?? [:]]
-        try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys]).write(to: directory.appendingPathComponent("culling.json"))
+        let report: [String: Any] = [
+            "scope":
+                "Research ceiling: prefilter known axis-aligned backfaces before upload for each fixed camera. Both variants use current compact shaders. Per-frame dynamic filtering, range preparation and changing-camera costs are not implemented or measured; not a shipped optimization or live FPS measurement.",
+            "pid": ProcessInfo.processInfo.processIdentifier, "device": texture.device.name, "resolution": [width, height], "visible_width": width - inset * 2,
+            "preparation": try JSONSerialization.jsonObject(with: JSONEncoder().encode(preparation)), "cameras": reports,
+            "memory": ProcessMemory.read()?.fields ?? [:],
+        ]
+        try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys]).write(to: directory.appendingPathComponent("culling.json"))
         await renderer.finish()
     }
 
-    private static func cullingStudyPacket(_ packet: TerrainPacket,camera: CameraSnapshot) -> TerrainPacket {
+    private static func cullingStudyPacket(_ packet: TerrainPacket, camera: CameraSnapshot) -> TerrainPacket {
         func visible(_ quad: TerrainQuad) -> Bool {
-            let face = Int((quad.surface >> RenderTerrainFaceShift) & RenderTerrainFaceMask),shape = quad.shape
-            guard face < 6,shape == 0 || TerrainFaceClip.valid(shape) ||
-                    shape & RenderMergedShape != 0 && shape & (RenderMergedFluidFlag | RenderLegacyWaterFlag) == 0 else { return true }
-            let axis = face/2,positive = (face ^ (quad.surface & RenderTerrainBackFace == 0 ? 0 : 1)) & 1 != 0
+            let face = Int((quad.surface >> RenderTerrainFaceShift) & RenderTerrainFaceMask)
+            let shape = quad.shape
+            guard face < 6,
+                shape == 0 || TerrainFaceClip.valid(shape) || shape & RenderMergedShape != 0 && shape & (RenderMergedFluidFlag | RenderLegacyWaterFlag) == 0
+            else { return true }
+            let axis = face / 2
+            let positive = (face ^ (quad.surface & RenderTerrainBackFace == 0 ? 0 : 1)) & 1 != 0
             if camera.orthographicSpan != nil { return positive ? camera.forward[axis] <= 0.00001 : camera.forward[axis] >= -0.00001 }
-            let origin = SIMD3(Double(packet.address.x*16),0,Double(packet.address.z*16))
-            let block = SIMD3(Double(RenderPositionX(quad.position)),Double(RenderPositionY(quad.position)),Double(RenderPositionZ(quad.position)))
-            let plane = origin[axis]+block[axis]+Double(face & 1)
-            return positive ? camera.position[axis] >= plane-0.001 : camera.position[axis] <= plane+0.001
+            let origin = SIMD3(Double(packet.address.x * 16), 0, Double(packet.address.z * 16))
+            let block = SIMD3(Double(RenderPositionX(quad.position)), Double(RenderPositionY(quad.position)), Double(RenderPositionZ(quad.position)))
+            let plane = origin[axis] + block[axis] + Double(face & 1)
+            return positive ? camera.position[axis] >= plane - 0.001 : camera.position[axis] <= plane + 0.001
         }
-        var result = TerrainPacket(address: packet.address,opaque: packet.opaque.filter(visible),translucent: packet.translucent,
-            minimumY: packet.minimumY,maximumY: packet.maximumY,sourceFingerprint: packet.sourceFingerprint,approximateStates: packet.approximateStates,
-            objects: packet.objects,entityRanges: packet.entityRanges,overlays: packet.overlays.filter(visible),issues: packet.issues)
-        result.motions = packet.motions; result.weather = packet.weather; result.effects = packet.effects
+        var result = TerrainPacket(
+            address: packet.address, opaque: packet.opaque.filter(visible), translucent: packet.translucent,
+            minimumY: packet.minimumY, maximumY: packet.maximumY, sourceFingerprint: packet.sourceFingerprint, approximateStates: packet.approximateStates,
+            objects: packet.objects, entityRanges: packet.entityRanges, overlays: packet.overlays.filter(visible), issues: packet.issues)
+        result.motions = packet.motions
+        result.weather = packet.weather
+        result.effects = packet.effects
         return result
     }
 
-    private func prepareWorld(_ world: URL, using renderer: MetalRenderer,center: SIMD3<Double> = SIMD3(-1307,80,501),radius: Int = TerrainRange.blocks,
-                              observe: @Sendable (TerrainPacket) -> Void = { _ in }) async throws -> Preparation {
+    private func prepareWorld(
+        _ world: URL, using renderer: MetalRenderer, center: SIMD3<Double> = SIMD3(-1307, 80, 501), radius: Int = TerrainRange.blocks,
+        observe: @Sendable (TerrainPacket) -> Void = { _ in }
+    ) async throws -> Preparation {
         let started = CACurrentMediaTime()
         let cpu = await ScenarioBenchmark.cpuTime()
         let memory = ProcessMemory.read()?.fields
         let materials = try materials(installed: true, fullWorld: true)
         let products = TerrainProducts(world: world, materials: materials)
-        let addresses = TerrainCoordinator.addresses(around: center,radius: radius)
+        let addresses = TerrainCoordinator.addresses(around: center, radius: radius)
         _ = await renderer.retain(Set(addresses), revision: 1)
         let meshMilliseconds = try await withThrowingTaskGroup(of: PreparedTerrain?.self) { group in
             var next = 0

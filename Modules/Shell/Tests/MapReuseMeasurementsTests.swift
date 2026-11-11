@@ -1,14 +1,14 @@
-import Voxel
-import Meshing
-import MapsCore
-import WorldModel
 import Assets
 import Document
+import MapsCore
+import Meshing
 import Streaming
-@testable import WorldModel
+import Voxel
+import WorldModel
 import XCTest
 
 @testable import Shell
+@testable import WorldModel
 
 final class MapReuseMeasurementsTests: XCTestCase {
     func testMovingSurfacePreparationAgainstDirectRaster() throws {
@@ -75,7 +75,7 @@ final class MapReuseMeasurementsTests: XCTestCase {
                 "20 one-block pans; 272x272 blocks, step 2, 384 height; 441 synthetic stone columns; CPU raster only; alternating order",
             "direct_ms": directTimes, "reused_ms": reuseTimes, "cold_tiles_ms": cold,
             "tile_builds": stats.builds, "tile_hits": stats.hits, "tile_cache_bytes": stats.bytes,
-            "os": ProcessInfo.processInfo.operatingSystemVersionString
+            "os": ProcessInfo.processInfo.operatingSystemVersionString,
         ]
         let data = try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
         let file = URL(fileURLWithPath: "/tmp/structura-map-reuse-\(configuration)-\(UUID().uuidString).json")

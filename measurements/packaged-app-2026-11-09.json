@@ -1,0 +1,266 @@
+{
+  "date": "2026-11-09",
+  "block": "M5 — relocated packaged Release application",
+  "status": "passed-current-platform",
+  "scope": "Headless ad-hoc signed arm64 Release application on the actual macOS host; not macOS 15, Developer ID or notarization acceptance.",
+  "verification": [
+    {
+      "command": "package",
+      "pid": 77474,
+      "status": "passed",
+      "seconds": 249.554,
+      "source_sha256": "9cf82209ac9032f63b2ecfda22bd28da3c640db08d97497f68a0794119f476ae",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261109T075148.529328Z-e70d36/run.json",
+      "steps": [
+        {
+          "name": "release",
+          "pid": 77485,
+          "status": "passed",
+          "seconds": 246.112,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T075148.529328Z-e70d36/release.log",
+          "storage": {
+            "free_bytes": 153551577088,
+            "build_bytes": 14578696192,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "package",
+          "pid": 77817,
+          "status": "passed",
+          "seconds": 3.248,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T075148.529328Z-e70d36/package.log",
+          "storage": null
+        }
+      ]
+    },
+    {
+      "command": "package-check current Release app",
+      "pid": 77862,
+      "status": "passed",
+      "seconds": 2.804,
+      "source_sha256": "9cf82209ac9032f63b2ecfda22bd28da3c640db08d97497f68a0794119f476ae",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261109T075655.588732Z-472e09/run.json",
+      "steps": [
+        {
+          "name": "package-check",
+          "pid": 77866,
+          "status": "passed",
+          "seconds": 2.596,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261109T075655.588732Z-472e09/package-check.log",
+          "storage": null
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "result": "Passed",
+    "platform": "macOS-27.2-arm64-arm-64bit",
+    "provenance": {
+      "format": 1,
+      "git_head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "9cf82209ac9032f63b2ecfda22bd28da3c640db08d97497f68a0794119f476ae",
+      "working_tree_dirty": true,
+      "xcode": "Xcode 27.0\nBuild version 27A266a"
+    },
+    "bundle_permissions": "readable; directories and main executable traversable by all users",
+    "archive_sha256": "4807a5c22ef4e63edcc4873ec33b323fb1ad43945a350d65f658da00f3f32ebf",
+    "binary_sha256": "4718f6843ca9a2bba757020b02b5eb7f4ecce6064c49d3c882f04b3237e897d7",
+    "dependencies": [
+      "\t/usr/lib/libz.1.dylib (compatibility version 1.0.0, current version 1.2.12)",
+      "\t/usr/lib/libsqlite3.dylib (compatibility version 9.0.0, current version 406.0.0)",
+      "\t/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)",
+      "\t/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)",
+      "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)",
+      "\t/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2775.10.103)",
+      "\t/System/Library/Frameworks/Combine.framework/Versions/A/Combine (compatibility version 1.0.0, current version 3023.0.0)",
+      "\t/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 5027.0.69)",
+      "\t/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 2050.0.0)",
+      "\t/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText (compatibility version 1.0.0, current version 904.0.0)",
+      "\t/System/Library/Frameworks/CoreTransferable.framework/Versions/A/CoreTransferable (compatibility version 1.0.0, current version 1.0.0)",
+      "\t/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit (compatibility version 1.0.0, current version 1.0.0)",
+      "\t/System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO (compatibility version 1.0.0, current version 1.0.0)",
+      "\t/System/Library/Frameworks/Metal.framework/Versions/A/Metal (compatibility version 1.0.0, current version 382.5.3)",
+      "\t/System/Library/Frameworks/MetalKit.framework/Versions/A/MetalKit (compatibility version 1.0.0, current version 174.4.0)",
+      "\t/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1223.2.2)",
+      "\t/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI (compatibility version 1.0.0, current version 8.0.84)",
+      "\t/usr/lib/libcompression.dylib (compatibility version 1.0.0, current version 1.0.0)",
+      "\t/usr/lib/swift/libswiftCompression.dylib (compatibility version 1.0.0, current version 18.0.0, weak)",
+      "\t/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 482.102.10, weak)",
+      "\t/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0)",
+      "\t/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)",
+      "\t/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10)",
+      "\t/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2)",
+      "\t/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+      "\t/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)",
+      "\t/usr/lib/swift/libswiftMetalKit.dylib (compatibility version 1.0.0, current version 1.2.0, weak)",
+      "\t/usr/lib/swift/libswiftModelIO.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+      "\t/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)",
+      "\t/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0)",
+      "\t/usr/lib/swift/libswiftObservation.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0)",
+      "\t/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+      "\t/usr/lib/swift/libswiftSynchronization.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1)",
+      "\t/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)",
+      "\t/usr/lib/swift/libswift_Builtin_float.dylib (compatibility version 0.0.0, current version 0.0.0, weak)",
+      "\t/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0)",
+      "\t/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0)",
+      "\t/usr/lib/swift/libswift_errno.dylib (compatibility version 1.0.0, current version 428.0.10)",
+      "\t/usr/lib/swift/libswift_signal.dylib (compatibility version 1.0.0, current version 428.0.10)"
+    ],
+    "application_directory": "<PROJECT>/build/dev/runs/20261109T075655.588732Z-472e09/relocated-package/Installed application/Structura.app",
+    "working_directory": "<PROJECT>/build/dev/runs/20261109T075655.588732Z-472e09/relocated-package",
+    "app_path_has_spaces": true,
+    "executable_search_path": "<PROJECT>/build/dev/runs/20261109T075655.588732Z-472e09/relocated-package/unavailable-tools",
+    "commands": [
+      {
+        "name": "read-typed-fixture",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "analyze",
+        "operation": "analyze",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "to-schem",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "from-schem",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [
+          "Sponge offset is normalized to zero"
+        ],
+        "refusal": null
+      },
+      {
+        "name": "to-litematic",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "from-litematic",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [
+          "Litematic region layout, signed origin, ticks and metadata are normalized"
+        ],
+        "refusal": null
+      },
+      {
+        "name": "replace",
+        "operation": "replace",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "reject-existing-output",
+        "operation": "convert",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "already exists"
+      },
+      {
+        "name": "reject-input-overwrite",
+        "operation": "replace",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "separate from the input"
+      },
+      {
+        "name": "reject-lossy-schema",
+        "operation": "convert",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "Strict conversion refused"
+      },
+      {
+        "name": "analyze-modern-root",
+        "operation": "analyze",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "trim-modern-root",
+        "operation": "trim",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "trim-modern-dimension",
+        "operation": "trim",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "reject-ambiguous-world",
+        "operation": "trim",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "ambiguous"
+      },
+      {
+        "name": "export",
+        "operation": "export",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      }
+    ],
+    "limitations": [
+      "Headless package execution on the current macOS; GUI, macOS 15 and notarization remain unverified"
+    ]
+  },
+  "archives": {
+    "Structura-macOS-arm64.zip": {
+      "sha256": "4807a5c22ef4e63edcc4873ec33b323fb1ad43945a350d65f658da00f3f32ebf",
+      "bytes": 14860511
+    },
+    "Structura-symbols.zip": {
+      "sha256": "7c7e9bd4fd6fac4b6bef6fefb21861900550c0e438ac90ea3cc42d42030b5b92",
+      "bytes": 17957122
+    }
+  },
+  "build_uuids": "UUID: local-id-3bc3dc4dd3e1 (arm64) <PROJECT>/build/package/Structura.app/Contents/MacOS/Structura\nUUID: local-id-3bc3dc4dd3e1 (arm64) <PROJECT>/build/package/symbols/Structura.app.dSYM/Contents/Resources/DWARF/Structura\n",
+  "cleanup": [
+    {
+      "path": "build/dev/runs/20261109T075655.588732Z-472e09/relocated-package",
+      "bytes": 55160357
+    },
+    {
+      "path": "build/package",
+      "bytes": 152781447
+    }
+  ],
+  "resources": {
+    "free_bytes_after": 153190400000,
+    "build_bytes_after": 14529433600,
+    "parallel_build_jobs": 2,
+    "extra_source_copies": 0
+  }
+}

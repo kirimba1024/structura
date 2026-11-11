@@ -1,17 +1,18 @@
-import Voxel
-import Meshing
-import WorldModel
 import Foundation
+import Meshing
 import Observation
+import Voxel
+import WorldModel
 
-@Observable @MainActor  package final class EditingBrushModel {
-    package init() {}
+@Observable @MainActor package final class EditingBrushModel {
+    package let applyMode: EditingApplyMode
+    package init(applyMode: EditingApplyMode = EditingApplyMode()) { self.applyMode = applyMode }
 
     package var pointerTool: PointerTool = .select
     package var brushRadius = 0
     package var brushSize: Int {
-        get { brushRadius+1 }
-        set { brushRadius = min(16,max(0,newValue-1)) }
+        get { brushRadius + 1 }
+        set { brushRadius = min(16, max(0, newValue - 1)) }
     }
     package var brushShape = BrushShape.sphere
     package var brushAxis = BlockAxis.y
@@ -26,7 +27,10 @@ import Observation
     package var terrainLevelMode = TerrainLevelMode.both
     package var terrainFill = ""
     package var moveWithTerrain = TerrainBrushSettings.defaultMoveWithTerrain
-    package var applyImmediately = false
+    package var applyImmediately: Bool {
+        get { applyMode.immediate }
+        set { applyMode.immediate = newValue }
+    }
     package var eraseBlocks = true
     package var eraseCreatures = false
     package var eraseItems = false

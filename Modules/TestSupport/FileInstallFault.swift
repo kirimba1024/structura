@@ -1,6 +1,6 @@
-import WorldFiles
 import Foundation
 import Synchronization
+import WorldFiles
 
 package final class FileInstallFault: Sendable {
     package struct Failure: Error {}
@@ -13,7 +13,10 @@ package final class FileInstallFault: Sendable {
     private let index: Int
     private let after: Bool
     package var writes: [FileWrite] { state.withLock { $0.writes } }
-    package init(index: Int,after: Bool) { self.index = index; self.after = after }
+    package init(index: Int, after: Bool) {
+        self.index = index
+        self.after = after
+    }
 
     package func prepared(_ writes: [FileWrite]) {
         state.withLock { value in
@@ -25,10 +28,11 @@ package final class FileInstallFault: Sendable {
         prepared([write])
         let fails = state.withLock { value in
             defer { value.next += 1 }
-            guard value.next == index,!value.fired else { return false }
-            value.fired = true; return true
+            guard value.next == index, !value.fired else { return false }
+            value.fired = true
+            return true
         }
-        if fails,!after { throw Failure() }
+        if fails, !after { throw Failure() }
         try write.install()
         if fails { throw Failure() }
     }

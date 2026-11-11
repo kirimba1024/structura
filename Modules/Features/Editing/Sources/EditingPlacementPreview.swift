@@ -3,7 +3,6 @@ import Diagnostics
 import Document
 import Foundation
 import Meshing
-import Rendering
 import Voxel
 import WorldModel
 
@@ -26,7 +25,7 @@ package struct PlacementBodyKey: Equatable {
 
 package struct PlacementBodyState {
     let key: PlacementBodyKey
-    var body: RenderPlacementBody?
+    var body: (render: PreparedPreview, size: SIMD3<Int>)?
     var prepared = false
 }
 
@@ -62,7 +61,7 @@ extension EditingSession {
                 guard placementBodyWork.accepts(ticket), placementBody?.key == key, !retired else { return }
                 let render = try await showPreview(ready.geometry)
                 guard placementBodyWork.accepts(ticket), placementBody?.key == key, !retired else { return }
-                placementBody?.body = render.map { RenderPlacementBody($0, size: ready.size) }
+                placementBody?.body = render.map { ($0, ready.size) }
                 placementBody?.prepared = true
                 if let current = preview?.placement, presentedPreview?.isPlacementBody == true {
                     presentPlacementBody(current, generation: previewGeneration, edit: presentedPreview?.edit)
@@ -78,10 +77,12 @@ extension EditingSession {
     }
 
     private func presentPlacementBody(_ plan: PlacementPlan, generation: UInt64, edit: PreparedDocumentEdit? = nil) {
+        let render = placementBody?.body.map {
+            $0.render.placed(at: plan.origin, size: $0.size, remeshColumns: edit?.remeshColumns ?? [])
+        }
         presentPreview(
             PreviewPresentation(
-                proposal: .placement(plan), shape: nil,
-                render: placementBody?.body?.placed(at: plan.origin, invalidatedLight: edit?.invalidatedLightColumns ?? []),
+                proposal: .placement(plan), shape: nil, render: render,
                 pivot: blockTransform.pivot, edit: edit, generation: generation, isPlacementBody: true, awaitingSurface: placement.pendingCursor != nil))
     }
 

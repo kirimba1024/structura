@@ -1,5 +1,5 @@
 {
-  "status": "verified_ready_to_push",
+  "status": "published",
   "scope": "LIVE10-06: Isolate is a schematic, with no room-wide animation entry or untargeted Idle playback. Explicit selected-model/scene inspection remains independent.",
   "baseline_head": "ea655c9c3689b166f1fc0c3f8217691f7353230d",
   "working_source_sha256": "b5db0a4b645d79327aa644ee97a0972622a953dfeb55f080457a59ab25e50006",
@@ -59,5 +59,40 @@
       "result": "10 passed, 2 failed, no skips. Two legacy test assumptions concerned Esc and the isEntityOnly clipboard flag; changed them to verify explicit return and actual schematic data."
     }
   ],
-  "review": "Deleted the room entry and panel, removed its animationAction slot from projection UI, and removed whole-room Idle scheduling/frame activation. Explicit ModelStudy controls remain, but no Idle option is offered without a selected entity. No new queue, write owner, buffer or shader."
+  "review": "Deleted the room entry and panel, removed its animationAction slot from projection UI, and removed whole-room Idle scheduling/frame activation. Explicit ModelStudy controls remain, but no Idle option is offered without a selected entity. No new queue, write owner, buffer or shader.",
+  "publication": {
+    "remote": "origin/main",
+    "published_commit": "a722c01f0e0fb0f45c445636e620f0879e60b726",
+    "source_sha256": "31365885dfa3eacaced0bcc1bfbbf7206bdb0d880858bba7d81e616c6798e8e4",
+    "pre_commit": {
+      "command": "check --quick",
+      "status": "passed",
+      "directory": "<PROJECT>/build/dev/runs/20261111T014904.359343Z-bbe6d6",
+      "pid": 10047,
+      "source_sha256": "31365885dfa3eacaced0bcc1bfbbf7206bdb0d880858bba7d81e616c6798e8e4",
+      "sources_unchanged": true,
+      "seconds": 16.578
+    },
+    "pre_push": {
+      "command": "verify-head a722c01f0e0fb0f45c445636e620f0879e60b726 --quick",
+      "status": "passed",
+      "directory": "<PROJECT>/build/dev/runs/20261111T014938.295461Z-edea85",
+      "pid": 10873,
+      "source_sha256": "31365885dfa3eacaced0bcc1bfbbf7206bdb0d880858bba7d81e616c6798e8e4",
+      "sources_unchanged": true,
+      "seconds": 16.236
+    },
+    "working_tree_restoration": {
+      "recorded_paths": 3672,
+      "exact_match": true,
+      "source_sha256": "b5db0a4b645d79327aa644ee97a0972622a953dfeb55f080457a59ab25e50006",
+      "own_stash_removed": true,
+      "note": "The inventory includes the intentional absence of the two deleted room-control files."
+    }
+  },
+  "goal_turn": {
+    "classification": "progress",
+    "evidence": "Published removal of room animation controls and untargeted Idle through a722c01f; verified the 12 selected Isolate/model/data cases; restored all 3672 recorded paths and their actual source SHA exactly."
+  },
+  "temporary_publication_files_removed": true
 }

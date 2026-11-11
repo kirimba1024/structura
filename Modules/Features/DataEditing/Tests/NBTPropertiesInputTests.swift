@@ -58,7 +58,7 @@ import XCTest
         let health = try XCTUnwrap(draft.properties.fields.first)
         draft.properties.edit("5", property: health)
         XCTAssertTrue(drafts.isDirty)
-        let old = try XCTUnwrap(drafts.current(target))
+        let old = try XCTUnwrap(drafts.capture(target))
         draft.properties.edit("7", property: health)
         XCTAssertFalse(drafts.discard(old))
         try await draft.properties.acceptAll(current: { drafts.blockText }, accept: { drafts.blockText = $0 })

@@ -14,13 +14,11 @@ struct MapCanvas: View {
     @Bindable var session: DocumentSession
     let frame: MapFrame?
     let image: CGImage?
-    let projection: MapProjection
+    let projection: OrthographicProjection
     var usesMetal = true
     var labelExclusions: [CGRect] = []
     var navigationControls: ((MapViewRegion) -> AnyView)? = nil
     @Environment(\.displayScale) private var displayScale
-    @GestureState private var magnification = 1.0
-    @GestureState private var anchor = UnitPoint.center
     @GestureState private var translation = CGSize.zero
     @State private var gpuFrame: (owner: ObjectIdentifier, frame: MapFrame)?
     @State private var hoverPoint: CGPoint?
@@ -104,16 +102,6 @@ struct MapCanvas: View {
                         state = value.translation
                     }.onEnded { value in session.maps.pan(value.translation, size: size, frame: presentedFrame, projection: projection) }
                 )
-                .simultaneousGesture(
-                    MagnifyGesture().updating($magnification) { value, state, _ in
-                        let scale = Double(value.magnification)
-                        if scale.isFinite, scale > 0 { state = min(64, max(0.015625, scale)) }
-                    }.updating($anchor) { value, state, _ in state = value.startAnchor }.onEnded { value in
-                        session.maps.scroll(
-                            .zoom(Double(value.magnification)), size: size, projection: projection, anchor: SIMD2(value.startAnchor.x, value.startAnchor.y),
-                            frame: presentedFrame)
-                    }
-                )
                 .onContinuousHover { phase in
                     switch phase {
                     case .active(let point):
@@ -173,14 +161,13 @@ struct MapCanvas: View {
     }
 
     private func visibleRegion(_ size: CGSize, camera: CameraPresentation) -> MapViewRegion {
-        let point = SIMD2<Double>(anchor.x, anchor.y)
-        let zoomed =
+        let base =
             session.maps.shown
-            ? session.maps.zoomedRegion(projection, size: size, by: magnification, at: point).region
-            : session.maps.zoomedMiniRegion(at: camera.position, projection: projection, size: size, by: magnification, at: point, frame: presentedFrame)
+            ? session.maps.region(projection, size: size)
+            : session.maps.miniRegion(at: camera.position, projection: projection, size: size, frame: presentedFrame)
         return MapViewRegion(
-            center: zoomed.panned(SIMD2(translation.width / size.width, translation.height / size.height)), span: zoomed.span, projection: projection,
-            verticalSpan: zoomed.verticalSpan)
+            center: base.panned(SIMD2(translation.width / size.width, translation.height / size.height)), span: base.span, projection: projection,
+            verticalSpan: base.verticalSpan)
     }
 
     private func draw(_ image: CGImage, frame: MapFrame, region: MapViewRegion, size: CGSize, context: inout GraphicsContext) {

@@ -62,13 +62,13 @@ package struct JigsawConnector: Codable, Equatable, Sendable, Identifiable {
 
     package func block(preserving original: NBT? = nil) throws -> BlockClipboard {
         try validate()
-        var fields: [String: NBT]
+        var fields: NBTCompound
         if case .compound(let values)? = original {
             fields = values
         } else if original != nil {
             throw WorldError.invalid("Jigsaw block data must be a compound")
         } else {
-            fields = [:]
+            fields = NBTCompound()
         }
         fields["id"] = .string("minecraft:jigsaw")
         fields["name"] = .string(name)

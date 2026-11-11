@@ -52,7 +52,7 @@ final class EditContractDriver {
             if case .rotate = action { value = try value.transformed(BlockTransform(axis: .y, mirror: false)) }
             var edits: [RegionEdit] = []
             if case .move = action { edits.append(RegionEdit(selection: selection(box), state: .air)) }
-            edits.append(RegionEdit(selection: value.selection(at: position(to)), state: .air, clipboard: value))
+            edits.append(RegionEdit(selection: value.selection(at: position(to)), pasting: value))
             _ = try await document.edit(edits, label: "Transfer", id: UUID())
         case .undo: _ = try await document.undo(id: UUID())
         case .redo: _ = try await document.redo(id: UUID())
@@ -93,7 +93,6 @@ final class EditContractDriver {
         }
         return files
     }
-
 
     func remove() { try? FileManager.default.removeItem(at: world) }
 

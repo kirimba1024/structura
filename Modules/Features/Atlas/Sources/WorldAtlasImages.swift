@@ -14,18 +14,8 @@ package actor WorldAtlasImages {
 
     package init() {}
 
-    package func loadPinned(_ keys: [AtlasTileKey], root: URL, source: String, world: URL, retaining lease: WorldAtlasCache.Lease? = nil) throws -> (
-        images: [AtlasTileKey: WorldAtlasImage], lease: WorldAtlasCache.Lease?
-    ) {
-        let retained = lease.flatMap { $0.protects(root: root, source: source) ? $0 : nil }
-        let lease = try retained ?? WorldAtlasCache.readLease(root: root, source: source, world: world)
-        let images = try load(keys, root: root, source: source, world: world)
-        try Task.checkCancellation()
-        return (images, lease)
-    }
-
     package func loadProgressively(
-        _ keys: [AtlasTileKey], root: URL, source: String, world: URL, retaining lease: WorldAtlasCache.Lease?,
+        _ keys: [AtlasTileKey], root: URL, source: String, world: URL, retaining lease: WorldAtlasCache.Lease?, baseLevel: Int? = nil,
         publish: @MainActor @Sendable ([AtlasTileKey: WorldAtlasImage], WorldAtlasCache.Lease?) throws -> Void
     ) async throws -> [AtlasTileKey: WorldAtlasImage] {
         let lease =
@@ -36,7 +26,7 @@ package actor WorldAtlasImages {
         var batch: [AtlasTileKey: WorldAtlasImage] = [:]
         for (index, key) in keys.prefix(128).enumerated() {
             try Task.checkCancellation()
-            let loaded = try load([key], store: store, source: source)
+            let loaded = try load([key], store: store, source: source, allowMissing: baseLevel.map { key.level < $0 } ?? false)
             result.merge(loaded) { _, new in new }
             batch.merge(loaded) { _, new in new }
             if index == 0 || batch.count == 8 {
@@ -54,7 +44,7 @@ package actor WorldAtlasImages {
         return try load(keys, store: store, source: source)
     }
 
-    private func load(_ keys: [AtlasTileKey], store: AtlasTileStore, source: String) throws -> [AtlasTileKey: WorldAtlasImage] {
+    private func load(_ keys: [AtlasTileKey], store: AtlasTileStore, source: String, allowMissing: Bool = false) throws -> [AtlasTileKey: WorldAtlasImage] {
         var result: [AtlasTileKey: WorldAtlasImage] = [:]
         for tile in keys.prefix(64) {
             try Task.checkCancellation()
@@ -63,7 +53,10 @@ package actor WorldAtlasImages {
             if let cached = values[key] {
                 image = cached
             } else {
-                guard let value = try store.read(tile) else { throw WorldError.invalid("An atlas tile is missing. Refresh the saved overview") }
+                guard let value = try store.read(tile) else {
+                    if allowMissing { continue }
+                    throw WorldError.invalid("An atlas tile is missing. Refresh the saved overview")
+                }
                 image = WorldAtlasImage(value)
                 while bytes + image.byteCount > byteLimit, let oldest = order.first {
                     order.removeFirst()

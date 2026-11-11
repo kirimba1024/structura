@@ -1,5 +1,5 @@
-import Foundation
 import CryptoKit
+import Foundation
 
 package struct ChunkSource: Sendable {
     package let compression: UInt8
@@ -7,11 +7,13 @@ package struct ChunkSource: Sendable {
     package let digest: Data
     package let external: Bool
 
-    package init(compression: UInt8,payload: Data,external: Bool = false) {
-        self.compression = compression; self.payload = payload
+    package init(compression: UInt8, payload: Data, external: Bool = false) {
+        self.compression = compression
+        self.payload = payload
         self.external = external
         var hash = SHA256()
-        hash.update(data: Data([compression])); hash.update(data: payload)
+        hash.update(data: Data([compression]))
+        hash.update(data: payload)
         digest = Data(hash.finalize())
     }
 }

@@ -179,7 +179,7 @@ struct IssuesButton: View {
     var body: some View {
         Button(action: open) {
             HStack(spacing: 3) {
-                ActionIcon("exclamationmark.triangle.fill", size: 24)
+                ActionIcon(log.issues.isEmpty ? "list.bullet.rectangle" : "exclamationmark.triangle.fill", size: 24)
                 if !log.issues.isEmpty {
                     Text(log.issues.count > 99 ? "99+" : "\(log.issues.count)").font(.system(size: 12, weight: .bold, design: .monospaced))
                 }
@@ -205,16 +205,14 @@ struct IssuesSheet: View {
             Text("Issues").font(Appearance.title)
             if recordCount > 0 {
                 PixelActionGroup {
-                    IconActionButton(
-                        "list.bullet", title: "Recent issues", detail: "Show recent errors and recovery details for this session.", selected: !recordsShown
-                    ) { recordsShown = false }
-                    IconActionButton(
-                        "exclamationmark.triangle", title: "Unreadable records · \(recordCount)",
-                        detail: "Review preserved raw records that could not be decoded. Reading them does not change world files.", selected: recordsShown
-                    ) { recordsShown = true }
-                    .hoverHint(
-                        "Unreadable saved records\nThese records are kept unchanged because their contents could not be interpreted safely. Inspect them only when you need to diagnose that area; normal editing can continue."
-                    )
+                    PixelChoiceToggle(
+                        selection: $recordsShown, values: (false, true), symbol: { $0 ? "exclamationmark.triangle" : "list.bullet" },
+                        title: { $0 ? "Unreadable records · \(recordCount)" : "Recent issues" },
+                        detail: {
+                            $0
+                                ? "Review preserved raw records that could not be decoded. Reading them does not change world files."
+                                : "Show recent errors and recovery details for this session."
+                        })
                 }
             }
             if recordsShown, let editing {

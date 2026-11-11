@@ -8,6 +8,21 @@ final class PairedPlacementTests: XCTestCase {
         RegionEdit(selection: BlockSelection(point, point), state: try BlockCatalog.resolve(identifier), cells: [point])
     }
 
+    private func column(_ states: [BlockPosition: BlockState]) throws -> ChunkColumn {
+        let address = try XCTUnwrap(states.keys.first).column
+        var sections: [Int: SectionPage] = [:]
+        for (y, points) in Dictionary(grouping: states.keys, by: \.section) {
+            var palette = [BlockState.air]
+            var indices = [UInt16](repeating: 0, count: 4096)
+            for point in points {
+                palette.append(try XCTUnwrap(states[point]))
+                indices[point.index] = UInt16(palette.count - 1)
+            }
+            sections[y] = SectionPage(y: y, palette: palette, indices: indices)
+        }
+        return ChunkColumn(address: address, dataVersion: 3955, sections: sections, sourceBytes: 0, fingerprint: 0)
+    }
+
     func testDoorHalvesAndBedPartsPreserveExplicitPropertiesAcrossSeams() throws {
         let point = BlockPosition(x: -1, y: 15, z: -1)
         let cases: [(String, SIMD3<Int>, String)] = [
@@ -29,8 +44,8 @@ final class PairedPlacementTests: XCTestCase {
             XCTAssertEqual(edit.pattern?.state(at: other, in: edit.selection), try BlockCatalog.resolve(expected))
             XCTAssertEqual(original.cells, [point])
             let objects = try Set(edit.cells!.map(\.column)).flatMap { address in
-                let source = ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0)
-                return try BlockFill.changes(in: source,edit: edit).flatMap(\.addedObjects)
+                let source = ChunkColumn(address: address, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0)
+                return try BlockFill.changes(in: source, edit: edit).flatMap(\.addedObjects)
             }
             if identifier.contains("_bed") {
                 XCTAssertEqual(Set(objects.map(\.position)), [point, other])
@@ -82,8 +97,8 @@ final class PairedPlacementTests: XCTestCase {
                 XCTAssertEqual(
                     edit.pattern?.state(at: other, in: edit.selection),
                     try BlockCatalog.resolve(name + "[half=" + (half == "lower" ? "upper" : "lower") + "]"))
-                let source = ChunkColumn(address: point.column,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0)
-                XCTAssertTrue(try BlockFill.changes(in: source,edit: edit).flatMap(\.addedObjects).isEmpty)
+                let source = ChunkColumn(address: point.column, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0)
+                XCTAssertTrue(try BlockFill.changes(in: source, edit: edit).flatMap(\.addedObjects).isEmpty)
                 for version in [3700, 3837, 3955] {
                     let empty = ChunkColumn(address: point.column, dataVersion: version, sections: [:], sourceBytes: 0, fingerprint: 0)
                     XCTAssertEqual(try BlockFill.changes(in: empty, edit: edit).reduce(0) { $0 + $1.changedCells.count }, 2)
@@ -91,38 +106,122 @@ final class PairedPlacementTests: XCTestCase {
                 }
             }
         }
-        for identifier in ["pitcher_crop[age=0]", "pitcher_crop[age=4]", "small_dripleaf", "tall_seagrass", "oak_stairs"] {
+        for identifier in ["pitcher_crop[age=0]", "pitcher_crop[age=2]", "oak_stairs"] {
             let original = try paint(identifier, at: point)
             XCTAssertEqual(try SurfacePlacement.addingPairs(to: original).cells, [point])
         }
     }
 
+    func testWaterAndAgeDependentPairsCrossASectionWithoutLosingTheirProperties() throws {
+        let point = BlockPosition(x: -1, y: 15, z: -1)
+        for identifier in ["tall_seagrass", "small_dripleaf[facing=west,waterlogged=false]", "pitcher_crop[age=3]", "pitcher_crop[age=4]"] {
+            let edit = try SurfacePlacement.addingPairs(to: paint(identifier, at: point))
+            let other = point + SIMD3(0, 1, 0)
+            XCTAssertEqual(edit.cells, [point, other])
+            let upper = try XCTUnwrap(edit.pattern?.state(at: other, in: edit.selection))
+            var expected = try BlockCatalog.resolve(identifier).properties
+            expected["half"] = "upper"
+            XCTAssertEqual(upper.properties, expected)
+        }
+    }
+
+    func testTallSeagrassRefusesDryOrFlowingCompanionsAndMatureCropRefusesMissingFarmland() throws {
+        let point = BlockPosition(x: 1, y: 15, z: 1)
+        for identifier in ["tall_seagrass", "pitcher_crop[age=4]"] {
+            let edit = try SurfacePlacement.addingPairs(to: paint(identifier, at: point))
+            let empty = ChunkColumn(address: point.column, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0)
+            XCTAssertThrowsError(try BlockFill.changes(in: empty, edit: edit))
+        }
+        let edit = try SurfacePlacement.addingPairs(to: paint("tall_seagrass", at: point))
+        for level in ["0", "1"] {
+            let water = try BlockCatalog.resolve("water[level=" + level + "]")
+            let column = ChunkColumn(
+                address: point.column, dataVersion: 3955,
+                sections: [
+                    0: SectionPage(y: 0, palette: [water], indices: Array(repeating: 0, count: 4096)),
+                    1: SectionPage(y: 1, palette: [water], indices: Array(repeating: 0, count: 4096)),
+                ], sourceBytes: 0, fingerprint: 0)
+            if level == "0" {
+                XCTAssertEqual(try BlockFill.changes(in: column, edit: edit).reduce(0) { $0 + $1.changedCells.count }, 2)
+            } else {
+                XCTAssertThrowsError(try BlockFill.changes(in: column, edit: edit))
+            }
+        }
+    }
+
+    func testKnownSeagrassCanBecomeTallAndARepeatedTallPairIsANoOp() throws {
+        let point = BlockPosition(x: 1, y: 15, z: 1)
+        let other = point + BlockDirection.up.vector
+        let lower = try BlockCatalog.resolve("tall_seagrass")
+        let upper = try BlockCatalog.resolve("tall_seagrass[half=upper]")
+        let water = try BlockCatalog.resolve("water")
+        let edit = try SurfacePlacement.addingPairs(to: paint("tall_seagrass", at: point))
+        let source = try column([point: BlockCatalog.resolve("seagrass"), other: water])
+        let changes = try BlockFill.changes(in: source, edit: edit)
+        XCTAssertEqual(changes.reduce(0) { $0 + $1.changedCells.count }, 2)
+        for (position, expected) in [(point, lower), (other, upper)] {
+            let page = try XCTUnwrap(changes.first { $0.page.y == position.section }?.page)
+            XCTAssertEqual(page.state(position.x & 15, position.y & 15, position.z & 15), expected)
+        }
+        let repeated = try column([point: lower, other: upper])
+        XCTAssertTrue(try BlockFill.changes(in: repeated, edit: edit).isEmpty)
+        for old in [
+            BlockState.omitted, BlockState(name: "example:seagrass", properties: [:]),
+            BlockState(name: "minecraft:seagrass", properties: ["future": "kept"]),
+        ] {
+            XCTAssertThrowsError(try BlockFill.changes(in: column([point: old, other: water]), edit: edit))
+        }
+        XCTAssertThrowsError(try BlockFill.changes(in: column([point: lower, other: lower]), edit: edit))
+    }
+
+    func testExistingCropPairCanChangeAgeWithoutAcceptingAConflictingHalfOrBed() throws {
+        let point = BlockPosition(x: 1, y: 15, z: 1)
+        let other = point + BlockDirection.up.vector
+        let soil = point + BlockDirection.down.vector
+        let lower = try BlockCatalog.resolve("pitcher_crop[age=3]")
+        let upper = try BlockCatalog.resolve("pitcher_crop[age=3,half=upper]")
+        let farmland = try BlockCatalog.resolve("farmland[moisture=7]")
+        let edit = try SurfacePlacement.addingPairs(to: paint("pitcher_crop[age=4]", at: point))
+        let source = try column([point: lower, other: upper, soil: farmland])
+        let changes = try BlockFill.changes(in: source, edit: edit)
+        XCTAssertEqual(changes.reduce(0) { $0 + $1.changedCells.count }, 2)
+        for position in [point, other] {
+            let page = try XCTUnwrap(changes.first { $0.page.y == position.section }?.page)
+            XCTAssertEqual(page.state(position.x & 15, position.y & 15, position.z & 15).properties["age"], "4")
+        }
+        XCTAssertThrowsError(try BlockFill.changes(in: column([point: lower, other: lower, soil: farmland]), edit: edit))
+        let head = point + BlockDirection.east.vector
+        let bed = try SurfacePlacement.addingPairs(to: paint("red_bed[facing=east]", at: point))
+        let occupied = try column([point: BlockCatalog.resolve("red_bed[facing=east]"), head: BlockCatalog.resolve("red_bed[facing=east,part=head]")])
+        XCTAssertThrowsError(try BlockFill.changes(in: occupied, edit: bed))
+    }
+
     func testContinuousPairedStrokesCoverCompanionsInEitherDirection() throws {
         let point = BlockPosition(x: -1, y: 15, z: -1)
-        for (identifier,offset) in [
-            ("oak_door",SIMD3(0,1,0)), ("sunflower",SIMD3(0,1,0)),
-            ("oak_door[half=upper]",SIMD3(0,-1,0)),
-            ("red_bed[facing=east]",SIMD3(1,0,0)), ("red_bed[facing=west]",SIMD3(-1,0,0)),
-            ("red_bed[facing=north]",SIMD3(0,0,-1)), ("red_bed[facing=south]",SIMD3(0,0,1)),
-            ("red_bed[part=head,facing=east]",SIMD3(-1,0,0))
+        for (identifier, offset) in [
+            ("oak_door", SIMD3(0, 1, 0)), ("sunflower", SIMD3(0, 1, 0)),
+            ("oak_door[half=upper]", SIMD3(0, -1, 0)),
+            ("red_bed[facing=east]", SIMD3(1, 0, 0)), ("red_bed[facing=west]", SIMD3(-1, 0, 0)),
+            ("red_bed[facing=north]", SIMD3(0, 0, -1)), ("red_bed[facing=south]", SIMD3(0, 0, 1)),
+            ("red_bed[part=head,facing=east]", SIMD3(-1, 0, 0)),
         ] {
-            for count in [2,3,4] {
-                let points = (0..<count).map { point+offset &* $0 }
-                var input = try paint(identifier,at: point)
-                input.selection = BlockSelection(points.first!,points.last!)
+            for count in [2, 3, 4] {
+                let points = (0..<count).map { point + offset &* $0 }
+                var input = try paint(identifier, at: point)
+                input.selection = BlockSelection(points.first!, points.last!)
                 input.cells = Set(points)
                 let edit = try SurfacePlacement.addingPairs(to: input)
-                let covered = Set((0..<(count+count%2)).map { point+offset &* $0 })
-                XCTAssertEqual(edit.cells,covered,identifier)
-                XCTAssertEqual(edit.pairedPlacement.count,(count+1)/2,identifier)
-                for (anchor,other) in edit.pairedPlacement {
-                    XCTAssertEqual(other,anchor+offset)
-                    XCTAssertEqual(edit.pattern?.state(at: anchor,in: edit.selection),input.state)
+                let covered = Set((0..<(count + count % 2)).map { point + offset &* $0 })
+                XCTAssertEqual(edit.cells, covered, identifier)
+                XCTAssertEqual(edit.pairedPlacement.count, (count + 1) / 2, identifier)
+                for (anchor, other) in edit.pairedPlacement {
+                    XCTAssertEqual(other, anchor + offset)
+                    XCTAssertEqual(edit.pattern?.state(at: anchor, in: edit.selection), input.state)
                 }
                 input.cells = Set(points.reversed())
                 let reversed = try SurfacePlacement.addingPairs(to: input)
-                XCTAssertEqual(reversed.pairedPlacement,edit.pairedPlacement)
-                XCTAssertEqual(reversed.cells,edit.cells)
+                XCTAssertEqual(reversed.pairedPlacement, edit.pairedPlacement)
+                XCTAssertEqual(reversed.cells, edit.cells)
             }
         }
     }
@@ -135,10 +234,10 @@ final class PairedPlacementTests: XCTestCase {
         var overlapping = original
         overlapping.selection = BlockSelection(point, other)
         overlapping.cells = [point, other]
-        overlapping.pattern = BlockPattern(entries: [.init(state: original.state,weight: 1)],seed: 0)
-        overlapping.pattern?.overrides = [other: .init(state: try BlockCatalog.resolve("stone"),weight: 1)]
+        overlapping.pattern = BlockPattern(entries: [.init(state: original.state, weight: 1)], seed: 0)
+        overlapping.pattern?.overrides = [other: .init(state: try BlockCatalog.resolve("stone"), weight: 1)]
         XCTAssertThrowsError(try SurfacePlacement.addingPairs(to: overlapping))
-        overlapping.pattern?.overrides = [other: .init(state: try BlockCatalog.resolve("oak_door[facing=east]"),weight: 1)]
+        overlapping.pattern?.overrides = [other: .init(state: try BlockCatalog.resolve("oak_door[facing=east]"), weight: 1)]
         XCTAssertThrowsError(try SurfacePlacement.addingPairs(to: overlapping))
         XCTAssertThrowsError(try SurfacePlacement.addingPairs(to: original, check: { throw CancellationError() }))
         let edge = try paint("oak_door", at: BlockPosition(x: 0, y: 2047, z: 0))

@@ -19,7 +19,7 @@ package enum ArticulatedModel {
         t = BreezePose.transform(t, name: name, data: data)
         t = EndermanPose.transform(t, name: name, data: data)
         t = ShulkerPose.transform(t, name: name, data: data)
-        if let identifier = data["id"]?.text, ["minecraft:spider", "minecraft:cave_spider"].contains(identifier), name.hasSuffix("_leg") {
+        if EntityModelParts.isSpider(data), name.hasSuffix("_leg") {
             let left = name.hasPrefix("left_")
             let middle = name.contains("_middle_")
             let front = name.contains("_front_")
@@ -80,12 +80,16 @@ package enum ArticulatedModel {
         geometry(root, data: data, only: only, animate: false).map(\.vertices)
     }
 
-    package static func motion(_ root: ModelPart, name: String, data: NBT) -> EntityPartMotion? {
+    package static func motion(
+        _ root: ModelPart, name: String, data: NBT, animations: [String: EntityAnimationDefinition] = [:], supportsReaction: Bool = true
+    ) -> EntityPartMotion? {
         let inverted = NamedEntityPose.upsideDown(data)
         func visit(_ part: ModelPart, key: String, parent: simd_float4x4, depth: Int, inherited: EntityPartMotion?) -> EntityPartMotion? {
             guard depth <= 32, part.transform.count == 9 else { return nil }
             let values = parameters(part, name: key, data: data, rootChild: depth == 1, inverted: inverted)
-            let motion = EntityIdleMotion.append(parent: parent, rest: values, name: key, data: data, inherited: inherited)
+            let motion = EntityIdleMotion.append(
+                parent: parent, rest: values, name: key, data: data, inherited: inherited, animations: animations,
+                animationRest: part.transform, bone: depth == 0 && part.children["root"] == nil ? "root" : key, supportsReaction: supportsReaction)
             if key == name { return motion }
             let matrix = parent * EntityPartTransform.local(values)
             for (key, child) in part.children.sorted(by: { $0.key < $1.key }) {
@@ -96,31 +100,49 @@ package enum ArticulatedModel {
         return visit(root, key: "", parent: matrix_identity_float4x4, depth: 0, inherited: nil)
     }
 
-    package static func geometry(_ root: ModelPart, data: NBT, only: Set<String>? = nil, hiddenParts: Set<String> = [], animate: Bool) -> [Face] {
+    package static func geometry(
+        _ root: ModelPart, data: NBT, only: Set<String>? = nil, hiddenParts: Set<String> = [], animate: Bool,
+        animations: [String: EntityAnimationDefinition] = [:], supportsReaction: Bool = true
+    ) -> [Face] {
         let armorStand = data["id"]?.text == "minecraft:armor_stand"
         let inverted = NamedEntityPose.upsideDown(data)
         var result: [Face] = []
         func visit(_ part: ModelPart, name: String, parent: simd_float4x4, depth: Int, included: Bool, inherited: EntityPartMotion?) {
-            guard depth <= 32, part.transform.count == 9, part.visible != false, !hiddenParts.contains(name), EntityModelParts.visible(name, data: data) else {
+            let kind = data["id"]?.text
+            let visibility: EntityPartMotion.Visibility? =
+                kind == "minecraft:frog" && name == "croaking_body"
+                ? .frogCroak
+                : kind == "minecraft:armadillo" && name == "cube"
+                    ? .armadilloShell
+                    : kind == "minecraft:armadillo" && ["left_hind_leg", "right_hind_leg", "tail"].contains(name) ? .armadilloRear : nil
+            let savedVisible = part.visible != false && EntityModelParts.visible(name, data: data)
+            let expanded = animate && !animations.isEmpty
+            guard depth <= 32, part.transform.count == 9, !hiddenParts.contains(name), savedVisible || expanded && visibility != nil else {
                 return
             }
             let values = parameters(part, name: name, data: data, rootChild: depth == 1, inverted: inverted)
             let matrix = parent * EntityPartTransform.local(values)
-            let motion = animate ? EntityIdleMotion.append(parent: parent, rest: values, name: name, data: data, inherited: inherited) : nil
+            let motion =
+                animate
+                ? EntityIdleMotion.append(
+                    parent: parent, rest: values, name: name, data: data, inherited: inherited, animations: animations,
+                    animationRest: part.transform, bone: depth == 0 && part.children["root"] == nil ? "root" : name, supportsReaction: supportsReaction) : nil
             let selected = only == nil || included || only!.contains(name)
             let hidden =
                 !ArmadilloPose.drawsCubes(name, data: data)
                 || armorStand
                     && ((name == "left_arm" || name == "right_arm") && data["ShowArms"]?.integer != 1
                         || name == "base_plate" && data["NoBasePlate"]?.integer == 1)
-            if selected && !hidden {
+            if selected && (!hidden || expanded && kind == "minecraft:armadillo" && name == "body") {
+                let rule: EntityPartMotion.Visibility? = kind == "minecraft:armadillo" && name == "body" ? .armadilloBody : visibility
+                let faceMotion = rule.flatMap { motion?.visibility($0, saved: savedVisible && !hidden) } ?? motion
                 for cube in part.cubes {
                     for face in cube.quads where face.count == 4 && face.allSatisfy({ $0.count == 5 }) {
                         let vertices = face.map { vertex in
                             let p = matrix * SIMD4(vertex[0], vertex[1], vertex[2], 1)
                             return [p.x, p.y, p.z, vertex[3], vertex[4]]
                         }
-                        result.append(Face(vertices: vertices, motion: motion))
+                        result.append(Face(vertices: vertices, motion: faceMotion))
                     }
                 }
             }

@@ -14,10 +14,10 @@ import WorldModel
     @Published package private(set) var chosen: String?
     @Published package var text = "" {
         didSet {
-            guard let chosen, var value = drafts[chosen], value.text != text else { return }
+            guard let chosen, var value = drafts[chosen], !value.text.utf8.elementsEqual(text.utf8) else { return }
             value.text = text
             drafts[chosen] = value
-            if text == value.baseline {
+            if text.utf8.elementsEqual(value.baseline.utf8) {
                 drafts[chosen]?.typeSource = value.source.player
                 drafts[chosen]?.typeChanged = false
             }
@@ -35,6 +35,7 @@ import WorldModel
     private var drafts: [String: PlayerDraft] = [:]
     package var inventoryInputs: [String: InventoryInputSession] = [:]
     package var propertyInputs: [String: NBTPropertiesInputSession] = [:]
+    package var treeInputs: [String: NBTTreeInput] = [:]
     private var loaded = false
     private var reading: Task<PlayerCatalog, Error>?
     private var profileReading: Task<PlayerDraft, Error>?
@@ -89,6 +90,82 @@ import WorldModel
 
     package var selected: PlayerData? { chosen.flatMap { draftSource(for: $0) } }
     package var scopeID: UUID { lifetime }
+    package struct HistoryState: Equatable {
+        fileprivate struct Profile: Equatable {
+            let draft: PlayerDraft
+            let inventory: [InventoryInputSession.Target: InventorySlotSession.HistoryState]
+            let properties: NBTPropertiesInputSession.Snapshot?
+            let tree: NBTTreeInput.Field?
+            let bytes: Int
+            init(
+                draft: PlayerDraft, inventory: [InventoryInputSession.Target: InventorySlotSession.HistoryState],
+                properties: NBTPropertiesInputSession.Snapshot?, tree: NBTTreeInput.Field?
+            ) {
+                self.draft = draft
+                self.inventory = inventory
+                self.properties = properties
+                self.tree = tree
+                bytes =
+                    (draft.text.utf8.count + draft.baseline.utf8.count) * 2 + inventory.count * 2048
+                    + draft.typeSource.byteCount + draft.source.root.byteCount + draft.source.player.byteCount
+                    + (tree.map { ($0.source.utf8.count + $0.draft.utf8.count) * 2 } ?? 0)
+            }
+            static func == (lhs: Self, rhs: Self) -> Bool {
+                lhs.draft.text.utf8.elementsEqual(rhs.draft.text.utf8) && lhs.draft.typeSource == rhs.draft.typeSource
+                    && lhs.inventory == rhs.inventory && lhs.properties == rhs.properties && lhs.tree == rhs.tree
+            }
+        }
+        fileprivate let chosen: String?
+        fileprivate let scope: UUID
+        fileprivate let profiles: [String: Profile]
+        package static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.scope == rhs.scope && lhs.chosen == rhs.chosen && lhs.profiles == rhs.profiles
+        }
+        package var texts: [String: String] { profiles.mapValues { $0.draft.text } }
+        package var estimatedBytes: Int {
+            profiles.values.reduce(0) { $0 + $1.bytes }
+        }
+    }
+    package var inputBusy: Bool {
+        inventoryInputs.values.contains(where: \.inputBusy) || propertyInputs.values.contains(where: \.busy) || treeInputs.values.contains(where: \.busy)
+    }
+    package var historyState: HistoryState {
+        HistoryState(
+            chosen: chosen, scope: lifetime,
+            profiles: drafts.mapValues { draft in
+                let id = draft.source.id
+                let properties = propertyInputs[id].flatMap { $0.hasChanges ? $0.snapshot : nil }
+                let tree = treeInputs[id].flatMap { $0.hasChanges ? $0.field : nil }
+                return HistoryState.Profile(draft: draft, inventory: inventoryInputs[id]?.historyState ?? [:], properties: properties, tree: tree)
+            })
+    }
+    package func restoreHistory(_ state: HistoryState) {
+        guard state.scope == lifetime else { return }
+        for id in Array(drafts.keys) where state.profiles[id] == nil {
+            drafts[id] = nil
+            inventoryInputs[id]?.cancel()
+            inventoryInputs[id] = nil
+            propertyInputs[id] = nil
+            treeInputs[id]?.discard()
+            treeInputs[id] = nil
+        }
+        for (id, profile) in state.profiles {
+            var restored = drafts[id] ?? profile.draft
+            restored.text = profile.draft.text
+            restored.typeSource = profile.draft.typeSource
+            restored.typeChanged = restored.text.utf8.elementsEqual(restored.baseline.utf8) && restored.typeSource != restored.source.player
+            drafts[id] = restored
+            if inventoryInputs[id] == nil, !profile.inventory.isEmpty { _ = inventoryInput(for: id) }
+            inventoryInputs[id]?.restoreHistory(profile.inventory)
+            if propertyInputs[id] == nil, profile.properties != nil { _ = propertyInput(for: id) }
+            propertyInputs[id]?.restoreHistory(profile.properties)
+            if treeInputs[id] == nil, profile.tree != nil { _ = treeInput(for: id) }
+            treeInputs[id]?.cancel()
+            treeInputs[id]?.field = profile.tree
+        }
+        if let id = state.chosen, drafts[id] != nil { selectCached(id) } else if state.chosen == nil { selectCached(nil) }
+        inventoryInputChanged()
+    }
     package var hasUnsavedChanges: Bool { dirtyCount > 0 }
     package var isSaving: Bool { !acceptedSaves.isEmpty }
     package func stopAcceptingSaves() { acceptsSaves = false }
@@ -110,18 +187,20 @@ import WorldModel
         guard let draft = drafts[id] else { return nil }
         return draft.source.replacing(draft.typeSource)
     }
-    package func hasPendingInput(for id: String) -> Bool { inventoryInputs[id]?.hasChanges == true || propertyInputs[id]?.hasChanges == true }
+    package func hasPendingInput(for id: String) -> Bool {
+        inventoryInputs[id]?.hasChanges == true || propertyInputs[id]?.hasChanges == true || treeInputs[id]?.hasChanges == true
+    }
     package func inventoryInputChanged() {
         objectWillChange.send()
         revision &+= 1
     }
 
     package func replaceDraft(_ id: String, expected: String, text: String, typeSource: NBT? = nil) -> Bool {
-        guard !busy, var value = drafts[id], value.text == expected else { return false }
+        guard !busy, var value = drafts[id], value.text.utf8.elementsEqual(expected.utf8) else { return false }
         if let typeSource {
             value.typeSource = typeSource
-            value.typeChanged = text == value.baseline && typeSource != value.source.player
-        } else if text == value.baseline {
+            value.typeChanged = text.utf8.elementsEqual(value.baseline.utf8) && typeSource != value.source.player
+        } else if text.utf8.elementsEqual(value.baseline.utf8) {
             value.typeSource = value.source.player
             value.typeChanged = false
         }
@@ -176,6 +255,8 @@ import WorldModel
         for input in inventoryInputs.values { input.cancel() }
         inventoryInputs = [:]
         propertyInputs = [:]
+        for input in treeInputs.values { input.cancel() }
+        treeInputs = [:]
         generation &+= 1
         lifetime = UUID()
         revision &+= 1
@@ -244,6 +325,10 @@ import WorldModel
                 input.discard()
                 propertyInputs[id] = nil
             }
+            for (id, input) in treeInputs where catalog.drafts[id] != nil {
+                input.discard()
+                treeInputs[id] = nil
+            }
         }
         if !discardingDrafts {
             for (id, previous) in drafts where previous.isDirty || hasPendingInput(for: id) {
@@ -293,6 +378,7 @@ import WorldModel
                 inventoryInputs[key]?.cancel()
                 inventoryInputs[key] = nil
                 propertyInputs[key] = nil
+                treeInputs[key] = nil
                 players.removeAll { $0.id == key }
             }
             recentProfiles = Array(recentProfiles.suffix(16))
@@ -383,6 +469,7 @@ import WorldModel
         }
         for input in inventoryInputs.values { input.discard() }
         for input in propertyInputs.values { input.discard() }
+        for input in treeInputs.values { input.discard() }
         revision &+= 1
         selectCached(chosen)
     }

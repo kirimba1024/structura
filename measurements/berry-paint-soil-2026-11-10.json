@@ -1,0 +1,583 @@
+{
+  "date_local": "2026-11-10",
+  "block": "Manual sweet berry bush Paint requires known dirt-tag soil or farmland",
+  "status": "closed_in_manual_berry_paint_scope",
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "before_sha256": "6eb31511a9d45b4d74714a6efa25405c3428822b368dd4e1ea23c386751292ec",
+    "sha256": "463356c8a45b59d91df5aec2e5d27ac502ec623b2a5cefe7467b7d517ded5444",
+    "patch": {
+      "path": "measurements/berry-paint-soil-2026-11-10.patch",
+      "bytes": 13038,
+      "sha256": "f402d5a2b0e2d5540b1e29e781366cd3820c01a7b8b168b4b8cd256e7b42cd99"
+    },
+    "files": [
+      {
+        "path": "Modules/Engine/Voxel/Sources/SurfacePlacement.swift",
+        "before_sha256": "bc0ebd8c14433457dcc93f1859dd2ae0ed413279b46d9e0dc491f71f903c123d",
+        "after_sha256": "e61d62e0708bda21482a55bf230d49c9f01de2e40c59d661c7641d086669e637",
+        "bytes": 12791
+      },
+      {
+        "path": "Modules/Engine/Voxel/Sources/BlockFill.swift",
+        "before_sha256": "dab655480193cb5dfbcaea6a0f9e20eaca562171e82f1b8ef7d27dd5c9f8c049",
+        "after_sha256": "50806c03ebe7ae00c2304af6eba49c8624161b1ccca061eebdd711d2bdcfce8d",
+        "bytes": 20854
+      },
+      {
+        "path": "Modules/Engine/Voxel/Tests/CropPlacementTests.swift",
+        "before_sha256": "42e8b5636c7cd12e1d4acc375782655132cb17cb9cf0f16b9145bc309d517e12",
+        "after_sha256": "787cb1e12370c21cb95d7faaf0741822699c863e2c8dba8061c842829bf86a04",
+        "bytes": 9681
+      },
+      {
+        "path": "Modules/Engine/Document/Tests/CropPlacementDocumentTests.swift",
+        "before_sha256": "5c98aa38ba1bfcb85d2767c3abda50db217331256d2c5342235c93c98dbd24b6",
+        "after_sha256": "ef2caef5f06673f2d236b50467576a23231780f8c9d99db9cc41fd5fc71062c6",
+        "bytes": 6011
+      },
+      {
+        "path": "Modules/Engine/WorldFiles/Tests/CropPlacementWorldTests.swift",
+        "before_sha256": "8f6b6819688b010b5f9ba8056636777e166029d15ab0c4f46709ac714a423cad",
+        "after_sha256": "353b849d5f3ebd3435bf45935ed8c3c228058587fb57dfe6ddcd4dea677a7e2e",
+        "bytes": 3307
+      }
+    ],
+    "rule": "measurements/berry-soil-native-probe-2026-11-10.json"
+  },
+  "scope": {
+    "operation": "manual Paint only; exact Fill/Replace/Paste retain chosen states",
+    "ages": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "unit_data_versions": [
+      3700,
+      3837,
+      3955
+    ],
+    "native_rule_version": "1.21.1",
+    "supported_soils": "9 actual dirt-tag block names + farmland",
+    "unsupported_soils": [
+      "stone",
+      "sand",
+      "soul_sand",
+      "soul_soil"
+    ],
+    "unsupported_schema": 3465
+  },
+  "review": {
+    "outside_soil_requirement_and_match_byte_identical": true,
+    "dirt_set_matches_actual_native_jar_tag": true,
+    "farm_and_soul_sand_matching_and_error_labels_preserved": true,
+    "new_per_cell_allocations": 0,
+    "new_data_types": "one internal Soil enum; one immutable shared 9-name set",
+    "new_runtime_fields_queues_caches": 0,
+    "static_data": "one shared immutable nine-name Set; no allocation per cell"
+  },
+  "verification": {
+    "reproduction": {
+      "run": {
+        "command": "test CropPlacementTests/testSweetBerryBushUsesKnownDirtTagOrFarmlandAtEveryAge",
+        "status": "failed",
+        "pid": 60249,
+        "source_sha256": "1f3504ba371c548b383d37ca665058e01033e903ec7a78dceb8de7fa715a6cce",
+        "directory": "<PROJECT>/build/dev/runs/20261110T083621.826720Z-07430e",
+        "seconds": 8.642,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug",
+              "--configuration",
+              "debug",
+              "--filter",
+              "VoxelTests\\.CropPlacementTests/testSweetBerryBushUsesKnownDirtTagOrFarmlandAtEveryAge"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261110T083621.826720Z-07430e/package-tests.log",
+            "storage": {
+              "free_bytes": 136265732096,
+              "build_bytes": 14675644416,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 60259,
+            "seconds": 8.378,
+            "exit_code": 1,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 49,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[VoxelTests.CropPlacementTests testSweetBerryBushUsesKnownDirtTagOrFarmlandAtEveryAge]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            }
+          }
+        ],
+        "sources_unchanged": true
+      },
+      "failures": [
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:24: error: -[VoxelTests.CropPlacementTests testSweetBerryBushUsesKnownDirtTagOrFarmlandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - stone, age 0, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:24: error: -[VoxelTests.CropPlacementTests testSweetBerryBushUsesKnownDirtTagOrFarmlandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - sand, age 0, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:24: error: -[VoxelTests.CropPlacementTests testSweetBerryBushUsesKnownDirtTagOrFarmlandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - soul_sand, age 0, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:24: error: -[VoxelTests.CropPlacementTests testSweetBerryBushUsesKnownDirtTagOrFarmlandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - soul_soil, age 0, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:24: error: -[VoxelTests.CropPlacementTests testSweetBerryBushUsesKnownDirtTagOrFarmlandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - stone, age 1, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:24: error: -[VoxelTests.CropPlacementTests testSweetBerryBushUsesKnownDirtTagOrFarmlandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - sand, age 1, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:24: error: -[VoxelTests.CropPlacementTests testSweetBerryBushUsesKnownDirtTagOrFarmlandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - soul_sand, age 1, version 3700"
+      ]
+    },
+    "debug": {
+      "command": "test CropPlacementTests CropPlacementDocumentTests CropPlacementWorldTests PairedPlacementTests PairedPlacementDocumentTests WaterPlacementTests MaterialFillTests",
+      "status": "passed",
+      "pid": 60460,
+      "source_sha256": "463356c8a45b59d91df5aec2e5d27ac502ec623b2a5cefe7467b7d517ded5444",
+      "directory": "<PROJECT>/build/dev/runs/20261110T084134.346058Z-ad4537",
+      "seconds": 42.768,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|VoxelTests\\.CropPlacementTests|VoxelTests\\.MaterialFillTests|VoxelTests\\.PairedPlacementTests|VoxelTests\\.WaterPlacementTests|WorldFilesTests\\.CropPlacementWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T084134.346058Z-ad4537/package-tests.log",
+          "storage": {
+            "free_bytes": 136247353344,
+            "build_bytes": 14675677184,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 60470,
+          "seconds": 42.513,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "release": {
+      "command": "test CropPlacementTests CropPlacementDocumentTests CropPlacementWorldTests PairedPlacementTests PairedPlacementDocumentTests WaterPlacementTests MaterialFillTests --configuration Release",
+      "status": "passed",
+      "pid": 61094,
+      "source_sha256": "463356c8a45b59d91df5aec2e5d27ac502ec623b2a5cefe7467b7d517ded5444",
+      "directory": "<PROJECT>/build/dev/runs/20261110T084415.791636Z-134738",
+      "seconds": 144.3,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|VoxelTests\\.CropPlacementTests|VoxelTests\\.MaterialFillTests|VoxelTests\\.PairedPlacementTests|VoxelTests\\.WaterPlacementTests|WorldFilesTests\\.CropPlacementWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T084415.791636Z-134738/package-tests.log",
+          "storage": {
+            "free_bytes": 136252739584,
+            "build_bytes": 14676103168,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 61105,
+          "seconds": 144.03,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "build": null,
+    "native_regression": null,
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 61938,
+      "source_sha256": "463356c8a45b59d91df5aec2e5d27ac502ec623b2a5cefe7467b7d517ded5444",
+      "directory": "<PROJECT>/build/dev/runs/20261110T085349.009634Z-620103",
+      "seconds": 50.364,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T085349.009634Z-620103/repository-policy.log",
+          "pid": 61944,
+          "seconds": 0.033,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T085349.009634Z-620103/source-format.log",
+          "pid": 61948,
+          "seconds": 26.238,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T085349.009634Z-620103/architecture.log",
+          "pid": 63400,
+          "seconds": 6.504,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T085349.009634Z-620103/module-map.log",
+          "pid": 63403,
+          "seconds": 0.132,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T085349.009634Z-620103/tool-tests.log",
+          "pid": 63406,
+          "seconds": 17.257,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "oracle_build": {
+      "command": "build WorldOracle Release for sweet berry soil validation",
+      "status": "passed",
+      "pid": 61636,
+      "source_sha256": "463356c8a45b59d91df5aec2e5d27ac502ec623b2a5cefe7467b7d517ded5444",
+      "directory": "<PROJECT>/build/dev/runs/20261110T084802.646804Z-0f3cea",
+      "seconds": 68.406,
+      "steps": [
+        {
+          "name": "world-oracle-build",
+          "command": [
+            "swift",
+            "build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "-c",
+            "release",
+            "--product",
+            "structura-world-oracle"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T084802.646804Z-0f3cea/world-oracle-build.log",
+          "storage": {
+            "free_bytes": 136250482688,
+            "build_bytes": 14676467712,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 61642,
+          "seconds": 68.219,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "oracle_binary": {
+      "path": "build/dev/derived/swift-release/release/structura-world-oracle",
+      "sha256": "3700c3713003ee516f98e0a4de7a4a19c313f11d14f53ccd7f8be18df9db5e67",
+      "bytes": 9649928
+    },
+    "native_argument_failure": {
+      "command": "server-oracle check --plants 1.21.1 after sweet berry Paint soil guard",
+      "status": "failed",
+      "pid": 61860,
+      "source_sha256": "463356c8a45b59d91df5aec2e5d27ac502ec623b2a5cefe7467b7d517ded5444",
+      "directory": "<PROJECT>/build/dev/runs/20261110T085203.118647Z-5e3440",
+      "seconds": 0.216,
+      "steps": [
+        {
+          "name": "native-plants",
+          "command": [
+            "python3",
+            "-B",
+            "<PROJECT>/tools/server-check.py",
+            "check",
+            "--plants",
+            "--version",
+            "1.21.1",
+            "--server-jar",
+            "build/minecraft-runtime/1.21.1/server.jar",
+            "--eula-file",
+            "build/minecraft-runtime/1.21.1/eula.txt",
+            "--oracle",
+            "build/dev/derived/swift-release/release/structura-world-oracle",
+            "--java",
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "--world",
+            "fixtures/vanilla-server/1.21.1-plants",
+            "--work-dir",
+            "<PROJECT>/build/dev/runs/20261110T085203.118647Z-5e3440/native-plants"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261110T085203.118647Z-5e3440/native-plants.log",
+          "pid": 61864,
+          "seconds": 0.045,
+          "exit_code": 2,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true,
+      "reason": "Unsupported --work-dir rejected by argparse before launching a JVM; corrected to existing --run-directory."
+    },
+    "native": {
+      "run": {
+        "command": "server-oracle check --plants 1.21.1 after sweet berry Paint soil guard",
+        "status": "passed",
+        "pid": 61873,
+        "source_sha256": "463356c8a45b59d91df5aec2e5d27ac502ec623b2a5cefe7467b7d517ded5444",
+        "directory": "<PROJECT>/build/dev/runs/20261110T085228.902675Z-a93d40",
+        "seconds": 15.545,
+        "steps": [
+          {
+            "name": "server-oracle",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "<PROJECT>/tools/server-check.py",
+              "check",
+              "--plants",
+              "--version",
+              "1.21.1",
+              "--server-jar",
+              "build/minecraft-runtime/1.21.1/server.jar",
+              "--eula-file",
+              "build/minecraft-runtime/1.21.1/eula.txt",
+              "--oracle",
+              "build/dev/derived/swift-release/release/structura-world-oracle",
+              "--java",
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "--world",
+              "fixtures/vanilla-server/1.21.1-plants",
+              "--run-directory",
+              "<PROJECT>/build/dev/runs/20261110T085228.902675Z-a93d40"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261110T085228.902675Z-a93d40/server-oracle.log",
+            "pid": 61877,
+            "seconds": 15.357,
+            "exit_code": 0,
+            "tests": null
+          }
+        ],
+        "sources_unchanged": true
+      },
+      "oracle": {
+        "status": "passed",
+        "action": "check",
+        "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+        "source_world": "<PROJECT>/fixtures/vanilla-server/1.21.1-plants",
+        "source_inventory": {
+          "provenance.json": "78cb93a7f8aa9685373ef62505ea7ca539da744d7f8e1c28f9ed8930ca6b1073",
+          "level.dat": "e0e68973328c630b03287ecfcc6015b35b4664352ebd06a2a96418d2f7a7dd75",
+          "region/r.0.0.mca": "3aa21ea0fb9be8da62077faeaebaaf413e140a58fce02685582146abeca31662",
+          "region/r.1.0.mca": "891b025d96ab528bf9c97a01d7252709a67bbc413f5431ae8fcc584232b6ef34"
+        },
+        "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+        "version": "1.21.1",
+        "dimension": "overworld",
+        "storage": {
+          "free_bytes": 136248885248,
+          "build_bytes": 14673010688,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "before_ticks": {
+          "plant_states_checked": 42,
+          "cases": 32,
+          "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+          "reader": "independent Python Anvil/NBT"
+        },
+        "comparison": {
+          "blocks_checked": 23552,
+          "retained_plants": {
+            "plant_states_checked": 42,
+            "cases": 32,
+            "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+            "reader": "independent Python Anvil/NBT"
+          },
+          "reader": "independent Python Anvil/NBT",
+          "reference": "vanilla setblock, neutral west-neighbor pulse, at least 200 game ticks; random ticks disabled",
+          "reference_unclassified_warnings": []
+        },
+        "unclassified_warnings": [],
+        "source_unchanged": true
+      },
+      "server": {
+        "command": [
+          "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+          "-jar",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+          "nogui"
+        ],
+        "pid": 61890,
+        "cwd": "<PROJECT>/build/dev/runs/20261110T085228.902675Z-a93d40/server",
+        "status": "passed",
+        "version": "1.21.1",
+        "ticks": {
+          "before": 296,
+          "after": 498,
+          "minimum": 200
+        },
+        "exit_code": 0
+      },
+      "server-review": {
+        "errors": [],
+        "unclassified_warnings": []
+      },
+      "reference-server": {
+        "command": [
+          "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+          "-jar",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+          "nogui"
+        ],
+        "pid": 61897,
+        "cwd": "<PROJECT>/build/dev/runs/20261110T085228.902675Z-a93d40/server",
+        "status": "passed",
+        "version": "1.21.1",
+        "ticks": {
+          "before": 295,
+          "after": 497,
+          "minimum": 200
+        },
+        "exit_code": 0
+      },
+      "reference-server-review": {
+        "errors": [],
+        "unclassified_warnings": []
+      }
+    }
+  },
+  "result": {
+    "initial_wrong_acceptance_assertions": 49,
+    "supported_combinations_in_unit_probe": 120,
+    "unsupported_known_schema_combinations": 48,
+    "atomic_mixed_column_rejection": true,
+    "same_stroke_soil_across_section_boundary": true,
+    "quarantine_and_invalid_properties_rejected": true,
+    "whole_section_shortcut_rejected_for_floating_berry_layers": true,
+    "one_undo_redo": true,
+    "temporary_anvil_rejection_leaves_bytes_and_original_fixture_unchanged": true
+  },
+  "resources": {
+    "jobs": 2,
+    "new_cache": false,
+    "source_tree_copy": false,
+    "fixture": "fixtures/vanilla-server/1.21.1-plants"
+  },
+  "boundaries": [
+    "Native soil truth was checked in 0524 on 1.21.1 only; other two supported schemas are unit-tested, not native-verified by this block.",
+    "One internal Soil enum replaces the single-name representation because berry accepts multiple soils. Previous farmland/soul-sand matches and error labels stay unchanged.",
+    "Existing verified-schema, quarantine, filter/no-op, neighbor lookup and exact-operation gates are reused.",
+    "No growth, darkness, support removal, other plant-family or live input claim.",
+    "ASan not repeated for enum/static-set matching with unchanged buffer and neighbor ownership."
+  ],
+  "cleanup": {
+    "temporary_world_bytes_removed": 6717786,
+    "path": "build/dev/runs/20261110T085228.902675Z-a93d40/server/world",
+    "removed_after_both_jvms_exit_zero_and_fixture_hashes_checked": true
+  },
+  "limits": [
+    "Native soil rule established only for vanilla 1.21.1; other two supported schemas have unit/property coverage.",
+    "No support removal, random growth, darkness, other plants or modded blocks are claimed."
+  ]
+}

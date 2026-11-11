@@ -24,7 +24,7 @@ package struct ResourcePicker: View {
     @FocusState private var focused: Bool
     @State private var suggestions = ResourceSuggestions()
     @State private var images: [String: CGImage] = [:]
-    @State private var selectedName: (identifier: String,name: String)?
+    @State private var selectedName: (identifier: String, name: String)?
     @State private var browser: ResourceBrowserSession?
     @State private var searchInput = ResourceSearchInput()
     private static let worker = WorkPool(name: "Resource identifier resolution", count: 1, priority: .maintenance)
@@ -34,7 +34,7 @@ package struct ResourcePicker: View {
             if catalogFirst {
                 browseButton
                 if showsIdentifier {
-                    DisclosureGroup(kind == "block" ? "Block state and ID" : "Use item ID") {
+                    Section(kind == "block" ? "Block state and ID" : "Use item ID") {
                         searchField
                     }
                 }
@@ -48,7 +48,10 @@ package struct ResourcePicker: View {
             .onChange(of: browsing, initial: true) { _, shown in
                 if shown { openBrowser() } else { browser = nil }
             }
-            .onChange(of: kind) { _,_ in browser = nil; browsing = false }
+            .onChange(of: kind) { _, _ in
+                browser = nil
+                browsing = false
+            }
     }
 
     private var browseButton: some View {
@@ -58,15 +61,22 @@ package struct ResourcePicker: View {
                     HStack(spacing: 8) {
                         if !labelPrefix.isEmpty { Text(labelPrefix).foregroundStyle(Appearance.secondaryInk) }
                         icon(identifier)
-                        Text(labelOverride ?? (identifier.isEmpty ? kind == "block" ? "Choose block…" : "Choose item…" : selectedName?.identifier == identifier ? selectedName!.name : identifier)).lineLimit(
+                        Text(
+                            labelOverride
+                                ?? (identifier.isEmpty
+                                    ? kind == "block" ? "Choose block…" : "Choose item…"
+                                    : selectedName?.identifier == identifier ? selectedName!.name : identifier)
+                        ).lineLimit(
                             1)
                         Spacer(minLength: 0)
                         if !identifier.isEmpty { Text("Change").foregroundStyle(Appearance.secondaryInk) }
                     }
-                }.buttonStyle(PixelButtonStyle(expands: true)).hoverHint(kind == "block" ? "Choose a block by name, category or icon" : "Choose an item by name, category or icon")
+                }.buttonStyle(PixelButtonStyle(expands: true)).hoverHint(kind == "block" ? "Choose a block by name or icon" : "Choose an item by name or icon")
             } else {
                 Button(action: openBrowser) { icon(identifier).background(Appearance.input).border(Appearance.muted, width: 1) }
-                    .buttonStyle(.plain).workspaceToolControl().hoverHint("Browse resources\nChoose a resource by name, ID, category or icon. The selected identifier fills this field; document data is not applied here.").accessibilityLabel("Browse resources")
+                    .buttonStyle(.plain).workspaceToolControl().hoverHint(
+                        "Browse resources\nChoose a resource by name, ID or icon. The selected identifier fills this field; document data is not applied here."
+                    ).accessibilityLabel("Browse resources")
             }
         }.hintPopover(
             isPresented: Binding(
@@ -78,7 +88,9 @@ package struct ResourcePicker: View {
                     }
                 }), arrowEdge: .leading
         ) {
-            if let browser { ResourceBrowser(browser: browser, selected: ResourceIdentifier(identifier).identifier) { if let entry = $0.resource { choose(entry) } } }
+            if let browser {
+                ResourceBrowser(browser: browser, selected: ResourceIdentifier(identifier).identifier) { if let entry = $0.resource { choose(entry) } }
+            }
         }
     }
 
@@ -100,8 +112,11 @@ package struct ResourcePicker: View {
             if let image = images[id] {
                 PixelArtImage(image)
             } else {
-                if id.isEmpty { Image(systemName: "plus").foregroundStyle(Appearance.secondaryInk) }
-                else { CatalogThumbnail(image: nil,name: ObjectNames.display(id),kind: kind,identifier: id) }
+                if id.isEmpty {
+                    Image(systemName: "plus").foregroundStyle(Appearance.secondaryInk)
+                } else {
+                    CatalogThumbnail(image: nil, name: ObjectNames.display(id), kind: kind, identifier: id)
+                }
             }
         }.frame(width: 26, height: 26)
     }
@@ -109,7 +124,8 @@ package struct ResourcePicker: View {
     private func choose(_ entry: ResourceGuide.Entry) {
         identifier = entry.id
         focused = false
-        browser = nil; browsing = false
+        browser = nil
+        browsing = false
     }
 
     private func update() async {
@@ -127,20 +143,20 @@ package struct ResourcePicker: View {
                 for id in [query] {
                     try check()
                     let iconID = kind == "block" ? (try? BlockState(identifier: id))?.name ?? id : id
-                    if let materials, let image = try? InventoryItemIcon.catalog(iconID,kind: kind,materials: materials,models: false) { pixels[id] = image }
+                    if let materials, let image = try? InventoryItemIcon.catalog(iconID, kind: kind, materials: materials, models: false) { pixels[id] = image }
                 }
-                return (entries,pixels,guide.entry(term)?.name)
+                return (entries, pixels, guide.entry(term)?.name)
             }
             guard !Task.isCancelled, identifier == query, self.kind == kind else { return }
             if let first = suggestions.receive(ready.0, for: query, current: identifier) { choose(first) }
             images = ready.1.compactMapValues { PixelImage.rgba(Data($0.pixels), width: $0.width, height: $0.height) }
-            selectedName = ready.2.map { (query,$0) }
+            selectedName = ready.2.map { (query, $0) }
         } catch {}
     }
     package init(
         identifier: Binding<String>, materials: MaterialLibrary?, kind: String? = "item", catalogFirst: Bool = false,
         browsing: Binding<Bool> = .constant(false),
-        labelPrefix: String = "",showsIdentifier: Bool = true,labelOverride: String? = nil
+        labelPrefix: String = "", showsIdentifier: Bool = true, labelOverride: String? = nil
     ) {
         self._identifier = identifier
         self.materials = materials

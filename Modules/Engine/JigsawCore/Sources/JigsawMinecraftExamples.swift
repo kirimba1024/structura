@@ -57,7 +57,7 @@ package enum JigsawMinecraftExamples {
         try closure.load(start, check: check)
         closure.files[path] = try JigsawJSON.object(definition).data()
         closure.files["pack.mcmeta"] = try JigsawJSON.object([
-            "pack": .object(["pack_format": .integer(JigsawProfile.packFormat), "description": .string("Minecraft example")]),
+            "pack": .object(["pack_format": .integer(JigsawProfile.packFormat), "description": .string("Minecraft example")])
         ]).data()
         var project = try JigsawPackImport.pack(resources: closure.files, structure: id, check: check)
         let setPaths = archive.entries.keys.filter { $0.hasPrefix("data/minecraft/worldgen/structure_set/") && $0.hasSuffix(".json") }.sorted()
@@ -70,10 +70,13 @@ package enum JigsawMinecraftExamples {
         guard sets.count <= 1 else { throw WorldError.invalid("This example has more than one placement; its original settings are kept in the client") }
         if let source = sets.first, let fields = source.fields {
             guard var placement = fields["placement"]?.fields, placement["type"]?.text == "minecraft:random_spread",
-                  let spacing = placement["spacing"]?.integer, let separation = placement["separation"]?.integer, let salt = placement["salt"]?.integer else {
+                let spacing = placement["spacing"]?.integer, let separation = placement["separation"]?.integer, let salt = placement["salt"]?.integer
+            else {
                 throw WorldError.invalid("This example needs a placement type that the editor cannot copy yet")
             }
-            project.generation.spacing = spacing; project.generation.separation = separation; project.generation.salt = salt
+            project.generation.spacing = spacing
+            project.generation.separation = separation
+            project.generation.salt = salt
             for key in ["type", "spacing", "separation", "salt"] { placement.removeValue(forKey: key) }
             project.generation.placementExtras = placement
             project.generation.structureSetExtras = fields.filter { !["placement", "structures"].contains($0.key) }
@@ -96,18 +99,21 @@ package enum JigsawMinecraftExamples {
         try JigsawProfile.validate()
         let fields = try json(archive, "version.json")
         guard fields["id"]?.text == JigsawProfile.minecraft, fields["world_version"]?.integer == JigsawProfile.dataVersion,
-              fields["pack_version"]?.fields?["data"]?.integer == JigsawProfile.packFormat else {
+            fields["pack_version"]?.fields?["data"]?.integer == JigsawProfile.packFormat
+        else {
             throw WorldError.invalid("Minecraft examples currently need the Java 1.21.1 client. Choose its client JAR in Resources.")
         }
     }
 
     private static func reason(_ fields: [String: JigsawJSON]) -> String? {
         guard fields["type"]?.text == "minecraft:jigsaw", fields["start_pool"]?.text != nil,
-              fields["size"]?.integer != nil, fields["max_distance_from_center"]?.integer != nil else {
+            fields["size"]?.integer != nil, fields["max_distance_from_center"]?.integer != nil
+        else {
             return "Unsupported jigsaw settings in this client."
         }
         guard let height = fields["start_height"]?.fields, height["absolute"]?.integer != nil,
-              height["type"] == nil, height["above_bottom"] == nil, height["below_top"] == nil else {
+            height["type"] == nil, height["above_bottom"] == nil, height["below_top"] == nil
+        else {
             return "Uses a variable start height. This editor cannot copy it yet."
         }
         guard fields["biomes"]?.text?.hasPrefix("#") == true else { return "Uses a biome selector this editor cannot copy yet." }
@@ -147,7 +153,9 @@ private struct MinecraftJigsawClosure {
             pools.insert(id)
             let path = try JigsawID.resourcePath(id, directory: "worldgen/template_pool", extension: "json")
             let fields = try JigsawMinecraftExamples.json(archive, path)
-            guard let fallback = fields["fallback"]?.text, let elements = fields["elements"]?.items else { throw WorldError.invalid("Invalid example pool: " + id) }
+            guard let fallback = fields["fallback"]?.text, let elements = fields["elements"]?.items else {
+                throw WorldError.invalid("Invalid example pool: " + id)
+            }
             pending.append(try JigsawID.canonical(fallback))
             try store(fields, at: path)
             for entry in elements {
@@ -164,7 +172,9 @@ private struct MinecraftJigsawClosure {
         try check()
         elements += 1
         guard elements <= 4096 else { throw WorldError.invalid("This example exceeds 4096 pool elements") }
-        guard depth < 16, let fields = element.fields, let type = fields["element_type"]?.text else { throw WorldError.invalid("Invalid nested example element") }
+        guard depth < 16, let fields = element.fields, let type = fields["element_type"]?.text else {
+            throw WorldError.invalid("Invalid nested example element")
+        }
         switch type {
         case "minecraft:empty_pool_element": return
         case "minecraft:list_pool_element":
@@ -195,13 +205,16 @@ private struct MinecraftJigsawClosure {
                 guard templates.count <= 256 else { throw WorldError.invalid("This example exceeds 256 structure parts") }
                 let path = try JigsawID.resourcePath(id, directory: "structure", extension: "nbt")
                 guard let data = try archive.read(path, limit: 8 << 20) else {
-                    throw WorldError.invalid("This example is missing a building in your client: " + JigsawNames.label(id) + ". Choose another example; the current project is kept.")
+                    throw WorldError.invalid(
+                        "This example is missing a building in your client: " + JigsawNames.label(id) + ". Choose another example; the current project is kept."
+                    )
                 }
                 bytes += data.count
                 guard bytes <= JigsawProject.templateBudget else { throw WorldError.invalid("This example exceeds the 64 MiB template budget") }
                 let part = try JigsawPart(id: id, template: data, check: check)
                 if let error = part.findings.first(where: { $0.severity == "error" }) {
-                    throw WorldError.invalid("This example has invalid connector settings in " + JigsawNames.label(id) + ": " + error.message + ". The current project is kept.")
+                    throw WorldError.invalid(
+                        "This example has invalid connector settings in " + JigsawNames.label(id) + ": " + error.message + ". The current project is kept.")
                 }
                 files[path] = data
                 for connector in part.connectors { pending.append(try JigsawID.canonical(connector.pool)) }

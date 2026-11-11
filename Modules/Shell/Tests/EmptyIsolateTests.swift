@@ -61,7 +61,7 @@ import XCTest
         room.camera.position = SIMD3(12, 7, -5)
         let localCamera = room.cameraPresentation
         let selection = editing.selection
-        room.showWorld()
+        room.escapeWorkspace()
         XCTAssertNil(root.workshop.activeEditor)
         XCTAssertEqual(root.cameraPresentation, camera)
         XCTAssertEqual(source.documentRevision, revision)

@@ -1,6 +1,7 @@
 import Assets
 import AtlasCore
 import Foundation
+import MapsCore
 import Meshing
 import WorldFiles
 import WorldModel
@@ -122,6 +123,6 @@ enum AtlasQuality {
         let geometry = MapGeometry(
             bounds: BlockSelection(.init(x: 0, y: lower, z: 0), .init(x: 15, y: upper, z: 15)),
             projection: .top, mode: .surface, plane: 0)
-        return Data(try OrthographicRaster.selection(mesh, materials: materials, geometry: geometry, origin: .zero, pixelsPerBlock: 16).pixels)
+        return Data(try MapProjectionRaster.selection(mesh, materials: materials, geometry: geometry, origin: .zero, pixelsPerBlock: 16).pixels)
     }
 }

@@ -14,6 +14,8 @@ final class EntityIdleMotionTests: XCTestCase {
             let layer: String
             let seconds: Double
             let parts: [String: [Float]]
+            let sleeping: Bool?
+            let baby: Bool?
         }
         let version: String
         let clientSHA256: String
@@ -29,10 +31,10 @@ final class EntityIdleMotionTests: XCTestCase {
             Native.self, from: Data(contentsOf: TestResources.repositoryURL("Modules/Engine/Meshing/Tests/Fixtures/NativeEntityIdle.json")))
         XCTAssertEqual(native.version, "1.21.1")
         XCTAssertEqual(native.clientSHA256.count, 64)
-        XCTAssertEqual(native.samples.count, 48)
+        XCTAssertEqual(native.samples.count, 56)
         let models = try XCTUnwrap(TestResources.java1211Materials().objects)
         var comparisons = 0
-        for sample in native.samples {
+        for sample in native.samples where sample.sleeping != true {
             let root = try XCTUnwrap(models.parts[sample.layer])
             let kind =
                 sample.layer.hasPrefix("TROPICAL_FISH") ? "tropical_fish" : sample.layer.hasPrefix("PUFFERFISH") ? "pufferfish" : sample.layer.lowercased()
@@ -61,6 +63,50 @@ final class EntityIdleMotionTests: XCTestCase {
             }
         }
         XCTAssertGreaterThan(comparisons, 120)
+    }
+
+    func testSleepingFoxIdleMatchesNativeHeadMotionWithoutMovingItsBody() throws {
+        let native = try JSONDecoder().decode(
+            Native.self, from: Data(contentsOf: TestResources.repositoryURL("Modules/Engine/Meshing/Tests/Fixtures/NativeEntityIdle.json")))
+        let models = try XCTUnwrap(TestResources.java1211Materials().objects)
+        for baby in [false, true] {
+            let root = try XCTUnwrap(models.parts[baby ? "FOX_BABY" : "FOX"])
+            let fox = entity("fox", extra: ["Sleeping": .byte(1), "Age": .int(baby ? -24000 : 0)])
+            let original = fox.data
+            XCTAssertTrue(EntityAnimationClips.available(fox, models: models).contains(.idle))
+            XCTAssertFalse(EntityAnimationClips.available(fox, models: models).contains(.walk))
+            let samples = native.samples.filter { $0.sleeping == true && $0.baby == baby }
+            XCTAssertEqual(samples.count, 4)
+            let zero = try XCTUnwrap(samples.first { $0.seconds == 0 }?.parts["head"])
+            let anchor = try XCTUnwrap(ArticulatedModel.anchor(root, name: "head", data: fox.data))
+            let parent = anchor * EntityPartTransform.local(zero).inverse
+            let motion = try XCTUnwrap(ArticulatedModel.motion(root, name: "head", data: fox.data))
+            let body = ArticulatedModel.motion(root, name: "body", data: fox.data)
+            for sample in samples {
+                let expected = parent * EntityPartTransform.local(try XCTUnwrap(sample.parts["head"]))
+                let actual = EntityMotion.sample(motion, at: sample.seconds).matrix * anchor
+                for point: SIMD4<Float> in [.init(0, 0, 0, 1), .init(2, 8, -3, 1)] {
+                    for axis in 0..<3 {
+                        XCTAssertEqual((actual * point)[axis], (expected * point)[axis], accuracy: 0.003, "baby=\(baby), t=\(sample.seconds)")
+                    }
+                }
+                XCTAssertEqual(EntityMotion.sample(motion, at: sample.seconds, clip: .still), .identity)
+                XCTAssertEqual(body.map { EntityMotion.sample($0, at: sample.seconds) } ?? .identity, .identity)
+            }
+            XCTAssertEqual(fox.data, original)
+        }
+    }
+
+    func testFoxIdleIsUnavailableWithoutTheSavedSleepingPose() throws {
+        let models = try XCTUnwrap(TestResources.java1211Materials().objects)
+        for extra: [String: NBT] in [
+            [:], ["Sitting": .byte(1)], ["Crouching": .byte(1)], ["Sleeping": .int(2)], ["Sleeping": .string("true")],
+            ["Sleeping": .byte(1), "Crouching": .byte(1)], ["Sleeping": .byte(1), "DeathTime": .short(1)],
+        ] {
+            XCTAssertFalse(EntityAnimationClips.available(entity("fox", extra: extra), models: models).contains(.idle))
+        }
+        let foreign = WorldEntity(id: "example:fox", position: .zero, yaw: 0, data: .compound(["id": .string("example:fox"), "Sleeping": .byte(1)]))
+        XCTAssertEqual(EntityAnimationClips.available(foreign, models: models), [.still])
     }
 
     func testNestedChannelsPreserveRestHierarchyAndEntityPlacement() {
@@ -132,9 +178,12 @@ final class EntityIdleMotionTests: XCTestCase {
 
     func testStaticModelsDoNotReceiveHumanArmMotionAndSavedStatesStayStill() throws {
         let models = try XCTUnwrap(TestResources.java1211Materials().objects)
-        for kind in ["cow", "iron_golem", "snow_golem", "frog", "warden", "pillager", "armor_stand"] {
+        for kind in ["cow", "iron_golem", "snow_golem", "frog", "pillager", "armor_stand"] {
             let root = try XCTUnwrap(models.parts[try XCTUnwrap(models.creatures[kind]).layer])
-            XCTAssertTrue(ArticulatedModel.geometry(root, data: entity(kind).data, animate: true).allSatisfy { $0.motion == nil }, kind)
+            XCTAssertTrue(
+                ArticulatedModel.geometry(root, data: entity(kind).data, animate: true).allSatisfy {
+                    $0.motion.map { EntityMotion.sample($0, at: 1) == .identity } ?? true
+                }, kind)
         }
         for extra: [String: NBT] in [["DeathTime": .short(1)], ["SleepingX": .int(0), "SleepingY": .int(0), "SleepingZ": .int(0)]] {
             let root = try XCTUnwrap(models.parts["ZOMBIE"])

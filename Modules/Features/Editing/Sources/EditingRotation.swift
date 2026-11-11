@@ -6,7 +6,7 @@ extension EditingSession {
     package func updateRotationAxes() {
         rotationWork.cancel()
         let clipboard = preview?.placement?.clipboard
-        guard !retired, !isStamping, selectedEntity == nil || clipboard?.isEntityOnly == false, virtualStructure == nil || clipboard != nil,
+        guard !retired, !isStamping, selectedEntity == nil || clipboard != nil, virtualStructure == nil || clipboard != nil,
             preview == nil || preview?.isPlacement == true
         else {
             rotationAxes = []
@@ -48,7 +48,9 @@ extension EditingSession {
             } catch is CancellationError {} catch {
                 if rotationWork.accepts(ticket) {
                     rotationAxes = []
-                    statusModel.message = "Rotation unavailable: " + error.localizedDescription
+                    if !busy, statusModel.actionError == nil {
+                        statusModel.message = "Rotation unavailable: " + error.localizedDescription
+                    }
                 }
             }
         }

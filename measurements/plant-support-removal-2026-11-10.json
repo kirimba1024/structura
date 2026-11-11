@@ -1,0 +1,1408 @@
+{
+  "date_local": "2026-11-10",
+  "block": "Manual Paint/Erase prunes unsupported single-cell terrestrial plants in one prepared command",
+  "status": "open_waiting_for_source_ownership_and_final_validation",
+  "verification": {
+    "reproduction": {
+      "command": "test PlantSupportDocumentTests",
+      "status": "failed",
+      "pid": 76396,
+      "source_sha256": "c4a6c5fca96ccb1e981f52dc438e63b15bffe0b9c0a3d06e735019e4aedda629",
+      "directory": "<PROJECT>/build/dev/runs/20261110T102652.655113Z-087c9c",
+      "seconds": 13.362,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.PlantSupportDocumentTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261110T102652.655113Z-087c9c/package-tests.log",
+          "storage": {
+            "free_bytes": 134030897152,
+            "build_bytes": 14613413888,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 76406,
+          "seconds": 13.01,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 4,
+            "passedTests": 1,
+            "failedTests": 3,
+            "skippedTests": 0,
+            "assertionFailures": 57,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[DocumentTests.PlantSupportDocumentTests testAStackOfUnsupportedSingleCellPlantsFallsWithinTheSameCommand]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.PlantSupportDocumentTests testOneProtectedPlantRejectsBothColumnsBeforeHistory]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.PlantSupportDocumentTests testRemovingKnownSoilIncludesThePlantInPreviewAndOneUndo]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "initial_debug": {
+      "command": "test PlantSupportDocumentTests",
+      "status": "passed",
+      "pid": 76634,
+      "source_sha256": "f2f45fc5044285ff3ee767747f6539f53b1f5f980db290e003e45ba1d61dec63",
+      "directory": "<PROJECT>/build/dev/runs/20261110T103240.171019Z-2c1979",
+      "seconds": 90.822,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.PlantSupportDocumentTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T103240.171019Z-2c1979/package-tests.log",
+          "storage": {
+            "free_bytes": 131533283328,
+            "build_bytes": 14613913600,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 76646,
+          "seconds": 90.327,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "extended_debug_compile_failure": {
+      "command": "test PlantSupportTests PlantSupportDocumentTests RegionEditInputTests BlockExpressionTests CropPlacementTests CropPlacementDocumentTests CropPlacementWorldTests PairedPlacementTests PairedPlacementDocumentTests WaterPlacementTests MaterialFillTests WallPlacementDocumentTests ChestPlacementDocumentTests CircuitPlacementDocumentTests CircuitConnectionSaveTests ChestConnectionSaveTests JavaPaneConnectionTests JavaFenceConnectionTests JavaWallConnectionTests JavaStairConnectionTests JavaCircuitConnectionTests JavaChestConnectionTests",
+      "status": "failed",
+      "pid": 81744,
+      "source_sha256": "c34eb4a9964624e9f4739913c2c119dd7ccf690ecb9a0651629a390a5e99fcf3",
+      "directory": "<PROJECT>/build/dev/runs/20261110T111932.648424Z-7fdcaf",
+      "seconds": 9.374,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ChestPlacementDocumentTests|DocumentTests\\.CircuitPlacementDocumentTests|DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|DocumentTests\\.PlantSupportDocumentTests|DocumentTests\\.RegionEditInputTests|DocumentTests\\.WallPlacementDocumentTests|FormatsTests\\.JavaChestConnectionTests|FormatsTests\\.JavaCircuitConnectionTests|FormatsTests\\.JavaFenceConnectionTests|FormatsTests\\.JavaPaneConnectionTests|FormatsTests\\.JavaStairConnectionTests|FormatsTests\\.JavaWallConnectionTests|VoxelTests\\.BlockExpressionTests|VoxelTests\\.CropPlacementTests|VoxelTests\\.MaterialFillTests|VoxelTests\\.PairedPlacementTests|VoxelTests\\.PlantSupportTests|VoxelTests\\.WaterPlacementTests|WorldFilesTests\\.ChestConnectionSaveTests|WorldFilesTests\\.CircuitConnectionSaveTests|WorldFilesTests\\.CropPlacementWorldTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261110T111932.648424Z-7fdcaf/package-tests.log",
+          "storage": {
+            "free_bytes": 136118452224,
+            "build_bytes": 14708576256,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 81754,
+          "seconds": 9.102,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "sources_unchanged": true,
+      "reason": "New limit-test fixture mutated immutable ChunkColumn.sections; construct a new column from both section arrays. Production code unchanged."
+    },
+    "extended_debug_failure": {
+      "command": "test PlantSupportTests PlantSupportDocumentTests RegionEditInputTests BlockExpressionTests CropPlacementTests CropPlacementDocumentTests CropPlacementWorldTests PairedPlacementTests PairedPlacementDocumentTests WaterPlacementTests MaterialFillTests WallPlacementDocumentTests ChestPlacementDocumentTests CircuitPlacementDocumentTests CircuitConnectionSaveTests ChestConnectionSaveTests JavaPaneConnectionTests JavaFenceConnectionTests JavaWallConnectionTests JavaStairConnectionTests JavaCircuitConnectionTests JavaChestConnectionTests",
+      "status": "failed",
+      "pid": 82033,
+      "source_sha256": "df8a87a9ce7a3ad2f0953e7266ae73441e72b46553ddcfdafe1cd4ba2b81de70",
+      "directory": "<PROJECT>/build/dev/runs/20261110T112231.382685Z-a20316",
+      "seconds": 77.45,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ChestPlacementDocumentTests|DocumentTests\\.CircuitPlacementDocumentTests|DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|DocumentTests\\.PlantSupportDocumentTests|DocumentTests\\.RegionEditInputTests|DocumentTests\\.WallPlacementDocumentTests|FormatsTests\\.JavaChestConnectionTests|FormatsTests\\.JavaCircuitConnectionTests|FormatsTests\\.JavaFenceConnectionTests|FormatsTests\\.JavaPaneConnectionTests|FormatsTests\\.JavaStairConnectionTests|FormatsTests\\.JavaWallConnectionTests|VoxelTests\\.BlockExpressionTests|VoxelTests\\.CropPlacementTests|VoxelTests\\.MaterialFillTests|VoxelTests\\.PairedPlacementTests|VoxelTests\\.PlantSupportTests|VoxelTests\\.WaterPlacementTests|WorldFilesTests\\.ChestConnectionSaveTests|WorldFilesTests\\.CircuitConnectionSaveTests|WorldFilesTests\\.CropPlacementWorldTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261110T112231.382685Z-a20316/package-tests.log",
+          "storage": {
+            "free_bytes": 136099545088,
+            "build_bytes": 14708649984,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 82043,
+          "seconds": 77.192,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 123,
+            "passedTests": 96,
+            "failedTests": 27,
+            "skippedTests": 0,
+            "assertionFailures": 27,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[WorldFilesTests.ChestConnectionSaveTests testExplicitSingleReadsTheNeighbourWithoutWritingItsRegion]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[WorldFilesTests.ChestConnectionSaveTests testPairEraseUndoRedoSaveReopenKeepBothTypedContainersAtRegionSeam]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[WorldFilesTests.ChestConnectionSaveTests testRepaintTurnUndoRedoSaveAndFreshOpenPreserveBothTypedInventoriesAtRegionSeam]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[WorldFilesTests.CircuitConnectionSaveTests testCircuitSupportConflictSurvivesClearedHistory]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[WorldFilesTests.CircuitConnectionSaveTests testRailAndWireSaveReopenUndoRedoPreserveTypedForeignDataAcrossRegions]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[WorldFilesTests.CircuitConnectionSaveTests testReadOnlyCircuitSupportIsNeverWritten]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.ChestPlacementDocumentTests testBothPreparedHalvesUpdateTheNativeWallCapsBelowThemInTheSameUndo]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.ChestPlacementDocumentTests testExplicitSingleSeparatesTheOtherHalfWhileUnknownNeighbourTypesRefuseWithoutLosingContents]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.ChestPlacementDocumentTests testExplicitTypesAndExactFillRemainExplicitAndDifferentKindsStaySeparate]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.ChestPlacementDocumentTests testPaintPairsAllFacesKindsVersionsAcrossSignedSeamsAndKeepsOneUndo]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.ChestPlacementDocumentTests testRepaintingEitherHalfKeepsThePairAndTurningItSeparatesBothWithOneUndoAndTypedContents]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.ChestPlacementDocumentTests testThreeNewChestsBecomeOnePairAndASingleAndNeverJoinAnExistingPair]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.CircuitPlacementDocumentTests testAThirdRailAndNewSignalSourcePreserveTheJunctionUntilTheOldSourceChanges]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.CircuitPlacementDocumentTests testJunctionUsesSavedLeverAndConductorSignalWithoutChangingPower]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.CircuitPlacementDocumentTests testNewRailUpdatesItsPartnerWithoutReconnectingTheSecondRing]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.CircuitPlacementDocumentTests testRailCurveAndRaisedPoweredKindsAcrossSignedSeamsAreOneUndo]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.CircuitPlacementDocumentTests testWireCapAndStairSupportUpdateTheSameStroke]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.CircuitPlacementDocumentTests testWirePaintEraseUpDownAndPowerAcrossColumnAndSectionSeams]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.PlantSupportDocumentTests testAStackOfUnsupportedSingleCellPlantsFallsWithinTheSameCommand]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.PlantSupportDocumentTests testRemovingKnownSoilIncludesThePlantInPreviewAndOneUndo]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.WallPlacementDocumentTests testBlockAboveChangesSideHeightsAndPostThenEraseRestoresTheStraightWall]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.WallPlacementDocumentTests testChangingAFenceOrPaneAboveTheWallUpdatesItsCapAcrossSignedSeamsInOneAction]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.WallPlacementDocumentTests testExplicitSidesAndPostWinAndExactFillDoesNotUpdateNeighbours]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.WallPlacementDocumentTests testMixedWallsAcrossSignedSeamsAreOnePreviewApplyUndoRedo]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.WallPlacementDocumentTests testOnlyTouchedHorizontalConnectionsChangeWhileAllNativeHeightsFollowTheCap]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.WallPlacementDocumentTests testPanesAndWallsConnectToOneAnotherInTheSamePreparedEdit]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.WallPlacementDocumentTests testWallPostChangesCascadeDownwardUsingThePreparedUpperWall]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "shared_debug_changed": {
+      "command": "test PlantSupportTests PlantSupportDocumentTests RegionEditInputTests BlockExpressionTests CropPlacementTests CropPlacementDocumentTests CropPlacementWorldTests PairedPlacementTests PairedPlacementDocumentTests WaterPlacementTests MaterialFillTests WallPlacementDocumentTests ChestPlacementDocumentTests CircuitPlacementDocumentTests CircuitConnectionSaveTests ChestConnectionSaveTests JavaPaneConnectionTests JavaFenceConnectionTests JavaWallConnectionTests JavaStairConnectionTests JavaCircuitConnectionTests JavaChestConnectionTests PairedPlantSupportTests",
+      "status": "changed",
+      "pid": 83409,
+      "source_sha256": "fbdb1ffb1698f85eca0cdf8e684faa12d49afee4741f0d2d53fddf3dddabfcbb",
+      "directory": "<PROJECT>/build/dev/runs/20261110T113503.801303Z-279786",
+      "seconds": 87.495,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ChestPlacementDocumentTests|DocumentTests\\.CircuitPlacementDocumentTests|DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|DocumentTests\\.PairedPlantSupportTests|DocumentTests\\.PlantSupportDocumentTests|DocumentTests\\.RegionEditInputTests|DocumentTests\\.WallPlacementDocumentTests|FormatsTests\\.JavaChestConnectionTests|FormatsTests\\.JavaCircuitConnectionTests|FormatsTests\\.JavaFenceConnectionTests|FormatsTests\\.JavaPaneConnectionTests|FormatsTests\\.JavaStairConnectionTests|FormatsTests\\.JavaWallConnectionTests|VoxelTests\\.BlockExpressionTests|VoxelTests\\.CropPlacementTests|VoxelTests\\.MaterialFillTests|VoxelTests\\.PairedPlacementTests|VoxelTests\\.PlantSupportTests|VoxelTests\\.WaterPlacementTests|WorldFilesTests\\.ChestConnectionSaveTests|WorldFilesTests\\.CircuitConnectionSaveTests|WorldFilesTests\\.CropPlacementWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T113503.801303Z-279786/package-tests.log",
+          "storage": {
+            "free_bytes": 136043302912,
+            "build_bytes": 14710063104,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 83420,
+          "seconds": 87.241,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 127,
+            "passedTests": 127,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": false,
+      "changed_paths": [
+        "tools/probe_plant_soils.py"
+      ],
+      "compiled_sources_unchanged": true,
+      "reuse_reason": "Only the native Python harness changed; all Swift/Metal sources and tests are byte-identical. Native validation must use its final harness snapshot."
+    },
+    "release_environment": {
+      "STRUCTURA_PLANT_SUPPORT_COST_OUTPUT": "<PROJECT>/measurements/plant-support-removal-2026-11-10/matrix-cost.json"
+    },
+    "shared_release_changed": {
+      "command": "test PlantSupportTests PlantSupportDocumentTests RegionEditInputTests BlockExpressionTests CropPlacementTests CropPlacementDocumentTests CropPlacementWorldTests PairedPlacementTests PairedPlacementDocumentTests WaterPlacementTests MaterialFillTests WallPlacementDocumentTests ChestPlacementDocumentTests CircuitPlacementDocumentTests CircuitConnectionSaveTests ChestConnectionSaveTests JavaPaneConnectionTests JavaFenceConnectionTests JavaWallConnectionTests JavaStairConnectionTests JavaCircuitConnectionTests JavaChestConnectionTests PairedPlantSupportTests PlantSupportMeasurementsTests --configuration Release",
+      "status": "changed",
+      "pid": 84049,
+      "source_sha256": "eb7475d77c4eed3a2cd7939bf27e78480468f74171601d9f075a4ade20a5124f",
+      "directory": "<PROJECT>/build/dev/runs/20261110T113750.821939Z-abf885",
+      "seconds": 175.628,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests\\.ChestPlacementDocumentTests|DocumentTests\\.CircuitPlacementDocumentTests|DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|DocumentTests\\.PairedPlantSupportTests|DocumentTests\\.PlantSupportDocumentTests|DocumentTests\\.RegionEditInputTests|DocumentTests\\.WallPlacementDocumentTests|FormatsTests\\.JavaChestConnectionTests|FormatsTests\\.JavaCircuitConnectionTests|FormatsTests\\.JavaFenceConnectionTests|FormatsTests\\.JavaPaneConnectionTests|FormatsTests\\.JavaStairConnectionTests|FormatsTests\\.JavaWallConnectionTests|VoxelTests\\.BlockExpressionTests|VoxelTests\\.CropPlacementTests|VoxelTests\\.MaterialFillTests|VoxelTests\\.PairedPlacementTests|VoxelTests\\.PlantSupportMeasurementsTests|VoxelTests\\.PlantSupportTests|VoxelTests\\.WaterPlacementTests|WorldFilesTests\\.ChestConnectionSaveTests|WorldFilesTests\\.CircuitConnectionSaveTests|WorldFilesTests\\.CropPlacementWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T113750.821939Z-abf885/package-tests.log",
+          "storage": {
+            "free_bytes": 136039153664,
+            "build_bytes": 14710603776,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 84059,
+          "seconds": 175.374,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 128,
+            "passedTests": 128,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": false,
+      "changed_paths": [
+        "Modules/Engine/Document/Tests/PairedPlantSupportTests.swift",
+        "Modules/Engine/Voxel/Sources/PlantSupports.swift",
+        "Modules/Shell/Tests/RenderContractCaptureTests.swift"
+      ]
+    }
+  },
+  "scope": {
+    "operation": "Automatic connections in one plain manual Paint/Erase stroke",
+    "plants": "Existing plantSoil rules without half property; paired plants remain outside this block",
+    "unknown": "Refuse removal if version/properties/soil are unknown or block data/quarantine would be lost",
+    "exact": "Exact Fill/Replace/Paste and unchanged supports keep their prior behavior"
+  },
+  "acceptance": {
+    "reproduction_assertions": 57,
+    "cpu_p95_ms_256_removed_plants": 10,
+    "cpu_p95_ms_256_changes_without_plants": 2,
+    "additional_column_io": 0,
+    "candidate_limit": 65536,
+    "new_persistent_fields_caches_queues": 0
+  },
+  "limits": [
+    "No paired plants, water plants, attached stems, fungi or modded survival rules.",
+    "No live input-to-present, GPU cost or physical RSS claim."
+  ],
+  "native_truth": {
+    "run": {
+      "command": "native support removal for 32 species and 45 states",
+      "status": "passed",
+      "pid": 78523,
+      "source_sha256": "87b640a388c56b45edae34c68d458ad36b486d10014f41d8bd585ae021b68f8a",
+      "directory": "<PROJECT>/build/dev/runs/20261110T105623.269936Z-d641d2",
+      "seconds": 7.845,
+      "steps": [
+        {
+          "name": "native-supports",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/probe_plant_soils.py",
+            "--profile",
+            "supports",
+            "--version",
+            "1.21.1",
+            "--server-jar",
+            "build/minecraft-runtime/1.21.1/server.jar",
+            "--eula-file",
+            "build/minecraft-runtime/1.21.1/eula.txt",
+            "--java",
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261110T105623.269936Z-d641d2"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T105623.269936Z-d641d2/native-supports.log",
+          "pid": 78527,
+          "seconds": 7.661,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "matrix": {
+      "status": "passed",
+      "profile": "supports",
+      "storage": {
+        "free_bytes": 136208752640,
+        "build_bytes": 14632701952,
+        "minimum_free_bytes": 32212254720,
+        "maximum_build_bytes": 21474836480
+      },
+      "version": "1.21.1",
+      "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+      "game_sha256": "c301de10f575027d13eac18c7f34409d60648cf56a35d566aa1f530ff617840a",
+      "dirt_tag": [
+        "minecraft:dirt",
+        "minecraft:grass_block",
+        "minecraft:podzol",
+        "minecraft:coarse_dirt",
+        "minecraft:mycelium",
+        "minecraft:rooted_dirt",
+        "minecraft:moss_block",
+        "minecraft:mud",
+        "minecraft:muddy_mangrove_roots"
+      ],
+      "terracotta_tag": [],
+      "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+      "cases": [
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": false,
+          "block": "wheat[age=7]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": false,
+          "block": "carrots[age=7]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": false,
+          "block": "potatoes[age=7]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": false,
+          "block": "beetroots[age=3]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "oak_sapling[stage=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "oak_sapling[stage=1]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "spruce_sapling[stage=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "spruce_sapling[stage=1]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "birch_sapling[stage=0]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "birch_sapling[stage=1]",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            2
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "jungle_sapling[stage=0]",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "jungle_sapling[stage=1]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "acacia_sapling[stage=0]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "acacia_sapling[stage=1]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "dark_oak_sapling[stage=0]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "dark_oak_sapling[stage=1]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "cherry_sapling[stage=0]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "cherry_sapling[stage=1]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "dandelion",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "poppy",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            5
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "blue_orchid",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "allium",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "azure_bluet",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "red_tulip",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "orange_tulip",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "white_tulip",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "pink_tulip",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "oxeye_daisy",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "cornflower",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "lily_of_the_valley",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            8
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "torchflower",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "short_grass",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "fern",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": false,
+          "block": "pumpkin_stem[age=0]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": false,
+          "block": "pumpkin_stem[age=7]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": false,
+          "block": "melon_stem[age=0]",
+          "paired": false,
+          "point": [
+            17,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": false,
+          "block": "melon_stem[age=7]",
+          "paired": false,
+          "point": [
+            20,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": false,
+          "block": "torchflower_crop[age=0]",
+          "paired": false,
+          "point": [
+            23,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:farmland[moisture=7]",
+          "supported": false,
+          "block": "torchflower_crop[age=1]",
+          "paired": false,
+          "point": [
+            26,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "dead_bush",
+          "paired": false,
+          "point": [
+            29,
+            64,
+            11
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "wither_rose",
+          "paired": false,
+          "point": [
+            2,
+            64,
+            14
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "sweet_berry_bush[age=0]",
+          "paired": false,
+          "point": [
+            5,
+            64,
+            14
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "sweet_berry_bush[age=1]",
+          "paired": false,
+          "point": [
+            8,
+            64,
+            14
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "sweet_berry_bush[age=2]",
+          "paired": false,
+          "point": [
+            11,
+            64,
+            14
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        },
+        {
+          "soil": "minecraft:dirt",
+          "supported": false,
+          "block": "sweet_berry_bush[age=3]",
+          "paired": false,
+          "point": [
+            14,
+            64,
+            14
+          ],
+          "actual": [
+            "minecraft:air",
+            []
+          ],
+          "matches": true
+        }
+      ],
+      "cases_checked": 45,
+      "supported_cases": 0,
+      "ticks": {
+        "before": 47,
+        "after": 249,
+        "minimum": 200
+      },
+      "server_pid": 78531,
+      "server_exit_code": 0,
+      "reader": "independent Python Anvil/NBT",
+      "states_sha256": "8749617fdf1ebcaa02a35f9349743b6c0cd6a21a36a28ba7731106a389dc1183"
+    },
+    "server": {
+      "command": [
+        "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+        "-jar",
+        "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+        "nogui"
+      ],
+      "pid": 78531,
+      "cwd": "<PROJECT>/build/dev/runs/20261110T105623.269936Z-d641d2/server",
+      "status": "passed",
+      "version": "1.21.1",
+      "ticks": {
+        "before": 47,
+        "after": 249,
+        "minimum": 200
+      },
+      "exit_code": 0
+    },
+    "review": {
+      "errors": [],
+      "unclassified_warnings": []
+    },
+    "precondition": "Each support-removal setblock executes only if the expected plant already exists; the final air-floor condition proves that precondition."
+  },
+  "cleanup": {
+    "native_truth_world_bytes_removed": 3535272,
+    "folded_cost_json_bytes_removed": 998
+  },
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "before_sha256": "11c341be55125699aeb0e8b4a76b1de636ee74594b21f238fb5419b5ee0c256f",
+    "sha256": "df8a87a9ce7a3ad2f0953e7266ae73441e72b46553ddcfdafe1cd4ba2b81de70",
+    "files": [
+      {
+        "path": "Modules/Engine/Voxel/Sources/HorizontalConnections.swift",
+        "before_sha256": "4ca61b0c7ad72c1007309d4d785b122b9ce52906837d8822809a4e1eb7305e91",
+        "after_sha256": "cef66048227be11955f4219a7be1dc205ffad9cd6ebbe80fd62d6a5e747196eb",
+        "bytes": 21223
+      },
+      {
+        "path": "Modules/Engine/Voxel/AGENTS.md",
+        "before_sha256": "e6a27d665b4990b4181f52aa2aaa6adde7b1d77ca16840d8ea4b9cabb20c581b",
+        "after_sha256": "a8d53d315817cdf62856032789f87480949c21d50a2c148ccefb457085769e04",
+        "bytes": 4109
+      },
+      {
+        "path": "tools/probe_plant_soils.py",
+        "before_sha256": "ff5d1d7558090cd9aa2e19b5820d19f7cb587c76b698afa3fdc969837aa60bde",
+        "after_sha256": "bcde8ae8e0b0b7dba3459e3237c1df71a5374fa8ac3baf235dc470129eba9b42",
+        "bytes": 15207
+      },
+      {
+        "path": "Modules/Engine/Voxel/Sources/PlantSupports.swift",
+        "before_sha256": null,
+        "after_sha256": "b4f01da6324cd2d5c9dad9f1cc064b634c9b11ed6c3dd60a69ae0514cfc5f81c",
+        "bytes": 3351
+      },
+      {
+        "path": "Modules/Engine/Document/Tests/PlantSupportDocumentTests.swift",
+        "before_sha256": null,
+        "after_sha256": "6973bde66a244e06a3605596b72a72241bbb3db1929af2022d798f7a7b92f6e6",
+        "bytes": 7297
+      },
+      {
+        "path": "Modules/Engine/Voxel/Tests/PlantSupportTests.swift",
+        "before_sha256": null,
+        "after_sha256": "771c9da003fd2f9d32310fe6b4884fc755a5e596a7b30bf1d1ef8ef87797784e",
+        "bytes": 7001
+      },
+      {
+        "path": "Modules/Engine/Voxel/Tests/PlantSupportMeasurementsTests.swift",
+        "before_sha256": null,
+        "after_sha256": "4f87571bb2f1784ba07ae9e2aa42734b919737fd30f919a2c96eafbc8cf806da",
+        "bytes": 2084
+      }
+    ],
+    "foreign_work": "Parallel MapsCore/Streaming work is preserved; only the seven captured paths are in this patch.",
+    "patch": {
+      "path": "measurements/plant-support-removal-2026-11-10.patch",
+      "bytes": 37391,
+      "sha256": "f84b3fdef9af366ebfbf32c88e109b56a66c3cacbfebd4015838796f024562af"
+    },
+    "patch_scope": "Captured initial single-cell implementation before later overlapping paired-plant changes; not a claim that this patch describes the current combined tree."
+  },
+  "review": {
+    "former_connection_calculations_byte_identical_after_inverse": true,
+    "existing_mask_walker_reused": true,
+    "same_columns_as_initial_changes": true,
+    "baseline": "Exact before strings/hashes captured for the seven edited or added paths; original full-tree SHA recorded. Old runner inventory was pruned; full-tree equality cannot be reconstructed across parallel work.",
+    "new_work": "Upward queue/sets capped at 65536 recognized single-cell plants and an operation-local schema map; changed masks include removals before existing connection stages.",
+    "scope_excludes_half_states": true,
+    "unknown_soil_or_data_refuses_before_accept": true,
+    "shared_candidate_budget": "All five pre-existing connection guards include the recognized plant candidate count, including compatible plants. No increase over 65536."
+  },
+  "coordination": {
+    "status": "Awaiting ownership clarification; no further source edits while overlapping plant work continues.",
+    "observed_shared_sha256": "3191e67aed776573edabba7f1fcdbb92d11b60508b86415749705cc5756acc5f",
+    "paths_changed_after_failed_run": [
+      "Modules/Engine/Document/Sources/DocumentEditing.swift",
+      "Modules/Engine/Document/Tests/PairedPlantSupportTests.swift",
+      "Modules/Engine/Voxel/Sources/EditLimits.swift",
+      "Modules/Engine/Voxel/Sources/PlantSupports.swift",
+      "Modules/Engine/Voxel/Sources/SurfacePlacement.swift"
+    ],
+    "cause": "The failed snapshot had the automatic-stroke guard in EditLimits, rejecting internal combined corrections; the current tree has already restored the Document request guard. Parallel work also extends the same helper to paired plants.",
+    "remaining_independent_failure": "ChestConnectionSaveTests explicit-single expects the adjacent region byte-identical; relight may intentionally write adjacent metadata. Read the active contract and inspect semantic differences before changing this assertion.",
+    "required_next": "Clarify ownership of overlapping plant implementation, obtain one stable shared snapshot, then run final targeted Release/ASan and native application Save/reopen checks. Do not overwrite parallel changes.",
+    "release_snapshot_changed_paths": [
+      "Modules/Engine/Document/Tests/PairedPlantSupportTests.swift",
+      "Modules/Engine/Voxel/Sources/PlantSupports.swift",
+      "Modules/Shell/Tests/RenderContractCaptureTests.swift"
+    ],
+    "last_observed_shared_sha256": "621058715cb263df6c818317cab920a8358b60ae223392b504db52efe77e8f91"
+  },
+  "performance": {
+    "profiles": [
+      {
+        "budget_ms": 2,
+        "cpu_ms": [
+          0.143834,
+          0.138916,
+          0.14725,
+          0.146459,
+          0.142417,
+          0.137959,
+          0.146583,
+          0.146916,
+          0.138542,
+          0.146917,
+          0.146875,
+          0.14175
+        ],
+        "p95_cpu_ms": 0.146917,
+        "plants": false,
+        "soil_changes": 256
+      },
+      {
+        "budget_ms": 10,
+        "cpu_ms": [
+          0.602208,
+          0.603,
+          0.599333,
+          0.6055,
+          0.6085,
+          0.602458,
+          0.605125,
+          0.601167,
+          0.607541,
+          0.597708,
+          0.605417,
+          0.605416
+        ],
+        "p95_cpu_ms": 0.607541,
+        "plants": true,
+        "soil_changes": 256
+      }
+    ],
+    "world_io": false,
+    "scope": "Pure CPU corrections on 256 known soil changes, 12 measured iterations after two warmups; no world I/O, GPU or physical peak RSS."
+  },
+  "remaining_verification": [
+    "Stable-snapshot Release after the last Swift changes.",
+    "Short ASan for the shared plant update/Document paths.",
+    "Rebuilt WorldOracle and native application support-removal round-trip; native truth 45 states already passed.",
+    "Final quick and applicable product-contract review."
+  ]
+}

@@ -93,7 +93,6 @@ final class CatalogRotationTests: XCTestCase {
         let sceneTargets = try (0..<2).map { _ in try XCTUnwrap(device.makeTexture(descriptor: descriptor)) }
         let modelTargets = try (0..<2).map { _ in try XCTUnwrap(device.makeTexture(descriptor: descriptor)) }
         let errors = Mutex([String]())
-        var revision: UInt64 = 0
         for seed: UInt64 in [17, 49188] {
             let states = randomStates(catalog, seed: seed)
             for axis in BlockAxis.allCases {
@@ -109,8 +108,7 @@ final class CatalogRotationTests: XCTestCase {
                         XCTAssertGreaterThan(model.faces, 0)
                         let eye = model.center + SIMD3(1, 0.8, -1) * model.radius * 2
                         let camera = CameraSnapshot(position: SIMD3<Double>(eye), forward: simd_normalize(model.center - eye), aspect: 1, inputAt: nil)
-                        revision += 1
-                        try await renderer.setModel(model, revision: revision)
+                        let ready = try await renderer.prepareModel(model)
                         let vertices =
                             model.opaque + model.translucent
                             + model.overlays.map { vertex in
@@ -121,9 +119,9 @@ final class CatalogRotationTests: XCTestCase {
                             if let error { errors.withLock { $0.append(error) } }
                             done.fulfill()
                         }
-                        await renderer.drawModel(ModelFrame(texture: modelTargets[slot], eye: eye, center: model.center, aspect: 1, animatedTextures: false)) {
-                            done.fulfill()
-                        }
+                        await renderer.drawModel(
+                            ModelFrame(texture: modelTargets[slot], eye: eye, center: model.center, aspect: 1, animatedTextures: false), model: ready,
+                            completion: { done.fulfill() })
                     }
                     await fulfillment(of: [done], timeout: 30)
                     if (turn + 1) % 2 == 0 { assertSame(rotated, original, message: "GPU seed \(seed), \(axis), turn \((turn+1)*2)") }

@@ -1,0 +1,285 @@
+{
+  "date_local": "2026-11-10",
+  "block": "K6: one refresh per preview reveal",
+  "status": "closed_in_declared_scope",
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "before_sha256": "e38fa6bc2feec29e8d1b4a642edb706cb7590b0ef5cf35809357af09a4184d61",
+    "sha256": "45139f6cfbac9a652cfb2840c24b1c160e5f0ff9d5689740bd9f65e6e31c5f6f",
+    "patch": {
+      "path": "measurements/projection-refresh-2026-11-10.patch",
+      "bytes": 4151,
+      "sha256": "f6494aab16e870a3c10e4ff9a087bafba696dc95214ea685605fe55de35fbc25"
+    },
+    "files": [
+      {
+        "path": "Modules/Features/Analysis/Sources/ProjectionSession.swift",
+        "before_sha256": "9e539b0d40b2c68e0d59e284664194e27517f24bb30f7b22a047e3255e26b7cc",
+        "after_sha256": "68cd9f86292314269590beee0ee5662ec36ad74f9ab204a61e07b212af75aa24",
+        "bytes": 24128
+      },
+      {
+        "path": "Modules/Shell/Tests/EntityIdlePreviewTests.swift",
+        "before_sha256": "25deeab5052a8c52635b0b1b414fd12cae9b3f0018deb9a30118f3d9943fc29c",
+        "after_sha256": "42e9883ab593b187828f3e46b6c94ce47218cd2219d5b28806b3803d25d33992",
+        "bytes": 16800
+      }
+    ]
+  },
+  "review": {
+    "only_two_production_branch_replacements": true,
+    "keys_cache_and_late_ticket_guards_unchanged": true,
+    "hidden_reveal_refresh_calls_before": 2,
+    "hidden_reveal_refresh_calls_after": 1,
+    "other_refresh_paths_before_after": [
+      1,
+      1
+    ],
+    "new_fields_or_types": 0
+  },
+  "scope": {
+    "entry_points": [
+      "ProjectionSession.showVirtual",
+      "ProjectionSession.showEntity"
+    ],
+    "change": "A hidden-to-shown transition uses shown.didSet to refresh; other transitions refresh explicitly.",
+    "paths": [
+      "hidden virtual reveal true",
+      "shown virtual reveal true",
+      "hidden virtual reveal false",
+      "shown virtual reveal false",
+      "hidden entity",
+      "shown changed entity",
+      "identical standalone entity remains no-op"
+    ],
+    "unchanged": [
+      "content/dependency/material keys",
+      "ready-content retention",
+      "LatestTask ticket checks",
+      "block content reuse",
+      "entity content and pose reuse",
+      "world/document source",
+      "mode/layer/volume logic"
+    ]
+  },
+  "verification": {
+    "debug": {
+      "command": "test EntityIdlePreviewTests EditorFeedbackRegressionTests/testEntityMovementKeepsPreviewRevisionOrbitAndStatusButAppearanceRefreshes IsolateProjectionTests SelectionPreviewRegressionTests",
+      "status": "passed",
+      "pid": 42151,
+      "source_sha256": "45139f6cfbac9a652cfb2840c24b1c160e5f0ff9d5689740bd9f65e6e31c5f6f",
+      "directory": "<PROJECT>/build/dev/runs/20261110T054841.534797Z-d76fd3",
+      "seconds": 22.484,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T054841.534797Z-d76fd3/debug.xcresult",
+            "-only-testing:StructuraTests/EditorFeedbackRegressionTests/testEntityMovementKeepsPreviewRevisionOrbitAndStatusButAppearanceRefreshes",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests",
+            "-only-testing:StructuraTests/IsolateProjectionTests",
+            "-only-testing:StructuraTests/SelectionPreviewRegressionTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T054841.534797Z-d76fd3/tests.log",
+          "storage": {
+            "free_bytes": 136846295040,
+            "build_bytes": 14663499776,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 42161,
+          "seconds": 22.182,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T054841.534797Z-d76fd3/debug.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "release": {
+      "command": "test EntityIdlePreviewTests EditorFeedbackRegressionTests/testEntityMovementKeepsPreviewRevisionOrbitAndStatusButAppearanceRefreshes IsolateProjectionTests SelectionPreviewRegressionTests --configuration Release",
+      "status": "passed",
+      "pid": 42215,
+      "source_sha256": "45139f6cfbac9a652cfb2840c24b1c160e5f0ff9d5689740bd9f65e6e31c5f6f",
+      "directory": "<PROJECT>/build/dev/runs/20261110T054950.364891Z-6e8335",
+      "seconds": 141.024,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T054950.364891Z-6e8335/release.xcresult",
+            "-only-testing:StructuraTests/EditorFeedbackRegressionTests/testEntityMovementKeepsPreviewRevisionOrbitAndStatusButAppearanceRefreshes",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests",
+            "-only-testing:StructuraTests/IsolateProjectionTests",
+            "-only-testing:StructuraTests/SelectionPreviewRegressionTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T054950.364891Z-6e8335/tests.log",
+          "storage": {
+            "free_bytes": 136847462400,
+            "build_bytes": 14663651328,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 42225,
+          "seconds": 140.668,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T054950.364891Z-6e8335/release.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 42303,
+      "source_sha256": "45139f6cfbac9a652cfb2840c24b1c160e5f0ff9d5689740bd9f65e6e31c5f6f",
+      "directory": "<PROJECT>/build/dev/runs/20261110T055235.623229Z-f5c7d4",
+      "seconds": 51.637,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T055235.623229Z-f5c7d4/repository-policy.log",
+          "pid": 42311,
+          "seconds": 0.033,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T055235.623229Z-f5c7d4/source-format.log",
+          "pid": 42315,
+          "seconds": 26.941,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T055235.623229Z-f5c7d4/architecture.log",
+          "pid": 43737,
+          "seconds": 6.747,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T055235.623229Z-f5c7d4/module-map.log",
+          "pid": 43740,
+          "seconds": 0.138,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T055235.623229Z-f5c7d4/tool-tests.log",
+          "pid": 43743,
+          "seconds": 17.571,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    }
+  },
+  "result": {
+    "control_flow": "Hidden reveal: two synchronous refresh calls become one; each remaining path keeps one. Identical entity guard stays unchanged.",
+    "new_functional_probe": "hidden/reveal:false, 20 queued block origins, 20 queued entity positions, model revision reuse and clean document",
+    "existing_controls": "20 sequential entity movements keep preview revision, orbit and status; appearance change rebuilds. Isolate and cancelled GPU preparation regression."
+  },
+  "resources": {
+    "jobs": 2,
+    "source_tree_copy": false,
+    "new_cache": false
+  },
+  "boundaries": [
+    "Refresh invocation count is a source control-flow proof, not runtime profiler data.",
+    "Before the change, the first task could be cancelled before heavy work began. Duplicate complete computation and speedup are not claimed.",
+    "Writing identical preview settings on repeated shown=true assignments is removed; actual visibility changes still persist.",
+    "No live window, input-to-present, energy or allocation measurement.",
+    "No new batching, counter, diagnostic API, dependency, cache, field or type.",
+    "Debug/Release target task cancellation and publication; ASan not repeated for two scalar visibility branches."
+  ]
+}

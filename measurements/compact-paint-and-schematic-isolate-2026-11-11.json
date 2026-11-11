@@ -1,5 +1,5 @@
 {
-  "status": "paint_verified_isolate_verified_in_working_tree",
+  "status": "paint_and_isolate_room_controls_published",
   "scope": [
     "LIVE10-02/03: compact named Paint content with stable catalog space; no always-visible placement XYZ, spacing or paste summary; explicit block-copy options keep transforms, content types, air and destination filters.",
     "LIVE10-06: remove the Isolate room animation entry/panel and untargeted whole-room playback; retain ordinary selected-entity scene playback."
@@ -33,7 +33,35 @@
     }
   ],
   "review": "Paint retains a fixed available height while the content row stays 28 pt. Thumbnail/name identifies the actual item; entity groups are named as groups. Selection-projection work is hidden during fresh copy placement. A separate compact-catalog regression was added afterward for exact-commit verification; production files did not change.",
-  "publication": "Paint is verified and ready to push. The room-animation removal remains in the preserved working tree.",
+  "publication": {
+    "remote": "origin/main",
+    "published_commit": "ea655c9c3689b166f1fc0c3f8217691f7353230d",
+    "source_sha256": "27fad476aa833b375e0a705a1d23948f23eae60bef9558586ad9db59cb216faa",
+    "pre_commit": {
+      "command": "check --quick",
+      "status": "passed",
+      "directory": "<PROJECT>/build/dev/runs/20261111T012642.700776Z-dbf895",
+      "pid": 2062,
+      "source_sha256": "27fad476aa833b375e0a705a1d23948f23eae60bef9558586ad9db59cb216faa",
+      "sources_unchanged": true,
+      "seconds": 15.773
+    },
+    "pre_push": {
+      "command": "verify-head ea655c9c3689b166f1fc0c3f8217691f7353230d --quick",
+      "status": "passed",
+      "directory": "<PROJECT>/build/dev/runs/20261111T012758.619346Z-ff235f",
+      "pid": 2828,
+      "source_sha256": "27fad476aa833b375e0a705a1d23948f23eae60bef9558586ad9db59cb216faa",
+      "sources_unchanged": true,
+      "seconds": 15.807
+    },
+    "working_tree_restoration": {
+      "restored_paths": 3671,
+      "exact_match": true,
+      "source_sha256": "05b35965cfd7efd9df4d3ab0d8d9df106347dd0f41856b165fd1f22e64ca7c1f",
+      "own_stash_removed": true
+    }
+  },
   "remaining_goal": "All other unverified LIVE10 items and the broader open plan remain active.",
   "exact_commit_preparation": [
     {
@@ -90,5 +118,32 @@
     "scope": "The 17 PalettePlacement/PasteWorkflow tests passed. The remaining UI test initially observed the first layout cycle before deferred frame delivery. Only its waiting code changed afterward; it now passes after the panel reaches the real Paint anchor. Production source is unchanged between these two runs."
   },
   "published_source_sha256": "27fad476aa833b375e0a705a1d23948f23eae60bef9558586ad9db59cb216faa",
-  "catalog_fix": "Paint does not mount the large selection model, so choosing content does not change toolbar width or displace the catalog. Explicit selection-details state is preserved, and hidden default-model projection work is stopped. The legacy Finish duplication row is removed."
+  "catalog_fix": "Paint does not mount the large selection model, so choosing content does not change toolbar width or displace the catalog. Explicit selection-details state is preserved, and hidden default-model projection work is stopped. The legacy Finish duplication row is removed.",
+  "restored_working_change": "After exact restoration, carry the verified Paint visibility rule and completed-layout regression into the current split workspace. Explicit detail panels use selection availability independently of the automatic model card.",
+  "restored_working_verification": {
+    "command": "test CompactPaintContextTests WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls",
+    "status": "passed",
+    "directory": "<PROJECT>/build/dev/runs/20261111T013124.429306Z-3573d2",
+    "pid": 3855,
+    "source_sha256": "b5db0a4b645d79327aa644ee97a0972622a953dfeb55f080457a59ab25e50006",
+    "sources_unchanged": true,
+    "seconds": 167.831,
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 2,
+      "passedTests": 2,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    }
+  },
+  "goal_turn": {
+    "classification": "progress",
+    "evidence": "Implemented and pushed compact Paint through ea655c9c; 17 data/placement cases plus the completed catalog regression passed. Restored 3671 paths exactly, removed only the owned stash, carried the visibility rule into the current split workspace and passed its catalog/details tests. Removed room animation UI and untargeted playback in the working tree; its earlier 36-case verification is recorded separately."
+  },
+  "temporary_publication_files_removed": true,
+  "isolate_room_controls_publication": {
+    "commit": "a722c01f0e0fb0f45c445636e620f0879e60b726",
+    "evidence": "isolate-room-controls-removal-2026-11-11.json"
+  }
 }

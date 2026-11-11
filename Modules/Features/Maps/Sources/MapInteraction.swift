@@ -1,4 +1,5 @@
 import Foundation
+import MapsCore
 import Meshing
 
 package enum MapScrollMotion: Sendable {
@@ -8,7 +9,7 @@ package enum MapScrollMotion: Sendable {
 
 package enum MapInteraction {
     package static func boundedSpan(_ span: Double, extent: Double, mini: Bool = false) -> Double {
-        let minimum = mini ? 16.0 : 4.0
+        let minimum = mini ? 16.0 : MapViewRegion.minimumSpan
         let maximum = max(minimum, extent)
         return span.isFinite ? min(maximum, max(minimum, span)) : maximum
     }
@@ -21,7 +22,13 @@ package enum MapInteraction {
         return .zoom(exp(exponent))
     }
 
-    package static func cameraDirection(_ forward: SIMD3<Float>, projection: MapProjection) -> SIMD2<Double> {
+    package static func magnify(_ delta: Double) -> MapScrollMotion? {
+        let scale = 1 + delta
+        guard delta.isFinite, delta != 0, scale > 0 else { return nil }
+        return .zoom(scale)
+    }
+
+    package static func cameraDirection(_ forward: SIMD3<Float>, projection: OrthographicProjection) -> SIMD2<Double> {
         SIMD2(
             Double(forward[projection.horizontalAxis]) * (projection.reverseHorizontal ? -1 : 1),
             Double(forward[projection.verticalAxis]) * (projection.reverseVertical ? -1 : 1))

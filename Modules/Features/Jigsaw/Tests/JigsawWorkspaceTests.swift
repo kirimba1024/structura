@@ -5,83 +5,67 @@ import WorldModel
 import XCTest
 
 @MainActor final class JigsawWorkspaceTests: XCTestCase {
-    func testProjectHistorySaveAndReopen() async throws {
+    func testViewStateNeverChangesTheOpenedPackOrItsFingerprint() async throws {
+        let workspace = JigsawWorkspace()
+        try await workspace.openExample().value
+        let original = workspace.project
+        let identifier = workspace.identifier
+        let fingerprint = workspace.sourceSHA256
+        workspace.view = .top
+        workspace.connectionsShown = false
+        workspace.selectedInstance = "hall"
+        workspace.runtimeSeed = "9223372036854775807"
+        let scene = try await workspace.prepareScene()
+        XCTAssertGreaterThan(scene.blocks.indices.count, 0)
+        XCTAssertEqual(workspace.project, original)
+        XCTAssertEqual(workspace.identifier, identifier)
+        XCTAssertEqual(workspace.sourceSHA256, fingerprint)
+        XCTAssertEqual(fingerprint.count, 64)
+        XCTAssertNil(workspace.project?.assembly?.seed)
+    }
+
+    func testInvalidAndCancelledOpenKeepThePreviousPreparedResult() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
         let workspace = JigsawWorkspace()
-        try workspace.create(id: "demo:main")
-        XCTAssertTrue(workspace.isDirty)
-        var project = try XCTUnwrap(workspace.project)
-        project.description = "Updated"
-        workspace.update(project, label: "Edit project")
-        workspace.undo()
-        XCTAssertNotEqual(workspace.project?.description, "Updated")
-        workspace.redo()
-        XCTAssertEqual(workspace.project?.description, "Updated")
-        let path = root.appendingPathComponent("test.structurajigsaw")
-        workspace.save(to: path)
-        await workspace.waitUntilIdle()
-        XCTAssertEqual(workspace.error, "")
-        XCTAssertFalse(workspace.isDirty)
-        let reopened = JigsawWorkspace()
-        reopened.open(path)
-        await reopened.waitUntilIdle()
-        XCTAssertEqual(reopened.project, workspace.project)
-        XCTAssertFalse(reopened.isDirty)
-    }
-
-    func testCaptureAndValidationStayInProject() async throws {
-        let workspace = JigsawWorkspace()
-        try workspace.create(id: "demo:main")
-        let value = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: [])
-        workspace.addPart(id: "demo:room", clipboard: value)
-        await workspace.waitUntilIdle()
-        XCTAssertEqual(workspace.project?.parts.count, 1)
-        workspace.checkProject()
-        await workspace.waitUntilIdle()
-        XCTAssertTrue(workspace.findings.contains { $0.location == "Start pool" })
-        XCTAssertFalse(workspace.writing)
-    }
-
-    func testPendingFieldsSurviveNavigationAndBlockSaveUntilAccepted() async throws {
-        let workspace = JigsawWorkspace()
-        workspace.createExample(id: "demo:main")
-        await workspace.waitUntilIdle()
-        let connector = JigsawConnector(point: .zero, name: "demo:door", target: "demo:door", pool: "demo:rooms")
-        try workspace.readConnector(connector, revision: 4, part: "demo:start")
-        workspace.connectorInput?.finalState = "minecraft:stone"
-        workspace.shown = false
-        XCTAssertTrue(workspace.hasPendingInput)
-        XCTAssertThrowsError(try workspace.readConnector(connector, revision: 5, part: "demo:end"))
-        let output = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".structurajigsaw")
-        workspace.save(to: output)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: output.path))
-        workspace.discardConnectorInput()
-        workspace.editProcessor("demo:rules", creating: true)
-        await workspace.waitUntilIdle()
-        workspace.processorInputText = #"{"processors":[],"mod:long":9007199254740993}"#
-        XCTAssertTrue(workspace.hasPendingInput)
-        workspace.applyProcessor()
-        await workspace.waitUntilIdle()
-        XCTAssertFalse(workspace.hasPendingInput)
-        XCTAssertEqual(workspace.project?.processors["demo:rules"]?.fields?["mod:long"], .number(Decimal(string: "9007199254740993")!))
+        try await workspace.openExample().value
+        let previous = workspace.project
+        let identity = workspace.identifier
+        let file = root.appendingPathComponent("invalid.structurajigsaw")
+        try Data("invalid".utf8).write(to: file)
+        do {
+            try await workspace.open(file).value
+            XCTFail("Invalid input must fail")
+        } catch {}
+        XCTAssertEqual(workspace.project, previous)
+        XCTAssertEqual(workspace.identifier, identity)
+        let pending = workspace.openExample()
+        workspace.cancel()
+        do {
+            try await pending.value
+            XCTFail("Cancelled input must fail")
+        } catch is CancellationError {} catch { XCTFail(error.localizedDescription) }
+        XCTAssertEqual(workspace.project, previous)
+        XCTAssertEqual(workspace.identifier, identity)
         XCTAssertTrue(workspace.error.isEmpty)
+        XCTAssertFalse(workspace.busy)
     }
 
-    func testMetadataUndoNeverRestoresAnOlderPartTemplate() async throws {
+    func testPreparedFileRemainsByteForByteUnchangedAfterInspection() async throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".structurajigsaw")
+        defer { try? FileManager.default.removeItem(at: file) }
+        var project = try JigsawExample.preparedProject(id: "preserved:main")
+        project.extras["foreign"] = .object(["number": .number(7), "text": .string("keep")])
+        _ = try JigsawProjectFiles.save(project, to: file, expected: nil)
+        let bytes = try Data(contentsOf: file)
         let workspace = JigsawWorkspace()
-        try workspace.create(id: "demo:main")
-        var project = try XCTUnwrap(workspace.project)
-        project.generation.depth = 3
-        workspace.update(project, label: "Depth")
-        let value = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: [])
-        let part = try JigsawPart(id: "demo:room", clipboard: value)
-        try workspace.installPart(part)
-        workspace.undo()
-        XCTAssertEqual(workspace.project?.generation.depth, 6)
-        XCTAssertEqual(workspace.project?.parts, [part])
-        workspace.redo()
-        XCTAssertEqual(workspace.project?.generation.depth, 3)
-        XCTAssertEqual(workspace.project?.parts, [part])
+        try await workspace.open(file).value
+        workspace.runtimeSeed = "42"
+        workspace.view = .isometric
+        _ = try await workspace.prepareScene()
+        XCTAssertEqual(workspace.project?.extras["foreign"], project.extras["foreign"])
+        XCTAssertEqual(try Data(contentsOf: file), bytes)
+        XCTAssertEqual(workspace.file, file)
     }
 }

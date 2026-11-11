@@ -2,6 +2,7 @@ import Analysis
 import Editing
 import PixelUI
 import SwiftUI
+import WorldModel
 
 @MainActor struct WorkspaceSelectionLayout {
     static let hudWidth: CGFloat = 160
@@ -44,18 +45,58 @@ struct WorkspaceSelectionOverlay: View {
             .overlay(alignment: .topTrailing) {
                 PixelActionGroup {
                     ForEach(InspectorPage.available(in: session, editing: editing).filter { $0 != .model }, id: \.self) { page in
-                        let selected = session.toolControlsShown && session.selectionInspectorPage == page
+                        let selected = session.selectionInspectorPage == page
                         IconActionButton(
-                            page.symbol, title: page.title, detail: selected ? "Click again to return to the 3D preview." : page.detail,
+                            page.symbol, title: page.title, detail: selected ? "Click again to close these details." : page.detail,
                             enabled: session.canChangeEditorMode, selected: selected
                         ) { session.openSelectionInspector(page) }
                     }
                     ProjectionControls(projections: projections, session: session, panelWidth: modelSize.width, allowsExpansion: false, compact: true)
-                }.fixedSize().workspaceToolFrame("preview").padding(Appearance.grid)
-                    .environment(\.pixelButtonSurfaceOpacity, 0.22)
+                }.fixedSize().workspaceToolFrame("preview").padding(.vertical, Appearance.grid)
+            }
+            .overlay(alignment: .bottomLeading) {
+                if let identity = session.selectionIdentity {
+                    let entity = editing.preview?.displayedEntity ?? session.scenePlayer.selectedEntity ?? editing.selectedEntity
+                    let instance = InspectedInstance(in: session)
+                    ObjectIdentityHeader(
+                        identity: identity, compact: true,
+                        identifier: entity?.referenceIdentifier ?? (editing.selection?.volume == 1 ? editing.inspectionState?.name : nil),
+                        materials: editing.exportMaterials, entity: entity,
+                        activate: instance.map { target in { frame in session.activateInstance(target, frame: frame) } },
+                        unavailable: instance?.unavailable ?? (instance == nil ? "This preview has no placed instance." : nil)
+                    ).foregroundStyle(.white).shadow(color: .black.opacity(0.8), radius: 1, y: 1)
+                        .padding(Appearance.panelPadding).workspaceToolFrame("overlay.selection.identity")
+                }
             }
             .allowsHitTesting(!session.isFlying)
             .environment(\.pixelOverlayControls, true).environment(\.workspaceToolFrameScope, "overlay.selection.controls.")
             .onAppear { projections.mode = .model }
+    }
+}
+
+struct WorkspaceSelectionDetails: View {
+    @Bindable var session: DocumentSession
+    @Bindable var editing: EditingSession
+    let maximumSize: CGSize
+
+    private var width: CGFloat {
+        min(session.selectionInspectorPage == .analysis ? 640 : Appearance.panelWidth, maximumSize.width)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: Appearance.grid) {
+                Text(session.selectionInspectorPage.title).font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                IconActionButton(
+                    "xmark", title: "Close selection details · Esc", detail: "Close these details and keep the selected tool and object."
+                ) { session.closeSelectionInspector() }
+            }.padding(Appearance.panelPadding)
+            WorkspaceInspector(
+                session: session, editing: editing, height: max(1, maximumSize.height - 44), showsDocumentContext: false,
+                externalModel: true, selectionOverlay: true, selectionDetailsOnly: true, contentWidth: max(1, width - 2 * Appearance.panelPadding))
+        }.frame(width: width).fixedSize(horizontal: false, vertical: true)
+            .background(Appearance.paper).border(Appearance.muted).contentShape(Rectangle())
+            .workspaceToolFrame("overlay.selection.details")
+            .environment(\.pixelOverlayControls, false)
     }
 }

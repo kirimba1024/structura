@@ -1,3 +1,4 @@
+import Meshing
 import WorldModel
 
 package struct MapColumnVolume: Sendable {
@@ -11,7 +12,7 @@ package struct MapColumnVolume: Sendable {
     }
 
     package var byteCount: Int {
-        128+retained.byteCount-retained.sourceBytes
+        128 + retained.byteCount - retained.sourceBytes
     }
 
     package func column() -> ChunkColumn {

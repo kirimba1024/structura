@@ -42,8 +42,9 @@ WorldStore разделяет выполняющееся чтение между
 одной отмены Task недостаточно для защиты от позднего результата GPU/I/O.
 
 LatestTask владеет подготовкой preview, выбором, сведениями и захватом сущности для drag.
-PreviewPresentation публикует proposal, shape и неизменяемый RenderPreview одной заменой.
-DrawableFrame удерживает именно этот GPU-буфер; поздняя подготовка не подменяет кадр.
+PreviewPresentation публикует proposal, shape и ссылку PreparedPreview одной заменой.
+Renderer разрешает ссылку в RenderPreview; DrawableFrame удерживает именно этот
+GPU-буфер. Поздняя подготовка не подменяет кадр.
 Cancel инвалидирует доставку LatestTask и убирает presentation.
 Принятый статус и история обновляются до ожидания доставки сцены; presentation
 остаётся видимым до завершения доставки и затем сменяется принятым terrain.

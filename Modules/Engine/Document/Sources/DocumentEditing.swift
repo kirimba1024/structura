@@ -1,145 +1,201 @@
-import Voxel
-import Minecraft
 import Formats
-import WorldModel
 import Foundation
+import Minecraft
+import Voxel
+import WorldModel
 
 extension WorldDocument {
-    package func edit(_ edits: [RegionEdit],label: String,id: UUID) async throws -> DocumentChange {
+    package func edit(_ edits: [RegionEdit], label: String, id: UUID) async throws -> DocumentChange {
         try begin(id)
-        defer { finishOperation(id); committing = false }
-        let prepared = try await preparation(edits,label: label,operation: id)
-        return try await accept(prepared.edit,id: id)
+        defer {
+            finishOperation(id)
+            committing = false
+        }
+        let prepared = try await preparation(edits, label: label, operation: id)
+        return try await accept(prepared.edit, id: id)
     }
 
-    package func prepareEdit(_ edits: [RegionEdit],label: String,context: Set<ColumnAddress>? = nil) async throws -> DocumentEditPreparation {
-        try await preparation(edits,label: label,context: context)
+    package func prepareEdit(_ edits: [RegionEdit], label: String, context: Set<ColumnAddress>? = nil) async throws -> DocumentEditPreparation {
+        try await preparation(edits, label: label, context: context)
     }
 
     package func matches(_ prepared: PreparedDocumentEdit) -> Bool {
         !saveBarrier && prepared.document == preparationIdentity && prepared.revision == view.revision
     }
 
-    package func apply(_ prepared: PreparedDocumentEdit,id: UUID) async throws -> DocumentChange? {
+    package func apply(_ prepared: PreparedDocumentEdit, id: UUID) async throws -> DocumentChange? {
         try begin(id)
-        defer { finishOperation(id); committing = false }
+        defer {
+            finishOperation(id)
+            committing = false
+        }
         guard matches(prepared) else { return nil }
-        if prepared.command.quarantine != nil,let backing = persistence {
+        if prepared.command.quarantine != nil, let backing = persistence {
             try await files.run { try backing.checkSources(prepared.sources) }
             try check(id)
             guard matches(prepared) else { return nil }
         }
         for address in prepared.sources.keys.sorted() {
             try check(id)
-            guard let source = try await source(address) ?? prepared.command.created?[address].map({ DocumentSource.vacant($0.address,version: $0.dataVersion) }),source.digest == prepared.sources[address] else {
+            guard
+                let source = try await source(address)
+                    ?? prepared.command.created?[address].map({ DocumentSource.vacant($0.address, version: $0.dataVersion) }),
+                source.digest == prepared.sources[address]
+            else {
                 throw WorldError.invalid("The source world changed after the preview; no blocks were changed")
             }
             try checkWriteVersion(source.column)
         }
-        return try await accept(prepared,id: id)
+        return try await accept(prepared, id: id)
     }
 
-    package func prepareQuarantineRemoval(_ record: QuarantinedRecord,expectedSource: Data? = nil) async throws -> PreparedDocumentEdit {
-        let snapshot = view,address = record.column
-        try checkPreparation(nil,revision: snapshot.revision)
-        guard let backing = persistence,backing.isWorld,let source = try await source(address) else {
+    package func prepareQuarantineRemoval(_ record: QuarantinedRecord, expectedSource: Data? = nil) async throws -> PreparedDocumentEdit {
+        let snapshot = view
+        let address = record.column
+        try checkPreparation(nil, revision: snapshot.revision)
+        guard let backing = persistence, backing.isWorld, let source = try await source(address) else {
             throw WorldError.invalid("The quarantined source is unavailable; reopen the world")
         }
         try checkWriteVersion(source.column)
-        if let expectedSource,expectedSource != source.digest { throw WorldError.invalid("The source changed after this record was inspected; reopen the world before removing it") }
+        if let expectedSource, expectedSource != source.digest {
+            throw WorldError.invalid("The source changed after this record was inspected; reopen the world before removing it")
+        }
         if record.folder == "entities" {
-            guard let version = record.dataVersion,JavaWriteSupport.worldVersions.contains(version) else {
-                throw WorldError.invalid("This entity container has an unknown, older or newer DataVersion and is read-only. Its original NBT remains preserved")
+            guard let version = record.dataVersion, JavaWriteSupport.worldVersions.contains(version) else {
+                throw WorldError.invalid(
+                    "This entity container has an unknown, older or newer DataVersion and is read-only. Its original NBT remains preserved")
             }
         }
         guard source.column.isFullyGenerated else { throw WorldError.invalid("This chunk is still being generated and is read-only") }
-        if let expected = archive.sources[address],expected != source.digest { throw WorldError.invalid("The source world changed; reopen it before removing a record") }
-        let sources = [address:source.digest]
+        if let expected = archive.sources[address], expected != source.digest {
+            throw WorldError.invalid("The source world changed; reopen it before removing a record")
+        }
+        let sources = [address: source.digest]
         try await files.run { try backing.checkSources(sources) }
-        try checkPreparation(nil,revision: snapshot.revision)
+        try checkPreparation(nil, revision: snapshot.revision)
         let base = snapshot.baselines[address] ?? source.column
         guard (snapshot.column(source.column).quarantined ?? []).contains(record) else {
             throw WorldError.invalid("This quarantined record changed; reload Issues before removing it")
         }
-        let patch = try await compute.run { try QuarantinePatch.removing(record,from: base,previous: snapshot.quarantine[address]) }
-        try checkPreparation(nil,revision: snapshot.revision)
-        var command = DocumentCommand(label: "Remove quarantined record",selection: record.selection(in: base),changedBlocks: 0,pages: [])
-        command.quarantine = QuarantineChange(column: address,before: snapshot.quarantine[address],after: patch)
-        return PreparedDocumentEdit(document: preparationIdentity,revision: snapshot.revision,command: command,sources: sources,placedEntityID: nil)
+        let patch = try await compute.run { try QuarantinePatch.removing(record, from: base, previous: snapshot.quarantine[address]) }
+        try checkPreparation(nil, revision: snapshot.revision)
+        var command = DocumentCommand(label: "Remove quarantined record", selection: record.selection(in: base), changedBlocks: 0, pages: [])
+        command.quarantine = QuarantineChange(column: address, before: snapshot.quarantine[address], after: patch)
+        return PreparedDocumentEdit(document: preparationIdentity, revision: snapshot.revision, command: command, sources: sources, placedEntityID: nil)
     }
 
-    private func preparation(_ edits: [RegionEdit],label: String,operation id: UUID? = nil,context: Set<ColumnAddress>? = nil) async throws -> DocumentEditPreparation {
+    private func preparation(_ edits: [RegionEdit], label: String, operation id: UUID? = nil, context: Set<ColumnAddress>? = nil) async throws
+        -> DocumentEditPreparation
+    {
         guard let selection = edits.last?.selection else { throw WorldError.invalid("Invalid edit request") }
         let columns = try EditLimits.validate(edits)
-        let snapshot = view,expectedSources = archive.sources
-        try checkPreparation(id,revision: snapshot.revision)
-        if worldHeight == nil,let documentContext = self.context,documentContext.isWorld {
+        let updatesConnections = edits.contains(where: \.updatesConnections)
+        if updatesConnections {
+            guard edits.count == 1, edits[0].clipboard == nil, edits[0].materialReplacement == nil else {
+                throw WorldError.invalid("Automatic block connections need one plain Paint or Erase stroke")
+            }
+        }
+        let snapshot = view
+        let expectedSources = archive.sources
+        try checkPreparation(id, revision: snapshot.revision)
+        for edit in edits {
+            try edit.clipboard?.validate()
+        }
+        let (placements, inputs) = try await compute.runCancellable { check in
+            let placements = try edits.map { edit in
+                try check()
+                let nodes: [NBT]
+                if let replacement = edit.entityReplacement {
+                    try WorldEntity.validateRoots(replacement.roots, dataVersion: replacement.dataVersion)
+                    nodes = replacement.roots
+                } else {
+                    nodes = try EntityTree.translated(
+                        edit.clipboard?.entities ?? [], by: edit.selection.lower.vector, copy: !edit.preserveEntityIDs,
+                        dataVersion: edit.clipboard?.dataVersion, scope: edit.entityScope)
+                }
+                guard try nodes.allSatisfy({ try edit.selection.contains(EntityTree.block($0)) }) else {
+                    throw WorldError.invalid("Entity placement extends beyond the selected bounds")
+                }
+                if edit.entityReplacement != nil {
+                    guard
+                        try nodes.allSatisfy({
+                            let point = try EntityTree.block($0)
+                            return edit.shape.contains(point, in: edit.selection, thickness: edit.thickness) && edit.cells?.contains(point) != false
+                        })
+                    else { throw WorldError.invalid("Entity placement extends beyond the selected area") }
+                }
+                return nodes
+            }
+            return (placements, try EditPreparation.Inputs(edits: edits, placements: placements, check: check))
+        }
+        try checkPreparation(id, revision: snapshot.revision)
+        if worldHeight == nil, let documentContext = self.context, documentContext.isWorld {
             worldHeight = try await files.run { try documentContext.editingHeight() }
         }
-        try checkPreparation(id,revision: snapshot.revision)
+        try checkPreparation(id, revision: snapshot.revision)
         var grownBounds = bounds
         let originalBounds = bounds
-        if let originalBounds,edits.contains(where: \.expandsStructure) {
+        if let originalBounds, edits.contains(where: \.expandsStructure) {
             for edit in edits where edit.expandsStructure {
                 grownBounds = grownBounds!.union(edit.selection)
             }
             if grownBounds != originalBounds { try grownBounds!.validateDocument() }
         }
         var created: [ColumnAddress: ChunkColumn] = [:]
-        if let grownBounds,grownBounds != originalBounds {
+        if let grownBounds, grownBounds != originalBounds {
             guard let version = self.context?.structureVersion else { throw WorldError.invalid("This document cannot grow while building") }
             for address in grownBounds.columns {
-                try checkPreparation(id,revision: snapshot.revision)
-                if try await source(address) == nil { created[address] = DocumentSource.vacant(address,version: version).column }
+                try checkPreparation(id, revision: snapshot.revision)
+                if try await source(address) == nil { created[address] = DocumentSource.vacant(address, version: version).column }
             }
         }
         for edit in edits {
             if let worldHeight {
-                guard edit.selection.lower.y >= worldHeight.minimum,edit.selection.upper.y < worldHeight.maximum else { throw WorldError.invalid("The edit is outside this dimension’s height range") }
+                guard edit.selection.lower.y >= worldHeight.minimum, edit.selection.upper.y < worldHeight.maximum else {
+                    throw WorldError.invalid("The edit is outside this dimension’s height range")
+                }
             }
             if let bounds = edit.expandsStructure ? grownBounds : originalBounds {
-                guard bounds.contains(edit.selection.lower),bounds.contains(edit.selection.upper) else { throw WorldError.invalid("The edit extends beyond this structure. Keep the selection inside the document bounds") }
-            }
-            if let clipboard = edit.clipboard {
-                try clipboard.validate()
-                guard edit.selection.dimensions == clipboard.size else { throw WorldError.invalid("Clipboard dimensions do not match the destination") }
+                guard bounds.contains(edit.selection.lower), bounds.contains(edit.selection.upper) else {
+                    throw WorldError.invalid("The edit extends beyond this structure. Keep the selection inside the document bounds")
+                }
             }
         }
-        let (placements,inputs) = try await compute.runCancellable { check in
-            let placements = try edits.map { edit in
-                try check()
-                let nodes = try EntityTree.translated(edit.clipboard?.entities ?? [],by: edit.selection.lower.vector,copy: !edit.preserveEntityIDs,dataVersion: edit.clipboard?.dataVersion,scope: edit.entityScope)
-                guard try nodes.allSatisfy({ try edit.selection.contains(EntityTree.block($0)) }) else { throw WorldError.invalid("Entity placement extends beyond the selected bounds") }
-                return nodes
-            }
-            return (placements,try EditPreparation.Inputs(edits: edits,placements: placements,check: check))
-        }
-        var results: [ColumnAddress: PreparedColumnEdit] = [:], available: [ColumnAddress: DocumentSource] = [:]
+        var results: [ColumnAddress: PreparedColumnEdit] = [:]
+        var available: [ColumnAddress: DocumentSource] = [:]
         var sources: [ColumnAddress: Data] = [:]
         var captured: [ColumnAddress: ChunkColumn] = [:]
         let validatesBlocks = self.context?.isWorld == true && edits.contains { $0.changesBlocks }
         let requiresVerifiedBlockData = self.context?.isWorld != false
         for address in columns {
-            try checkPreparation(id,revision: snapshot.revision)
-            guard let source = try await source(address) ?? created[address].map({ DocumentSource.vacant($0.address,version: $0.dataVersion) }) else { throw WorldError.invalid("Column \(address.x), \(address.z) is unavailable; no blocks were changed") }
-            try checkPreparation(id,revision: snapshot.revision)
-            guard source.column.isFullyGenerated else { throw WorldError.invalid("Chunk \(address.x), \(address.z) is still being generated. Its terrain is available for viewing; no edits were applied") }
+            try checkPreparation(id, revision: snapshot.revision)
+            guard let source = try await source(address) ?? created[address].map({ DocumentSource.vacant($0.address, version: $0.dataVersion) }) else {
+                throw WorldError.invalid("Column \(address.x), \(address.z) is unavailable; no blocks were changed")
+            }
+            try checkPreparation(id, revision: snapshot.revision)
+            guard source.column.isFullyGenerated else {
+                throw WorldError.invalid(
+                    "Chunk \(address.x), \(address.z) is still being generated. Its terrain is available for viewing; no edits were applied")
+            }
             try checkWriteVersion(source.column)
-            if let expected = expectedSources[address],expected != source.digest { throw WorldError.invalid("The source world changed; no blocks were changed") }
+            if let expected = expectedSources[address], expected != source.digest {
+                throw WorldError.invalid("The source world changed; no blocks were changed")
+            }
             sources[address] = source.digest
             available[address] = source
             if context != nil { captured[address] = source.column }
             let changed = try await compute.runCancellable { check in
                 let registry = validatesBlocks ? try JavaBlockRegistry.schema(dataVersion: source.column.dataVersion) : nil
-                return try EditPreparation.column(source.column,view: snapshot,edits: edits,placements: placements,inputs: inputs,blockRegistry: registry,requiresVerifiedBlockData: requiresVerifiedBlockData,check: check)
+                return try EditPreparation.column(
+                    source.column, view: snapshot, edits: edits, placements: placements, inputs: inputs, blockRegistry: registry,
+                    requiresVerifiedBlockData: requiresVerifiedBlockData, check: check)
             }
             results[address] = changed
         }
-        if edits.contains(where: \.updatesConnections) {
-            guard edits.count == 1, edits[0].clipboard == nil, edits[0].materialReplacement == nil else {
-                throw WorldError.invalid("Automatic block connections need one plain Paint or Erase stroke")
-            }
-            let initialResults = results, initialSources = available, connectionBounds = grownBounds ?? originalBounds
+        if updatesConnections {
+            let initialResults = results
+            let initialSources = available
+            let connectionBounds = grownBounds ?? originalBounds
             let changedMasks = try await compute.runCancellable { check -> [ColumnAddress: [Int: Data]] in
                 var masks: [ColumnAddress: [Int: Data]] = [:]
                 for (address, result) in initialResults {
@@ -158,7 +214,9 @@ extension WorldDocument {
             }
             for address in demand.subtracting(available.keys).sorted() {
                 try checkPreparation(id, revision: snapshot.revision)
-                guard let source = try await source(address) ?? created[address].map({ DocumentSource.vacant($0.address, version: $0.dataVersion) }) else { continue }
+                guard let source = try await source(address) ?? created[address].map({ DocumentSource.vacant($0.address, version: $0.dataVersion) }) else {
+                    continue
+                }
                 if let expected = expectedSources[address], expected != source.digest {
                     throw WorldError.invalid("The source world changed; no blocks were changed")
                 }
@@ -169,12 +227,15 @@ extension WorldDocument {
             let connectionSources = available
             let corrections = try await compute.runCancellable { check in
                 var after = snapshot
-                for result in initialResults.values { for page in result.pages {
-                    after.pages[page.address.column, default: [:]][page.address.y] = page.after
-                } }
+                for result in initialResults.values {
+                    for page in result.pages {
+                        after.pages[page.address.column, default: [:]][page.address.y] = page.after
+                    }
+                }
                 let columns = connectionSources.mapValues { after.column($0.column) }
                 let before = connectionSources.mapValues { snapshot.column($0.column) }
-                return try HorizontalConnections.corrections(in: columns, before: before, changed: changedMasks, edits: edits,
+                return try HorizontalConnections.corrections(
+                    in: columns, before: before, changed: changedMasks, edits: edits,
                     bounds: connectionBounds, allowsUnverifiedChests: !requiresVerifiedBlockData, check: check)
             }
             if !corrections.edits.isEmpty {
@@ -190,7 +251,8 @@ extension WorldDocument {
                     try checkWriteVersion(source.column)
                     let changed = try await compute.runCancellable { check in
                         let registry = validatesBlocks ? try JavaBlockRegistry.schema(dataVersion: source.column.dataVersion) : nil
-                        return try EditPreparation.column(source.column, view: snapshot, edits: combined, placements: combinedPlacements,
+                        return try EditPreparation.column(
+                            source.column, view: snapshot, edits: combined, placements: combinedPlacements,
                             inputs: combinedInputs, blockRegistry: registry, requiresVerifiedBlockData: requiresVerifiedBlockData, check: check)
                     }
                     results[address] = changed
@@ -199,7 +261,10 @@ extension WorldDocument {
             if !corrections.dependencies.isEmpty {
                 let untagged = results
                 results = try await compute.runCancellable { check in
-                    let affectedPages = Set(corrections.blocks.map { PageAddress(column: $0.column, y: $0.section) })
+                    let dependencyPages = corrections.dependencyPages.flatMap { address, sections in
+                        sections.map { PageAddress(column: address, y: $0) }
+                    }
+                    let affectedPages = Set(corrections.blocks.map { PageAddress(column: $0.column, y: $0.section) }).union(dependencyPages)
                     return try untagged.mapValues { result in
                         let tagged = try result.pages.map { page -> PageChange in
                             try check()
@@ -214,71 +279,90 @@ extension WorldDocument {
             }
         }
         let ordered = results.keys.sorted().map { results[$0]! }
-        let pages = ordered.flatMap(\.pages), entityChanges = ordered.compactMap(\.entities)
+        let pages = ordered.flatMap(\.pages)
+        let entityChanges = ordered.compactMap(\.entities)
         let count = ordered.reduce(0) { $0 + $1.count }
         for address in (context ?? []).subtracting(captured.keys).sorted() {
-            try checkPreparation(id,revision: snapshot.revision)
+            try checkPreparation(id, revision: snapshot.revision)
             captured[address] = try await source(address)?.column
         }
-        try checkPreparation(id,revision: snapshot.revision)
-        var command = DocumentCommand(label: label,selection: selection,changedBlocks: count,pages: pages,entities: entityChanges.isEmpty ? nil : entityChanges)
-        if grownBounds != originalBounds,let originalBounds,let grownBounds {
-            command.extent = StructureExtentChange(before: originalBounds,after: grownBounds)
+        try checkPreparation(id, revision: snapshot.revision)
+        let commandSelection = edits.allSatisfy { !$0.changesBlocks } ? edits.reduce(selection) { $0.union($1.selection) } : selection
+        var command = DocumentCommand(
+            label: label, selection: commandSelection, changedBlocks: count, pages: pages, entities: entityChanges.isEmpty ? nil : entityChanges)
+        if grownBounds != originalBounds, let originalBounds, let grownBounds {
+            command.extent = StructureExtentChange(before: originalBounds, after: grownBounds)
             if !created.isEmpty { command.created = created }
-            for (address,column) in created { sources[address] = DocumentSource.vacant(address,version: column.dataVersion).digest }
+            for (address, column) in created { sources[address] = DocumentSource.vacant(address, version: column.dataVersion).digest }
         }
-        let prepared = PreparedDocumentEdit(document: preparationIdentity,revision: snapshot.revision,command: command,sources: sources,
+        let prepared = PreparedDocumentEdit(
+            document: preparationIdentity, revision: snapshot.revision, command: command, sources: sources,
             placedEntityID: placements.first(where: { !$0.isEmpty })?.first.flatMap(EntityIdentity.init))
-        guard context != nil else { return DocumentEditPreparation(edit: prepared,before: [:],after: [:]) }
-        let originals = captured,previewCommand = command
+        guard context != nil else { return DocumentEditPreparation(edit: prepared, before: [:], after: [:]) }
+        let originals = captured
+        let previewCommand = command
         let result = try await compute.runCancellable { check in
             var preview = snapshot
-            preview.created.merge(previewCommand.created ?? [:]) { _,new in new }
+            preview.created.merge(previewCommand.created ?? [:]) { _, new in new }
             preview.extent = previewCommand.extent?.after ?? snapshot.extent
-            let lightContext = Set(originals.keys.flatMap { [$0]+$0.neighbors })
+            let lightContext = Set(originals.keys.flatMap { [$0] + $0.neighbors })
             preview.pages = lightContext.reduce(into: [:]) { $0[$1] = snapshot.pages[$1] }
             preview.entities = originals.keys.reduce(into: [:]) { $0[$1] = snapshot.entities[$1] }
             for change in previewCommand.pages {
                 try check()
-                preview.pages[change.address.column,default: [:]][change.address.y] = change.after
+                preview.pages[change.address.column, default: [:]][change.address.y] = change.after
             }
-            for change in previewCommand.entities ?? [] { try check(); preview.entities[change.column] = change.after }
-            let before = try originals.mapValues { try check(); return snapshot.column($0) }
-            let after = try originals.mapValues { try check(); return preview.column($0) }
-            return DocumentEditPreparation(edit: prepared,before: before,after: after)
+            for change in previewCommand.entities ?? [] {
+                try check()
+                preview.entities[change.column] = change.after
+            }
+            let before = try originals.mapValues {
+                try check()
+                return snapshot.column($0)
+            }
+            let after = try originals.mapValues {
+                try check()
+                return preview.column($0)
+            }
+            return DocumentEditPreparation(edit: prepared, before: before, after: after)
         }
-        try checkPreparation(id,revision: snapshot.revision)
+        try checkPreparation(id, revision: snapshot.revision)
         return result
     }
 
-    private func checkPreparation(_ id: UUID?,revision: UInt64) throws {
+    private func checkPreparation(_ id: UUID?, revision: UInt64) throws {
         try Task.checkCancellation()
-        if let id { try check(id) }
-        else if saveBarrier || view.revision != revision { throw CancellationError() }
+        if let id { try check(id) } else if saveBarrier || view.revision != revision { throw CancellationError() }
     }
 
     func checkWriteVersion(_ column: ChunkColumn) throws {
-        guard context?.isWorld == true,!JavaWriteSupport.worldVersions.contains(column.dataVersion) else { return }
-        throw WorldError.invalid("Chunk \(column.address.x), \(column.address.z) uses DataVersion \(column.dataVersion) and is read-only. World editing supports Java 1.18–\(MinecraftTarget.name); export a selection to edit it separately")
+        guard context?.isWorld == true, !JavaWriteSupport.worldVersions.contains(column.dataVersion) else { return }
+        throw WorldError.invalid(
+            "Chunk \(column.address.x), \(column.address.z) uses DataVersion \(column.dataVersion) and is read-only. World editing supports Java 1.18–\(MinecraftTarget.name); export a selection to edit it separately"
+        )
     }
 
-    private func accept(_ prepared: PreparedDocumentEdit,id: UUID) async throws -> DocumentChange {
+    private func accept(_ prepared: PreparedDocumentEdit, id: UUID) async throws -> DocumentChange {
         try check(id)
         let command = prepared.command
-        guard command.changedBlocks > 0 || command.quarantine != nil else { return DocumentChange(view: view,affected: [],changedBlocks: 0,label: "No change") }
+        guard command.changedBlocks > 0 || command.quarantine != nil else {
+            return DocumentChange(view: view, affected: [], changedBlocks: 0, label: "No change")
+        }
         var next = archive
-        append(command,to: &next)
+        append(command, to: &next)
         var sources = archive.sources
-        sources.merge(prepared.sources) { _,new in new }
+        sources.merge(prepared.sources) { _, new in new }
         let retained = Set(view.baselines.keys).union(view.digests.keys).union(view.created.keys)
         var used = next.commands.reduce(into: retained) { $0.formUnion($1.columns) }
         for pages in view.pages.values { for patch in pages.values { used.formUnion(patch.sourceDependencies ?? []) } }
-        for command in next.commands { for page in command.pages {
-            used.formUnion(page.before?.sourceDependencies ?? [])
-            used.formUnion(page.after.sourceDependencies ?? [])
-        } }
+        for command in next.commands {
+            for page in command.pages {
+                used.formUnion(page.before?.sourceDependencies ?? [])
+                used.formUnion(page.after.sourceDependencies ?? [])
+            }
+        }
         next.sources = sources.filter { used.contains($0.key) }
-        var change = try await commit(next,command: command,id: id)
+        var change = try await commit(next, command: command, id: id)
         change.placedEntityID = prepared.placedEntityID
         change.commandID = command.identifier
         return change

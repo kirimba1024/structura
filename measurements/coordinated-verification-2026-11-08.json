@@ -1,0 +1,326 @@
+{
+  "date": "2026-11-08",
+  "status": "failed",
+  "source_sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+  "scope": [
+    "UI03/UX04",
+    "CLEAN03/RAILS06-02/04/05",
+    "semantics/maps",
+    "R1 functional contracts"
+  ],
+  "separate": [
+    "R1 opt-in ApplyGestureQueueMeasurementsTests",
+    "R1 fresh 600-second R512 process"
+  ],
+  "runs": {
+    "debug": {
+      "status": "passed",
+      "command": "test NBTFieldSessionTests NBTOutlineTests NBTTreeEditingTests NBTSectionTests NBTPreviewAcceptanceTests PlayerProfileWorkflowTests PlayerDraftTests PlayerLifetimeTests InventoryItemWorkflowTests OperationLifecycleTests MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners IsolatedWorkspaceChromeTests WorkspaceNavigationTests WorkspaceToolDockTests InspectorPresentationTests CommandAvailabilityTests SaveOwnerRoutingTests ControlContractTests InterfaceTests/testNestedSectionsAlwaysExposeEveryLevelWithoutASecondClick InterfaceTests/testCameraReadoutHasOnePositionRowAndOneAngleRowAndSectionsStayOpen InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes InterfaceTests/testPlayerInspectorKeepsInventoryOnSelectAndFieldsFitTheFullEditor InterfaceTests/testInventoryFieldsFollowANewInputOwnerWithTheSameStoredText InterfaceTests/testIndividualPendingEditsAndNamedPlayerEquipmentFitTheMinimumWindow ResourceIconIdentityTests/testFailedIconCanBeRetriedAndConfirmedAbsenceIsCached ResourceIconIdentityTests/testCancellingOneSharedIconConsumerKeepsTheOtherResult ResourceIconIdentityTests/testCancelledSlotWaiterDoesNotStartAndTheNextRequestWakesOnCompletion ResourceIconPixelTests/testSteakKeepsTheClientPixelsAndSharpSixPointTexelsAtBothScales ResourceIconPixelTests/testSmallResourceSlotsUseTheirAreaWithoutBlendingTheNativePalette ResourceBrowserWorkflowTests/testLoadedIconsAndRapidQueriesKeepOnlyTheLatestSearch UserConvenienceTests/testFailedFirstOpenShowsItsReasonAndRetryReopensTheSameFile UserConvenienceTests/testOpeningFailurePreservesTheCurrentDocumentAndCanBeDismissed IsolateProjectionTests CopyToIsolateDiscoveryTests InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid WikiArticleTests/testWikiIndexUsesCompactNamedStaticIconsAndCenteredNavigation PaintContentWorkflowTests PairedPlacementTests SaveLightingCompatibilityTests WorldSavePreservationTests FluidSaveTests MapPaletteMeasurementsTests MapSurfaceRasterTests EntityObjectMotionTests EndCrystalModelTests ShulkerPoseTests WorldOracleTests NativeClipRenderingTests DisplayRenderingTests SurfaceOrderRenderingTests ApplyGestureQueueTests BrushPathTests StructureStrokePathTests PlacementBodyTests PreparedEditWorkflowTests EditingCancellationTests GlobalApplyModeTests ToolGestureCancellationTests PreviewHandoffRenderingTests QueuedSaveTests FullRouteMeasurementsTests/testScheduledRouteBoundsGPUFramesAndJoinsAcceptedChangesToReceipts --configuration Debug",
+      "pid": 40930,
+      "seconds": 337.249,
+      "source_sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261108T192708.575306Z-add9bf",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 40936,
+          "seconds": 112.517,
+          "log": "<PROJECT>/build/dev/runs/20261108T192708.575306Z-add9bf/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 46,
+            "passedTests": 46,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "safety_audit": null
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 42120,
+          "seconds": 224.327,
+          "log": "<PROJECT>/build/dev/runs/20261108T192708.575306Z-add9bf/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 203,
+            "passedTests": 202,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          },
+          "safety_audit": null
+        }
+      ]
+    },
+    "release": {
+      "status": "passed",
+      "command": "test NBTFieldSessionTests NBTOutlineTests NBTTreeEditingTests NBTSectionTests NBTPreviewAcceptanceTests PlayerProfileWorkflowTests PlayerDraftTests PlayerLifetimeTests InventoryItemWorkflowTests OperationLifecycleTests MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners IsolatedWorkspaceChromeTests WorkspaceNavigationTests WorkspaceToolDockTests InspectorPresentationTests CommandAvailabilityTests SaveOwnerRoutingTests ControlContractTests InterfaceTests/testNestedSectionsAlwaysExposeEveryLevelWithoutASecondClick InterfaceTests/testCameraReadoutHasOnePositionRowAndOneAngleRowAndSectionsStayOpen InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes InterfaceTests/testPlayerInspectorKeepsInventoryOnSelectAndFieldsFitTheFullEditor InterfaceTests/testInventoryFieldsFollowANewInputOwnerWithTheSameStoredText InterfaceTests/testIndividualPendingEditsAndNamedPlayerEquipmentFitTheMinimumWindow ResourceIconIdentityTests/testFailedIconCanBeRetriedAndConfirmedAbsenceIsCached ResourceIconIdentityTests/testCancellingOneSharedIconConsumerKeepsTheOtherResult ResourceIconIdentityTests/testCancelledSlotWaiterDoesNotStartAndTheNextRequestWakesOnCompletion ResourceIconPixelTests/testSteakKeepsTheClientPixelsAndSharpSixPointTexelsAtBothScales ResourceIconPixelTests/testSmallResourceSlotsUseTheirAreaWithoutBlendingTheNativePalette ResourceBrowserWorkflowTests/testLoadedIconsAndRapidQueriesKeepOnlyTheLatestSearch UserConvenienceTests/testFailedFirstOpenShowsItsReasonAndRetryReopensTheSameFile UserConvenienceTests/testOpeningFailurePreservesTheCurrentDocumentAndCanBeDismissed IsolateProjectionTests CopyToIsolateDiscoveryTests InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid WikiArticleTests/testWikiIndexUsesCompactNamedStaticIconsAndCenteredNavigation PaintContentWorkflowTests PairedPlacementTests SaveLightingCompatibilityTests WorldSavePreservationTests FluidSaveTests MapPaletteMeasurementsTests MapSurfaceRasterTests EntityObjectMotionTests EndCrystalModelTests ShulkerPoseTests WorldOracleTests NativeClipRenderingTests DisplayRenderingTests SurfaceOrderRenderingTests ApplyGestureQueueTests BrushPathTests StructureStrokePathTests PlacementBodyTests PreparedEditWorkflowTests EditingCancellationTests GlobalApplyModeTests ToolGestureCancellationTests PreviewHandoffRenderingTests QueuedSaveTests FullRouteMeasurementsTests/testScheduledRouteBoundsGPUFramesAndJoinsAcceptedChangesToReceipts --configuration Release",
+      "pid": 40930,
+      "seconds": 537.777,
+      "source_sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261108T193246.026003Z-236a17",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 42331,
+          "seconds": 8.975,
+          "log": "<PROJECT>/build/dev/runs/20261108T193246.026003Z-236a17/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 46,
+            "passedTests": 46,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "safety_audit": null
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 42453,
+          "seconds": 528.389,
+          "log": "<PROJECT>/build/dev/runs/20261108T193246.026003Z-236a17/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 203,
+            "passedTests": 202,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          },
+          "safety_audit": null
+        }
+      ]
+    },
+    "asan": {
+      "status": "passed",
+      "command": "test NBTFieldSessionTests NBTOutlineTests NBTTreeEditingTests PlayerProfileWorkflowTests OperationLifecycleTests ControlContractTests ResourceIconIdentityTests/testFailedIconCanBeRetriedAndConfirmedAbsenceIsCached ResourceIconIdentityTests/testCancellingOneSharedIconConsumerKeepsTheOtherResult ResourceIconIdentityTests/testCancelledSlotWaiterDoesNotStartAndTheNextRequestWakesOnCompletion PairedPlacementTests SaveLightingCompatibilityTests FluidSaveTests --asan",
+      "pid": 40930,
+      "seconds": 311.471,
+      "source_sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261108T194144.137121Z-b845d6",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 43091,
+          "seconds": 143.217,
+          "log": "<PROJECT>/build/dev/runs/20261108T194144.137121Z-b845d6/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "safety_audit": null
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 44269,
+          "seconds": 167.903,
+          "log": "<PROJECT>/build/dev/runs/20261108T194144.137121Z-b845d6/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 30,
+            "passedTests": 30,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "safety_audit": null
+        }
+      ]
+    },
+    "quick": {
+      "status": "failed",
+      "command": "check --quick",
+      "pid": 40930,
+      "seconds": 35.005,
+      "source_sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261108T194655.817317Z-6b477b",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 44838,
+          "seconds": 0.033,
+          "log": "<PROJECT>/build/dev/runs/20261108T194655.817317Z-6b477b/repository-policy.log",
+          "tests": null,
+          "safety_audit": null
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 44840,
+          "seconds": 28.02,
+          "log": "<PROJECT>/build/dev/runs/20261108T194655.817317Z-6b477b/source-format.log",
+          "tests": null,
+          "safety_audit": null
+        },
+        {
+          "name": "architecture",
+          "status": "failed",
+          "pid": 46261,
+          "seconds": 6.766,
+          "log": "<PROJECT>/build/dev/runs/20261108T194655.817317Z-6b477b/architecture.log",
+          "tests": null,
+          "safety_audit": null
+        }
+      ]
+    }
+  },
+  "gate_status": "Debug, Release and ASan passed; quick awaits the WorldOracle coordinate-limits correction and final addendum checks.",
+  "known_skip": {
+    "test": "WorkspaceToolDockTests/testCapturePinnedPlacementWorkflow",
+    "reason": "Explicit PNG capture requires STRUCTURA_INTERFACE_SNAPSHOTS; it was intentionally unset for the shared functional run."
+  },
+  "pending_addenda": [
+    "UI native clockwise/counterclockwise symbol priority",
+    "Seagrass/tall-pair support and age transitions",
+    "R1 click queued during Apply of a pinned placement",
+    "WorldOracleBlockEdit validation uses shared WorldLimits"
+  ],
+  "source_scope_note": "This report verifies the selected tests at the immutable recorded source SHA. Addenda and R1 opt-in performance profiles have separate acceptance.",
+  "coordinated_addendum_acceptance": {
+    "status": "passed",
+    "source_sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+    "source_note": "Exactly ten coordinated paths changed after the broad matrix. The subsequent NBT fix changed only its test path; production remained unchanged.",
+    "debug_note": "The prior addendum run passed package 18 and Xcode 119 tests, with one offscreen AX test failure. After the test-only correction NBTTreeEditingTests passed 12/12.",
+    "nbt_debug": {
+      "status": "passed",
+      "command": "test NBTTreeEditingTests --configuration Debug",
+      "pid": 48387,
+      "seconds": 15.139,
+      "source_sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261108T202153.533443Z-45eb0c",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 48393,
+          "seconds": 14.837,
+          "log": "<PROJECT>/build/dev/runs/20261108T202153.533443Z-45eb0c/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "release": {
+      "status": "passed",
+      "command": "test ApplyGestureQueueTests BrushPathTests StructureStrokePathTests PlacementBodyTests PreparedEditWorkflowTests OperationLifecycleTests EditingCancellationTests GlobalApplyModeTests ToolGestureCancellationTests PreviewHandoffRenderingTests QueuedSaveTests CommandAvailabilityTests WorkspaceNavigationTests SaveOwnerRoutingTests IsolatedWorkspaceChromeTests/testNativeMenusKeepLocalEditingAndRejectPreviousWorldActions FullRouteMeasurementsTests/testScheduledRouteBoundsGPUFramesAndJoinsAcceptedChangesToReceipts PairedPlacementTests PairedPlacementDocumentTests BrushPreviewWorkflowTests WorldOracleTests NBTTreeEditingTests InspectorPresentationTests/testNewSymbolsHaveNativeImages --configuration Release",
+      "pid": 48387,
+      "seconds": 325.618,
+      "source_sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261108T202208.678361Z-4fd068",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 48434,
+          "seconds": 71.702,
+          "log": "<PROJECT>/build/dev/runs/20261108T202208.678361Z-4fd068/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 48952,
+          "seconds": 253.56,
+          "log": "<PROJECT>/build/dev/runs/20261108T202208.678361Z-4fd068/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 120,
+            "passedTests": 120,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "quick": {
+      "status": "passed",
+      "command": "check --quick",
+      "pid": 48387,
+      "seconds": 53.214,
+      "source_sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261108T202734.457163Z-8d0c4e",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 49197,
+          "seconds": 0.034,
+          "log": "<PROJECT>/build/dev/runs/20261108T202734.457163Z-8d0c4e/repository-policy.log",
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 49199,
+          "seconds": 28.811,
+          "log": "<PROJECT>/build/dev/runs/20261108T202734.457163Z-8d0c4e/source-format.log",
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 50611,
+          "seconds": 6.809,
+          "log": "<PROJECT>/build/dev/runs/20261108T202734.457163Z-8d0c4e/architecture.log",
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 50615,
+          "seconds": 0.193,
+          "log": "<PROJECT>/build/dev/runs/20261108T202734.457163Z-8d0c4e/module-map.log",
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 50618,
+          "seconds": 17.156,
+          "log": "<PROJECT>/build/dev/runs/20261108T202734.457163Z-8d0c4e/tool-tests.log",
+          "tests": null
+        }
+      ]
+    },
+    "coverage_limits": "No live pointer/focus or synthesized AX press is claimed for Cancel field; its binding was reviewed. R1 opt-in measurements are separate.",
+    "past_status_note": "The failed status above belongs to the original broad matrix quick on bce6c2; the final corrected quick is recorded here without rewriting that failure."
+  }
+}

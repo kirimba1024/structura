@@ -1,7 +1,7 @@
 import Foundation
 import simd
 
-package struct EntityPartTransform: Hashable, Sendable {
+package struct EntityPartTransform: Codable, Hashable, Sendable {
     package let x: SIMD4<Float>
     package let y: SIMD4<Float>
     package let z: SIMD4<Float>
@@ -38,21 +38,56 @@ package struct EntityPartTransform: Hashable, Sendable {
 }
 
 package struct EntityPartMotion: Hashable, Sendable {
+    package struct Billboard: Codable, Hashable, Sendable {
+        package enum Mode: String, Codable, Sendable { case fixed, vertical, horizontal, center }
+        package let mode: Mode
+        package let yaw: Float
+        package let pitch: Float
+        package init(mode: Mode, yaw: Float, pitch: Float) {
+            self.mode = mode
+            self.yaw = yaw
+            self.pitch = pitch
+        }
+        package var valid: Bool { yaw.isFinite && pitch.isFinite && abs(yaw) <= 1_048_576 && abs(pitch) <= 1_048_576 }
+    }
+    package struct Root: Hashable, Sendable {
+        package let basis: EntityPartTransform
+        package let inverseBasis: EntityPartTransform
+        package let neutral: EntityPartTransform
+        package init(basis: simd_float4x4, neutral: simd_float4x4) {
+            self.basis = EntityPartTransform(basis)
+            inverseBasis = EntityPartTransform(basis.inverse)
+            self.neutral = EntityPartTransform(neutral)
+        }
+        package func placed(_ matrix: simd_float4x4) -> Self {
+            Self(basis: matrix * basis.matrix, neutral: matrix * neutral.matrix)
+        }
+        package var valid: Bool { basis.valid && inverseBasis.valid && neutral.valid }
+    }
+    package enum Visibility: Int, Hashable, Sendable { case frogCroak, armadilloBody, armadilloShell, armadilloRear }
+    package enum Program: Int, Hashable, Sendable { case witherTail, endermanLimb, crystalOuter, crystalInner, crystalCore }
     package struct Channel: Hashable, Sendable {
         package let component: Int
         package let offset: Float
         package let amplitude: Float
         package let frequency: Float
         package let phase: Float
+        package let waveform: Int
+        package let absolute: Bool
 
-        package init(_ component: Int, offset: Float = 0, amplitude: Float, frequency: Float, phase: Float = 0) {
+        package init(_ component: Int, offset: Float = 0, amplitude: Float, frequency: Float, phase: Float = 0, waveform: Int = 0, absolute: Bool = false) {
             self.component = component
             self.offset = offset
             self.amplitude = amplitude
             self.frequency = frequency
             self.phase = phase
+            self.waveform = waveform
+            self.absolute = absolute
         }
-        var valid: Bool { (0..<9).contains(component) && [offset, amplitude, frequency, phase].allSatisfy { $0.isFinite && abs($0) <= 65_536 } }
+        var valid: Bool {
+            (0..<9).contains(component) && (0...3).contains(waveform)
+                && [offset, amplitude, frequency, phase].allSatisfy { $0.isFinite && abs($0) <= 65_536 }
+        }
     }
 
     package struct Joint: Hashable, Sendable {
@@ -62,33 +97,68 @@ package struct EntityPartMotion: Hashable, Sendable {
         package let rotation: SIMD3<Float>
         package let scale: SIMD3<Float>
         package let channels: [Channel]
+        package let walk: [Channel]
+        package let clips: [String: EntityAnimationTrack]
+        package let animationRest: [Float]
+        package let savedVisible: Bool
+        package let visibility: Visibility?
+        package let program: Program?
 
-        package init(parent: simd_float4x4, rest: [Float], channels: [Channel]) {
+        package init(
+            parent: simd_float4x4, rest: [Float], channels: [Channel], walk: [Channel] = [],
+            clips: [String: EntityAnimationTrack] = [:], animationRest: [Float]? = nil,
+            savedVisible: Bool = true, visibility: Visibility? = nil, program: Program? = nil
+        ) {
             self.parent = EntityPartTransform(parent)
             inverseRest = EntityPartTransform((parent * EntityPartTransform.local(rest)).inverse)
             translation = SIMD3(rest[0], rest[1], rest[2])
             rotation = SIMD3(rest[3], rest[4], rest[5])
             scale = SIMD3(rest[6], rest[7], rest[8])
             self.channels = channels
+            self.walk = walk
+            self.clips = clips
+            self.animationRest = animationRest ?? rest
+            self.savedVisible = savedVisible
+            self.visibility = visibility
+            self.program = program
         }
         var valid: Bool {
             parent.valid && inverseRest.valid
                 && [translation, rotation, scale].allSatisfy { v in (0..<3).allSatisfy { v[$0].isFinite && abs(v[$0]) <= 65_536 } }
-                && !channels.isEmpty && channels.count <= 16 && channels.allSatisfy(\.valid)
+                && channels.count <= 16 && channels.allSatisfy(\.valid) && walk.count <= 16 && walk.allSatisfy(\.valid)
+                && clips.count <= 128 && clips.values.allSatisfy(\.valid)
+                && animationRest.count == 9 && animationRest.allSatisfy { $0.isFinite && abs($0) <= 65_536 }
         }
-        var byteCount: Int { MemoryLayout<Self>.stride + channels.count * MemoryLayout<Channel>.stride }
+        var byteCount: Int {
+            MemoryLayout<Self>.stride + (channels.count + walk.count) * MemoryLayout<Channel>.stride
+                + animationRest.count * MemoryLayout<Float>.stride
+                + clips.values.reduce(0) { total, clip in
+                    total + clip.channels.reduce(0) { $0 + $1.frames.count * (MemoryLayout<EntityAnimationDefinition.Keyframe>.stride + 12) }
+                }
+        }
     }
 
     package let joints: [Joint]
     package let placement: EntityPartTransform
     package let inversePlacement: EntityPartTransform
     package let phaseTicks: Double
+    package let deathAngle: Float
+    package let root: Root?
+    package let billboard: Billboard?
+    package var visibleAtRest: Bool { joints.allSatisfy { $0.visibility == nil || $0.savedVisible } }
+    package var hasIdleAnimation: Bool { joints.contains { !$0.channels.isEmpty || $0.program == .witherTail || $0.clips["idle"]?.channels.isEmpty == false } }
 
-    package init(joints: [Joint], placement: simd_float4x4 = matrix_identity_float4x4, phaseTicks: Double = 0) {
+    package init(
+        joints: [Joint], placement: simd_float4x4 = matrix_identity_float4x4, phaseTicks: Double = 0, deathAngle: Float = 0, root: Root? = nil,
+        billboard: Billboard? = nil
+    ) {
         self.joints = joints
         self.placement = EntityPartTransform(placement)
         inversePlacement = EntityPartTransform(placement.inverse)
         self.phaseTicks = phaseTicks
+        self.deathAngle = deathAngle
+        self.root = root
+        self.billboard = billboard
     }
 
     package init(pivot: SIMD3<Float>, axis: SIMD3<Float>, amplitude: Float) {
@@ -101,15 +171,26 @@ package struct EntityPartMotion: Hashable, Sendable {
         ])
     }
 
-    package func placed(_ matrix: simd_float4x4) -> Self { Self(joints: joints, placement: matrix * placement.matrix, phaseTicks: phaseTicks) }
+    package func placed(_ matrix: simd_float4x4, root: Root? = nil) -> Self {
+        Self(
+            joints: joints, placement: matrix * placement.matrix, phaseTicks: phaseTicks, deathAngle: deathAngle, root: root ?? self.root?.placed(matrix),
+            billboard: billboard)
+    }
+    package func appending(_ joint: Joint) -> Self {
+        Self(joints: joints + [joint], placement: placement.matrix, phaseTicks: phaseTicks, deathAngle: deathAngle, root: root, billboard: billboard)
+    }
+    package func visibility(_ rule: Visibility, saved: Bool) -> Self {
+        appending(Joint(parent: matrix_identity_float4x4, rest: [0, 0, 0, 0, 0, 0, 1, 1, 1], channels: [], savedVisible: saved, visibility: rule))
+    }
     package func translated(_ offset: SIMD3<Float>) -> Self {
         var matrix = matrix_identity_float4x4
         matrix.columns.3 = SIMD4(offset, 1)
         return placed(matrix)
     }
     package var valid: Bool {
-        !joints.isEmpty && joints.count <= 32 && joints.allSatisfy(\.valid) && placement.valid && inversePlacement.valid
+        (!joints.isEmpty || billboard != nil) && joints.count <= 32 && joints.allSatisfy(\.valid) && placement.valid && inversePlacement.valid
             && phaseTicks.isFinite && abs(phaseTicks) <= 65_536
+            && deathAngle.isFinite && abs(deathAngle) <= .pi && root?.valid != false && billboard?.valid != false
     }
     package var byteCount: Int { MemoryLayout<Self>.stride + joints.reduce(0) { $0 + $1.byteCount } }
 }

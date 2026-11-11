@@ -144,7 +144,9 @@
       "source_sha256": "785c863278c58a09bb0a11b2209d413508e217d1c7c26af375c3134a562d3b23",
       "seconds": 15.862,
       "head": "5face159874a02ab816049e3003d0d4c53886bcb"
-    }
+    },
+    "final_head": "31511096bdcf83570ebcc6a87431a8deea0f57e9",
+    "final_remote_confirmed": "31511096bdcf83570ebcc6a87431a8deea0f57e9"
   },
   "restoration": {
     "original_paths": 3677,
@@ -162,7 +164,10 @@
     ],
     "final_worktree_source_sha256": "19d594688d04cfaba53d4b13eb728612b71ea268f8edb27c467ed022cc4fa224",
     "index_empty": true,
-    "conflicts": 0
+    "conflicts": 0,
+    "final_restored_paths": 3678,
+    "final_snapshot_restored_exactly": true,
+    "own_stashes_removed": true
   },
   "worktree_verification": {
     "initial": {

@@ -135,7 +135,7 @@ final class EntityCreationTests: XCTestCase {
         let source = DocumentSource(
             column: ChunkColumn(address: point.column, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0), digest: Data([1]))
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/" + UUID().uuidString)) { _ in source }
-        let edit = RegionEdit(selection: BlockSelection(point, point), state: .air, clipboard: clipboard, changesBlocks: false)
+        let edit = RegionEdit(selection: BlockSelection(point, point), pasting: clipboard, blocks: false)
         let change = try await document.edit([edit], label: "Paste", id: UUID())
         let identity = try XCTUnwrap(change.placedEntityID)
         let installed = try XCTUnwrap(change.view.entities[point.column]?.first)

@@ -1,9 +1,9 @@
-import Voxel
-import Meshing
-import MapsCore
 import Document
-import WorldModel
 import Foundation
+import MapsCore
+import Meshing
+import Voxel
+import WorldModel
 
 extension DataWorkspace {
     private var itemCopySourceIsCurrent: Bool {
@@ -20,15 +20,17 @@ extension DataWorkspace {
         guard let selection = editing.selectionRequest else { throw WorldError.invalid("Select the inventory owner again, then use Edit item copy.") }
         let point = editing.cornerA
         let request: SelectionRequest
-        if context.target == .entities { request = selection }
-        else {
+        if context.target == .entities {
+            request = selection
+        } else {
             guard let point else { throw WorldError.invalid("Select the inventory owner again, then use Edit item copy.") }
-            request = SelectionRequest(selection: BlockSelection(point,point))
+            request = SelectionRequest(selection: BlockSelection(point, point))
         }
         let captured = try await editing.document.readSelection(request)
-        guard itemCopySourceIsCurrent,editing.selectionRequest == selection,editing.cornerA == point,
-              await editing.document.revision == captured.revision else { throw CancellationError() }
-        if context.target == .entities { return .compound(["Entities":.list(type: 10,captured.value.entities ?? [])]) }
+        guard itemCopySourceIsCurrent, editing.selectionRequest == selection, editing.cornerA == point,
+            await editing.document.revision == captured.revision
+        else { throw CancellationError() }
+        if context.target == .entities { return .compound(["Entities": .list(type: 10, captured.value.entities ?? [])]) }
         return captured.value.objects.first?.data
     }
 
@@ -36,17 +38,17 @@ extension DataWorkspace {
         guard itemCopySourceIsCurrent else { return false }
         var source: String
         if context.target == .player {
-            guard players.chosen == context.playerID,let player = players.selected else { return false }
-            source = "World · "+player.world.lastPathComponent+" · "+player.file.lastPathComponent
+            guard players.chosen == context.playerID, let player = players.selected else { return false }
+            source = "World · " + player.world.lastPathComponent + " · " + player.file.lastPathComponent
         } else {
-            source = session.documentContextTitle+" · "+context.title
-            if context.target == .entities,let entity = editing.selectedEntity {
+            source = session.documentContextTitle + " · " + context.title
+            if context.target == .entities, let entity = editing.selectedEntity {
                 let point = entity.position
                 source += " · \(point.x), \(point.y), \(point.z)"
             } else if let point = context.target == .block ? editing.cornerA : editing.selection?.lower {
-                source += (context.target == .entities ? " · Origin " : " · ")+"\(point.x), \(point.y), \(point.z)"
+                source += (context.target == .entities ? " · Origin " : " · ") + "\(point.x), \(point.y), \(point.z)"
             }
         }
-        return session.individual.editItemCopy(copy,source: source,in: session)
+        return session.individual.editItemCopy(copy, source: source, in: session)
     }
 }

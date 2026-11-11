@@ -69,7 +69,7 @@
   "detachedTasks": {
     "Engine/Diagnostics/Sources/ProcessMemoryObservation.swift": 3,
     "Engine/Document/Sources/DocumentSave.swift": 3,
-    "Features/Atlas/Sources/WorldAtlasProcess.swift": 3,
+    "Features/Atlas/Sources/WorldAtlasProcess.swift": 1,
     "Features/Atlas/Sources/WorldAtlasSession.swift": 1,
     "Features/Atlas/Sources/WorldAtlasWorker.swift": 1,
     "Shell/Sources/App/Launcher.swift": 1,

@@ -4,22 +4,25 @@ import Formats
 import Meshing
 import TestSupport
 import Voxel
+import WorldFiles
 import WorldModel
 import XCTest
 
 @testable import Shell
 
 @MainActor final class IsolatedStructureTests: XCTestCase {
-    func testIsolatingAnUnsavedWorkshopPreservesItsSourceAndReturnAddress() async throws {
+    func testIsolatingAnUnsavedMainStructurePreservesItsSourceAndReturnAddress() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
         let root = fixture.session
         let workshop = root.workshop
-        let world = try XCTUnwrap(root.editing)
         let sourceFile = fixture.root.appendingPathComponent("Unsaved source.nbt")
-        try await workshop.create(fixture.value, to: sourceFile, newStructure: true)
-        let source = try XCTUnwrap(workshop.activeEditor)
+        root.open(
+            sourceFile, preparedMaterials: root.editing?.exportMaterials, newStructure: true,
+            preparedStructure: try StructureSource(value: fixture.value, file: sourceFile))
+        await root.waitForOpening()
+        let source = root
         let editing = try XCTUnwrap(source.editing)
         let point = BlockPosition(x: 2, y: 0, z: 2)
         let selection = BlockSelection(point, point)
@@ -42,10 +45,14 @@ import XCTest
         let captured = try await copy.document.readSelection(SelectionRequest(selection: BlockSelection(.zero, .zero)))
         XCTAssertEqual(captured.value.state(.zero)?.name, "minecraft:gold_block")
         XCTAssertTrue(workshop.isolationReturnDocument === source)
-        XCTAssertEqual(workshop.documents.count, 2)
+        XCTAssertEqual(workshop.documents.count, 1)
         let local = BlockSelection(.zero, .zero)
+        child.interactionHistory?.flush()
+        let beforeClear = copy.statusModel.history.cursor
         copy.perform { document, id in try await document.fill(local, with: .air, id: id) }
         await copy.waitForAction()
+        XCTAssertEqual(child.returnDocumentTitle, "Return to Unsaved source.nbt")
+        try await copy.saveAccepted(destination: fixture.root.appendingPathComponent("isolated.nbt"))
         child.choosePointerTool(.paint)
         XCTAssertTrue(workshop.activeEditor === child)
         XCTAssertEqual(child.selectedPointerTool, .paint)
@@ -53,17 +60,16 @@ import XCTest
         XCTAssertTrue(workshop.activeEditor === child)
         XCTAssertEqual(child.selectedPointerTool, .select)
         child.escapeWorkspace()
-        XCTAssertTrue(workshop.activeEditor === source)
+        XCTAssertNil(workshop.activeEditor)
         XCTAssertEqual(source.editorMode, .select)
         XCTAssertEqual(source.cameraPresentation, camera.value)
         XCTAssertEqual(editing.documentRevision, revision)
         XCTAssertEqual(editing.statusModel.history, history)
         XCTAssertTrue(editing.hasUnsavedChanges)
         XCTAssertFalse(FileManager.default.fileExists(atPath: sourceFile.path))
-        XCTAssertTrue(world.statusModel.history.entries.isEmpty)
         workshop.resume(child)
         XCTAssertTrue(workshop.activeEditor === child)
-        copy.undo()
+        copy.restoreHistory(to: beforeClear)
         await copy.waitForAction()
         let restored = try await copy.document.readSelection(SelectionRequest(selection: local))
         XCTAssertEqual(restored.value.state(.zero)?.name, "minecraft:gold_block")
@@ -86,34 +92,39 @@ import XCTest
         let point = BlockPosition(x: 10, y: 4, z: 4)
         let selection = BlockSelection(point, point)
         original.select(selection)
-        let before = try await document.readSelection(selection)
-        let camera = session.cameraPresentation
+        let before = AsyncTestCheckpoint(try await document.readSelection(selection))
+        let camera = AsyncTestCheckpoint(session.cameraPresentation)
         let revision = original.documentRevision
         session.isolateSelection()
         await session.workshop.waitUntilReady()
         let child = try XCTUnwrap(session.workshop.activeEditor)
         let copy = try XCTUnwrap(child.editing)
         XCTAssertFalse(copy.document === document)
+        XCTAssertEqual(session.worldDayTime, 6000)
+        XCTAssertNil(child.worldDayTime)
+        XCTAssertEqual(child.sceneDimension, "")
         XCTAssertTrue(child.isIsolatedWorkspace)
         XCTAssertEqual(copy.documentBounds, BlockSelection(.zero, .init(x: 7, y: 7, z: 7)))
         XCTAssertTrue(copy.isNewStructure)
         XCTAssertFalse(FileManager.default.fileExists(atPath: try XCTUnwrap(copy.structure).file.path))
-        let proposal = EditProposal.edit(
-            RegionEdit(selection: BlockSelection(.zero, .zero), state: .init(name: "minecraft:gold_block", properties: [:])), label: "Fill")
-        copy.submit(proposal, immediately: false)
+        let proposal = AsyncTestCheckpoint(
+            EditProposal.edit(
+                RegionEdit(selection: BlockSelection(.zero, .zero), state: .init(name: "minecraft:gold_block", properties: [:])), label: "Fill"))
+        copy.submit(proposal.value, immediately: false)
         await copy.previewWork.wait()
         copy.cancel()
-        let rejected = try await copy.document.readSelection(BlockSelection(.zero, .zero))
-        XCTAssertEqual(rejected.state(.zero), before.state(.zero))
-        copy.submit(proposal, immediately: false)
+        let rejected = AsyncTestCheckpoint(try await copy.document.readSelection(BlockSelection(.zero, .zero)))
+        XCTAssertEqual(rejected.value.state(.zero), before.value.state(.zero))
+        copy.submit(proposal.value, immediately: false)
         await copy.previewWork.wait()
         copy.apply()
         await copy.waitForAction()
-        XCTAssertEqual(copy.statusModel.history.entries.count, 1)
+        let appliedHistory = await copy.document.history()
+        XCTAssertEqual(appliedHistory.entries.count, 1)
         copy.undo()
         await copy.waitForAction()
-        let undone = try await copy.document.readSelection(BlockSelection(.zero, .zero))
-        XCTAssertEqual(undone.state(.zero), before.state(.zero))
+        let undone = AsyncTestCheckpoint(try await copy.document.readSelection(BlockSelection(.zero, .zero)))
+        XCTAssertEqual(undone.value.state(.zero), before.value.state(.zero))
         copy.redo()
         await copy.waitForAction()
         let output = world.appendingPathComponent("Isolated.nbt")
@@ -121,11 +132,13 @@ import XCTest
         XCTAssertEqual(try StructureFormat.read(output).state(.zero)?.name, "minecraft:gold_block")
         child.showWorld()
         XCTAssertNil(session.workshop.activeEditor)
-        XCTAssertEqual(session.cameraPresentation, camera)
+        XCTAssertEqual(session.cameraPresentation, camera.value)
         XCTAssertEqual(original.documentRevision, revision)
-        XCTAssertTrue(original.statusModel.history.entries.isEmpty)
-        let unchanged = try await document.readSelection(selection)
-        XCTAssertEqual(unchanged.state(.zero), before.state(.zero))
+        let sourceHistory = await document.history()
+        XCTAssertTrue(sourceHistory.entries.isEmpty)
+        XCTAssertFalse(original.statusModel.isDirty)
+        let unchanged = AsyncTestCheckpoint(try await document.readSelection(selection))
+        XCTAssertEqual(unchanged.value.state(.zero), before.value.state(.zero))
         XCTAssertEqual(try Data(contentsOf: file), bytes)
         await session.shutdown()
     }
@@ -209,7 +222,7 @@ import XCTest
         let bytes = try Data(contentsOf: fixture.file)
         editing.showVirtual(fixture.value, name: "Clipboard")
         let virtual = try XCTUnwrap(editing.virtualStructure)
-        session.isolateSelection(expanded: true)
+        session.isolateSelection()
         await session.workshop.waitUntilReady()
         let child = try XCTUnwrap(session.workshop.activeEditor)
         let copy = try XCTUnwrap(child.editing)

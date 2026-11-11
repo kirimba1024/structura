@@ -3,29 +3,42 @@
 Structura редактирует мир Minecraft и самостоятельные структуры. Выбор, отмена,
 история, запись и неизвестные данные проверяются по сценарию, а не по числу тестов.
 
+Оформление и общее взаимодействие — [UI-каноны и маршрут по темам](../ui.md).
+Контракт ниже нужен при изменении смысла операции, данных или условий результата.
+Канон владеет оформлением и общими правилами взаимодействия;
+сценарий — смыслом операции, данными и условиями результата. Решения объясняют причины,
+исследования сохраняют наблюдения. Старый отзыв не возвращает отменённое требование;
+новое принятое уточнение обновляет действующий источник в том же блоке работы.
+
+[Долговечное ядро](core.md): два равноправных назначения, общие гарантии и критерии
+пользы для дальнейших изменений.
+
 [Исходный замысел мастерской структур](structure-workshop-vision.md): личная большая
-коллекция schematic → качественный Jigsaw-пак; отдельная 3D-мастерская, Envelope,
-Cavern и основание для естественной посадки в мир. Это один из ключевых сценариев продукта.
+коллекция schematic → качественный Jigsaw-пак. [Основной сценарий Jigsaw](jigsaw-structure-packs.md):
+один файл целого набора → осмотр сборки в разных видах → игральная кость → другая
+раскладка, без редактирования Jigsaw ([0481](../decisions/0481-jigsaw-viewer-and-variations.md)).
+Подготовку выполняет автоматизация; Envelope, Cavern и основание
+помогают естественной посадке в мир. Это один из ключевых сценариев продукта.
 
-Принято 25.10: [no-draft](../decisions/0212-no-draft-product-contract.md) — без
-каталога черновиков и накопления скрытых копий. Уточнение 28.10 —
-[самостоятельная структура Isolate](../decisions/0259-independent-isolated-structure.md)
-со своими Save/Undo и локальным началом; прежний same-document контракт 0215 заменён.
-Реализация и автоматические проверки UI28-13 описаны в решении 0259;
-оно содержит снимки прогонов и замеры самостоятельного документа.
+[Isolate](data-and-individual.md) — самостоятельная структура с локальным началом,
+своими Save/Undo и явным переносом в мир; без каталога черновиков и скрытых копий.
 
-| Задача | Контракт | Статус / владелец |
+| Задача | Действующий контракт | Владельцы / план |
 |---|---|---|
-| Открыть мир, лететь, сменить документ | [Открытие](open-and-fly.md) | есть; автоматический охват — в сценарии / App, Streaming |
-| Surface, Slice, Projection, Isometric | [Карты](maps.md) | есть; автоматический охват — в сценарии / Maps |
-| Обзор всего сохранённого мира | [World atlas](maps.md), [0320](../decisions/0320-world-atlas-workspace.md) | pan/zoom, Cancel, проверенный кэш и переход; headless/offscreen Debug/Release/ASan / Atlas, AtlasCore, Maps |
-| Выбрать блок/сущность, осмотреть | [Выбор](selection-and-inspection.md) | есть / Inspection, Rendering |
-| Читать Wiki и рецепты | [Локальная Wiki](local-wiki.md) | полный черновой выпуск Java 1.21.1: 598 статей, 2 562 типизированных ресурса; независимое ревью открыто / Assets, DataUI, Shell |
-| Move, Rotate, Expand, кисть, Preview, Apply, Undo | [Редактирование](editing.md) | есть; Expand принят в Debug/Release/ASan по [0287](../decisions/0287-axis-pattern-expansion.md) / Editing, Document |
-| Select: Properties, NBT, инвентари и игроки; структуры в Isolate | [Данные](data-and-individual.md), [0359](../decisions/0359-select-and-isolate-workspaces.md) | общий UI принят целевыми Debug/Release 01.11; границы наборов — [запись проверки](../../measurements/ui-completion-2026-10-31.json) / DataEditing, DataUI, Formats |
-| Save, конфликты, Export, batch | [Запись](save-and-export.md) | проверенные версии / WorldFiles, Formats |
-| Создать и выпустить jigsaw пак структур | [Части, пулы, worldgen и тестирование](jigsaw-structure-packs.md) | редактор и экспорт 1.21.1 есть; автоматический серверный прогон JIG27 отложен |
-| Числа и способ проверки | [Сценарии](scenarios.md) | headless ≠ живой ввод |
+| Открыть мир, лететь, сменить документ | [Открытие](open-and-fly.md) | Shell, Streaming |
+| Surface, Slice, Projection, Isometric | [Карты](maps.md) | Maps |
+| Обзор всего сохранённого мира | [World atlas](maps.md), [0320](../decisions/0320-world-atlas-workspace.md) | Atlas, AtlasCore, Maps |
+| Выбрать блок/сущность, осмотреть | [Выбор](selection-and-inspection.md) | Inspection, Rendering, Shell |
+| Читать Wiki и рецепты | [Локальная Wiki](local-wiki.md) | Assets, DataUI, Shell |
+| Move, Rotate, Expand, кисть, Preview, Apply, Undo | [Редактирование](editing.md) | Editing, Document |
+| Select: Properties, NBT, инвентари и игроки; структуры в Isolate | [Данные](data-and-individual.md), [0359](../decisions/0359-select-and-isolate-workspaces.md) | DataEditing, DataUI, Formats |
+| Save, конфликты, Export, batch | [Запись](save-and-export.md) | WorldFiles, Formats, Batch |
+| Открыть Jigsaw-пак, осмотреть и броском кубика получить вариант | [Просмотр и план JIG08](jigsaw-structure-packs.md) | Jigsaw, JigsawCore, Shell |
+| Сгенерировать грунт и компактный купол вокруг структуры | [Грунт и bubble, GEO07](terrain-and-bubble.md) | реализовано, [0488](../decisions/0488-ground-and-fitted-dome.md) |
+| Числа и способ проверки | [Сценарии](scenarios.md) | [Разработка](../dev.md) |
+
+Готовность и границы автоматического охвата — в связанных сценариях и [реестре проверок](scenarios.md).
+Индекс хранит маршруты и владельцев; меняющиеся статусы и числа прогонов здесь не дублируются.
 
 Ручные проверки пользователь выбирает сам; они не входят в очередь ИИ и условия
 закрытия её задач. Непроверенный автоматическими сценариями охват указан явно.

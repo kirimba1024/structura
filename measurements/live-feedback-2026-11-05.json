@@ -1,0 +1,639 @@
+{
+  "date": "2026-11-05",
+  "status": "passed_targeted",
+  "scope": [
+    "HUD05",
+    "HUD04",
+    "DRAG05",
+    "EXP05",
+    "ATLAS05",
+    "LOG04 audit"
+  ],
+  "head": "a600646ce690080538eb9d1851710f40fd234762",
+  "source_sha256": "7c6660ddcacd8dc4b3d55af33d74b54f42ce580500514ae88ea419ef2c6175c1",
+  "file_sha256": {
+    "Modules/Engine/AtlasCore/Sources/AtlasTile.swift": "142dad759fc1cc0825e6953fec808011afc935552b6667cd79c9af31ede05e60",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "6a4ffee328172b4ce7daa8bb5ddca46ad0edeed60c42d4279d078906794963e8",
+    "Modules/Features/Atlas/Sources/WorldAtlasSource.swift": "3a5c96fc4eefe2cf311da2456555dc5179a05b1f643fc4f870cfdf02a13e3490",
+    "Modules/Features/Atlas/Sources/WorldAtlasModel.swift": "70d2451f210cdc86b71477b4c7144e62c5584d1e2e8404950a8b6851ee820f2b",
+    "Modules/Features/Atlas/Sources/WorldAtlasWorker.swift": "32858facd57d90b925945b1eb629f455a1785bcd7604a5dd764ebdbb88fc0773",
+    "Modules/Features/Atlas/Tests/WorldAtlasWorkerTests.swift": "772fa4c93c67fc869496f6e525da29a43d7cb7481bd0c7d0b2c8eadd5498f7f9",
+    "Modules/Features/Editing/Sources/PatternExpansion.swift": "c56e509300c9350e2f272b15c696ec32fd7c037e3b172587f69d85b1ee5f7a43",
+    "Modules/Features/Editing/Composition/ActionBar.swift": "5620a3c3b95e2ab275aa5b498d03a970250b96229fec16b813a5ec31150fc052",
+    "Modules/Features/Inspection/Composition/TargetMiniInspector.swift": "9ae92040405b218a8bebcc1180e69ce1b5d4758f348a15051b8dc067de6c4cc6",
+    "Modules/Shell/Sources/App/LoadingStatusBar.swift": "48013c891ef6ee4ea9d7fa517557aac41362f8e257c5d94b1a119112dda2bb63",
+    "Modules/Shell/Sources/App/WorkspaceToolbar.swift": "0d81a33b19b02c1ed954affaf96ebdd9a38e275256ceab379288a3fc895a9a05",
+    "Modules/Shell/Sources/App/WorkspaceOverlays.swift": "dc2cbf832d82a95acdf215cd64a1ba5414f3da2089e104be70343d6308ec877c",
+    "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift": "d4aa7a1fb87bf71ddc0959d33d39831568e81dd569b2df3f107ff6117251998e",
+    "Modules/Shell/Sources/App/PerformanceMonitor.swift": "57be8b2e53efa67c9ca2e3c81d7a39446f4f3f34c71501efcd304214996ce8b6",
+    "Modules/Shell/Tests/LoadingStatusBarTests.swift": "5cc958f97aed057deebb6ce6664920ea811fb2c8afb33ad44907597448911b49",
+    "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "cfdc0774167b443a7b27867c77d6ff8c8f0996f1b59509cccb2eea7055d6c245",
+    "Modules/Shell/Tests/InterfaceTests.swift": "9375046510de4d808edcd4175bc6f3410b0d18e07152d2ded43cbf63034ff3f7",
+    "Modules/Shell/Tests/PatternExpansionTests.swift": "8679104585a1d2556204a8e9a9cad424bd190369f6c6b3d466d6337786164c11",
+    "Modules/Shell/Tests/PreviewHandoffRenderingTests.swift": "4ba9c2511aae170d7ca416c7489a285137bf8405ec0c4da66d12af00e69cb5cd"
+  },
+  "deleted": [
+    "Modules/Shell/Sources/App/TerrainLoadingColumn.swift"
+  ],
+  "checks": [
+    {
+      "command": "./dev test Atlas AtlasCore --configuration Release",
+      "pid": 97620,
+      "status": "passed",
+      "seconds": 180.871,
+      "source_sha256": "7c6660ddcacd8dc4b3d55af33d74b54f42ce580500514ae88ea419ef2c6175c1",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 97631,
+          "status": "passed",
+          "seconds": 180.457,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 53,
+            "passedTests": 53,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261105T203809.451702Z-4fe5cd/package-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "./dev test Atlas AtlasCore LoadingStatusBarTests PreviewHandoffRenderingTests PatternExpansionTests WorkspaceToolDockTests/testHoverPictureStaysCenteredBelowItsCaptionWhenNamesAndPropertiesChange WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testSelectionModelLeavesTheToolbarVisibleAndSitsBesideTheHUD InterfaceTests/testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave --configuration Debug",
+      "pid": 98597,
+      "status": "passed",
+      "seconds": 76.335,
+      "source_sha256": "7c6660ddcacd8dc4b3d55af33d74b54f42ce580500514ae88ea419ef2c6175c1",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 98608,
+          "status": "passed",
+          "seconds": 31.451,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 53,
+            "passedTests": 53,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261105T204143.777358Z-943d25/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "pid": 99466,
+          "status": "passed",
+          "seconds": 44.448,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 27,
+            "passedTests": 27,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261105T204143.777358Z-943d25/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "./dev check --quick",
+      "pid": 99556,
+      "status": "passed",
+      "seconds": 19.879,
+      "source_sha256": "7c6660ddcacd8dc4b3d55af33d74b54f42ce580500514ae88ea419ef2c6175c1",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 99568,
+          "status": "passed",
+          "seconds": 0.032,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261105T204530.387266Z-8adff7/repository-policy.log"
+        },
+        {
+          "name": "swift-format",
+          "pid": 99573,
+          "status": "passed",
+          "seconds": 2.21,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261105T204530.387266Z-8adff7/swift-format.log"
+        },
+        {
+          "name": "architecture",
+          "pid": 99688,
+          "status": "passed",
+          "seconds": 5.874,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261105T204530.387266Z-8adff7/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "pid": 99698,
+          "status": "passed",
+          "seconds": 0.115,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261105T204530.387266Z-8adff7/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "pid": 99702,
+          "status": "passed",
+          "seconds": 11.449,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261105T204530.387266Z-8adff7/tool-tests.log"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "loading": "One persistent horizontal bar, independent from Save; ready remains 100%; no vertical duplicate.",
+    "target": "Centered caption above 52 pt model; minimum caption height 24 pt prevents 5 pt jumps.",
+    "accepted_entity_preview": "No artificial block bounds when no blocks were changed; offscreen pixels remain unchanged on handoff.",
+    "expansion": "Sheep entity-only vertical repeat step 1 block instead of 2; nearest integer extent with minimum 1 allows dense overlap.",
+    "atlas": "Warm unchanged source decodes 0 columns; changing one of two regions decodes 1 and reuses 1 base tile; changed materials decode both.",
+    "toolbar": "1040/1280 up to 2 rows, 1440 one row; all measured controls visible; fixed 48 pt compact FPS; dimension menu uses its content width."
+  },
+  "evidence": {
+    "pasted_console": {
+      "path": "<LOCAL>/attachment-6c23836d834e markdown.md",
+      "sha256": "2daea9fa5a523cae9abeba23e063afd571bfa406b348928c1ad4d2ac2f716452"
+    },
+    "previous_flight": {
+      "at": "2026-11-04T10:29:49Z",
+      "issues": 1,
+      "main_thread": {
+        "over100": 109,
+        "over250": 58,
+        "over1000": 8,
+        "max_ms": 2973.63725
+      },
+      "work_failures": {
+        "World reading": 4943,
+        "Local surface": 148422
+      }
+    },
+    "new_flight": {
+      "at": "2026-11-05T19:56:48Z",
+      "configuration": "Release",
+      "issues": 0,
+      "main_thread": {
+        "over100": 5,
+        "over250": 4,
+        "over1000": 0,
+        "max_ms": 298.150958
+      },
+      "work_failures": 0,
+      "gpu_error": null,
+      "footprint_bytes": 2530921160
+    },
+    "system_console": {
+      "process": "Structura",
+      "window": "30 minutes ending near 2026-11-05T20:09Z",
+      "ca_commit_warnings": 5,
+      "fence_warnings": 5,
+      "causal_stack": "not captured"
+    },
+    "atlas_source": "Existing disk cache completed 2026-11-04T08:56:56Z; two region files were modified after completion. Whole-world generation invalidation was the rebuild cause.",
+    "visual_qa": "Reviewed offscreen 1040/1440 previews and ready/failed loading bars; model and control geometry asserted across all tested widths."
+  },
+  "iterations": [
+    "Caption scaling moved model 5 pt; fixed minimum caption height.",
+    "Old combined loading/save and collapsed icon expectations replaced with the user's revised contract.",
+    "Full loading bar exposed toolbar overflow; corrected row grouping, dimension width, model clearance and FPS width.",
+    "Pixel test now attaches an invisible host and waits for actual filled-bar pixels."
+  ],
+  "limits": [
+    "LOG04 Core Animation and historic layout warning causes remain open; no live timing equivalence is claimed.",
+    "Existing old atlas manifests remain readable; cross-generation reuse needs saved tile fingerprints.",
+    "GUI app was not launched; writes used temporary test worlds; world A was read only."
+  ],
+  "resources": {
+    "parallel_build_jobs": 2,
+    "shared_runner": true,
+    "build_gib_before_final": 11,
+    "free_gib_before_final": 250,
+    "atlas_cache_quota_bytes": 536870912,
+    "temporary_visual_qa_bytes": 3408982,
+    "temporary_visuals_removed": true,
+    "build_bytes_after": 12154503168,
+    "free_bytes_after": 268697600000
+  },
+  "followup_2026_11_06": {
+    "status": "passed_targeted",
+    "scope": [
+      "LOG04 operation refusals",
+      "UI03-12",
+      "UI03-13",
+      "complete WorkspaceToolDockTests"
+    ],
+    "source_sha256": "fb7c5d3ee552f8b2c2bab7e19ffed72ca534e14e76eb800f38217547d7941540",
+    "file_sha256": {
+      "Modules/Features/Editing/Sources/EditingSession.swift": "55c9dd0d6ddc93d6e8d10f12d96d7914d9ba82e1b105a789e3af86bd9208bcd3",
+      "Modules/Features/Editing/Sources/EditingOperations.swift": "f06e7d5f2cf2ac059b4c708572c4e7dfc28f7c427b3714bcd68873f73ba0d140",
+      "Modules/Features/Editing/Sources/EditingTerrain.swift": "4ab665f62b43e190c998a5293aff55375d817d5ad3e27d5e142e962218c1aabf",
+      "Modules/Features/Editing/Sources/EditingRotation.swift": "079540a9b34de782825b734af24b51d363dee68a8c9e26d96caa08012bfabcd3",
+      "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift": "85d80168a73703fcf0a7ce9b1231b75d7568d28b5467328388983f4f976c71ed",
+      "Modules/Shell/Sources/App/WorkspaceToolbar.swift": "be0a1be7bdbe9fda543015497e69dba1401ec1402c31b0283a12c3de255f1707",
+      "Modules/Shell/Tests/OperationIssueTests.swift": "264001a54d3bf1501f2e38de3e1a21aac5ee55d0b6d36aa18201e8d7d2002a65",
+      "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "db0447d95279f49d093d4e342af8aaa85c6c4fcb8b6143cd54c01865b98b5273"
+    },
+    "checks": [
+      {
+        "command": "test OperationIssueTests OperationLifecycleTests GlobalApplyModeTests SceneEntityAnimationTests InterfaceTests/testGlobalApplyModeAndPreviewActionsLiveBesideSaveForEveryTool WorkspaceToolDockTests",
+        "pid": 7170,
+        "status": "passed",
+        "seconds": 90.984,
+        "source_sha256": "fb7c5d3ee552f8b2c2bab7e19ffed72ca534e14e76eb800f38217547d7941540",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261106T065209.790496Z-93ee37",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 7181,
+            "status": "passed",
+            "seconds": 90.693,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 30,
+              "passedTests": 30,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261106T065209.790496Z-93ee37/tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test OperationIssueTests OperationLifecycleTests GlobalApplyModeTests SceneEntityAnimationTests InterfaceTests/testGlobalApplyModeAndPreviewActionsLiveBesideSaveForEveryTool WorkspaceToolDockTests --configuration Release",
+        "pid": 7293,
+        "status": "passed",
+        "seconds": 330.584,
+        "source_sha256": "fb7c5d3ee552f8b2c2bab7e19ffed72ca534e14e76eb800f38217547d7941540",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261106T065424.835860Z-8e2f79",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 7304,
+            "status": "passed",
+            "seconds": 330.12,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 30,
+              "passedTests": 30,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261106T065424.835860Z-8e2f79/tests.log"
+          }
+        ]
+      },
+      {
+        "command": "check --quick",
+        "pid": 8756,
+        "status": "passed",
+        "seconds": 19.919,
+        "source_sha256": "fb7c5d3ee552f8b2c2bab7e19ffed72ca534e14e76eb800f38217547d7941540",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261106T070305.843570Z-1fde3a",
+        "steps": [
+          {
+            "name": "repository-policy",
+            "pid": 8764,
+            "status": "passed",
+            "seconds": 0.031,
+            "tests": null,
+            "log": "<PROJECT>/build/dev/runs/20261106T070305.843570Z-1fde3a/repository-policy.log"
+          },
+          {
+            "name": "swift-format",
+            "pid": 8766,
+            "status": "passed",
+            "seconds": 2.331,
+            "tests": null,
+            "log": "<PROJECT>/build/dev/runs/20261106T070305.843570Z-1fde3a/swift-format.log"
+          },
+          {
+            "name": "architecture",
+            "pid": 8872,
+            "status": "passed",
+            "seconds": 5.756,
+            "tests": null,
+            "log": "<PROJECT>/build/dev/runs/20261106T070305.843570Z-1fde3a/architecture.log"
+          },
+          {
+            "name": "module-map",
+            "pid": 8891,
+            "status": "passed",
+            "seconds": 0.113,
+            "tests": null,
+            "log": "<PROJECT>/build/dev/runs/20261106T070305.843570Z-1fde3a/module-map.log"
+          },
+          {
+            "name": "tool-tests",
+            "pid": 8895,
+            "status": "passed",
+            "seconds": 11.495,
+            "tests": null,
+            "log": "<PROJECT>/build/dev/runs/20261106T070305.843570Z-1fde3a/tool-tests.log"
+          }
+        ]
+      }
+    ],
+    "outcomes": [
+      "Apply and preparation report the captured action and requested area; explicit Copy and terrain regions are preserved.",
+      "Preparation retains its operation_id during completion delivery.",
+      "Rotation availability failure cannot clear a foreground action refusal or overwrite current busy progress.",
+      "Cancellation stays silent; rejected reads leave revision, history and dirty state unchanged.",
+      "Five preview buttons fit within164pt; toolbar reserves an8pt gap and stays within two rows at1040/1280 and one at1440.",
+      "UI03-12/13 verified in declared scope; no claim about the remaining clip matrix or whole UI03 queue."
+    ],
+    "iterations": [
+      {
+        "run": "20261106T063559.378638Z-cd9d00",
+        "command": "./dev test OperationIssueTests OperationLifecycleTests GlobalApplyModeTests SceneEntityAnimationTests InterfaceTests/testGlobalApplyModeAndPreviewActionsLiveBesideSaveForEveryTool WorkspaceToolDockTests",
+        "pid": 6165,
+        "source_sha256": "11760af38ab34165a6452c3a94a6dd30411d85455055b7946cc946b2226098bf",
+        "result": [
+          {
+            "pid": 6176,
+            "tests": 30,
+            "passed": 28,
+            "failed": 2,
+            "failures": [
+              {
+                "test": "OperationIssueTests/testRejectedPreparationUsesItsExplicitRegionAndKeepsTheOperationID()",
+                "message": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"Copy · selection (32, -4, -17) to (33, -3, -16): Chunk is not fully generated\")\")"
+              },
+              {
+                "test": "WorkspaceToolDockTests/testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning()",
+                "message": "XCTAssertTrue failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "run": "20261106T064014.107988Z-f31415",
+        "command": "./dev test OperationIssueTests WorkspaceToolDockTests/testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning",
+        "pid": 6565,
+        "source_sha256": "5aac7aaec3155f2555b869d30de536bb7911315e2c0d446639c0e050dae95fc1",
+        "result": [
+          {
+            "pid": 6576,
+            "tests": 4,
+            "passed": 2,
+            "failed": 2,
+            "failures": [
+              {
+                "test": "OperationIssueTests/testRejectedPreparationUsesItsExplicitRegionAndKeepsTheOperationID()",
+                "message": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"Copy · selection (32, -4, -17) to (33, -3, -16): Chunk is not fully generated\")\") - Rotation unavailable: Chunk is not fully generated"
+              },
+              {
+                "test": "WorkspaceToolDockTests/testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning()",
+                "message": "XCTAssertTrue failed - Original textures\nInspect the original texture images from the selected client and resource packs, without rendering the object from six sides. · (380.0, 16.0, 28.0, 28.0) outside (388.0, 8.0, 156.0, 132.5) at (1040.0, 480.0)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "run": "20261106T064231.628318Z-711699",
+        "command": "./dev test OperationIssueTests OperationLifecycleTests GlobalApplyModeTests SceneEntityAnimationTests InterfaceTests/testGlobalApplyModeAndPreviewActionsLiveBesideSaveForEveryTool WorkspaceToolDockTests",
+        "pid": 6711,
+        "source_sha256": "e1ab7a973c4dbe241fe2e9125b0cd00b4dc99660d4e242948b94748e1eb6a49d",
+        "result": [
+          {
+            "pid": 6723,
+            "tests": 30,
+            "passed": 29,
+            "failed": 1,
+            "failures": [
+              {
+                "test": "WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel()",
+                "message": "XCTAssertTrue failed - Frame rate · FPS\nFrames shown per second over the last five seconds. Click to inspect CPU and GPU time, memory, queues and the performance report."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "run": "20261106T064556.995573Z-703635",
+        "command": "./dev test OperationIssueTests OperationLifecycleTests GlobalApplyModeTests SceneEntityAnimationTests InterfaceTests/testGlobalApplyModeAndPreviewActionsLiveBesideSaveForEveryTool WorkspaceToolDockTests",
+        "pid": 6880,
+        "source_sha256": "e03ae1eb42a539b21f22b006a657a6846cdeacb6e838ae7f5f23d7a7060d65a4",
+        "result": [
+          {
+            "pid": 6892,
+            "tests": 30,
+            "passed": 29,
+            "failed": 1,
+            "failures": [
+              {
+                "test": "WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel()",
+                "message": "XCTAssertTrue failed - Frame rate · FPS\nFrames shown per second over the last five seconds. Click to inspect CPU and GPU time, memory, queues and the performance report."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "run": "20261106T064845.323892Z-0dcf04",
+        "command": "./dev test WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel",
+        "pid": 7027,
+        "source_sha256": "c55276447e62f69bdfd4ac729ffffe6a06a5040535c7f97d20f3b36d1b7e6896",
+        "result": [
+          {
+            "pid": 7042,
+            "tests": 1,
+            "passed": 0,
+            "failed": 1,
+            "failures": [
+              {
+                "test": "WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel()",
+                "message": "XCTAssertTrue failed - Frame rate · FPS\nFrames shown per second over the last five seconds. Click to inspect CPU and GPU time, memory, queues and the performance report. · (324.0, 12.0, 48.0, 28.0) outside (8.0, 8.0, 356.0, 76.0) · width 1040.0, world false, immediate false, saving false"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "core_animation": {
+      "probes": [
+        {
+          "pid": 2687,
+          "process": "popover",
+          "events": 65,
+          "first": "2026-11-06 09:23:36.068983+0300",
+          "last": "2026-11-06 09:23:37.252355+0300"
+        },
+        {
+          "pid": 2904,
+          "process": "popover",
+          "events": 70,
+          "first": "2026-11-06 09:25:38.310254+0300",
+          "last": "2026-11-06 09:25:39.551689+0300"
+        },
+        {
+          "pid": 5875,
+          "process": "swiftui-popover",
+          "events": 78,
+          "first": "2026-11-06 09:31:32.484305+0300",
+          "last": "2026-11-06 09:31:35.540753+0300"
+        }
+      ],
+      "source_sha256": {
+        "popover.m": "a151aff78da39dcb2b8676e58ed6b72560e5a4d599f1d4a7e23c75b19878958e",
+        "window.h": "721efe6fd22282ba88acc86bdc1f6774936c686d98b684c38b6761bb190a63b9",
+        "PopoverProbe.swift": "ffe93f4b7dc50d66c67d6982be5d85beecc71d638f1224a31bcb4eebcf0c383e",
+        "window.m": "8359347e47ec83da18a54d4438f3b7b4b9c1e0a50d0829e64c615baa950b47fe"
+      },
+      "stdout": {
+        "popover.log": "popover shown=1 parentVisible=0\npopover shown=1 parentVisible=0\npopover shown=1 parentVisible=0\nsuppressed_orders=2 visible_windows=0\n",
+        "swiftui-popover.log": "suppressed_orders=14 visible_windows=0\nwindow_classes=[\"HeadlessParent\", \"_NSPopoverWindow\", \"_NSPopoverWindow\", \"_NSPopoverWindow\", \"_NSPopoverWindow\"]\n"
+      },
+      "ca_warning_events": 0,
+      "status": "not_reproduced_headless_or_visible",
+      "commands": [
+        "xcrun clang -g -fobjc-arc -framework AppKit /private/tmp/structura-log04-20261106/popover.m -o /private/tmp/structura-log04-20261106/popover",
+        "/private/tmp/structura-log04-20261106/popover > /private/tmp/structura-log04-20261106/popover.log 2>&1",
+        "xcrun swiftc -parse-as-library -g -module-cache-path <PROJECT>/build/dev/derived/debug/ModuleCache.noindex -import-objc-header /private/tmp/structura-log04-20261106/window.h /private/tmp/structura-log04-20261106/PopoverProbe.swift /private/tmp/structura-log04-20261106/window.o -o /private/tmp/structura-log04-20261106/swiftui-popover",
+        "/private/tmp/structura-log04-20261106/swiftui-popover > /private/tmp/structura-log04-20261106/swiftui-popover.log 2>&1",
+        "/usr/bin/log show --last 30m --style ndjson --predicate 'process == \"popover\" OR process == \"swiftui-popover\"' > /private/tmp/structura-log04-20261106/probe-system.jsonl"
+      ],
+      "limits": "All window-ordering methods suppressed; zero actually visible windows. This does not execute the full visible-window commit path and does not establish the origin of the application warnings. PID2687 is the initial control without a shown popover; PID2904/5875 are the actual AppKit/SwiftUI cycles.",
+      "open": [
+        "NSCGSTransactionCreatedDuringCommitError stack",
+        "origin of WorkspaceToolFramesKey warning"
+      ],
+      "visible_probe": {
+        "status": "completed_not_reproduced",
+        "source": "/private/tmp/structura-log04-20261106/VisiblePopoverProbe.swift",
+        "source_sha256": "44d02a926528ab564e73f59d14ac244f82356b8b672b671903b8559789357919",
+        "window": "320x160",
+        "cycles": 6,
+        "duration_seconds": 8,
+        "world_data": false,
+        "command": [
+          "/private/tmp/structura-log04-20261106/visible-popover"
+        ],
+        "pid": 10991,
+        "started_utc": "2026-11-06T07:10:51.056477+00:00",
+        "exit_code": 0,
+        "seconds": 8.331,
+        "permission": "explicit_user_reply",
+        "preparation": "Compiled against the shared module cache; executable, dSYM, source and logs removed after extracting this receipt.",
+        "system_log_events": 195,
+        "warning_counts": {
+          "CA commit": 0,
+          "Entangling fence": 0,
+          "cannot add handler": 0,
+          "WorkspaceToolFramesKey": 0,
+          "Publishing changes from within view updates": 6
+        },
+        "stderr_sha256": "73de80b7bffd9b0d174cc67ca870e9d6563474ed2eb6132e193fe5b6decedfcb",
+        "system_log_sha256": "67169509fa20d5dfd91b4d4a7fd098cf77ab837ea1239900176f91ec3e4d3ebf",
+        "stdout_completed_cycles": 6
+      },
+      "debugger_attempt": {
+        "command": [
+          "xcrun",
+          "lldb",
+          "--no-lldbinit",
+          "--batch",
+          "--source",
+          "/private/tmp/structura-log04-20261106/capture-visible.lldb",
+          "--",
+          "/private/tmp/structura-log04-20261106/visible-popover"
+        ],
+        "pid": 10116,
+        "exit_code": -15,
+        "seconds": 25.049,
+        "result": "launch_timed_out_before_process_start_message",
+        "breakpoint": "NSCGSTransactionCreatedDuringCommitError",
+        "resolved_symbol": "AppKit _NSReturnCarbonMenu",
+        "orphan_debugserver_pid": 10121,
+        "orphan_terminated": true,
+        "stack_captured": false
+      }
+    },
+    "visual_review": {
+      "generated_png": 57,
+      "inspected": [
+        "toolbar-world-1040-preview-ready.png",
+        "toolbar-structure-1440-preview-saving.png",
+        "select-preview-1040-closed.png"
+      ],
+      "coverage": "Geometry assertions cover all generated states; independent GPU SceneEntityAnimationTests verify rendered entity motion and unchanged NBT.",
+      "temporary_png_removed": true
+    },
+    "limits": [
+      "One explicit user-approved visible diagnostic window ran for8.331s; the target warnings did not reproduce. Their origin remains open.",
+      "No world A writes, no downloads, no source-tree copies, no source commit across mixed unrelated WIP.",
+      "Existing compiler warnings in older tests are present; this receipt does not claim a warning-free entire test target."
+    ],
+    "cleanup": {
+      "temporary_removed": [
+        "screenshots",
+        "popover.dSYM",
+        "swiftui-popover.log",
+        "popover.m",
+        "toolbar-failure.json",
+        "compact-evidence.json",
+        "window.h",
+        "window.o",
+        "swiftui-popover",
+        "debug-test-tree.json",
+        "popover",
+        "lldb-help.txt",
+        "swiftui-popover.dSYM",
+        "probe-system.jsonl",
+        "popover.log",
+        "iterations.json",
+        "PopoverProbe.swift",
+        "window.m"
+      ],
+      "pending_visible_probe_retained": [],
+      "failed_xcresult_removed": [
+        "build/dev/runs/20261106T064556.995573Z-703635/debug.xcresult",
+        "build/dev/runs/20261106T064845.323892Z-0dcf04/debug.xcresult"
+      ],
+      "visible_probe_directory_removed": "/private/tmp/structura-log04-20261106"
+    },
+    "subsequent_shared_workspace_changes": {
+      "observed_source_sha256": "2b269bd2d92b835486a3992f3cd4bf6cdbe577fb9767bce302ea13e7932bd737",
+      "owned_files_unchanged": true,
+      "paths": [
+        "Modules/Engine/Voxel/Sources/BlockExpression.swift",
+        "Modules/Engine/Voxel/Sources/BrushFootprint.swift",
+        "Modules/Engine/Voxel/Sources/SelectionShape.swift",
+        "Modules/Engine/Voxel/Sources/SpatialAnalysis.swift",
+        "Modules/Engine/Voxel/Tests/BlockExpressionTests.swift",
+        "Modules/Features/Editing/Composition/PointerTools.swift",
+        "Modules/Shell/AGENTS.md",
+        "Modules/Shell/Sources/App/ApplicationMenu.swift",
+        "Modules/Shell/Sources/App/EditorCommand.swift",
+        "Modules/Shell/Sources/App/WorkspaceNavigation.swift",
+        "Modules/Shell/Sources/App/WorkspaceToolDock.swift",
+        "Modules/Shell/Tests/WorkspaceOwnerContractTests.swift"
+      ],
+      "scope": "Later neighboring command/owner work is not attributed to the earlier 30/30 checks; no source in this completed block changed."
+    },
+    "resources": {
+      "free_bytes": 268288000000,
+      "build_bytes": 12251484160,
+      "minimum_free_bytes": 32212254720,
+      "maximum_build_bytes": 21474836480,
+      "modules_build_bytes": 149667840,
+      "temporary_probe_bytes": 0
+    }
+  }
+}

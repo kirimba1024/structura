@@ -2,6 +2,7 @@ import Assets
 import Document
 import Formats
 import Foundation
+import MapsCore
 import Meshing
 import Voxel
 import WorldModel
@@ -57,18 +58,25 @@ package struct ProjectionSheet: Sendable {
     package let groundY: Int?
     package let cavernRadius: Double?
     package let limitations: [String]
-    package init(views: [ProjectionView], groundY: Int?, cavernRadius: Double?, limitations: [String] = []) {
+    package let volumeOverlay: VolumeOverlay?
+    package let volumeData: ProjectionVolumeData?
+    package init(
+        views: [ProjectionView], groundY: Int?, cavernRadius: Double?, limitations: [String] = [], volumeOverlay: VolumeOverlay? = nil,
+        volumeData: ProjectionVolumeData? = nil
+    ) {
         self.views = views
         self.groundY = groundY
         self.cavernRadius = cavernRadius
         self.limitations = limitations
+        self.volumeOverlay = volumeOverlay
+        self.volumeData = volumeData
     }
 }
 
 package enum SelectionProjections {
     package static let cellLimit = 1 << 24
     package static let roomPixelLimit = 2_097_152
-    package static let order: [MapProjection] = [.top, .north, .east, .bottom, .south, .west]
+    package static let order: [OrthographicProjection] = [.top, .north, .east, .bottom, .south, .west]
     package static let background = SIMD3<Double>(236, 234, 222)
     package static let styles: [(layer: ProjectionLayers, color: SIMD3<Double>, opacity: Double)] = [
         (.cavern, SIMD3(88, 132, 235), 0.14), (.aura, SIMD3(56, 192, 224), 0.22), (.envelope, SIMD3(190, 76, 226), 0.26),
@@ -81,7 +89,8 @@ package enum SelectionProjections {
 
     package static func render(
         _ value: BlockClipboard, origin: BlockPosition, materials: MaterialLibrary?, coloring: ProjectionColoring, layers: ProjectionLayers,
-        scope: ProjectionScope = .selection, check: @Sendable () throws -> Void = {}
+        scope: ProjectionScope = .selection, volumes: ProjectionVolumeData? = nil, section: VolumeSection? = nil,
+        check: @Sendable () throws -> Void = {}
     ) throws -> ProjectionSheet {
         try check()
         try value.validate()
@@ -106,7 +115,12 @@ package enum SelectionProjections {
         } else {
             mesh = nil
         }
-        let padded = layers.isDisjoint(with: .volumes) ? nil : try StructureEnvelope.compute(value, check: check)
+        let volumeData =
+            try layers.isEmpty
+            ? nil
+            : volumes.flatMap { $0.supports(layers) ? $0 : nil }
+                ?? ProjectionVolumeData(value, origin: origin, layers: layers, check: check)
+        let padded = layers.isDisjoint(with: .volumes) ? nil : volumeData?.envelope
         try check()
         let offset = padded?.offset ?? .zero
         let size = padded?.size ?? value.size
@@ -150,8 +164,7 @@ package enum SelectionProjections {
                     return (style, flattened(mask, size: size))
                 }
             } ?? []
-        let groundLevel = layers.contains(.ground) ? try padded?.groundY ?? StructureEnvelope.groundLevel(value, check: check) : nil
-        let ground = groundLevel.map { origin.y + $0 }
+        let ground = layers.contains(.ground) ? volumeData?.ground : nil
         let views = try order.map { projection in
             let geometry = MapGeometry(bounds: bounds, projection: projection, mode: .surface, plane: 0)
             let pixelWidth = geometry.width * density
@@ -160,7 +173,7 @@ package enum SelectionProjections {
             var depths = [Int32](repeating: -1, count: geometry.width * geometry.height)
             var colors: [UInt32: SIMD3<Double>] = [:]
             if let mesh, let materials {
-                let image = try OrthographicRaster.selection(mesh, materials: materials, geometry: geometry, origin: origin, pixelsPerBlock: density)
+                let image = try MapProjectionRaster.selection(mesh, materials: materials, geometry: geometry, origin: origin, pixelsPerBlock: density)
                 for index in canvas.indices {
                     let alpha = Double(image.pixels[index * 4 + 3]) / 255
                     canvas[index] =
@@ -220,7 +233,10 @@ package enum SelectionProjections {
             }
             return ProjectionView(geometry: geometry, pixels: pixels, depths: depths, pixelsPerBlock: density)
         }
-        return ProjectionSheet(views: views, groundY: ground, cavernRadius: padded?.cavernRadius, limitations: mesh?.limitations ?? [])
+        let overlay = scope == .structure ? try volumeData.flatMap { try volumeOverlay($0, layers: layers, section: section, check: check) } : nil
+        return ProjectionSheet(
+            views: views, groundY: ground, cavernRadius: padded?.cavernRadius, limitations: mesh?.limitations ?? [],
+            volumeOverlay: overlay, volumeData: volumeData)
     }
 
     private static func blockTextures(

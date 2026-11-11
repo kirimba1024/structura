@@ -1,5 +1,5 @@
-import Minecraft
 import Foundation
+import Minecraft
 
 package struct SavedLightSection: Equatable, Codable, Sendable {
     package let sky: Data?
@@ -13,10 +13,10 @@ package struct SavedLightSection: Equatable, Codable, Sendable {
     package var byteCount: Int { (sky?.count ?? 0) + (block?.count ?? 0) + 64 }
 
     package func sample(_ index: Int) -> UInt8 {
-        let shift = (index & 1) * 4
-        let sky = self.sky.map { ($0[index >> 1] >> shift) & 15 } ?? 0
-        let block = self.block.map { ($0[index >> 1] >> shift) & 15 } ?? 0
-        return sky << 4 | block
+        let nibbleShift = (index & 1) * 4
+        let skyLevel = self.sky.map { ($0[index >> 1] >> nibbleShift) & 15 } ?? 0
+        let blockLevel = self.block.map { ($0[index >> 1] >> nibbleShift) & 15 } ?? 0
+        return skyLevel << 4 | blockLevel
     }
 }
 
@@ -28,7 +28,7 @@ package enum SavedLightSampler: Sendable {
     package func sample(_ index: Int) -> UInt8 {
         switch self {
         case .section(let section): section.sample(index)
-        case .inherited(let section): section.sample(index & (ChunkLayout.layer-1)) & 0xf0
+        case .inherited(let section): section.sample(index & (ChunkLayout.layer - 1)) & 0xf0
         case .sky: 0xf0
         }
     }
@@ -37,26 +37,27 @@ package enum SavedLightSampler: Sendable {
 extension ChunkColumn {
     package func savedLight(x: Int, y: Int, z: Int) -> UInt8? {
         guard let light else { return nil }
-        let sy = floorDiv(y,ChunkLayout.side),index = (x & ChunkLayout.localMask)+(z & ChunkLayout.localMask)*ChunkLayout.side
-        if let section = light[sy] { return section.sample(index+(y & ChunkLayout.localMask)*ChunkLayout.layer) }
+        let sectionY = floorDiv(y, ChunkLayout.side)
+        let columnIndex = (x & ChunkLayout.localMask) + (z & ChunkLayout.localMask) * ChunkLayout.side
+        if let section = light[sectionY] { return section.sample(columnIndex + (y & ChunkLayout.localMask) * ChunkLayout.layer) }
         guard lightIssues?.isEmpty != false else { return nil }
-        return inheritedLight(light,in: sy)?.sample(index)
+        return inheritedLight(light, in: sectionY)?.sample(columnIndex)
     }
 
-    package func savedLight(in sy: Int) -> SavedLightSampler? {
+    package func savedLight(in sectionY: Int) -> SavedLightSampler? {
         guard let light else { return nil }
-        if let section = light[sy] { return .section(section) }
+        if let section = light[sectionY] { return .section(section) }
         guard lightIssues?.isEmpty != false else { return nil }
-        return inheritedLight(light,in: sy)
+        return inheritedLight(light, in: sectionY)
     }
 
-    private func inheritedLight(_ light: [Int:SavedLightSection],in sy: Int) -> SavedLightSampler? {
-        var above: Int?
-        for key in light.keys where key > sy {
-            if let closest = above,closest <= key { continue }
-            above = key
+    private func inheritedLight(_ lightSections: [Int: SavedLightSection], in sectionY: Int) -> SavedLightSampler? {
+        var nearestAboveY: Int?
+        for candidateY in lightSections.keys where candidateY > sectionY {
+            if let closestY = nearestAboveY, closestY <= candidateY { continue }
+            nearestAboveY = candidateY
         }
-        if let above,let section = light[above] { return .inherited(section) }
-        return light.values.contains(where: { $0.sky != nil }) ? .sky : .section(SavedLightSection(sky: nil,block: nil))
+        if let nearestAboveY, let section = lightSections[nearestAboveY] { return .inherited(section) }
+        return lightSections.values.contains(where: { $0.sky != nil }) ? .sky : .section(SavedLightSection(sky: nil, block: nil))
     }
 }

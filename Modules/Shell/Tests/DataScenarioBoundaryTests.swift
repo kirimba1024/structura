@@ -328,7 +328,6 @@ import XCTest
 
     func saveProfile(screen: Int) async throws {
         session.showScene()
-        if screen == 2 { session.openModelStudy() }
         session.openPlayerDataEditor(tab: screen == 0 ? .properties : screen == 1 ? .inventory : .nbt)
         let text = try SNBT.encode(try NBTPath("CustomPlayer").replacing(in: SNBT.decode(session.players.text), with: .long(Int64(100 + screen))))
         session.players.text = text
@@ -347,7 +346,7 @@ import XCTest
         XCTAssertFalse(validator.validateMenuItem(item))
         XCTAssertEqual(item.toolTip, "The save target changed; reopen this menu")
         _ = item.target?.perform(try XCTUnwrap(item.action), with: item)
-        XCTAssertNil(session.dataAcceptanceID)
+        XCTAssertFalse(session.dataWork.accepting)
         XCTAssertFalse(editing.fileBusy)
         XCTAssertEqual(try Data(contentsOf: fixture.file), fixture.original)
         XCTAssertEqual(try Data(contentsOf: fixture.world.appendingPathComponent("region/r.0.0.mca")), region)

@@ -41,7 +41,8 @@ package enum JavaBlockEntityDefaults {
         let registry = try JavaBlockRegistry.schema(dataVersion: dataVersion)
         if let reason = registry.restriction(state) { throw WorldError.invalid(reason) }
         guard let variants = profile["variants"]?[state.name], case .compound(let defaults)? = variants["properties"] else { return value }
-        var properties = defaults.compactMapValues(\.text)
+        var properties: [String: String] = [:]
+        for (key, value) in defaults { if let text = value.text { properties[key] = text } }
         properties.merge(state.properties) { _, chosen in chosen }
         let key = properties.sorted { $0.key < $1.key }.map { $0.key + "=" + $0.value }.joined(separator: ",")
         return variants["values"]?[key] ?? value

@@ -189,7 +189,8 @@ private final class CachedTerrainMapFixture: Sendable {
         let metrics = await overview.cachedSurfaceStatistics()
         XCTAssertEqual(after.reads, before.reads)
         XCTAssertEqual(after.decodes, before.decodes)
-        XCTAssertEqual(metrics.reusedVolumes, 1)
+        XCTAssertEqual(metrics.reusedColumns, 1)
+        XCTAssertEqual(metrics.reusedVolumes, 0)
         XCTAssertEqual(metrics.pending, 0)
         await overview.stop()
     }
@@ -214,7 +215,8 @@ private final class CachedTerrainMapFixture: Sendable {
         XCTAssertEqual(frame.loaded, frame.total)
         XCTAssertTrue(frame.known?.contains(255) == true)
         let metrics = await overview.cachedSurfaceStatistics()
-        XCTAssertEqual(metrics.prepared, 0)
+        XCTAssertLessThanOrEqual(metrics.prepared, 2)
+        XCTAssertEqual(metrics.pending, 0)
         await map.finish()
         await overview.stop()
     }

@@ -1,0 +1,349 @@
+{
+  "date": "2026-11-06",
+  "scope": [
+    "RAILS06-01",
+    "RAILS06-03"
+  ],
+  "status": "passed",
+  "regression": {
+    "expected_tiles": 160,
+    "received_tiles": 127,
+    "index_received": false,
+    "failed_tests": 1,
+    "assertion_failures": 129
+  },
+  "runs": {
+    "regression": {
+      "run": "20261106T153002.904232Z-0cc134",
+      "retained_by_runner": false,
+      "command": "RAILS06: reproduce loss of atlas index and tile events",
+      "pid": 2457,
+      "pid_scope": "runner",
+      "status": "failed",
+      "source_sha256": "eedf96384e37c67dbf44e3f8b6831d36e0d6b1d923719d6498562d61a7a4a82f",
+      "sources_unchanged": true,
+      "summary_source": "tool output before runner pruning",
+      "tests": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "assertion_failures": 129
+      },
+      "step_command": [
+        "swift",
+        "test",
+        "--jobs",
+        "2",
+        "--package-path",
+        "<PROJECT>/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "AtlasTests\\.WorldAtlasProcessTests/testSlowConsumerReceivesTheIndexAndEveryPublishedTile"
+      ]
+    },
+    "process_debug": {
+      "run": "20261106T153010.277162Z-e38ac2",
+      "retained_by_runner": false,
+      "command": "RAILS06: atlas process delivery and lifetime",
+      "pid": 2457,
+      "pid_scope": "runner",
+      "status": "passed",
+      "source_sha256": "0cb1ec03ea906ea5c0fad75fa6818665d01bb2f5a8ac1aaa0a047698d1de1a9e",
+      "sources_unchanged": true,
+      "seconds": 27.413,
+      "summary_source": "tool output before runner pruning",
+      "tests": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0
+      },
+      "step_command": [
+        "swift",
+        "test",
+        "--jobs",
+        "2",
+        "--package-path",
+        "<PROJECT>/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "AtlasTests\\.WorldAtlasProcessTests"
+      ]
+    },
+    "interrupted_matrix": {
+      "run": "20261106T153037.957170Z-69acbe",
+      "retained_by_runner": false,
+      "command": "RAILS06: Atlas/AtlasCore Debug and Release, process ASan, quick",
+      "pid": 2457,
+      "pid_scope": "runner",
+      "status": "failed",
+      "source_sha256": "0cb1ec03ea906ea5c0fad75fa6818665d01bb2f5a8ac1aaa0a047698d1de1a9e",
+      "sources_unchanged": false,
+      "summary_source": "tool output before runner pruning",
+      "debug_tests": {
+        "passed": 59,
+        "failed": 0,
+        "skipped": 0
+      },
+      "release_failure": "A concurrent UI edit removed Modules/Shell/Sources/App/ModelStudyWorkspace.swift after the compiler input list was prepared",
+      "changed_source_count": 15
+    },
+    "final_matrix": {
+      "command": "RAILS06: final Atlas Debug/Release and process ASan",
+      "pid": 11254,
+      "status": "failed",
+      "source_sha256": "93cae14cb23c88556851a00f595aa45155e84dbefa00f2872dc7d469f6b31cec",
+      "sources_unchanged": true,
+      "seconds": 14.351,
+      "exit_code": 1,
+      "run": "20261106T155747.984707Z-277ea0",
+      "retained_by_runner": false,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasCoreTests|AtlasTests"
+          ],
+          "pid": 11275,
+          "status": "failed",
+          "seconds": 13.956,
+          "exit_code": 1
+        }
+      ],
+      "failure": "Before test execution, Shell compilation failed: PlayerEditing.swift still references dataAcceptanceID and dataAcceptanceTask removed by the concurrent DataEditorWork migration."
+    },
+    "shared_quick": {
+      "command": "editor-state cleanup: quick",
+      "pid": 11424,
+      "status": "passed",
+      "source_sha256": "675e67ece98be2a690ddd14e4bcbb139105769a689e6bf645f5cf4ffc0291558",
+      "sources_unchanged": true,
+      "seconds": 27.326,
+      "exit_code": 0,
+      "run": "20261106T160616.174769Z-3642b4",
+      "retained_by_runner": true,
+      "scope": "Shared runner result for the same source snapshot, including the atlas change",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "pid": 12401,
+          "status": "passed",
+          "seconds": 0.031,
+          "exit_code": 0
+        },
+        {
+          "name": "swift-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "pid": 12403,
+          "status": "passed",
+          "seconds": 5.724,
+          "exit_code": 0
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "pid": 12668,
+          "status": "passed",
+          "seconds": 5.83,
+          "exit_code": 0
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "pid": 12676,
+          "status": "passed",
+          "seconds": 0.115,
+          "exit_code": 0
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "pid": 12680,
+          "status": "passed",
+          "seconds": 15.422,
+          "exit_code": 0
+        }
+      ]
+    }
+  },
+  "files_sha256": {
+    "Modules/Features/Atlas/Sources/WorldAtlasProcess.swift": "7fee2f5b74ac0e58348faa07d888e47ac4fe894207bd3021d9568537edcc4be2",
+    "Modules/Features/Atlas/Tests/WorldAtlasProcessTests.swift": "26a513a063b57838e55c281a38ddc8fb8111d49754a9f35397f3b3d74bb51244",
+    "Modules/Features/Atlas/AGENTS.md": "09092605d13faadd66bb9dac849d3f4dbe8448b74dcd108264a63a7d5818be75"
+  },
+  "pending": [],
+  "final_checks": [
+    {
+      "command": "test Atlas AtlasCore",
+      "pid": 28706,
+      "status": "passed",
+      "seconds": 66.566,
+      "source_sha256": "3b66fc5b7d1954880089410173f954372849a4f5497601710b82fb6d6f332d0b",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261106T202017.444142Z-9b1e6a/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 28716,
+          "status": "passed",
+          "seconds": 66.299,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 59,
+            "passedTests": 59,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261106T202017.444142Z-9b1e6a/package-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test Atlas AtlasCore --configuration Release",
+      "pid": 29671,
+      "status": "passed",
+      "seconds": 185.82,
+      "source_sha256": "3b66fc5b7d1954880089410173f954372849a4f5497601710b82fb6d6f332d0b",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261106T202133.412738Z-9114ec/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 29681,
+          "status": "passed",
+          "seconds": 185.435,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 59,
+            "passedTests": 59,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261106T202133.412738Z-9114ec/package-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test WorldAtlasProcessTests --asan",
+      "pid": 30554,
+      "status": "passed",
+      "seconds": 112.604,
+      "source_sha256": "3b66fc5b7d1954880089410173f954372849a4f5497601710b82fb6d6f332d0b",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261106T202511.266903Z-35ddd9/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 30564,
+          "status": "passed",
+          "seconds": 112.306,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261106T202511.266903Z-35ddd9/package-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 27674,
+      "status": "passed",
+      "seconds": 30.608,
+      "source_sha256": "3b66fc5b7d1954880089410173f954372849a4f5497601710b82fb6d6f332d0b",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261106T201932.548079Z-d55661/run.json",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 27681,
+          "status": "passed",
+          "seconds": 0.037,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T201932.548079Z-d55661/repository-policy.log"
+        },
+        {
+          "name": "swift-format",
+          "pid": 27685,
+          "status": "passed",
+          "seconds": 6.903,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T201932.548079Z-d55661/swift-format.log"
+        },
+        {
+          "name": "architecture",
+          "pid": 27956,
+          "status": "passed",
+          "seconds": 6.152,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T201932.548079Z-d55661/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "pid": 27961,
+          "status": "passed",
+          "seconds": 0.128,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T201932.548079Z-d55661/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "pid": 27965,
+          "status": "passed",
+          "seconds": 17.193,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261106T201932.548079Z-d55661/tool-tests.log"
+        }
+      ]
+    }
+  ],
+  "final_source_sha256": "3b66fc5b7d1954880089410173f954372849a4f5497601710b82fb6d6f332d0b"
+}

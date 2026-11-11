@@ -1,0 +1,405 @@
+{
+  "date": "2026-11-06",
+  "status": "passed",
+  "scope": "Remove unreachable ModelStudy and third Workshop document; retain Root, Isolate and Jigsaw ownership, replacement and save behavior.",
+  "snapshot": {
+    "files": {
+      "Modules/Features/Analysis/Composition/ProjectionPanel.swift": "7ab002fba359f41d00d5eb0e17308a2259cf6752a17ad1eeebedb18e9e74897a",
+      "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "37dbd8208722495a4d95d374b36286a1d275e5d53d807b27b68ba0bc3ccdc98a",
+      "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "aa806011370dee6660d9b8a4b9a374ccc2d056cff2a1df9865784c44fbd3a12a",
+      "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "47efb85372935b962e08f99f2f681df5ae23b33ca5694903387941afbac050aa",
+      "Modules/Shell/AGENTS.md": "dc110b6eab968cae161d3d8e2348949687a71424c78d70793a0ca2db3df1d058",
+      "Modules/Shell/Sources/App/DocumentSession.swift": "923431f2250822d8979bbcf5e8f069f917ffb5807f61ad627504759f6d29f378",
+      "Modules/Shell/Sources/App/InspectedInstance.swift": "c2051efc34fae028005f55efef4e7ab2a01800827136283d3edb7ae2c63ecbc6",
+      "Modules/Shell/Sources/App/ModelStudyWorkspace.swift": null,
+      "Modules/Shell/Sources/App/SceneIsolation.swift": "0631c68e40a57032192b46a279ef9a4a087ef0415188908ffc86f71098ad147b",
+      "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "3f3b46fc3dca12ba18c5fab4694bddb0ab5c8edd9d427052a1b2e7b7c9067c38",
+      "Modules/Shell/Sources/App/WorkspaceView.swift": "f2b4aebfc726e9a6cb3fabd15d85971a10d85d2cd14357581e163afd124e00b7",
+      "Modules/Shell/Tests/ApplicationExitTests.swift": "fd49b806687361fad274cbbc23d29b337c1cbb6cb71ccba7b5ff3ec17beefa71",
+      "Modules/Shell/Tests/DataScenarioBoundaryTests.swift": "b18f2def905f155112cf3f0be9c0335575c7501a39732bfdf9d20bfa8942ee5a",
+      "Modules/Shell/Tests/DirectEditingExperienceTests.swift": "1d55900596da69f4dc071b22b455ac6b7c9254594427766b3f414694e4b262bc",
+      "Modules/Shell/Tests/EditorFeedbackTests.swift": "3a3980e2582b64babd56b07e5e614fd2f7396c84a875d3000545415a96124aed",
+      "Modules/Shell/Tests/IndividualWorkflowTests.swift": "a5c365e8e6ab0bddea7c89ef9ff15801ad28c0550389732e99975f16280bedd4",
+      "Modules/Shell/Tests/InspectorInstanceTests.swift": "c72b67bef3c183f20b4572841effdb1b1a7e5972005d310babaefdb48b4e7957",
+      "Modules/Shell/Tests/InterfaceTests.swift": "9a5fb7b072b32db812be48fdeb15dec8c985d0730622eb564adda680e24a963a",
+      "Modules/Shell/Tests/InventoryItemWorkflowTests.swift": "45dcbd0901ec493d0afdbbe848c2b9924a75cd4ed32fc9dbdf18db9ea975f3af",
+      "Modules/Shell/Tests/IsolateIndependenceTests.swift": "844c74bcc53601ea957290c269b361360ed5c1bbfcdcad4a6b8028ee94a4eaa6",
+      "Modules/Shell/Tests/IsolateWorkspaceTests.swift": "392d56c1629a8015b47d157fefb24f0e9d4ddf7d57d8683f950292b882bb6249",
+      "Modules/Shell/Tests/IsolatedStructureTests.swift": "5d60ae0fbe897da757add84f74171f06f99448b10473f718af1d832ce6ed3d70",
+      "Modules/Shell/Tests/JigsawRoomTests.swift": "6623282374a6a6f95cfd9fad8fd51b636144d1f3be3a81f1ae71faa3399f93ee",
+      "Modules/Shell/Tests/ModelPlaybackControlsTests.swift": "a02c34a1307aadd68ec87ed378e3a372d14489a5a28ccb3466aec68d4a1396b0",
+      "Modules/Shell/Tests/PlacementIsolationTests.swift": "958af9847c302a3b498aacde0abe210f887998d483dc011dbd487da1f8bccb36",
+      "Modules/Shell/Tests/RenderMaterialMeasurementsTests.swift": null,
+      "Modules/Shell/Tests/ResourceReuseTests.swift": "9f4114f98558be964aef380dd3139d71f4f96dac88bc7fa7c3ffb1e6fa944c7c",
+      "Modules/Shell/Tests/SceneEditingRegressionTests.swift": "7eef21118b11df4ab2b3106f1eac58dd2a06aee53073d944ccec44f2266c71cf",
+      "Modules/Shell/Tests/SessionOwnershipTests.swift": "47a9c7d6956d8fe86a20519216084f041fb0e3ae4a45bccc999dff295a5f031e",
+      "Modules/Shell/Tests/WeekendReviewTests.swift": "9c467112863fdcda3219322292a19edc7524a0b6f22aba6fe933b71d0602fa88",
+      "Modules/Shell/Tests/WorkshopReplacementTests.swift": "24d7955404f7f1fcb498e16957f83decc72048640272bbcba3ac7deff0e0ff70",
+      "Modules/Shell/Tests/WorkshopTerrainActivityTests.swift": "6a842fd84b02c2d4447d01c25f6ca6ed6de136de3ab3286f7686bdfbe8e8317c",
+      "Modules/Shell/Tests/WorkspaceContextTests.swift": "849c3d0c1d0b677dcf9f1b7ecbc7d05f0374407cf92cbb2eddc2a6cc2c0cc81c",
+      "Modules/Shell/Tests/WorkspaceNavigationTests.swift": "f9c7e568aeea38c7666addec6a6d460a7566dc0b7e806b1464c4928695c86ec5",
+      "Modules/Shell/Tests/WorkspaceOwnerContractTests.swift": "58fc37c59f1a64f6ecc9eea53050d7f698d254757569a1c032ef6ab294db2701",
+      "docs/decisions/0441-current-workspace-routes.md": "d80dd4fd3f9e53762fe961c74e7d4a28e24d63c0ca16e82473634fbd87cda0ee",
+      "docs/product/data-and-individual.md": "ea843ee9404ac0924cb9168e13ee6c39df56f7e9bfca0e13439caafce6a22cf0"
+    },
+    "sha256": "e63f2c706b6dae076230703ef0a86f244e42bc514022fbfe81f4138706ffff62"
+  },
+  "removed": [
+    "Modules/Shell/Sources/App/ModelStudyWorkspace.swift",
+    "Modules/Shell/Tests/RenderMaterialMeasurementsTests.swift"
+  ],
+  "local_checks": {
+    "swift_format_31_files": "passed",
+    "diff_check": "passed",
+    "removed_api_references": "none in Modules and tools",
+    "swift_format_32_files": "passed via final quick"
+  },
+  "retry_reason": "The first build found saveCurrentPlayer still using removed dataAcceptance fields after the concurrent DataEditorWork migration; its call now uses the shared owner and cancellation ticket.",
+  "initial_build": {
+    "status": "failed",
+    "pid": 11109,
+    "source_sha256": "93cae14cb23c88556851a00f595aa45155e84dbefa00f2872dc7d469f6b31cec",
+    "head": "0bfdc169c374ecaee357abc4fc364ae175535bd1",
+    "sources_unchanged": true,
+    "exit_code": 65,
+    "steps": [
+      {
+        "name": "debug-tests",
+        "command": "xcodebuild -jobs 2 -quiet -project <PROJECT>/Structura.xcodeproj -scheme Structura -destination platform=macOS,arch=arm64 -configuration Debug -derivedDataPath <PROJECT>/build/dev/derived/debug CODE_SIGNING_ALLOWED=NO -resultBundlePath <PROJECT>/build/dev/runs/20261106T155704.329881Z-af25a9/debug.xcresult -only-testing:StructuraTests/ApplicationExitTests -only-testing:StructuraTests/DataScenarioBoundaryTests -only-testing:StructuraTests/DirectEditingExperienceTests -only-testing:StructuraTests/EditorFeedbackTests -only-testing:StructuraTests/IndividualWorkflowTests -only-testing:StructuraTests/InspectorInstanceTests -only-testing:StructuraTests/InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate -only-testing:StructuraTests/InterfaceTests/testSavedFilesStayAvailableWithoutToolbarButtonsAfterPartialSave -only-testing:StructuraTests/InterfaceTests/testScopedSaveAndCombinedDraftReviewFitWithoutAWindow -only-testing:StructuraTests/InventoryItemWorkflowTests -only-testing:StructuraTests/IsolateIndependenceTests -only-testing:StructuraTests/IsolateWorkspaceTests -only-testing:StructuraTests/IsolatedStructureTests -only-testing:StructuraTests/JigsawRoomTests -only-testing:StructuraTests/ModelPlaybackControlsTests -only-testing:StructuraTests/PlacementIsolationTests -only-testing:StructuraTests/RenderContractCaptureTests/testCacheCreatedBeforeSharedShaderContractIsAccepted -only-testing:StructuraTests/ResourceReuseTests -only-testing:StructuraTests/SceneEditingRegressionTests -only-testing:StructuraTests/SessionOwnershipTests -only-testing:StructuraTests/WeekendReviewTests -only-testing:StructuraTests/WorkshopReplacementTests -only-testing:StructuraTests/WorkshopTerrainActivityTests -only-testing:StructuraTests/WorkspaceContextTests -only-testing:StructuraTests/WorkspaceNavigationTests -only-testing:StructuraTests/WorkspaceOwnerContractTests test",
+        "pid": 11117,
+        "seconds": 5.508,
+        "exit_code": 65,
+        "log": "<PROJECT>/build/dev/runs/20261106T155704.329881Z-af25a9/debug-tests.log",
+        "tests": {
+          "result": "unknown",
+          "totalTestCount": 0,
+          "passedTests": 0,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      }
+    ]
+  },
+  "debug_attempt": {
+    "status": "failed",
+    "pid": 12040,
+    "head": "0bfdc169c374ecaee357abc4fc364ae175535bd1",
+    "source_sha256": "e53d8943c929b74a5a1d442d0785b96addfcf1c2fc772f0aa2cf573a92cd9417",
+    "sources_unchanged": true,
+    "changed_sources": null,
+    "seconds": 126.242,
+    "directory": "<PROJECT>/build/dev/runs/20261106T162525.286430Z-47c567",
+    "steps": [
+      {
+        "name": "debug-tests",
+        "command": "xcodebuild -jobs 2 -quiet -project <PROJECT>/Structura.xcodeproj -scheme Structura -destination platform=macOS,arch=arm64 -configuration Debug -derivedDataPath <PROJECT>/build/dev/derived/debug CODE_SIGNING_ALLOWED=NO -resultBundlePath <PROJECT>/build/dev/runs/20261106T162525.286430Z-47c567/debug.xcresult -only-testing:StructuraTests/ApplicationExitTests -only-testing:StructuraTests/DataEntryBoundaryTests -only-testing:StructuraTests/DataScenarioBoundaryTests -only-testing:StructuraTests/DirectEditingExperienceTests -only-testing:StructuraTests/EditorFeedbackTests -only-testing:StructuraTests/IndividualWorkflowTests -only-testing:StructuraTests/InspectorInstanceTests -only-testing:StructuraTests/InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate -only-testing:StructuraTests/InterfaceTests/testSavedFilesStayAvailableWithoutToolbarButtonsAfterPartialSave -only-testing:StructuraTests/InterfaceTests/testScopedSaveAndCombinedDraftReviewFitWithoutAWindow -only-testing:StructuraTests/InventoryItemWorkflowTests -only-testing:StructuraTests/IsolateIndependenceTests -only-testing:StructuraTests/IsolateWorkspaceTests -only-testing:StructuraTests/IsolatedStructureTests -only-testing:StructuraTests/JigsawRoomTests -only-testing:StructuraTests/ModelPlaybackControlsTests -only-testing:StructuraTests/PlacementIsolationTests -only-testing:StructuraTests/RenderContractCaptureTests/testCacheCreatedBeforeSharedShaderContractIsAccepted -only-testing:StructuraTests/ResourceReuseTests -only-testing:StructuraTests/SceneEditingRegressionTests -only-testing:StructuraTests/SessionOwnershipTests -only-testing:StructuraTests/WeekendReviewTests -only-testing:StructuraTests/WorkshopReplacementTests -only-testing:StructuraTests/WorkshopTerrainActivityTests -only-testing:StructuraTests/WorkspaceContextTests -only-testing:StructuraTests/WorkspaceNavigationTests -only-testing:StructuraTests/WorkspaceOwnerContractTests test",
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261106T162525.286430Z-47c567/debug-tests.log",
+        "storage": {
+          "free_bytes": 266776682496,
+          "build_bytes": 12719603712,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 16018,
+        "seconds": 125.838,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 184,
+          "passedTests": 173,
+          "failedTests": 11,
+          "skippedTests": 0,
+          "failed_cases": [
+            "InventoryItemWorkflowTests/testChestItemCopyUsesTheUnappliedDraftPlacesAndUndoesWithoutChangingTheChest()",
+            "WeekendReviewTests/testHeaderUsesTheSharedStaticHeadAndPortraitUsesFullResolution()",
+            "SceneEditingRegressionTests/testIsolatedBuildingChangesOnlyItsOwnDocumentAndReturningPreservesUndo()",
+            "IsolatedStructureTests/testIsolatingAnUnsavedMainStructurePreservesItsSourceAndReturnAddress()",
+            "JigsawRoomTests/testJigsawKeepsItsSourceAndIsolateIndependentAcrossTwentyReturns()",
+            "PlacementIsolationTests/testLateStructurePlacementCannotExitANewerSourceModeOrDiscardTheWorldsPreview()",
+            "DirectEditingExperienceTests/testNewStructureBuildsTenBlocksWithoutApplyAndKeepsUndoSaveAndReopen()",
+            "DirectEditingExperienceTests/testNewStructureHoverAndPaintReachBothSidesOfAxesAndDistantChunks()",
+            "SceneEditingRegressionTests/testPlacementNeverCombinesThePreviousSelectionWithTheNewGhost()",
+            "DirectEditingExperienceTests/testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo()",
+            "InterfaceTests/testSavedFilesStayAvailableWithoutToolbarButtonsAfterPartialSave()"
+          ]
+        }
+      }
+    ]
+  },
+  "debug_result_bundle_removed": true,
+  "retry_changes": [
+    "Choose global immediate Apply explicitly in direct painting tests.",
+    "Verify Escape returns to Select before leaving the room; a child editor remains Isolate.",
+    "Verify a room retains its placement preview on Return; cancel it explicitly before Undo.",
+    "Accept an immediately prepared placement overlay only at the new proposal extent.",
+    "Check portrait resolution scales from 64 to 192 while allowing transparent-edge cropping.",
+    "Distinguish the Changed files explanation from a toolbar action.",
+    "Cancel delayed NBT preview when opening item template fields; busy form contexts do not restart it.",
+    "Undo compares the chest NBT with its exact accepted baseline, including automatically created default block-entity fields."
+  ],
+  "debug_retry": {
+    "status": "failed",
+    "pid": 17058,
+    "head": "0bfdc169c374ecaee357abc4fc364ae175535bd1",
+    "source_sha256": "cb98dd304bba5fc76f1fefa3bc23c614785c538bee894783cb2b4946e5a80ac0",
+    "sources_unchanged": true,
+    "changed_sources": null,
+    "seconds": 71.653,
+    "directory": "<PROJECT>/build/dev/runs/20261106T164133.278960Z-118971",
+    "steps": [
+      {
+        "name": "debug-tests",
+        "command": "xcodebuild -jobs 2 -quiet -project <PROJECT>/Structura.xcodeproj -scheme Structura -destination platform=macOS,arch=arm64 -configuration Debug -derivedDataPath <PROJECT>/build/dev/derived/debug CODE_SIGNING_ALLOWED=NO -resultBundlePath <PROJECT>/build/dev/runs/20261106T164133.278960Z-118971/debug.xcresult -only-testing:StructuraTests/DataEntryBoundaryTests -only-testing:StructuraTests/DataScenarioBoundaryTests -only-testing:StructuraTests/DirectEditingExperienceTests/testNewStructureBuildsTenBlocksWithoutApplyAndKeepsUndoSaveAndReopen -only-testing:StructuraTests/DirectEditingExperienceTests/testNewStructureHoverAndPaintReachBothSidesOfAxesAndDistantChunks -only-testing:StructuraTests/DirectEditingExperienceTests/testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo -only-testing:StructuraTests/InterfaceTests/testSavedFilesStayAvailableWithoutToolbarButtonsAfterPartialSave -only-testing:StructuraTests/InventoryItemWorkflowTests/testChestItemCopyUsesTheUnappliedDraftPlacesAndUndoesWithoutChangingTheChest -only-testing:StructuraTests/IsolatedStructureTests/testIsolatingAnUnsavedMainStructurePreservesItsSourceAndReturnAddress -only-testing:StructuraTests/JigsawRoomTests/testJigsawKeepsItsSourceAndIsolateIndependentAcrossTwentyReturns -only-testing:StructuraTests/PlacementIsolationTests/testLateStructurePlacementCannotExitANewerSourceModeOrDiscardTheWorldsPreview -only-testing:StructuraTests/SceneEditingRegressionTests/testIsolatedBuildingChangesOnlyItsOwnDocumentAndReturningPreservesUndo -only-testing:StructuraTests/SceneEditingRegressionTests/testPlacementNeverCombinesThePreviousSelectionWithTheNewGhost -only-testing:StructuraTests/SessionOwnershipTests -only-testing:StructuraTests/WeekendReviewTests/testHeaderUsesTheSharedStaticHeadAndPortraitUsesFullResolution test",
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261106T164133.278960Z-118971/debug-tests.log",
+        "storage": {
+          "free_bytes": 266714124288,
+          "build_bytes": 12616654848,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 19572,
+        "seconds": 71.254,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 32,
+          "passedTests": 31,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "failed_cases": [
+            "DirectEditingExperienceTests/testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo()"
+          ]
+        }
+      }
+    ],
+    "assertion": {
+      "case": "DirectEditingExperienceTests.testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo()",
+      "location": "file://<PROJECT>/Modules/Shell/Tests/DirectEditingExperienceTests.swift#EndingLineNumber=171&StartingLineNumber=171",
+      "message": "XCTAssertTrue failed"
+    },
+    "result_bundle_removed": true
+  },
+  "final_validation": {
+    "command": "workspace cleanup: exact chest Undo; targeted Release and quick",
+    "pid": 19703,
+    "head": "0bfdc169c374ecaee357abc4fc364ae175535bd1",
+    "source_sha256": "22529946d2586186a3d70878eed963c22777425434a9c821e981502f3b05a37c",
+    "sources_unchanged": true,
+    "seconds": 238.346,
+    "directory": "<PROJECT>/build/dev/runs/20261106T164325.736496Z-7e9195",
+    "exit_code": 0,
+    "steps": [
+      {
+        "name": "debug-tests",
+        "command": "xcodebuild -jobs 2 -quiet -project <PROJECT>/Structura.xcodeproj -scheme Structura -destination platform=macOS,arch=arm64 -configuration Debug -derivedDataPath <PROJECT>/build/dev/derived/debug CODE_SIGNING_ALLOWED=NO -resultBundlePath <PROJECT>/build/dev/runs/20261106T164325.736496Z-7e9195/debug.xcresult -only-testing:StructuraTests/DirectEditingExperienceTests/testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo test",
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261106T164325.736496Z-7e9195/debug-tests.log",
+        "storage": {
+          "free_bytes": 266634768384,
+          "build_bytes": 12692869120,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 19709,
+        "seconds": 13.15,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261106T164325.736496Z-7e9195/debug.xcresult"
+      },
+      {
+        "name": "release-tests",
+        "command": "xcodebuild -jobs 2 -quiet -project <PROJECT>/Structura.xcodeproj -scheme Structura -destination platform=macOS,arch=arm64 -configuration Release -derivedDataPath <PROJECT>/build/dev/derived/release CODE_SIGNING_ALLOWED=NO ENABLE_TESTABILITY=YES -resultBundlePath <PROJECT>/build/dev/runs/20261106T164325.736496Z-7e9195/release.xcresult -only-testing:StructuraTests/ApplicationExitTests -only-testing:StructuraTests/DataEntryBoundaryTests -only-testing:StructuraTests/DataScenarioBoundaryTests -only-testing:StructuraTests/DirectEditingExperienceTests -only-testing:StructuraTests/EditorFeedbackTests -only-testing:StructuraTests/EntitySelectionTests -only-testing:StructuraTests/IndividualWorkflowTests -only-testing:StructuraTests/InspectorInstanceTests -only-testing:StructuraTests/InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate -only-testing:StructuraTests/InterfaceTests/testSavedFilesStayAvailableWithoutToolbarButtonsAfterPartialSave -only-testing:StructuraTests/InterfaceTests/testScopedSaveAndCombinedDraftReviewFitWithoutAWindow -only-testing:StructuraTests/InventoryItemWorkflowTests -only-testing:StructuraTests/IsolateIndependenceTests -only-testing:StructuraTests/IsolateWorkspaceTests -only-testing:StructuraTests/IsolatedStructureTests -only-testing:StructuraTests/JigsawRoomTests -only-testing:StructuraTests/ModelInspectionTests -only-testing:StructuraTests/ModelPlaybackControlsTests -only-testing:StructuraTests/PlacementIsolationTests -only-testing:StructuraTests/PreparedRenderModelTests -only-testing:StructuraTests/RenderContractCaptureTests -only-testing:StructuraTests/ResourceReuseTests -only-testing:StructuraTests/SceneEditingRegressionTests -only-testing:StructuraTests/SessionOwnershipTests -only-testing:StructuraTests/WeekendReviewTests -only-testing:StructuraTests/WorkshopReplacementTests -only-testing:StructuraTests/WorkshopTerrainActivityTests -only-testing:StructuraTests/WorkspaceContextTests -only-testing:StructuraTests/WorkspaceNavigationTests -only-testing:StructuraTests/WorkspaceOwnerContractTests test",
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261106T164325.736496Z-7e9195/release-tests.log",
+        "storage": {
+          "free_bytes": 266633453568,
+          "build_bytes": 12693426176,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 19752,
+        "seconds": 196.469,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 207,
+          "passedTests": 207,
+          "failedTests": 0,
+          "skippedTests": 0
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261106T164325.736496Z-7e9195/release.xcresult"
+      },
+      {
+        "name": "quick-repository-policy",
+        "command": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 <PROJECT>/tools/repository_policy.py",
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261106T164325.736496Z-7e9195/quick-repository-policy.log",
+        "pid": 19962,
+        "seconds": 0.034,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "quick-swift-format",
+        "command": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 <PROJECT>/tools/check-format.py",
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261106T164325.736496Z-7e9195/quick-swift-format.log",
+        "pid": 19964,
+        "seconds": 6.005,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "quick-architecture",
+        "command": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 <PROJECT>/tools/check-architecture.py",
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261106T164325.736496Z-7e9195/quick-architecture.log",
+        "pid": 20229,
+        "seconds": 6.223,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "quick-module-map",
+        "command": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 <PROJECT>/tools/agent-map.py --check",
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261106T164325.736496Z-7e9195/quick-module-map.log",
+        "pid": 20231,
+        "seconds": 0.186,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "quick-tool-tests",
+        "command": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 -m unittest discover -s <PROJECT>/tools -p 'test_*.py'",
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261106T164325.736496Z-7e9195/quick-tool-tests.log",
+        "pid": 20233,
+        "seconds": 15.844,
+        "exit_code": 0,
+        "tests": null
+      }
+    ]
+  },
+  "verification_summary": {
+    "initial_debug": {
+      "passed": 173,
+      "total": 184
+    },
+    "debug_retry": {
+      "passed": 31,
+      "total": 32
+    },
+    "last_debug_retry": {
+      "passed": 1,
+      "total": 1
+    },
+    "all_initial_debug_failures_passed_after_fixes": true,
+    "release": {
+      "passed": 207,
+      "total": 207
+    },
+    "quick": "all five checks passed",
+    "cleanup_scope_unchanged": true
+  },
+  "retention": "Both failed result bundles were removed after compact failure extraction; the runner removed successful Debug/Release bundles and keeps five service reports.",
+  "initial_failure_locations": [
+    {
+      "case": "DirectEditingExperienceTests.testNewStructureBuildsTenBlocksWithoutApplyAndKeepsUndoSaveAndReopen()",
+      "locations": [
+        "Modules/Shell/Tests/DirectEditingExperienceTests.swift:49",
+        "Modules/Shell/Tests/DirectEditingExperienceTests.swift:324",
+        "Modules/Shell/Tests/DirectEditingExperienceTests.swift:52",
+        "Modules/Shell/Tests/DirectEditingExperienceTests.swift:53",
+        "Modules/Features/Editing/Sources/EditingSaving.swift:65"
+      ],
+      "first_failure": "XCTAssertTrue failed"
+    },
+    {
+      "case": "DirectEditingExperienceTests.testNewStructureHoverAndPaintReachBothSidesOfAxesAndDistantChunks()",
+      "locations": [
+        "Modules/Shell/Tests/DirectEditingExperienceTests.swift:324",
+        "Modules/Shell/Tests/DirectEditingExperienceTests.swift:96",
+        "Modules/Shell/Tests/DirectEditingExperienceTests.swift:99",
+        "Modules/Engine/Document/Sources/WorldDocument.swift:91"
+      ],
+      "first_failure": "XCTAssertNil failed: \"edit(Voxel.RegionEdit(selection: WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: -33,"
+    },
+    {
+      "case": "DirectEditingExperienceTests.testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo()",
+      "locations": [
+        "Modules/Shell/Tests/DirectEditingExperienceTests.swift:324",
+        "Modules/Shell/Tests/DirectEditingExperienceTests.swift:141"
+      ],
+      "first_failure": "XCTAssertNil failed: \"edit(Voxel.RegionEdit(selection: WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 3, y"
+    },
+    {
+      "case": "InterfaceTests.testSavedFilesStayAvailableWithoutToolbarButtonsAfterPartialSave()",
+      "locations": [
+        "Modules/Shell/Tests/InterfaceTests.swift:2537"
+      ],
+      "first_failure": "XCTAssertFalse failed"
+    },
+    {
+      "case": "InventoryItemWorkflowTests.testChestItemCopyUsesTheUnappliedDraftPlacesAndUndoesWithoutChangingTheChest()",
+      "locations": [
+        "Modules/Shell/Tests/InventoryItemWorkflowTests.swift:120",
+        "Modules/Shell/Tests/InventoryItemWorkflowTests.swift:130",
+        "Modules/Shell/Tests/InventoryItemWorkflowTests.swift:134"
+      ],
+      "first_failure": "XCTAssertNil failed: \"edit(Voxel.RegionEdit(selection: WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 5, y"
+    },
+    {
+      "case": "IsolatedStructureTests.testIsolatingAnUnsavedMainStructurePreservesItsSourceAndReturnAddress()",
+      "locations": [
+        "Modules/Shell/Tests/IsolatedStructureTests.swift:58"
+      ],
+      "first_failure": "XCTAssertNil failed: \"Shell.DocumentSession\""
+    },
+    {
+      "case": "JigsawRoomTests.testJigsawKeepsItsSourceAndIsolateIndependentAcrossTwentyReturns()",
+      "locations": [
+        "Modules/Shell/Tests/JigsawRoomTests.swift:150"
+      ],
+      "first_failure": "XCTAssertTrue failed"
+    },
+    {
+      "case": "PlacementIsolationTests.testLateStructurePlacementCannotExitANewerSourceModeOrDiscardTheWorldsPreview()",
+      "locations": [
+        "Modules/Shell/Tests/PlacementIsolationTests.swift:227"
+      ],
+      "first_failure": "XCTAssertEqual failed: (\"Optional(Shell.WorkspaceEditorMode.isolate)\") is not equal to (\"Optional(Shell.WorkspaceEditorM"
+    },
+    {
+      "case": "SceneEditingRegressionTests.testIsolatedBuildingChangesOnlyItsOwnDocumentAndReturningPreservesUndo()",
+      "locations": [
+        "Modules/Shell/Tests/SceneEditingRegressionTests.swift:590",
+        "Modules/Shell/Tests/SceneEditingRegressionTests.swift:597"
+      ],
+      "first_failure": "XCTAssertNil failed: \"placement(Document.PlacementPlan(contentID: local-id-ec9856390191, clipboard: World"
+    },
+    {
+      "case": "SceneEditingRegressionTests.testPlacementNeverCombinesThePreviousSelectionWithTheNewGhost()",
+      "locations": [
+        "Modules/Shell/Tests/SceneEditingRegressionTests.swift:307"
+      ],
+      "first_failure": "XCTAssertNil failed: \"SelectionOverlay(selection: WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 2, y: 1, "
+    },
+    {
+      "case": "WeekendReviewTests.testHeaderUsesTheSharedStaticHeadAndPortraitUsesFullResolution()",
+      "locations": [
+        "Modules/Shell/Tests/WeekendReviewTests.swift:34",
+        "Modules/Shell/Tests/WeekendReviewTests.swift:35"
+      ],
+      "first_failure": "XCTAssertEqual failed: (\"188\") is not equal to (\"192\")"
+    }
+  ]
+}

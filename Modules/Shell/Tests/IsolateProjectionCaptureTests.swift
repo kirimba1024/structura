@@ -1,7 +1,6 @@
 import Analysis
 import AppKit
 import Assets
-import CoreText
 import Diagnostics
 import Document
 import Editing
@@ -28,7 +27,6 @@ import XCTest
         let materials = try await Task.detached { try TestResources.materials() }.value
         let folder = try captures
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        if let font = PixelUI.bundle.url(forResource: "Monocraft", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil) }
         for height in [CGFloat(480), 900] {
             let layered = try makeProjection(value: shape(SIMD3(5, 5, 5)), materials: materials)
             let host = panel(layered, height: height)

@@ -74,9 +74,9 @@ final class WikiSchemaTests: XCTestCase {
     func testVariantCannotOverflowTheMainFactsEvenWhenBothListsFitSeparately() throws {
         let manifest = try XCTUnwrap(WikiManifest.bundled(clientVersion: "1.21.1"))
         let value = try article { raw in
-            raw["keyFacts"] = (0..<6).map { ["id": "fact-\($0)","title": "Fixture","value": ["text": "Fixture"],"sourceRefs": [0]] as [String:Any] }
-            var variants = raw["variantFacts"] as! [[String:Any]]
-            variants[0]["facts"] = [["id": "extra","title": "Extra","value": ["text": "Fixture"],"sourceRefs": [0]]]
+            raw["keyFacts"] = (0..<6).map { ["id": "fact-\($0)", "title": "Fixture", "value": ["text": "Fixture"], "sourceRefs": [0]] as [String: Any] }
+            var variants = raw["variantFacts"] as! [[String: Any]]
+            variants[0]["facts"] = [["id": "extra", "title": "Extra", "value": ["text": "Fixture"], "sourceRefs": [0]]]
             raw["variantFacts"] = variants
         }
         XCTAssertThrowsError(try value.validate(in: manifest))
@@ -84,7 +84,7 @@ final class WikiSchemaTests: XCTestCase {
 
     func testDynamicRecipeKeepsItsReasonWithoutAnInventedGridOrResult() throws {
         let value = try article {
-            var variants = $0["variantFacts"] as! [[String:Any]]
+            var variants = $0["variantFacts"] as! [[String: Any]]
             variants[0]["recipeRefs"] = [] as [String]
             $0["variantFacts"] = variants
             $0["recipes"] = [

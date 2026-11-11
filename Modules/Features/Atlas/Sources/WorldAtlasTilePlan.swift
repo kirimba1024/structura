@@ -54,8 +54,7 @@ package struct WorldAtlasTilePlan: Sendable {
         let preferred = levels.first(where: { !visible($0).isEmpty }) ?? desired
         let selected = levels.first { $0 >= preferred && !visible($0).isEmpty && visible($0).count <= 64 } ?? preferred
         level = selected
-        keys = Array(visible(selected).prefix(64))
-        let coarse = groups.keys.filter { $0 > selected }.sorted().first { !visible($0).isEmpty && visible($0).count <= 64 }
-        fallback = coarse.map { Array(visible($0).prefix(64)) } ?? []
+        keys = Array(visible(selected).prefix(48))
+        fallback = Array(groups.keys.filter { $0 > selected }.sorted(by: >).flatMap { visible($0) }.prefix(64 - keys.count))
     }
 }

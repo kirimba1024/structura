@@ -1,5 +1,5 @@
-import WorldModel
 import Foundation
+import WorldModel
 
 package struct WorldWriteNotice: Sendable {
     package static let interval: TimeInterval = 300
@@ -13,34 +13,38 @@ package struct WorldWriteNotice: Sendable {
             + "If this copy is open in Minecraft or a server, close it before saving."
     }
 
-    package static func read(_ directory: WorldDirectory,position: SIMD3<Double>,now: Date = Date()) -> Self {
-        var candidates: Set<URL> = [directory.root.appendingPathComponent("level.dat"),directory.profileRoot.appendingPathComponent("level.dat")]
-        let x = Int(floor(position.x/16)),z = Int(floor(position.z/16))
-        for rx in floorDiv(x-TerrainRange.chunks,32)...floorDiv(x+TerrainRange.chunks,32) {
-            for rz in floorDiv(z-TerrainRange.chunks,32)...floorDiv(z+TerrainRange.chunks,32) {
-                for folder in ["region","entities","poi"] {
+    package static func read(_ directory: WorldDirectory, position: SIMD3<Double>, now: Date = Date()) -> Self {
+        var candidates: Set<URL> = [directory.root.appendingPathComponent("level.dat"), directory.profileRoot.appendingPathComponent("level.dat")]
+        let x = Int(floor(position.x / 16))
+        let z = Int(floor(position.z / 16))
+        for rx in floorDiv(x - TerrainRange.chunks, 32)...floorDiv(x + TerrainRange.chunks, 32) {
+            for rz in floorDiv(z - TerrainRange.chunks, 32)...floorDiv(z + TerrainRange.chunks, 32) {
+                for folder in ["region", "entities", "poi"] {
                     candidates.insert(directory.dimension.storage.appendingPathComponent("\(folder)/r.\(rx).\(rz).mca"))
                 }
             }
         }
-        var files: [URL] = [],issues: [FileReadIssue] = []
+        var files: [URL] = []
+        var issues: [FileReadIssue] = []
         for file in candidates.sorted(by: { $0.path < $1.path }) {
             do {
-                let values = try file.resourceValues(forKeys: [.isRegularFileKey,.contentModificationDateKey])
+                let values = try file.resourceValues(forKeys: [.isRegularFileKey, .contentModificationDateKey])
                 guard values.isRegularFile == true else { continue }
                 guard let date = values.contentModificationDate else {
-                    issues.append(FileReadIssue(file: file,message: "Unable to check the world file modification date")); continue
+                    issues.append(FileReadIssue(file: file, message: "Unable to check the world file modification date"))
+                    continue
                 }
                 if date >= now.addingTimeInterval(-interval) { files.append(file) }
-            } catch CocoaError.fileReadNoSuchFile { continue }
-            catch { issues.append(FileReadIssue(file: file,message: "Unable to check recent world writes: "+error.localizedDescription)) }
+            } catch CocoaError.fileReadNoSuchFile { continue } catch {
+                issues.append(FileReadIssue(file: file, message: "Unable to check recent world writes: " + error.localizedDescription))
+            }
         }
         let saveNotice: String?
         do {
-            let lease = try SaveLease(document: directory.root,isWorld: true)
+            let lease = try SaveLease(document: directory.root, isWorld: true)
             lease.release()
             saveNotice = nil
         } catch { saveNotice = error.localizedDescription }
-        return Self(files: files,issues: issues,saveNotice: saveNotice)
+        return Self(files: files, issues: issues, saveNotice: saveNotice)
     }
 }

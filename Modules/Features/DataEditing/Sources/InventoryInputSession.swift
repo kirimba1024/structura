@@ -1,18 +1,18 @@
-import Document
 import Concurrency
-import WorldModel
+import Document
 import Foundation
 import Observation
+import WorldModel
 
-@Observable @MainActor  package final class InventoryInputSession {
+@Observable @MainActor package final class InventoryInputSession {
     package init() {}
-    package struct Target: Hashable {
+    package struct Target: Hashable, Sendable {
         package let key: String
         package let path: [NBTPath.Component]
         package let dataVersion: Int
         package let equipment: Bool
-        package var name: String { NBTOutline.row(.compound([:]),path: equipment ? path : path+[.key(key)]).pathText+(equipment ? " · Equipment" : "") }
-        package init(key: String, path: [NBTPath.Component], dataVersion: Int,equipment: Bool = false) {
+        package var name: String { NBTOutline.row(.compound([:]), path: equipment ? path : path + [.key(key)]).pathText + (equipment ? " · Equipment" : "") }
+        package init(key: String, path: [NBTPath.Component], dataVersion: Int, equipment: Bool = false) {
             self.key = key
             self.path = path
             self.dataVersion = dataVersion
@@ -26,51 +26,69 @@ import Observation
     package var snapshot: [Target: InventorySlotSession.Snapshot] {
         editors.filter { $0.value.hasChanges }.mapValues(\.snapshot)
     }
+    package var inputBusy: Bool { editors.values.contains(where: \.busy) }
+    package var hasNavigation: Bool { editors.values.contains { $0.selected != 0 } }
+    package var historyState: [Target: InventorySlotSession.HistoryState] {
+        editors.filter { $0.value.hasChanges || $0.value.selected != 0 }.mapValues(\.historyState)
+    }
+    package func restoreHistory(_ values: [Target: InventorySlotSession.HistoryState]) {
+        discard()
+        for (target, value) in values {
+            editor(key: target.key, path: target.path, dataVersion: target.dataVersion, equipment: target.equipment).restoreHistory(value)
+        }
+    }
 
-    package func editor(key: String,path: [NBTPath.Component],dataVersion: Int,equipment: Bool = false) -> InventorySlotSession {
-        let target = Target(key: key,path: path,dataVersion: dataVersion,equipment: equipment)
+    package func editor(key: String, path: [NBTPath.Component], dataVersion: Int, equipment: Bool = false) -> InventorySlotSession {
+        let target = Target(key: key, path: path, dataVersion: dataVersion, equipment: equipment)
         if let editor = editors[target] { return editor }
-        let editor = InventorySlotSession(worker: Self.worker,equipment: equipment)
+        let editor = InventorySlotSession(worker: Self.worker, equipment: equipment)
         editor.changed = { [weak self] in self?.changed?() }
         editors[target] = editor
         return editor
     }
 
     package func restoreSelection(from source: InventoryInputSession) {
-        for (target,previous) in source.editors {
-            editor(key: target.key,path: target.path,dataVersion: target.dataVersion,equipment: target.equipment)
-                .choose(previous.selected,entries: [:])
+        for (target, previous) in source.editors {
+            editor(key: target.key, path: target.path, dataVersion: target.dataVersion, equipment: target.equipment)
+                .choose(previous.selected, entries: [:])
         }
     }
 
-    package func acceptAll(current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) async throws {
+    package func acceptAll(current: @escaping @MainActor () -> String, accept: @escaping @MainActor (String) -> Void) async throws {
         for target in editors.keys.sorted(by: { $0.name < $1.name }) {
             try Task.checkCancellation()
-            do { try await editors[target]?.waitForUpdate() }
-            catch is CancellationError { throw CancellationError() }
-            catch { throw WorldError.invalid(target.name+" · "+error.localizedDescription) }
+            do { try await editors[target]?.waitForUpdate() } catch is CancellationError { throw CancellationError() } catch {
+                throw WorldError.invalid(target.name + " · " + error.localizedDescription)
+            }
             try Task.checkCancellation()
         }
         var expected = current()
         for target in editors.keys.sorted(by: { $0.name < $1.name }) {
-            guard let editor = editors[target],editor.hasInputChanges else { continue }
+            guard let editor = editors[target], editor.hasInputChanges else { continue }
             try Task.checkCancellation()
             guard current() == expected else { throw WorldError.invalid("The inventory source changed; review it and try again.") }
-            editor.acceptInput(source: expected,key: target.key,path: target.path,dataVersion: target.dataVersion,acceptance: "",current: current,accept: { value in
-                guard current() == expected else { return }
-                accept(value)
-                expected = value
-            })
+            editor.acceptInput(
+                source: expected, key: target.key, path: target.path, dataVersion: target.dataVersion, acceptance: "", current: current,
+                accept: { value in
+                    guard current() == expected else { return }
+                    accept(value)
+                    expected = value
+                })
             await editor.waitUntilIdle()
             try Task.checkCancellation()
             guard current() == expected else { throw WorldError.invalid("The inventory source changed; review it and try again.") }
             guard !editor.hasInputChanges else {
-                throw WorldError.invalid(target.name+" · "+(editor.message.isEmpty ? "New input is waiting; review this slot and try again." : editor.message))
+                throw WorldError.invalid(
+                    target.name + " · " + (editor.message.isEmpty ? "New input is waiting; review this slot and try again." : editor.message))
             }
         }
         guard !hasChanges else { throw WorldError.invalid("New inventory input is waiting; review it and try again.") }
     }
 
     package func cancel() { for editor in editors.values { editor.cancel() } }
-    package func discard() { cancel(); editors = [:]; changed?() }
+    package func discard() {
+        cancel()
+        editors = [:]
+        changed?()
+    }
 }

@@ -14,14 +14,16 @@ extension SurfacePlacement {
         let doubleSlab = state.properties["type"] == "double" && (type == "minecraft:slab" || type == "minecraft:weathering_copper_slab")
         let retainsWater = state.properties["waterlogged"] != nil && explicit.properties["waterlogged"] == nil && !doubleSlab
         let connections = BlockDirection.horizontal.map(\.rawValue) + ["up", "shape"] + (JavaChestConnections.kinds.contains(state.name) ? ["type"] : [])
-        return BlockPattern.Entry(state: state, weight: 1, retainsWater: retainsWater,fixedConnections: Set(explicit.properties.keys).intersection(connections))
+        return BlockPattern.Entry(
+            state: state, weight: 1, retainsWater: retainsWater, fixedConnections: Set(explicit.properties.keys).intersection(connections))
     }
 
     package static func waterState(_ choice: BlockPattern.Entry, replacing source: BlockState, dataVersion: Int) throws -> BlockState {
         guard choice.retainsWater else { return choice.state }
         let target = choice.state
         let water = FluidKind.of(source) == 1
-        let restores = target.isAir && (source.properties["waterlogged"] == "true" || water && !["minecraft:water","minecraft:bubble_column"].contains(source.name))
+        let restores =
+            target.isAir && (source.properties["waterlogged"] == "true" || water && !["minecraft:water", "minecraft:bubble_column"].contains(source.name))
         let waterlogged = target.properties["waterlogged"]
         let adjustsWater = waterlogged == "true" || waterlogged == "false" && water
         guard restores || adjustsWater else { return target }

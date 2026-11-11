@@ -1,0 +1,211 @@
+{
+  "date": "2026-11-08",
+  "scope": "Preview: hover ready copy, click to pin, move with XYZ and rotate, Apply once, continue painting the same content. Copy/Paste, Import, Duplicate, Isolate, entities and attached objects use the shared placement path.",
+  "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "verification": [
+    {
+      "configuration": "Debug",
+      "command": "./dev test PinnedPlacementWorkflowTests PasteWorkflowTests StampPlacementTests CurrentPlacementTests PaintContentWorkflowTests ToolGestureCancellationTests EntityPlacementWorkflowTests EntityHeadControlTests EntityAttachmentWorkflowTests EntityGroupWorkflowTests PreparedEditWorkflowTests EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor PlacementBodyTests PlacementIsolationTests GestureCompletionTests StructureStrokePathTests GenerationWorkflowTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests WorkshopReplacementTests EditorInteractionHistoryTests PalettePlacementTests --configuration Debug",
+      "pid": 94934,
+      "report": "build/dev/runs/20261108T131652.842663Z-5c1eb7/run.json",
+      "source_sha256": "645ac7513c511faf56f467eda694b9ca389161dcec52e385d305e2d366235767",
+      "sources_unchanged": true,
+      "seconds": 76.37,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 94942,
+          "seconds": 31.864,
+          "log": "build/dev/runs/20261108T131652.842663Z-5c1eb7/package-tests.log",
+          "counts": {
+            "totalTestCount": 75,
+            "passedTests": 74,
+            "failedTests": 0,
+            "skippedTests": 1
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 95093,
+          "seconds": 44.19,
+          "log": "build/dev/runs/20261108T131652.842663Z-5c1eb7/tests.log",
+          "counts": {
+            "totalTestCount": 141,
+            "passedTests": 141,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    },
+    {
+      "configuration": "Release",
+      "command": "./dev test PinnedPlacementWorkflowTests PasteWorkflowTests StampPlacementTests CurrentPlacementTests PaintContentWorkflowTests ToolGestureCancellationTests EntityPlacementWorkflowTests EntityHeadControlTests EntityAttachmentWorkflowTests EntityGroupWorkflowTests PreparedEditWorkflowTests EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor PlacementBodyTests PlacementIsolationTests GestureCompletionTests StructureStrokePathTests StructureGenerationTests GenerationWorkflowTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests WorkshopReplacementTests EditorInteractionHistoryTests PalettePlacementTests --configuration Release",
+      "pid": 95320,
+      "report": "build/dev/runs/20261108T132000.556604Z-4d85cd/run.json",
+      "source_sha256": "ae39ac6fce237916fd1dafc02b32e7055eb619486ecd011901a53d20cdc5c5fb",
+      "sources_unchanged": true,
+      "seconds": 399.881,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 95328,
+          "seconds": 215.614,
+          "log": "build/dev/runs/20261108T132000.556604Z-4d85cd/package-tests.log",
+          "counts": {
+            "totalTestCount": 82,
+            "passedTests": 81,
+            "failedTests": 0,
+            "skippedTests": 1
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 96076,
+          "seconds": 183.885,
+          "log": "build/dev/runs/20261108T132000.556604Z-4d85cd/tests.log",
+          "counts": {
+            "totalTestCount": 141,
+            "passedTests": 141,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    }
+  ],
+  "verified_source_sha256": {
+    "Modules/Features/Editing/Sources/PlacementSession.swift": "ce08e5d00b8d8136cbb409fbb202844ecc2fe3b9002137bc1bdbd3339c178db9",
+    "Modules/Features/Editing/Sources/EditingStampStroke.swift": "3a95a61d1028fb5fcf9a474cfd96960b86a8c7f6bb76b0f3412e11ada0268abb",
+    "Modules/Features/Editing/Sources/EditingPlacement.swift": "c63758428d0c62aa3fb08567a8a5006369291e40f4aea729bda9a770d30f83b7",
+    "Modules/Features/Editing/Sources/BlockTransformSession.swift": "2735df8e4aa1728e2173ee10330963518783a60b6a451fa9aea074c150db9c2c",
+    "Modules/Features/Editing/Sources/EditingRotation.swift": "75cce2be734b367eeb928c7727fde7a0155e905d4694d17054bfdf36cccd24c4",
+    "Modules/Features/Editing/Sources/EditingEntityGroup.swift": "6fb58e94ad57018b6a56d0d1c95b32df2a0870a09c37b3ebdafe9958413769ca",
+    "Modules/Features/Editing/Composition/EntityTransformSession.swift": "6024073a94997d2b756660edeac95a62551c26c0922855356d8d332fd4fc7595",
+    "Modules/Engine/Document/Sources/EditProposal.swift": "a5026cba9a3be75ef119c8817afac6cce8fa0e889352a4e1c273f70cc4634bf8",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "cd098438f527726ca8bc8340dfff125038dc94a9013051cb6ddc5f07c26a3dfe",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "c5bd123608b02a15307a77181d8c7a72c18e589dc3674af439b99e6b5805f94a",
+    "Modules/Shell/Tests/PinnedPlacementWorkflowTests.swift": "72cc8f44d699f8ad33f7ad6cdb036fdf7c3beaa9f5befc98aa77df643a587c90",
+    "Modules/Shell/Tests/GestureCompletionTests.swift": "0cc6de76e89c8b0459919a536610ed5a85839dc9c31cc74e94dc47b02f50c2d3"
+  },
+  "runtime_sources_identical_between_configurations": true,
+  "other_snapshot_differences": [
+    "Modules/Shell/Tests/GenerationWorkflowTests.swift"
+  ],
+  "coverage": [
+    "All five PinnedPlacementWorkflowTests pass in Debug and Release.",
+    "Chest typed NBT, source bytes, fractional entity poses, passengers, fresh copy UUIDs, entity sets, attachment facing and item roll.",
+    "Save and Undo available immediately after Apply; hover is not a pending edit.",
+    "Immediate, multi-copy strokes, cancellation, stale input, placement body reuse and shared editor history."
+  ],
+  "limits": [
+    "Headless/offscreen automated verification; live mouse, focus and native dialogs were not manually exercised.",
+    "One existing optional Jigsaw test skipped in each configuration.",
+    "StructureGenerationTests: Debug 7/7 in 20261108T130314.541638Z-aceee2; unchanged Voxel core; Release includes all 7.",
+    "Search entity groups keep their existing Move/Delete scope; this change does not add their Copy command."
+  ],
+  "storage": "One shared runner, two build jobs, existing cache retained; build approximately 14 GiB; no source tree copies or persistent new fixtures.",
+  "visual_verification": {
+    "scope": "Visual review of hovering, pinned XYZ/rotation, and the next copy after Apply in a temporary Minecraft world. Native workspace controls and actual Metal scene, maps and selected-model readback.",
+    "changes": [
+      "Ready block copies reuse the existing yellow volume outline until Apply.",
+      "Paint content header states the next action and pinned status."
+    ],
+    "verification": [
+      {
+        "command": "test WorkspaceToolDockTests/testCapturePinnedPlacementWorkflow PinnedPlacementWorkflowTests",
+        "pid": 4242,
+        "status": "passed",
+        "seconds": 51.324,
+        "source_sha256": "f5eb48b3eadb3cb2db6585458ac00fcef0923187f5391203660b0542374a94f8",
+        "sources_unchanged": true,
+        "report": "build/dev/runs/20261108T141457.427903Z-cb8c56/run.json",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 6,
+          "passedTests": 6,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "build/dev/runs/20261108T141457.427903Z-cb8c56/tests.log"
+      },
+      {
+        "command": "test WorkspaceToolDockTests/testCapturePinnedPlacementWorkflow",
+        "pid": 5910,
+        "status": "passed",
+        "seconds": 24.542,
+        "source_sha256": "2070fc1bbc262795ba233c4e8d8a14e98080b4e0954382151d10a104d203b2cb",
+        "sources_unchanged": true,
+        "report": "build/dev/runs/20261108T143029.350087Z-729cc5/run.json",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "build/dev/runs/20261108T143029.350087Z-729cc5/tests.log"
+      },
+      {
+        "command": "test BlockEditKernelTests EntityRegionReplacementTests EntityGroupWorkflowTests EntitySelectionTests/testMovingOneSelectedEntityPreservesItsNeighborAndUndo EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor WorkspaceToolDockTests/testCapturePinnedPlacementWorkflow PinnedPlacementWorkflowTests RenderContractCaptureTests/testOffscreenFrameCorpus ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode --configuration Release",
+        "pid": 7014,
+        "status": "passed",
+        "seconds": 538.074,
+        "source_sha256": "57faa7932de980b4a6adc1c0735e36e32cfa997ca18a5c71a9c4856996cf7f2d",
+        "sources_unchanged": true,
+        "report": "build/dev/runs/20261108T143646.532348Z-bf3840/run.json",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 17,
+          "passedTests": 17,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261108T143646.532348Z-bf3840/tests.log",
+        "selected_placement_cases": 6,
+        "scope": "Combined Release: 9 entity workflow + 6 placement + frame corpus + renderer baseline; 14 package checks separately."
+      }
+    ],
+    "source_sha256": {
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "aef8e63d89929fc321e87c6cb49738a61633f40e7a685aadda4f127bb903e7c6",
+      "Modules/Shell/Sources/App/MetalViewport.swift": "187b0a687318ac5c3290dcaebffb4288cc979b5f805b7b2d14ab4ce787599e95",
+      "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "c2c17e7a9ebdde16279eca8c80b7be824f734c90d37299de5bbd7dec573f7808"
+    },
+    "runtime_sources_unchanged_since_workflow_check": true,
+    "artifact_directory": "<LOCAL>/attachment-77ebb38463d3",
+    "artifacts": {
+      "placement-01-hover.png": {
+        "sha256": "376be9541e8f60721ff94082089606b4821ec4fa8c01901ab6463002d58c320f",
+        "bytes": 2312629,
+        "pixels": [
+          2880,
+          1800
+        ]
+      },
+      "placement-02-pinned.png": {
+        "sha256": "e879c04d21af5804b694170e3be5f096156529babc5f2083014f83320ccbd7cf",
+        "bytes": 2332565,
+        "pixels": [
+          2880,
+          1800
+        ]
+      },
+      "placement-03-next-copy.png": {
+        "sha256": "51350f1556f013dadd8893a2533bccf03046d4466187ff5a0bb93226b6763dff",
+        "bytes": 2356374,
+        "pixels": [
+          2880,
+          1800
+        ]
+      }
+    },
+    "limits": [
+      "Offscreen 1440x900 workspace content at 2x; no OS window title bar.",
+      "Static captures establish visual state, not live input latency, mouse feel or focus.",
+      "The ghost is rendered as normal geometry with a yellow volume outline."
+    ]
+  }
+}

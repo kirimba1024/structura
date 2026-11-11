@@ -1,0 +1,223 @@
+{
+  "date": "2026-11-08",
+  "status": "targeted-checks-passed",
+  "source_head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "source_sha256": "033ebb9c4ae2f3eab172f70d8090c57ee84a07be10586aa304b92f88ba39fbc6",
+  "preexisting_working_tree_changes_preserved": true,
+  "input_diagnostics": [
+    {
+      "time": "2026-11-08T08:54:00Z",
+      "sha256": "8147aab083faee6cf4a79b7e490d1e0b598a06a6d2d339fb607395dfc8e57fed",
+      "session_fps": 112.94988264142509,
+      "foreground_long_lead_samples": 5,
+      "foreground_max_abs_present_minus_target_ms": 0.03116659354418516,
+      "background_long_lead_samples": 0,
+      "background_max_abs_present_minus_target_ms": null,
+      "example": {
+        "frame_id": 4742,
+        "presentation": "Foreground",
+        "gap_ms": 74.99966665636748,
+        "gpu_ms": 5.266958265565336,
+        "target_lead_ms": 83.23937503155321,
+        "present_minus_target_ms": -0.01920829527080059
+      }
+    },
+    {
+      "time": "2026-11-08T08:54:21Z",
+      "sha256": "d4edc3b599558f1fe717879549686c956bee0c49d0a165cd253aad4f55d49fc3",
+      "session_fps": 95.85762070175656,
+      "foreground_long_lead_samples": 7,
+      "foreground_max_abs_present_minus_target_ms": 0.03241666126996279,
+      "background_long_lead_samples": 13,
+      "background_max_abs_present_minus_target_ms": 8.304000017233193,
+      "example": {
+        "frame_id": 4742,
+        "presentation": "Foreground",
+        "gap_ms": 74.99966665636748,
+        "gpu_ms": 5.266958265565336,
+        "target_lead_ms": 83.23937503155321,
+        "present_minus_target_ms": -0.01920829527080059
+      }
+    }
+  ],
+  "finding": "The foreground examples with roughly 83 ms planned display lead were shown within 0.033 ms of their target. Their 50–75 ms presentation gaps were not 50–75 ms of GPU work. Previous statistics mixed cadence states, and a secondary target model could select the main FPS readout.",
+  "changes": [
+    "Camera movement uses monotonic target-presentation intervals; cadence, focus and visibility transitions reset the clock.",
+    "Idle/background request one frame of display latency; interactive foreground retains two. Background is capped at 30 FPS and hidden surfaces pause.",
+    "Target model cards are secondary; presentation streams have independent state, bounded to 16 surfaces.",
+    "FPS and timings are grouped by activity, target rate, primary scene and foreground/background state. Rates include intervals within visits and exclude gaps between visits.",
+    "The readout shows shown/target FPS; profiles expose presentation sample count/duration, planned display lead and lateness after target. Normal capped intervals are excluded from hitches.",
+    "Session aggregate FPS/interval fields have explicit session_ names."
+  ],
+  "verification": [
+    {
+      "run": "20261108T094613.137120Z-06cb3e",
+      "command": "test RuntimeMetricsTests FrameMetricsTests MetalSurfaceTests StructuraTests/DiagnosticsTests CameraInteractionTests PreparedRenderModelTests --configuration Debug",
+      "pid": 38965,
+      "status": "passed",
+      "seconds": 16.895,
+      "source_sha256": "033ebb9c4ae2f3eab172f70d8090c57ee84a07be10586aa304b92f88ba39fbc6",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 38975,
+          "status": "passed",
+          "seconds": 9.514,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261108T094613.137120Z-06cb3e/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "pid": 39159,
+          "status": "passed",
+          "seconds": 7.045,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 19,
+            "passedTests": 19,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261108T094613.137120Z-06cb3e/tests.log"
+        }
+      ]
+    },
+    {
+      "run": "20261108T094630.304061Z-2143de",
+      "command": "test RuntimeMetricsTests FrameMetricsTests MetalSurfaceTests StructuraTests/DiagnosticsTests CameraInteractionTests PreparedRenderModelTests --configuration Release",
+      "pid": 39196,
+      "status": "passed",
+      "seconds": 277.174,
+      "source_sha256": "033ebb9c4ae2f3eab172f70d8090c57ee84a07be10586aa304b92f88ba39fbc6",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 39209,
+          "status": "passed",
+          "seconds": 57.654,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261108T094630.304061Z-2143de/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "pid": 39390,
+          "status": "passed",
+          "seconds": 219.15,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 19,
+            "passedTests": 19,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261108T094630.304061Z-2143de/tests.log"
+        }
+      ]
+    },
+    {
+      "run": "20261108T095107.530259Z-328b19",
+      "command": "check --quick",
+      "pid": 39756,
+      "status": "failed",
+      "seconds": 35.79,
+      "source_sha256": "033ebb9c4ae2f3eab172f70d8090c57ee84a07be10586aa304b92f88ba39fbc6",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 39765,
+          "status": "passed",
+          "seconds": 0.033,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261108T095107.530259Z-328b19/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "pid": 39767,
+          "status": "passed",
+          "seconds": 28.502,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261108T095107.530259Z-328b19/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "pid": 41165,
+          "status": "passed",
+          "seconds": 6.864,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261108T095107.530259Z-328b19/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "pid": 41177,
+          "status": "failed",
+          "seconds": 0.198,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261108T095107.530259Z-328b19/module-map.log"
+        }
+      ]
+    }
+  ],
+  "source_files_sha256": {
+    "Modules/UI/PixelUI/Sources/MetalSurface.swift": "424da38d02e2b22dc070d2d90bc7784c81a3fc1e2cd9131791c895c01629fe3d",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "20ea6b175f05cd76c1258f2f263b1cc9f46aff80decf0cea7e2fcae3e9fc3188",
+    "Modules/Shell/Sources/App/PerformanceMonitor.swift": "4ed6d28c741664ce736b9b014d2a973467be91b850138c796117f6a4d76c07e9",
+    "Modules/Engine/Diagnostics/Sources/RuntimeMetrics.swift": "33d6085ad501363652038d2f015dd163934e073cad145acbb0202fee0fb784f0",
+    "Modules/Engine/Diagnostics/Sources/RendererReport.swift": "344914b895d73e7e5ce23d8048da0d3dedd8e8c18b41bc5a2333c22f9124048e",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "09cd95681710da398e0829ca8654a91d16f19fd234e1e17f85593df2bc960776",
+    "Modules/Features/Inspection/Composition/TargetModelView.swift": "93a0d149e01d222ac1e517afba0c75d9ffa5a8544d02fcfb660b8590b6cb33d7",
+    "Modules/Features/Analysis/Composition/SelectionModelView.swift": "84c2a9a73d1710362b28bdb179359a6e3ae99e8edeaa35c2a55ab3c8bc5dc60f",
+    "Modules/Engine/Diagnostics/Tests/RuntimeMetricsTests.swift": "04e89ca3e0bdbd7c2b0e49a536b8d4ea4c610dc1d04b1627c515942b243c1419",
+    "Modules/Shell/Tests/MetalSurfaceTests.swift": "09ffe1e97cc0dd9a49d3f1e72f67aad007857c9547bd5d01498dcb7d6c34e7d5",
+    "Modules/Shell/Tests/DiagnosticsTests.swift": "58c505bcbf7490010342e13d561675e201aa82c778d96ec02c6a0de58526a316",
+    "Modules/Shell/Tests/ScenePerformanceTests.swift": "68d68d3f137e06360237b8e7d713fefa3398cf01fe2abc8e4b469ff070ebc5f4",
+    "Modules/Shell/Tests/PreparedRenderModelTests.swift": "5f5c5bab9a1c7cab71449001c49291fa471ce113bf1ebb047d5616251b6daca4",
+    "Modules/Engine/AtlasCore/Sources/AtlasCatalog.swift": "cc6cf954343c06b3b78fff48e3cca38586b221cbf72deceff2efe9abc9aaa6e1"
+  },
+  "task_sources_unchanged_since_final_snapshot": true,
+  "unrelated_compile_fix": "Two explicit package initializers in AtlasCatalog.swift were needed to compile the shared tree. No Atlas algorithm was changed by this task.",
+  "existing_quick_failure": {
+    "step": "module-map",
+    "file": "docs/ui.md",
+    "actual_bytes": 26012,
+    "limit_bytes": 24576,
+    "head_bytes": 23742,
+    "edited_by_this_task": false,
+    "message": "docs/ui.md exceeds 24 KiB; keep current rules and link their history"
+  },
+  "read_only_cpu_sample": {
+    "command": "/usr/bin/sample 24224 2 10 -file /private/tmp/structura-frame-profile-20261108.txt",
+    "pid": 24224,
+    "seconds": 2,
+    "interval_ms": 10,
+    "sha256": "2a355a00425f51f62846a1c495b94795a5afb7f1b6c97edb00b29e5aac761a99",
+    "main_thread_samples": 142,
+    "main_thread_waiting_samples": 138,
+    "scope": "Already running pre-change Release under Xcode debugserver; idle observation, not a controlled flight benchmark. Raw sample removed after extracting this summary."
+  },
+  "limits": [
+    "Headless/offscreen verification does not establish physical display FPS or a measured before/after reduction of presentation gaps.",
+    "Heavy views with GPU time above the 8.33 ms budget were outside the requested first two improvements.",
+    "Runner logs follow the existing five-run retention; commands, PIDs, results and source hashes are preserved here."
+  ]
+}

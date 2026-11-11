@@ -10,33 +10,29 @@ import XCTest
 @testable import Shell
 
 @MainActor final class NativeResourceCatalogTests: XCTestCase {
-    func testEveryNativeTabKeepsItsEntireClientOrderAcrossPagesAndKindFilters() throws {
+    func testOneCatalogKeepsTheEntireClientOrderAcrossPagesAndKindFilters() throws {
         let materials = try TestResources.java1211Materials()
         let guide = try XCTUnwrap(materials.guide)
         let catalog = try XCTUnwrap(materials.creativeCatalog)
         let kinds: [String?] = [nil, "block", "item"]
         for kind in kinds {
             let available = Set(guide.entries.filter { kind == nil || $0.kinds.contains(kind!) }.map(\.id))
-            for tab in catalog.tabs {
-                let expected = tab.entries.filter { available.contains($0) }
-                var actual: [String] = []
-                let first = ResourceCatalogPage(guide: guide, kind: kind, request: .init(search: "", category: tab.id, page: 0), catalog: catalog)
-                for page in 0..<first.count {
-                    let content = ResourceCatalogPage(guide: guide, kind: kind, request: .init(search: "", category: tab.id, page: page), catalog: catalog)
-                    actual += content.entries.map(\.id)
-                }
-                XCTAssertEqual(kind == "block" ? actual.filter { tab.entries.contains($0) } : actual, expected, tab.id + " " + (kind ?? "all"))
-                if !expected.isEmpty {
-                    let category = try XCTUnwrap(first.categories.first { $0.id == tab.id })
-                    XCTAssertEqual(category.name, tab.name)
-                    XCTAssertEqual(category.icon, tab.icon)
-                    XCTAssertEqual(category.count, actual.count)
-                }
+            let native = catalog.search.filter {
+                available.contains($0) && (kind != "block" || (catalog.blockItems?[$0] ?? $0) == $0)
             }
+            var actual: [String] = []
+            let first = ResourceCatalogPage(guide: guide, kind: kind, request: .init(search: "", page: 0), catalog: catalog)
+            for page in 0..<first.count {
+                let content = ResourceCatalogPage(guide: guide, kind: kind, request: .init(search: "", page: page), catalog: catalog)
+                actual += content.entries.map(\.id)
+            }
+            XCTAssertEqual(Set(actual), available, kind ?? "all")
+            XCTAssertEqual(actual.count, available.count)
+            XCTAssertEqual(actual.filter { native.contains($0) }, native, kind ?? "all")
         }
     }
 
-    func testModTabsKeepNamespaceOrderOverlapAndSupportedFieldKind() throws {
+    func testModResourcesShareOneCatalogWithoutLosingNamespaceOrderOrFieldKind() throws {
         let catalog = CreativeCatalog(
             version: "fixture",
             tabs: [
@@ -48,16 +44,16 @@ import XCTest
             .init(id: "minecraft:stone", name: "Stone", kinds: ["block", "item"], description: "", tags: [], properties: [:]),
             .init(id: "workshop:gear", name: "Gear", kinds: ["item"], description: "", tags: [], properties: [:]),
             .init(id: "workshop:machine", name: "Machine", kinds: ["block", "item"], description: "", tags: [], properties: [:]),
+            .init(id: "workshop:outside", name: "Outside", kinds: ["block", "item"], description: "", tags: [], properties: [:]),
         ])
-        let all = ResourceCatalogPage(guide: guide, kind: nil, request: .init(search: "", category: "workshop:machines", page: 0), catalog: catalog)
-        XCTAssertEqual(all.entries.map(\.id), ["workshop:gear", "minecraft:stone", "workshop:machine"])
-        let blocks = ResourceCatalogPage(guide: guide, kind: "block", request: .init(search: "", category: "workshop:machines", page: 0), catalog: catalog)
-        XCTAssertEqual(blocks.entries.map(\.id), ["minecraft:stone", "workshop:machine"])
-        XCTAssertEqual(blocks.categories.map(\.id), ["workshop:machines", "workshop:materials"])
+        let all = ResourceCatalogPage(guide: guide, kind: nil, request: .init(search: "", page: 0), catalog: catalog)
+        XCTAssertEqual(all.entries.map(\.id), ["workshop:gear", "workshop:machine", "minecraft:stone", "workshop:outside"])
+        let blocks = ResourceCatalogPage(guide: guide, kind: "block", request: .init(search: "", page: 0), catalog: catalog)
+        XCTAssertEqual(blocks.entries.map(\.id), ["workshop:machine", "minecraft:stone", "workshop:outside"])
         let limited = ResourceCatalogPage(
-            guide: guide, kind: "item", request: .init(search: "", category: "workshop:materials", page: 0), catalog: catalog,
+            guide: guide, kind: "item", request: .init(search: "", page: 0), catalog: catalog,
             accepts: { $0.id != "workshop:machine" })
-        XCTAssertEqual(limited.entries.map(\.id), ["minecraft:stone"])
+        XCTAssertEqual(limited.entries.map(\.id), ["workshop:gear", "minecraft:stone", "workshop:outside"])
     }
 
     func testDefaultSpritesUseRealLayersTintEffectPixelsAndNativeBlockItemAliases() throws {
@@ -117,30 +113,40 @@ import XCTest
         try gallery(icons, names: names)
     }
 
-    func testBrowserShowsRealCreativeIconsAndReadableLabelsAt304And416Points() async throws {
+    func testBrowserShowsOnlyFourKindsAboveOneNamedGridAt304And416Points() async throws {
         let materials = try TestResources.java1211Materials()
         let browser = ResourceBrowserSession(materials: materials, kind: nil, waitForSearch: {})
-        browser.category = "minecraft:spawn_eggs"
+        browser.search = "allay_spawn_egg"
         await browser.update()
-        XCTAssertEqual(browser.content?.entries.first?.id, "minecraft:spawner")
-        XCTAssertNotNil(browser.groupImages["minecraft:spawn_eggs"])
+        XCTAssertEqual(browser.content?.choices.first?.identifier, "minecraft:allay_spawn_egg")
         XCTAssertNotNil(browser.images["minecraft:allay_spawn_egg"])
-        XCTAssertEqual(browser.categoryName, "Spawn Eggs")
         for width in [304, 416] {
             let host = NSHostingView(
                 rootView: ResourceBrowser(
                     browser: browser, selected: "", showsHeader: false, embedded: true, showsNames: true, allows3DPreviews: false,
-                    types: [.block, .entity, .item, .worldEffect], typeSelection: .constant(.item), choose: { _ in }
+                    types: [.block, .item, .entity, .worldEffect], typeSelection: .constant(.item), choose: { _ in }
                 ).hoverHints())
             host.frame = CGRect(x: 0, y: 0, width: width, height: 650)
             host.layoutSubtreeIfNeeded()
             try? await Task.sleep(for: .milliseconds(180))
             host.layoutSubtreeIfNeeded()
-            try snapshot(host, name: "native-spawn-eggs-\(width)")
+            func hints(_ view: NSView) -> [HoverHintTarget] {
+                (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
+            }
+            let targets = hints(host)
+            for title in ["Blocks", "Items", "Creatures", "World effects"] {
+                XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }.count, 1, title)
+            }
+            XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("All categories\n") == true })
+            for tab in materials.creativeCatalog?.tabs ?? [] {
+                XCTAssertFalse(targets.contains { $0.accessibilityLabel() == tab.name }, tab.name)
+            }
+            let search = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Search resources\n") == true })
+            XCTAssertLessThanOrEqual(search.convert(search.bounds, to: host).maxY, 80)
+            try snapshot(host, name: "catalog-four-kinds-\(width)")
         }
         browser.search = "ghast"
         await browser.update()
-        XCTAssertNil(browser.category)
         XCTAssertEqual(browser.content?.entries.first?.id, "minecraft:ghast")
     }
 

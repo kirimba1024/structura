@@ -6,22 +6,26 @@ struct NBTDataNavigation: View {
     var details = ""
 
     var body: some View {
-        VStack(alignment: .leading,spacing: 4) {
+        VStack(alignment: .leading, spacing: 4) {
             PixelActionGroup {
-                ForEach(DataEditorTab.allCases,id: \.self) { value in button(value) }
+                ForEach(DataEditorTab.allCases, id: \.self) { value in button(value) }
                 help
             }.font(Appearance.note)
 
-        }.padding(8).fixedSize(horizontal: false,vertical: true)
+        }.padding(8).fixedSize(horizontal: false, vertical: true)
     }
 
-    private var help: some View { PanelHelp([guidance,details].filter { !$0.isEmpty }.joined(separator: "\n\n")) }
+    private var help: some View { PanelHelp([guidance, details].filter { !$0.isEmpty }.joined(separator: "\n\n")) }
 
     private func button(_ value: DataEditorTab) -> some View {
-        Button { tab = value } label: { ActionIcon(symbol(value)) }
-            .buttonStyle(PixelButtonStyle(expands: true,selected: tab == value))
-            .frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
-            .accessibilityLabel(value == .nbt ? "Raw NBT" : value.rawValue).hoverHint(hint(value)).accessibilityAddTraits(tab == value ? .isSelected : [])
+        Button {
+            tab = value
+        } label: {
+            ActionIcon(symbol(value))
+        }
+        .buttonStyle(PixelButtonStyle(expands: true, selected: tab == value))
+        .frame(width: Appearance.controlHeight, height: Appearance.controlHeight)
+        .accessibilityLabel(value == .nbt ? "Raw NBT" : value.rawValue).hoverHint(hint(value)).accessibilityAddTraits(tab == value ? .isSelected : [])
     }
 
     private func symbol(_ value: DataEditorTab) -> String {

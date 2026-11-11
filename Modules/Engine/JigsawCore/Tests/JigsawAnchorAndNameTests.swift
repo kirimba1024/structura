@@ -24,7 +24,8 @@ final class JigsawAnchorAndNameTests: XCTestCase {
     }
 
     func testFallbackAndOtherPoolsCannotRescueAMissingStartAnchor() throws {
-        let missing = try part("missing", name: nil), matching = try part("matching", name: "demo:entry")
+        let missing = try part("missing", name: nil)
+        let matching = try part("matching", name: "demo:entry")
         var project = try makeProject([missing, matching], anchor: "demo:entry")
         project.pools[0].elements = [JigsawPoolElement(template: missing.id)]
         project.pools[0].fallback = "demo:fallback"
@@ -72,13 +73,16 @@ final class JigsawAnchorAndNameTests: XCTestCase {
     }
 
     func testImportedPoolAliasesKeepTheStartAnchorExplicitlyUnverified() throws {
-        let missing = try part("missing", name: nil), matching = try part("matching", name: "demo:entry")
+        let missing = try part("missing", name: nil)
+        let matching = try part("matching", name: "demo:entry")
         var project = try makeProject([missing, matching], anchor: "demo:entry")
         project.pools[0].elements = [JigsawPoolElement(template: missing.id)]
         project.pools.append(JigsawPool(id: "demo:redirected", elements: [JigsawPoolElement(template: matching.id)]))
-        let aliases = JigsawJSON.array([.object([
-            "type": .string("minecraft:direct"), "alias": .string("demo:start"), "target": .string("demo:redirected"),
-        ])])
+        let aliases = JigsawJSON.array([
+            .object([
+                "type": .string("minecraft:direct"), "alias": .string("demo:start"), "target": .string("demo:redirected"),
+            ])
+        ])
         project.generation.structureExtras["pool_aliases"] = aliases
         XCTAssertTrue(anchorErrors(project).isEmpty)
         XCTAssertTrue(project.findings().contains { $0.location == "Start anchor" && $0.severity == "warning" && $0.message.contains("runtime") })
@@ -178,13 +182,18 @@ final class JigsawAnchorAndNameTests: XCTestCase {
         _ identifier: String, name: String?, target: String = "minecraft:empty", pool: String = "minecraft:empty", orientation: String = "south_up"
     ) throws -> JigsawPart {
         let state = name == nil ? BlockState.air : BlockState(name: "minecraft:jigsaw", properties: ["orientation": orientation])
-        let objects = name.map { value in
-            [BlockEntity(position: .zero, data: .compound([
-                "id": .string("minecraft:jigsaw"), "name": .string(value), "target": .string(target), "pool": .string(pool),
-                "joint": .string("aligned"), "final_state": .string("minecraft:air"),
-                "selection_priority": .int(0), "placement_priority": .int(0), "mod:wide": .long(9_007_199_254_740_993),
-            ]))]
-        } ?? []
+        let objects =
+            name.map { value in
+                [
+                    BlockEntity(
+                        position: .zero,
+                        data: .compound([
+                            "id": .string("minecraft:jigsaw"), "name": .string(value), "target": .string(target), "pool": .string(pool),
+                            "joint": .string("aligned"), "final_state": .string("minecraft:air"),
+                            "selection_priority": .int(0), "placement_priority": .int(0), "mod:wide": .long(9_007_199_254_740_993),
+                        ]))
+                ]
+            } ?? []
         let block = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [state], indices: [0], objects: objects)
         return try JigsawPart(id: "demo:" + identifier, clipboard: block)
     }

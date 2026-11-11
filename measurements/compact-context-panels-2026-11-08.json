@@ -1,0 +1,421 @@
+{
+  "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "checks": [
+    {
+      "command": [
+        "xcrun",
+        "swift-format",
+        "lint",
+        "--strict",
+        "Modules/Shell/Sources/App/WorkspaceInspector.swift",
+        "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift",
+        "Modules/Shell/Sources/App/WorkspaceOverlays.swift",
+        "Modules/Shell/Sources/App/WorkspaceToolDock.swift",
+        "Modules/Features/Editing/Composition/SelectionAnalysisPanel.swift",
+        "Modules/Shell/Tests/InspectorPresentationTests.swift",
+        "Modules/Shell/Tests/InterfaceTests.swift",
+        "Modules/Shell/Tests/WorkspaceToolDockTests.swift",
+        "Modules/Shell/Tests/ToolContextSurfaceTests.swift"
+      ],
+      "pid": 31591,
+      "exit_code": 0,
+      "seconds": 0.516,
+      "output": ""
+    },
+    {
+      "command": [
+        "xcrun",
+        "swiftc",
+        "-frontend",
+        "-parse",
+        "Modules/Shell/Sources/App/WorkspaceInspector.swift",
+        "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift",
+        "Modules/Shell/Sources/App/WorkspaceOverlays.swift",
+        "Modules/Shell/Sources/App/WorkspaceToolDock.swift",
+        "Modules/Features/Editing/Composition/SelectionAnalysisPanel.swift",
+        "Modules/Shell/Tests/InspectorPresentationTests.swift",
+        "Modules/Shell/Tests/InterfaceTests.swift",
+        "Modules/Shell/Tests/WorkspaceToolDockTests.swift",
+        "Modules/Shell/Tests/ToolContextSurfaceTests.swift"
+      ],
+      "pid": 31611,
+      "exit_code": 0,
+      "seconds": 0.076,
+      "output": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "Modules/Shell/Sources/App/WorkspaceInspector.swift",
+        "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift",
+        "Modules/Shell/Sources/App/WorkspaceOverlays.swift",
+        "Modules/Shell/Sources/App/WorkspaceToolDock.swift",
+        "Modules/Features/Editing/Composition/SelectionAnalysisPanel.swift",
+        "Modules/Shell/Tests/InspectorPresentationTests.swift",
+        "Modules/Shell/Tests/InterfaceTests.swift",
+        "Modules/Shell/Tests/WorkspaceToolDockTests.swift",
+        "Modules/Shell/Tests/ToolContextSurfaceTests.swift",
+        "docs/ui.md",
+        "docs/decisions/0450-one-panel-per-tool.md"
+      ],
+      "pid": 31612,
+      "exit_code": 0,
+      "seconds": 0.014,
+      "output": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "docs/ui.md"
+      ],
+      "pid": 32310,
+      "exit_code": 0,
+      "seconds": 0.009,
+      "output": ""
+    }
+  ],
+  "offscreen_validation": {
+    "status": "passed",
+    "runs": [
+      {
+        "command": "test SelectionActionsTests WorkspaceToolDockTests ToolContextSurfaceTests InspectorPresentationTests IndividualWorkflowTests SceneEntityAnimationTests InterfaceTests/testNarrowDataEditorKeepsObjectIdentityAndPreviewAcceptanceVisible InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible InterfaceTests/testPlayerProfileHeaderKeepsItsIconAfterStoneChestAndClearInEveryTab --configuration Debug",
+        "pid": 91905,
+        "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+        "status": "passed",
+        "directory": "<PROJECT>/build/dev/runs/20261108T124638.912029Z-cf7865",
+        "started_utc": "20261108T124638.912029Z",
+        "source_sha256": "ef8c8c7bd758d999ca6f609baf7be744ad8c0a2d248efd4e2407043658d0cfdc",
+        "sources_unchanged": true,
+        "seconds": 151.591,
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 91916,
+            "status": "passed",
+            "seconds": 151.255,
+            "log": "<PROJECT>/build/dev/runs/20261108T124638.912029Z-cf7865/tests.log",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 48,
+              "passedTests": 48,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test SelectionActionsTests WorkspaceToolDockTests ToolContextSurfaceTests InspectorPresentationTests IndividualWorkflowTests SceneEntityAnimationTests InterfaceTests/testNarrowDataEditorKeepsObjectIdentityAndPreviewAcceptanceVisible InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible InterfaceTests/testPlayerProfileHeaderKeepsItsIconAfterStoneChestAndClearInEveryTab --configuration Release",
+        "pid": 92070,
+        "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+        "status": "passed",
+        "directory": "<PROJECT>/build/dev/runs/20261108T124910.728673Z-4f2255",
+        "started_utc": "20261108T124910.728673Z",
+        "source_sha256": "ef8c8c7bd758d999ca6f609baf7be744ad8c0a2d248efd4e2407043658d0cfdc",
+        "sources_unchanged": true,
+        "seconds": 443.685,
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 92079,
+            "status": "passed",
+            "seconds": 443.342,
+            "log": "<PROJECT>/build/dev/runs/20261108T124910.728673Z-4f2255/tests.log",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 48,
+              "passedTests": 48,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test SelectionActionsTests WorkspaceToolDockTests/testShortDataFormsFitTheirContentsAndKeepTheDraftAcrossFullHeightTabs WorkspaceToolDockTests/testFrameDeliveryKeepsOnlyTheLatestGeometryAndCancelsRetiredViews --configuration Debug --asan",
+        "pid": 93014,
+        "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+        "directory": "<PROJECT>/build/dev/runs/20261108T125811.123361Z-187fb6",
+        "started_utc": "20261108T125811.123361Z",
+        "status": "passed",
+        "source_sha256": "705e54f40e548502409b6009be667f9d9d1e809876c0b67dc1d2d635785ec257",
+        "sources_unchanged": true,
+        "seconds": 178.739,
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 93026,
+            "status": "passed",
+            "seconds": 178.375,
+            "log": "<PROJECT>/build/dev/runs/20261108T125811.123361Z-187fb6/tests.log",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 7,
+              "passedTests": 7,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      }
+    ],
+    "ui_source_files_identical_across_runs": true,
+    "debug_release_share_global_snapshot": true,
+    "global_snapshot_note": "Debug and Release use ef8c8c7b. Before targeted ASan, a separate EditingSession pinned-copy fix changed the global snapshot; all recorded UI Swift files were identical.",
+    "pending": [],
+    "limits": [
+      "Hidden SwiftUI windows do not deliver synthetic pointer actions. The visible i control is checked for rendering, 28 pt geometry and interception by the actual viewport; its binding uses the shared action by review.",
+      "No live mouse or native focus acceptance is claimed."
+    ],
+    "final_height_runs": [
+      {
+        "command": "test WorkspaceToolDockTests/testShortDataFormsFitTheirContentsAndKeepTheDraftAcrossFullHeightTabs WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput InterfaceTests/testNarrowDataEditorKeepsObjectIdentityAndPreviewAcceptanceVisible InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible InterfaceTests/testPlayerProfileHeaderKeepsItsIconAfterStoneChestAndClearInEveryTab --configuration Debug",
+        "pid": 98562,
+        "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+        "directory": "<PROJECT>/build/dev/runs/20261108T133103.651756Z-d78bf3",
+        "started_utc": "20261108T133103.651756Z",
+        "status": "passed",
+        "source_sha256": "907e01fd3ec7ee517a979a29e8d80a14571f57250fec9830eee7114f4fb4b751",
+        "sources_unchanged": true,
+        "seconds": 69.013,
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 98570,
+            "status": "passed",
+            "seconds": 68.704,
+            "log": "<PROJECT>/build/dev/runs/20261108T133103.651756Z-d78bf3/tests.log",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 5,
+              "passedTests": 5,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ],
+        "files_sha256": {
+          "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "ef52d136a253d8e148386cf012a921ac006e130e7a982bfaf1c46166af7527f3",
+          "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "db767d0f711ddf68adb61908d41108b28057566beef5fb81a701d559f1bc1402",
+          "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "fff5c4136d94c6a84eac9bdf92b5c18d7b4ddedfecfbe6147fe6da08faab9435"
+        }
+      },
+      {
+        "command": "test WorkspaceToolDockTests/testShortDataFormsFitTheirContentsAndKeepTheDraftAcrossFullHeightTabs WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput InterfaceTests/testNarrowDataEditorKeepsObjectIdentityAndPreviewAcceptanceVisible InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible InterfaceTests/testPlayerProfileHeaderKeepsItsIconAfterStoneChestAndClearInEveryTab --configuration Release",
+        "pid": 98834,
+        "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+        "directory": "<PROJECT>/build/dev/runs/20261108T133212.910183Z-05aa4a",
+        "started_utc": "20261108T133212.910183Z",
+        "status": "passed",
+        "source_sha256": "907e01fd3ec7ee517a979a29e8d80a14571f57250fec9830eee7114f4fb4b751",
+        "sources_unchanged": true,
+        "seconds": 196.109,
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 98842,
+            "status": "passed",
+            "seconds": 195.747,
+            "log": "<PROJECT>/build/dev/runs/20261108T133212.910183Z-05aa4a/tests.log",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 5,
+              "passedTests": 5,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ],
+        "files_sha256": {
+          "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "ef52d136a253d8e148386cf012a921ac006e130e7a982bfaf1c46166af7527f3",
+          "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "db767d0f711ddf68adb61908d41108b28057566beef5fb81a701d559f1bc1402",
+          "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "fff5c4136d94c6a84eac9bdf92b5c18d7b4ddedfecfbe6147fe6da08faab9435"
+        }
+      }
+    ],
+    "final_height_scope": "Fields/Raw NBT reach the viewport bottom at 1040x480 and 1440x900; compact tabs keep their intrinsic height; hidden views retire before a second viewport size.",
+    "final_height_change": "Layout classification and parent height only; earlier targeted lifetime ASan coverage is retained without repeating an unrelated sanitizer run."
+  },
+  "static_files_sha256": {
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "6758a123edabb091b10691e7239c744eff24b4d614e142df8411834253d2af0a",
+    "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift": "3e110d052d0083be5ef6f4c326af26ea7de691a2afd02657910320066a4cc87f",
+    "Modules/Shell/Sources/App/WorkspaceOverlays.swift": "465bb8c3729b6d115df8e18f390469f36f5e4e66ada40d2b2acfd656f8ebc507",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "ea8dac02cb5bdad64d64cd764f942c0dda20a9d1663e6af14699422fdfb1cf02",
+    "Modules/Features/Editing/Composition/SelectionAnalysisPanel.swift": "d157de0b29e4d57c7c189b8477b6cc56f43bba147b61519638e7823aaa807b9f",
+    "Modules/Shell/Tests/InspectorPresentationTests.swift": "1dd02ba519df7e1c1ea30dce721fa4cb633a0b99491abce3fd89b99809fad4dd",
+    "Modules/Shell/Tests/InterfaceTests.swift": "b13644a10ba0d29e1f8373d42ac5f747c21f81192a017a41b2ddb2bf96363cb5",
+    "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "5535a78b93d9e7738a8d1ffe3e15b76826d2d7aefa109a6feff871d9c7e9115e",
+    "Modules/Shell/Tests/ToolContextSurfaceTests.swift": "0935fbab9551c6939e40453e15ecb14d0b43318eee9ba533f969fffd282c7b3a",
+    "docs/ui.md": "a550c7a1ffc798125aaed677f5957881343478431fce3279614e0dc09cc79110",
+    "docs/decisions/0450-one-panel-per-tool.md": "403f35fdd78a1da0192e490c6195230100846df0cf5aa4d82f5e5160acd2c69c"
+  },
+  "static_snapshot_unchanged_during_checks": true,
+  "status": "complete_automatic_acceptance",
+  "static_checks_note": "Recorded checks preceded the final spacing fix and the relocation of UI canon sections; they are not final runtime acceptance.",
+  "visual_review": {
+    "directory": "<LOCAL>/attachment-590dde68ec2b",
+    "observed": [
+      "Properties/Inventory fit their contents.",
+      "Paint keeps its content, catalog and brush controls in one panel.",
+      "Same-target hover portrait is suppressed and a different target stays visible.",
+      "Fields/Raw NBT extend to the viewport bottom in the final captures; Properties/Inventory keep their compact height."
+    ],
+    "data_tab_scales": [
+      1
+    ],
+    "scene_context_scales": [
+      1,
+      2
+    ],
+    "capture_limit": "Offscreen rendering only; no live pointer or native focus acceptance.",
+    "final_height_source_sha256": "907e01fd3ec7ee517a979a29e8d80a14571f57250fec9830eee7114f4fb4b751"
+  },
+  "upstream_atlas": {
+    "status": "completed",
+    "debug_passed": 74,
+    "release_passed": 74,
+    "asan_passed": 24,
+    "thread": "local-id-76c273fed78f"
+  },
+  "implementation_fixes": [
+    "DataWorkspace gives full-height editors an explicit height and budgets compact content after its header, footer and nonempty feedback.",
+    "The test scene contains the actual viewport; AppKit frame comparisons allow half-point pixel rounding.",
+    "The previous hidden hosting view is retired before the next viewport size so it cannot publish stale geometry.",
+    "Tests follow the single Disk/Square toggle, one identity inside the selected preview, and document history independently of UI interaction history.",
+    "DataEditorTab owns the content-height classification; WorkspaceToolDock lets Fields/Raw NBT use the remaining viewport height without the compact-panel limit."
+  ],
+  "previous_ui_files_sha256": {
+    "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "605e557380ffeab794aeb2beaedea8cc5e7113788f281abe6e5c4ca5522a495f",
+    "Modules/Features/Editing/Composition/EntityGroupPanel.swift": "0175045995576968550b63e641af2edda4ab497f89766824031f23348b0feddd",
+    "Modules/Features/Editing/Composition/EntityTransformPanel.swift": "33ce5f942b64dba1aefe3f7285ec00ee30fb2bef15c8eaf4464dafca90115627",
+    "Modules/Features/Editing/Composition/PointerTools.swift": "583dda73876719875a9a8dde76852a9a61b04f7ca639fa3680bf9dd7d46507da",
+    "Modules/Features/Editing/Composition/SelectionAnalysisPanel.swift": "d157de0b29e4d57c7c189b8477b6cc56f43bba147b61519638e7823aaa807b9f",
+    "Modules/Features/Inspection/Composition/TargetMiniInspector.swift": "606e9d8514ebcb68b2c0a7f9adbbbc54135018bfef2d2db51f0c15873876e583",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "093ae9e7d5ed1a351382ad70d80cde5ebdf6d02624d51a9917dbb1defca5593c",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "b7e0d5d318f00fc6c911540bb0c166edccfd68bcdfc1ccd56b5f3817585869a1",
+    "Modules/Shell/Sources/App/InspectorPage.swift": "0dda30c5ec581de0a09fd6f7482aad3c701c1fb45f22468d732ce70be31e14f5",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "cd098438f527726ca8bc8340dfff125038dc94a9013051cb6ddc5f07c26a3dfe",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "84130ec0455bf97429f86412c530ee021f49c1d5320081eee3c095fa0f193dc6",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "bf044beede4b5020ae663cb9eda2fc33b55469c01dc5beee69a6d15bf5a040fd",
+    "Modules/Shell/Sources/App/WorkspaceOverlays.swift": "2e392a10c426973b151a6fa6d9b21a82a0576610cc05597678739c753134d078",
+    "Modules/Shell/Sources/App/WorkspaceSelectionActions.swift": "c1edfac74f456064c174c34ab493d2475168716cefb9e7787e11eae3661e9dc0",
+    "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift": "3e110d052d0083be5ef6f4c326af26ea7de691a2afd02657910320066a4cc87f",
+    "Modules/Shell/Sources/App/WorkspaceSheets.swift": "6ff08929312e5589c51f5810c25c40d86e99bddacfb92e48d5f07f1de773099b",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "b5baecff9e4583c74f2ab1c5b15b98a15375671b5b3367fcc6adda4e408abba3",
+    "Modules/Shell/Sources/App/WorkspaceToolbar.swift": "74f6bdf7a8258a39474f506ce1a13c824450ba358aa8d44f70ff4f0d07cbe1d1",
+    "Modules/Shell/Tests/IndividualWorkflowTests.swift": "9a995c0fb8415463c97ab9f59fdc9d3356d26c2d0dfb20e57c996033ad89bb35",
+    "Modules/Shell/Tests/InspectorPresentationTests.swift": "8d1889e8c7562005a60b95ccb99ed53bab018fb6945d2601d2de210eaefb7499",
+    "Modules/Shell/Tests/InterfaceTests.swift": "b13644a10ba0d29e1f8373d42ac5f747c21f81192a017a41b2ddb2bf96363cb5",
+    "Modules/Shell/Tests/SceneEntityAnimationTests.swift": "7d46b3352b8012ab65333e5feb91e8b01250fa5fc483f889f7925fcf8f87892d",
+    "Modules/Shell/Tests/SelectionActionsTests.swift": "cd6047de6a9b6d0857099ad1902f6b1d3775dde214305b0ff2680d8403bde165",
+    "Modules/Shell/Tests/ToolContextSurfaceTests.swift": "69b25fc01c43078cab9f1944d7f7c032a7eaaf65737f28943e3d4761ef717cf2",
+    "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "8a1153a7b06c2b05d36608200b74388a6d4dec111ab4c2d4583abc6f0030d975",
+    "Modules/UI/PixelUI/Sources/WorkspaceToolFrames.swift": "b7419f16ee1349f3106b645a1c1d16216eb44f783ea6906438968025f77b90a8",
+    "docs/decisions/0450-one-panel-per-tool.md": "2e9adaaa81105cf274575e770fb3b9c56745813bcf14127700297608b29a8652",
+    "docs/ui.md": "7fc9375f04a4735e9fef96c616a958277cf941c7cbcae59fa3eb43c1b27fcc16",
+    "docs/ui/editing.md": "4198558be328239379220aca5e84c1a7763d987cc113fc08ef88d009ab0856f1"
+  },
+  "validated_files_sha256": {
+    "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "ef52d136a253d8e148386cf012a921ac006e130e7a982bfaf1c46166af7527f3",
+    "Modules/Features/Editing/Composition/EntityGroupPanel.swift": "0175045995576968550b63e641af2edda4ab497f89766824031f23348b0feddd",
+    "Modules/Features/Editing/Composition/EntityTransformPanel.swift": "33ce5f942b64dba1aefe3f7285ec00ee30fb2bef15c8eaf4464dafca90115627",
+    "Modules/Features/Editing/Composition/PointerTools.swift": "583dda73876719875a9a8dde76852a9a61b04f7ca639fa3680bf9dd7d46507da",
+    "Modules/Features/Editing/Composition/SelectionAnalysisPanel.swift": "d157de0b29e4d57c7c189b8477b6cc56f43bba147b61519638e7823aaa807b9f",
+    "Modules/Features/Inspection/Composition/TargetMiniInspector.swift": "606e9d8514ebcb68b2c0a7f9adbbbc54135018bfef2d2db51f0c15873876e583",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "093ae9e7d5ed1a351382ad70d80cde5ebdf6d02624d51a9917dbb1defca5593c",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "b7e0d5d318f00fc6c911540bb0c166edccfd68bcdfc1ccd56b5f3817585869a1",
+    "Modules/Shell/Sources/App/InspectorPage.swift": "0dda30c5ec581de0a09fd6f7482aad3c701c1fb45f22468d732ce70be31e14f5",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "cd098438f527726ca8bc8340dfff125038dc94a9013051cb6ddc5f07c26a3dfe",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "84130ec0455bf97429f86412c530ee021f49c1d5320081eee3c095fa0f193dc6",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "bf044beede4b5020ae663cb9eda2fc33b55469c01dc5beee69a6d15bf5a040fd",
+    "Modules/Shell/Sources/App/WorkspaceOverlays.swift": "2e392a10c426973b151a6fa6d9b21a82a0576610cc05597678739c753134d078",
+    "Modules/Shell/Sources/App/WorkspaceSelectionActions.swift": "c1edfac74f456064c174c34ab493d2475168716cefb9e7787e11eae3661e9dc0",
+    "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift": "3e110d052d0083be5ef6f4c326af26ea7de691a2afd02657910320066a4cc87f",
+    "Modules/Shell/Sources/App/WorkspaceSheets.swift": "6ff08929312e5589c51f5810c25c40d86e99bddacfb92e48d5f07f1de773099b",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "db767d0f711ddf68adb61908d41108b28057566beef5fb81a701d559f1bc1402",
+    "Modules/Shell/Sources/App/WorkspaceToolbar.swift": "74f6bdf7a8258a39474f506ce1a13c824450ba358aa8d44f70ff4f0d07cbe1d1",
+    "Modules/Shell/Tests/IndividualWorkflowTests.swift": "9a995c0fb8415463c97ab9f59fdc9d3356d26c2d0dfb20e57c996033ad89bb35",
+    "Modules/Shell/Tests/InspectorPresentationTests.swift": "8d1889e8c7562005a60b95ccb99ed53bab018fb6945d2601d2de210eaefb7499",
+    "Modules/Shell/Tests/InterfaceTests.swift": "b13644a10ba0d29e1f8373d42ac5f747c21f81192a017a41b2ddb2bf96363cb5",
+    "Modules/Shell/Tests/SceneEntityAnimationTests.swift": "7d46b3352b8012ab65333e5feb91e8b01250fa5fc483f889f7925fcf8f87892d",
+    "Modules/Shell/Tests/SelectionActionsTests.swift": "cd6047de6a9b6d0857099ad1902f6b1d3775dde214305b0ff2680d8403bde165",
+    "Modules/Shell/Tests/ToolContextSurfaceTests.swift": "69b25fc01c43078cab9f1944d7f7c032a7eaaf65737f28943e3d4761ef717cf2",
+    "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "fff5c4136d94c6a84eac9bdf92b5c18d7b4ddedfecfbe6147fe6da08faab9435",
+    "Modules/UI/PixelUI/Sources/WorkspaceToolFrames.swift": "b7419f16ee1349f3106b645a1c1d16216eb44f783ea6906438968025f77b90a8"
+  },
+  "final_static_checks": [
+    {
+      "command": [
+        "python3",
+        "tools/agent-map.py",
+        "--write"
+      ],
+      "pid": 187,
+      "exit_code": 0,
+      "seconds": 0.171,
+      "stdout_bytes": 2494
+    },
+    {
+      "command": [
+        "python3",
+        "tools/agent-map.py",
+        "--check"
+      ],
+      "pid": 189,
+      "exit_code": 0,
+      "seconds": 0.128
+    },
+    {
+      "command": [
+        "xcrun",
+        "swift-format",
+        "lint",
+        "--strict",
+        "Modules/Features/DataEditing/Composition/DataWorkspace.swift",
+        "Modules/Shell/Sources/App/WorkspaceToolDock.swift",
+        "Modules/Shell/Tests/WorkspaceToolDockTests.swift",
+        "Modules/Shell/Tests/SelectionActionsTests.swift",
+        "Modules/Shell/Tests/InspectorPresentationTests.swift"
+      ],
+      "pid": 190,
+      "exit_code": 0,
+      "seconds": 0.166
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "Modules/Features/DataEditing/Composition/DataWorkspace.swift",
+        "Modules/Shell/Sources/App/WorkspaceToolDock.swift",
+        "Modules/Shell/Tests/WorkspaceToolDockTests.swift",
+        "Modules/Shell/Tests/SelectionActionsTests.swift",
+        "Modules/Shell/Tests/InspectorPresentationTests.swift",
+        "docs/plan.md",
+        "docs/ui/editing.md",
+        "docs/product/data-and-individual.md",
+        "docs/decisions/0467-selection-actions-at-target.md",
+        "docs/decisions/0487-compact-workspace-contexts.md",
+        "docs/research/2026-11-03-user-interface-feedback.md",
+        "measurements/README.md",
+        "measurements/compact-context-panels-2026-11-08.json",
+        "measurements/selection-actions-2026-11-08.json"
+      ],
+      "pid": 191,
+      "exit_code": 0,
+      "seconds": 0.012
+    }
+  ]
+}

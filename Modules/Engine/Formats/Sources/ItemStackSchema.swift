@@ -9,9 +9,10 @@ package struct ItemStackSchema: Sendable {
 
     package static func identifier(_ value: String) throws -> String {
         let state: BlockState
-        do { state = try BlockState(identifier: value) }
-        catch { throw WorldError.invalid("Invalid item ID. Use a name such as minecraft:diamond or example:part.") }
-        guard state.properties.isEmpty,!value.contains("[") else { throw WorldError.invalid("Use an item ID without block properties") }
+        do { state = try BlockState(identifier: value) } catch {
+            throw WorldError.invalid("Invalid item ID. Use a name such as minecraft:diamond or example:part.")
+        }
+        guard state.properties.isEmpty, !value.contains("[") else { throw WorldError.invalid("Use an item ID without block properties") }
         return state.name
     }
 
@@ -25,7 +26,7 @@ package struct ItemStackSchema: Sendable {
         stack?["count"] ?? stack?["Count"]
     }
 
-    package func updateCount(_ count: Int, in fields: inout [String: NBT]) throws {
+    package func updateCount(_ count: Int, in fields: inout NBTCompound) throws {
         guard (1...maximumCount).contains(count) else { throw WorldError.invalid("Item count must be 1…\(maximumCount)") }
         let key = Self.storedCountKey(in: .compound(fields)) ?? (dataVersion >= Self.componentsVersion ? "count" : "Count")
         fields[key] = try (fields[key] ?? (key == "count" ? .int(0) : .byte(0))).replacingInteger(count)

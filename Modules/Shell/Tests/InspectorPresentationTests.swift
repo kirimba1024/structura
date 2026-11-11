@@ -1,4 +1,3 @@
-import CoreText
 import Editing
 import Formats
 import Meshing
@@ -19,10 +18,14 @@ import XCTest
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         editing.select(.init(.init(x: 8, y: 0, z: 2), .init(x: 10, y: 0, z: 4)))
-        let host = makeHost(WorkspaceInspector(session: session, editing: editing, height: 720))
+        let host = makeHost(
+            VStack(spacing: 0) {
+                ActionBar(session: session)
+                WorkspaceInspector(session: session, editing: editing, height: 684)
+            })
         try await settle(host)
         let apply = try frame("Apply · Return", in: host)
-        let cancel = try frame("Clear selection or close tool · Esc", in: host)
+        let cancel = try frame("Cancel preview · Esc", in: host)
         XCTAssertEqual(apply.maxX + 4, cancel.minX, accuracy: 0.5)
         let copy = try frame("Copy · ⌘C", in: host)
         let move = try frame("Move", in: host)
@@ -32,7 +35,8 @@ import XCTest
         editing.brushModel.applyImmediately = true
         editing.fail(WorldError.invalid("A deliberately long placement error that remains available in Issues"))
         try await settle(host)
-        XCTAssertEqual(try frame("Apply · Return", in: host), apply)
+        XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
+        XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Cancel preview · Esc") == true })
         XCTAssertEqual(try frame("Copy · ⌘C", in: host), copy)
         XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("A deliberately long placement error") == true })
         try snapshot(host, name: "inspector-stable-actions")
@@ -46,7 +50,12 @@ import XCTest
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         editing.select(.init(.init(x: 8, y: 0, z: 2), .init(x: 10, y: 0, z: 4)))
-        let host = makeHost(WorkspaceInspector(session: session, editing: editing, height: 720))
+        session.setApplyImmediately(false)
+        let host = makeHost(
+            VStack(spacing: 0) {
+                ActionBar(session: session)
+                WorkspaceInspector(session: session, editing: editing, height: 684)
+            })
         try await settle(host)
         let model = try frame("3D preview", in: host)
         let apply = try frame("Apply · Return", in: host)
@@ -82,9 +91,15 @@ import XCTest
         let smooth = try frame("Smooth", in: terrain)
         let footprint = try frame("Disk", in: terrain)
         XCTAssertEqual(smooth.minY, footprint.minY, accuracy: 0.5)
-        for title in ["Raise", "Lower", "Level", "Smooth", "Disk", "Square"] {
+        for title in ["Raise", "Lower", "Level", "Smooth", "Disk"] {
             XCTAssertEqual(try frame(title, in: terrain).size, CGSize(width: Appearance.controlHeight, height: Appearance.controlHeight))
         }
+        editing.brushModel.terrainShape = .square
+        try await settle(terrain)
+        XCTAssertEqual(try frame("Square", in: terrain), footprint)
+        XCTAssertFalse(hints(terrain).contains { $0.accessibilityHelp()?.hasPrefix("Disk\n") == true })
+        editing.brushModel.terrainShape = .disk
+        try await settle(terrain)
         for operation in BrushOperation.allCases where operation != .paint {
             editing.brushModel.brushOperation = operation
             try await settle(terrain)
@@ -105,7 +120,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testAnalysisUsesPreparedMetricsAndKeepsCommandsAboveTheReport() async throws {
+    func testAnalysisCalculatesOnOpeningAndKeepsCommandsAboveTheReport() async throws {
         let scenario = try SelectionAnalysisScenario()
         defer { scenario.fixture.remove() }
         await scenario.fixture.open()
@@ -114,16 +129,14 @@ import XCTest
         editing.select(try XCTUnwrap(editing.documentBounds))
         let host = makeHost(WorkspaceInspector(session: session, editing: editing, height: 1100, initialPage: .analysis), height: 1100)
         try await settle(host)
-        let analyze = try frame("Analyze selection", in: host)
+        XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Analyze selection\n") == true })
         let clipboard = try frame("Copy trimmed", in: host)
-        editing.analyzeSelection()
         await editing.waitForDataChange()
         let result = try XCTUnwrap(editing.currentAnalysis)
         XCTAssertEqual(result.analysis.structure.occupiedCells, 35)
         XCTAssertEqual(result.materials.map(\.count), [27, 8])
         XCTAssertEqual(result.analysis.connectedComponents, 2)
         try await settle(host)
-        XCTAssertEqual(try frame("Analyze selection", in: host), analyze)
         XCTAssertEqual(try frame("Copy trimmed", in: host), clipboard)
         try snapshot(host, name: "inspector-analysis")
         let report = makeHost(SelectionAnalysisPanel(result: result, materials: editing.exportMaterials).padding(8), height: 860)
@@ -133,8 +146,13 @@ import XCTest
     }
 
     func testNewSymbolsHaveNativeImages() {
-        for name in ["camera.viewfinder", "person.crop.rectangle", "mountain.2", "tree", "door.left.hand.closed"] {
-            XCTAssertNotNil(NSImage(systemSymbolName: name, accessibilityDescription: nil), name)
+        XCTAssertNotEqual(PixelActionSymbols.systemSymbol("arrow.clockwise"), PixelActionSymbols.systemSymbol("rotate.right"))
+        XCTAssertNotEqual(PixelActionSymbols.systemSymbol("arrow.counterclockwise"), PixelActionSymbols.systemSymbol("rotate.left"))
+        for name in [
+            "camera.viewfinder", "person.crop.rectangle", "mountain.2", "tree", "door.left.hand.closed", "square.on.square.dashed", "rotate.3d",
+            "checkmark.shield", "arrow.clockwise", "arrow.counterclockwise", "rotate.right", "rotate.left",
+        ] {
+            XCTAssertNotNil(NSImage(systemSymbolName: PixelActionSymbols.systemSymbol(name), accessibilityDescription: nil), name)
         }
     }
 
@@ -173,11 +191,10 @@ import XCTest
     }
 
     private func makeHost<V: View>(_ view: V, height: CGFloat = 720) -> NSHostingView<AnyView> {
-        if let url = PixelUI.bundle.url(forResource: "Monocraft", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil) }
         let host = NSHostingView(
             rootView: AnyView(
                 view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light)
-                    .buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle()).disclosureGroupStyle(PixelDisclosureStyle())))
+                    .buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle())))
         host.appearance = NSAppearance(named: .aqua)
         host.frame = CGRect(x: 0, y: 0, width: 320, height: height)
         return host

@@ -1,13 +1,13 @@
-import Voxel
-import Meshing
-import FileIO
 import Assets
-import WorldModel
+import FileIO
 import Foundation
+import Meshing
+import Voxel
+import WorldModel
 import simd
 
 package enum ModelFormat: String, CaseIterable, Sendable {
-    case usdz,obj,glb,stl,vox
+    case usdz, obj, glb, stl, vox
 
     package var loss: String? {
         switch self {
@@ -25,7 +25,7 @@ package struct ModelExportResult: Sendable {
     package let loss: String?
 
     package var warnings: [String] {
-        (simplified.isEmpty ? [] : ["Simplified block models: "+simplified.prefix(12).joined(separator: ", ")])+(loss.map { [$0] } ?? [])
+        (simplified.isEmpty ? [] : ["Simplified block models: " + simplified.prefix(12).joined(separator: ", ")]) + (loss.map { [$0] } ?? [])
     }
     package init(files: [URL], simplified: [String], loss: String?) {
         self.files = files
@@ -42,25 +42,26 @@ package enum ModelExport {
         package init(_ model: URL) {
             let stem = model.deletingPathExtension().lastPathComponent
             let base = String(stem.map { $0.isWhitespace || "#\\/".contains($0) ? "-" : $0 })
-            materials = model.deletingLastPathComponent().appendingPathComponent(base+".mtl")
-            textures = model.deletingLastPathComponent().appendingPathComponent(base+"-textures")
+            materials = model.deletingLastPathComponent().appendingPathComponent(base + ".mtl")
+            textures = model.deletingLastPathComponent().appendingPathComponent(base + "-textures")
         }
     }
 
-    package static func write(_ value: BlockClipboard,materials: MaterialLibrary,to file: URL,strict: Bool,replacing: Bool) throws -> ModelExportResult {
+    package static func write(_ value: BlockClipboard, materials: MaterialLibrary, to file: URL, strict: Bool, replacing: Bool) throws -> ModelExportResult {
         try value.validate()
         guard let format = ModelFormat(rawValue: file.pathExtension.lowercased()) else {
-            throw WorldError.invalid("Choose a "+ModelFormat.allCases.map { "."+$0.rawValue }.joined(separator: ", ")+" file")
+            throw WorldError.invalid("Choose a " + ModelFormat.allCases.map { "." + $0.rawValue }.joined(separator: ", ") + " file")
         }
-        let manager = FileManager.default,parent = file.deletingLastPathComponent()
+        let manager = FileManager.default
+        let parent = file.deletingLastPathComponent()
         let companions = format == .obj ? Companions(file) : nil
-        let targets = (companions.map { [$0.textures,$0.materials] } ?? [])+[file]
-        if !replacing,let existing = targets.first(where: { manager.fileExists(atPath: $0.path) }) {
+        let targets = (companions.map { [$0.textures, $0.materials] } ?? []) + [file]
+        if !replacing, let existing = targets.first(where: { manager.fileExists(atPath: $0.path) }) {
             throw WorldError.invalid("\(existing.lastPathComponent) already exists; choose a new destination")
         }
         if let folder = companions?.textures { try checkTextureFolder(folder) }
-        let staging = parent.appendingPathComponent(".structura-export-"+UUID().uuidString)
-        try manager.createDirectory(at: staging,withIntermediateDirectories: false)
+        let staging = parent.appendingPathComponent(".structura-export-" + UUID().uuidString)
+        try manager.createDirectory(at: staging, withIntermediateDirectories: false)
         defer { try? manager.removeItem(at: staging) }
         let staged = staging.appendingPathComponent(file.lastPathComponent)
         let hasBlocks = value.indices.contains { $0 != BlockClipboard.omitted && !value.palette[Int($0)].isAir }
@@ -69,7 +70,7 @@ package enum ModelExport {
         }
         var simplified: [String] = []
         func surface() throws -> SurfaceMesh {
-            let mesh = ExportImages.prepared(try SurfaceMesh.build(value,materials: materials))
+            let mesh = ExportImages.prepared(try SurfaceMesh.build(value, materials: materials))
             guard !mesh.faces.isEmpty else { throw WorldError.invalid("The selection has no visible blocks to export") }
             guard !strict || mesh.limitations.isEmpty else {
                 throw WorldError.invalid("Some models are approximate: \(mesh.limitations.prefix(12).joined(separator: ", ")). Allow loss to export them")
@@ -80,23 +81,25 @@ package enum ModelExport {
         switch format {
         case .vox:
             guard !strict else { throw WorldError.invalid("VOX keeps only colored cubes; allow loss to export it") }
-            try DurableFile.write(VOXExport.encode(value,materials: materials),to: staged)
+            try DurableFile.write(VOXExport.encode(value, materials: materials), to: staged)
         case .stl:
-            try writeSTL(surface(),to: staged)
-        case .usdz,.glb,.obj:
+            try writeSTL(surface(), to: staged)
+        case .usdz, .glb, .obj:
             let mesh = try surface()
-            let textures = try ExportImages.textures(materials,used: Set(mesh.faces.map(\.texture)),pixelScale: format == .usdz ? 16 : 1)
+            let textures = try ExportImages.textures(materials, used: Set(mesh.faces.map(\.texture)), pixelScale: format == .usdz ? 16 : 1)
             guard mesh.faces.allSatisfy({ textures[$0.texture] != nil }) else { throw WorldError.invalid("Export texture is unavailable") }
-            if format == .usdz { try writeUSDZ(mesh,textures: textures,work: staging,to: staged) }
-            else if format == .glb { try SceneExport.glb(mesh,textures: textures,to: staged) }
-            else if let companions {
-                let opacity = try ExportImages.textures(materials,used: Set(mesh.faces.map(\.texture)),opacity: true)
-                try writeOBJ(mesh,textures: textures,opacity: opacity,to: staged,companions: companions,staging: staging)
+            if format == .usdz {
+                try writeUSDZ(mesh, textures: textures, work: staging, to: staged)
+            } else if format == .glb {
+                try SceneExport.glb(mesh, textures: textures, to: staged)
+            } else if let companions {
+                let opacity = try ExportImages.textures(materials, used: Set(mesh.faces.map(\.texture)), opacity: true)
+                try writeOBJ(mesh, textures: textures, opacity: opacity, to: staged, companions: companions, staging: staging)
             }
         }
         if let folder = companions?.textures { try checkTextureFolder(folder) }
-        try ExportPublication.install(targets,from: staging,replacing: replacing)
-        return ModelExportResult(files: targets,simplified: simplified,loss: format.loss)
+        try ExportPublication.install(targets, from: staging, replacing: replacing)
+        return ModelExportResult(files: targets, simplified: simplified, loss: format.loss)
     }
 
     package static func textureName(_ id: Int) -> String { id == -1 ? "objects.png" : "texture-\(id).png" }
@@ -106,74 +109,87 @@ package enum ModelExport {
         let manager = FileManager.default
         let conflict = WorldError.invalid("\(folder.lastPathComponent) holds other files or links; choose another name")
         let attributes: [FileAttributeKey: Any]
-        do { attributes = try manager.attributesOfItem(atPath: folder.path) }
-        catch let error as CocoaError where error.code == .fileReadNoSuchFile { return }
+        do { attributes = try manager.attributesOfItem(atPath: folder.path) } catch let error as CocoaError where error.code == .fileReadNoSuchFile { return }
         guard attributes[.type] as? FileAttributeType == .typeDirectory else { throw conflict }
-        for file in try manager.contentsOfDirectory(at: folder,includingPropertiesForKeys: nil) {
+        for file in try manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) {
             let type = try manager.attributesOfItem(atPath: file.path)[.type] as? FileAttributeType
-            guard type == .typeRegular,isTextureFile(file.lastPathComponent) else { throw conflict }
+            guard type == .typeRegular, isTextureFile(file.lastPathComponent) else { throw conflict }
         }
     }
 
     private static func isTextureFile(_ name: String) -> Bool {
         if name == ".DS_Store" || name == textureName(-1) || name == opacityName(-1) { return true }
-        guard name.hasPrefix("texture-"),name.hasSuffix(".png") else { return false }
+        guard name.hasPrefix("texture-"), name.hasSuffix(".png") else { return false }
         let stem = name.dropFirst("texture-".count).dropLast(".png".count)
         let digits = stem.hasSuffix("-opacity") ? stem.dropLast("-opacity".count) : stem
-        guard let index = Int(digits),index >= 0 || index < -1 else { return false }
+        guard let index = Int(digits), index >= 0 || index < -1 else { return false }
         return name == textureName(index) || name == opacityName(index)
     }
 
-    private static func writeUSDZ(_ mesh: SurfaceMesh,textures: [Int: Data],work: URL,to file: URL) throws {
-        let text = work.appendingPathComponent("model.usda"),binary = work.appendingPathComponent("model.usdc")
-        try SceneExport.usda(mesh,to: text)
-        guard try text.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 < USDZArchive.limit else { throw ExportTooLarge(format: "USDZ",limit: USDZArchive.limit) }
-        let root = try USDConversion.binary(text,to: binary) ? binary : text
-        try USDZArchive.write([(root.lastPathComponent,try Data(contentsOf: root))]+textures.keys.sorted().map { (textureName($0),textures[$0]!) },to: file)
+    private static func writeUSDZ(_ mesh: SurfaceMesh, textures: [Int: Data], work: URL, to file: URL) throws {
+        let text = work.appendingPathComponent("model.usda")
+        let binary = work.appendingPathComponent("model.usdc")
+        try SceneExport.usda(mesh, to: text)
+        guard try text.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 < USDZArchive.limit else {
+            throw ExportTooLarge(format: "USDZ", limit: USDZArchive.limit)
+        }
+        let root = try USDConversion.binary(text, to: binary) ? binary : text
+        try USDZArchive.write(
+            [(root.lastPathComponent, try Data(contentsOf: root))] + textures.keys.sorted().map { (textureName($0), textures[$0]!) }, to: file)
     }
 
-    private static func writeOBJ(_ mesh: SurfaceMesh,textures: [Int: Data],opacity: [Int: Data],to file: URL,companions: Companions,staging: URL) throws {
+    private static func writeOBJ(_ mesh: SurfaceMesh, textures: [Int: Data], opacity: [Int: Data], to file: URL, companions: Companions, staging: URL) throws {
         let folder = companions.textures.lastPathComponent
-        for (id,data) in textures { try DurableFile.write(data,to: staging.appendingPathComponent(folder).appendingPathComponent(textureName(id))) }
-        for (id,data) in opacity { try DurableFile.write(data,to: staging.appendingPathComponent(folder).appendingPathComponent(opacityName(id))) }
+        for (id, data) in textures { try DurableFile.write(data, to: staging.appendingPathComponent(folder).appendingPathComponent(textureName(id))) }
+        for (id, data) in opacity { try DurableFile.write(data, to: staging.appendingPathComponent(folder).appendingPathComponent(opacityName(id))) }
         let obj = try ExportFile(file)
-        var mtl = "",names: [String: String] = [:]
+        var mtl = ""
+        var names: [String: String] = [:]
         try obj.write("mtllib \(companions.materials.lastPathComponent)\no Structura\n")
-        for (index,face) in mesh.faces.enumerated() {
+        for (index, face) in mesh.faces.enumerated() {
             let key = "\(face.texture):\(face.color):\(face.material.emissive):\(face.material.shaded)"
             let name: String
-            if let existing = names[key] { name = existing }
-            else {
-                name = "m\(names.count)"; names[key] = name
-                let texture = folder+"/"+textureName(face.texture)
-                mtl += "newmtl \(name)\nKd \(face.color.x) \(face.color.y) \(face.color.z)\nd \(face.color.w)\nmap_Kd \(texture)\nmap_d \(folder)/\(opacityName(face.texture))\n"
+            if let existing = names[key] {
+                name = existing
+            } else {
+                name = "m\(names.count)"
+                names[key] = name
+                let texture = folder + "/" + textureName(face.texture)
+                mtl +=
+                    "newmtl \(name)\nKd \(face.color.x) \(face.color.y) \(face.color.z)\nd \(face.color.w)\nmap_Kd \(texture)\nmap_d \(folder)/\(opacityName(face.texture))\n"
                 if face.material.emissive || !face.material.shaded { mtl += "illum 0\nKe \(face.color.x) \(face.color.y) \(face.color.z)\nmap_Ke \(texture)\n" }
                 mtl += "\n"
             }
             var lines = "usemtl \(name)\n"
             for p in face.points { lines += "v \(p.x) \(p.y) \(p.z)\n" }
             for uv in face.uv { lines += "vt \(uv.x) \(1-uv.y)\n" }
-            lines += "f "+(1...4).map { "\(index*4+$0)/\(index*4+$0)" }.joined(separator: " ")+"\n"
+            lines += "f " + (1...4).map { "\(index*4+$0)/\(index*4+$0)" }.joined(separator: " ") + "\n"
             try obj.write(lines)
         }
         try obj.close()
-        try DurableFile.write(Data(mtl.utf8),to: staging.appendingPathComponent(companions.materials.lastPathComponent))
+        try DurableFile.write(Data(mtl.utf8), to: staging.appendingPathComponent(companions.materials.lastPathComponent))
     }
 
-    private static func writeSTL(_ mesh: SurfaceMesh,to file: URL) throws {
+    private static func writeSTL(_ mesh: SurfaceMesh, to file: URL) throws {
         let stl = try ExportFile(file)
-        var header = Data(repeating: 0,count: 80)
-        header.appendLittleEndian(UInt32(mesh.faces.count*2))
+        var header = Data(repeating: 0, count: 80)
+        header.appendLittleEndian(UInt32(mesh.faces.count * 2))
         try stl.write(header)
         var chunk = Data()
         for face in mesh.faces {
-            for triangle in [[0,1,2],[0,2,3]] {
-                let a = face.points[triangle[0]],b = face.points[triangle[1]],c = face.points[triangle[2]],cross = simd_cross(b-a,c-a)
+            for triangle in [[0, 1, 2], [0, 2, 3]] {
+                let a = face.points[triangle[0]]
+                let b = face.points[triangle[1]]
+                let c = face.points[triangle[2]]
+                let cross = simd_cross(b - a, c - a)
                 let normal = simd_length_squared(cross) > 0 ? simd_normalize(cross) : SIMD3<Float>.zero
-                for p in [normal,a,b,c] { for axis in 0..<3 { chunk.appendLittleEndian(p[axis].bitPattern) } }
-                chunk.append(contentsOf: [0,0])
+                for p in [normal, a, b, c] { for axis in 0..<3 { chunk.appendLittleEndian(p[axis].bitPattern) } }
+                chunk.append(contentsOf: [0, 0])
             }
-            if chunk.count >= 1 << 20 { try stl.write(chunk); chunk.removeAll(keepingCapacity: true) }
+            if chunk.count >= 1 << 20 {
+                try stl.write(chunk)
+                chunk.removeAll(keepingCapacity: true)
+            }
         }
         try stl.write(chunk)
         try stl.close()

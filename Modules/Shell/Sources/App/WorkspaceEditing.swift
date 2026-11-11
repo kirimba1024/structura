@@ -3,16 +3,14 @@ import Foundation
 import WorldModel
 
 extension DocumentSession {
-    func finishDuplication() {
-        guard canChangeEditorMode,editing?.isStamping == true else { return }
-        choosePointerTool(.select)
-        editing?.statusModel.message = "Duplication finished"
-    }
-
     func copySelection(_ intent: CopyIntent = .copy) {
-        guard canChangeEditorMode,let editing,editing.selection != nil || editing.virtualStructure != nil else { return }
-        if intent == .copy { editing.copy(); return }
-        let tab = editing.virtualStructure.map { ScenePaletteTab(clipboard: $0.value) } ?? editing.selectedEntity.map { ScenePaletteTab(entity: $0.id) } ?? .blocks
+        guard canChangeEditorMode, let editing, editing.selection != nil || editing.virtualStructure != nil else { return }
+        if intent == .copy {
+            editing.copy()
+            return
+        }
+        let tab =
+            editing.virtualStructure.map { ScenePaletteTab(clipboard: $0.value) } ?? editing.selectedEntity.map { ScenePaletteTab(entity: $0.id) } ?? .blocks
         endEditorMode()
         editing.choosePointerTool(.select)
         editing.copy(intent)
@@ -24,48 +22,57 @@ extension DocumentSession {
         startSelecting()
     }
 
-    func pasteClipboard(usingOptions: Bool = false,atOriginalPosition: Bool = false) {
-        guard canChangeEditorMode,let editing,let clipboard = editing.clipboard else { return }
-        if atOriginalPosition,editing.originalPasteUnavailable != nil { return }
+    func pasteClipboard(usingOptions: Bool = false, atOriginalPosition: Bool = false) {
+        guard canChangeEditorMode, let editing, let clipboard = editing.clipboard else { return }
+        if atOriginalPosition, editing.originalPasteUnavailable != nil { return }
         guard beginPaintPlacement(.init(clipboard: clipboard)) else { return }
-        if atOriginalPosition { editing.pasteAtOriginalPosition() }
-        else {
-            editing.paste(usingOptions: usingOptions)
-            if !usingOptions { editing.keepPlacing = true; editing.statusModel.message = editing.structureStampHint }
+        if atOriginalPosition {
+            editing.pasteAtOriginalPosition()
+        } else {
+            if !usingOptions { editing.pasteOptions = PasteOptions() }
+            editing.paste(stamping: !usingOptions, usingOptions: usingOptions)
         }
         revealSidePanels()
         startSelecting()
     }
 
-    func placeCopy(_ value: BlockClipboard,blocks: Bool,creatures: Bool,anchor: BlockPosition = .zero) throws {
-        guard let editing,beginPaintPlacement(.init(clipboard: value)) else { throw WorldError.invalid("Wait for the current edit or file operation to finish") }
-        try editing.placeCopy(value,blocks: blocks,creatures: creatures,anchor: anchor)
+    func placeCopy(_ value: BlockClipboard, blocks: Bool, creatures: Bool, anchor: BlockPosition = .zero) throws {
+        if commandContext == .jigsaw { throw WorldError.invalid("Jigsaw is view only") }
+        guard let editing, beginPaintPlacement(.init(clipboard: value)) else {
+            throw WorldError.invalid("Wait for the current edit or file operation to finish")
+        }
+        try editing.placeCopy(value, blocks: blocks, creatures: creatures, anchor: anchor, stamping: true)
     }
 
     func restoreCopiedSelection() {
-        guard canChangeEditorMode,editing?.canRestoreCopiedSelection == true else { return }
+        guard canChangeEditorMode, editing?.canRestoreCopiedSelection == true else { return }
         choosePointerTool(.select)
         editing?.restoreCopiedSelection()
     }
 
     func importClipboard(from file: URL? = nil) {
-        guard canChangeEditorMode,let editing else { return }
+        guard canChangeEditorMode, let editing else { return }
         guard let file else {
             releaseInput()
             let navigation = workspaceRevision
             Task { [weak self] in
-                guard let file = await editing.chooseFile(.importStructure),let self,self.editing === editing,
-                      self.workspaceRevision == navigation,self.canChangeEditorMode else { return }
+                guard let file = await editing.chooseFile(.importStructure), let self, self.editing === editing,
+                    self.workspaceRevision == navigation, self.canChangeEditorMode
+                else { return }
                 self.importClipboard(from: file)
             }
             return
         }
         guard beginPaintPlacement(.blocks) else { return }
         let navigation = workspaceRevision
-        editing.importStructure(from: file,acceptPlacement: { [weak self] value in
-            guard let self,self.editing === editing,self.workspaceRevision == navigation,self.canNavigateWorkspace,self.sheet == nil,self.paintCatalogShown else { return false }
-            self.paletteTab = .init(clipboard: value)
-            return true
-        })
+        editing.importStructure(
+            from: file,
+            acceptPlacement: { [weak self] value in
+                guard let self, self.editing === editing, self.workspaceRevision == navigation, self.canNavigateWorkspace, self.sheet == nil,
+                    self.paintCatalogShown
+                else { return false }
+                self.paletteTab = .init(clipboard: value)
+                return true
+            })
     }
 }

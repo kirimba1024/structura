@@ -1,0 +1,58 @@
+{
+  "date_local": "2026-11-11",
+  "block": "LIVE10-10: volume control availability and understandable internal cutaway",
+  "status": "working_tree_verified_publication_pending_volume_rendering_phase",
+  "head": "a722c01f0e0fb0f45c445636e620f0879e60b726",
+  "source_sha256": "3399f88d248afc9a7805b4be04c7526f0ba64a0fa40949d8c0cf1fae31ed8e43",
+  "files": [
+    {
+      "path": "Modules/Features/Analysis/Composition/IsolateProjectionPanel.swift",
+      "sha256": "bbd93449b27ac8e2b84de66e06e4f7bbc2954f79da9d81642bd811c292d9107d"
+    },
+    {
+      "path": "Modules/Shell/Tests/VolumeOverlayRenderingTests.swift",
+      "sha256": "1c554c56a3a8b96ce4ade7eb991e8ed17fd6f161814c1b88573a488eb624d670"
+    }
+  ],
+  "changes": [
+    "Volume fog names its colored 3D layer scope; disabled controls explain missing blocks or inactive volume layers.",
+    "Cutaway uses internal block boundaries only and shows the retained side in local block coordinates.",
+    "Single-cell axes are omitted; a single internal boundary has no slider. Axis changes preserve the retained side.",
+    "View-only density changes reuse the existing overlay and six CGImages."
+  ],
+  "verification": {
+    "command": "./dev test VolumeOverlayRenderingTests/testSectionControlsAndSixViewsFitWithoutAWindow VolumeOverlayRenderingTests/testUnavailableVolumeControlsExplainEmptyAndSingleBlockStructures VolumeOverlayRenderingTests/testCutawayAxisMenuUsesInternalBoundariesAndKeepsTheVisibleSide",
+    "status": "passed",
+    "pid": 13250,
+    "run": "build/dev/runs/20261111T020033.703350Z-72c177",
+    "seconds": 139.277,
+    "source_unchanged": true,
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 3,
+      "passedTests": 3,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "successful_log": "<PROJECT>/build/dev/runs/20261111T020033.703350Z-72c177/tests.log",
+    "result_bundle_removed": "<PROJECT>/build/dev/runs/20261111T020033.703350Z-72c177/debug.xcresult"
+  },
+  "environment_retry": {
+    "run": "build/dev/runs/20261111T015959.218978Z-2dae54",
+    "reason": "Sandbox denied Xcode compiler-cache and diagnostic writes before compilation; retried with access to the existing shared caches."
+  },
+  "review": [
+    "UI-only production change; shader, document, history and asynchronous projection preparation code unchanged.",
+    "Diff checked and touched Swift files formatted. No source copies, new build cache, downloads or visible windows."
+  ],
+  "still_open": [
+    "Reported delayed layer clicks are not reproduced or claimed fixed.",
+    "Real system-tooltip display under pointer remains outside this offscreen check.",
+    "Working-tree volume rendering dependencies are not yet published; this report does not mark LIVE10-10 complete."
+  ],
+  "goal_turn": {
+    "status": "progress",
+    "objective_complete": false
+  }
+}

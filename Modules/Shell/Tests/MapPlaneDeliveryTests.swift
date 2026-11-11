@@ -1,18 +1,19 @@
-import TestSupport
-import Maps
-import Voxel
-import Meshing
-import MapsCore
-import WorldModel
-import Concurrency
 import Assets
-import Document
-import Streaming
-@testable import Concurrency
-@testable import WorldModel
-import XCTest
 import Combine
+import Concurrency
+import Document
+import Maps
+import MapsCore
+import Meshing
+import Streaming
+import TestSupport
+import Voxel
+import WorldModel
+import XCTest
+
+@testable import Concurrency
 @testable import Shell
+@testable import WorldModel
 
 @MainActor final class MapPlaneDeliveryTests: XCTestCase {
     func testMovingDepthPublishesCompletedFrameThenOnlyTheLatestPendingPlane() async throws {
@@ -22,17 +23,17 @@ import Combine
         let began = expectation(description: "Decoding worker occupied")
         let blocked = fixture.blockDecoding(began)
         defer { fixture.release.signal() }
-        await fulfillment(of: [began],timeout: 3)
+        await fulfillment(of: [began], timeout: 3)
         fixture.start(8)
         try await fixture.waitForQueuedRestore()
         for coordinate in 9...14 { fixture.start(coordinate) }
         fixture.release.signal()
         try await blocked.value
         await fixture.plane.waitUntilIdle()
-        XCTAssertEqual(fixture.received.compactMap { $0.geometry?.plane },[8,14])
+        XCTAssertEqual(fixture.received.compactMap { $0.geometry?.plane }, [8, 14])
         XCTAssertTrue(fixture.received.allSatisfy(\.isComplete))
-        XCTAssertEqual(fixture.received.first?.exactPosition(x: 0.5,z: 0.5)?.z,8)
-        XCTAssertEqual(fixture.plane.frame?.geometry?.plane,14)
+        XCTAssertEqual(fixture.received.first?.exactPosition(x: 0.5, z: 0.5)?.z, 8)
+        XCTAssertEqual(fixture.plane.frame?.geometry?.plane, 14)
         await fixture.finish()
     }
 
@@ -43,15 +44,15 @@ import Combine
         let began = expectation(description: "Decoding worker occupied")
         let blocked = fixture.blockDecoding(began)
         defer { fixture.release.signal() }
-        await fulfillment(of: [began],timeout: 3)
+        await fulfillment(of: [began], timeout: 3)
         fixture.start(8)
         try await fixture.waitForQueuedRestore()
-        fixture.start(9,mode: .slice)
+        fixture.start(9, mode: .slice)
         fixture.release.signal()
         try await blocked.value
         await fixture.plane.waitUntilIdle()
-        XCTAssertEqual(fixture.received.compactMap { $0.geometry?.mode },[.slice])
-        XCTAssertEqual(fixture.plane.frame?.geometry?.plane,9)
+        XCTAssertEqual(fixture.received.compactMap { $0.geometry?.mode }, [.slice])
+        XCTAssertEqual(fixture.plane.frame?.geometry?.plane, 9)
         await fixture.finish()
     }
 
@@ -62,7 +63,7 @@ import Combine
         let began = expectation(description: "Decoding worker occupied")
         let blocked = fixture.blockDecoding(began)
         defer { fixture.release.signal() }
-        await fulfillment(of: [began],timeout: 3)
+        await fulfillment(of: [began], timeout: 3)
         fixture.start(8)
         try await fixture.waitForQueuedRestore()
         let retired = fixture.plane.retire()
@@ -77,7 +78,7 @@ import Combine
 
 @MainActor private final class MapPlaneDeliveryFixture {
     let world: URL
-    let decoding = WorkPool(name: "Map delivery test",count: 1)
+    let decoding = WorkPool(name: "Map delivery test", count: 1)
     let release = DispatchSemaphore(value: 0)
     let plane = MapPlaneSession(.north)
     let store: WorldStore
@@ -88,36 +89,43 @@ import Combine
 
     init() throws {
         world = try makeTestWorld()
-        let store = WorldStore(world: world,byteLimit: 0,mapIO: decoding)
+        let store = WorldStore(world: world, byteLimit: 0, mapIO: decoding)
         self.store = store
-        let materials = MaterialLibrary(textures: [],layers: [:])
-        overview = MapOverview(store: store,materials: materials)
+        let materials = MaterialLibrary(textures: [], layers: [:])
+        overview = MapOverview(store: store, materials: materials)
         document = WorldDocument(world: world) { try await store.documentSource($0) }
-        plane.connect(store: store,materials: materials,height: .overworld,document: document)
+        plane.connect(store: store, materials: materials, height: .overworld, document: document)
         observation = plane.$content.compactMap { $0?.frame }.sink { [weak self] in self?.received.append($0) }
     }
 
     func prepare() async throws {
-        await store.configureCartography(materials: MaterialLibrary(textures: [],layers: [:]),history: overview,view: DocumentView())
-        _ = try await store.read(ColumnAddress(x: 0,z: 0))
+        await store.configureCartography(materials: MaterialLibrary(textures: [], layers: [:]), history: overview, view: DocumentView())
+        _ = try await store.read(ColumnAddress(x: 0, z: 0))
         await overview.waitUntilIdle()
     }
 
-    func blockDecoding(_ began: XCTestExpectation) -> Task<Void,Error> {
-        let decoding = decoding,release = release
-        return Task { try await decoding.run { began.fulfill(); release.wait() } }
+    func blockDecoding(_ began: XCTestExpectation) -> Task<Void, Error> {
+        let decoding = decoding
+        let release = release
+        return Task {
+            try await decoding.run {
+                began.fulfill()
+                release.wait()
+            }
+        }
     }
 
-    func start(_ coordinate: Int,mode: MapMode = .projection) {
-        let geometry = MapGeometry(bounds: BlockSelection(.zero,.init(x: 15,y: 15,z: 15)),
-            projection: .north,mode: mode,plane: coordinate,startsAtPlane: mode == .projection)
-        plane.update(geometry,force: true)
+    func start(_ coordinate: Int, mode: MapMode = .projection) {
+        let geometry = MapGeometry(
+            bounds: BlockSelection(.zero, .init(x: 15, y: 15, z: 15)),
+            projection: .north, mode: mode, plane: coordinate, startsAtPlane: mode == .projection)
+        plane.update(geometry, force: true)
     }
 
     func waitForQueuedRestore() async throws {
         let deadline = Date(timeIntervalSinceNow: 3)
-        while decoding.outstanding < 2,Date() < deadline { try await Task.sleep(for: .milliseconds(1)) }
-        XCTAssertEqual(decoding.outstanding,2,"The first plane must be captured before moving the camera")
+        while decoding.outstanding < 2, Date() < deadline { try await Task.sleep(for: .milliseconds(1)) }
+        XCTAssertEqual(decoding.outstanding, 2, "The first plane must be captured before moving the camera")
     }
 
     func finish() async {

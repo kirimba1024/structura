@@ -24,4 +24,12 @@ package struct DocumentDependencies: Equatable, Sendable {
         self.columns = columns
         self.extent = extent
     }
+
+    package var byteCount: Int {
+        columns.values.reduce(MemoryLayout<Self>.stride + columns.count * (MemoryLayout<ColumnAddress>.stride + 64)) { total, column in
+            total + MemoryLayout<DocumentColumnVersion>.stride + column.pages.count * (MemoryLayout<Int>.stride + 64)
+                + column.pages.values.reduce(0) { $0 + $1.count }
+                + (column.entities?.count ?? 0) + (column.quarantine?.count ?? 0) + (column.baseline?.count ?? 0)
+        }
+    }
 }

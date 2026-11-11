@@ -16,7 +16,7 @@ extension EntityItems {
             let value = entity.data["Item"] ?? entity.data["item"] ?? .compound(["id": .string("minecraft:" + item)])
             return stack(value).map { orient($0, entity: entity, scale: kind == "small_fireball" ? 0.3125 : 0.5) }
         }
-        if kind == "item_display" || kind == "ominous_item_spawner" {
+        if kind == "ominous_item_spawner" {
             guard let item = entity.data["item"] ?? entity.data["Item"] else { return [] }
             return stack(item).map { orient($0, entity: entity, scale: 0.5) }
         }
@@ -60,7 +60,6 @@ extension EntityItems {
                 } ?? []
             return frame + orient(content, entity: entity, scale: 1)
         }
-        if kind == "text_display" { return text(entity) }
         return nil
     }
 
@@ -75,29 +74,6 @@ extension EntityItems {
         ]
         let uv = [SIMD2<Float>(0, uvUpper.y), uvUpper, SIMD2(uvUpper.x, 0), SIMD2.zero].map { library.atlas.uv($0, texture: texture, normalized: true) }
         return orient([ObjectQuad(points: points, uv: uv, tint: tint)], entity: entity, scale: 1)
-    }
-
-    private func text(_ entity: WorldEntity) -> [ObjectQuad] {
-        let raw = entity.data["text"]?.text ?? ""
-        let value = TextComponent.plainText(raw)
-        let glyphs = value.unicodeScalars.prefix(128).compactMap { library.glyphs[$0.value] ?? library.glyphs[63] }
-        let scale: Float = 0.025
-        let width = glyphs.reduce(Float(0)) { $0 + $1.advance }
-        var x = -width * scale / 2
-        var result: [ObjectQuad] = []
-        for glyph in glyphs {
-            let left = x + glyph.offset * scale
-            let top = glyph.ascent * scale
-            let uv = [glyph.origin, glyph.origin + SIMD2(glyph.pixels.x, 0), glyph.origin + glyph.pixels, glyph.origin + SIMD2(0, glyph.pixels.y)]
-            result.append(
-                ObjectQuad(
-                    points: [
-                        SIMD3(left, top, 0), SIMD3(left + glyph.width * scale, top, 0), SIMD3(left + glyph.width * scale, top - glyph.height * scale, 0),
-                        SIMD3(left, top - glyph.height * scale, 0),
-                    ], uv: uv.map { library.atlas.uv($0, texture: glyph.texture) }))
-            x += glyph.advance * scale
-        }
-        return orient(result, entity: entity, scale: 1)
     }
 
     private func orient(_ quads: [ObjectQuad], entity: WorldEntity, scale: Float) -> [ObjectQuad] {

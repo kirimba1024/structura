@@ -7,7 +7,10 @@ import XCTest
 @MainActor final class MapEditContractTests: XCTestCase {
     func testAcceptedEditUndoRedoAndFrameEvictionMatchFreshCompleteRasters() async throws {
         let driver = try MapEditContractDriver()
-        do { try await run(driver) } catch { await driver.close(); throw error }
+        do { try await run(driver) } catch {
+            await driver.close()
+            throw error
+        }
         await driver.close()
     }
 

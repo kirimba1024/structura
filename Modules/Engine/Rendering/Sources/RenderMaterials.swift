@@ -76,11 +76,13 @@ package final class RenderMaterials: @unchecked Sendable {
         self.objectTexture = objectTexture
         func portalTexture(_ image: EnvironmentImage?) throws -> any MTLTexture {
             guard let image else { return objectTexture }
-            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb,width: image.width,height: image.height,mipmapped: false)
-            descriptor.storageMode = .shared; descriptor.usage = .shaderRead
+            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb, width: image.width, height: image.height, mipmapped: false)
+            descriptor.storageMode = .shared
+            descriptor.usage = .shaderRead
             guard let texture = device.makeTexture(descriptor: descriptor) else { throw WorldError.invalid("Metal portal texture allocation failed") }
             image.pixels.withUnsafeBytes {
-                texture.replace(region: MTLRegionMake2D(0,0,image.width,image.height),mipmapLevel: 0,withBytes: $0.baseAddress!,bytesPerRow: image.width*4)
+                texture.replace(
+                    region: MTLRegionMake2D(0, 0, image.width, image.height), mipmapLevel: 0, withBytes: $0.baseAddress!, bytesPerRow: image.width * 4)
             }
             return texture
         }

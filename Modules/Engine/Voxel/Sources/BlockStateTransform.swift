@@ -63,7 +63,7 @@ extension BlockTransform {
             }.joined(separator: "_")
         case .rotation:
             guard let rotation = BlockRotation(value) else { throw WorldError.invalid("Invalid block rotation") }
-            guard keepsVertical else { throw UnsupportedOrientation.state }
+            guard keepsUp else { throw UnsupportedOrientation.state }
             return String(rotation.transformed(by: self))
         case .shape:
             if let stair = StairShape(rawValue: value) {

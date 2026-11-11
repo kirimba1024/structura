@@ -2,12 +2,15 @@
 
 NBT/инвентари/игроки: drafts, InventoryInputSession/InventorySlotSession и PlayerSession.
 NBTFieldSession/NBTTreeInput готовят типизированные поля без View и Metal; DataUI передаёт ввод и показывает результат.
+NBTDraftSession.Draft владеет живыми контроллерами; команды, Copy to Isolate и история получают Snapshot только со значениями. Свежесть проверяет NBTDraftSession.matches, NBT-текст сравнивается по UTF-8.
+NBTTreeInput принадлежит черновику объекта/игрока/шаблона: хранит typed-снимок, раскрытие, поиск и ввод; pending-поле входит в Save/Undo и проверки поздней приёмки.
 Draft.hasCapturedChanges читает сохранённые значения снимка; живой isDirty не используется для проверки уже захваченного ввода.
 Не зависит от DataUI/PixelUI; формы инвентаря — DataUI, файловая запись — WorldFiles.
 Прямых зависимостей на Assets/Voxel/Meshing/MapsCore нет; операции NBT получает от Document/Formats.
 PlayerSession передаёт ошибку Save all через throws; status не является результатом операции. Принятая запись завершается независимо от смены мира.
 
-Individual хранит один текущий шаблон; изменённый ввод защищён до явного Discard, старые ссылки не восстанавливают копии.
+IndividualSession в Composition хранит один текущий шаблон; отдельного раздела Individual в UI нет. Изменённый ввод защищён до явного Discard, старые ссылки не восстанавливают копии.
+Create/Validate/Place используют каталог выбранных материалов; результат и ошибка принимаются только текущим редактором, вводом, навигацией и экземпляром ресурсов. Отказ сохраняет ввод и попадает в Issues.
 Sources компилируется DataEditing; Composition рядом компилируется Shell.
 Числовые операции — в Engine; связывание DocumentSession — в Composition.
 

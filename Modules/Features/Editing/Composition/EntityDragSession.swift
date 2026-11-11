@@ -44,7 +44,7 @@ import simd
             }
             editing.blockTransform.cancel()
             checkpoint?()
-            editing.preview = preview
+            editing.replacePreview(preview, accepting: editing.pendingNBTDraft)
         }
         if let placed = editing.preview?.placement {
             let bounds = placed.selection
@@ -178,7 +178,7 @@ import simd
             _ = try proposal.validatedEdits()
             if editing.preview == nil, let entity = initial.source?.entity { editing.select(entity) }
             editing.placement.freezePlacement()
-            editing.preview = proposal
+            editing.replacePreview(proposal, accepting: editing.pendingNBTDraft)
             editing.statusModel.message = "Move entity · Release to place · Esc to cancel"
         } catch { if input.accepts(ticket), !(error is CancellationError) { editing.statusModel.message = error.localizedDescription } }
     }

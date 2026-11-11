@@ -9,10 +9,16 @@ import WorldModel
     package struct Edit: Equatable, Sendable {
         package let property: NBTProperty
         package var text: String
+        package static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.property == rhs.property && lhs.text.utf8.elementsEqual(rhs.text.utf8)
+        }
     }
     package struct Snapshot: Equatable, Sendable {
         package let baseline: String?
         package let edits: [String: Edit]
+        package static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.baseline.map(NBTString.init) == rhs.baseline.map(NBTString.init) && lhs.edits == rhs.edits
+        }
     }
     package private(set) var fields: [NBTProperty] = []
     package private(set) var message = ""
@@ -27,11 +33,20 @@ import WorldModel
     package init(worker: WorkPool = InventoryInputSession.worker) { self.worker = worker }
     package var hasChanges: Bool { !edits.isEmpty }
     package var snapshot: Snapshot { Snapshot(baseline: baseline, edits: edits) }
+    package func restoreHistory(_ value: Snapshot?) {
+        generation &+= 1
+        busy = false
+        edits = value?.edits ?? [:]
+        baseline = value?.baseline
+        if let baseline { source = baseline }
+        message = ""
+        changed?()
+    }
     package func text(for property: NBTProperty) -> String { edits[property.id]?.text ?? property.text }
 
     package func edit(_ text: String, property: NBTProperty) {
         guard source != nil else { return }
-        if text == property.text {
+        if text.utf8.elementsEqual(property.text.utf8) {
             edits[property.id] = nil
         } else {
             if edits.isEmpty { baseline = source }
@@ -69,7 +84,7 @@ import WorldModel
         guard hasChanges else { return }
         let captured = snapshot
         let text = current()
-        guard text == captured.baseline else {
+        guard captured.baseline?.utf8.elementsEqual(text.utf8) == true else {
             message = "The data changed while these fields were being edited. Reset fields to review the current values; your input is kept."
             throw WorldError.invalid(message)
         }
@@ -91,9 +106,13 @@ import WorldModel
                 return try SNBT.encode(root)
             }
             try Task.checkCancellation()
-            guard snapshot == captured, current() == text else { throw WorldError.invalid("New input arrived. Review it and try again; your values are kept.") }
+            guard snapshot == captured, current().utf8.elementsEqual(text.utf8) else {
+                throw WorldError.invalid("New input arrived. Review it and try again; your values are kept.")
+            }
             accept(updated)
-            guard current() == updated else { throw WorldError.invalid("The object changed before the update was accepted; your input is kept.") }
+            guard current().utf8.elementsEqual(updated.utf8) else {
+                throw WorldError.invalid("The object changed before the update was accepted; your input is kept.")
+            }
             edits = [:]
             baseline = nil
             source = updated

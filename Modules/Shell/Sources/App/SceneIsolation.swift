@@ -3,8 +3,8 @@ import Voxel
 import WorldModel
 
 extension DocumentSession {
-    var sceneEnvironment: WorldEnvironment? { worldEnvironment ?? inheritedEnvironment }
-    var sceneDimension: String { dimensionID.isEmpty ? inheritedDimension ?? "" : dimensionID }
+    var sceneEnvironment: WorldEnvironment? { worldEnvironment }
+    var sceneDimension: String { dimensionID }
     var canOrbitScene: Bool { editing?.structure != nil || editing?.isolation != nil }
     var canIsolateSelection: Bool { isolateSelectionUnavailable == nil }
     var isolateWorkspaceUnavailable: String? {
@@ -25,31 +25,42 @@ extension DocumentSession {
     }
 
     func showWorld() {
-        if isIsolatedWorkspace,workshop.editor === self { workshop.returnToDocument(); return }
-        if workshop.isJigsawRoom { workshop.returnToDocument(); return }
+        if isIsolatedWorkspace, workshop.editor === self {
+            workshop.returnToDocument()
+            return
+        }
+        if workshop.isJigsawRoom {
+            workshop.returnToDocument()
+            return
+        }
         workshop.cancelIsolationCapture()
-        modelStudyShown = false
         modelPlayback.select(.still)
-        framing.cancel(); framingMessage = nil
+        framing.cancel()
+        framingMessage = nil
         _ = cancelGhost()
         palettePlacement.cancel()
         let wasIsolated = editing?.isolation != nil
         editing?.isolation = nil
-        if isWorkshop,!wasIsolated,workshop.activeEditor === self { workshop.returnToDocument(); return }
+        if isWorkshop, !wasIsolated, workshop.activeEditor === self {
+            workshop.returnToDocument()
+            return
+        }
         if !showsScene { showScene() } else { focusScene?() }
     }
 
-    func isolateSelection(expanded: Bool = false) {
-        guard !isIsolatedWorkspace,canIsolateSelection else { return }
+    func isolateSelection() {
+        guard !isIsolatedWorkspace, canIsolateSelection else { return }
         workshop.captureIsolation(from: self)
     }
 
     func showIsolate() {
-        guard !isIsolatedWorkspace,isolateWorkspaceUnavailable == nil else { return }
-        if let room = applicationRoot.isolatedDocument,!room.closing {
+        guard !isIsolatedWorkspace, isolateWorkspaceUnavailable == nil else { return }
+        if let room = applicationRoot.isolatedDocument, !room.closing {
             releaseInput(preservingPreview: true)
             workshop.resumeIsolation(from: self)
-        } else { workshop.createEmptyIsolation(from: self) }
+        } else {
+            workshop.createEmptyIsolation(from: self)
+        }
     }
 
     func chooseIsolateTool(_ tool: PointerTool) {
@@ -58,9 +69,9 @@ extension DocumentSession {
     }
 
     func leaveIsolatedWorkspaceForMainMode() -> DocumentSession? {
-        guard canChangeEditorMode else { return nil }
+        guard canNavigateWorkspace else { return nil }
         if workshop.isJigsawRoom { return workshop.returnToDocument() }
-        guard isIsolatedWorkspace,workshop.activeEditor === self else { return nil }
+        guard canChangeEditorMode, isIsolatedWorkspace, workshop.activeEditor === self else { return nil }
         return workshop.returnToDocument()
     }
 }

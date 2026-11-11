@@ -7,29 +7,18 @@ import SwiftUI
 struct MapPanel: View {
     @Bindable var session: DocumentSession
     var height = Appearance.mapWidth
+    var width = Appearance.mapWidth
     @State private var expandFrame = CGRect.zero
 
     var body: some View {
         VStack(spacing: 0) {
-            MapCanvas(session: session, frame: session.maps.frame, image: session.maps.image, projection: .top, labelExclusions: [expandFrame])
-                .frame(height: height)
-                .overlay(alignment: .topTrailing) {
-                    PixelActionGroup {
-                        MapCenterButton(maps: session.maps, projection: .top)
-                        IconActionButton(
-                            "arrow.up.left.and.arrow.down.right", title: "Expand map · M",
-                            detail: "Open this document's map with its view and zoom. M or Esc returns to the scene."
-                        ) { session.toggleMap() }
-                        WorldAtlasButton(session: session)
-                    }.padding(4)
-                        .onGeometryChange(for: CGRect.self) {
-                            $0.frame(in: .named("minimap"))
-                        } action: {
-                            expandFrame = $0
-                        }
-                }
-                .coordinateSpace(name: "minimap")
-        }.frame(width: Appearance.mapWidth).background(Appearance.paper)
+            MapCanvas(
+                session: session, frame: session.maps.frame, image: session.maps.image, projection: .top, labelExclusions: [expandFrame],
+                navigationControls: { region in AnyView(controls(region: region)) }
+            )
+            .frame(height: height)
+            .coordinateSpace(name: "minimap")
+        }.frame(width: width).background(Appearance.paper)
             .overlay(alignment: .bottom) { Rectangle().fill(Appearance.muted).frame(height: 1) }
             .overlay(alignment: .bottomLeading) {
                 if let message = session.maps.pointFailure {
@@ -37,6 +26,22 @@ struct MapPanel: View {
                         .hoverHint(message).allowsHitTesting(false)
                 }
             }
+    }
+
+    private func controls(region: MapViewRegion) -> some View {
+        PixelActionLayout {
+            IconActionButton(
+                "arrow.up.left.and.arrow.down.right", title: "Expand map · M",
+                detail: "Open this document's map with its view and zoom. M or Esc returns to the scene."
+            ) { session.toggleMap() }
+            MapMiniNavigationControls(maps: session.maps, projection: .top, region: region)
+        }.padding(4)
+            .onGeometryChange(for: CGRect.self) {
+                $0.frame(in: .named("minimap"))
+            } action: {
+                expandFrame = $0
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
     }
 }
 
@@ -311,9 +316,31 @@ struct WorldAtlasButton: View {
     }
 }
 
+struct MapMiniNavigationControls: View {
+    let maps: MapSession
+    let projection: OrthographicProjection
+    let region: MapViewRegion
+
+    var body: some View {
+        HStack(spacing: 4) {
+            MapCenterButton(maps: maps, projection: projection)
+            IconActionButton(
+                "minus.magnifyingglass", title: "Zoom map out",
+                detail: "Show a wider area in this mini-map. Camera and document contents stay unchanged.",
+                disabledReason: maps.canZoomCrossSection(projection, factor: 0.5) ? nil : "The whole map area is already in view."
+            ) { maps.zoomCrossSection(projection, factor: 0.5, region: region) }
+            IconActionButton(
+                "plus.magnifyingglass", title: "Zoom map in",
+                detail: "Show more detail in this mini-map. Camera and document contents stay unchanged.",
+                disabledReason: maps.canZoomCrossSection(projection, factor: 2) ? nil : "This is the closest zoom."
+            ) { maps.zoomCrossSection(projection, factor: 2, region: region) }
+        }.fixedSize()
+    }
+}
+
 struct MapCenterButton: View {
     let maps: MapSession
-    var projection: MapProjection? = nil
+    var projection: OrthographicProjection? = nil
 
     var body: some View {
         IconActionButton(

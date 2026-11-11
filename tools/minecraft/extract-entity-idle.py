@@ -34,15 +34,18 @@ try:
     with tempfile.TemporaryDirectory(prefix="structura-entity-idle-") as temporary:
         directory = Path(temporary)
         classpath = os.pathsep.join(map(str, [directory, client, *[p for p in libraries if p.is_file()]]))
-        run(["javac", "-J-Xmx256m", "-cp", classpath, "-d", str(directory), str(source)], directory, "compile.log")
+        run(["javac", "-J-Xmx256m", "-J-XX:ActiveProcessorCount=2", "-cp", classpath, "-d", str(directory), str(source),
+             str(source.with_name("ExtractEntityLocomotion.java")), str(source.with_name("ExtractEntityAnimations.java"))], directory, "compile.log")
         run(["java", "-Xmx256m", "-XX:ActiveProcessorCount=2", "-cp", classpath, "dev.structura.tools.ExtractEntityIdle"], directory, "capture.log")
         text = (output / "capture.log").read_text().split("STRUCTURA_ENTITY_IDLE=", 1)[1]
         native, _ = json.JSONDecoder().raw_decode(text)
-        if native["version"] != "1.21.1" or len(native["samples"]) != 48:
+        if native["version"] != "1.21.1" or len(native["samples"]) != 56:
             raise ValueError("Incomplete native idle capture")
         native["client_sha256"] = hashlib.sha256(client.read_bytes()).hexdigest()
         native["source_sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
-        native["scope"] = "Native setupAnim in water with zero limb motion, plus AnimationUtils humanoid bobArms and neutral zombie arms; no world or window"
+        native["scope"] = "Native setupAnim in water with zero limb motion, humanoid arms and adult/baby sleeping fox; no world, window or client copy"
+        native["support_sources_sha256"] = {name: hashlib.sha256(source.with_name(name).read_bytes()).hexdigest()
+                                             for name in ["ExtractEntityLocomotion.java", "ExtractEntityAnimations.java"]}
         (output / "NativeEntityIdle.json").write_text(json.dumps(native, separators=(",", ":"), sort_keys=True) + "\n")
 finally:
     (output / "processes.json").write_text(json.dumps(processes, indent=2) + "\n")

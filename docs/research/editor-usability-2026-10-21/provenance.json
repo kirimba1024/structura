@@ -23,7 +23,8 @@
     },
     "evidence/copy-before.json": {
       "bytes": 90725,
-      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99"
+      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99",
+      "retained_path": "evidence/original-world-before.json"
     },
     "evidence/document-after-undo.snbt": {
       "bytes": 333,
@@ -87,7 +88,8 @@
     },
     "evidence/original-world-after.json": {
       "bytes": 90725,
-      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99"
+      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99",
+      "retained_path": "evidence/original-world-before.json"
     },
     "evidence/original-world-before.json": {
       "bytes": 90725,
@@ -99,7 +101,8 @@
     },
     "evidence/slice-followup-sources.json": {
       "bytes": 122008,
-      "sha256": "b7b8acc7e222393630eebc9ad8635afa0a71a4be57437ebed7bed365fcf6d22f"
+      "sha256": "b7b8acc7e222393630eebc9ad8635afa0a71a4be57437ebed7bed365fcf6d22f",
+      "retained_path": "evidence/main-sources.json"
     },
     "evidence/slice-followup-test-summary.json": {
       "bytes": 975,
@@ -159,7 +162,8 @@
     },
     "index.html": {
       "bytes": 24009,
-      "sha256": "f91f67787858bf229c3971b3106d9d97ce44c0ea80efbbedbfd53e2c74505598"
+      "sha256": "f91f67787858bf229c3971b3106d9d97ce44c0ea80efbbedbfd53e2c74505598",
+      "retired": "Broken gallery removed; see README.md."
     },
     "review.json": {
       "bytes": 58193,
@@ -281,5 +285,6 @@
       "bytes": 1315236,
       "sha256": "af24bc79eca082b564d5db167d9b80484b4aefbbd66a456bebf55206ac6e610e"
     }
-  }
+  },
+  "retention_note": "Historical inventory; screenshots and harnesses were retired under decisions 0343/0411. Exact duplicates use retained_path relative to this manifest. The removed gallery is replaced by README.md."
 }

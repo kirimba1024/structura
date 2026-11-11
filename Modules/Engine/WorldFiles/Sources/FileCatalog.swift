@@ -1,9 +1,9 @@
 import Foundation
 
-package struct FileReadIssue: Sendable,Equatable {
+package struct FileReadIssue: Sendable, Equatable {
     package let file: URL
     package let message: String
-    package var description: String { file.lastPathComponent+": "+message }
+    package var description: String { file.lastPathComponent + ": " + message }
     package init(file: URL, message: String) {
         self.file = file
         self.message = message
@@ -20,9 +20,9 @@ package struct FileCatalog<Item: Sendable>: Sendable {
 }
 
 extension FileCatalog where Item == URL {
-    package static func directory(_ directory: URL,keys: [URLResourceKey] = []) -> Self {
-        do { return Self(items: try FileManager.default.contentsOfDirectory(at: directory,includingPropertiesForKeys: keys)) }
-        catch CocoaError.fileReadNoSuchFile { return Self() }
-        catch { return Self(issues: [FileReadIssue(file: directory,message: error.localizedDescription)]) }
+    package static func directory(_ directory: URL, keys: [URLResourceKey] = []) -> Self {
+        do { return Self(items: try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: keys)) } catch CocoaError
+            .fileReadNoSuchFile
+        { return Self() } catch { return Self(issues: [FileReadIssue(file: directory, message: error.localizedDescription)]) }
     }
 }

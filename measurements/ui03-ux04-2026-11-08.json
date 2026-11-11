@@ -1,0 +1,508 @@
+{
+  "date": "2026-11-08",
+  "scope": "UI03/UX04 interface complaints and readable failure/recovery states",
+  "decision": "0494",
+  "status": "complete_automatic_acceptance",
+  "base_head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "implementation": [
+    "Readable missing, inaccessible, malformed, truncated and unsupported file failures; exact error retained in Issues and Details",
+    "Visible Retry / Browse… / Details labels and content-sized scrolling above recovery actions",
+    "Loading details show the explanation and exact reason without duplicates",
+    "Approximate projection models identify the block/entity, resource ID and client/resource-pack recovery path",
+    "Separate symbols for Isolate, Copy to Isolate, catalog model previews, cleanup, validation and facing the camera",
+    "Review of remaining audit suggestions against the current catalog, Fly and map contracts; historical UX04 lists reconciled with accepted replacements"
+  ],
+  "attempts": [
+    {
+      "run": "20261108T184452.992288Z-b8b08d",
+      "reason": "Sandbox blocked native Swift/Clang caches before compilation.",
+      "accepted": false
+    },
+    {
+      "run": "20261108T184539.915899Z-bdc894",
+      "reason": "Concurrent EditingSession API changes and an out-of-scope variable in EditorCommand blocked compilation; no test scenarios executed.",
+      "accepted": false
+    },
+    {
+      "command": "test UserConvenienceTests/testFailedFirstOpenShowsItsReasonAndRetryReopensTheSameFile UserConvenienceTests/testOpeningFailurePreservesTheCurrentDocumentAndCanBeDismissed InspectorPresentationTests/testNewSymbolsHaveNativeImages IsolateProjectionTests CopyToIsolateDiscoveryTests WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls WorkspaceToolDockTests/testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid WikiArticleTests/testWikiIndexUsesCompactNamedStaticIconsAndCenteredNavigation PaintContentWorkflowTests --configuration Debug",
+      "pid": 36071,
+      "source_sha256": "783a2fb38eaa82133bc9c2d7cc07360244a1eb3fcfffb28422a02886c782cb26",
+      "status": "failed",
+      "seconds": 109.426,
+      "run": "20261108T190208.313349Z-248407",
+      "accepted": false,
+      "tests": {
+        "result": "Failed",
+        "totalTestCount": 19,
+        "passedTests": 13,
+        "failedTests": 6,
+        "skippedTests": 0,
+        "testFailures": [
+          {
+            "failureText": "failed: caught error: \"InvalidTransition { \n  phase: idle\n  targetPhase: failed(deinit)\n}\"",
+            "targetName": "StructuraTests",
+            "testIdentifier": 14,
+            "testIdentifierString": "UserConvenienceTests/testFailedFirstOpenShowsItsReasonAndRetryReopensTheSameFile()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UserConvenienceTests/testFailedFirstOpenShowsItsReasonAndRetryReopensTheSameFile",
+            "testName": "testFailedFirstOpenShowsItsReasonAndRetryReopensTheSameFile()"
+          },
+          {
+            "failureText": "failed: caught error: \"InvalidTransition { \n  phase: idle\n  targetPhase: failed(deinit)\n}\"",
+            "targetName": "StructuraTests",
+            "testIdentifier": 17,
+            "testIdentifierString": "WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel",
+            "testName": "testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel()"
+          },
+          {
+            "failureText": "failed: caught error: \"InvalidTransition { \n  phase: idle\n  targetPhase: failed(deinit)\n}\"",
+            "targetName": "StructuraTests",
+            "testIdentifier": 18,
+            "testIdentifierString": "WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls",
+            "testName": "testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()"
+          },
+          {
+            "failureText": "failed: caught error: \"InvalidTransition { \n  phase: idle\n  targetPhase: failed(deinit)\n}\"",
+            "targetName": "StructuraTests",
+            "testIdentifier": 19,
+            "testIdentifierString": "WorkspaceToolDockTests/testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning",
+            "testName": "testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning()"
+          },
+          {
+            "failureText": "failed: caught error: \"InvalidTransition { \n  phase: idle\n  targetPhase: failed(deinit)\n}\"",
+            "targetName": "StructuraTests",
+            "testIdentifier": 3,
+            "testIdentifierString": "InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid",
+            "testName": "testVisualResourceBrowserFitsAndLoadsItsIconGrid()"
+          },
+          {
+            "failureText": "failed: caught error: \"InvalidTransition { \n  phase: idle\n  targetPhase: failed(deinit)\n}\"",
+            "targetName": "StructuraTests",
+            "testIdentifier": 16,
+            "testIdentifierString": "WikiArticleTests/testWikiIndexUsesCompactNamedStaticIconsAndCenteredNavigation()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WikiArticleTests/testWikiIndexUsesCompactNamedStaticIconsAndCenteredNavigation",
+            "testName": "testWikiIndexUsesCompactNamedStaticIconsAndCenteredNavigation()"
+          }
+        ]
+      }
+    },
+    {
+      "command": "UI03/UX04 targeted Debug and Release after preparing the PNG destination",
+      "pid": 38923,
+      "source_sha256": "d31ce75ff38d3e2642861bf800668985083fedd4b8bf2b0033d3597d90e740ee",
+      "status": "failed",
+      "seconds": 41.483,
+      "run": "20261108T191247.911318Z-b64e75",
+      "accepted": false,
+      "reason": "New concurrently added NativeClipRenderingTests had an invalid NBTCompound literal; compilation stopped before any scenario. The owning task has corrected the initializer."
+    },
+    {
+      "command": "UI03/UX04 targeted Debug and Release with prepared PNG destination",
+      "pid": 39336,
+      "source_sha256": "98fba63cf4b77f788b21f2f90d275566ea76cc1d314db39cda562f6a1b9646cd",
+      "status": "failed",
+      "seconds": 79.375,
+      "run": "20261108T191629.455738Z-4baa48",
+      "accepted": false,
+      "tests": {
+        "result": "Failed",
+        "totalTestCount": 19,
+        "passedTests": 18,
+        "failedTests": 1,
+        "skippedTests": 0,
+        "testFailures": [
+          {
+            "failureText": "XCTAssertEqual failed: (\"(416.0, 422.0)\") is not equal to (\"(416.0, 496.0)\")",
+            "targetName": "StructuraTests",
+            "testIdentifier": 3,
+            "testIdentifierString": "InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid",
+            "testName": "testVisualResourceBrowserFitsAndLoadsItsIconGrid()"
+          }
+        ]
+      },
+      "reason": "PNG export succeeded after destination preparation. Only a stale fixed catalog height assertion failed; bounded content-height expectation updated."
+    }
+  ],
+  "initial_files_sha256": {
+    "Modules/Shell/Sources/App/DocumentSession.swift": "07ccc13ee3421869b138ab6547302d54ae43d2be2082430f11fd681342875355",
+    "Modules/Shell/Sources/App/WorkspaceView.swift": "22bc96992ffdf801849345b4d2c1966289183761d0d12671ed47a621b375ed2c",
+    "Modules/Shell/Sources/App/SelectionCopyToIsolateButton.swift": "9782a8c3ca3e926608180ed3bd2f9e7d91e87c73ebb08c9fe9d8806ae1dd530d",
+    "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "43ef8e5bf351fcee8542f6dd9795da751b13c1050994d7dceb68306d3e0e5a1c",
+    "Modules/Features/DataEditing/Composition/IndividualTemplateActions.swift": "637b75a706972d224b89d587b3e0c3b41488f22389a3865598e77f6c33a92412",
+    "Modules/Features/Editing/Composition/SelectionEditor.swift": "78739ce6ac96aeb72f1261d06ebfefe99f008b4d18b49e482b9e8c898f068477",
+    "Modules/Features/Analysis/Sources/ProjectionSession.swift": "c731cf67ec2d34a81125251d628ff2e06171641cf9f7f311f94ba5cc715307e0",
+    "Modules/Shell/Tests/UserConvenienceTests.swift": "fa15d6c28fdbefe0bda8007f1657622b0334a4f824a1c9071cc5b759f6e2c561",
+    "Modules/Shell/Tests/InspectorPresentationTests.swift": "8d1889e8c7562005a60b95ccb99ed53bab018fb6945d2601d2de210eaefb7499",
+    "Modules/Shell/Tests/IsolateProjectionTests.swift": "aaedf335d5ff088a832a8940e8ccc83116131b3e0866c30cbd45fa62f05fb2a4",
+    "Modules/Shell/Sources/App/LoadingStatusBar.swift": "48013c891ef6ee4ea9d7fa517557aac41362f8e257c5d94b1a119112dda2bb63",
+    "Modules/Features/Editing/Composition/EntityTransformPanel.swift": "33ce5f942b64dba1aefe3f7285ec00ee30fb2bef15c8eaf4464dafca90115627"
+  },
+  "limits": [
+    "Headless/offscreen only; no visible windows, Computer Use, downloads or changes to world A.",
+    "No GPU/FPS, live focus, unsupported model restoration, or additional animation acceptance claimed.",
+    "Other user-requested chats are modifying the same workspace; their source and tests are preserved."
+  ],
+  "freeze_source_sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+  "frozen_files_sha256": {
+    "Modules/Shell/Sources/App/DocumentSession.swift": "8293c412d4c624254aca75915dfbd9a8bcbf8290f659da339d5661bcd96c531c",
+    "Modules/Shell/Sources/App/WorkspaceView.swift": "4870ff3c7359c3cae7c39fc57633d34a3844c4645b6b3409b2be555bcbfca0ea",
+    "Modules/Shell/Sources/App/SelectionCopyToIsolateButton.swift": "4018edb708b4bea9d449c35bc3081be4c07f174ec6c4a270a28a91e1dc43903a",
+    "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "bca33b89c6574dde598b9022a8e4e0545fb0dff219a26b4466963e7d7ea95aa6",
+    "Modules/Features/DataEditing/Composition/IndividualTemplateActions.swift": "e077ef2e4a48257e668c454bc0e01e221fe182d2e4543787c8317df6447207da",
+    "Modules/Features/Editing/Composition/SelectionEditor.swift": "6bad9e32b10867c352495caea96295f5db7dab9f1a2095d73c04c27ad752540d",
+    "Modules/Features/Analysis/Sources/ProjectionSession.swift": "9e539b0d40b2c68e0d59e284664194e27517f24bb30f7b22a047e3255e26b7cc",
+    "Modules/Shell/Tests/UserConvenienceTests.swift": "7ec0ab965bb7846540eba563583d8f1c4bc124372b4c131fdea7f9a069ecfd75",
+    "Modules/Shell/Tests/InspectorPresentationTests.swift": "73fe421e7a52eeb1e425c8d1e397e0754a20a0020e0c10c99285baf1282bdaae",
+    "Modules/Shell/Tests/IsolateProjectionTests.swift": "90bf916900037690b8e0d62c8c5ece4c9295b9188b1319db2fc80e364ff26d5e",
+    "Modules/Shell/Sources/App/LoadingStatusBar.swift": "8b203535db5386b07d5b3b9a8c1425a9519be327af0f5373a5ffaee63b5ceb48",
+    "Modules/Features/Editing/Composition/EntityTransformPanel.swift": "ab077d104914059a0c3c53a83aca7a74ebd1efdc0aeff1e2c03e80c407b8ff2a",
+    "Modules/Shell/Tests/InterfaceTests.swift": "48c930e480f0637e53a81b58a1a193f9a74d3cb8da733d9100efd1c67971ade1"
+  },
+  "catalog_height_contract": {
+    "width": 416,
+    "minimum_height": 104,
+    "maximum_height": 496,
+    "reason": "Keep the header, search and at least one icon row visible without stretching short results."
+  },
+  "visual_qa": {
+    "source_run": "20261108T191629.455738Z-4baa48",
+    "production_files_match_frozen": {
+      "Modules/Shell/Sources/App/DocumentSession.swift": true,
+      "Modules/Shell/Sources/App/WorkspaceView.swift": true,
+      "Modules/Shell/Sources/App/SelectionCopyToIsolateButton.swift": true,
+      "Modules/UI/DataUI/Sources/ResourceBrowser.swift": true,
+      "Modules/Features/DataEditing/Composition/IndividualTemplateActions.swift": true,
+      "Modules/Features/Editing/Composition/SelectionEditor.swift": true,
+      "Modules/Features/Analysis/Sources/ProjectionSession.swift": true,
+      "Modules/Shell/Sources/App/LoadingStatusBar.swift": true,
+      "Modules/Features/Editing/Composition/EntityTransformPanel.swift": true
+    },
+    "exported_png_count": 50,
+    "exported_bytes": 8058320,
+    "reviewed": [
+      "opening-error-with-retry.png",
+      "toolbar-world-1040-preview-ready.png"
+    ],
+    "findings": [
+      "Readable English cause and all three labelled recovery buttons are visible.",
+      "Toolbar fits two rows at 1040; selected preview and side maps retain their positions."
+    ],
+    "limits": "Offscreen UI images do not contain the main Metal scene and do not prove native focus or live hardware input.",
+    "reviewed_artifact_hashes": {
+      "opening-error-with-retry.png": {
+        "sha256": "19b9f57e123687951fe4ac7b55b2fc3964105ae2342ac219fdd0c39e5bcf1d03",
+        "bytes": 146246
+      },
+      "toolbar-world-1040-preview-ready.png": {
+        "sha256": "6cb3cc07524e6f050e78b633805c03570584ac544483839dc4eb9a347a7276d4",
+        "bytes": 94103
+      }
+    },
+    "temporary_pngs_removed": {
+      "count": 50,
+      "bytes": 8058320,
+      "reason": "Layout review is complete; compact source and image hashes retained without duplicate raster archives."
+    },
+    "layout_reference_source_sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+    "later_change": "The later native Retry/Rotate glyph correction preserves the reviewed control geometry and is verified separately by the resolved-symbol Debug/Release test."
+  },
+  "native_symbol_addendum": {
+    "status": "passed_debug_and_release",
+    "reason": "Native Retry inherited the legacy artwork alias for rotating a rectangle. Direct native mappings now take priority while artwork aliases remain.",
+    "files": {
+      "Modules/UI/PixelUI/Sources/PixelActionSymbols.swift": {
+        "common_verified": "4a74af50f4c17328f163f868c87dcbeee059d1e18ef4b4c4e0ddde564d272488",
+        "after": "7d01ed904b6a87dd4b700ef33ed037d56a9f19cba9776fd1475e2a454ec2961a"
+      },
+      "Modules/Shell/Tests/InspectorPresentationTests.swift": {
+        "common_verified": "73fe421e7a52eeb1e425c8d1e397e0754a20a0020e0c10c99285baf1282bdaae",
+        "after": "6db21be10a80d51149eba77ed4c092ee2856ccef234af46703be532a8f188927"
+      }
+    },
+    "required_test": "InspectorPresentationTests/testNewSymbolsHaveNativeImages",
+    "configurations": [
+      "Debug",
+      "Release"
+    ],
+    "debug_run": "build/dev/runs/20261108T200250.731667Z-8c7789",
+    "release_run": "build/dev/runs/20261108T202208.678361Z-4fd068"
+  },
+  "final_frozen_source_sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+  "coordinated_addendum_paths": {
+    "Modules/Engine/Voxel/Sources/SurfacePlacementPairs.swift": {
+      "common": "24b58d9502b57e8a26d0b71714f798b4fffbb1328bd32cde399cf17aba4af45a",
+      "final": "f8e5a4d97b43e846cbbcac135a62ac71ba6947f86b076cef287b96b8d8e19978"
+    },
+    "Modules/Engine/Voxel/Tests/PairedPlacementTests.swift": {
+      "common": "11c03c9a23ad769b9263150de44bd0d49142f87c164eb86c0ad6586c53025a28",
+      "final": "f323e71be6f0032a062262906e4cd5e1855fb2d45789c88c9f82d2370037f765"
+    },
+    "Modules/Features/Editing/Sources/EditingStampStroke.swift": {
+      "common": "95450c622dea1b78c006ff5ddaa5acfb933973915d3e648544639cfff87bc8b2",
+      "final": "6d0cdc060f3e63afe012a4e1ec9546562d88815c334212050095bbfc8dffd4d0"
+    },
+    "Modules/Shell/Tests/ApplyGestureQueueTests.swift": {
+      "common": "a607c43b80ce3db69de4de0027a680f55f6e88668a2e69935941b294a3c68938",
+      "final": "5f04118b380901d77204301fdf31f07812119c82b8c07ed494580bf7deef76c1"
+    },
+    "Modules/Shell/Tests/BrushPathTests.swift": {
+      "common": "bf6aad5b8a3b9bb79c679825a21be49a8cbe907f7ee04f174cd722a1531bd512",
+      "final": "8b06921e9cbeab2390089b1221ce873a06ec193cae404c71de8093c7e8a5b269"
+    },
+    "Modules/Shell/Tests/InspectorPresentationTests.swift": {
+      "common": "73fe421e7a52eeb1e425c8d1e397e0754a20a0020e0c10c99285baf1282bdaae",
+      "final": "6db21be10a80d51149eba77ed4c092ee2856ccef234af46703be532a8f188927"
+    },
+    "Modules/Shell/Tests/NBTTreeEditingTests.swift": {
+      "common": "67d1ff6b3582bfc669134f7592d517e7ea2d5b080454ebd8ebe8b535b85eb1e6",
+      "final": "ea54af9432350633402cb3ef3f4d24e1c1d1d2e34189b25c7d02723833449f88"
+    },
+    "Modules/Tools/WorldOracle/Sources/OracleBlockEdits.swift": {
+      "common": "9cecda746744b4a28e37fc4ac98bdf8fc3734dad80aa3a59292e1ab935bcf0dd",
+      "final": "5e15d39ce81f3ab53fdb67cd9d9248e15b6bc86c8ab07359c3dfcb767d39a46f"
+    },
+    "Modules/UI/DataUI/Sources/NBTTreePanel.swift": {
+      "common": "3a0d986d54080cffb95638502bc44e0154e4127cf2ecf5d6226c2e7eb475d0d8",
+      "final": "bc2f5ad6f992c31d2d3ff052bbccd2cd5b146cef127371e409612d4ff64906cf"
+    },
+    "Modules/UI/PixelUI/Sources/PixelActionSymbols.swift": {
+      "common": "4a74af50f4c17328f163f868c87dcbeee059d1e18ef4b4c4e0ddde564d272488",
+      "final": "7d01ed904b6a87dd4b700ef33ed037d56a9f19cba9776fd1475e2a454ec2961a"
+    }
+  },
+  "common_verification": {
+    "source_sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+    "report": "measurements/coordinated-verification-2026-11-08.json",
+    "debug": {
+      "package_passed": 46,
+      "hosted_passed": 202,
+      "opt_in_skipped": 1
+    },
+    "release": {
+      "package_passed": 46,
+      "hosted_passed": 202,
+      "opt_in_skipped": 1
+    },
+    "asan": {
+      "package_passed": 21,
+      "hosted_passed": 30,
+      "skipped": 0
+    },
+    "quick": "failed on explicit WorldOracle coordinate limits; fixed in the coordinated addendum and awaiting final quick"
+  },
+  "targeted_debug_before_harness_fix": {
+    "run": "build/dev/runs/20261108T200250.731667Z-8c7789",
+    "source_sha256": "8b72405c04d1b8231c44f217d50976d2ae1c46ec7d833d17fe0691b2ef6175b1",
+    "package_passed": 18,
+    "hosted_passed": 119,
+    "failed": 1,
+    "failure": "The new test required virtual SwiftUI AX nodes absent in an unshown host; actual Cancel field control was present."
+  },
+  "test_harness_followup": {
+    "only_path": "Modules/Shell/Tests/NBTTreeEditingTests.swift",
+    "before": "08987c0956d47a75acd436e34ee9a7097ddca9e2ece841fc30521d474f44cfd5",
+    "after": "ea54af9432350633402cb3ef3f4d24e1c1d1d2e34189b25c7d02723833449f88",
+    "test": "NBTTreeEditingTests/testCancelFieldControlAndScopeKeepNewerRawAvailableOffscreen",
+    "coverage": "Actual 28pt control/hit frame, shared cancel operation preserves exact newer Raw and foreign long; subsequent field selection; captured-id Button binding reviewed.",
+    "limit": "No native/AX press, focus or live input claim. No production or new test infrastructure added."
+  },
+  "checks": {
+    "nbt_debug": {
+      "status": "passed",
+      "command": "test NBTTreeEditingTests --configuration Debug",
+      "pid": 48387,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+      "seconds": 15.139,
+      "sources_unchanged": true,
+      "run": "build/dev/runs/20261108T202153.533443Z-45eb0c",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 48393,
+          "seconds": 14.837,
+          "log": "<PROJECT>/build/dev/runs/20261108T202153.533443Z-45eb0c/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "targeted_release": {
+      "status": "passed",
+      "command": "test ApplyGestureQueueTests BrushPathTests StructureStrokePathTests PlacementBodyTests PreparedEditWorkflowTests OperationLifecycleTests EditingCancellationTests GlobalApplyModeTests ToolGestureCancellationTests PreviewHandoffRenderingTests QueuedSaveTests CommandAvailabilityTests WorkspaceNavigationTests SaveOwnerRoutingTests IsolatedWorkspaceChromeTests/testNativeMenusKeepLocalEditingAndRejectPreviousWorldActions FullRouteMeasurementsTests/testScheduledRouteBoundsGPUFramesAndJoinsAcceptedChangesToReceipts PairedPlacementTests PairedPlacementDocumentTests BrushPreviewWorkflowTests WorldOracleTests NBTTreeEditingTests InspectorPresentationTests/testNewSymbolsHaveNativeImages --configuration Release",
+      "pid": 48387,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+      "seconds": 325.618,
+      "sources_unchanged": true,
+      "run": "build/dev/runs/20261108T202208.678361Z-4fd068",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 48434,
+          "seconds": 71.702,
+          "log": "<PROJECT>/build/dev/runs/20261108T202208.678361Z-4fd068/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 48952,
+          "seconds": 253.56,
+          "log": "<PROJECT>/build/dev/runs/20261108T202208.678361Z-4fd068/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 120,
+            "passedTests": 120,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "final_quick": {
+      "status": "passed",
+      "command": "check --quick",
+      "pid": 48387,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "source_sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+      "seconds": 53.214,
+      "sources_unchanged": true,
+      "run": "build/dev/runs/20261108T202734.457163Z-8d0c4e",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 49197,
+          "seconds": 0.034,
+          "log": "<PROJECT>/build/dev/runs/20261108T202734.457163Z-8d0c4e/repository-policy.log",
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 49199,
+          "seconds": 28.811,
+          "log": "<PROJECT>/build/dev/runs/20261108T202734.457163Z-8d0c4e/source-format.log",
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 50611,
+          "seconds": 6.809,
+          "log": "<PROJECT>/build/dev/runs/20261108T202734.457163Z-8d0c4e/architecture.log",
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 50615,
+          "seconds": 0.193,
+          "log": "<PROJECT>/build/dev/runs/20261108T202734.457163Z-8d0c4e/module-map.log",
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 50618,
+          "seconds": 17.156,
+          "log": "<PROJECT>/build/dev/runs/20261108T202734.457163Z-8d0c4e/tool-tests.log",
+          "tests": null
+        }
+      ]
+    }
+  },
+  "final_files_sha256": {
+    "Modules/Shell/Sources/App/DocumentSession.swift": "8293c412d4c624254aca75915dfbd9a8bcbf8290f659da339d5661bcd96c531c",
+    "Modules/Shell/Sources/App/WorkspaceView.swift": "4870ff3c7359c3cae7c39fc57633d34a3844c4645b6b3409b2be555bcbfca0ea",
+    "Modules/Shell/Sources/App/SelectionCopyToIsolateButton.swift": "4018edb708b4bea9d449c35bc3081be4c07f174ec6c4a270a28a91e1dc43903a",
+    "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "bca33b89c6574dde598b9022a8e4e0545fb0dff219a26b4466963e7d7ea95aa6",
+    "Modules/Features/DataEditing/Composition/IndividualTemplateActions.swift": "e077ef2e4a48257e668c454bc0e01e221fe182d2e4543787c8317df6447207da",
+    "Modules/Features/Editing/Composition/SelectionEditor.swift": "6bad9e32b10867c352495caea96295f5db7dab9f1a2095d73c04c27ad752540d",
+    "Modules/Features/Analysis/Sources/ProjectionSession.swift": "9e539b0d40b2c68e0d59e284664194e27517f24bb30f7b22a047e3255e26b7cc",
+    "Modules/Shell/Tests/UserConvenienceTests.swift": "7ec0ab965bb7846540eba563583d8f1c4bc124372b4c131fdea7f9a069ecfd75",
+    "Modules/Shell/Tests/InspectorPresentationTests.swift": "6db21be10a80d51149eba77ed4c092ee2856ccef234af46703be532a8f188927",
+    "Modules/Shell/Tests/IsolateProjectionTests.swift": "90bf916900037690b8e0d62c8c5ece4c9295b9188b1319db2fc80e364ff26d5e",
+    "Modules/Shell/Sources/App/LoadingStatusBar.swift": "8b203535db5386b07d5b3b9a8c1425a9519be327af0f5373a5ffaee63b5ceb48",
+    "Modules/Features/Editing/Composition/EntityTransformPanel.swift": "ab077d104914059a0c3c53a83aca7a74ebd1efdc0aeff1e2c03e80c407b8ff2a",
+    "Modules/Shell/Tests/InterfaceTests.swift": "48c930e480f0637e53a81b58a1a193f9a74d3cb8da733d9100efd1c67971ade1",
+    "Modules/UI/PixelUI/Sources/PixelActionSymbols.swift": "7d01ed904b6a87dd4b700ef33ed037d56a9f19cba9776fd1475e2a454ec2961a"
+  },
+  "coordination": {
+    "owner": "UI03/UX04 chat local-id-aa887cd6d048",
+    "authorization": "User explicitly requested synchronization with the other active project chats.",
+    "shared_debug_release_asan": "CLEAN03 executed one deduplicated set for four tasks; no global PNG capture.",
+    "addendum_targeted": "R1 executed one targeted set after the coordinated source window; one offscreen test harness correction required a Debug repeat of only its class.",
+    "current": "R1 runs separate opt-in profiles on the final frozen source; this record does not claim their completion."
+  },
+  "review": {
+    "canons": [
+      "docs/ui.md",
+      "docs/ui/workspace.md",
+      "docs/ui/editing.md",
+      "docs/ui/presentation.md"
+    ],
+    "preserved": [
+      "Original technical opening errors in Issues/Details",
+      "Previous document on failed opening, Retry and dismissal",
+      "Single-line compact catalog and full names/IDs in hints/accessibility",
+      "Existing Fly/Esc and map mode contracts",
+      "Data, typed NBT and operation ownership"
+    ],
+    "source_comments_added": false,
+    "new_external_dependencies": false,
+    "visible_windows_launched": false
+  },
+  "working_diff_snapshot": {
+    "base_head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "paths": [
+      "Modules/Shell/Sources/App/DocumentSession.swift",
+      "Modules/Shell/Sources/App/WorkspaceView.swift",
+      "Modules/Shell/Sources/App/SelectionCopyToIsolateButton.swift",
+      "Modules/UI/DataUI/Sources/ResourceBrowser.swift",
+      "Modules/Features/DataEditing/Composition/IndividualTemplateActions.swift",
+      "Modules/Features/Editing/Composition/SelectionEditor.swift",
+      "Modules/Features/Analysis/Sources/ProjectionSession.swift",
+      "Modules/Shell/Tests/UserConvenienceTests.swift",
+      "Modules/Shell/Tests/InspectorPresentationTests.swift",
+      "Modules/Shell/Tests/IsolateProjectionTests.swift",
+      "Modules/Shell/Sources/App/LoadingStatusBar.swift",
+      "Modules/Features/Editing/Composition/EntityTransformPanel.swift",
+      "Modules/Shell/Tests/InterfaceTests.swift",
+      "Modules/UI/PixelUI/Sources/PixelActionSymbols.swift"
+    ],
+    "sha256": "de40a8f4773d53d89fad40ea3cc599fe77b2c0269533784e5639a47dfc89d245",
+    "bytes": 490810,
+    "scope": "Current named files against HEAD, including pre-existing workspace changes. No full source-tree copy or bulk commit."
+  },
+  "documentation_checks": {
+    "local_targets": "passed",
+    "diff_whitespace": "passed",
+    "agent_map": "passed",
+    "queue_lines": 52,
+    "queue_bytes": 9493
+  },
+  "queue_update": "Closed UI-only entry removed; remaining queue renumbered after CLEAN docs-ready. Unknown projection coverage, LOG04, GPU/FPS and animation work remain explicit."
+}

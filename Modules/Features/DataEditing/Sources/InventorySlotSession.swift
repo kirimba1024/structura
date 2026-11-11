@@ -1,12 +1,12 @@
-import Formats
-import Document
 import Concurrency
-import WorldModel
+import Document
+import Formats
 import Foundation
 import Observation
+import WorldModel
 
-@Observable @MainActor  package final class InventorySlotSession {
-    package struct Input: Equatable {
+@Observable @MainActor package final class InventorySlotSession {
+    package struct Input: Equatable, Sendable {
         package let slot: Int
         package let item: String
         package let count: String
@@ -18,33 +18,50 @@ import Observation
             self.revision = revision
         }
     }
-    package struct Snapshot: Equatable {
+    package struct Snapshot: Equatable, Sendable {
         package let input: Input
         package let update: UUID?
     }
     @MainActor private final class Update {
         let id = UUID()
-        private var result: Result<Void,Error>?
-        private var waiters: [CheckedContinuation<Void,Error>] = []
+        private var result: Result<Void, Error>?
+        private var waiters: [CheckedContinuation<Void, Error>] = []
 
         func wait() async throws {
             if let result { return try result.get() }
             try await withCheckedThrowingContinuation { waiters.append($0) }
         }
 
-        func finish(_ result: Result<Void,Error>) {
+        func finish(_ result: Result<Void, Error>) {
             guard self.result == nil else { return }
             self.result = result
-            let pending = waiters; waiters = []
+            let pending = waiters
+            waiters = []
             for waiter in pending { waiter.resume(with: result) }
         }
     }
     package private(set) var selected = 0
-    package var item = "" { didSet { if !receiving, item != oldValue { revision &+= 1; message = ""; changed?() } } }
-    package var countText = "1" { didSet { if !receiving,countText != oldValue { revision &+= 1; message = ""; changed?() } } }
+    package var item = "" {
+        didSet {
+            if !receiving, item != oldValue {
+                revision &+= 1
+                message = ""
+                changed?()
+            }
+        }
+    }
+    package var countText = "1" {
+        didSet {
+            if !receiving, countText != oldValue {
+                revision &+= 1
+                message = ""
+                changed?()
+            }
+        }
+    }
     package private(set) var revision: UInt64 = 0
     package var changed: (@MainActor () -> Void)?
-    package var input: Input { Input(slot: selected,item: item,count: countText,revision: revision) }
+    package var input: Input { Input(slot: selected, item: item, count: countText, revision: revision) }
     package var count: Int {
         get { Int(countText) ?? loadedCount }
         set { countText = String(newValue) }
@@ -60,69 +77,137 @@ import Observation
     private let worker: WorkPool
     private let equipment: Bool
 
-    package init(worker: WorkPool,equipment: Bool = false) { self.worker = worker; self.equipment = equipment }
+    package init(worker: WorkPool, equipment: Bool = false) {
+        self.worker = worker
+        self.equipment = equipment
+    }
     package var hasInputChanges: Bool { item != loadedItem || countText != String(loadedCount) }
     package var hasChanges: Bool { hasInputChanges || pendingUpdate != nil }
-    package var snapshot: Snapshot { Snapshot(input: input,update: pendingUpdate?.id) }
+    package var snapshot: Snapshot { Snapshot(input: input, update: pendingUpdate?.id) }
+    package struct HistoryState: Equatable {
+        let selected: Int
+        let item: String
+        let count: String
+        let loadedItem: String
+        let loadedCount: Int
+        let owner: InventoryOwner?
+    }
+    package var historyState: HistoryState {
+        HistoryState(selected: selected, item: item, count: countText, loadedItem: loadedItem, loadedCount: loadedCount, owner: loadedOwner)
+    }
+    package func restoreHistory(_ value: HistoryState) {
+        cancel()
+        receiving = true
+        selected = value.selected
+        item = value.item
+        countText = value.count
+        loadedItem = value.loadedItem
+        loadedCount = value.loadedCount
+        loadedOwner = value.owner
+        receiving = false
+        revision &+= 1
+        changed?()
+    }
     package func waitForUpdate() async throws { try await pendingUpdate?.wait() }
 
-    package func select(_ slot: Int?,entries: [Int: NBT],source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,
-                current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) {
+    package func select(
+        _ slot: Int?, entries: [Int: NBT], source: String, key: String, path: [NBTPath.Component], dataVersion: Int, acceptance: String,
+        current: @escaping @MainActor () -> String, accept: @escaping @MainActor (String) -> Void
+    ) {
         guard !busy else { return }
-        guard let slot,(-128...127).contains(slot) else { message = "Enter a whole number for Slot (−128…127). Your input is kept."; return }
+        guard let slot, (-128...127).contains(slot) else {
+            message = "Enter a whole number for Slot (−128…127). Your input is kept."
+            return
+        }
         guard slot != selected else { return }
-        if !hasInputChanges { choose(slot,entries: entries); message = ""; return }
-        acceptInput(source: source,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,selecting: slot,current: current,accept: accept)
+        if !hasInputChanges {
+            choose(slot, entries: entries)
+            message = ""
+            return
+        }
+        acceptInput(source: source, key: key, path: path, dataVersion: dataVersion, acceptance: acceptance, selecting: slot, current: current, accept: accept)
     }
 
-    package func acceptInput(source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,selecting: Int? = nil,
-                     current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) {
+    package func acceptInput(
+        source: String, key: String, path: [NBTPath.Component], dataVersion: Int, acceptance: String, selecting: Int? = nil,
+        current: @escaping @MainActor () -> String, accept: @escaping @MainActor (String) -> Void
+    ) {
         let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
-        guard let amount = Int(countText.trimmingCharacters(in: .whitespacesAndNewlines)),(0...maximum).contains(amount) else { message = "Enter a whole number for Quantity (0…\(maximum)). Your input is kept."; return }
-        update(amount,source: source,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,selecting: selecting,current: current,accept: accept)
+        guard let amount = Int(countText.trimmingCharacters(in: .whitespacesAndNewlines)), (0...maximum).contains(amount) else {
+            message = "Enter a whole number for Quantity (0…\(maximum)). Your input is kept."
+            return
+        }
+        update(
+            amount, source: source, key: key, path: path, dataVersion: dataVersion, acceptance: acceptance, selecting: selecting, current: current,
+            accept: accept)
     }
 
-    package func choose(_ slot: Int,entries: [Int: NBT]) {
+    package func choose(_ slot: Int, entries: [Int: NBT]) {
         receiving = true
         defer { receiving = false }
         let value = Self.value(entries[slot])
         selected = slot
         item = value.item
         count = value.count
-        loadedItem = item; loadedCount = count
+        loadedItem = item
+        loadedCount = count
     }
 
-    package func reconcile(entries: [Int: NBT],owner: InventoryOwner? = nil) {
-        if !hasChanges { loadedOwner = owner; choose(selected,entries: entries) }
+    package func reconcile(entries: [Int: NBT], owner: InventoryOwner? = nil) {
+        if !hasChanges {
+            loadedOwner = owner
+            choose(selected, entries: entries)
+        }
     }
 
-    package func update(_ amount: Int,source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,selecting: Int? = nil,
-                current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) {
+    package func update(
+        _ amount: Int, source: String, key: String, path: [NBTPath.Component], dataVersion: Int, acceptance: String, selecting: Int? = nil,
+        current: @escaping @MainActor () -> String, accept: @escaping @MainActor (String) -> Void
+    ) {
         guard !busy else { return }
         guard amount == 0 || !item.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             message = "Choose an item for this slot. Your quantity is kept."
             return
         }
-        let slot = selected,item = item,input = input,path = NBTPath(components: path),loadedItem = loadedItem,loadedCount = loadedCount,equipment = equipment,owner = loadedOwner
+        let slot = selected
+        let item = item
+        let input = input
+        let path = NBTPath(components: path)
+        let loadedItem = loadedItem
+        let loadedCount = loadedCount
+        let equipment = equipment
+        let owner = loadedOwner
         let update = Update()
         pendingUpdate = update
-        busy = true; message = ""
+        busy = true
+        message = ""
         work.start { [self] ticket in
             defer {
                 update.finish(.failure(CancellationError()))
-                if pendingUpdate === update { pendingUpdate = nil; busy = false; changed?() }
+                if pendingUpdate === update {
+                    pendingUpdate = nil
+                    busy = false
+                    changed?()
+                }
             }
             do {
                 let updated = try await worker.runCancellable { check in
-                    let root = try SNBT.decode(source,check: check)
-                    try InventoryOwner.check(owner,root: root,path: path)
+                    let root = try SNBT.decode(source, check: check)
+                    try InventoryOwner.check(owner, root: root, path: path)
                     guard let container = path.value(in: root) else { throw WorldError.invalid("This inventory no longer exists") }
-                    try Self.checkInput(container,slot: slot,key: key,item: item,count: amount,loadedItem: loadedItem,loadedCount: loadedCount,equipment: equipment)
-                    let updated = try equipment ? EntityEquipmentEditing.update(container,slot: slot,item: item,count: amount,dataVersion: dataVersion) : InventoryEditing.update(container,slot: slot,item: item,count: amount,dataVersion: dataVersion,key: key)
+                    try Self.checkInput(
+                        container, slot: slot, key: key, item: item, count: amount, loadedItem: loadedItem, loadedCount: loadedCount, equipment: equipment)
+                    let updated =
+                        try equipment
+                        ? EntityEquipmentEditing.update(container, slot: slot, item: item, count: amount, dataVersion: dataVersion)
+                        : InventoryEditing.update(container, slot: slot, item: item, count: amount, dataVersion: dataVersion, key: key)
                     try check()
-                    let entries = try equipment ? EntityEquipmentEditing.items(updated,dataVersion: dataVersion) : InventoryEditing.items(updated,key: key)
-                    let replacement = try path.replacing(in: root,with: updated)
-                    return (try SNBT.encode(replacement),Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!,$0) }),try InventoryOwner(root: replacement,path: path.components))
+                    let entries = try equipment ? EntityEquipmentEditing.items(updated, dataVersion: dataVersion) : InventoryEditing.items(updated, key: key)
+                    let replacement = try path.replacing(in: root, with: updated)
+                    return (
+                        try SNBT.encode(replacement), Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!, $0) }),
+                        try InventoryOwner(root: replacement, path: path.components)
+                    )
                 }
                 guard work.accepts(ticket) else { return }
                 guard current() == source else {
@@ -135,26 +220,29 @@ import Observation
                 loadedOwner = updated.2
                 if selected == slot {
                     let value = Self.value(updated.1[slot])
-                    self.loadedItem = value.item; self.loadedCount = value.count
+                    self.loadedItem = value.item
+                    self.loadedCount = value.count
                 }
                 if self.input == input {
-                    if let selecting { choose(selecting,entries: updated.1) }
-                    else { choose(slot,entries: updated.1) }
+                    if let selecting { choose(selecting, entries: updated.1) } else { choose(slot, entries: updated.1) }
                 }
                 message = "Slot \(slot) updated. \(acceptance)"
                 update.finish(.success(()))
             } catch is CancellationError {
                 update.finish(.failure(CancellationError()))
                 if work.accepts(ticket) { message = "Slot update cancelled. Your input is kept; use Set slot to try again." }
+            } catch {
+                update.finish(.failure(error))
+                if work.accepts(ticket) { message = error.localizedDescription }
             }
-            catch { update.finish(.failure(error)); if work.accepts(ticket) { message = error.localizedDescription } }
         }
         changed?()
     }
 
     package func cancel() {
         let wasBusy = busy
-        let update = pendingUpdate; pendingUpdate = nil
+        let update = pendingUpdate
+        pendingUpdate = nil
         update?.finish(.failure(CancellationError()))
         work.cancel()
         busy = false
@@ -163,51 +251,68 @@ import Observation
     }
     package func waitUntilIdle() async { await work.wait() }
 
-    nonisolated private static func value(_ stack: NBT?) -> (item: String,count: Int) {
+    nonisolated private static func value(_ stack: NBT?) -> (item: String, count: Int) {
         (stack?["id"]?.text ?? "", ItemStackSchema.countTag(in: stack)?.integer ?? 1)
     }
 
-    nonisolated private static func checkInput(_ container: NBT,slot: Int,key: String,item: String,count: Int,loadedItem: String,loadedCount: Int,equipment: Bool = false) throws {
-        let entries = try equipment ? EntityEquipmentEditing.items(container) : InventoryEditing.items(container,key: key)
+    nonisolated private static func checkInput(
+        _ container: NBT, slot: Int, key: String, item: String, count: Int, loadedItem: String, loadedCount: Int, equipment: Bool = false
+    ) throws {
+        let entries = try equipment ? EntityEquipmentEditing.items(container) : InventoryEditing.items(container, key: key)
         let stack = entries.first { $0["Slot"]?.integer == slot }
         let value = Self.value(stack)
         let identifier = item.trimmingCharacters(in: .whitespacesAndNewlines)
-        let desiredItem = identifier.contains(":") ? identifier : "minecraft:"+identifier
+        let desiredItem = identifier.contains(":") ? identifier : "minecraft:" + identifier
         guard value.item == loadedItem && value.count == loadedCount || value.item == desiredItem && value.count == count else {
             throw WorldError.invalid("This slot also changed in NBT. Review its current item ID and Quantity before accepting your input.")
         }
     }
 
-    package func copyItem(source: String,key: String,path: [NBTPath.Component],dataVersion: Int,
-                  baseline: @escaping @MainActor () async throws -> NBT? = { nil },current: @escaping @MainActor () -> String,updateSource: (@MainActor (String) -> Void)? = nil,
-                  accept: @escaping @MainActor (InventoryItemCopy) -> Bool) {
-        guard !busy,!equipment else { return }
+    package func copyItem(
+        source: String, key: String, path: [NBTPath.Component], dataVersion: Int,
+        baseline: @escaping @MainActor () async throws -> NBT? = { nil }, current: @escaping @MainActor () -> String,
+        updateSource: (@MainActor (String) -> Void)? = nil,
+        accept: @escaping @MainActor (InventoryItemCopy) -> Bool
+    ) {
+        guard !busy, !equipment else { return }
         guard !hasInputChanges || updateSource != nil else {
             message = "Accept the new item ID or Quantity before copying this item."
             return
         }
-        let slot = selected,input = input,pending = hasInputChanges,loadedItem = loadedItem,loadedCount = loadedCount,owner = loadedOwner
-        busy = true; message = "Preparing item copy…"
+        let slot = selected
+        let input = input
+        let pending = hasInputChanges
+        let loadedItem = loadedItem
+        let loadedCount = loadedCount
+        let owner = loadedOwner
+        busy = true
+        message = "Preparing item copy…"
         work.start { [self] ticket in
             defer { if work.accepts(ticket) { busy = false } }
             do {
                 let original = try await baseline()
                 try Task.checkCancellation()
                 let copy = try await worker.runCancellable { check in
-                    let document = try SNBT.decode(source,check: check),containerPath = NBTPath(components: path)
+                    let document = try SNBT.decode(source, check: check)
+                    let containerPath = NBTPath(components: path)
                     guard var container = containerPath.value(in: document) else { throw WorldError.invalid("This inventory no longer exists") }
                     if pending {
-                        try InventoryOwner.check(owner,root: document,path: containerPath)
+                        try InventoryOwner.check(owner, root: document, path: containerPath)
                         let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
-                        guard let amount = Int(input.count.trimmingCharacters(in: .whitespacesAndNewlines)),(0...maximum).contains(amount) else { throw WorldError.invalid("Enter a whole number for Quantity (0…\(maximum)). Your input is kept.") }
-                        try Self.checkInput(container,slot: slot,key: key,item: input.item,count: amount,loadedItem: loadedItem,loadedCount: loadedCount)
-                        container = try InventoryEditing.update(container,slot: slot,item: input.item,count: amount,dataVersion: dataVersion,key: key)
+                        guard let amount = Int(input.count.trimmingCharacters(in: .whitespacesAndNewlines)), (0...maximum).contains(amount) else {
+                            throw WorldError.invalid("Enter a whole number for Quantity (0…\(maximum)). Your input is kept.")
+                        }
+                        try Self.checkInput(container, slot: slot, key: key, item: input.item, count: amount, loadedItem: loadedItem, loadedCount: loadedCount)
+                        container = try InventoryEditing.update(container, slot: slot, item: input.item, count: amount, dataVersion: dataVersion, key: key)
                     }
-                    let replacement = try containerPath.replacing(in: document,with: container)
+                    let replacement = try containerPath.replacing(in: document, with: container)
                     let text = pending ? try SNBT.encode(replacement) : source
-                    let copied = try InventoryItemCopy.read(text,slot: slot,key: key,path: path,dataVersion: dataVersion,baseline: original,check: check)
-                    let entries = try InventoryEditing.items(container,key: key)
-                    return (copied,text,Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!,$0) }),try InventoryOwner(root: replacement,path: path))
+                    let copied = try InventoryItemCopy.read(text, slot: slot, key: key, path: path, dataVersion: dataVersion, baseline: original, check: check)
+                    let entries = try InventoryEditing.items(container, key: key)
+                    return (
+                        copied, text, Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!, $0) }),
+                        try InventoryOwner(root: replacement, path: path)
+                    )
                 }
                 guard work.accepts(ticket) else { return }
                 guard current() == source else {
@@ -220,15 +325,20 @@ import Observation
                 }
                 if pending {
                     updateSource?(copy.1)
-                    guard current() == copy.1 else { message = "This source is no longer active. Open its inventory and try again."; return }
+                    guard current() == copy.1 else {
+                        message = "This source is no longer active. Open its inventory and try again."
+                        return
+                    }
                     loadedOwner = copy.3
-                    choose(slot,entries: copy.2)
+                    choose(slot, entries: copy.2)
                 }
-                message = accept(copy.0) ? "Item copy opened. The original slot and source file are unchanged." : "This source is no longer active. Open its inventory and try again."
+                message =
+                    accept(copy.0)
+                    ? "Item copy opened. The original slot and source file are unchanged."
+                    : "This source is no longer active. Open its inventory and try again."
             } catch is CancellationError {
                 if work.accepts(ticket) { message = "Item copy cancelled. Use Edit item copy to try again." }
-            }
-            catch { if work.accepts(ticket) { message = error.localizedDescription } }
+            } catch { if work.accepts(ticket) { message = error.localizedDescription } }
         }
     }
 }

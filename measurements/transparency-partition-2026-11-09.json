@@ -1,0 +1,161 @@
+{
+  "date": "2026-11-09",
+  "status": "cpu_experiment_verified; production_intersections_open",
+  "purpose": "Choose transparency work from measured correctness and geometry growth without asking the user to choose a rendering algorithm",
+  "source_snapshot": {
+    "sha256": "6ad65e3c4e6871a8f0054b5d52e0c9457785d8fddd4d761a9dbbb91648b46360",
+    "sources_unchanged": true,
+    "previous_sha256": "0d0b0bc2c7aaf555a356f3a1c9b02df241c0461310c03c44757352859d9cfec6",
+    "changed_source": "Modules/Engine/Meshing/Tests/TransparentPartitionMeasurementsTests.swift",
+    "file_sha256": "4dbffa00599d7672a8b7aa27842807a2788b0b3ce4afbb48f8971ea7c16ccc13",
+    "production_changed": false,
+    "verified_changed_paths": [
+      "Modules/Engine/Meshing/Tests/TransparentPartitionMeasurementsTests.swift"
+    ]
+  },
+  "verification": {
+    "command": "STRUCTURA_TRANSPARENT_PARTITION=1 ./dev test TransparentPartitionMeasurementsTests --configuration Release",
+    "run": "build/dev/runs/20261108T210504.342397Z-84fbc6",
+    "pid": 54645,
+    "seconds": 27.672,
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 3,
+      "passedTests": 3,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "log_bytes": 11598,
+    "log_sha256": "f377feb1d61ae9c3f2c3e8a3712b7fbb78f4e24944a9dedcf319617c372023b8",
+    "environment_retry": "Initial sandbox run 20261108T210429.703330Z-b26645 was denied access to the existing standard Swift module cache before compilation. The same command used the same runner and shared build cache with approved sandbox escalation; sources unchanged."
+  },
+  "resources_before": {
+    "free_kib": 173600000,
+    "build_kib": 14560512,
+    "maximum_compiler_jobs": 2,
+    "additional_project_copies": 0,
+    "downloads": 0
+  },
+  "ray_oracle": {
+    "rays": 7072,
+    "views": 8,
+    "projections": [
+      "perspective",
+      "orthographic"
+    ],
+    "input_orders": 2,
+    "checks": [
+      "back-to-front source order",
+      "distance",
+      "interpolated UV",
+      "interpolated vertex color",
+      "constant material and texture reference fields"
+    ],
+    "whole_face_stable_order_mismatches": 1924,
+    "partition_order_mismatches": 0,
+    "reference": "Independent ray/triangle intersection and per-ray depth sort of original triangles"
+  },
+  "cases": [
+    {
+      "camera_traversal_thread_cpu_ms": [
+        0.000354125,
+        0.0003125,
+        0.00029175
+      ],
+      "case": "crossed",
+      "classification_count": 8,
+      "created_pieces": 6,
+      "input_preview_vertex_bytes": 576,
+      "input_quads": 2,
+      "input_triangles": 4,
+      "nodes": 3,
+      "piece_limit": 16,
+      "preparation_thread_cpu_ms": [
+        0.001833,
+        0.001625,
+        0.001583
+      ],
+      "retained_payload_bytes": 1536,
+      "retained_pieces": 6,
+      "status": "complete",
+      "preparation_thread_cpu_median_ms": 0.001625,
+      "camera_traversal_thread_cpu_median_ms": 0.0003125
+    },
+    {
+      "camera_traversal_thread_cpu_ms": [
+        0.080927,
+        0.0815,
+        0.08061975
+      ],
+      "case": "separate_cubes",
+      "classification_count": 56504,
+      "created_pieces": 6144,
+      "input_preview_vertex_bytes": 884736,
+      "input_quads": 3072,
+      "input_triangles": 6144,
+      "nodes": 2271,
+      "piece_limit": 24576,
+      "preparation_thread_cpu_ms": [
+        9.14475,
+        9.223083,
+        9.192167
+      ],
+      "retained_payload_bytes": 1408960,
+      "retained_pieces": 6144,
+      "status": "complete",
+      "preparation_thread_cpu_median_ms": 9.192167,
+      "camera_traversal_thread_cpu_median_ms": 0.080927
+    },
+    {
+      "camera_traversal_thread_cpu_ms": [],
+      "case": "overlap_64",
+      "classification_count": 1129,
+      "created_pieces": 513,
+      "input_preview_vertex_bytes": 18432,
+      "input_quads": 64,
+      "input_triangles": 128,
+      "nodes": 14,
+      "piece_limit": 512,
+      "preparation_thread_cpu_ms": [
+        0.39575,
+        0.380041,
+        0.386375
+      ],
+      "retained_payload_bytes": 7392,
+      "retained_pieces": 28,
+      "status": "pieces",
+      "preparation_thread_cpu_median_ms": 0.386375
+    }
+  ],
+  "measurement_limits": [
+    "One Release process, one warm-up and three measured samples per case; descriptive CPU experiment, no general performance guarantee",
+    "Retained payload counts array capacities and value strides, not allocator overhead, process peak RSS or GPU allocations",
+    "The input uses 48-byte PreviewVertex; the byte comparison does not represent compact 20-byte world terrain quads",
+    "On a pieces limit, created_pieces includes the attempted part beyond the limit. Partial retained nodes are diagnostic data, not a complete drawable result",
+    "Camera traversal measured only completed trees; the overlap_64 case produced no accepted tree",
+    "No shader/GPU, world/Preview composition, motion, saved-light interpolation or native family acceptance is claimed"
+  ],
+  "decision": {
+    "current_behavior": "Keep accepted 0361/0460 surface rules and index ordering",
+    "next_candidate": "Bounded subdivision and exact ordering of small static intersection groups; retain the original complete geometry when the budget is exceeded",
+    "global_replacement_accepted": false,
+    "oit_selected": false,
+    "mass_coincident_face_removal_selected": false,
+    "remaining": [
+      "Integrate a complete bounded group across world and Preview without changing material, UV, saved light, masks or motion",
+      "Compare actual offscreen GPU pixels and buffers before accepting a renderer change",
+      "Handle large models crossing columns and independently moving faces explicitly"
+    ]
+  },
+  "review": {
+    "swift_format": "passed",
+    "diff_check": "passed",
+    "local_links": "passed",
+    "module_and_decision_index": "passed",
+    "plan_lines": 52,
+    "plan_bytes": 9670,
+    "production_integration": "not included in this CPU experiment"
+  }
+}

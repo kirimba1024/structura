@@ -18,10 +18,11 @@ struct PerformanceMonitor: View {
         Button {
             shown.toggle()
         } label: {
-            let label = Text(profiles.first?.fps.map { String(format: "%.0f FPS", $0) } ?? "— FPS").monospacedDigit()
+            let label = Text(rateText).monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
             if compact { label.font(Appearance.note).foregroundStyle(Appearance.ink) } else { label.modifier(SceneReadoutAppearance()) }
         }.buttonStyle(.plain).frame(width: compact ? 48 : 80, height: Appearance.controlHeight).hoverHint(
-            "Frame rate · FPS\nFrames shown per second over the last five seconds. Click to inspect CPU and GPU time, memory, queues and the performance report."
+            "Frame rate · FPS\n" + (profiles.first.map { mode($0) + ". " } ?? "")
+                + "Shown / target FPS over up to five seconds in this mode. Flight, idle limits and background are measured separately. Click for details."
         )
         .hintPopover(isPresented: $shown, arrowEdge: .bottom) { details }
         .task {
@@ -51,7 +52,7 @@ struct PerformanceMonitor: View {
                 HStack {
                     Text("Performance")
                     Spacer()
-                    Text("5 s window").font(Appearance.note)
+                    Text("Up to 5 s per mode").font(Appearance.note)
                 }
                 if !MetalRuntimeDiagnostics.active.isEmpty {
                     Text(
@@ -66,12 +67,17 @@ struct PerformanceMonitor: View {
                         Spacer()
                         Text("\(profile.context.width) × \(profile.context.height)")
                     }.font(Appearance.note)
+                    Text(mode(profile)).font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
                     row("Presented FPS", profile.fps.map { String(format: "%.1f", $0) } ?? "Waiting for display")
+                    row("Measured display", "\(profile.presentationSamples) frames · " + String(format: "%.2f s", profile.presentationSeconds))
                     row("Frame interval · p95", milliseconds(profile.frameP95))
+                    row("Display scheduling lead · p95", milliseconds(profile.displayLeadP95))
+                    row("Shown after target · p95", milliseconds(profile.presentationLatenessP95))
                     row("Frame requests · p95 / max", milliseconds(profile.requestP95) + " / " + milliseconds(profile.requestMax))
                     row("CPU deadline misses · 5 s", "\(profile.deadlineMisses)")
                     row("CPU frame work · p95", milliseconds(profile.cpuP95))
                     row("Encoding CPU · p95", milliseconds(profile.encodingCPUP95))
+                    row("Transparency sort CPU · p95", milliseconds(profile.transparencySortCPUP95))
                     row("GPU frame · p95", milliseconds(profile.gpuP95))
                     row("Render queue wait · p95", milliseconds(profile.stages[FrameStage.queue.rawValue]))
                     Divider()
@@ -82,6 +88,13 @@ struct PerformanceMonitor: View {
                     row("Quads / cloud cells", "\(profile.quads.formatted()) / \(profile.cloudCells.formatted())")
                     row("Effect emitters / particles", "\(profile.effectEmitters) / \(profile.effectEmitters*64)")
                     row("Skipped / GPU busy · total", "\(profile.missedRequests) / \(profile.busyGPU)")
+                    if profiles.count > 1 {
+                        Divider()
+                        Text("Other recent modes").font(Appearance.note)
+                        ForEach(Array(profiles.dropFirst().enumerated()), id: \.offset) { _, other in
+                            row(mode(other), other.fps.map { String(format: "%.1f FPS", $0) } ?? "Waiting")
+                        }
+                    }
                 } else {
                     Text("Move through the scene to collect frames.").font(Appearance.note)
                 }
@@ -94,7 +107,7 @@ struct PerformanceMonitor: View {
                 }
                 if let execution { row("Work running / queued", "\(execution.running) / \(execution.waiting)") }
                 Text(
-                    "Frame and stage rows show elapsed time. Encoding CPU shows processor time on the render thread, helping distinguish computation from waiting. Queue wait is separate. GPU covers the whole frame; the report includes maps, caches, input latency and camera position."
+                    "Each mode has its own FPS and timings. Idle and background can be capped at 30 FPS. Scheduling lead is planned time before display; shown after target measures lateness. Encoding CPU is processor time; queue wait is separate. GPU covers the whole frame."
                 )
                 .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
                 IconActionButton(
@@ -113,4 +126,15 @@ struct PerformanceMonitor: View {
         }.font(Appearance.note)
     }
     private func milliseconds(_ value: Double?) -> String { value.map { String(format: "%.2f ms", $0) } ?? "—" }
+    private var rateText: String {
+        guard let profile = profiles.first else { return "— FPS" }
+        let shown = profile.fps.map { String(format: "%.0f", $0) } ?? "—"
+        let target = profile.context.targetFPS.map { String(format: "/%.0f", $0) } ?? ""
+        return shown + target + (compact ? "" : " FPS")
+    }
+    private func mode(_ profile: RuntimeProfile) -> String {
+        let context = profile.context
+        let target = context.targetFPS.map { String(format: " · %.0f FPS target", $0) } ?? ""
+        return (context.presentation ?? "Offscreen") + " · " + (context.activity ?? context.scene ?? "Scene") + target
+    }
 }

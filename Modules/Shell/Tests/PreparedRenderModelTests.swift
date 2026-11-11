@@ -6,6 +6,33 @@ import Synchronization
 import XCTest
 
 @MainActor final class PreparedRenderModelTests: XCTestCase {
+    func testSecondaryModelCannotReplaceTheFlightPerformanceReadout() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let materials = MaterialLibrary(
+            textures: [.init(name: "red", rgba: Array(repeating: [UInt8(255), 0, 0, 255], count: 256).flatMap { $0 })], layers: [:])
+        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+        let texture = try target(device, width: 64)
+        var world = DrawableFrame(texture: texture, camera: .init(position: .init(0, 0, -2), forward: .init(0, 0, 1), aspect: 1, inputAt: nil))
+        world.presentationActivity = "Flight"
+        world.targetFPS = 120
+        await renderer.draw(world)
+        let face = SurfaceFace(
+            points: [.init(1, 0, 0), .init(0, 0, 0), .init(0, 1, 0), .init(1, 1, 0)], uv: [.zero, .zero, .zero, .zero], texture: 0,
+            color: .init(repeating: 1), material: .init(alpha: .opaque, singleSided: true))
+        let model = try await renderer.prepareModel(SelectionModel.build(.init(faces: [face], limitations: []), materials: materials))
+        var card = ModelFrame(texture: texture, eye: .init(0.5, 0.5, -2), center: .init(0.5, 0.5, 0), aspect: 1, animatedTextures: false)
+        card.presentationIsPrimary = false
+        card.presentationActivity = "Idle"
+        card.targetFPS = 30
+        let submitted = await renderer.drawModel(card, model: model)
+        XCTAssertTrue(submitted)
+        let profiles = await renderer.liveMetrics()
+        XCTAssertEqual(profiles.first?.context.activity, "Flight")
+        XCTAssertEqual(profiles.first?.context.targetFPS, 120)
+        XCTAssertTrue(profiles.allSatisfy { $0.context.scene != "Model" })
+        await renderer.finish()
+    }
+
     func testCancelledPreparationDoesNotWaitForAnActiveUpload() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let materials = MaterialLibrary(
@@ -52,7 +79,7 @@ import XCTest
         await renderer.finish()
     }
 
-    func testIndependentHandlesKeepTheirModelAlphaAndDepthWhileLegacyModelChanges() async throws {
+    func testIndependentHandlesKeepTheirModelAlphaAndDepthAcrossAlternatingDraws() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let red: [UInt8] = Array(repeating: [255, 0, 0, 255], count: 256).flatMap { $0 }
         let blue: [UInt8] = Array(repeating: [0, 0, 255, 255], count: 256).flatMap { $0 }
@@ -68,7 +95,6 @@ import XCTest
         let second = try selection(1)
         let redModel = try await renderer.prepareModel(first)
         let blueModel = try await renderer.prepareModel(second)
-        try await renderer.setModel(second, revision: 999)
         let narrow = try target(device, width: 64)
         let wide = try target(device, width: 96)
         for index in 0..<6 {

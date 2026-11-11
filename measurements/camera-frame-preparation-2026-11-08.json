@@ -1,0 +1,817 @@
+{
+  "date": "2026-11-08",
+  "block": "Private calculation of camera uniforms",
+  "status": "completed",
+  "implementation": [
+    "One private static cameraFrame function prepares the existing CameraFrame value from a borrowed DrawableFrame, parallel flag and daylight value.",
+    "The 36 existing calculation lines were moved verbatim, apart from reading viewport dimensions through submission.texture instead of its existing target alias.",
+    "draw retains command allocation, atmosphere preparation, geometry traversal, all encoders, bindings, buffer slots and GPU completion ownership. No new actor, queue, cache, shader, per-cell work or bulk data copy."
+  ],
+  "source": {
+    "path": "Modules/Engine/Rendering/Sources/MetalRenderer.swift",
+    "before": "09cd95681710da398e0829ca8654a91d16f19fd234e1e17f85593df2bc960776",
+    "after": "12a3740fe24bf28ac427099ef9f38b0c0ee6cb71368748d33fb6b5a600bf5350",
+    "moved_body_sha256": "dab84093279075dba69a61175e36b3276a11be97d944c71bd7dd9f45fc6f6c87",
+    "diff": "--- Modules/Engine/Rendering/Sources/MetalRenderer.swift\n+++ Modules/Engine/Rendering/Sources/MetalRenderer.swift\n@@ -1079,6 +1079,46 @@\n         if let buffer { brushGeometry = (settings, buffer, lines.count) }\n     }\n \n+    private static func cameraFrame(for submission: borrowing DrawableFrame, parallel: Bool, daylight: DaylightPreview?) -> CameraFrame {\n+        let camera = submission.camera\n+        let sy = camera.orthographicSpan.map { 2 / $0 } ?? 1 / CameraSnapshot.tangent\n+        let gridX = Float(camera.position.x.truncatingRemainder(dividingBy: 16))\n+        let gridZ = Float(camera.position.z.truncatingRemainder(dividingBy: 16))\n+        var frame = CameraFrame(\n+            right: SIMD4(camera.right, 0), up: SIMD4(camera.up, 0), forward: SIMD4(camera.forward, 0),\n+            projection: SIMD4(sy / camera.aspect, sy, parallel ? 1 / 4096 : 0.1, 0), clip: submission.clip, clip2: submission.clip2, fog: submission.fog,\n+            flags: submission.view.shaderFlags | (parallel ? RenderOrthographicProjection : 0), daylightLevel: submission.view.daylightLevel,\n+            gridOffset: SIMD2(gridX, gridZ))\n+        if let isolation = submission.isolation {\n+            frame.modelPivot = SIMD4(SIMD3<Float>((isolation.lower.vector + isolation.upper.vector + 1) / 2 - camera.position), 0)\n+        }\n+        frame.viewport = SIMD4(Float(submission.texture.width), Float(submission.texture.height), 0, 0)\n+        if let bounds = submission.isolation, submission.isolatedTerrain == nil {\n+            frame.isolationLower = SIMD4(SIMD3<Float>(bounds.lower.vector - camera.position) - 0.001, 0)\n+            frame.isolationEnabled = 1\n+            frame.isolationUpper = SIMD4(SIMD3<Float>(bounds.upper.vector + 1 - camera.position) + 0.001, 0)\n+        }\n+        if let section = submission.volumeSection, (0..<3).contains(section.axis) {\n+            if frame.isolationEnabled == 0 {\n+                frame.isolationLower = SIMD4(repeating: -1e20)\n+                frame.isolationUpper = SIMD4(repeating: 1e20)\n+                frame.isolationEnabled = 1\n+            }\n+            let plane = Float(Double(section.position) - camera.position[section.axis])\n+            if section.reversed {\n+                frame.isolationLower[section.axis] = max(frame.isolationLower[section.axis], plane - 0.0001)\n+            } else {\n+                frame.isolationUpper[section.axis] = min(frame.isolationUpper[section.axis], plane + 0.0001)\n+            }\n+        }\n+        if let daylight, frame.fog.w > 0 {\n+            frame.fog.x *= daylight.brightness\n+            frame.fog.y *= daylight.brightness\n+            frame.fog.z *= daylight.brightness\n+        }\n+        return frame\n+    }\n+\n     package func draw(_ submission: DrawableFrame, completion: (@Sendable (Double, String?) -> Void)? = nil) {\n         defer { submission.encoded?() }\n         if submission.presentationIsPrimary { primarySceneIsModel = false }\n@@ -1166,42 +1206,8 @@\n             return\n         }\n         let parallel = camera.orthographicSpan != nil\n-        let sy = camera.orthographicSpan.map { 2 / $0 } ?? 1 / CameraSnapshot.tangent\n-        let gridX = Float(camera.position.x.truncatingRemainder(dividingBy: 16))\n-        let gridZ = Float(camera.position.z.truncatingRemainder(dividingBy: 16))\n-        var frame = CameraFrame(\n-            right: SIMD4(camera.right, 0), up: SIMD4(camera.up, 0), forward: SIMD4(camera.forward, 0),\n-            projection: SIMD4(sy / camera.aspect, sy, parallel ? 1 / 4096 : 0.1, 0), clip: submission.clip, clip2: submission.clip2, fog: submission.fog,\n-            flags: submission.view.shaderFlags | (parallel ? RenderOrthographicProjection : 0), daylightLevel: submission.view.daylightLevel,\n-            gridOffset: SIMD2(gridX, gridZ))\n-        if let isolation = submission.isolation {\n-            frame.modelPivot = SIMD4(SIMD3<Float>((isolation.lower.vector + isolation.upper.vector + 1) / 2 - camera.position), 0)\n-        }\n-        frame.viewport = SIMD4(Float(target.width), Float(target.height), 0, 0)\n-        if let bounds = submission.isolation, submission.isolatedTerrain == nil {\n-            frame.isolationLower = SIMD4(SIMD3<Float>(bounds.lower.vector - camera.position) - 0.001, 0)\n-            frame.isolationEnabled = 1\n-            frame.isolationUpper = SIMD4(SIMD3<Float>(bounds.upper.vector + 1 - camera.position) + 0.001, 0)\n-        }\n-        if let section = submission.volumeSection, (0..<3).contains(section.axis) {\n-            if frame.isolationEnabled == 0 {\n-                frame.isolationLower = SIMD4(repeating: -1e20)\n-                frame.isolationUpper = SIMD4(repeating: 1e20)\n-                frame.isolationEnabled = 1\n-            }\n-            let plane = Float(Double(section.position) - camera.position[section.axis])\n-            if section.reversed {\n-                frame.isolationLower[section.axis] = max(frame.isolationLower[section.axis], plane - 0.0001)\n-            } else {\n-                frame.isolationUpper[section.axis] = min(frame.isolationUpper[section.axis], plane + 0.0001)\n-            }\n-        }\n         let daylight = submission.view.dayTime.map(DaylightPreview.init)\n-        if let daylight, frame.fog.w > 0 {\n-            frame.fog.x *= daylight.brightness\n-            frame.fog.y *= daylight.brightness\n-            frame.fog.z *= daylight.brightness\n-        }\n+        var frame = Self.cameraFrame(for: submission, parallel: parallel, daylight: daylight)\n         let atmosphereState = atmosphere.prepare(submission, slot: slot, elapsed: CACurrentMediaTime() - animationStart)\n         if !submission.dimensionID.isEmpty, atmosphereState.dimension.sky == .unknown {\n             if frame.flags & RenderSavedLighting != 0 { frame.flags &= ~RenderDaylightPreview }\n"
+  },
+  "mechanical_review": {
+    "body_matches_original_after_viewport_alias_substitution": true,
+    "target_is_submission_texture": true,
+    "call_count_per_accepted_frame": 1,
+    "new_source_comments": 0
+  },
+  "verification": {
+    "baseline": {
+      "command": "test BlockEditKernelTests EntityRegionReplacementTests EntityGroupWorkflowTests EntitySelectionTests/testMovingOneSelectedEntityPreservesItsNeighborAndUndo EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor WorkspaceToolDockTests/testCapturePinnedPlacementWorkflow PinnedPlacementWorkflowTests RenderContractCaptureTests/testOffscreenFrameCorpus ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode --configuration Release",
+      "pid": 7014,
+      "status": "passed",
+      "source_sha256": "57faa7932de980b4a6adc1c0735e36e32cfa997ca18a5c71a9c4856996cf7f2d",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261108T143646.532348Z-bf3840/run.json"
+    },
+    "debug": {
+      "command": "test StructureGenerationTests GenerationWorkflowTests RenderContractCaptureTests/testOffscreenFrameCorpus IsolationBoundaryTests/testWorldCutMatchesASeparateStructureFromAboveBelowAndEverySide VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable AtmosphereRenderingTests/testDayNightAndThreeDimensionsRenderWithTheScenePass SelectionFramingTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests --configuration Debug",
+      "pid": 13655,
+      "status": "passed",
+      "seconds": 173.196,
+      "source_sha256": "0d780d5fc1539d59d79231ebe27ed42316f8f7a3056ac21c4bfd4ef2fe29e0f1",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261108T150348.156059Z-e932fc/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 13664,
+          "seconds": 145.299,
+          "log": "<PROJECT>/build/dev/runs/20261108T150348.156059Z-e932fc/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 91,
+            "passedTests": 89,
+            "failedTests": 0,
+            "skippedTests": 2,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 13937,
+          "seconds": 27.542,
+          "log": "<PROJECT>/build/dev/runs/20261108T150348.156059Z-e932fc/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 20,
+            "passedTests": 20,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "release": {
+      "command": "test StructureGenerationTests GenerationWorkflowTests RenderContractCaptureTests/testOffscreenFrameCorpus IsolationBoundaryTests/testWorldCutMatchesASeparateStructureFromAboveBelowAndEverySide VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable AtmosphereRenderingTests/testDayNightAndThreeDimensionsRenderWithTheScenePass ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode SelectionFramingTests JigsawCore Jigsaw JigsawRoomTests JigsawStartTests JigsawWorkflowTests JigsawAssemblyWorkflowTests --configuration Release",
+      "pid": 14010,
+      "status": "passed",
+      "seconds": 515.756,
+      "source_sha256": "0d780d5fc1539d59d79231ebe27ed42316f8f7a3056ac21c4bfd4ef2fe29e0f1",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261108T150735.856235Z-a35407/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 14021,
+          "seconds": 220.25,
+          "log": "<PROJECT>/build/dev/runs/20261108T150735.856235Z-a35407/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 91,
+            "passedTests": 89,
+            "failedTests": 0,
+            "skippedTests": 2,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 14671,
+          "seconds": 295.141,
+          "log": "<PROJECT>/build/dev/runs/20261108T150735.856235Z-a35407/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "asan": {
+      "initial": {
+        "command": "test SaveOwnerRoutingTests IsolatedStructureTests JigsawAssemblyWorkflowTests WorkshopReplacementTests JigsawRoomTests EntityGroupWorkflowTests EntitySelectionTests/testMovingOneSelectedEntityPreservesItsNeighborAndUndo EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor PinnedPlacementWorkflowTests RenderingTests RenderContractCaptureTests/testOffscreenFrameCorpus IsolationBoundaryTests/testWorldCutMatchesASeparateStructureFromAboveBelowAndEverySide VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable AtmosphereRenderingTests/testDayNightAndThreeDimensionsRenderWithTheScenePass --configuration Debug --asan",
+        "pid": 15575,
+        "status": "failed",
+        "seconds": 212.967,
+        "source_sha256": "95cd7ff1e8aa10be8e6b7f00b5b525a30c66e4c504bfab62b8d9ac34889fc1f8",
+        "sources_unchanged": true,
+        "report": "build/dev/runs/20261108T151906.960781Z-15dae0/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 15585,
+            "seconds": 212.617,
+            "log": "<PROJECT>/build/dev/runs/20261108T151906.960781Z-15dae0/tests.log",
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 49,
+              "passedTests": 46,
+              "failedTests": 3,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "Crash: xctest. libsystem_c.dylib: abort() called",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 2,
+                  "testIdentifierString": "EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData",
+                  "testName": "testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData()"
+                },
+                {
+                  "failureText": "Crash: xctest. libsystem_c.dylib: abort() called",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 7,
+                  "testIdentifierString": "EntityGroupWorkflowTests/testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EntityGroupWorkflowTests/testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep",
+                  "testName": "testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep()"
+                },
+                {
+                  "failureText": "Crash: xctest. libsystem_c.dylib: abort() called",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 15,
+                  "testIdentifierString": "IsolatedStructureTests/testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolatedStructureTests/testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave",
+                  "testName": "testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave()"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "targeted_after_harness_change": {
+        "command": "test EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData EntityGroupWorkflowTests/testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep IsolatedStructureTests/testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave --configuration Debug --asan",
+        "pid": 16323,
+        "status": "passed",
+        "seconds": 25.221,
+        "source_sha256": "d30b9f2f4d76dfa1efe08d32f5663708220a798eff3efe35bed71af4a1372b93",
+        "sources_unchanged": true,
+        "report": "build/dev/runs/20261108T152816.767309Z-b7ef22/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 16333,
+            "seconds": 24.787,
+            "log": "<PROJECT>/build/dev/runs/20261108T152816.767309Z-b7ef22/tests.log",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 3,
+              "passedTests": 3,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      "coverage": "46 cases passed in the original 49-case run; its three failing cases passed after a test-harness-only change. No single all-green 49-case run is claimed.",
+      "swift_application_production_identical": true,
+      "initial_to_repeat_changed_files": [
+        "Modules/Shell/Tests/EntityGroupWorkflowTests.swift",
+        "Modules/Shell/Tests/IsolatedStructureTests.swift",
+        "tools/server_oracle.py",
+        "tools/test_server_oracle.py"
+      ],
+      "other_owner_tool_changes": "tools/server_oracle.py and tools/test_server_oracle.py changed between runs; neither is used by the selected Swift ASan tests."
+    },
+    "asan_snapshot_difference": {
+      "production_identical_to_debug_release": true,
+      "removed_review_only_test_files": [
+        "Modules/Engine/Document/Tests/DocumentLogicReviewTests.swift",
+        "Modules/Shell/Tests/EditingLogicReviewTests.swift"
+      ],
+      "comparison": "Compared the complete managed sources.json maps for Release and ASan; no other file differs."
+    },
+    "harness_release": {
+      "command": "test JigsawLiveRuntimeTests JigsawLiveInterfaceTests EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData EntityGroupWorkflowTests/testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep IsolatedStructureTests/testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave --configuration Release",
+      "pid": 18966,
+      "seconds": 259.37,
+      "status": "failed",
+      "source_sha256": "d30b9f2f4d76dfa1efe08d32f5663708220a798eff3efe35bed71af4a1372b93",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261108T153155.141543Z-f863af/run.json",
+      "scope": "The selected three harness cases passed. The combined invocation failed only its separate JigsawLiveInterfaceTests case; no overall-green result is claimed.",
+      "selected_cases": [
+        {
+          "nodeIdentifier": "EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData()",
+          "result": "Passed",
+          "durationInSeconds": 0.018487930297851562
+        },
+        {
+          "nodeIdentifier": "EntityGroupWorkflowTests/testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep()",
+          "result": "Passed",
+          "durationInSeconds": 0.020783066749572754
+        },
+        {
+          "nodeIdentifier": "IsolatedStructureTests/testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave()",
+          "result": "Passed",
+          "durationInSeconds": 1.264793038368225
+        }
+      ]
+    }
+  },
+  "frames": {
+    "width": 512,
+    "height": 320,
+    "count": 17,
+    "identical": true,
+    "hashes": {
+      "accepted-erase-preview": "7e08d402b51562e2d84d37b3b6c1fb6367f3b2b90042a9c41ab9bf44a583e849",
+      "ambient-occlusion-off": "e219bf1d701224d5233b306278341f773d4f4350bb69dd4e18db9f05fe729a9d",
+      "atmosphere": "8a742c4261fe2c25b05f48faafb477b59814c30227a9584793c245e63279c16a",
+      "build-grid-guides-selection": "788f93ca266627e5625c1d7abddf84b204b8bb17e6b77708e8bf7eb50cd5641d",
+      "clip": "9e3fbcd2d8e1cc7c20d97df359edc5e0b3db191edecbd335ffc631317d300c31",
+      "day-preview": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+      "erase-preview": "b102edd48e055e2b44aef09d7c8db68fc41d8b8f269186bfaca9e11d37bed692",
+      "isolate": "5b8dea9d0ff913a1ae92a274de24346cc1dfffd20881a8b325b34acc934a659f",
+      "model-animation-0": "35e8e6b34d18fa247181910b93502e93656a5eedcef938ef7b7cbdcb015b1f39",
+      "model-animation-075": "4f2913f303df9c82a3c89edf6640427403abc7b48a07331f42e229b9e67c9670",
+      "night-preview": "fcc48cb7ddd29ec5556556a19bbcee7ba4a84d16b3e6ce726f6bc8766d5698dc",
+      "orthographic-grid": "ddcc0ccfe00eac69fe0c66d4255b7fb8fa0b99eb220af8218fb13dd02c9c2d38",
+      "rain-snow-weather": "7117bef9d94381216b8cb5e9c27129df2b665ae15f1754bb95a03731d394d203",
+      "saved-light": "5bfe7c42a119acc0d806e740740b8ee1fe96fa39807038e77dd98e159210ebe8",
+      "surface-grid": "a2e3f041d45a543640723ced0c8670564391c769f185520c9f6d797f1b5d8031",
+      "terrain-ao-water-cutout-clipped-face": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+      "underwater-fog": "824a924739e7365c7d4477705318857012a5942d22a5d9a0ce1dd82bb57ac67c"
+    }
+  },
+  "performance": {
+    "status": "inconclusive",
+    "reason": "One independent process per variant; 20 internal repetitions do not provide a strict regression or improvement result. Shared test-suite preconditioning also differs.",
+    "scope": "32 sequential offscreen frames per sample at 256x160; fixed single-chunk terrain. No display, input-to-present, R512 or operation-peak claim.",
+    "fixtures_equal": true,
+    "environments_equal": true,
+    "descriptive_medians": {
+      "milliseconds": {
+        "before": 5.401958362199366,
+        "after": 5.1582916639745235,
+        "point_delta": -0.24366669822484255,
+        "point_delta_per_frame": -0.00761458431952633
+      },
+      "cpuMilliseconds": {
+        "before": 3.681500000000142,
+        "after": 3.6010000000001128,
+        "point_delta": -0.0805000000000291,
+        "point_delta_per_frame": -0.0025156250000009095
+      },
+      "residentAfter": {
+        "before": 262586368,
+        "after": 235520000,
+        "point_delta": -27066368
+      },
+      "footprintAfter": {
+        "before": 294650960,
+        "after": 269452344,
+        "point_delta": -25198616
+      }
+    },
+    "before": {
+      "absoluteMilliseconds": 1000,
+      "cache": "warm",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "256x160 offscreen"
+      },
+      "fixtureDigest": "55dc1a00c451eca461c227b8419b3e0257e498b56eebb975eea3f1ac9c50c20a",
+      "format": 2,
+      "mode": "off",
+      "processID": 8021,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "samples": [
+        {
+          "cpuMilliseconds": 3.938000000000102,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 6.456916686147451,
+          "residentAfter": 262586368,
+          "residentBefore": 262569984,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.7259999999998854,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 6.20362488552928,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.701999999999998,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.78870833851397,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.665000000000191,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.580833298154175,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.632999999999811,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.5295833153650165,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.6669999999999163,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.454291705973446,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.7280000000000655,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.504750064574182,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.714999999999918,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.613208399154246,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.6770000000001346,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.539541598409414,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.688000000000102,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.349625018425286,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.730000000000018,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.8626249665394425,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.6539999999999964,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.219625076279044,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.8420000000000982,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.31633326318115,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.6900000000005093,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.303541664034128,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.6520000000000437,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.298791686072946,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.6019999999998618,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.16995822545141,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.5900000000001455,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.16008329577744,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.593000000000302,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.236041615717113,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.686000000000149,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.2674999460577965,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.6679999999996653,
+          "footprintAfter": 294650960,
+          "footprintBefore": 294650960,
+          "milliseconds": 5.24533330462873,
+          "residentAfter": 262586368,
+          "residentBefore": 262586368,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "render-32",
+      "status": "complete",
+      "units": 32,
+      "work": {}
+    },
+    "after": {
+      "absoluteMilliseconds": 1000,
+      "cache": "warm",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "256x160 offscreen"
+      },
+      "fixtureDigest": "55dc1a00c451eca461c227b8419b3e0257e498b56eebb975eea3f1ac9c50c20a",
+      "format": 2,
+      "mode": "off",
+      "processID": 15213,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "samples": [
+        {
+          "cpuMilliseconds": 4.054999999999836,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 6.012583384290338,
+          "residentAfter": 235520000,
+          "residentBefore": 235503616,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.768000000000029,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.449583288282156,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.6549999999997453,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.392916616983712,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.619000000000142,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.231041694059968,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.606000000000222,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.137500003911555,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.563000000000102,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.112208309583366,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.58600000000024,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.137500003911555,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.5960000000000036,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.178875057026744,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.917000000000371,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.176374921575189,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.631000000000313,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.2174999145790935,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.574000000000524,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.198833299800754,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.543999999999869,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.142166628502309,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.544000000000324,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.146583309397101,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.6399999999998727,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.109166610054672,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.556999999999789,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.088958307169378,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.6489999999994325,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.263875005766749,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.61200000000008,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 5.170000018551946,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.4359999999996944,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 4.996916628442705,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.1849999999994907,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 4.349166643805802,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.262000000000171,
+          "footprintAfter": 269452344,
+          "footprintBefore": 269452344,
+          "milliseconds": 4.479541559703648,
+          "residentAfter": 235520000,
+          "residentBefore": 235520000,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "render-32",
+      "status": "complete",
+      "units": 32,
+      "work": {}
+    }
+  },
+  "static_checks": {
+    "swift_format_strict": "passed",
+    "swift_parse": "passed",
+    "architecture": "766 Swift files, 0 known references, 0 cyclic groups",
+    "agent_map": "passed",
+    "diff_check": "passed",
+    "final_diff_check": "passed",
+    "final_agent_map": "passed"
+  },
+  "resources": {
+    "shared_runner": true,
+    "maximum_parallel_build_jobs": 2,
+    "extra_code_copies": 0,
+    "existing_native_asan_cache": true,
+    "free_bytes_before_asan": 217907200000,
+    "build_bytes_before_asan": 14841384960,
+    "cleanup": "The two temporary frame-corpus directories (BGRA/PNG/cache packets), failed xcresult and exported system logs were removed after extracting frame hashes, all benchmark samples and the three ASan reports into this compact record."
+  },
+  "coordination": {
+    "generation": "Shared Debug/Release includes GEO07 and ready non-live JIG08 cases. Only MetalRenderer and its owner card belong to this extraction.",
+    "jigsaw": "The session represents viewing data loaded from a file; this refactor adds no file or project creation action."
+  },
+  "asan_investigation": {
+    "observed": "WRITE of size 8 immediately after generated XCTest async-context allocations of 3232, 2096 and 4144 bytes. Allocation and store frames belong to the XCTest coroutine.",
+    "resolution": "Existing AsyncTestCheckpoint keeps large control values outside those coroutine frames. Every await, action and XCTest assertion is retained. Swift application production code and sanitizer settings are unchanged.",
+    "compiler_defect_proven": false,
+    "diagnostic_excerpt": [
+      "==15933==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x61f00006e320 at pc 0x00011f71b530 bp 0x00016d652640 sp 0x00016d652638\nWRITE of size 8 at 0x61f00006e320 thread T0\n    #0 0x00011f71b52c in (14) await resume partial function for StructuraTests.EntityGroupWorkflowTests.testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData() async throws -> ()+0x744 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0xe2b52c)\n    #1 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x61f00006e320 is located 0 bytes after 3232-byte region [0x61f00006d680,0x61f00006e320)\nallocated by thread T0 here:\n    #0 0x0001036e9274 in malloc+0x78 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001944d3ed4 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1eed4)\n    #2 0x000196c8dda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x00011f71f0e0 in (1) suspend resume partial function for @objc closure #1 () async -> () in StructuraTests.EntityGroupWorkflowTests.testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData() async throws -> ()+0x174 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0xe2f0e0)\n    #4 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0xe2b52c) in (14) await resume partial function for StructuraTests.EntityGroupWorkflowTests.testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData() async throws -> ()+0x744\nShadow bytes around the buggy address:",
+      "==15950==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x61d0001a16b0 at pc 0x00011dc866b4 bp 0x00016f21a770 sp 0x00016f21a768\nWRITE of size 8 at 0x61d0001a16b0 thread T0\n    #0 0x00011dc866b0 in (15) suspend resume partial function for StructuraTests.EntityGroupWorkflowTests.testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep() async throws -> ()+0x2a4 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0xe366b0)\n    #1 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x61d0001a16b0 is located 0 bytes after 2096-byte region [0x61d0001a0e80,0x61d0001a16b0)\nallocated by thread T0 here:\n    #0 0x000101a1d274 in malloc+0x78 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001944d3ed4 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1eed4)\n    #2 0x000196c8dda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x00011dc88440 in (1) suspend resume partial function for @objc closure #1 () async -> () in StructuraTests.EntityGroupWorkflowTests.testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep() async throws -> ()+0x174 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0xe38440)\n    #4 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0xe366b0) in (15) suspend resume partial function for StructuraTests.EntityGroupWorkflowTests.testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep() async throws -> ()+0x2a4\nShadow bytes around the buggy address:",
+      "==15964==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x621002a09130 at pc 0x00011ea55538 bp 0x00016f2b6780 sp 0x00016f2b6778\nWRITE of size 8 at 0x621002a09130 thread T0\n    #0 0x00011ea55534 in (29) suspend resume partial function for StructuraTests.IsolatedStructureTests.testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave() async throws -> ()+0x4b4 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1db1534)\n    #1 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x621002a09130 is located 0 bytes after 4144-byte region [0x621002a08100,0x621002a09130)\nallocated by thread T0 here:\n    #0 0x000101a4d274 in malloc+0x78 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001944d3ed4 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1eed4)\n    #2 0x000196c8dda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x00011ea594c8 in (1) suspend resume partial function for @objc closure #1 () async -> () in StructuraTests.IsolatedStructureTests.testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave() async throws -> ()+0x174 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1db54c8)\n    #4 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1db1534) in (29) suspend resume partial function for StructuraTests.IsolatedStructureTests.testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave() async throws -> ()+0x4b4\nShadow bytes around the buggy address:"
+    ],
+    "test_changes": {
+      "files": [
+        {
+          "path": "Modules/Shell/Tests/EntityGroupWorkflowTests.swift",
+          "before": "ea91226b4bbb1b8686aab65f38b33537ee4841519010556097587b348a3c45bb",
+          "after": "8d78f5768404c79a0a9f78c9e645251b06888455cf70a0c2529b5e4c2b20c921"
+        },
+        {
+          "path": "Modules/Shell/Tests/IsolatedStructureTests.swift",
+          "before": "50f60eb2136e4c08127ef9cf6f453ca55af0f46a98d42159375df5bea3c711bd",
+          "after": "a4561fe67f9ec5cfbf25d334f8b5764bffe957a8fad599987a2faa111be75f07"
+        }
+      ],
+      "diff": "--- Modules/Shell/Tests/EntityGroupWorkflowTests.swift\n+++ Modules/Shell/Tests/EntityGroupWorkflowTests.swift\n@@ -120,21 +120,21 @@\n         defer { fixture.remove() }\n         let document = try await fixture.document()\n         let editing = EditingSession(document: document) { _ in }\n-        let original = try await contents(document, bounds: fixture.value.selection(at: .zero))\n+        let original = AsyncTestCheckpoint(try await contents(document, bounds: fixture.value.selection(at: .zero)))\n         try await editing.selectEntities([first, second])\n         editing.brushModel.applyImmediately = true\n         editing.deleteSelection()\n         await editing.waitForAction()\n-        let deleted = try await contents(document, bounds: fixture.value.selection(at: .zero))\n-        XCTAssertEqual(deleted.entities, [neighbour.data])\n-        XCTAssertEqual(deleted.indices, original.indices)\n+        let deleted = AsyncTestCheckpoint(try await contents(document, bounds: fixture.value.selection(at: .zero)))\n+        XCTAssertEqual(deleted.value.entities, [neighbour.data])\n+        XCTAssertEqual(deleted.value.indices, original.value.indices)\n         XCTAssertNil(editing.selectedGroup)\n         XCTAssertEqual(editing.statusModel.history.entries.count, 1)\n         editing.undo()\n         await editing.waitForAction()\n-        let restored = try await contents(document, bounds: fixture.value.selection(at: .zero))\n-        XCTAssertEqual(Set(try indexed(restored).keys), Set(try indexed(fixture.value).keys))\n-        XCTAssertEqual(try indexed(restored), try indexed(fixture.value))\n+        let restored = AsyncTestCheckpoint(try await contents(document, bounds: fixture.value.selection(at: .zero)))\n+        XCTAssertEqual(Set(try indexed(restored.value).keys), Set(try indexed(fixture.value).keys))\n+        XCTAssertEqual(try indexed(restored.value), try indexed(fixture.value))\n         XCTAssertEqual(editing.selectedGroup?.entities, [first, second])\n         await editing.finish()\n     }\n@@ -148,26 +148,26 @@\n         let editing = EditingSession(document: document) { _ in }\n         editing.select(first)\n         try await editing.toggleEntitySelection(second)\n-        let group = try XCTUnwrap(editing.selectedGroup)\n-        XCTAssertEqual(group.entities, [first, second])\n+        let group = AsyncTestCheckpoint(try XCTUnwrap(editing.selectedGroup))\n+        XCTAssertEqual(group.value.entities, [first, second])\n         try await editing.toggleEntitySelection(second)\n         XCTAssertEqual(editing.selectedGroup?.entities, [first])\n         try await editing.toggleEntitySelection(second)\n         editing.brushModel.applyImmediately = true\n-        editing.moveEntityGroup(to: group.bounds.lower + SIMD3(16, 0, 0))\n+        editing.moveEntityGroup(to: group.value.bounds.lower + SIMD3(16, 0, 0))\n         editing.moveEntityGroup(to: try XCTUnwrap(editing.groupMovePosition) + SIMD3(0, 2, 0))\n         editing.moveEntityGroup(to: try XCTUnwrap(editing.groupMovePosition) + SIMD3(0, 0, 3))\n         editing.finishEntityGroupMove()\n         await editing.waitForAction()\n-        let expected = try group.moved(by: SIMD3(16, 2, 3))\n+        let expected = AsyncTestCheckpoint(try group.value.moved(by: SIMD3(16, 2, 3)))\n         XCTAssertNil(editing.preview)\n-        XCTAssertEqual(editing.selectedGroup, expected)\n+        XCTAssertEqual(editing.selectedGroup, expected.value)\n         XCTAssertEqual(editing.statusModel.history.entries.count, 1)\n-        let actual = try await contents(document, bounds: fixture.value.selection(at: .zero))\n-        XCTAssertEqual(try indexed(actual), EntityIdentity.indexed(expected.entities.map(\\.data)))\n+        let actual = AsyncTestCheckpoint(try await contents(document, bounds: fixture.value.selection(at: .zero)))\n+        XCTAssertEqual(try indexed(actual.value), EntityIdentity.indexed(expected.value.entities.map(\\.data)))\n         editing.undo()\n         await editing.waitForAction()\n-        XCTAssertEqual(editing.selectedGroup, group)\n+        XCTAssertEqual(editing.selectedGroup, group.value)\n         await editing.finish()\n     }\n \n--- Modules/Shell/Tests/IsolatedStructureTests.swift\n+++ Modules/Shell/Tests/IsolatedStructureTests.swift\n@@ -92,8 +92,8 @@\n         let point = BlockPosition(x: 10, y: 4, z: 4)\n         let selection = BlockSelection(point, point)\n         original.select(selection)\n-        let before = try await document.readSelection(selection)\n-        let camera = session.cameraPresentation\n+        let before = AsyncTestCheckpoint(try await document.readSelection(selection))\n+        let camera = AsyncTestCheckpoint(session.cameraPresentation)\n         let revision = original.documentRevision\n         session.isolateSelection()\n         await session.workshop.waitUntilReady()\n@@ -107,14 +107,15 @@\n         XCTAssertEqual(copy.documentBounds, BlockSelection(.zero, .zero))\n         XCTAssertTrue(copy.isNewStructure)\n         XCTAssertFalse(FileManager.default.fileExists(atPath: try XCTUnwrap(copy.structure).file.path))\n-        let proposal = EditProposal.edit(\n-            RegionEdit(selection: BlockSelection(.zero, .zero), state: .init(name: \"minecraft:gold_block\", properties: [:])), label: \"Fill\")\n-        copy.submit(proposal, immediately: false)\n+        let proposal = AsyncTestCheckpoint(\n+            EditProposal.edit(\n+                RegionEdit(selection: BlockSelection(.zero, .zero), state: .init(name: \"minecraft:gold_block\", properties: [:])), label: \"Fill\"))\n+        copy.submit(proposal.value, immediately: false)\n         await copy.previewWork.wait()\n         copy.cancel()\n-        let rejected = try await copy.document.readSelection(BlockSelection(.zero, .zero))\n-        XCTAssertEqual(rejected.state(.zero), before.state(.zero))\n-        copy.submit(proposal, immediately: false)\n+        let rejected = AsyncTestCheckpoint(try await copy.document.readSelection(BlockSelection(.zero, .zero)))\n+        XCTAssertEqual(rejected.value.state(.zero), before.value.state(.zero))\n+        copy.submit(proposal.value, immediately: false)\n         await copy.previewWork.wait()\n         copy.apply()\n         await copy.waitForAction()\n@@ -122,8 +123,8 @@\n         XCTAssertEqual(appliedHistory.entries.count, 1)\n         copy.undo()\n         await copy.waitForAction()\n-        let undone = try await copy.document.readSelection(BlockSelection(.zero, .zero))\n-        XCTAssertEqual(undone.state(.zero), before.state(.zero))\n+        let undone = AsyncTestCheckpoint(try await copy.document.readSelection(BlockSelection(.zero, .zero)))\n+        XCTAssertEqual(undone.value.state(.zero), before.value.state(.zero))\n         copy.redo()\n         await copy.waitForAction()\n         let output = world.appendingPathComponent(\"Isolated.nbt\")\n@@ -131,13 +132,13 @@\n         XCTAssertEqual(try StructureFormat.read(output).state(.zero)?.name, \"minecraft:gold_block\")\n         child.showWorld()\n         XCTAssertNil(session.workshop.activeEditor)\n-        XCTAssertEqual(session.cameraPresentation, camera)\n+        XCTAssertEqual(session.cameraPresentation, camera.value)\n         XCTAssertEqual(original.documentRevision, revision)\n         let sourceHistory = await document.history()\n         XCTAssertTrue(sourceHistory.entries.isEmpty)\n         XCTAssertFalse(original.statusModel.isDirty)\n-        let unchanged = try await document.readSelection(selection)\n-        XCTAssertEqual(unchanged.state(.zero), before.state(.zero))\n+        let unchanged = AsyncTestCheckpoint(try await document.readSelection(selection))\n+        XCTAssertEqual(unchanged.value.state(.zero), before.value.state(.zero))\n         XCTAssertEqual(try Data(contentsOf: file), bytes)\n         await session.shutdown()\n     }\n"
+    },
+    "release_harness": "All three changed XCTest cases also passed Release on the same managed snapshot as their successful targeted ASan."
+  },
+  "correctness_status": "passed",
+  "performance_status": "inconclusive",
+  "base_head": "43065a7efac9ff9f83167fb85105c1ed36fb694f"
+}

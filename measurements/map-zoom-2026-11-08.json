@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-08",
+  "scope": [
+    "Surface zoom",
+    "Isometric zoom and presentation"
+  ],
+  "cases": [
+    "Shared wheel, native pinch and loupe limits",
+    "Rapid zoom out from the closest scale with a fixed pointer anchor",
+    "No movement at the scale limit",
+    "Keep the last frame until the larger cached image is ready",
+    "Use the actually presented isometric region for double-click navigation",
+    "Reuse two bounded image targets"
+  ],
+  "runs": [
+    {
+      "configuration": "Debug",
+      "command": "./dev test MapZoomTests MapScrollTests IsometricImageCacheTests MapIsometricTests MapViewportTests/testWideAndTallViewportsKeepSquareBlocksAndNavigationAnchorsInAllDirections MapPresentationTests/testLocalZoomKeepsBroadCoverageAndItsAnchorWithoutShrinkingKnownTerrainToAPoint",
+      "source_sha256": "0c17910b71a1fc55ab3e1c776f5a763d6e5fb6ede814ff3addc4c1318f67d356",
+      "sources_unchanged": true,
+      "seconds": 10.832,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 29,
+        "passedTests": 29,
+        "failedTests": 0,
+        "skippedTests": 0
+      },
+      "evidence": "Runner summary captured in the chat; original run was pruned by the shared five-report retention policy. PID and log are no longer available."
+    },
+    {
+      "configuration": "Release",
+      "command": "./dev test MapZoomTests MapScrollTests IsometricImageCacheTests MapIsometricTests MapViewportTests/testWideAndTallViewportsKeepSquareBlocksAndNavigationAnchorsInAllDirections MapPresentationTests/testLocalZoomKeepsBroadCoverageAndItsAnchorWithoutShrinkingKnownTerrainToAPoint --configuration Release",
+      "pid": 34975,
+      "test_pid": 35058,
+      "source_sha256": "461c89ffb7f80a950f44d0c6b795e42227dc9c061aafe157521e565f64b4c81d",
+      "sources_unchanged": true,
+      "seconds": 35.143,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 29,
+        "passedTests": 29,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "report": "build/dev/runs/20261108T093304.893614Z-2d8b99/run.json",
+      "log": "build/dev/runs/20261108T093304.893614Z-2d8b99/tests.log"
+    }
+  ],
+  "sources_sha256": {
+    "Modules/Engine/MapsCore/Sources/IsometricMapRegion.swift": "b948962c8ca93094b011227b9dc4691c110819ce95571295441055dbde8bf658",
+    "Modules/Engine/MapsCore/Sources/MapViewRegion.swift": "053256880431480d6d6b36e49b15b8d9d87e345c446d7e50b496d8c34eb8ff2a",
+    "Modules/Features/Maps/Sources/MapInteraction.swift": "726a377cf3f26a4c5bfe663edee3be2ddb8e29c278ebd1bb1d3ec5e4c29658bf",
+    "Modules/Features/Maps/Sources/MapScrollInput.swift": "a5f6cad05a12273f19a447ee8dd6072dcdbf61e702b5b0386d487e0b0f360b6b",
+    "Modules/Features/Maps/Sources/MapSession.swift": "3a6a0f2370b1cda6866f5cb13706160cf8a8200a5c97d65d29da40eb162b71d3",
+    "Modules/Features/Maps/Composition/MapCanvas.swift": "3bbbbb9b845de6de34d627ab9201ebc1f79f4117db4e98f7d6947806d2452265",
+    "Modules/Features/Maps/Composition/MapIsometricCanvas.swift": "f043ebb2899bf69758f4472e6016f79facc8f6f0e4e194883fa13168c21c3d12",
+    "Modules/Features/Maps/Composition/MapIsometricNavigation.swift": "62ac650396cf9a04baa21890116ddcdbc0bec0d947144967ebe986901a9b2410",
+    "Modules/Shell/Tests/MapZoomTests.swift": "446fc8c466535cf21489481c76c34fedd58ef033499e961295e8e125d71c25e9",
+    "Modules/Shell/Tests/IsometricImageCacheTests.swift": "efc91f0c45f963a8dd1fe15aca76b9d60f82113182f264366cfcaf06a936f662",
+    "Modules/Shell/Tests/MapIsometricTests.swift": "457fdccecc75be70d37806867d87c0efd275e248524c465a9874a112e0f82121"
+  },
+  "physical_input": "Not run; headless/offscreen checks only",
+  "shared_quick": {
+    "result": "failed during concurrent work",
+    "reason": "Formatting in RuntimeMetrics.swift, WorldAtlasDemandSource.swift, WorldAtlasModel.swift and MetalSurface.swift outside this change.",
+    "changed_zoom_sources_format": "passed"
+  },
+  "architecture_boundaries": "passed"
+}

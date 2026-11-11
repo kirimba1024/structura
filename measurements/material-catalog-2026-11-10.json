@@ -1,0 +1,605 @@
+{
+  "status": "verified_ST4_geometry_catalog",
+  "scope": "CLEAN03 ST4: prepared catalog for item/block geometry, explicit resource/open failure, cache invalidation by catalog content",
+  "baseline_source_sha256": "3319cb9275d199a17ac18e933040731eb0afde71d9ef1631d2574a6ff941bb0f",
+  "initial_build_refusal": {
+    "command": "test Formats MaterialCatalogTests BlockItemCatalogTests BlockCatalogGeometryTests EndermanCarriedBlockTests OpeningTests RenderMaterialReuseTests DisplayRenderingTests CatalogPreviewTests",
+    "status": "failed",
+    "pid": 93637,
+    "source_sha256": "89e7f0c85f52e28df9ddd5173e9d47dba06f7405f223c091454795ad0c16eafc",
+    "reason": "New test called an internal Meshing method without @testable import; corrected test import, runtime visibility unchanged."
+  },
+  "checks_required": [
+    "Debug formats/all block states/all catalog items/default overrides/unavailable catalog/open retry/Metal sharing",
+    "Release same relevant controls",
+    "Narrow ASan for catalog decode, geometry and document opening",
+    "Repository policy, format, architecture, owners, tools and local links"
+  ],
+  "goal": "доделай план; this block does not redefine completion of the full queue",
+  "debug_test_conditions": {
+    "owner": "Structura dev runner",
+    "command": "test Formats MaterialCatalogTests BlockItemCatalogTests BlockCatalogGeometryTests EntityItemGeometryTests HeldItemGeometryTests EndermanCarriedBlockTests OpeningTests RenderMaterialReuseTests DisplayRenderingTests CatalogPreviewTests",
+    "status": "failed",
+    "pid": 94209,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "AssetsTests\\.MaterialCatalogTests|FormatsTests|MeshingTests\\.BlockCatalogGeometryTests|MeshingTests\\.BlockItemCatalogTests|MeshingTests\\.EndermanCarriedBlockTests|MeshingTests\\.EntityItemGeometryTests|MeshingTests\\.HeldItemGeometryTests"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T142932.293570Z-52575e/package-tests.log",
+        "storage": {
+          "free_bytes": 136251138048,
+          "build_bytes": 14777032704,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 94218,
+        "seconds": 77.731,
+        "exit_code": 1,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 153,
+          "passedTests": 151,
+          "failedTests": 2,
+          "skippedTests": 0,
+          "assertionFailures": 5,
+          "testFailures": [
+            {
+              "testIdentifierString": "-[MeshingTests.BlockItemCatalogTests testBlockGeometryUsesTheMaterialCatalogDefaultsAndPreservesExplicitProperties]",
+              "failureText": "Test case failed; see full log"
+            },
+            {
+              "testIdentifierString": "-[MeshingTests.EndermanCarriedBlockTests testCarryingLocksArmsAndTheirItemAnchorsWhileInvisibleBodyKeepsItsBlockLayer]",
+              "failureText": "Test case failed; see full log"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T142932.293570Z",
+    "source_sha256": "4c5dc186cce9a7797f83794da19ba59c023ccb1a535d47774091b7f90c30ffea",
+    "directory": "<PROJECT>/build/dev/runs/20261110T142932.293570Z-52575e",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 77.982,
+    "exit_code": 1
+  },
+  "debug_package_before_pose_assertion": {
+    "owner": "Structura dev runner",
+    "command": "test Formats MaterialCatalogTests BlockItemCatalogTests BlockCatalogGeometryTests EntityItemGeometryTests HeldItemGeometryTests EndermanCarriedBlockTests OpeningTests RenderMaterialReuseTests DisplayRenderingTests CatalogPreviewTests",
+    "status": "failed",
+    "pid": 94744,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "AssetsTests\\.MaterialCatalogTests|FormatsTests|MeshingTests\\.BlockCatalogGeometryTests|MeshingTests\\.BlockItemCatalogTests|MeshingTests\\.EndermanCarriedBlockTests|MeshingTests\\.EntityItemGeometryTests|MeshingTests\\.HeldItemGeometryTests"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T143202.495386Z-fe8839/package-tests.log",
+        "storage": {
+          "free_bytes": 136259428352,
+          "build_bytes": 14779346944,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 94753,
+        "seconds": 58.659,
+        "exit_code": 1,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 153,
+          "passedTests": 152,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "assertionFailures": 1,
+          "testFailures": [
+            {
+              "testIdentifierString": "-[MeshingTests.EndermanCarriedBlockTests testCarryingLocksArmsAndTheirItemAnchorsWhileInvisibleBodyKeepsItsBlockLayer]",
+              "failureText": "Test case failed; see full log"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T143202.495386Z",
+    "source_sha256": "df41939b3f37a1809aa2a2a2c845fa821fd8eb19019dc664ca34b5e48c1c8db1",
+    "directory": "<PROJECT>/build/dev/runs/20261110T143202.495386Z-fe8839",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 58.912,
+    "exit_code": 1
+  },
+  "test_corrections": [
+    "New geometry helper now preserves the complete original materials, including native surface rules.",
+    "Enderman control distinguishes optional Death reaction from static Idle: supportsReaction=false still yields no arm motion, default reaction preserves Idle and changes Death, and the animated packet is compared with the identity pose at three times. Existing invisible-body and carried-NBT assertions remain."
+  ],
+  "debug_corrected_pose_and_hosted": {
+    "owner": "Structura dev runner",
+    "command": "test EndermanCarriedBlockTests OpeningTests RenderMaterialReuseTests DisplayRenderingTests CatalogPreviewTests",
+    "status": "passed",
+    "pid": 94909,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "MeshingTests\\.EndermanCarriedBlockTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T143408.202156Z-8fd6bb/package-tests.log",
+        "storage": {
+          "free_bytes": 136242823168,
+          "build_bytes": 14779445248,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 94919,
+        "seconds": 12.131,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T143408.202156Z-8fd6bb/debug.xcresult",
+          "-only-testing:StructuraTests/CatalogPreviewTests",
+          "-only-testing:StructuraTests/DisplayRenderingTests",
+          "-only-testing:StructuraTests/OpeningTests",
+          "-only-testing:StructuraTests/RenderMaterialReuseTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T143408.202156Z-8fd6bb/tests.log",
+        "storage": {
+          "free_bytes": 136245698560,
+          "build_bytes": 14779494400,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 95060,
+        "seconds": 130.816,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 23,
+          "passedTests": 23,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T143408.202156Z-8fd6bb/debug.xcresult"
+      }
+    ],
+    "started_utc": "20261110T143408.202156Z",
+    "source_sha256": "6aa5413c1401a4557c56b8a680441d13dd1c2caa3d26e28a51086c5a0a224534",
+    "directory": "<PROJECT>/build/dev/runs/20261110T143408.202156Z-8fd6bb",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 143.323,
+    "exit_code": 0
+  },
+  "debug_package_reuse": {
+    "changed_sources": [
+      "Modules/Engine/Meshing/Tests/EndermanCarriedBlockTests.swift"
+    ],
+    "qualification": "The broad package run passed 152 cases and failed only Enderman. The only subsequent source change is that test; its three corrected cases and all hosted checks passed on the current snapshot. No wholly green 153-case Debug invocation is claimed.",
+    "old_source_sha256": "df41939b3f37a1809aa2a2a2c845fa821fd8eb19019dc664ca34b5e48c1c8db1",
+    "current_source_sha256": "6aa5413c1401a4557c56b8a680441d13dd1c2caa3d26e28a51086c5a0a224534",
+    "changed_test": {
+      "path": "Modules/Engine/Meshing/Tests/EndermanCarriedBlockTests.swift",
+      "before": "b597a0c854f4d985d12667c03d307957cb72195f9acb248dbe6b797018eb597f",
+      "after": "8baffa7d6b708eeb184580c79572363fc7fb5043318c63dc76ca22d20574a6b7"
+    }
+  },
+  "release_wait_inspection": {
+    "at_utc": "2026-11-10 14:46",
+    "run_pid": 95520,
+    "xcodebuild_pid": 96172,
+    "compiler_pid": 96387,
+    "observed_compiler_cpu_percent": 100,
+    "observed_compiler_rss_kib": 3818128,
+    "state": "Live own compiler working; retained the same run, no restart."
+  },
+  "release": {
+    "owner": "Structura dev runner",
+    "command": "test Formats MaterialCatalogTests BlockItemCatalogTests BlockCatalogGeometryTests EntityItemGeometryTests HeldItemGeometryTests EndermanCarriedBlockTests OpeningTests RenderMaterialReuseTests DisplayRenderingTests CatalogPreviewTests --configuration Release",
+    "status": "passed",
+    "pid": 95520,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "AssetsTests\\.MaterialCatalogTests|FormatsTests|MeshingTests\\.BlockCatalogGeometryTests|MeshingTests\\.BlockItemCatalogTests|MeshingTests\\.EndermanCarriedBlockTests|MeshingTests\\.EntityItemGeometryTests|MeshingTests\\.HeldItemGeometryTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T143730.708588Z-22851e/package-tests.log",
+        "storage": {
+          "free_bytes": 136220229632,
+          "build_bytes": 14802112512,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 95528,
+        "seconds": 191.064,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 153,
+          "passedTests": 153,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T143730.708588Z-22851e/release.xcresult",
+          "-only-testing:StructuraTests/CatalogPreviewTests",
+          "-only-testing:StructuraTests/DisplayRenderingTests",
+          "-only-testing:StructuraTests/OpeningTests",
+          "-only-testing:StructuraTests/RenderMaterialReuseTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T143730.708588Z-22851e/tests.log",
+        "storage": {
+          "free_bytes": 136209924096,
+          "build_bytes": 14807564288,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 96172,
+        "seconds": 373.084,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 23,
+          "passedTests": 23,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T143730.708588Z-22851e/release.xcresult"
+      }
+    ],
+    "started_utc": "20261110T143730.708588Z",
+    "source_sha256": "6aa5413c1401a4557c56b8a680441d13dd1c2caa3d26e28a51086c5a0a224534",
+    "directory": "<PROJECT>/build/dev/runs/20261110T143730.708588Z-22851e",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 564.635,
+    "exit_code": 0
+  },
+  "asan": {
+    "owner": "Structura dev runner",
+    "command": "test BlockCatalogFingerprintTests MaterialCatalogTests BlockItemCatalogTests EntityItemGeometryTests EndermanCarriedBlockTests OpeningTests RenderMaterialReuseTests --asan",
+    "status": "passed",
+    "pid": 96422,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "AssetsTests\\.MaterialCatalogTests|FormatsTests\\.BlockCatalogFingerprintTests|MeshingTests\\.BlockItemCatalogTests|MeshingTests\\.EndermanCarriedBlockTests|MeshingTests\\.EntityItemGeometryTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T144727.282173Z-9f0556/package-tests.log",
+        "storage": {
+          "free_bytes": 136182079488,
+          "build_bytes": 14811410432,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 96430,
+        "seconds": 128.446,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 14,
+          "passedTests": 14,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T144727.282173Z-9f0556/debug-asan.xcresult",
+          "-only-testing:StructuraTests/OpeningTests",
+          "-only-testing:StructuraTests/RenderMaterialReuseTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T144727.282173Z-9f0556/tests.log",
+        "storage": {
+          "free_bytes": 136160292864,
+          "build_bytes": 14815911936,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 97380,
+        "seconds": 162.428,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 10,
+          "passedTests": 10,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T144727.282173Z-9f0556/debug-asan.xcresult"
+      }
+    ],
+    "started_utc": "20261110T144727.282173Z",
+    "source_sha256": "6aa5413c1401a4557c56b8a680441d13dd1c2caa3d26e28a51086c5a0a224534",
+    "directory": "<PROJECT>/build/dev/runs/20261110T144727.282173Z-9f0556",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 291.193,
+    "exit_code": 0
+  },
+  "snapshot": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "source_sha256": "6aa5413c1401a4557c56b8a680441d13dd1c2caa3d26e28a51086c5a0a224534",
+    "files": {
+      "Modules/Engine/Formats/Sources/BlockCatalog.swift": "606e7f271505e5d6f95498518539dbafa06bafc44afcd409f79d9fc21695feb8",
+      "Modules/Engine/Formats/Tests/BlockCatalogFingerprintTests.swift": "9184ef56c7a7dad8fd48582d3b0818fa8549b8557c45c415a00646988c01b581",
+      "Modules/Engine/Assets/Sources/Materials.swift": "cf078fcfcfa0d5d67e887f3021071354907e2079264c8ba83d401831a7e3bd9d",
+      "Modules/Engine/Assets/Tests/MaterialCatalogTests.swift": "391a40977175a902efcad2b997f6c75b7288c18ee13fb73e5baf1a38513439b8",
+      "Modules/Engine/Meshing/Sources/EntityBlockGeometry.swift": "d2cdb1b1a358f3347863992e5ad5526e0707ad5fd34613444870aeaca304680b",
+      "Modules/Engine/Meshing/Sources/EntityItems.swift": "2d7515772aabdd03e224516749cb3bbcd816187ee7eef936906d117d0a6fc99e",
+      "Modules/Engine/Meshing/Tests/BlockItemCatalogTests.swift": "455880ee614f07141ddef2a2ce30edb6e34a449429c6b6c26a6aad9baba4ab2c",
+      "Modules/Engine/Meshing/Tests/EndermanCarriedBlockTests.swift": "8baffa7d6b708eeb184580c79572363fc7fb5043318c63dc76ca22d20574a6b7",
+      "Modules/Shell/Sources/App/DocumentWorkspace.swift": "ee204e2b90dd5764724e410dab70256f1834b60350791c1200376bc179c6c88f",
+      "Modules/Shell/Tests/OpeningTests.swift": "2eb1be9c03a9c4f5a28f67d2ff5b5c30b3cd86ea9ddfbfd8b17b24d5baf8a7a2",
+      "Modules/Engine/Formats/AGENTS.md": "66b419aceb816c3a8404c76d8f6447e67c98f7252ccd8ceb995977ee943f6303",
+      "Modules/Engine/Assets/AGENTS.md": "3b8190c6b6d48637e7a06b10a44cd3671fb4f44f389a983786f6e29fea036bdc",
+      "Modules/Engine/Meshing/AGENTS.md": "33332fe7bba764decfbc30f1ef08cd5c16e49e1a592cac7baab3fc8ec4dba4f4",
+      "docs/decisions/0534-prepared-block-catalog-for-geometry.md": "38b0ef9d1637880ebbda283bf4e0efef3f9c168528257fe889ed49cc44dbf42c",
+      "docs/product/open-and-fly.md": "a40d0fe8934a73540981eb336f0be737792deeae26f24e9ea5e1cc7f4931430a",
+      "docs/plan.md": "c3e84e313119e0567028df62a9612d513081430bb2a1da4be7ce0c8e662a6278",
+      "docs/debt.md": "d266db1884eb98cb6f11c2c73965a79194ea56727961ba337c234ba6a20e42f9",
+      "docs/research/2026-11-03-claude-cleanup-and-strength.md": "a8a92a0ea8ef30d1300ccebb61387b2c98b116448f3081f760b4bd6f95b37d12"
+    },
+    "diff": "measurements/material-catalog-2026-11-10.patch",
+    "diff_sha256": "9efc2c0477470a3adc3115d5c12b8d4bd36cdfc39824a5bcdbb554b99032cf36",
+    "diff_bytes": 155291,
+    "qualification": "Exact current diff against HEAD for these paths, including pre-existing worktree changes; not an attribution of every hunk to this block."
+  },
+  "verified_current_sources": {
+    "release": true,
+    "asan": true,
+    "debug_hosted": true
+  },
+  "review": {
+    "diff_check": "passed",
+    "local_links_checked": 165,
+    "broken_links": [],
+    "external_dependencies_added": false,
+    "downloaded_files": false,
+    "source_worlds_written": false
+  },
+  "goal_progress": {
+    "objective": "доделай план",
+    "classification": "progress",
+    "complete": false,
+    "next_step": "CLEAN03 ST4: remove hidden catalog fallback from BlockTraits light/default and terrain queries, carrying explicit validated data into the affected analyses."
+  },
+  "quick": {
+    "owner": "Structura dev runner",
+    "command": "check --quick",
+    "status": "passed",
+    "pid": 97800,
+    "steps": [
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T145247.780580Z-09b862/repository-policy.log",
+        "pid": 97806,
+        "seconds": 0.031,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "source-format",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T145247.780580Z-09b862/source-format.log",
+        "pid": 97808,
+        "seconds": 27.665,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T145247.780580Z-09b862/architecture.log",
+        "pid": 99256,
+        "seconds": 6.783,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T145247.780580Z-09b862/module-map.log",
+        "pid": 99257,
+        "seconds": 0.138,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T145247.780580Z-09b862/tool-tests.log",
+        "pid": 99258,
+        "seconds": 18.026,
+        "exit_code": 0,
+        "tests": null
+      }
+    ],
+    "started_utc": "20261110T145247.780580Z",
+    "source_sha256": "6aa5413c1401a4557c56b8a680441d13dd1c2caa3d26e28a51086c5a0a224534",
+    "directory": "<PROJECT>/build/dev/runs/20261110T145247.780580Z-09b862",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 52.834,
+    "exit_code": 0
+  },
+  "checks_completed": [
+    "Debug package controls reused by exact unchanged producer hashes; corrected Enderman and hosted checks passed",
+    "Release 153 package and 23 hosted passed",
+    "ASan 14 package and 10 hosted passed",
+    "Quick policy/format/architecture/owners/tool checks passed",
+    "165 local documentation links and exact diff checked"
+  ],
+  "remaining": "Full plan remains active. Next: BlockTraits light and terrain defaults, then the other open queue entries; no umbrella CLEAN03 completion claim."
+}

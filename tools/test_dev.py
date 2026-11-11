@@ -167,6 +167,14 @@ class DevelopmentCommandsTests(unittest.TestCase):
         (folder / "agents/openai.yaml").write_text("policy:\n  allow_implicit_invocation: false\n")
         self.assertNotEqual(changed["sha256"], dev_runs.source_snapshot(self.root)["sha256"])
 
+    def test_native_formatter_configuration_is_part_of_the_snapshot(self):
+        configuration = self.root / ".clang-format"
+        before = dev_runs.source_snapshot(self.root)
+        configuration.write_text("BasedOnStyle: LLVM\nIndentWidth: 4\n")
+        after = dev_runs.source_snapshot(self.root)
+        self.assertNotEqual(before["sha256"], after["sha256"])
+        self.assertIn(".clang-format", after["files"])
+
     def test_repointing_a_skill_directory_link_changes_the_snapshot(self):
         first = self.root / ".agents/skills/first"
         second = self.root / ".agents/skills/second"
@@ -318,6 +326,19 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertTrue(any(value.startswith("-only-testing:") for value in command))
         with self.assertRaises(ValueError):
             dev.test_selectors(["MissingTests"])
+
+    def test_safety_audit_reuses_debug_cache_and_keeps_memory_review_out_of_normal_tests(self):
+        steps = dev.steps_for(SimpleNamespace(command="audit"), self.root / "run")
+        self.assertEqual([step[0] for step in steps], ["force-review", "memory-safety", "launcher-safety", "safety-summary"])
+        audit = steps[1][1]
+        normal = dev.package_test_command("Debug")
+        self.assertEqual(audit[audit.index("--scratch-path") + 1], normal[normal.index("--scratch-path") + 1])
+        self.assertEqual(audit[audit.index("--jobs") + 1], "2")
+        self.assertIn("-strict-memory-safety", audit)
+        self.assertIn("-Wwarning", audit)
+        self.assertIn("StrictMemorySafety", audit)
+        self.assertNotIn("-no-warnings-as-errors", audit)
+        self.assertNotIn("-strict-memory-safety", normal)
 
     def test_explicit_profile_reaches_xctest_without_forwarding_unrelated_environment(self):
         supplied = {"STRUCTURA_PERFORMANCE": "1", "STRUCTURA_PERFORMANCE_OUTPUT": "/tmp/profile with spaces",

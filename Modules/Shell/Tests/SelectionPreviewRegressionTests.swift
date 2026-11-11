@@ -47,12 +47,14 @@ import XCTest
         session.openSelectionInspector(.info)
         XCTAssertEqual(session.selectionInspectorPage, .info)
         session.closeToolControls()
+        XCTAssertEqual(session.selectionInspectorPage, .info)
+        session.closeSelectionInspector()
         session.openSelectionInspector(.info)
         XCTAssertEqual(session.selectionInspectorPage, .info)
         session.openSelectionInspector(.info)
         XCTAssertEqual(session.selectionInspectorPage, .model)
         session.openSelectionInspector(.analysis)
-        let panel = WorkspaceInspector(session: session, editing: editing, height: 900, externalModel: true, selectionOverlay: true)
+        let panel = WorkspaceInspector(session: session, editing: editing, height: 900, externalModel: true, selectionOverlay: true, selectionDetailsOnly: true)
         let host = host(panel, size: CGSize(width: 320, height: 900))
         await settle(host)
         await editing.waitForDataChange()
@@ -147,7 +149,7 @@ import XCTest
         let status = EntityStatus(entity: entity, name: "Skeleton", guide: nil)
         XCTAssertEqual(status.equipment.count, 3)
         let host = host(Color.clear, size: CGSize(width: TargetMiniInspector.width, height: 72))
-        var firstFrame: CGRect?
+        var firstFrames: [String: CGRect]?
         for preparing in [true, false] {
             host.rootView = AnyView(
                 TargetInspectorContent(
@@ -156,10 +158,9 @@ import XCTest
                 ).hoverHints())
             await settle(host)
             let equipment = hints(host).filter { target in status.equipment.contains { $0.detail == target.accessibilityHelp() } }
-            XCTAssertEqual(equipment.count, 1)
-            let target = try XCTUnwrap(equipment.first)
-            let frame = target.convert(target.bounds, to: host)
-            if let firstFrame { XCTAssertEqual(frame, firstFrame) } else { firstFrame = frame }
+            XCTAssertEqual(equipment.count, status.equipment.count)
+            let frames = Dictionary(uniqueKeysWithValues: equipment.map { ($0.accessibilityHelp() ?? "", $0.convert($0.bounds, to: host)) })
+            if let firstFrames { XCTAssertEqual(frames, firstFrames) } else { firstFrames = frames }
         }
     }
 

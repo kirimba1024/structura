@@ -109,7 +109,8 @@ Esc/M используют один обработчик окна и viewport; �
   Сохранение выбирает файл структуры, исходный мир не меняется. Esc после снятия
   фокуса поля возвращает исходный документ; Back to world / Back to document
   доступен сверху. Черновик остаётся в Structure (U). Edit copy использует ту же
-  мастерскую; Open structure и явный Place in world включают ghost в сцене мира.
+  мастерскую; Open structure открывает отдельный документ. Явный Place in world
+  из меню World включает ghost в исходном мире; возврат сверху только меняет комнату.
 - Источник World / Structure редактируется через общий NBT-черновик; Edit a copy
   создаёт отдельный шаблон. Выбор сохраняется между I → U → I. Place in world /
   Place in structure передаёт копию в Cursor с Preview → Apply/Cancel → Undo;

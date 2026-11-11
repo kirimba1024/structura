@@ -1,0 +1,60 @@
+import Document
+import Editing
+import PixelUI
+import SwiftUI
+import WorldModel
+
+struct EntityGroupPanel: View {
+    @Bindable var editing: EditingSession
+    let session: DocumentSession
+    var target: SelectionInspectorTarget? = nil
+    var compact = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let group = editing.selectedGroup {
+                if !compact {
+                    Text("\(group.entities.count) selected entities").font(Appearance.body)
+                    PanelNote("Move or delete these objects together. Vehicles include their passengers. Other entities and blocks stay unchanged.")
+                }
+                HStack(spacing: 4) {
+                    ForEach(0..<3) { axis in
+                        TextField("", value: coordinate(axis), format: .number)
+                            .modifier(
+                                PixelTextFieldAppearance(
+                                    axis: axis, title: "Group position",
+                                    detail:
+                                        "Move the group's minimum position along this axis in whole blocks. Relative positions and data are preserved. Return finishes one move."
+                                )
+                            )
+                            .onSubmit { if isCurrent { editing.finishEntityGroupMove() } }
+                    }
+                }
+                PixelActionGroup {
+                    IconActionButton("viewfinder", title: "Frame entity group", detail: "Move the camera to see the selected group.") {
+                        session.frameSelection()
+                    }
+                    IconActionButton(
+                        "trash", title: "Delete selected entities", detail: "Delete exactly this group as one undoable action.",
+                        disabledReason: EditorCommand.delete.disabledReason(in: session)
+                    ) { EditorCommand.delete.perform(in: session) }
+                    IconActionButton(
+                        "xmark", title: "Deselect entity group", detail: "Clear this selection without changing the document.", enabled: editing.preview == nil
+                    ) { session.clearSelection() }
+                }
+            }
+        }.disabled(editing.busy || editing.fileBusy || !isCurrent)
+    }
+
+    private var isCurrent: Bool { target == nil || target == session.selectionActionsTarget }
+
+    private func coordinate(_ axis: Int) -> Binding<Int> {
+        Binding(
+            get: { (editing.groupMovePosition ?? editing.displayedGroup?.bounds.lower)?[BlockAxis.allCases[axis]] ?? 0 },
+            set: { value in
+                guard isCurrent else { return }
+                guard let point = editing.groupMovePosition ?? editing.displayedGroup?.bounds.lower else { return }
+                editing.moveEntityGroup(to: point.replacing(BlockAxis.allCases[axis], with: value))
+            })
+    }
+}

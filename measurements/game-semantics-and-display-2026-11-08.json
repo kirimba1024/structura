@@ -1,0 +1,489 @@
+{
+  "date": "2026-11-08",
+  "scope": "Game semantics and remaining map/animation/surface work; legacy requiring mods excluded by user",
+  "status": "implemented_block_verified; remaining_scope_explicit",
+  "baseline": {
+    "game": {
+      "block_differences_after_200_ticks": 19,
+      "missing_tall_seagrass_upper": true,
+      "missing_mature_pitcher_crop_upper": true,
+      "placed_water_did_not_flow": true,
+      "stale_block_light_bytes_in_untouched_chunk_31_1": 100,
+      "connected_fence_pane_wall_stair_and_rail_matched_vanilla": true
+    },
+    "map_512_square_cpu_ms": [
+      43.299,
+      42.68,
+      43.32,
+      42.491,
+      42.707
+    ]
+  },
+  "checks": [
+    {
+      "command": "test PairedPlacementTests SaveLightingCompatibilityTests WorldSavePreservationTests FluidSaveTests MapPaletteMeasurementsTests WorldOracleTests --configuration Release",
+      "pid": 35500,
+      "status": "failed",
+      "source_sha256": "55d803abf329473bc7357c106b153a6815ee62137946dda306d80bdefde45b77",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Features/Editing/Sources/EditingAvailability.swift",
+        "Modules/Features/Editing/Sources/EditingGestureQueue.swift",
+        "Modules/Shell/Sources/App/EditorCommand.swift",
+        "Modules/Shell/Tests/ApplyGestureQueueTests.swift",
+        "Modules/Shell/Tests/IsolatedWorkspaceChromeTests.swift"
+      ],
+      "seconds": 200.855,
+      "run_directory": "<PROJECT>/build/dev/runs/20261108T185847.315605Z-68e22a",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "seconds": 200.544,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 23,
+            "passedTests": 21,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "assertionFailures": 2,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[WorldOracleTests.WorldOracleTests testBlockOnlyEditNeedsNoEntityTagAndKeepsEntitiesProfilesAndNeighborPayloads]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[WorldFilesTests.SaveLightingCompatibilityTests testBlockChangeKeepsEditorLightAndLeavesRelightingToMinecraftAfterSave]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test PairedPlacementTests SaveLightingCompatibilityTests WorldSavePreservationTests FluidSaveTests MapPaletteMeasurementsTests MapSurfaceRasterTests EntityObjectMotionTests EndCrystalModelTests ShulkerPoseTests WorldOracleTests --configuration Release",
+      "pid": 39733,
+      "status": "passed",
+      "source_sha256": "86ef3f1d5265f7621acf41a7e18a2b6d37ac4f9e70d58c0acf497b6f8b9c45e4",
+      "sources_unchanged": true,
+      "seconds": 197.592,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "seconds": 197.301,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 37,
+            "passedTests": 37,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "run_directory": "<PROJECT>/build/dev/runs/20261108T191750.274716Z-16ccea"
+    },
+    {
+      "command": "server-oracle check --semantics --version 1.21.1 --server-jar build/minecraft-runtime/1.21.1/server.jar --eula-file build/minecraft-runtime/1.21.1/eula.txt --java <LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java --oracle build/dev/derived/swift-release/release/structura-world-oracle --world build/game-semantics-fixture",
+      "pid": 40560,
+      "status": "passed",
+      "source_sha256": "86ef3f1d5265f7621acf41a7e18a2b6d37ac4f9e70d58c0acf497b6f8b9c45e4",
+      "sources_unchanged": true,
+      "seconds": 10.711,
+      "steps": [
+        {
+          "name": "server-oracle",
+          "status": "passed",
+          "seconds": 10.503,
+          "tests": null
+        }
+      ],
+      "run_directory": "<PROJECT>/build/dev/runs/20261108T192107.922394Z-4f2a58",
+      "oracle": {
+        "status": "passed",
+        "action": "check",
+        "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+        "source_world": "<PROJECT>/build/game-semantics-fixture",
+        "source_inventory": {
+          "provenance.json": "d1c07b4f1c0476707b514da0f82ce61954c96177d828b9f28902391eb6cea101",
+          "level.dat": "7e56a0c0926cd2772487deeeddfde102ea3c95772e85e06b92ac60d4b61517b3",
+          "region/r.0.0.mca": "3312a40d1be7ff4607d7ed12a06d2d66c662b3ef2bb1f1d9155c39c2e37a9881",
+          "region/r.1.0.mca": "4a6c713da3b980924a38f4bf64a465033ecf084bdfc785ec97ab2e7be50aee28"
+        },
+        "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+        "version": "1.21.1",
+        "storage": {
+          "free_bytes": 194226987008,
+          "build_bytes": 14979653632,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "comparison": {
+          "blocks_checked": 15300,
+          "light_channels_checked": 194,
+          "light_sha256": "2dda176f57702c6695a453b7f3a2dc44aa7912bbd0241fc5984886b7f136069f",
+          "reader": "independent Python Anvil/NBT",
+          "reference": "vanilla setblock and game ticks"
+        },
+        "unclassified_warnings": [],
+        "source_unchanged": true
+      }
+    }
+  ],
+  "map": {
+    "scenario": "512x512 dense biome surface, synthetic; thread CPU; one warmup, five samples",
+    "before_cpu_ms": [
+      43.299,
+      42.68,
+      43.32,
+      42.491,
+      42.707
+    ],
+    "after_cpu_ms": [
+      34.916,
+      34.795,
+      35.04,
+      35.065,
+      34.665
+    ],
+    "before_median_ms": 42.707,
+    "after_median_ms": 34.916,
+    "pixel_depth_known_parity": true,
+    "live_input_to_present_or_fps": false
+  },
+  "implementation": {
+    "physical_relight": "Invalidate saved light in existing changed and neighbouring chunks; native Minecraft recomputes it on load",
+    "plants": [
+      "tall_seagrass pair requires source water",
+      "small_dripleaf pair",
+      "pitcher_crop ages 3 and 4 require farmland"
+    ],
+    "fluid_ticks": "Changed known vanilla fluids and known fluids adjacent to changed cells; preserve existing pending ticks",
+    "animation": [
+      "Ground transform and UUID-stable item idle in selected model",
+      "Three independent End Crystal shell transforms; native ages 0 and 37",
+      "Camera-facing sprites in Still and animated views"
+    ],
+    "excluded_by_user": "Legacy work requiring mod registries or resources; no downloads"
+  },
+  "remaining": [
+    "Other saved poses/procedural clips and AN6 objects not covered by this change",
+    "Experience orb colour animation, crystal beam, native spawner motion and dragon timeline",
+    "Intersecting BLEND geometry and remaining native surface families; OIT is unselected",
+    "Other Minecraft versions, lava and flowing-fluid integration scenarios beyond the verified source-water scenario",
+    "Live input-to-present/FPS/energy and manual windows are not covered"
+  ],
+  "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "source_sha256": {
+    "Modules/Engine/WorldFiles/Sources/WorldSaveUpdates.swift": "f82f8dc374a07afd7faba06ec73557dc965f5dc68cc32bf3d81a430990082095",
+    "Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift": "204c44e7b670a3ef736f9560e571fc9de94a4025186d4d078e9de4a6d49b6beb",
+    "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift": "4fe289308204087e92ab40c3cd23fc28a68381b451634d403cd7a8dbdb3fe1a0",
+    "Modules/Engine/Voxel/Sources/SurfacePlacementPairs.swift": "24b58d9502b57e8a26d0b71714f798b4fffbb1328bd32cde399cf17aba4af45a",
+    "Modules/Engine/MapsCore/Sources/MapSurfaceRaster.swift": "21731364d03aad73741f0e7e24bf603cc2b49e475cbf1b5e5e91d5a1a98f1b40",
+    "Modules/Engine/Minecraft/Sources/MinecraftMath.swift": "ed94eaebd38429d5255e097a041de3c59bdf1f3f47516728b6f5fa4bd9eacdde",
+    "Modules/Engine/WorldModel/Sources/EntityPartMotion.swift": "6ff81286b833feb712c48eb8ab897044a1a878c5910e80144ba1b908cc5fcd93",
+    "Modules/Engine/Meshing/Sources/EntityObjectMotion.swift": "cb1d35fa55c805b976fb2c25f2399d6a9d0f4dd5c06cc5e2e0d7e44a859746c0",
+    "Modules/Engine/Meshing/Sources/EntityItems.swift": "6e2a370fd2c6705b6b63e18acad0775674a2a1a9c5d8a1c6870ad18d64ed89e5",
+    "Modules/Engine/Meshing/Sources/EndCrystalModel.swift": "804503bb53e0a93079ad384cef9a6e463eaa1729139b3f64588cb21f95deb1b0",
+    "Modules/Engine/Meshing/Sources/EntityMotion.swift": "e55b2cd6e611bf0f86d818ee2bf6f00b4bf6ebd80e2ab80ce55b6eab575a1c03",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "4414c8a21ec1776ae1667b42a8c830c27dbb2a7f07e63d44411c3b1d7eae60fd",
+    "Modules/Engine/Meshing/Sources/ShulkerPose.swift": "8c76b2d55e15b630a508c5ea8b65ddeae7addc8f937ada19dfd9b6dc95664034",
+    "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift": "2fa1ec42457d689f789c1a4685b38a762f2749f74c4409e216616c56c9070c2a",
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": "bcb5cd1bf9497ad8f58516464021a9e15861330102b952694acd96d81d38cc60",
+    "Modules/Tools/WorldOracle/Sources/WorldOracle.swift": "46581b50a3512d629cd8faed0bdfec3d4dc3abd566a03c6985910a17a4d80dd8",
+    "Modules/Tools/WorldOracle/Sources/OracleBlockEdits.swift": "9cecda746744b4a28e37fc4ac98bdf8fc3734dad80aa3a59292e1ab935bcf0dd",
+    "tools/server_oracle.py": "4b09aa2a3c678d4a43150256d4e33a9c54d703726fc549b7e8cee7e4b7e4b620",
+    "tools/server_semantics.py": "e22715401983bd32f3ad43afaf8a70eac31a642c785e286ba23801b52886ba59"
+  },
+  "shared_freeze": {
+    "sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+    "prior_source_sha256": "86ef3f1d5265f7621acf41a7e18a2b6d37ac4f9e70d58c0acf497b6f8b9c45e4",
+    "difference": "Only the compact ResourceBrowser height assertion in InterfaceTests.swift",
+    "our_production_sources_unchanged": true,
+    "changed_sources": [
+      "Modules/Shell/Tests/InterfaceTests.swift"
+    ],
+    "unchanged_game_map_animation_sources": true
+  },
+  "native_plant_rule": {
+    "client_version": "1.21.1",
+    "client_sha1": "30c73b1c5da787909b2f73340419fdf13b9def88",
+    "command": "javap -classpath <installed 1.21.1.jar> -c -p dln",
+    "method": "private static boolean b(int)",
+    "bytecode": "iload_0; iconst_3; if_icmplt false; iconst_1; ireturn",
+    "result": "The native double-height predicate is age >= 3"
+  },
+  "coordinated_verification": {
+    "path": "measurements/coordinated-verification-2026-11-08.json",
+    "source_sha256": "bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968",
+    "runs": {
+      "debug": {
+        "status": "passed",
+        "sources_unchanged": true,
+        "counts": [
+          {
+            "name": "package-tests",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 46,
+              "passedTests": 46,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 203,
+              "passedTests": 202,
+              "failedTests": 0,
+              "skippedTests": 1,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      "release": {
+        "status": "passed",
+        "sources_unchanged": true,
+        "counts": [
+          {
+            "name": "package-tests",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 46,
+              "passedTests": 46,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 203,
+              "passedTests": 202,
+              "failedTests": 0,
+              "skippedTests": 1,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      "asan": {
+        "status": "passed",
+        "sources_unchanged": true,
+        "counts": [
+          {
+            "name": "package-tests",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 21,
+              "passedTests": 21,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 30,
+              "passedTests": 30,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      "quick": {
+        "status": "failed",
+        "sources_unchanged": true,
+        "counts": [
+          {
+            "name": "repository-policy",
+            "tests": null
+          },
+          {
+            "name": "source-format",
+            "tests": null
+          },
+          {
+            "name": "architecture",
+            "tests": null
+          }
+        ]
+      }
+    }
+  },
+  "addendum": {
+    "scope": [
+      "Known seagrass is source water for a tall pair",
+      "Repeat an existing vertical half and change crop age without accepting a wrong half or occupied bed",
+      "Use Minecraft.WorldLimits in bounded oracle validation"
+    ],
+    "status": "passed_debug_and_release",
+    "source_sha256": {
+      "Modules/Engine/Voxel/Sources/SurfacePlacementPairs.swift": "f8e5a4d97b43e846cbbcac135a62ac71ba6947f86b076cef287b96b8d8e19978",
+      "Modules/Engine/Voxel/Tests/PairedPlacementTests.swift": "f323e71be6f0032a062262906e4cd5e1855fb2d45789c88c9f82d2370037f765",
+      "Modules/Tools/WorldOracle/Sources/OracleBlockEdits.swift": "5e15d39ce81f3ab53fdb67cd9d9248e15b6bc86c8ab07359c3dfcb767d39a46f"
+    },
+    "debug": {
+      "run_directory": "build/dev/runs/20261108T200250.731667Z-8c7789",
+      "source_sha256": "8b72405c04d1b8231c44f217d50976d2ae1c46ec7d833d17fe0691b2ef6175b1",
+      "sources_unchanged": true,
+      "package": {
+        "result": "Passed",
+        "totalTestCount": 18,
+        "passedTests": 18,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      },
+      "separate_ui_failure": "One NBT Cancel-field offscreen accessibility test; no failures in paired/oracle tests"
+    }
+  },
+  "final_freeze": {
+    "sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+    "coordinator_manifest": "/private/tmp/structura-ui03-ux04/final-frozen-sources.json",
+    "targeted_tests": "Running in R1 coordinator; repeated native GPU/server scenarios were not needed because their production sources are unchanged",
+    "test_only_followup": "Offscreen NBT Cancel-field test; all production files are identical to the previous addendum freeze"
+  },
+  "retained_fixture": {
+    "path": "fixtures/vanilla-server/1.21.1-semantics",
+    "bytes": 38317,
+    "files_sha256": {
+      "provenance.json": "d1c07b4f1c0476707b514da0f82ce61954c96177d828b9f28902391eb6cea101",
+      "level.dat": "7e56a0c0926cd2772487deeeddfde102ea3c95772e85e06b92ac60d4b61517b3",
+      "region/r.0.0.mca": "3312a40d1be7ff4607d7ed12a06d2d66c662b3ef2bb1f1d9155c39c2e37a9881",
+      "region/r.1.0.mca": "4a6c713da3b980924a38f4bf64a465033ecf084bdfc785ec97ab2e7be50aee28"
+    },
+    "former_path": "build/game-semantics-fixture",
+    "source": "Generated with the installed vanilla 1.21.1 server, existing accepted EULA, seed 0 and the recorded server_semantics.console commands",
+    "retention": "Moved outside reproducible build; no duplicate world or server JAR retained"
+  },
+  "targeted_release": {
+    "command": "test ApplyGestureQueueTests BrushPathTests StructureStrokePathTests PlacementBodyTests PreparedEditWorkflowTests OperationLifecycleTests EditingCancellationTests GlobalApplyModeTests ToolGestureCancellationTests PreviewHandoffRenderingTests QueuedSaveTests CommandAvailabilityTests WorkspaceNavigationTests SaveOwnerRoutingTests IsolatedWorkspaceChromeTests/testNativeMenusKeepLocalEditingAndRejectPreviousWorldActions FullRouteMeasurementsTests/testScheduledRouteBoundsGPUFramesAndJoinsAcceptedChangesToReceipts PairedPlacementTests PairedPlacementDocumentTests BrushPreviewWorkflowTests WorldOracleTests NBTTreeEditingTests InspectorPresentationTests/testNewSymbolsHaveNativeImages --configuration Release",
+    "pid": 48387,
+    "status": "passed",
+    "source_sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+    "sources_unchanged": true,
+    "seconds": 325.618,
+    "run_directory": "build/dev/runs/20261108T202208.678361Z-4fd068",
+    "steps": [
+      {
+        "name": "package-tests",
+        "status": "passed",
+        "seconds": 71.702,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 18,
+          "passedTests": 18,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "status": "passed",
+        "seconds": 253.56,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 120,
+          "passedTests": 120,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ]
+  },
+  "final_quick": {
+    "command": "check --quick",
+    "pid": 48387,
+    "status": "passed",
+    "source_sha256": "216a81bede9d28a692df3d9077706d8470ba6ad181872914a9e357bb15a06484",
+    "sources_unchanged": true,
+    "seconds": 53.214,
+    "run_directory": "build/dev/runs/20261108T202734.457163Z-8d0c4e",
+    "steps": [
+      {
+        "name": "repository-policy",
+        "status": "passed",
+        "seconds": 0.034,
+        "tests": null
+      },
+      {
+        "name": "source-format",
+        "status": "passed",
+        "seconds": 28.811,
+        "tests": null
+      },
+      {
+        "name": "architecture",
+        "status": "passed",
+        "seconds": 6.809,
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "status": "passed",
+        "seconds": 0.193,
+        "tests": null
+      },
+      {
+        "name": "tool-tests",
+        "status": "passed",
+        "seconds": 17.156,
+        "tests": null
+      }
+    ]
+  },
+  "acceptance": {
+    "release_core_tests": 37,
+    "vanilla_blocks_compared": 15300,
+    "vanilla_light_channels_compared": 194,
+    "coordinated_debug_release_gpu_and_asan": "passed on bce6c2f462b49031ca17773bd82d8e75ed74eab9c39c2f5e85feca57683e8968; source delta explicitly scoped",
+    "addendum_debug_package_tests": 18,
+    "final_targeted_release_package_tests": 18,
+    "final_targeted_release_app_tests": 120,
+    "final_quick": "passed",
+    "source_changes_during_accepted_runs": false,
+    "visible_windows_or_live_mouse_focus": "not performed"
+  },
+  "final_source_sha256": {
+    "Modules/Engine/WorldFiles/Sources/WorldSaveUpdates.swift": "f82f8dc374a07afd7faba06ec73557dc965f5dc68cc32bf3d81a430990082095",
+    "Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift": "204c44e7b670a3ef736f9560e571fc9de94a4025186d4d078e9de4a6d49b6beb",
+    "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift": "4fe289308204087e92ab40c3cd23fc28a68381b451634d403cd7a8dbdb3fe1a0",
+    "Modules/Engine/Voxel/Sources/SurfacePlacementPairs.swift": "f8e5a4d97b43e846cbbcac135a62ac71ba6947f86b076cef287b96b8d8e19978",
+    "Modules/Engine/MapsCore/Sources/MapSurfaceRaster.swift": "21731364d03aad73741f0e7e24bf603cc2b49e475cbf1b5e5e91d5a1a98f1b40",
+    "Modules/Engine/Minecraft/Sources/MinecraftMath.swift": "ed94eaebd38429d5255e097a041de3c59bdf1f3f47516728b6f5fa4bd9eacdde",
+    "Modules/Engine/WorldModel/Sources/EntityPartMotion.swift": "6ff81286b833feb712c48eb8ab897044a1a878c5910e80144ba1b908cc5fcd93",
+    "Modules/Engine/Meshing/Sources/EntityObjectMotion.swift": "cb1d35fa55c805b976fb2c25f2399d6a9d0f4dd5c06cc5e2e0d7e44a859746c0",
+    "Modules/Engine/Meshing/Sources/EntityItems.swift": "6e2a370fd2c6705b6b63e18acad0775674a2a1a9c5d8a1c6870ad18d64ed89e5",
+    "Modules/Engine/Meshing/Sources/EndCrystalModel.swift": "804503bb53e0a93079ad384cef9a6e463eaa1729139b3f64588cb21f95deb1b0",
+    "Modules/Engine/Meshing/Sources/EntityMotion.swift": "e55b2cd6e611bf0f86d818ee2bf6f00b4bf6ebd80e2ab80ce55b6eab575a1c03",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "4414c8a21ec1776ae1667b42a8c830c27dbb2a7f07e63d44411c3b1d7eae60fd",
+    "Modules/Engine/Meshing/Sources/ShulkerPose.swift": "8c76b2d55e15b630a508c5ea8b65ddeae7addc8f937ada19dfd9b6dc95664034",
+    "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift": "2fa1ec42457d689f789c1a4685b38a762f2749f74c4409e216616c56c9070c2a",
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": "bcb5cd1bf9497ad8f58516464021a9e15861330102b952694acd96d81d38cc60",
+    "Modules/Tools/WorldOracle/Sources/WorldOracle.swift": "46581b50a3512d629cd8faed0bdfec3d4dc3abd566a03c6985910a17a4d80dd8",
+    "Modules/Tools/WorldOracle/Sources/OracleBlockEdits.swift": "5e15d39ce81f3ab53fdb67cd9d9248e15b6bc86c8ab07359c3dfcb767d39a46f",
+    "tools/server_oracle.py": "4b09aa2a3c678d4a43150256d4e33a9c54d703726fc549b7e8cee7e4b7e4b620",
+    "tools/server_semantics.py": "e22715401983bd32f3ad43afaf8a70eac31a642c785e286ba23801b52886ba59"
+  }
+}

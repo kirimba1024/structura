@@ -1,4 +1,5 @@
 import Assets
+import Meshing
 import Metal
 import WorldModel
 import XCTest

@@ -1,0 +1,1378 @@
+{
+  "date_local": "2026-11-10",
+  "block": "Native sweet berry soil rule in vanilla 1.21.1",
+  "status": "closed_in_native_probe_scope",
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "before_sha256": "e55172cc0fde93bdef1212207977d587765038d2a142a054f7ee355a5c584eec",
+    "sha256": "6eb31511a9d45b4d74714a6efa25405c3428822b368dd4e1ea23c386751292ec",
+    "patch": {
+      "path": "measurements/berry-soil-native-probe-2026-11-10.patch",
+      "bytes": 9308,
+      "sha256": "ac32ae60c8d9034f1b9fd529c79cea7444ac1d53cdb027232fb9ddc74e5b00ac"
+    },
+    "files": [
+      {
+        "path": "tools/server_oracle.py",
+        "before_sha256": "86ba3382055305c14a8e7ecbb978e95dbdb4b0f3a56e485635dbefe16b38594d",
+        "after_sha256": "2429671d84a074a90a5075d079ad4082d4f3708349f632eb90da021fb79801b5",
+        "bytes": 26391
+      },
+      {
+        "path": "tools/probe_berry_soils.py",
+        "before_sha256": null,
+        "after_sha256": "6e9acb030d0238a8df29e64de7684249c7fdc4cc31512ff15b07fb1f49565b1f",
+        "bytes": 6151
+      },
+      {
+        "path": "tools/server_sequence.py",
+        "before_sha256": "52d6695946120249cec024207e7ae0b8763f1419567c1e4f56b3a83541350118",
+        "after_sha256": "e9575178dd143ba88b736ae363d4be71e4d50ce336aff6482bd2fea83b60bb3e",
+        "bytes": 7806
+      }
+    ]
+  },
+  "scope": {
+    "native_only": true,
+    "version": "1.21.1",
+    "ages": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "support": "9 blocks of the actual bundled dirt tag + farmland",
+    "wrong_supports": [
+      "stone",
+      "sand",
+      "soul_sand",
+      "soul_soil"
+    ],
+    "random_ticks": 0,
+    "neutral_west_neighbor_pulse": true,
+    "light": "open daylight; no darkness claim"
+  },
+  "review": {
+    "shared_server_properties_restored_byte_identically": true,
+    "default_root_reader_restored_byte_identically": true,
+    "new_probe_reuses_runtime_and_reader": true
+  },
+  "verification": {
+    "tools_unit": {
+      "command": "python3 -B -m unittest discover -s tools -p test_server_oracle.py",
+      "passed": 23,
+      "pid": null,
+      "note": "Light standalone run; the common quick run below supplies managed tool-test provenance."
+    },
+    "native_execution_with_reader_failure": {
+      "run": {
+        "command": "native sweet berry soil matrix 1.21.1",
+        "status": "failed",
+        "pid": 57827,
+        "source_sha256": "3da6cdc504dda701d0af2a8a7bd253275d4963dc74f8f5c4fb06988f10dd6e73",
+        "directory": "<PROJECT>/build/dev/runs/20261110T080346.204389Z-00f0b7",
+        "seconds": 8.944,
+        "steps": [
+          {
+            "name": "berry-soil-native",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "<PROJECT>/tools/probe_berry_soils.py",
+              "--run-directory",
+              "<PROJECT>/build/dev/runs/20261110T080346.204389Z-00f0b7",
+              "--server-jar",
+              "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+              "--eula-file",
+              "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+              "--java",
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261110T080346.204389Z-00f0b7/berry-soil-native.log",
+            "pid": 57831,
+            "seconds": 8.745,
+            "exit_code": 1,
+            "tests": null
+          }
+        ],
+        "sources_unchanged": true
+      },
+      "server": {
+        "command": [
+          "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+          "-jar",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+          "nogui"
+        ],
+        "pid": 57835,
+        "cwd": "<PROJECT>/build/dev/runs/20261110T080346.204389Z-00f0b7/server",
+        "status": "passed",
+        "version": "1.21.1",
+        "ticks": {
+          "before": 60,
+          "after": 262,
+          "minimum": 200
+        },
+        "exit_code": 0
+      },
+      "review": {
+        "errors": [],
+        "unclassified_warnings": []
+      }
+    },
+    "recovery_property_serialization_failure": {
+      "command": "inspect completed berry soil matrix without restarting vanilla",
+      "status": "failed",
+      "pid": 57923,
+      "source_sha256": "b2251e9ea3162255dd2cbce5d4c4f8f63f99bbc86c00e2a639672724a02bc62f",
+      "directory": "<PROJECT>/build/dev/runs/20261110T080945.660253Z-1199ff",
+      "seconds": 0.808,
+      "steps": [
+        {
+          "name": "inspect-berry-soils",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/probe_berry_soils.py",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261110T080346.204389Z-00f0b7",
+            "--server-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "--eula-file",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+            "--java",
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "--inspect-existing"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261110T080945.660253Z-1199ff/inspect-berry-soils.log",
+          "pid": 57926,
+          "seconds": 0.61,
+          "exit_code": 1,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "inspection": {
+      "command": "inspect completed berry matrix with canonical Java properties",
+      "status": "passed",
+      "pid": 57960,
+      "source_sha256": "6eb31511a9d45b4d74714a6efa25405c3428822b368dd4e1ea23c386751292ec",
+      "directory": "<PROJECT>/build/dev/runs/20261110T082753.432148Z-3a394f",
+      "seconds": 0.836,
+      "steps": [
+        {
+          "name": "inspect-berry-soils",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/probe_berry_soils.py",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261110T080346.204389Z-00f0b7",
+            "--server-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "--eula-file",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+            "--java",
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "--inspect-existing"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T082753.432148Z-3a394f/inspect-berry-soils.log",
+          "pid": 57963,
+          "seconds": 0.642,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 58003,
+      "source_sha256": "6eb31511a9d45b4d74714a6efa25405c3428822b368dd4e1ea23c386751292ec",
+      "directory": "<PROJECT>/build/dev/runs/20261110T083236.244059Z-57180b",
+      "seconds": 49.856,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T083236.244059Z-57180b/repository-policy.log",
+          "pid": 58009,
+          "seconds": 0.034,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T083236.244059Z-57180b/source-format.log",
+          "pid": 58013,
+          "seconds": 26.144,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T083236.244059Z-57180b/architecture.log",
+          "pid": 59435,
+          "seconds": 6.382,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T083236.244059Z-57180b/module-map.log",
+          "pid": 59438,
+          "seconds": 0.13,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T083236.244059Z-57180b/tool-tests.log",
+          "pid": 59439,
+          "seconds": 16.97,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    }
+  },
+  "native": {
+    "status": "passed",
+    "storage": {
+      "free_bytes": 135987200000,
+      "build_bytes": 14679441408,
+      "minimum_free_bytes": 32212254720,
+      "maximum_build_bytes": 21474836480
+    },
+    "version": "1.21.1",
+    "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+    "game_sha256": "c301de10f575027d13eac18c7f34409d60648cf56a35d566aa1f530ff617840a",
+    "dirt_tag": [
+      "minecraft:dirt",
+      "minecraft:grass_block",
+      "minecraft:podzol",
+      "minecraft:coarse_dirt",
+      "minecraft:mycelium",
+      "minecraft:rooted_dirt",
+      "minecraft:moss_block",
+      "minecraft:mud",
+      "minecraft:muddy_mangrove_roots"
+    ],
+    "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+    "cases": [
+      {
+        "soil": "minecraft:dirt",
+        "supported": true,
+        "age": 0,
+        "point": [
+          3,
+          64,
+          3
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "0"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:dirt",
+        "supported": true,
+        "age": 1,
+        "point": [
+          7,
+          64,
+          3
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "1"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:dirt",
+        "supported": true,
+        "age": 2,
+        "point": [
+          11,
+          64,
+          3
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "2"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:dirt",
+        "supported": true,
+        "age": 3,
+        "point": [
+          15,
+          64,
+          3
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "3"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:grass_block",
+        "supported": true,
+        "age": 0,
+        "point": [
+          19,
+          64,
+          3
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "0"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:grass_block",
+        "supported": true,
+        "age": 1,
+        "point": [
+          23,
+          64,
+          3
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "1"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:grass_block",
+        "supported": true,
+        "age": 2,
+        "point": [
+          27,
+          64,
+          3
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "2"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:grass_block",
+        "supported": true,
+        "age": 3,
+        "point": [
+          3,
+          64,
+          7
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "3"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:podzol",
+        "supported": true,
+        "age": 0,
+        "point": [
+          7,
+          64,
+          7
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "0"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:podzol",
+        "supported": true,
+        "age": 1,
+        "point": [
+          11,
+          64,
+          7
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "1"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:podzol",
+        "supported": true,
+        "age": 2,
+        "point": [
+          15,
+          64,
+          7
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "2"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:podzol",
+        "supported": true,
+        "age": 3,
+        "point": [
+          19,
+          64,
+          7
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "3"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:coarse_dirt",
+        "supported": true,
+        "age": 0,
+        "point": [
+          23,
+          64,
+          7
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "0"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:coarse_dirt",
+        "supported": true,
+        "age": 1,
+        "point": [
+          27,
+          64,
+          7
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "1"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:coarse_dirt",
+        "supported": true,
+        "age": 2,
+        "point": [
+          3,
+          64,
+          11
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "2"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:coarse_dirt",
+        "supported": true,
+        "age": 3,
+        "point": [
+          7,
+          64,
+          11
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "3"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:mycelium",
+        "supported": true,
+        "age": 0,
+        "point": [
+          11,
+          64,
+          11
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "0"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:mycelium",
+        "supported": true,
+        "age": 1,
+        "point": [
+          15,
+          64,
+          11
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "1"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:mycelium",
+        "supported": true,
+        "age": 2,
+        "point": [
+          19,
+          64,
+          11
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "2"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:mycelium",
+        "supported": true,
+        "age": 3,
+        "point": [
+          23,
+          64,
+          11
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "3"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:rooted_dirt",
+        "supported": true,
+        "age": 0,
+        "point": [
+          27,
+          64,
+          11
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "0"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:rooted_dirt",
+        "supported": true,
+        "age": 1,
+        "point": [
+          3,
+          64,
+          15
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "1"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:rooted_dirt",
+        "supported": true,
+        "age": 2,
+        "point": [
+          7,
+          64,
+          15
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "2"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:rooted_dirt",
+        "supported": true,
+        "age": 3,
+        "point": [
+          11,
+          64,
+          15
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "3"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:moss_block",
+        "supported": true,
+        "age": 0,
+        "point": [
+          15,
+          64,
+          15
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "0"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:moss_block",
+        "supported": true,
+        "age": 1,
+        "point": [
+          19,
+          64,
+          15
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "1"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:moss_block",
+        "supported": true,
+        "age": 2,
+        "point": [
+          23,
+          64,
+          15
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "2"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:moss_block",
+        "supported": true,
+        "age": 3,
+        "point": [
+          27,
+          64,
+          15
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "3"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:mud",
+        "supported": true,
+        "age": 0,
+        "point": [
+          3,
+          64,
+          19
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "0"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:mud",
+        "supported": true,
+        "age": 1,
+        "point": [
+          7,
+          64,
+          19
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "1"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:mud",
+        "supported": true,
+        "age": 2,
+        "point": [
+          11,
+          64,
+          19
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "2"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:mud",
+        "supported": true,
+        "age": 3,
+        "point": [
+          15,
+          64,
+          19
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "3"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:muddy_mangrove_roots",
+        "supported": true,
+        "age": 0,
+        "point": [
+          19,
+          64,
+          19
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "0"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:muddy_mangrove_roots",
+        "supported": true,
+        "age": 1,
+        "point": [
+          23,
+          64,
+          19
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "1"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:muddy_mangrove_roots",
+        "supported": true,
+        "age": 2,
+        "point": [
+          27,
+          64,
+          19
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "2"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:muddy_mangrove_roots",
+        "supported": true,
+        "age": 3,
+        "point": [
+          3,
+          64,
+          23
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "3"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:farmland[moisture=7]",
+        "supported": true,
+        "age": 0,
+        "point": [
+          7,
+          64,
+          23
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "0"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:farmland[moisture=7]",
+        "supported": true,
+        "age": 1,
+        "point": [
+          11,
+          64,
+          23
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "1"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:farmland[moisture=7]",
+        "supported": true,
+        "age": 2,
+        "point": [
+          15,
+          64,
+          23
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "2"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:farmland[moisture=7]",
+        "supported": true,
+        "age": 3,
+        "point": [
+          19,
+          64,
+          23
+        ],
+        "actual": [
+          "minecraft:sweet_berry_bush",
+          [
+            [
+              "age",
+              "3"
+            ]
+          ]
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:stone",
+        "supported": false,
+        "age": 0,
+        "point": [
+          23,
+          64,
+          23
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:stone",
+        "supported": false,
+        "age": 1,
+        "point": [
+          27,
+          64,
+          23
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:stone",
+        "supported": false,
+        "age": 2,
+        "point": [
+          3,
+          64,
+          27
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:stone",
+        "supported": false,
+        "age": 3,
+        "point": [
+          7,
+          64,
+          27
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:sand",
+        "supported": false,
+        "age": 0,
+        "point": [
+          11,
+          64,
+          27
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:sand",
+        "supported": false,
+        "age": 1,
+        "point": [
+          15,
+          64,
+          27
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:sand",
+        "supported": false,
+        "age": 2,
+        "point": [
+          19,
+          64,
+          27
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:sand",
+        "supported": false,
+        "age": 3,
+        "point": [
+          23,
+          64,
+          27
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:soul_sand",
+        "supported": false,
+        "age": 0,
+        "point": [
+          27,
+          64,
+          27
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:soul_sand",
+        "supported": false,
+        "age": 1,
+        "point": [
+          3,
+          64,
+          31
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:soul_sand",
+        "supported": false,
+        "age": 2,
+        "point": [
+          7,
+          64,
+          31
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:soul_sand",
+        "supported": false,
+        "age": 3,
+        "point": [
+          11,
+          64,
+          31
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:soul_soil",
+        "supported": false,
+        "age": 0,
+        "point": [
+          15,
+          64,
+          31
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:soul_soil",
+        "supported": false,
+        "age": 1,
+        "point": [
+          19,
+          64,
+          31
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:soul_soil",
+        "supported": false,
+        "age": 2,
+        "point": [
+          23,
+          64,
+          31
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      },
+      {
+        "soil": "minecraft:soul_soil",
+        "supported": false,
+        "age": 3,
+        "point": [
+          27,
+          64,
+          31
+        ],
+        "actual": [
+          "minecraft:air",
+          []
+        ],
+        "matches": true
+      }
+    ],
+    "cases_checked": 56,
+    "supported_cases": 40,
+    "ticks": {
+      "before": 60,
+      "after": 262,
+      "minimum": 200
+    },
+    "server_pid": 57835,
+    "server_exit_code": 0,
+    "reader": "independent Python Anvil/NBT",
+    "states_sha256": "eb55d98e09abb44765e3145c40bd638a913f66effee3d8e5643ee8d584c8f154"
+  },
+  "native_log_review": {
+    "errors": [],
+    "unclassified_warnings": []
+  },
+  "resources": {
+    "server_launches": 1,
+    "source_tree_copy": false,
+    "new_cache": false,
+    "new_fixture": false,
+    "cleanup": {
+      "removed_generated_world_bytes": 3505702,
+      "all_56_actual_states_and_input_matrix_retained": true
+    }
+  },
+  "boundaries": [
+    "Native rule data only; application painting behavior has not changed in this block.",
+    "Only version 1.21.1 and Overworld were tested; no random growth, darkness, soil-removal or other plant-family claim.",
+    "Initial post-run reader used the old scenario coordinates and failed; explicit reader columns corrected it without restarting the completed server.",
+    "Java rewrites and compacts server.properties; recovery compares normalized values and JSON plus exact recorded seed commands.",
+    "No shader, GUI, model, world A or user source changes."
+  ]
+}

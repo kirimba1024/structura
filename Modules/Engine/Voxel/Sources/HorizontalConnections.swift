@@ -1,35 +1,57 @@
 import Formats
-import WorldModel
 import Foundation
+import WorldModel
 
 package enum HorizontalConnections {
     package struct Update: Sendable {
         package let edits: [RegionEdit]
         package let blocks: Set<BlockPosition>
         package let dependencies: Set<ColumnAddress>
+        package var dependencyPages: [ColumnAddress: Set<Int>] = [:]
     }
     package static let candidateLimit = 65_536
     private static let sides = BlockDirection.horizontal
 
-    package static func columns(changed: [ColumnAddress: [Int: Data]], bounds: BlockSelection?, check: @Sendable () throws -> Void = {}) throws -> Set<ColumnAddress> {
+    package static func columns(changed: [ColumnAddress: [Int: Data]], bounds: BlockSelection?, check: @Sendable () throws -> Void = {}) throws -> Set<
+        ColumnAddress
+    > {
         try check()
         var result = Set(changed.keys)
         try cells(changed, check: check) { point in
-            for x in [-4, 0, 4] { for z in [-4, 0, 4] {
-                let address = (point + SIMD3(x, 0, z)).column
-                if let bounds, address.x * 16 > bounds.upper.x || address.x * 16 + 15 < bounds.lower.x
-                    || address.z * 16 > bounds.upper.z || address.z * 16 + 15 < bounds.lower.z { continue }
-                result.insert(address)
-            } }
+            for x in [-4, 0, 4] {
+                for z in [-4, 0, 4] {
+                    let address = (point + SIMD3(x, 0, z)).column
+                    if let bounds,
+                        address.x * 16 > bounds.upper.x || address.x * 16 + 15 < bounds.lower.x
+                            || address.z * 16 > bounds.upper.z || address.z * 16 + 15 < bounds.lower.z
+                    {
+                        continue
+                    }
+                    result.insert(address)
+                }
+            }
         }
         return result
     }
 
-    package static func corrections(in columns: [ColumnAddress: ChunkColumn], before: [ColumnAddress: ChunkColumn], changed: [ColumnAddress: [Int: Data]], edits: [RegionEdit],
-        bounds: BlockSelection?, allowsUnverifiedChests: Bool = false, check: @Sendable () throws -> Void = {}) throws -> Update {
+    package static func corrections(
+        in columns: [ColumnAddress: ChunkColumn], before: [ColumnAddress: ChunkColumn], changed: [ColumnAddress: [Int: Data]], edits: [RegionEdit],
+        bounds: BlockSelection?, allowsUnverifiedChests: Bool = false, check: @Sendable () throws -> Void = {}
+    ) throws -> Update {
         try check()
-        var updates: [ColumnAddress: [BlockPosition: BlockState]] = [:], dependencies = Set<ColumnAddress>()
+        var updates: [ColumnAddress: [BlockPosition: BlockState]] = [:]
+        var dependencies = Set<ColumnAddress>()
         var shaped = Set<BlockPosition>()
+        let plantUpdate = try PlantSupports.updates(in: columns, before: before, changed: changed, bounds: bounds, limit: candidateLimit, check: check)
+        let changedPlants = Set(plantUpdate.states.keys)
+        dependencies.formUnion(plantUpdate.dependencies)
+        var connectionMasks = changed
+        for point in changedPlants {
+            try check()
+            updates[point.column, default: [:]][point] = plantUpdate.states[point]!
+            dependencies.insert(point.column)
+            connectionMasks[point.column, default: [:]][point.section, default: Data(repeating: 0, count: 512)][point.index >> 3] |= 1 << (point.index & 7)
+        }
         func state(_ point: BlockPosition) -> BlockState? {
             if bounds?.contains(point) == false { return .air }
             if let updated = updates[point.column]?[point] { return updated }
@@ -39,7 +61,7 @@ package enum HorizontalConnections {
         }
         func wasChanged(_ point: BlockPosition) -> Bool {
             if shaped.contains(point) { return true }
-            return changed[point.column]?[point.section].map { $0[point.index >> 3] & (1 << (point.index & 7)) != 0 } ?? false
+            return connectionMasks[point.column]?[point.section].map { $0[point.index >> 3] & (1 << (point.index & 7)) != 0 } ?? false
         }
         func stroke(at point: BlockPosition, state original: BlockState, column: ChunkColumn) -> RegionEdit? {
             let object = column.blockEntities.first { $0.position == point }
@@ -58,22 +80,31 @@ package enum HorizontalConnections {
             updates[point.column, default: [:]][point] = updated
             return true
         }
-        var hasConnections = false, hasStairs = false, hasCircuits = false, hasChests = false
-        for column in columns.values { for section in column.sections.values {
-            try check()
-            if !hasConnections { hasConnections = try section.palette.contains { try JavaHorizontalConnections.isConnectable($0) } }
-            if !hasStairs { hasStairs = try section.palette.contains { try JavaHorizontalConnections.isStair($0) } }
-            if !hasCircuits { hasCircuits = section.palette.contains { $0.name == "minecraft:redstone_wire" || JavaRailConnections.kinds.contains($0.name) } }
-            if !hasChests { hasChests = section.palette.contains { JavaChestConnections.kinds.contains($0.name) } }
-        } }
-        guard hasConnections || hasStairs || hasCircuits || hasChests else { return Update(edits: [], blocks: [], dependencies: []) }
+        var hasConnections = false
+        var hasStairs = false
+        var hasCircuits = false
+        var hasChests = false
+        for column in columns.values {
+            for section in column.sections.values {
+                try check()
+                if !hasConnections { hasConnections = try section.palette.contains { try JavaHorizontalConnections.isConnectable($0) } }
+                if !hasStairs { hasStairs = try section.palette.contains { try JavaHorizontalConnections.isStair($0) } }
+                if !hasCircuits {
+                    hasCircuits = section.palette.contains { $0.name == "minecraft:redstone_wire" || JavaRailConnections.kinds.contains($0.name) }
+                }
+                if !hasChests { hasChests = section.palette.contains { JavaChestConnections.kinds.contains($0.name) } }
+            }
+        }
+        guard hasConnections || hasStairs || hasCircuits || hasChests || !changedPlants.isEmpty else {
+            return Update(edits: [], blocks: [], dependencies: dependencies, dependencyPages: plantUpdate.pages)
+        }
         var stairs = Set<BlockPosition>()
         if hasStairs {
-            try cells(changed, check: check) { point in
+            try cells(connectionMasks, check: check) { point in
                 for candidate in [point] + sides.map({ point + $0.vector }) {
                     guard bounds?.contains(candidate) != false, let value = state(candidate), try JavaHorizontalConnections.isStair(value) else { continue }
                     stairs.insert(candidate)
-                    guard stairs.count <= candidateLimit else {
+                    guard stairs.count + plantUpdate.candidates <= candidateLimit else {
                         throw WorldError.invalid("Automatic block connections cover up to \(candidateLimit.formatted()) blocks. Use a smaller stroke")
                     }
                 }
@@ -84,7 +115,10 @@ package enum HorizontalConnections {
             guard let original = state(point), let column = columns[point.column] else { continue }
             dependencies.insert(point.column)
             if let source = stroke(at: point, state: original, column: column),
-                source.pattern?.entry(at: point, in: source.selection).fixedConnections.contains("shape") == true { continue }
+                source.pattern?.entry(at: point, in: source.selection).fixedConnections.contains("shape") == true
+            {
+                continue
+            }
             let updated = try JavaStairConnections.state(original, dataVersion: column.dataVersion) { direction in
                 let neighbour = point + direction.vector
                 guard let value = state(neighbour) else {
@@ -97,14 +131,16 @@ package enum HorizontalConnections {
         }
         var chests = Set<BlockPosition>()
         if hasChests {
-            var placed = Set<BlockPosition>(), fixed = Set<BlockPosition>()
-            try cells(changed, check: check) { point in
+            var placed = Set<BlockPosition>()
+            var fixed = Set<BlockPosition>()
+            try cells(connectionMasks, check: check) { point in
                 for candidate in [point] + sides.map({ point + $0.vector }) {
                     guard bounds?.contains(candidate) != false, let value = state(candidate), JavaChestConnections.kinds.contains(value.name),
-                        let column = columns[candidate.column] else { continue }
+                        let column = columns[candidate.column]
+                    else { continue }
                     if allowsUnverifiedChests, !JavaChestConnections.isVerified(dataVersion: column.dataVersion) { continue }
                     chests.insert(candidate)
-                    guard chests.count + stairs.count <= candidateLimit else {
+                    guard chests.count + stairs.count + plantUpdate.candidates <= candidateLimit else {
                         throw WorldError.invalid("Automatic block connections cover up to \(candidateLimit.formatted()) blocks. Use a smaller stroke")
                     }
                     if let source = stroke(at: candidate, state: value, column: column) {
@@ -113,12 +149,15 @@ package enum HorizontalConnections {
                     }
                 }
             }
-            let corrected = try ChestConnections.updates(candidates: chests, placed: placed, fixed: fixed,
-                dataVersion: { columns[$0.column]!.dataVersion }, changed: wasChanged, previous: { point in
+            let corrected = try ChestConnections.updates(
+                candidates: chests, placed: placed, fixed: fixed,
+                dataVersion: { columns[$0.column]!.dataVersion }, changed: wasChanged,
+                previous: { point in
                     before[point.column].map { column in
                         column.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15) ?? .air
                     }
-                }, neighbour: { point in
+                },
+                neighbour: { point in
                     guard let value = state(point) else {
                         throw WorldError.invalid("Chest connections need the known neighbour at \(point.x), \(point.y), \(point.z). No blocks were changed")
                     }
@@ -133,9 +172,10 @@ package enum HorizontalConnections {
         var candidates = Set<BlockPosition>()
         func insert(_ point: BlockPosition, wallOnly: Bool = false) throws {
             guard bounds?.contains(point) != false, let value = state(point),
-                try wallOnly ? JavaHorizontalConnections.isWall(value) : JavaHorizontalConnections.isConnectable(value) else { return }
+                try wallOnly ? JavaHorizontalConnections.isWall(value) : JavaHorizontalConnections.isConnectable(value)
+            else { return }
             candidates.insert(point)
-            guard candidates.count + stairs.count + chests.count <= candidateLimit else {
+            guard candidates.count + stairs.count + chests.count + plantUpdate.candidates <= candidateLimit else {
                 throw WorldError.invalid("Automatic block connections cover up to \(candidateLimit.formatted()) blocks. Use a smaller stroke")
             }
         }
@@ -149,7 +189,8 @@ package enum HorizontalConnections {
         }
         var pending = Dictionary(grouping: candidates, by: \.y).mapValues { Set($0) }
         let heights = pending.keys.sorted(by: >)
-        var height = heights.first, nextHeight = 0
+        var height = heights.first
+        var nextHeight = 0
         while let y = height {
             for point in (pending.removeValue(forKey: y) ?? []).sorted(by: { ($0.x, $0.z) < ($1.x, $1.z) }) {
                 try check()
@@ -159,21 +200,24 @@ package enum HorizontalConnections {
                 let changedHere = wasChanged(point)
                 let source = stroke(at: point, state: original, column: column)
                 let fixed: Set<String>
-                if let source { fixed = source.pattern?.entry(at: point, in: source.selection).fixedConnections ?? [] }
-                else { fixed = [] }
+                if let source { fixed = source.pattern?.entry(at: point, in: source.selection).fixedConnections ?? [] } else { fixed = [] }
                 var properties = original.properties
                 var connections = Set(sides.filter { original.properties[$0.rawValue].map { $0 != "none" } ?? false })
                 for side in sides where !fixed.contains(side.rawValue) {
-                    let name = side.rawValue, offset = side.vector
+                    let name = side.rawValue
+                    let offset = side.vector
                     guard source != nil || changedHere || wasChanged(point + offset) else { continue }
                     guard let neighbour = state(point + offset) else {
-                        throw WorldError.invalid("Block connections need the known neighbour at \(point.x + offset.x), \(point.y), \(point.z + offset.z). No blocks were changed")
+                        throw WorldError.invalid(
+                            "Block connections need the known neighbour at \(point.x + offset.x), \(point.y), \(point.z + offset.z). No blocks were changed")
                     }
                     if bounds?.contains(point + offset) != false { dependencies.insert((point + offset).column) }
                     let connected = try JavaHorizontalConnections.connects(original, to: neighbour, direction: side, dataVersion: column.dataVersion)
                     if wall {
                         if connected { connections.insert(side) } else { connections.remove(side) }
-                    } else { properties[name] = connected ? "true" : "false" }
+                    } else {
+                        properties[name] = connected ? "true" : "false"
+                    }
                 }
                 let updated: BlockState
                 if wall {
@@ -183,8 +227,11 @@ package enum HorizontalConnections {
                         throw WorldError.invalid("Wall connections need the known block above at \(above.x), \(above.y), \(above.z). No blocks were changed")
                     }
                     if needsCap && bounds?.contains(above) != false { dependencies.insert(above.column) }
-                    updated = try JavaHorizontalConnections.wallState(original, above: value, connections: connections, preserving: fixed, dataVersion: column.dataVersion)
-                } else { updated = BlockState(name: original.name, properties: properties) }
+                    updated = try JavaHorizontalConnections.wallState(
+                        original, above: value, connections: connections, preserving: fixed, dataVersion: column.dataVersion)
+                } else {
+                    updated = BlockState(name: original.name, properties: properties)
+                }
                 guard try store(updated, original: original, at: point, column: column) else { continue }
                 let below = point + BlockDirection.down.vector
                 let count = candidates.count
@@ -198,9 +245,10 @@ package enum HorizontalConnections {
         if hasCircuits {
             func insertCircuit(_ point: BlockPosition, rails: Bool) throws {
                 guard bounds?.contains(point) != false, let value = state(point),
-                    value.name == "minecraft:redstone_wire" || rails && JavaRailConnections.kinds.contains(value.name) else { return }
+                    value.name == "minecraft:redstone_wire" || rails && JavaRailConnections.kinds.contains(value.name)
+                else { return }
                 circuits.insert(point)
-                guard circuits.count + candidates.count + stairs.count + chests.count <= candidateLimit else {
+                guard circuits.count + candidates.count + stairs.count + chests.count + plantUpdate.candidates <= candidateLimit else {
                     throw WorldError.invalid("Automatic block connections cover up to \(candidateLimit.formatted()) blocks. Use a smaller stroke")
                 }
             }
@@ -209,7 +257,7 @@ package enum HorizontalConnections {
                 try insertCircuit(point + BlockDirection.down.vector, rails: rails)
                 for side in sides { for y in -1...1 { try insertCircuit(point + side.vector + SIMD3(0, y, 0), rails: rails) } }
             }
-            try cells(changed, check: check) { try seed($0, rails: true) }
+            try cells(connectionMasks, check: check) { try seed($0, rails: true) }
             for point in shaped.union(updates.values.flatMap(\.keys)) { try seed(point, rails: false) }
             func read(_ point: BlockPosition) throws -> BlockState {
                 try check()
@@ -231,7 +279,8 @@ package enum HorizontalConnections {
                 try check()
                 guard let original = state(point), original.name == "minecraft:redstone_wire", let column = columns[point.column] else { continue }
                 dependencies.insert(point.column)
-                let updated = try JavaCircuitConnections.wire(original, at: point, preserving: fixed(point, original, column), dataVersion: column.dataVersion, neighbour: read)
+                let updated = try JavaCircuitConnections.wire(
+                    original, at: point, preserving: fixed(point, original, column), dataVersion: column.dataVersion, neighbour: read)
                 _ = try store(updated, original: original, at: point, column: column)
             }
             for point in ordered {
@@ -247,18 +296,25 @@ package enum HorizontalConnections {
                         let next = point + side.vector
                         guard wasChanged(next) else { continue }
                         let old = before[next.column]?.sections[next.section]?.state(next.x & 15, next.y & 15, next.z & 15) ?? .air
-                        if try JavaCircuitConnections.isSignalSource(old, dataVersion: column.dataVersion) { signalChanged = true; break }
+                        if try JavaCircuitConnections.isSignalSource(old, dataVersion: column.dataVersion) {
+                            signalChanged = true
+                            break
+                        }
                     }
                     guard signalChanged else { continue }
                 }
-                let corrected = try JavaRailConnections.updates(original, at: point, dataVersion: column.dataVersion,
-                    placing: placing, powered: {
-                    try JavaCircuitConnections.hasSignal(at: point, dataVersion: column.dataVersion, neighbour: read)
-                }, neighbour: read)
+                let corrected = try JavaRailConnections.updates(
+                    original, at: point, dataVersion: column.dataVersion,
+                    placing: placing,
+                    powered: {
+                        try JavaCircuitConnections.hasSignal(at: point, dataVersion: column.dataVersion, neighbour: read)
+                    }, neighbour: read)
                 for (position, value) in corrected {
-                    guard let before = state(position), let owner = columns[position.column], !fixed(position, before, owner).contains("shape") else { continue }
+                    guard let before = state(position), let owner = columns[position.column], !fixed(position, before, owner).contains("shape") else {
+                        continue
+                    }
                     circuits.insert(position)
-                    guard circuits.count + candidates.count + stairs.count + chests.count <= candidateLimit else {
+                    guard circuits.count + candidates.count + stairs.count + chests.count + plantUpdate.candidates <= candidateLimit else {
                         throw WorldError.invalid("Automatic block connections cover up to \(candidateLimit.formatted()) blocks. Use a smaller stroke")
                     }
                     _ = try store(value, original: before, at: position, column: owner)
@@ -266,27 +322,35 @@ package enum HorizontalConnections {
             }
         }
         let edits = updates.keys.sorted().map { address in
-            let values = updates[address]!, points = Array(values.keys), first = points[0]
+            let values = updates[address]!
+            let points = Array(values.keys)
+            let first = points[0]
             let selection = points.dropFirst().reduce(BlockSelection(first, first)) { $0.union(BlockSelection($1, $1)) }
             var pattern = BlockPattern(entries: [.init(state: values[first]!, weight: 1)], seed: 0)
             pattern.overrides = values.mapValues { .init(state: $0, weight: 1) }
             return RegionEdit(selection: selection, state: values[first]!, pattern: pattern, cells: Set(points))
         }
-        return Update(edits: edits, blocks: candidates.union(stairs).union(circuits).union(chests), dependencies: dependencies)
+        return Update(
+            edits: edits, blocks: candidates.union(stairs).union(circuits).union(chests).union(changedPlants),
+            dependencies: dependencies, dependencyPages: plantUpdate.pages)
     }
 
-    private static func cells(_ changed: [ColumnAddress: [Int: Data]], check: @Sendable () throws -> Void,
-        visit: (BlockPosition) throws -> Void) throws {
-        for (address, sections) in changed { for (y, mask) in sections {
-            try check()
-            guard mask.count == 512 else { throw WorldError.invalid("Invalid block neighbour update mask") }
-            for byte in mask.indices where mask[byte] != 0 {
-                if byte & 31 == 0 { try check() }
-                for bit in 0..<8 where mask[byte] & (1 << bit) != 0 {
-                    let cell = byte * 8 + bit
-                    try visit(BlockPosition(x: address.x * 16 + (cell & 15), y: y * 16 + (cell >> 8), z: address.z * 16 + ((cell >> 4) & 15)))
+    static func cells(
+        _ changed: [ColumnAddress: [Int: Data]], check: @Sendable () throws -> Void,
+        visit: (BlockPosition) throws -> Void
+    ) throws {
+        for (address, sections) in changed {
+            for (y, mask) in sections {
+                try check()
+                guard mask.count == 512 else { throw WorldError.invalid("Invalid block neighbour update mask") }
+                for byte in mask.indices where mask[byte] != 0 {
+                    if byte & 31 == 0 { try check() }
+                    for bit in 0..<8 where mask[byte] & (1 << bit) != 0 {
+                        let cell = byte * 8 + bit
+                        try visit(BlockPosition(x: address.x * 16 + (cell & 15), y: y * 16 + (cell >> 8), z: address.z * 16 + ((cell >> 4) & 15)))
+                    }
                 }
             }
-        } }
+        }
     }
 }

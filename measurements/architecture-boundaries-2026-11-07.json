@@ -1,0 +1,431 @@
+{
+  "status": "complete",
+  "decision": "0465",
+  "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "source_sha256": "6d182039a8d711ce1a316a2f4eb8c5831d3752812b5c47fcaae47c2e880b5be2",
+  "outcome": {
+    "new_modules": 0,
+    "production_targets": 31,
+    "boundaries": [
+      "Editing and Inspection have no Rendering or native UI/GPU dependency",
+      "MapsCore owns map data, meshing stays independent from MapsCore",
+      "AtlasCore uses shared OrthographicProjection without MapsCore",
+      "History uses EditingOperations instead of a second task owner"
+    ],
+    "preserved": [
+      "JSON field names through explicit CodingKeys",
+      "projection raw values",
+      "exact NBT UTF-8 identity",
+      "accepted player history writes on retirement",
+      "GPU buffer reuse and renderer ownership"
+    ]
+  },
+  "format_pass": {
+    "command": [
+      "xcrun",
+      "swift-format",
+      "format",
+      "--in-place",
+      "<all Swift paths from rg>"
+    ],
+    "pid": 38032,
+    "exit_code": 0,
+    "seconds": 14.051,
+    "swift_files": 1496,
+    "changed_files": 803
+  },
+  "full_tree_lint": {
+    "pid": 44590,
+    "exit_code": 0,
+    "files": 1496,
+    "diagnostic_lines": 0,
+    "command": [
+      "xcrun",
+      "swift-format",
+      "lint",
+      "--strict",
+      "--configuration",
+      ".swift-format",
+      "<all Swift paths from rg>"
+    ]
+  },
+  "first_block": [
+    {
+      "status": "passed",
+      "pid": 35726,
+      "source_sha256": "1cb210e89f862841fa1919b5635f8746084e3e0988dcca138968206e0efd3467",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "sources_unchanged": true,
+      "seconds": 16.412,
+      "command": "./dev test PreparedPreviewLifetimeTests PreviewCommandFailureTests PlacementBodyTests PlacementBodyRenderingTests TrackpadRotationTests AcceptedPreviewHandoffTests HistoryInspectionTests IsolationBoundaryTests DoubleChestPreviewTests",
+      "run": "20261107T142510.911909Z-f01a5c",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 35736,
+          "seconds": 16.115,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 27,
+            "passedTests": 27,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "pid": 35792,
+      "source_sha256": "1cb210e89f862841fa1919b5635f8746084e3e0988dcca138968206e0efd3467",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "sources_unchanged": true,
+      "seconds": 368.936,
+      "command": "./dev test PreparedPreviewLifetimeTests PreviewCommandFailureTests PlacementBodyTests PlacementBodyRenderingTests TrackpadRotationTests AcceptedPreviewHandoffTests HistoryInspectionTests IsolationBoundaryTests DoubleChestPreviewTests --configuration Release",
+      "run": "20261107T142608.192449Z-5b3903",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 35800,
+          "seconds": 368.494,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 27,
+            "passedTests": 27,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "status": "passed",
+      "pid": 53277,
+      "source_sha256": "6d182039a8d711ce1a316a2f4eb8c5831d3752812b5c47fcaae47c2e880b5be2",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "sources_unchanged": true,
+      "seconds": 58.002,
+      "exit_code": 0,
+      "command": "./dev test MapsCore RasterInputTests SurfaceCornerTests SurfaceMaterialFlowTests MapMiniViewportTests MapHitBoundaryTests MapCoverageTests ProjectionTests ModelInspectionTests/testGrassOverlayKeepsItsOwnLayerInTerrainCachePreviewAndEveryProjection InputBoundaryTests/testRasterRejectsInvalidDataAndClipsFarAwayGeometryBeforeIntegerConversion PreparedPreviewLifetimeTests PreviewCommandFailureTests PlacementBodyTests PlacementBodyRenderingTests TrackpadRotationTests AcceptedPreviewHandoffTests HistoryInspectionTests IsolationBoundaryTests DoubleChestPreviewTests EditingCancellationTests EditorInteractionHistoryTests SelectivePlayerHistoryTests DocumentHistoryTests BlockRenderRulesTests ItemVisualModelTests WorldHeightTests EndCrystalModelTests EntityHeadPoseTests ArticulatedHeadTests NativeEntityLayerTests ArmadilloPoseTests LivingRootPoseTests CamelPoseTests WolfTailPoseTests RendererScaleTests ShulkerPoseTests LegacyContextTests LegacyNBTRecoveryTests LegacyObjectNBTTests LegacySchematicEncodingTests NBTStructureReaderTests NBTListRecordsTests NBTPreservationTests NBTUnicodeRoundTripTests LegacyOpeningTests LegacyPlaceholderTests StructurePreservationTests SectionBiomeTests MigrationCompletionTests",
+      "run": "20261107T160541.640057Z-f2583d",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 53286,
+          "seconds": 34.406,
+          "log": "<PROJECT>/build/dev/runs/20261107T160541.640057Z-f2583d/package-tests.log",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 145,
+            "passedTests": 145,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 53544,
+          "seconds": 23.291,
+          "log": "<PROJECT>/build/dev/runs/20261107T160541.640057Z-f2583d/tests.log",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 101,
+            "passedTests": 101,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "pid": 53651,
+      "source_sha256": "6d182039a8d711ce1a316a2f4eb8c5831d3752812b5c47fcaae47c2e880b5be2",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "sources_unchanged": true,
+      "seconds": 137.26,
+      "exit_code": 0,
+      "command": "./dev test MapsCore RasterInputTests SurfaceCornerTests SurfaceMaterialFlowTests MapMiniViewportTests MapHitBoundaryTests MapCoverageTests ProjectionTests ModelInspectionTests/testGrassOverlayKeepsItsOwnLayerInTerrainCachePreviewAndEveryProjection InputBoundaryTests/testRasterRejectsInvalidDataAndClipsFarAwayGeometryBeforeIntegerConversion PreparedPreviewLifetimeTests PreviewCommandFailureTests PlacementBodyTests PlacementBodyRenderingTests TrackpadRotationTests AcceptedPreviewHandoffTests HistoryInspectionTests IsolationBoundaryTests DoubleChestPreviewTests EditingCancellationTests EditorInteractionHistoryTests SelectivePlayerHistoryTests DocumentHistoryTests BlockRenderRulesTests ItemVisualModelTests WorldHeightTests EndCrystalModelTests EntityHeadPoseTests ArticulatedHeadTests NativeEntityLayerTests ArmadilloPoseTests LivingRootPoseTests CamelPoseTests WolfTailPoseTests RendererScaleTests ShulkerPoseTests LegacyContextTests LegacyNBTRecoveryTests LegacyObjectNBTTests LegacySchematicEncodingTests NBTStructureReaderTests NBTListRecordsTests NBTPreservationTests NBTUnicodeRoundTripTests LegacyOpeningTests LegacyPlaceholderTests StructurePreservationTests SectionBiomeTests MigrationCompletionTests --configuration Release",
+      "run": "20261107T160711.687348Z-8ab6cd",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 53660,
+          "seconds": 10.305,
+          "log": "<PROJECT>/build/dev/runs/20261107T160711.687348Z-8ab6cd/package-tests.log",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 145,
+            "passedTests": 145,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 53796,
+          "seconds": 126.588,
+          "log": "<PROJECT>/build/dev/runs/20261107T160711.687348Z-8ab6cd/tests.log",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 101,
+            "passedTests": 101,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "pid": 54000,
+      "source_sha256": "6d182039a8d711ce1a316a2f4eb8c5831d3752812b5c47fcaae47c2e880b5be2",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "sources_unchanged": true,
+      "seconds": 75.333,
+      "exit_code": 0,
+      "command": "./dev test MapsCore PreparedPreviewLifetimeTests EditingCancellationTests MapHitBoundaryTests LegacyContextTests LegacyNBTRecoveryTests LegacyObjectNBTTests LegacySchematicEncodingTests NBTStructureReaderTests NBTListRecordsTests NBTPreservationTests NBTUnicodeRoundTripTests LegacyOpeningTests LegacyPlaceholderTests StructurePreservationTests SectionBiomeTests MigrationCompletionTests --asan",
+      "run": "20261107T160943.586404Z-11f949",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 54009,
+          "seconds": 53.725,
+          "log": "<PROJECT>/build/dev/runs/20261107T160943.586404Z-11f949/package-tests.log",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 78,
+            "passedTests": 78,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 54415,
+          "seconds": 21.291,
+          "log": "<PROJECT>/build/dev/runs/20261107T160943.586404Z-11f949/tests.log",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 23,
+            "passedTests": 23,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "asan_diagnostic": {
+    "symptom": "One map async test failed in its generated entry memset before fixture setup; production ASan cases passed.",
+    "entry_trace": [
+      "__asan_memset",
+      "MapHitBoundaryTests async entry, before fixture setup",
+      "Swift TaskAllocator::alloc in the calling async thunk",
+      "WRITE of size 1, 16 bytes after a 1744-byte allocation"
+    ],
+    "original": {
+      "status": "failed",
+      "pid": 49401,
+      "source_sha256": "7d38a66efc08143ad4ce0b4951d2806a92c771ce2413a92738fc3b9183972ce5",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "sources_unchanged": true,
+      "seconds": 370.668,
+      "exit_code": 65,
+      "command": "./dev test MapsCore PreparedPreviewLifetimeTests EditingCancellationTests MapHitBoundaryTests LegacyContextTests LegacyNBTRecoveryTests LegacyObjectNBTTests LegacySchematicEncodingTests NBTStructureReaderTests NBTListRecordsTests NBTPreservationTests NBTUnicodeRoundTripTests LegacyOpeningTests LegacyPlaceholderTests StructurePreservationTests SectionBiomeTests MigrationCompletionTests --asan",
+      "run": "20261107T154753.971395Z-cd46a1",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 49411,
+          "seconds": 190.719,
+          "log": "<PROJECT>/build/dev/runs/20261107T154753.971395Z-cd46a1/package-tests.log",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 78,
+            "passedTests": 78,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 50649,
+          "seconds": 179.611,
+          "log": "<PROJECT>/build/dev/runs/20261107T154753.971395Z-cd46a1/tests.log",
+          "status": "failed",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 23,
+            "passedTests": 22,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest. libsystem_c.dylib: abort() called",
+                "targetName": "StructuraTests",
+                "testIdentifier": 7,
+                "testIdentifierString": "MapHitBoundaryTests/testCanvasIgnoresUnknownEmptyOutsideAndOverlayPointsWithoutMovingCameraOrSelection()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/MapHitBoundaryTests/testCanvasIgnoresUnknownEmptyOutsideAndOverlayPointsWithoutMovingCameraOrSelection",
+                "testName": "testCanvasIgnoresUnknownEmptyOutsideAndOverlayPointsWithoutMovingCameraOrSelection()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "unsuccessful_test_layout_trials": [
+      {
+        "command": "test MapHitBoundaryTests --asan",
+        "status": "failed",
+        "pid": 52610,
+        "source_sha256": "c736b3ce930381ea8ef61592e4a2ebded3e134474c45ec7767c9ab2968ff7dea",
+        "sources_unchanged": true,
+        "seconds": 22.935,
+        "directory": "<PROJECT>/build/dev/runs/20261107T155856.046948Z-1dfb5a"
+      },
+      {
+        "command": "test MapHitBoundaryTests --asan",
+        "status": "failed",
+        "pid": 52696,
+        "source_sha256": "661be639dc5227415ba3d68e99a4ee227f35b4ef3072d160ce694f20b74ea7a6",
+        "sources_unchanged": true,
+        "seconds": 22.16,
+        "directory": "<PROJECT>/build/dev/runs/20261107T160109.861192Z-b178d8"
+      }
+    ],
+    "targeted_confirmation": {
+      "status": "passed",
+      "pid": 52884,
+      "source_sha256": "d17170c7cf17eb57e00b1b46c4084bf4f550f851074e1f82d752a29459e347bc",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "sources_unchanged": true,
+      "seconds": 20.436,
+      "exit_code": 0,
+      "command": "./dev test MapHitBoundaryTests --asan",
+      "run": "20261107T160419.562132Z-cd106b",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 52893,
+          "seconds": 20.137,
+          "log": "<PROJECT>/build/dev/runs/20261107T160419.562132Z-cd106b/tests.log",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "resolution": "Keep the camera snapshot in existing AsyncTestCheckpoint; all assertions and ASan retained. Compiler cause not proven."
+  },
+  "resources": {
+    "runner_count": 1,
+    "maximum_parallel_build_jobs": 2,
+    "new_build_caches": 0,
+    "source_copies": 0,
+    "temporary_diagnostic_export_removed": true
+  },
+  "quick": {
+    "status": "passed",
+    "pid": 54615,
+    "source_sha256": "6d182039a8d711ce1a316a2f4eb8c5831d3752812b5c47fcaae47c2e880b5be2",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 49.046,
+    "exit_code": 0,
+    "command": "./dev check --quick",
+    "run": "20261107T161126.021469Z-f901c8",
+    "steps": [
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "pid": 54621,
+        "seconds": 0.033,
+        "log": "<PROJECT>/build/dev/runs/20261107T161126.021469Z-f901c8/repository-policy.log",
+        "status": "passed"
+      },
+      {
+        "name": "swift-format",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "pid": 54625,
+        "seconds": 25.332,
+        "log": "<PROJECT>/build/dev/runs/20261107T161126.021469Z-f901c8/swift-format.log",
+        "status": "passed"
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "pid": 56063,
+        "seconds": 6.64,
+        "log": "<PROJECT>/build/dev/runs/20261107T161126.021469Z-f901c8/architecture.log",
+        "status": "passed"
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "pid": 56080,
+        "seconds": 0.162,
+        "log": "<PROJECT>/build/dev/runs/20261107T161126.021469Z-f901c8/module-map.log",
+        "status": "passed"
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "pid": 56087,
+        "seconds": 16.666,
+        "log": "<PROJECT>/build/dev/runs/20261107T161126.021469Z-f901c8/tool-tests.log",
+        "status": "passed"
+      }
+    ]
+  }
+}

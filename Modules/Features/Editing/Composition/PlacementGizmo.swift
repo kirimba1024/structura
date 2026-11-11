@@ -254,12 +254,12 @@ import simd
         let area = (layoutKey?.controls ?? bounds).insetBy(dx: GizmoMetrics.margin, dy: GizmoMetrics.margin)
         let cell = GizmoMetrics.cell
         guard area.width >= cell * 3, area.height >= cell else { return }
-        var occupied = handles.map(\.end) + handles.compactMap(\.expansion)
+        var occupied = (handles.map(\.end) + handles.compactMap(\.expansion)).map { CGRect(x: $0.x - 12, y: $0.y - 12, width: 24, height: 24) }
         if let box = bodyBox {
             for grip in SelectionResize.Grip.all {
                 var point = (box.lower + box.upper) / 2
                 for axis in grip.axes { point[axis] = grip.sides[axis] < 0 ? box.lower[axis] : box.upper[axis] }
-                if let point = projection.project(point) { occupied.append(point) }
+                if let point = projection.project(point) { occupied.append(CGRect(x: point.x - 12, y: point.y - 12, width: 24, height: 24)) }
             }
         }
         for (row, axis) in axes.enumerated() {
@@ -272,10 +272,10 @@ import simd
                 CGPoint(x: anchor.x - width - 16, y: anchor.y + 16 + CGFloat(row) * cell),
                 CGPoint(x: anchor.x - width / 2, y: anchor.y - cell - 20 - CGFloat(row) * cell),
             ]
-            let candidates = points.map { point in
-                CGRect(x: max(area.minX, min(area.maxX - width, point.x)), y: max(area.minY, min(area.maxY - cell, point.y)), width: width, height: cell)
+            guard let rect = SceneControlLayout.frame(size: CGSize(width: width, height: cell), preferred: points, in: area, excluding: occupied) else {
+                continue
             }
-            let rect = candidates.first { rect in !occupied.contains(where: { rect.insetBy(dx: -10, dy: -10).contains($0) }) } ?? candidates[0]
+            occupied.append(rect.insetBy(dx: -4, dy: -4))
             for (column, quarters) in [1, -1].enumerated() {
                 quarterTurns.append(
                     QuarterTurn(

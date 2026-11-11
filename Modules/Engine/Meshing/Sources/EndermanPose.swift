@@ -3,8 +3,12 @@ import WorldModel
 import simd
 
 package enum EndermanPose {
-    package static func block(_ saved: NBT) -> BlockState? {
-        guard let name = saved["Name"]?.text, let definition = try? BlockCatalog.shared.get().blocks[name] else { return nil }
+    package static func block(_ saved: NBT) throws -> BlockState? {
+        block(saved, catalog: try BlockCatalog.shared.get())
+    }
+
+    package static func block(_ saved: NBT, catalog: BlockCatalog) -> BlockState? {
+        guard let name = saved["Name"]?.text, let definition = catalog.blocks[name] else { return nil }
         var properties = definition.defaults
         if let savedProperties = saved["Properties"] {
             guard case .compound(let values) = savedProperties else { return nil }
@@ -17,14 +21,16 @@ package enum EndermanPose {
     }
 
     package static func carrying(_ data: NBT) -> Bool {
-        data["id"]?.text == "minecraft:enderman" && data["carriedBlockState"].flatMap(block).map { !$0.isAir } == true
+        guard data["id"]?.text == "minecraft:enderman", case .success(let catalog) = BlockCatalog.shared else { return false }
+        return data["carriedBlockState"].flatMap { block($0, catalog: catalog) }.map { !$0.isAir } == true
     }
 
     package static func transform(_ original: [Float], name: String, data: NBT) -> [Float] {
-        guard carrying(data) else { return original }
+        guard data["id"]?.text == "minecraft:enderman" else { return original }
         var t = original
         switch name {
         case "left_arm", "right_arm":
+            guard carrying(data) else { return original }
             t[3] = -0.5
             t[4] = 0
             t[5] = name == "left_arm" ? -0.05 : 0.05

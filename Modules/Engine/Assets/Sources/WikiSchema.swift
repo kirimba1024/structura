@@ -6,10 +6,19 @@ package enum WikiSchema {
     package struct Resource: Codable, Hashable, Sendable {
         package let resourceID: String
         package let kind: Kind
-        package init(resourceID: String,kind: Kind) { self.resourceID = resourceID; self.kind = kind }
+        package init(resourceID: String, kind: Kind) {
+            self.resourceID = resourceID
+            self.kind = kind
+        }
     }
     package enum EditorialState: String, Codable, Sendable {
-        case unassigned, researching, drafted, editorialReviewed = "editorial-reviewed", visualReviewed = "visual-reviewed", accepted, blocked
+        case unassigned
+        case researching
+        case drafted
+        case editorialReviewed = "editorial-reviewed"
+        case visualReviewed = "visual-reviewed"
+        case accepted
+        case blocked
     }
     package enum VisualState: String, Codable, Sendable { case unreviewed, reviewed, failed }
     package struct Source: Codable, Sendable {
@@ -188,8 +197,7 @@ extension WikiSchema.Article {
     package func facts(for resource: WikiSchema.Resource) -> [WikiSchema.Fact] {
         var result = keyFacts
         for fact in variantFacts.first(where: { $0.resource == resource })?.facts ?? [] {
-            if let index = result.firstIndex(where: { $0.id == fact.id }) { result[index] = fact }
-            else { result.append(fact) }
+            if let index = result.firstIndex(where: { $0.id == fact.id }) { result[index] = fact } else { result.append(fact) }
         }
         return result
     }
@@ -255,17 +263,23 @@ extension WikiSchema.Article {
                 Set(values).count == values.count && values.allSatisfy { manifest.recipe($0) != nil }, "Wiki content has dangling recipe references")
         }
         func methods(_ values: [WikiSchema.Obtaining]) throws {
-            try WikiSchema.require(values.count <= 12,"Wiki obtaining methods exceed their limit")
+            try WikiSchema.require(values.count <= 12, "Wiki obtaining methods exceed their limit")
             for method in values {
-                try WikiSchema.require(WikiSchema.text(method.method,limit: 128) && WikiSchema.text(method.summary,limit: 512),"Wiki obtaining method is incomplete")
-                try sources(method.sourceRefs); try recipeRefs(method.recipeRefs)
+                try WikiSchema.require(
+                    WikiSchema.text(method.method, limit: 128) && WikiSchema.text(method.summary, limit: 512), "Wiki obtaining method is incomplete")
+                try sources(method.sourceRefs)
+                try recipeRefs(method.recipeRefs)
             }
         }
         func links(_ values: [WikiSchema.Related]) throws {
-            try WikiSchema.require(values.count <= 8 && Set(values.map(\.articleID)).count == values.count,"Wiki related links repeat or exceed their limit")
+            try WikiSchema.require(values.count <= 8 && Set(values.map(\.articleID)).count == values.count, "Wiki related links repeat or exceed their limit")
             for link in values {
-                try WikiSchema.require(articles.contains(link.articleID) && link.articleID != identity.articleID && WikiSchema.text(link.reason,limit: 256),"Wiki article has invalid related links")
-                if let target = link.resource { try WikiSchema.require(manifest.record(target)?.articleID == link.articleID,"Wiki related link borrows another resource or kind") }
+                try WikiSchema.require(
+                    articles.contains(link.articleID) && link.articleID != identity.articleID && WikiSchema.text(link.reason, limit: 256),
+                    "Wiki article has invalid related links")
+                if let target = link.resource {
+                    try WikiSchema.require(manifest.record(target)?.articleID == link.articleID, "Wiki related link borrows another resource or kind")
+                }
             }
         }
         try preview(self.preview)
@@ -277,7 +291,8 @@ extension WikiSchema.Article {
         try WikiSchema.require(Set(recipes.map(\.recipeRef)).count == recipes.count, "Wiki article repeats a recipe")
         for recipe in recipes {
             guard let native = manifest.recipe(recipe.recipeRef) else { throw WorldError.invalid("Unknown Wiki recipe") }
-            try WikiSchema.require(recipe.cookingTicks.map { (1...72_000).contains($0) && recipe.layout == .single } ?? true,"Wiki recipe has an invalid cooking duration")
+            try WikiSchema.require(
+                recipe.cookingTicks.map { (1...72_000).contains($0) && recipe.layout == .single } ?? true, "Wiki recipe has an invalid cooking duration")
             if recipe.origin == .world {
                 try WikiSchema.require(recipe.worldDataSHA256?.count == 64, "A world recipe needs its data snapshot")
             } else {
@@ -324,9 +339,10 @@ extension WikiSchema.Article {
         for variant in variantFacts {
             try WikiSchema.require(identity.resources.contains(variant.resource), "Wiki variant is outside the article scope")
             try facts(variant.facts, limit: 32)
-            try WikiSchema.require(self.facts(for: variant.resource).count <= 6,"Wiki variant needs a compact main fact list; move secondary information to Details")
+            try WikiSchema.require(
+                self.facts(for: variant.resource).count <= 6, "Wiki variant needs a compact main fact list; move secondary information to Details")
             try recipeRefs(variant.recipeRefs)
-            try WikiSchema.require(Set(variant.recipeRefs).isSubset(of: preparedRecipes),"Wiki variant refers to a recipe outside its article")
+            try WikiSchema.require(Set(variant.recipeRefs).isSubset(of: preparedRecipes), "Wiki variant refers to a recipe outside its article")
             if let obtaining = variant.obtaining { try methods(obtaining) }
             if let related = variant.related { try links(related) }
             if let image = variant.preview {

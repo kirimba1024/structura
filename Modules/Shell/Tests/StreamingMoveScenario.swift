@@ -1,16 +1,17 @@
-import TestSupport
-import Voxel
-import Meshing
-import MapsCore
-import WorldModel
-import Formats
 import Assets
 import Document
-import WorldFiles
+import Formats
+import MapsCore
+import Meshing
 import Streaming
-@testable import WorldModel
+import TestSupport
+import Voxel
+import WorldFiles
+import WorldModel
 import XCTest
+
 @testable import Shell
+@testable import WorldModel
 
 func waitForTerrain(_ coordinator: TerrainCoordinator) async throws -> StreamingStatus {
     for _ in 0..<1000 {
@@ -27,44 +28,51 @@ func waitForTerrain(_ coordinator: TerrainCoordinator) async throws -> Streaming
     let document: WorldDocument
     let coordinator: TerrainCoordinator
     private let scene = RecordingTerrainDestination()
-    private let columns: [ColumnAddress:ChunkColumn]
-    private let materials = MaterialLibrary(textures: [],layers: ["stone":1])
-    private let selection = BlockSelection(.init(x: -2605,y: 101,z: 1961),.init(x: -2587,y: 104,z: 1973))
+    private let columns: [ColumnAddress: ChunkColumn]
+    private let materials = MaterialLibrary(textures: [], layers: ["stone": 1])
+    private let selection = BlockSelection(.init(x: -2605, y: 101, z: 1961), .init(x: -2587, y: 104, z: 1973))
     private var source: CapturedSelection?
     private var plan: PlacementPlan?
 
     init() throws {
         world = try makeTestWorld()
-        let origin = BlockPosition(x: -2608,y: 96,z: 1952)
-        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(32,16,32),palette: [.air,BlockState(name: "minecraft:stone",properties: [:])],
-            indices: (0..<16384).map { $0/(32*32) < 8 ? 1 : 0 },objects: [])
-        columns = try ClipboardColumns.build(value,at: origin)
+        let origin = BlockPosition(x: -2608, y: 96, z: 1952)
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(32, 16, 32), palette: [.air, BlockState(name: "minecraft:stone", properties: [:])],
+            indices: (0..<16384).map { $0 / (32 * 32) < 8 ? 1 : 0 }, objects: [])
+        columns = try ClipboardColumns.build(value, at: origin)
         let changes = try columns.mapValues { column in
-            try NBTWriter.encode(.compound(["DataVersion":.int(3955),"Status":.string("minecraft:full"),"xPos":.int(Int32(column.address.x)),"zPos":.int(Int32(column.address.z)),
-                "sections":.list(type: 10,column.sections.values.sorted { $0.y < $1.y }.map { .compound(["Y":.byte(Int8($0.y)),"block_states":AnvilWriter.blockStates($0)]) })]))
+            try NBTWriter.encode(
+                .compound([
+                    "DataVersion": .int(3955), "Status": .string("minecraft:full"), "xPos": .int(Int32(column.address.x)),
+                    "zPos": .int(Int32(column.address.z)),
+                    "sections": .list(
+                        type: 10,
+                        column.sections.values.sorted { $0.y < $1.y }.map { .compound(["Y": .byte(Int8($0.y)), "block_states": AnvilWriter.blockStates($0)]) }),
+                ]))
         }
-        try AnvilWriter.write(changes,to: world.appendingPathComponent("region"))
+        try AnvilWriter.write(changes, to: world.appendingPathComponent("region"))
         let store = WorldStore(world: world)
         document = WorldDocument(world: world) { try await store.documentSource($0) }
-        coordinator = TerrainCoordinator(world: world,materials: materials,renderer: scene,radius: 48,store: store) { _ in }
+        coordinator = TerrainCoordinator(world: world, materials: materials, renderer: scene, radius: 48, store: store) { _ in }
     }
 
     func prepare() async throws {
-                await coordinator.update(position: SIMD3(-2596,112,1968))
+        await coordinator.update(position: SIMD3(-2596, 112, 1968))
         _ = try await waitForTerrain(coordinator)
-        XCTAssertEqual(selection.dimensions,SIMD3(19,4,13))
+        XCTAssertEqual(selection.dimensions, SIMD3(19, 4, 13))
         source = try await document.readSelection(SelectionRequest(selection: selection))
-        plan = PlacementPlan(clipboard: try XCTUnwrap(source).value,origin: selection.lower+SIMD3(4,2,5),source: .init(selection: selection))
+        plan = PlacementPlan(clipboard: try XCTUnwrap(source).value, origin: selection.lower + SIMD3(4, 2, 5), source: .init(selection: selection))
     }
 
     func move() async throws {
         let plan = try XCTUnwrap(plan)
-        let moved = try await document.edit(plan.edits(),label: "Move",id: UUID())
+        let moved = try await document.edit(plan.edits(), label: "Move", id: UUID())
         await coordinator.invalidate(moved)
         _ = try await waitForTerrain(coordinator)
         let destination = try await document.readSelection(SelectionRequest(selection: plan.clipboard.selection(at: plan.origin)))
-        XCTAssertEqual(destination.value.indices,source?.value.indices)
-        XCTAssertEqual(destination.value.palette,source?.value.palette)
+        XCTAssertEqual(destination.value.indices, source?.value.indices)
+        XCTAssertEqual(destination.value.palette, source?.value.palette)
     }
 
     func undoAndRedo() async throws {
@@ -80,13 +88,13 @@ func waitForTerrain(_ coordinator: TerrainCoordinator) async throws -> Streaming
     }
 
     private func verifyMeshes(revision: UInt64) async throws {
-        var current: [ColumnAddress:ChunkColumn] = [:]
+        var current: [ColumnAddress: ChunkColumn] = [:]
         for address in columns.keys { current[address] = try await document.column(address) }
-        for (address,column) in current {
+        for (address, column) in current {
             let installed = await scene.packet(address)
-            let expected = TerrainMesher.build(column,neighbors: current,materials: materials)
-            XCTAssertEqual(installed?.revision,revision)
-            XCTAssertEqual(installed?.opaque,expected.opaque.map(\.position),"\(address)")
+            let expected = TerrainMesher.build(column, neighbors: current, materials: materials)
+            XCTAssertEqual(installed?.revision, revision)
+            XCTAssertEqual(installed?.opaque, expected.opaque.map(\.position), "\(address)")
         }
     }
 

@@ -22,7 +22,8 @@
     },
     "checks/code-review-check-1/sources.json": {
       "bytes": 129751,
-      "sha256": "2da5bef3d195cae40220953c87e6dec7032a8f6e2e4d36d06c5cd33b3ac4a5d1"
+      "sha256": "2da5bef3d195cae40220953c87e6dec7032a8f6e2e4d36d06c5cd33b3ac4a5d1",
+      "retained_path": "checks/document-debug/sources.json"
     },
     "checks/code-review-check-1/tool-tests.log": {
       "bytes": 222,
@@ -30,11 +31,13 @@
     },
     "checks/code-review-check-2/architecture.log": {
       "bytes": 88,
-      "sha256": "d51f26f4f260a627032fda0a93d5077a4effbdda82d25d4abe3c4e329cc04f48"
+      "sha256": "d51f26f4f260a627032fda0a93d5077a4effbdda82d25d4abe3c4e329cc04f48",
+      "retained_path": "checks/code-review-check-1/architecture.log"
     },
     "checks/code-review-check-2/module-map.log": {
       "bytes": 0,
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained_path": "checks/code-review-check-1/module-map.log"
     },
     "checks/code-review-check-2/run.json": {
       "bytes": 2470,
@@ -42,7 +45,8 @@
     },
     "checks/code-review-check-2/sources.json": {
       "bytes": 129751,
-      "sha256": "d0150cfa18efa185ef6515ec298232c3dec72d3dc201fd03810c78bfae434509"
+      "sha256": "d0150cfa18efa185ef6515ec298232c3dec72d3dc201fd03810c78bfae434509",
+      "retained_path": "checks/interface-debug/sources.json"
     },
     "checks/code-review-check-2/tool-tests.log": {
       "bytes": 222,
@@ -106,7 +110,8 @@
     },
     "checks/document-release/sources.json": {
       "bytes": 129751,
-      "sha256": "2da5bef3d195cae40220953c87e6dec7032a8f6e2e4d36d06c5cd33b3ac4a5d1"
+      "sha256": "2da5bef3d195cae40220953c87e6dec7032a8f6e2e4d36d06c5cd33b3ac4a5d1",
+      "retained_path": "checks/document-debug/sources.json"
     },
     "checks/document-release/tests.log": {
       "bytes": 8209,
@@ -138,7 +143,8 @@
     },
     "checks/interface-release/sources.json": {
       "bytes": 129751,
-      "sha256": "d0150cfa18efa185ef6515ec298232c3dec72d3dc201fd03810c78bfae434509"
+      "sha256": "d0150cfa18efa185ef6515ec298232c3dec72d3dc201fd03810c78bfae434509",
+      "retained_path": "checks/interface-debug/sources.json"
     },
     "checks/interface-release/tests.log": {
       "bytes": 8212,
@@ -146,7 +152,8 @@
     },
     "checks/release-build/release.log": {
       "bytes": 0,
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained_path": "checks/code-review-check-1/module-map.log"
     },
     "checks/release-build/run.json": {
       "bytes": 1613,
@@ -154,7 +161,8 @@
     },
     "checks/release-build/sources.json": {
       "bytes": 129751,
-      "sha256": "d0150cfa18efa185ef6515ec298232c3dec72d3dc201fd03810c78bfae434509"
+      "sha256": "d0150cfa18efa185ef6515ec298232c3dec72d3dc201fd03810c78bfae434509",
+      "retained_path": "checks/interface-debug/sources.json"
     },
     "full-31/evidence/build.log": {
       "bytes": 7244,
@@ -174,7 +182,8 @@
     },
     "full-31/evidence/copy-before.json": {
       "bytes": 90725,
-      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99"
+      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99",
+      "retained_path": "../editor-usability-2026-10-21/evidence/original-world-before.json"
     },
     "full-31/evidence/document-after-undo.snbt": {
       "bytes": 410,
@@ -194,7 +203,8 @@
     },
     "full-31/evidence/independent-verification.json": {
       "bytes": 1295,
-      "sha256": "2cbde206cb06cc2fe4a24b416942e1a276fd06266a750983180df0b31af735e2"
+      "sha256": "2cbde206cb06cc2fe4a24b416942e1a276fd06266a750983180df0b31af735e2",
+      "retained_path": "../editor-usability-2026-10-21/evidence/independent-verification.json"
     },
     "full-31/evidence/inspector-after-undo.snbt": {
       "bytes": 410,
@@ -202,11 +212,13 @@
     },
     "full-31/evidence/original-world-after.json": {
       "bytes": 90725,
-      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99"
+      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99",
+      "retained_path": "../editor-usability-2026-10-21/evidence/original-world-before.json"
     },
     "full-31/evidence/original-world-before.json": {
       "bytes": 90725,
-      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99"
+      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99",
+      "retained_path": "../editor-usability-2026-10-21/evidence/original-world-before.json"
     },
     "full-31/evidence/run.json": {
       "bytes": 5781,
@@ -370,11 +382,13 @@
     },
     "index.html": {
       "bytes": 21804,
-      "sha256": "0782ae70d825ec1d605a3e29ef5d1a1f86ba1b588c174b8c85efa32ed45d1373"
+      "sha256": "0782ae70d825ec1d605a3e29ef5d1a1f86ba1b588c174b8c85efa32ed45d1373",
+      "retired": "Broken gallery removed; see README.md."
     },
     "inventory-17/evidence/build.log": {
       "bytes": 7244,
-      "sha256": "7967ccb96bfb98511379bc8cf675b1ec51f080bb31f1aff6fd9c175d2eccbf41"
+      "sha256": "7967ccb96bfb98511379bc8cf675b1ec51f080bb31f1aff6fd9c175d2eccbf41",
+      "retained_path": "full-31/evidence/build.log"
     },
     "inventory-17/evidence/chest-after.snbt": {
       "bytes": 410,
@@ -390,7 +404,8 @@
     },
     "inventory-17/evidence/copy-before.json": {
       "bytes": 90725,
-      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99"
+      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99",
+      "retained_path": "../editor-usability-2026-10-21/evidence/original-world-before.json"
     },
     "inventory-17/evidence/document-after-undo.snbt": {
       "bytes": 410,
@@ -410,11 +425,13 @@
     },
     "inventory-17/evidence/original-world-after.json": {
       "bytes": 90725,
-      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99"
+      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99",
+      "retained_path": "../editor-usability-2026-10-21/evidence/original-world-before.json"
     },
     "inventory-17/evidence/original-world-before.json": {
       "bytes": 90725,
-      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99"
+      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99",
+      "retained_path": "../editor-usability-2026-10-21/evidence/original-world-before.json"
     },
     "inventory-17/evidence/run.json": {
       "bytes": 5154,
@@ -524,5 +541,6 @@
       "bytes": 1552,
       "sha256": "f57a67bad962a0ccdb0ce4f4f75826219677b662858f5eed9056f077f6369f46"
     }
-  }
+  },
+  "retention_note": "Historical inventory; screenshots and harnesses were retired under decisions 0343/0411. Exact duplicates use retained_path relative to this manifest. The removed gallery is replaced by README.md."
 }

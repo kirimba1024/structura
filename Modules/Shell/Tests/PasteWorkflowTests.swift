@@ -1,5 +1,4 @@
 import AppKit
-import CoreText
 import Document
 import Editing
 import Formats
@@ -15,13 +14,14 @@ import XCTest
 @testable import Shell
 
 @MainActor final class PasteWorkflowTests: XCTestCase {
-    func testFinishingDuplicationWithZeroOrTwoCopiesDoesNotPlaceAnotherOrChangeHistory() async throws {
+    func testChangingToolsWithZeroOrTwoCopiesPreservesPaintContentWithoutPlacingAnother() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         let original = try Data(contentsOf: fixture.file)
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
+        session.setApplyImmediately(true)
         let source = BlockSelection(.zero, .zero)
         for copies in [0, 2] {
             editing.select(source)
@@ -34,7 +34,7 @@ import XCTest
             }
             let history = await editing.document.history()
             let revision = await editing.document.revision
-            session.finishDuplication()
+            session.choosePointerTool(.select)
             XCTAssertFalse(editing.isStamping)
             XCTAssertNil(editing.preview)
             XCTAssertEqual(session.editorMode, .select)
@@ -44,6 +44,9 @@ import XCTest
             XCTAssertEqual(after.cursor, history.cursor)
             XCTAssertEqual(after.entries.count, copies)
             XCTAssertEqual(finished, revision)
+            XCTAssertNotNil(editing.paintClipboard)
+            session.choosePointerTool(.paint)
+            XCTAssertTrue(editing.isStamping)
         }
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
         await session.shutdown()
@@ -63,22 +66,25 @@ import XCTest
             editing.retainClipboard(BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [grass], indices: [0], objects: []))
             session.pasteClipboard()
             for (index, x) in [10, 13].enumerated() {
-                editing.confirmPlacement(fixture.ray(Double(x) + 0.5))
-                await editing.placement.waitForTracking()
+                let ray = fixture.ray(Double(x) + 0.5)
+                XCTAssertTrue(editing.beginStructureStroke(ray))
+                editing.releaseStructureStroke(ray)
+                await editing.placement.waitForStamping()
                 await editing.waitForAction()
                 await editing.previewWork.wait()
                 if !immediate {
                     editing.apply()
                     await editing.waitForAction()
                 }
-                XCTAssertNotNil(editing.preview?.placement)
-                XCTAssertTrue(editing.placement.followsCursor)
+                XCTAssertNil(editing.preview)
+                XCTAssertTrue(editing.isStamping)
                 XCTAssertFalse(session.canBrushScene)
-                XCTAssertEqual(editing.preview?.placement?.clipboard.state(.zero), grass)
+                XCTAssertEqual(editing.paintClipboard?.state(.zero), grass)
                 let column = try await editing.document.column(.init(x: 0, z: 0))
                 XCTAssertEqual(column?.sections[0]?.state(x, 1, 2), grass)
                 for neighbor in [x - 1, x + 1] { XCTAssertEqual(column?.sections[0]?.state(neighbor, 1, 2), .air) }
-                XCTAssertEqual(editing.statusModel.history.cursor, index + 1)
+                let history = await editing.document.history()
+                XCTAssertEqual(history.cursor, index + 1)
             }
             editing.cancel()
             editing.undo()
@@ -91,23 +97,20 @@ import XCTest
         }
     }
 
-    func testCancelAndANewCopyEndRepeatedPasteWithoutChangingTheDocument() async throws {
+    func testCancelPreservesPaintContentAndANewCopyDoesNotChangeTheDocument() async throws {
         let fixture = try PasteFixture()
         defer { fixture.remove() }
         let editing = fixture.editing
         await fixture.copy()
         let before = await editing.document.snapshot().stateDigest
-        editing.paste()
-        editing.keepPlacing = true
+        editing.paste(stamping: true)
         editing.cancel()
-        XCTAssertFalse(editing.keepPlacing)
         XCTAssertNil(editing.preview)
-        XCTAssertFalse(editing.canPaintStructure)
-        editing.keepPlacing = true
+        XCTAssertTrue(editing.canPaintStructure)
+        XCTAssertNotNil(editing.paintClipboard)
         editing.copy(.duplicate)
         await editing.waitForAction()
         XCTAssertNotNil(editing.preview?.placement)
-        XCTAssertFalse(editing.keepPlacing)
         XCTAssertFalse(editing.canPaintStructure)
         editing.cancel()
         let after = await editing.document.snapshot().stateDigest
@@ -118,20 +121,22 @@ import XCTest
         await editing.finish()
     }
 
-    func testExpansionEndsRepeatedPasteAndCommitsOnlyOnce() async throws {
+    func testExpansionCommitsOnlyOnceAndPreservesTheSelectedPaintContent() async throws {
         let fixture = try PasteFixture()
         defer { fixture.remove() }
         let editing = fixture.editing
         await fixture.copy()
         let before = await editing.document.snapshot().stateDigest
-        editing.keepPlacing = true
+        editing.paste(stamping: true)
+        editing.choosePointerTool(.select)
         editing.blockTransform.expand(along: .x, by: 3, in: editing)
         editing.blockTransform.finish(in: editing, immediately: true)
         await editing.blockTransform.waitUntilIdle()
         await editing.waitForAction()
-        XCTAssertFalse(editing.keepPlacing)
         XCTAssertNil(editing.preview)
         XCTAssertFalse(editing.beginStructureStroke(BlockRay(origin: SIMD3(10.5, 3, 1.5), direction: SIMD3(0, -1, 0))))
+        editing.choosePointerTool(.paint)
+        XCTAssertTrue(editing.canPaintStructure)
         let history = await editing.document.history()
         XCTAssertEqual(history.entries.count, 1)
         XCTAssertEqual(history.entries.first?.label, "Expand")
@@ -154,14 +159,13 @@ import XCTest
             defer { fixture.remove() }
             let editing = fixture.editing
             await fixture.copy()
+            editing.paste(stamping: true)
             editing.paste()
             editing.movePreview(to: fixture.destination)
-            editing.keepPlacing = true
             editing.apply()
             await fulfillment(of: [began], timeout: 2)
             if replacement {
                 editing.retainClipboard(BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: []))
-                editing.keepPlacing = true
             } else {
                 editing.cancel()
             }
@@ -169,7 +173,7 @@ import XCTest
             await editing.waitForAction()
             XCTAssertNil(editing.preview)
             XCTAssertFalse(editing.placement.followsCursor)
-            if replacement { XCTAssertEqual(editing.clipboard?.size, SIMD3(repeating: 1)) } else { XCTAssertFalse(editing.keepPlacing) }
+            if replacement { XCTAssertEqual(editing.clipboard?.size, SIMD3(repeating: 1)) } else { XCTAssertNotNil(editing.paintClipboard) }
             let history = await editing.document.history()
             XCTAssertEqual(history.entries.count, 1)
             XCTAssertEqual(try Data(contentsOf: fixture.file), fixture.bytes)
@@ -258,7 +262,7 @@ import XCTest
         defer { fixture.remove() }
         let editing = fixture.editing
         await fixture.copy()
-        try editing.updatePasteOptions(PasteOptions(includeAir: false, copies: 5, step: SIMD3(4, 0, 0), filter: "stone", keepPlacing: true))
+        try editing.updatePasteOptions(PasteOptions(includeAir: false, copies: 5, step: SIMD3(4, 0, 0), filter: "stone"))
         editing.materialModel.filterExpression = "diamond_block"
         XCTAssertTrue(editing.placement.setContents(blocks: false))
         editing.choose(fixture.destination, extending: false)
@@ -346,7 +350,7 @@ import XCTest
         editing.transformAxis = .y
         editing.transform(mirror: false)
         await editing.waitForAction()
-        try editing.updatePasteOptions(PasteOptions(includeAir: false, copies: 3, step: SIMD3(4, 0, 0), filter: "gold_block", keepPlacing: true))
+        try editing.updatePasteOptions(PasteOptions(includeAir: false, copies: 3, step: SIMD3(4, 0, 0), filter: "gold_block"))
         editing.setPlacement(blocks: false)
         let original = AsyncTestCheckpoint(try XCTUnwrap(editing.preview?.placement))
         let followsCursor = editing.placement.followsCursor
@@ -441,10 +445,9 @@ import XCTest
         _ = try await editing.document.fill(BlockSelection(fixture.destination, fixture.destination), with: dirt, id: UUID())
         await editing.refreshStatus()
         editing.showVirtual(copied.value, name: "House", origin: fixture.source.lower)
-        try editing.updatePasteOptions(PasteOptions(includeAir: false, copies: 5, step: SIMD3(4, 0, 0), filter: "gold_block", keepPlacing: true))
+        try editing.updatePasteOptions(PasteOptions(includeAir: false, copies: 5, step: SIMD3(4, 0, 0), filter: "gold_block"))
         editing.copy(.stamp)
         XCTAssertTrue(editing.isStamping)
-        XCTAssertFalse(editing.keepPlacing)
         XCTAssertFalse(try XCTUnwrap(editing.placement.stamp).includeAir)
         editing.setApplyImmediately(true)
         try editing.stamp(at: fixture.destination)
@@ -469,14 +472,13 @@ import XCTest
 
     private func snapshot<V: View>(_ view: V, name: String) async throws {
         guard let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] else { return }
-        if let font = PixelUI.bundle.url(forResource: "Monocraft", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil) }
         let host = NSHostingView(
             rootView: VStack(alignment: .leading) {
                 view
                 Spacer(minLength: 0)
             }
             .frame(width: 320, height: 650).font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light)
-            .buttonStyle(PixelButtonStyle()).disclosureGroupStyle(PixelDisclosureStyle()).background(Appearance.paper))
+            .buttonStyle(PixelButtonStyle()).background(Appearance.paper))
         host.appearance = NSAppearance(named: .aqua)
         host.frame = NSRect(x: 0, y: 0, width: 320, height: 650)
         host.layoutSubtreeIfNeeded()

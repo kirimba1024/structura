@@ -24,7 +24,9 @@ package enum JavaHorizontalConnections {
             guard let version = Int(key), !profile.blocks.isEmpty,
                 !profile.wooden.isEmpty, !profile.panes.isEmpty, !profile.walls.isEmpty, !profile.stairs.isEmpty,
                 profile.wooden.union(profile.panes).union(profile.walls).union(profile.stairs).allSatisfy({ profile.blocks[$0] != nil }),
-                profile.blocks.values.allSatisfy({ (0...0x7FFFFFFFFF).contains($0.mask) && $0.variants.values.allSatisfy { (0...0x7FFFFFFFFF).contains($0) } })
+                profile.blocks.values.allSatisfy({
+                    (0...0x7F_FFFF_FFFF).contains($0.mask) && $0.variants.values.allSatisfy { (0...0x7F_FFFF_FFFF).contains($0) }
+                })
             else { throw WorldError.invalid("Verified block connection data are invalid") }
             result[version] = profile
         }
@@ -33,7 +35,9 @@ package enum JavaHorizontalConnections {
 
     package static func isConnectable(_ state: BlockState) throws -> Bool {
         if state.name == "minecraft:nether_brick_fence" { return true }
-        guard state.name == "minecraft:iron_bars" || state.name.hasSuffix("_fence") || state.name.hasSuffix("_pane") || state.name.hasSuffix("_wall") else { return false }
+        guard state.name == "minecraft:iron_bars" || state.name.hasSuffix("_fence") || state.name.hasSuffix("_pane") || state.name.hasSuffix("_wall") else {
+            return false
+        }
         return try profiles.get().values.contains { $0.wooden.contains(state.name) || $0.panes.contains(state.name) || $0.walls.contains(state.name) }
     }
 
@@ -82,7 +86,9 @@ package enum JavaHorizontalConnections {
         return mask & (1 << bit) != 0
     }
 
-    package static func wallState(_ block: BlockState, above: BlockState, connections: Set<BlockDirection>, preserving fixed: Set<String> = [], dataVersion: Int) throws -> BlockState {
+    package static func wallState(
+        _ block: BlockState, above: BlockState, connections: Set<BlockDirection>, preserving fixed: Set<String> = [], dataVersion: Int
+    ) throws -> BlockState {
         guard let profile = try profiles.get()[dataVersion], profile.walls.contains(block.name) else {
             throw WorldError.invalid("Automatic wall connections are not verified for \(block.name) in DataVersion \(dataVersion). Use Exact state instead")
         }
@@ -98,8 +104,10 @@ package enum JavaHorizontalConnections {
             properties[side.rawValue] = connections.contains(side) ? (mask & (1 << (32 + side.quarterTurnsFromNorth!)) == 0 ? "low" : "tall") : "none"
         }
         if !fixed.contains("up") {
-            let north = properties["north"] ?? "none", east = properties["east"] ?? "none"
-            let south = properties["south"] ?? "none", west = properties["west"] ?? "none"
+            let north = properties["north"] ?? "none"
+            let east = properties["east"] ?? "none"
+            let south = properties["south"] ?? "none"
+            let west = properties["west"] ?? "none"
             let isolated = [north, east, south, west].allSatisfy { $0 == "none" }
             let corner = (north == "none") != (south == "none") || (east == "none") != (west == "none")
             let tallPair = north == "tall" && south == "tall" || east == "tall" && west == "tall"

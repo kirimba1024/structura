@@ -6,7 +6,13 @@ DocumentContext задаёт высоту, версию и рост незави
 Не зависит от Meshing/MapsCore; результат правок передаётся их потребителям через DocumentView.
 DocumentView сохраняет исходные SkyLight/BlockLight для показа после локальных правок; инвалидация Save отделена от показа ([0404](../../../docs/decisions/0404-saved-light-and-complete-move-preview.md)).
 Дайджесты страниц, сущностей и карантина обновляются при изменении своей части; общий ключ собирается из них.
+DocumentView владеет согласованным отбором колонок для Save и совместным обновлением baselines/дайджестов; разные наборы ключей сохраняют свой смысл.
 EntityCreation задаёт новому известному мобу PersistenceRequired=1b при отсутствии явного значения; Copy и прежний NBT не меняет.
+IndividualTemplate получает подготовленный каталог для Create/Validate: известные свойства проверяются, custom ID сохраняется, отказ каталога передаётся с исходной причиной.
+Подготовка clipboard проверяет payload до запросов высоты и колонок расширения; лёгкая граница EditLimits проверяет размер без сканирования данных в GUI.
+SelectionRequest.dependencyBounds включает контейнер пассажира; чтение и поздняя публикация используют одну область зависимостей. EntityTransformPlan сохраняет владельца и связь с транспортом.
+readEntities использует общий EntityCapture без массива блоков; список и замена сохраняют shape/cells/thickness. PlacementPlan передаёт выбранный Move тому же EntityTransformPlan. Неизменный смысл счётчика истории готовится один раз в DocumentCommand.
+EntityTransformPlan расширяет обычную структуру вместе с переносом; группа использует те же правки, удаление не расширяет объём. Extent и сущности принимаются одной историей.
 
 Вход: WorldDocument, DocumentView, EditProposal; DocumentBacking/PreparedDocumentSave — порты.
 Исходники — [Sources](Sources); реализации портов принадлежат WorldFiles.

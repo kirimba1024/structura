@@ -1,69 +1,83 @@
-import TestSupport
-import Editing
-import Voxel
-import Meshing
-import WorldModel
 import Concurrency
 import Document
+import Editing
+import Meshing
 import Streaming
-@testable import Concurrency
-@testable import WorldModel
-import XCTest
 import Synchronization
+import TestSupport
+import Voxel
+import WorldModel
+import XCTest
+
+@testable import Concurrency
 @testable import Shell
+@testable import WorldModel
 
 @MainActor final class OperationLifecycleTests: XCTestCase {
     func testNextAcceptedChangeWaitsForTheExistingWriteCheckpoint() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let operations = EditingOperations(document: WorldDocument(world: root) { _ in nil }),gate = ExecutionGate()
-        let trace = Mutex<[String]>([]),saving = expectation(description: "Previous save is held")
-        let premature = expectation(description: "Change waits for the previous save"); premature.isInverted = true
-        operations.startFile(work: {
-            trace.withLock { $0.append("write started") }; saving.fulfill()
-            await gate.wait()
-            trace.withLock { $0.append("write finished") }
-        },completed: { XCTAssertNil($0) })
-        await fulfillment(of: [saving],timeout: 2)
-        operations.start(kind: .change,work: { _,_ in
-            if !trace.withLock({ $0.contains("write finished") }) { premature.fulfill() }
-            trace.withLock { $0.append("change started") }
-            return 1
-        },completed: { XCTAssertEqual(try? $0.get(),1) })
-        await fulfillment(of: [premature],timeout: 0.05)
-        await gate.release(); await operations.waitForAction(); await operations.waitForAcceptedWrites()
-        XCTAssertEqual(trace.withLock { $0 },["write started","write finished","change started"])
+        let operations = EditingOperations(document: WorldDocument(world: root) { _ in nil })
+        let gate = ExecutionGate()
+        let trace = Mutex<[String]>([])
+        let saving = expectation(description: "Previous save is held")
+        let premature = expectation(description: "Change waits for the previous save")
+        premature.isInverted = true
+        operations.startFile(
+            work: {
+                trace.withLock { $0.append("write started") }
+                saving.fulfill()
+                await gate.wait()
+                trace.withLock { $0.append("write finished") }
+            }, completed: { XCTAssertNil($0) })
+        await fulfillment(of: [saving], timeout: 2)
+        operations.start(
+            kind: .change,
+            work: { _, _ in
+                if !trace.withLock({ $0.contains("write finished") }) { premature.fulfill() }
+                trace.withLock { $0.append("change started") }
+                return 1
+            }, completed: { XCTAssertEqual(try? $0.get(), 1) })
+        await fulfillment(of: [premature], timeout: 0.05)
+        await gate.release()
+        await operations.waitForAction()
+        await operations.waitForAcceptedWrites()
+        XCTAssertEqual(trace.withLock { $0 }, ["write started", "write finished", "change started"])
     }
 
     func testFilePreparationIsCancelledButAcceptedWritesFinishOnCancelOrRetire() async throws {
-        for retire in [false,true] {
-            for kind in [EditingOperations.FileKind.preparation,.write] {
+        for retire in [false, true] {
+            for kind in [EditingOperations.FileKind.preparation, .write] {
                 let world = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
                 let operations = EditingOperations(document: WorldDocument(world: world) { _ in nil })
-                let pool = WorkPool(name: "Held file operation",count: 1),release = DispatchSemaphore(value: 0)
+                let pool = WorkPool(name: "Held file operation", count: 1)
+                let release = DispatchSemaphore(value: 0)
                 defer { release.signal() }
                 let started = expectation(description: "File operation held")
                 let finished = Mutex(false)
-                var cancelled = false,delivered = false
-                operations.startFile(kind: kind,work: {
-                    do {
-                        try await pool.runCancellable { check in
-                            started.fulfill()
-                            release.wait()
-                            try check()
-                            finished.withLock { $0 = true }
+                var cancelled = false
+                var delivered = false
+                operations.startFile(
+                    kind: kind,
+                    work: {
+                        do {
+                            try await pool.runCancellable { check in
+                                started.fulfill()
+                                release.wait()
+                                try check()
+                                finished.withLock { $0 = true }
+                            }
+                        } catch is CancellationError {
+                            cancelled = true
+                            throw CancellationError()
                         }
-                    } catch is CancellationError {
-                        cancelled = true
-                        throw CancellationError()
-                    }
-                },completed: { error in
-                    delivered = true
-                    XCTAssertFalse(retire,"A retired operation published a result")
-                    XCTAssertEqual(error.map { $0 is CancellationError } ?? false,kind == .preparation)
-                })
-                await fulfillment(of: [started],timeout: 5)
-                if retire { operations.retire() }
-                else { operations.cancelPreparation() }
+                    },
+                    completed: { error in
+                        delivered = true
+                        XCTAssertFalse(retire, "A retired operation published a result")
+                        XCTAssertEqual(error.map { $0 is CancellationError } ?? false, kind == .preparation)
+                    })
+                await fulfillment(of: [started], timeout: 5)
+                if retire { operations.retire() } else { operations.cancelPreparation() }
                 if kind == .preparation {
                     await operations.settle()
                     XCTAssertTrue(cancelled)
@@ -77,7 +91,7 @@ import Synchronization
                     XCTAssertTrue(finished.withLock { $0 })
                 }
                 XCTAssertFalse(operations.fileBusy)
-                XCTAssertEqual(delivered,!retire)
+                XCTAssertEqual(delivered, !retire)
             }
         }
     }
@@ -86,22 +100,30 @@ import Synchronization
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let document = WorldDocument(world: world) { _ in nil }
-        let operations = EditingOperations(document: document),gate = ExecutionGate()
+        let operations = EditingOperations(document: document)
+        let gate = ExecutionGate()
         let changing = expectation(description: "Prepared change started")
-        var received = false,finished = false
-        operations.start(kind: .preparation,work: { _,_ in 7 }) { result in
-            XCTAssertEqual(try? result.get(),7)
-            operations.start(kind: .change,work: { _,_ in
-                changing.fulfill()
-                await gate.wait()
-                return 8
-            }) { result in
-                XCTAssertEqual(try? result.get(),8)
+        var received = false
+        var finished = false
+        operations.start(kind: .preparation, work: { _, _ in 7 }) { result in
+            XCTAssertEqual(try? result.get(), 7)
+            operations.start(
+                kind: .change,
+                work: { _, _ in
+                    changing.fulfill()
+                    await gate.wait()
+                    return 8
+                }
+            ) { result in
+                XCTAssertEqual(try? result.get(), 8)
                 received = true
             }
         }
-        let waiting = Task { await operations.waitForAction(); finished = true }
-        await fulfillment(of: [changing],timeout: 3)
+        let waiting = Task {
+            await operations.waitForAction()
+            finished = true
+        }
+        await fulfillment(of: [changing], timeout: 3)
         XCTAssertTrue(operations.busy)
         XCTAssertFalse(finished)
         XCTAssertFalse(received)
@@ -116,21 +138,25 @@ import Synchronization
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let document = WorldDocument(world: world) { _ in nil }
-        let operations = EditingOperations(document: document),gate = ExecutionGate()
+        let operations = EditingOperations(document: document)
+        let gate = ExecutionGate()
         let preparing = expectation(description: "Preparation started")
         let changed = Mutex(false)
         var cancelled = false
-        operations.start(kind: .preparation,work: { _,_ in
-            preparing.fulfill()
-            await gate.wait()
-            return 7
-        }) { result in
+        operations.start(
+            kind: .preparation,
+            work: { _, _ in
+                preparing.fulfill()
+                await gate.wait()
+                return 7
+            }
+        ) { result in
             if case .failure(let error) = result { cancelled = error is CancellationError }
             if case .success = result {
-                operations.start(kind: .change,work: { _,_ in changed.withLock { $0 = true } }) { _ in }
+                operations.start(kind: .change, work: { _, _ in changed.withLock { $0 = true } }) { _ in }
             }
         }
-        await fulfillment(of: [preparing],timeout: 3)
+        await fulfillment(of: [preparing], timeout: 3)
         _ = await operations.cancel(try XCTUnwrap(operations.active?.id))
         await gate.release()
         await operations.waitForAction()
@@ -143,9 +169,16 @@ import Synchronization
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let document = WorldDocument(world: world) { _ in nil }
-        let operations = EditingOperations(document: document),started = Mutex(false)
+        let operations = EditingOperations(document: document)
+        let started = Mutex(false)
         var cancelled = false
-        operations.start(kind: .change,work: { _,_ in started.withLock { $0 = true }; return true }) { result in
+        operations.start(
+            kind: .change,
+            work: { _, _ in
+                started.withLock { $0 = true }
+                return true
+            }
+        ) { result in
             if case .failure(let error) = result { cancelled = error is CancellationError }
         }
         _ = await operations.cancel(try XCTUnwrap(operations.active?.id))
@@ -159,8 +192,15 @@ import Synchronization
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let document = WorldDocument(world: world) { _ in nil }
-        let operations = EditingOperations(document: document),started = Mutex(false)
-        operations.start(kind: .change,work: { _,_ in started.withLock { $0 = true }; return true }) { _ in XCTFail("A retired change was delivered") }
+        let operations = EditingOperations(document: document)
+        let started = Mutex(false)
+        operations.start(
+            kind: .change,
+            work: { _, _ in
+                started.withLock { $0 = true }
+                return true
+            }
+        ) { _ in XCTFail("A retired change was delivered") }
         operations.retire()
         await operations.waitForAction()
         XCTAssertFalse(started.withLock { $0 })
@@ -170,12 +210,25 @@ import Synchronization
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let document = WorldDocument(world: world) { _ in nil }
-        let operations = EditingOperations(document: document),gate = ExecutionGate()
+        let operations = EditingOperations(document: document)
+        let gate = ExecutionGate()
         var received = false
         let started = Mutex(false)
-        operations.start(kind: .preparation,work: { _,_ in await gate.wait(); return true }) { _ in received = true }
+        operations.start(
+            kind: .preparation,
+            work: { _, _ in
+                await gate.wait()
+                return true
+            }
+        ) { _ in received = true }
         operations.retire()
-        operations.start(kind: .change,work: { _,_ in started.withLock { $0 = true }; return true }) { _ in }
+        operations.start(
+            kind: .change,
+            work: { _, _ in
+                started.withLock { $0 = true }
+                return true
+            }
+        ) { _ in }
         await gate.release()
         await operations.waitForAction()
         XCTAssertFalse(received)
@@ -189,19 +242,23 @@ import Synchronization
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
         let document = WorldDocument(world: world) { try await store.documentSource($0) }
-        let began = expectation(description: "Delivering accepted change"),gate = ExecutionGate()
-        let editing = EditingSession(document: document) { _ in began.fulfill(); await gate.wait() }
-        let point = BlockPosition(x: 1,y: 1,z: 1)
-        editing.choose(point,extending: false)
+        let began = expectation(description: "Delivering accepted change")
+        let gate = ExecutionGate()
+        let editing = EditingSession(document: document) { _ in
+            began.fulfill()
+            await gate.wait()
+        }
+        let point = BlockPosition(x: 1, y: 1, z: 1)
+        editing.choose(point, extending: false)
         editing.materialModel.blockIdentifier = "minecraft:glass"
         editing.propose(erase: false)
         editing.apply()
-        await fulfillment(of: [began],timeout: 3)
+        await fulfillment(of: [began], timeout: 3)
         XCTAssertTrue(editing.statusModel.isDirty)
-        XCTAssertEqual(editing.documentRevision,1)
+        XCTAssertEqual(editing.documentRevision, 1)
         XCTAssertNotNil(editing.preview)
         XCTAssertNotNil(editing.presentedPreview)
-        XCTAssertEqual(editing.statusModel.history.cursor,1)
+        XCTAssertEqual(editing.statusModel.history.cursor, 1)
         XCTAssertTrue(editing.statusModel.message.contains("1 block"))
         XCTAssertFalse(editing.statusModel.message.contains("Unsaved changes"))
         await gate.release()
@@ -216,47 +273,56 @@ import Synchronization
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let point = BlockPosition(x: 1,y: 1,z: 1),bounds = BlockSelection(point,point)
-        let document = WorldDocument(world: world,bounds: bounds) { try await store.documentSource($0) }
-                _ = try await document.fill(bounds,with: BlockState.air,id: UUID())
+        let point = BlockPosition(x: 1, y: 1, z: 1)
+        let bounds = BlockSelection(point, point)
+        let document = WorldDocument(world: world, bounds: bounds) { try await store.documentSource($0) }
+        _ = try await document.fill(bounds, with: BlockState.air, id: UUID())
         let changed = await document.presentation()
-        XCTAssertEqual(changed.status.revision,1)
+        XCTAssertEqual(changed.status.revision, 1)
         XCTAssertTrue(changed.status.isDirty)
-        XCTAssertEqual(changed.history.cursor,1)
-        XCTAssertEqual(changed.bounds,bounds)
+        XCTAssertEqual(changed.history.cursor, 1)
+        XCTAssertEqual(changed.bounds, bounds)
         _ = try await document.undo(id: UUID())
         let undone = await document.presentation()
-        XCTAssertEqual(undone.status.revision,2)
+        XCTAssertEqual(undone.status.revision, 2)
         XCTAssertFalse(undone.status.isDirty)
-        XCTAssertEqual(undone.history.cursor,0)
-        XCTAssertEqual(undone.history.entries.count,1)
+        XCTAssertEqual(undone.history.cursor, 0)
+        XCTAssertEqual(undone.history.entries.count, 1)
     }
 
     func testRepeatedFinishingDrainsTheSamePreviewCleanup() async throws {
         let world = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let gate = ExecutionGate(),clearing = expectation(description: "Preview cleanup held")
+        let gate = ExecutionGate()
+        let clearing = expectation(description: "Preview cleanup held")
         defer { Task { await gate.release() } }
         let calls = Mutex(0)
-        let editing = EditingSession(document: WorldDocument(world: world) { _ in nil },showPreview: { geometry in
-            XCTAssertNil(geometry)
-            let count = calls.withLock { $0 += 1; return $0 }
-            if count == 1 { clearing.fulfill() }
-            await gate.wait()
-            return nil
-        }) { _ in }
+        let editing = EditingSession(
+            document: WorldDocument(world: world) { _ in nil },
+            showPreview: { geometry in
+                XCTAssertNil(geometry)
+                let count = calls.withLock {
+                    $0 += 1
+                    return $0
+                }
+                if count == 1 { clearing.fulfill() }
+                await gate.wait()
+                return nil
+            }
+        ) { _ in }
         await editing.finish(drainRendering: false)
-        await fulfillment(of: [clearing],timeout: 5)
-        let held = Mutex(true),premature = expectation(description: "Draining waits for the existing preview cleanup")
+        await fulfillment(of: [clearing], timeout: 5)
+        let held = Mutex(true)
+        let premature = expectation(description: "Draining waits for the existing preview cleanup")
         premature.isInverted = true
         let draining = Task {
             await editing.finish()
             if held.withLock({ $0 }) { premature.fulfill() }
         }
-        await fulfillment(of: [premature],timeout: 0.05)
+        await fulfillment(of: [premature], timeout: 0.05)
         held.withLock { $0 = false }
         await gate.release()
         await draining.value
         await editing.finish()
-        XCTAssertEqual(calls.withLock { $0 },1)
+        XCTAssertEqual(calls.withLock { $0 }, 1)
     }
 }

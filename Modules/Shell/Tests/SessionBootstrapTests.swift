@@ -1,29 +1,31 @@
 import AppKit
 import XCTest
+
 @testable import Shell
 
 final class SessionBootstrapTests: XCTestCase {
     @MainActor func testSessionsUseInjectedPreferencesAndJournalWithoutSharingDefaults() async throws {
         let options = try LaunchOptions(["--no-cache"])
-        let preferences = WorkspacePreferences(),issues = IssueLog(directory: nil)
+        let preferences = WorkspacePreferences()
+        let issues = IssueLog(directory: nil)
         preferences.view.ambientOcclusion = false
         preferences.map.radius = 12
-        let session = DocumentSession(options: options,preferences: preferences,issues: issues)
+        let session = DocumentSession(options: options, preferences: preferences, issues: issues)
         let other = DocumentSession(options: options)
         XCTAssertTrue(session.preferences === preferences)
         XCTAssertTrue(session.issues === issues)
         XCTAssertFalse(session.viewOptions.ambientOcclusion)
-        XCTAssertEqual(session.maps.radius,12)
+        XCTAssertEqual(session.maps.radius, 12)
         XCTAssertTrue(other.viewOptions.ambientOcclusion)
-        XCTAssertEqual(other.maps.radius,8)
+        XCTAssertEqual(other.maps.radius, 8)
         session.viewOptions.faceShading = false
         session.maps.radius = 20
         session.maps.creatures = .dots
         session.issues.report("Session issue")
         XCTAssertFalse(preferences.view.faceShading)
-        XCTAssertEqual(preferences.map.radius,20)
-        XCTAssertEqual(preferences.map.creatures,.dots)
-        XCTAssertEqual(issues.issues.map(\.text),["Session issue"])
+        XCTAssertEqual(preferences.map.radius, 20)
+        XCTAssertEqual(preferences.map.creatures, .dots)
+        XCTAssertEqual(issues.issues.map(\.text), ["Session issue"])
         XCTAssertTrue(other.issues.issues.isEmpty)
         XCTAssertNil(other.issues.journal)
         await session.shutdown()

@@ -4,7 +4,6 @@ import Formats
 import Inspection
 import MapsCore
 import Meshing
-import Rendering
 import Streaming
 import TestSupport
 import Voxel
@@ -256,7 +255,7 @@ final class InspectionWorkflowTests: XCTestCase {
         let camera = CameraSnapshot(
             position: session.camera.position, forward: session.camera.forward, aspect: Float(viewport.width / viewport.height), inputAt: nil)
         let projected = try XCTUnwrap(camera.project(target))
-        XCTAssertEqual(projected.x, Float((session.scenePanelWidth - session.sceneRightPanelWidth) / viewport.width), accuracy: 0.02)
+        XCTAssertEqual(projected.x, 0, accuracy: 0.02)
         XCTAssertEqual(projected.y, 0, accuracy: 0.05)
         XCTAssertFalse(session.input.prefersLook)
         await session.shutdown()

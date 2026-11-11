@@ -1,7 +1,6 @@
 import AppKit
 import Assets
 import Concurrency
-import CoreText
 import DataUI
 import Document
 import Formats
@@ -20,7 +19,6 @@ import XCTest
 
 @MainActor final class HoverStatusTests: XCTestCase {
     func testNarrowCaptionsKeepHealthDepthEffectsAndEquipmentWithVisibleOverflow() async throws {
-        if let font = PixelUI.bundle.url(forResource: "Monocraft", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil) }
         let materials = try TestResources.java1211Materials()
         let art = try await NativeCommandTestImages.load().images
         let statuses = samples(guide: materials.guide)

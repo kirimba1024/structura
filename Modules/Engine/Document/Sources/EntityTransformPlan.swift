@@ -8,9 +8,10 @@ package struct EntityTransformPlan: Sendable {
     package let after: WorldEntity
     package let label: String
     package var selection: BlockSelection {
-        BlockSelection(
-            BlockPosition(x: Int(floor(before.position.x)), y: Int(floor(before.position.y)), z: Int(floor(before.position.z))),
-            BlockPosition(x: Int(floor(after.position.x)), y: Int(floor(after.position.y)), z: Int(floor(after.position.z))))
+        before.storageBounds(
+            for: BlockSelection(
+                BlockPosition(x: Int(floor(before.position.x)), y: Int(floor(before.position.y)), z: Int(floor(before.position.z))),
+                BlockPosition(x: Int(floor(after.position.x)), y: Int(floor(after.position.y)), z: Int(floor(after.position.z)))))
     }
 
     package func edits() throws -> [RegionEdit] {
@@ -18,17 +19,18 @@ package struct EntityTransformPlan: Sendable {
         let target = try EntityTree.block(after.data)
         let removed = EntityPatch(before: [before.data], after: [], scoped: false, selected: true)
         let edits: [RegionEdit]
-        if source.column == target.column {
+        if (before.containerColumn ?? source.column) == (before.containerColumn ?? target.column) {
             edits = [
                 RegionEdit(
-                    selection: selection, state: .air, changesBlocks: false,
-                    entityPatch: EntityPatch(before: [before.data], after: [after.data], scoped: false, selected: true))
+                    selection: selection,
+                    patchingEntities: EntityPatch(before: [before.data], after: [after.data], scoped: false, selected: true),
+                    in: before.containerColumn)
             ]
         } else {
             let added = EntityPatch(before: [], after: [after.data], scoped: true)
             edits = [
-                RegionEdit(selection: BlockSelection(source, source), state: .air, changesBlocks: false, entityPatch: removed),
-                RegionEdit(selection: BlockSelection(target, target), state: .air, changesBlocks: false, entityPatch: added),
+                RegionEdit(selection: BlockSelection(source, source), patchingEntities: removed),
+                RegionEdit(selection: BlockSelection(target, target), patchingEntities: added),
             ]
         }
         return edits.map {
@@ -39,7 +41,7 @@ package struct EntityTransformPlan: Sendable {
     }
     package init(before: WorldEntity, after: WorldEntity, label: String) {
         self.before = before
-        self.after = after
+        self.after = WorldEntity(id: after.id, position: after.position, yaw: after.yaw, data: after.data, containerColumn: before.containerColumn)
         self.label = label
     }
 }

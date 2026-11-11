@@ -29,6 +29,7 @@ struct HoverKey: Equatable {
     var planeY: Int? = nil
     var showsCreatures = true
     var viewportBounds = CGRect.zero
+    var volumeSection: VolumeSection? = nil
 }
 
 struct ViewportHoverCadence {
@@ -60,6 +61,10 @@ private struct SceneBackdropState: Equatable {
     let revision: UInt64
     let preview: UInt64
     let presentation: UInt64?
+    let volume: UUID?
+    let volumeSection: VolumeSection?
+    let volumeContours: Bool
+    let volumeDensity: Double
     let presentationBuffer: ObjectIdentifier?
     let player: UInt64
     let camera: CameraPresentation
@@ -68,7 +73,6 @@ private struct SceneBackdropState: Equatable {
     let environment: WorldEnvironment?
     let clip: SIMD4<Float>
     let clip2: SIMD4<Float>
-    let panels: CGFloat
     let terrain: Double
 }
 
@@ -76,7 +80,6 @@ private struct SceneBackdropState: Equatable {
     let session: DocumentSession
     private let surface = MetalSurface()
     private var metalLayer: CAMetalLayer { surface.layer }
-    private var lastFrame = 0.0
     private var backdropState: SceneBackdropState?
     private var presentationID: UUID?
     private let submitting = DispatchSemaphore(value: 1)
@@ -98,6 +101,8 @@ private struct SceneBackdropState: Equatable {
     private var notifications: [NSObjectProtocol] = []
     private var menuActive = false
     private var selectionPress: (point: CGPoint, ray: BlockRay, extending: Bool, placement: Bool)?
+    private var selectionClick: (point: CGPoint, revision: UInt64)?
+    private var selectionContextPress: (point: CGPoint, revision: UInt64, target: SelectionInspectorTarget)?
     private var pointerPressRevision: UInt64?
     private var inputRevision: UInt64 = 0
     private var gizmoInputRevision: UInt64?
@@ -157,13 +162,14 @@ private struct SceneBackdropState: Equatable {
             let restoreEntity = session.entityTransform.checkpoint(in: session)
             restoreGizmo = { [weak editing] in
                 guard let editing else { return }
+                editing.cancelGroupMovement()
                 if let checkpoint {
                     editing.blockTransform.restore(checkpoint, in: editing)
                     return
                 }
                 editing.blockTransform.cancel()
                 restoreEntity()
-                editing.preview = preview
+                editing.replacePreview(preview, accepting: editing.pendingNBTDraft)
             }
             session.startSelecting()
         }
@@ -176,7 +182,9 @@ private struct SceneBackdropState: Equatable {
             guard let self, let session, gizmoInputRevision == session.sceneInputRevision, session.canManipulateScene, session.input.canSelect,
                 session.sheet == nil
             else { return }
-            if var pose = session.entityTransform.pose(in: session) {
+            if let editing = session.editing, editing.displayedGroup != nil {
+                editing.moveEntityGroup(to: BlockPosition(x: Int(position.x.rounded()), y: Int(position.y.rounded()), z: Int(position.z.rounded())))
+            } else if var pose = session.entityTransform.pose(in: session) {
                 pose.position = position
                 session.entityTransform.update(pose, in: session)
             } else {
@@ -200,6 +208,8 @@ private struct SceneBackdropState: Equatable {
             if gizmoExpanding, let editing = session.editing {
                 editing.blockTransform.finish(in: editing)
                 gizmoExpanding = false
+            } else if let editing = session.editing, editing.displayedGroup != nil {
+                editing.finishEntityGroupMove()
             } else if session.entityTransform.pose(in: session) != nil {
                 session.entityTransform.finishGesture(in: session)
             } else if let editing = session.editing {
@@ -250,7 +260,6 @@ private struct SceneBackdropState: Equatable {
         super.viewDidMoveToWindow()
         hoverCadence.reset()
         presentationID = nil
-        lastFrame = 0
         surface.disconnect()
         guard let window else { return }
         session.inputViewport?.capturePointer(false)
@@ -345,11 +354,16 @@ private struct SceneBackdropState: Equatable {
         _ = editing.documentRevision
         _ = editing.previewTicket
         _ = editing.presentedPreview?.generation
+        _ = editing.roomVolumeOverlay?.id
+        _ = editing.roomVolumeSection
+        _ = editing.roomVolumeContours
+        _ = editing.roomVolumeDensity
         _ = editing.selection
         _ = editing.schematicExpansion
         _ = session.scenePlayer.revision
+        _ = session.modelPlayback.revision
+        _ = session.sceneAnimation.ready
         _ = session.sceneEnvironment
-        _ = session.sceneRightPanelWidth
         _ = session.clipPlanes
         _ = session.progress
         _ = session.camera
@@ -357,19 +371,22 @@ private struct SceneBackdropState: Equatable {
             return .interactive
         }
         let options = session.sceneViewOptions
+        let playback = session.modelPlayback
+        let entityAnimation =
+            !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion && playback.isAnimating(in: editing)
+            && (playback.clip == .hurt || session.sceneAnimation.animation(in: editing, playback: playback) != nil)
         let animated =
             options.animatedTextures || options.effectiveWeather != .clear || options.clouds != false
+            || entityAnimation
         return session.showsScene && animated ? .animation : .onDemand
     }
 
     private func displayFrame(_ update: CAMetalDisplayLink.Update) {
         guard !session.closing else { return }
         let time = CACurrentMediaTime()
-        let delta = lastFrame == 0 ? 0 : time - lastFrame
-        lastFrame = time
         updateInput()
         let inputEnd = CACurrentMediaTime()
-        session.tick(at: time, delta: delta, fast: NSEvent.modifierFlags.contains(.shift))
+        session.tick(at: time, delta: surface.frameSeconds, fast: NSEvent.modifierFlags.contains(.shift))
         let tickEnd = CACurrentMediaTime()
         guard !session.maps.shown, !session.atlasShown else {
             presentationID = nil
@@ -403,7 +420,7 @@ private struct SceneBackdropState: Equatable {
         }
         submission.requestedAt = CACurrentMediaTime()
         submission.callbackAt = time
-        submission.requestInterval = delta > 0 ? delta * 1000 : nil
+        submission.requestInterval = surface.requestMilliseconds
         submission.displayDeadline = update.targetTimestamp
         submission.targetPresentationAt = update.targetPresentationTimestamp
         submission.viewportStages = SIMD4((inputEnd - time) * 1000, (tickEnd - inputEnd) * 1000, (gizmoEnd - tickEnd) * 1000, (hoverEnd - gizmoEnd) * 1000)
@@ -425,10 +442,12 @@ private struct SceneBackdropState: Equatable {
             let state = SceneBackdropState(
                 document: ObjectIdentifier(editing), navigation: session.workspaceRevision,
                 revision: editing.documentRevision, preview: editing.previewTicket, presentation: editing.presentedPreview?.generation,
-                presentationBuffer: editing.presentedPreview?.render.map { ObjectIdentifier($0.mask.buffer) },
+                volume: editing.roomVolumeOverlay?.id,
+                volumeSection: editing.roomVolumeSection, volumeContours: editing.roomVolumeContours, volumeDensity: editing.roomVolumeDensity,
+                presentationBuffer: editing.presentedPreview?.render?.identity,
                 player: session.scenePlayer.revision, camera: session.cameraPresentation, pixels: SIMD2(texture.width, texture.height),
                 options: session.sceneViewOptions, environment: session.sceneEnvironment, clip: planes.0, clip2: planes.1,
-                panels: session.sceneRightPanelWidth, terrain: session.progress)
+                terrain: session.progress)
             guard state != backdropState else {
                 presentationID = nil
                 return nil
@@ -451,7 +470,8 @@ private struct SceneBackdropState: Equatable {
         let pose = enabled ? entity.map(EntityPose.init) : nil
         let headPose = pose == nil ? nil : session.entityTransform.headPose(in: session, entity: entity)
         let lookOrigin = headPose?.origin
-        let blocks = enabled && (editing?.selectedEntity == nil || editing?.preview?.placement?.clipboard.isEntityOnly == false) && pose == nil
+        let group = editing?.displayedGroup
+        let blocks = enabled && group == nil && (editing?.selectedEntity == nil || editing?.preview?.isPlacement == true) && pose == nil
         let canTransformBlocks = blocks && editing?.selectionCaptureUnavailable == nil
         let placed = editing?.presentedPreview?.proposal.placement
         let source = placed.flatMap { value in
@@ -465,10 +485,12 @@ private struct SceneBackdropState: Equatable {
             enabled && session.scenePlayer.selected == nil && editing?.selectedEntity?.id != "minecraft:player" && editing?.selectionRequest != nil
             && editing?.preview == nil && editing?.busy == false && editing?.fileBusy == false && editing?.selectionCaptureUnavailable == nil
         gizmo.update(
-            camera: camera, selection: canTransformBlocks ? placed?.selection ?? editing?.selection : nil, sourceSelection: canTransformBlocks ? source : nil,
+            camera: camera, selection: enabled && group != nil ? group?.bounds : canTransformBlocks ? placed?.selection ?? editing?.selection : nil,
+            sourceSelection: canTransformBlocks ? source : nil,
             pose: pose, pitch: lookOrigin != nil, pitchRange: headPose?.range ?? -90...90, snap: pose == nil || session.entityTransform.snap,
             pivot: editing?.presentedPreview?.pivot, box: box, target: gizmoTarget,
-            rotationAxes: attachment?.axes ?? (pose != nil ? session.entityTransform.supportsFacing(in: session) ? [.y] : [] : editing?.rotationAxes ?? []),
+            rotationAxes: group != nil
+                ? [] : attachment?.axes ?? (pose != nil ? session.entityTransform.supportsFacing(in: session) ? [.y] : [] : editing?.rotationAxes ?? []),
             controlBounds: session.sceneControlBounds(bounds), lookOrigin: lookOrigin, discrete: attachment != nil, canExpand: canExpand,
             edgePivotPicking: blocks && editing?.preview?.isPlacement == true)
         selectionHandles.update(
@@ -491,6 +513,7 @@ private struct SceneBackdropState: Equatable {
 
     func sceneFrame(texture: any MTLTexture, drawable: (any CAMetalDrawable)? = nil, camera: CameraSnapshot) -> DrawableFrame {
         let painting = session.selectedPointerTool == .paint && session.editing?.usesTerrainBrush != true
+        let ghost = session.editing?.isStamping == true || session.editing?.preview?.isPlacement == true
         let brush = painting && session.editing?.presentedPreview?.render != nil ? nil : brushCursor
         let planes = session.clipPlanes
         let options = session.sceneViewOptions
@@ -506,7 +529,7 @@ private struct SceneBackdropState: Equatable {
         var frame = DrawableFrame(
             texture: texture, drawable: drawable, camera: camera,
             selection: session.canPickScene && brush == nil && !selectionHandles.isDragging ? session.editing?.overlay : nil,
-            preview: session.editing?.presentedPreview?.render,
+            preview: session.renderer?.resolvePreview(session.editing?.presentedPreview?.render),
             hover: !painting && session.editing?.isStamping != true && !transforming && brush == nil && session.cursorMode && session.inspection.shape == nil
                 ? session.hoverBox : nil, brush: brush, auras: brush == nil ? entityAuras : [], pending: pendingSelection, guides: guides, view: options,
             clip: planes.0, clip2: planes.1,
@@ -514,36 +537,51 @@ private struct SceneBackdropState: Equatable {
                 at: camera.position, revision: session.editing?.documentRevision ?? 0, enabled: options.fluidFog, water: options.waterFog != false,
                 lava: options.lavaFog != false))
         frame.terrainStroke = session.editing?.terrainStrokeOutline
+        frame.volumeOverlay = session.editing?.roomVolumeOverlay
+        frame.volumeSection = session.editing?.roomVolumeSection
+        frame.volumeContours = session.editing?.roomVolumeContours ?? false
+        frame.volumeDensity = session.editing?.roomVolumeDensity ?? VolumeOverlay.defaultDensity
         frame.stampBounds = session.editing?.structureStrokeBounds ?? []
+        if painting, ghost, frame.stampBounds.isEmpty,
+            let proposal = session.editing?.preview ?? session.editing?.placement.hint, proposal.showsBlockBounds
+        {
+            frame.stampBounds = [proposal.extent]
+        }
+        frame.entityStroke = session.editing?.entityStrokePreview
         if let history = session.editing?.historyInspection {
+            frame.volumeOverlay = nil
             frame.stampBounds = []
+            frame.entityStroke = nil
             frame.showsPendingEdits = false
-            frame.preview = history.render
+            frame.preview = session.renderer?.resolvePreview(history.render)
             frame.selection = nil
             frame.bounds = structureBounds == nil ? history.bounds : nil
         }
         if let editing = session.editing, let rotation = trackpadRotation.rotation(in: editing), let preview = trackpadRotation.preview {
-            frame.preview = preview
+            frame.preview = session.renderer?.resolvePreview(preview)
             frame.previewRotation = rotation
             frame.selection = nil
         }
         let scale = Double(texture.width) / max(1, bounds.width)
         let left = Int((session.scenePanelWidth * scale).rounded())
-        let right = Int((session.sceneRightPanelWidth * scale).rounded())
-        if texture.width > left + right { frame.visibleArea = SIMD4(left, 0, texture.width - left - right, texture.height) }
+        if texture.width > left { frame.visibleArea = SIMD4(left, 0, texture.width - left, texture.height) }
         frame.worldEnvironment = session.sceneEnvironment
         frame.dimensionID = session.sceneDimension
         frame.isolation = session.editing?.isolationMask?.extent ?? session.editing?.isolation
-        frame.presentationState = window?.occlusionState.contains(.visible) != true ? "Occluded" : NSApp.isActive ? "Foreground" : "Background"
+        frame.presentationState = surface.presentationState
+        frame.presentationActivity = surface.currentActivity == .interactive && session.isFlying ? "Flight" : surface.currentActivity.rawValue
+        frame.targetFPS = surface.targetFPS > 0 ? surface.targetFPS : nil
         frame.presentationIsPrimary = session.showsScene
         frame.isolatesSceneObjects = session.editing?.isolationEntity?.id == "minecraft:player"
-        frame.isolatedTerrain = session.editing?.isolatedTerrain
-        if session.editing?.isolation != nil {
+        frame.isolatedTerrain = session.renderer?.resolveIsolation(session.editing?.isolatedTerrain)
+        if let editing = session.editing, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            frame.animatedEntity = session.sceneAnimation.animation(in: editing, playback: session.modelPlayback)
+            frame.animatedEntities = session.modelPlayback.clip != .still && frame.animatedEntity != nil
             frame.entityTime = session.modelPlayback.time()
-            if let editing = session.editing {
-                frame.hurtEntityKey = session.modelPlayback.hurtKey(in: editing)
-                frame.hurtProgress = frame.hurtEntityKey == nil ? nil : session.modelPlayback.hurtProgress()
-            }
+            frame.entityClip = session.modelPlayback.clip
+            frame.entityClipTime = session.modelPlayback.position
+            frame.hurtEntityKey = session.modelPlayback.hurtKey(in: editing)
+            frame.hurtProgress = frame.hurtEntityKey == nil ? nil : session.modelPlayback.hurtProgress()
         }
         frame.biome = session.environment.biome(at: camera.position)
         frame.effectTime = session.effectPlayback.time()
@@ -594,7 +632,7 @@ private struct SceneBackdropState: Equatable {
             preview: session.editing?.previewTicket ?? 0,
             brushInput: session.editing.map { $0.brushEditInput(for: $0.brushModel.pointerTool) },
             brush: session.editing?.brushSettings, terrain: session.editing?.usesTerrainBrush == true, planeY: session.editing?.buildPlaneY,
-            showsCreatures: session.viewOptions.showsCreatures, viewportBounds: bounds)
+            showsCreatures: session.viewOptions.showsCreatures, viewportBounds: bounds, volumeSection: session.editing?.roomVolumeSection)
         guard hoverCadence.accepts(key, at: .now, continuous: session.editing?.brushModel.strokeActive == true) else { return }
         guard pointsAtScene(location) else {
             if session.inspection.presentingDetails || session.inspection.highlightedEffect != nil { return }
@@ -602,12 +640,13 @@ private struct SceneBackdropState: Equatable {
             return
         }
         let ray = ray(at: location)
-        if transforming { session.clearHover() } else { session.hover(ray) }
+        if session.isJigsawAssembly { session.hoverJigsawAssembly(ray) } else if transforming { session.clearHover() } else { session.hover(ray) }
         if let ray { session.editing?.trackPlacement(ray) }
     }
 
     private func clearViewportHover() {
         hoverCadence.reset()
+        if session.isJigsawAssembly { session.hoverJigsawAssembly(nil) }
         session.clearHover()
     }
 
@@ -756,9 +795,20 @@ private struct SceneBackdropState: Equatable {
         super.updateTrackingAreas()
     }
     override func hitTest(_ point: NSPoint) -> NSView? {
+        hitTest(point, event: NSApp.currentEvent)
+    }
+
+    func hitTest(_ point: NSPoint, event: NSEvent?) -> NSView? {
         let hit = super.hitTest(point)
-        let modifiers = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
+        let modifiers = event?.modifierFlags ?? NSEvent.modifierFlags
         if session.canPickScene, session.input.extending || modifiers.contains(.shift), hit === gizmo || hit === selectionHandles { return self }
+        if session.canPickScene, let event, event.type == .leftMouseDown, event.clickCount > 1,
+            let click = selectionClick, click.revision == session.sceneInputRevision,
+            hypot(event.locationInWindow.x - click.point.x, event.locationInWindow.y - click.point.y) <= 4,
+            hit === gizmo || hit === selectionHandles || hit === cornerLabels
+        {
+            return self
+        }
         return hit
     }
 
@@ -767,8 +817,13 @@ private struct SceneBackdropState: Equatable {
         window?.makeFirstResponder(self)
         updateInput(modifiers: event.modifierFlags)
         pointerPressRevision = nil
+        selectionClick = nil
         guard session.input.canSelect, session.palettePrompt == nil else { return }
         guard let ray = ray(at: event.locationInWindow) else { return }
+        if session.isJigsawAssembly {
+            session.pickJigsawAssembly(ray)
+            return
+        }
         pointerPressRevision = session.sceneInputRevision
         selectionPress = nil
         selectionHandles.cancelGesture()
@@ -795,7 +850,7 @@ private struct SceneBackdropState: Equatable {
         guard pointerPressRevision == session.sceneInputRevision else { return }
         if let press = selectionPress, hypot(event.locationInWindow.x - press.point.x, event.locationInWindow.y - press.point.y) > 4 { selectionPress = nil }
         if session.input.canSelect, let ray = ray(at: event.locationInWindow) {
-            if session.editing?.placement.drawingStructureStroke == true {
+            if session.editing?.receivingStructureStroke == true {
                 session.editing?.sampleStructureStroke(ray)
             } else if session.canManipulateScene, selectionPress == nil {
                 session.entityDrag.move(ray)
@@ -815,7 +870,8 @@ private struct SceneBackdropState: Equatable {
             if press.placement {
                 session.editing?.confirmPlacement(ray(at: event.locationInWindow))
             } else {
-                session.pickTarget(press.ray, extending: press.extending)
+                selectionClick = (press.point, session.sceneInputRevision)
+                session.pickTarget(press.ray, extending: press.extending, framing: event.clickCount == 3)
             }
         }
         selectionPress = nil
@@ -825,7 +881,7 @@ private struct SceneBackdropState: Equatable {
             return
         }
         let ray = ray(at: event.locationInWindow)
-        if session.editing?.placement.drawingStructureStroke == true {
+        if session.editing?.receivingStructureStroke == true {
             if let ray { session.editing?.releaseStructureStroke(ray) } else { session.editing?.cancelStructureStroke() }
             return
         }
@@ -841,7 +897,7 @@ private struct SceneBackdropState: Equatable {
     private var entityAuras: [EntityAura] {
         guard session.canManipulateScene else { return [] }
         var result: [EntityAura] = []
-        if let shape = session.editing?.sceneEntityShape { result.append(EntityAura(shape: shape, selected: true)) }
+        if let shape = session.editing?.sceneEntityShape { result.append(EntityAura(shape: shape.facing(session.camera.forward), selected: true)) }
         if let shape = session.scenePlayer.selectedShape { result.append(EntityAura(shape: shape, selected: true)) }
         if !transforming, session.editing?.isStamping != true, session.canPickScene, session.cursorMode, let shape = session.inspection.shape,
             session.inspection.entity != session.editing?.selectedEntity
@@ -880,22 +936,25 @@ private struct SceneBackdropState: Equatable {
         }
         if let tool = session.selectedPointerTool, tool != .select { ray.maximumDistance = Double(TerrainRange.blocks * 2) }
         ray.additionalEntities = session.scenePlayer.entity.map { [$0] } ?? []
-        if let shapes = session.entityShapes { ray.entityShape = { try await shapes.shape($0) } }
+        if let shapes = session.entityShapes { ray.entityShape = { try await shapes.shape($0, forward: camera.forward) } }
         return session.sceneRay(ray)
     }
     override func rightMouseDown(with event: NSEvent) {
         surface.interact()
-        let activeGesture =
-            trackpadRotation.active || gizmo.isDragging || selectionHandles.isDragging || session.entityDrag.isActive
-            || session.entityTransform.pickingLookTarget
-        if cancelTransientInteraction(), activeGesture { return }
+        selectionContextPress = nil
+        if cancelTransientInteraction() { return }
         session.freezePointerInput()
         selectionPress = nil
         window?.makeFirstResponder(self)
+        if session.cursorMode, let target = session.selectionActionsTarget {
+            selectionContextPress = (event.locationInWindow, session.sceneInputRevision, target)
+            return
+        }
         session.input.rightButtonHeld = true
         updateInput()
     }
     @discardableResult func cancelTransientInteraction() -> Bool {
+        let stroke = session.editing?.cancelActiveStroke() == true
         let trackpad = trackpadRotation.cancel()
         let gizmoCancelled = gizmo.cancelGesture()
         let bounds = selectionHandles.cancelGesture()
@@ -903,13 +962,25 @@ private struct SceneBackdropState: Equatable {
         let body = session.entityDrag.isActive
         session.entityDrag.cancel(restoring: true)
         selectionPress = nil
-        return trackpad || gizmoCancelled || bounds || look || body
+        let cancelled = stroke || trackpad || gizmoCancelled || bounds || look || body
+        if cancelled {
+            pointerPressRevision = nil
+            selectionClick = nil
+        }
+        return cancelled
     }
     override func rightMouseUp(with event: NSEvent) {
         surface.interact()
+        let press = selectionContextPress
+        selectionContextPress = nil
         session.flushCameraTurn()
         session.input.rightButtonHeld = false
         updateInput()
+        if let press, press.revision == session.sceneInputRevision, press.target == session.selectionActionsTarget,
+            hypot(event.locationInWindow.x - press.point.x, event.locationInWindow.y - press.point.y) <= 4
+        {
+            session.toggleSelectionActions()
+        }
     }
     override func mouseMoved(with event: NSEvent) {
         surface.interact()
@@ -922,6 +993,16 @@ private struct SceneBackdropState: Equatable {
         }
     }
     override func rightMouseDragged(with event: NSEvent) {
+        if let press = selectionContextPress {
+            guard press.revision == session.sceneInputRevision, press.target == session.selectionActionsTarget else {
+                selectionContextPress = nil
+                return
+            }
+            guard hypot(event.locationInWindow.x - press.point.x, event.locationInWindow.y - press.point.y) > 4 else { return }
+            selectionContextPress = nil
+            session.input.rightButtonHeld = true
+            updateInput()
+        }
         if session.acceptsSceneInput, session.input.active, session.input.rightButtonHeld, session.canOrbitScene, !session.input.prefersLook {
             session.queueCameraTurn(dx: event.deltaX, dy: event.deltaY, time: event.timestamp)
         } else {
@@ -994,12 +1075,14 @@ private struct SceneBackdropState: Equatable {
         case ViewportKey.palette:
             guard !editingText, session.canChangeEditorMode else { return false }
             if !event.isARepeat { session.openPalette() }
-        case ViewportKey.individual, ViewportKey.structure:
+        case ViewportKey.individual:
+            guard !editingText, session.acceptsSceneInput,
+                event.modifierFlags.intersection([.shift, .control, .option, .command]).isEmpty
+            else { return false }
+            if !event.isARepeat { session.toggleSelectionActions() }
+        case ViewportKey.structure:
             guard !editingText, session.editing != nil else { return false }
-            if !event.isARepeat {
-                let command: WorkspaceCommand = event.keyCode == ViewportKey.individual ? .individual : .structure
-                command.perform(in: session)
-            }
+            if !event.isARepeat { WorkspaceCommand.structure.perform(in: session) }
         case ViewportKey.f:
             guard session.maps.shown, !editingText else { return false }
             if !event.isARepeat { session.maps.centerOnCamera() }
@@ -1016,6 +1099,7 @@ private struct SceneBackdropState: Equatable {
     }
     override func resignFirstResponder() -> Bool {
         selectionPress = nil
+        selectionContextPress = nil
         capturePointer(false)
         scheduleInputUpdate()
         return super.resignFirstResponder()

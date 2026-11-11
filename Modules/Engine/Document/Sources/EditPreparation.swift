@@ -1,7 +1,7 @@
-import Voxel
 import Formats
-import WorldModel
 import Foundation
+import Voxel
+import WorldModel
 
 package struct PreparedColumnEdit: Sendable {
     package let pages: [PageChange]
@@ -18,33 +18,47 @@ package enum EditPreparation {
     package struct Inputs: Sendable {
         package let objects: [[ColumnAddress: [Int: [BlockPosition: BlockEntity]]]]
         package let entities: [[ColumnAddress: [NBT]]]
-        package let masks: [[ColumnAddress:[Int:Data]]?]
+        package let masks: [[ColumnAddress: [Int: Data]]?]
 
-        package init(edits: [RegionEdit],placements: [[NBT]],check: @Sendable () throws -> Void = {}) throws {
-            objects = try edits.map { try BlockFill.pastedObjects($0,check: check) }
-            masks = try edits.map { edit in try edit.cells.map { try BlockFill.cellMask($0,in: edit.selection,check: check) } }
-            entities = try placements.map { roots in try Dictionary(grouping: roots,by: { node in
-                try check()
-                return try EntityTree.block(node).column
-            }) }
+        package init(edits: [RegionEdit], placements: [[NBT]], check: @Sendable () throws -> Void = {}) throws {
+            objects = try edits.map { try BlockFill.pastedObjects($0, check: check) }
+            masks = try edits.map { edit in try edit.cells.map { try BlockFill.cellMask($0, in: edit.selection, check: check) } }
+            entities = try placements.map { roots in
+                try Dictionary(
+                    grouping: roots,
+                    by: { node in
+                        try check()
+                        return try EntityTree.block(node).column
+                    })
+            }
         }
     }
 
-    package static func column(_ source: ChunkColumn,view snapshot: DocumentView,edits: [RegionEdit],placements: [[NBT]],inputs: Inputs? = nil,blockRegistry: JavaBlockRegistry.Schema? = nil,requiresVerifiedBlockData: Bool = true,check: @Sendable () throws -> Void = {}) throws -> PreparedColumnEdit {
+    package static func column(
+        _ source: ChunkColumn, view snapshot: DocumentView, edits: [RegionEdit], placements: [[NBT]], inputs: Inputs? = nil,
+        blockRegistry: JavaBlockRegistry.Schema? = nil, requiresVerifiedBlockData: Bool = true, check: @Sendable () throws -> Void = {}
+    ) throws -> PreparedColumnEdit {
         try check()
-        let inputs = try inputs ?? Inputs(edits: edits,placements: placements,check: check)
+        let inputs = try inputs ?? Inputs(edits: edits, placements: placements, check: check)
         let address = source.address
-        var local = snapshot,touched = Set<PageAddress>()
-        local.pages = [address:snapshot.pages[address] ?? [:]]
-        for (i,edit) in edits.enumerated() where edit.selection.columns.contains(address) {
+        var local = snapshot
+        var touched = Set<PageAddress>()
+        local.pages = [address: snapshot.pages[address] ?? [:]]
+        for (i, edit) in edits.enumerated() where edit.selection.columns.contains(address) {
             try check()
-            let changes = try BlockFill.changes(in: local.column(source),edit: edit,objects: inputs.objects[i][address] ?? [:],
-                mask: inputs.masks[i].map { $0[address] ?? [:] },blockRegistry: blockRegistry,requiresVerifiedBlockData: requiresVerifiedBlockData,check: check)
+            if let replacement = edit.entityReplacement, replacement.dataVersion != source.dataVersion {
+                throw WorldError.invalid(
+                    "Entity DataVersion \(replacement.dataVersion) does not match destination \(source.dataVersion); version conversion is not supported")
+            }
+            let changes = try BlockFill.changes(
+                in: local.column(source), edit: edit, objects: inputs.objects[i][address] ?? [:],
+                mask: inputs.masks[i].map { $0[address] ?? [:] }, blockRegistry: blockRegistry, requiresVerifiedBlockData: requiresVerifiedBlockData,
+                check: check)
             let pages = try changes.map { change in
-                let key = PageAddress(column: address,y: change.page.y)
+                let key = PageAddress(column: address, y: change.page.y)
                 let previous = local.pages[address]?[key.y]
                 let retained = (previous?.addedObjects ?? []).filter { !change.changedCells.contains($0.position.index) }
-                let additions = retained+change.addedObjects
+                let additions = retained + change.addedObjects
                 if !additions.isEmpty {
                     let records = local.quarantine[address]?.records ?? (snapshot.baselines[address] ?? source).quarantined ?? []
                     let protected = Set(records.filter { $0.folder == "region" && $0.path.last != "Entities" }.compactMap(\.blockPosition))
@@ -52,20 +66,23 @@ package enum EditPreparation {
                         throw WorldError.invalid("A quarantined block entity occupies this position. Review its record in Issues before adding block data")
                     }
                 }
-                var patch = PagePatch(page: change.page,
-                    removedObjects: Array(Set((previous?.removedObjects ?? [])+change.removedObjects)),
+                var patch = PagePatch(
+                    page: change.page,
+                    removedObjects: Array(Set((previous?.removedObjects ?? []) + change.removedObjects)),
                     addedObjects: additions.isEmpty ? nil : additions)
                 patch.sourceDependencies = previous?.sourceDependencies
-                return PageChange(address: key,before: previous,after: patch)
+                return PageChange(address: key, before: previous, after: patch)
             }
             for change in pages {
                 try check()
-                local.pages[address,default: [:]][change.address.y] = change.after
+                local.pages[address, default: [:]][change.address.y] = change.after
             }
             touched.formUnion(pages.map(\.address))
         }
-        var pages: [PageChange] = [],count = 0
-        let originalColumn = snapshot.column(source),baseline = snapshot.baselines[address] ?? source
+        var pages: [PageChange] = []
+        var count = 0
+        let originalColumn = snapshot.column(source)
+        let baseline = snapshot.baselines[address] ?? source
         for key in touched.sorted(by: { $0.y < $1.y }) {
             try check()
             let before = snapshot.pages[address]?[key.y]
@@ -74,44 +91,48 @@ package enum EditPreparation {
             after.changedCells = after.page.differences(from: baseline.sections[key.y])
             let original = originalColumn.sections[key.y]
             let differences = before == nil ? after.changedCells : after.page.differences(from: original)
-            let changed = differences?.reduce(0) { $0+$1.nonzeroBitCount } ?? 0
+            let changed = differences?.reduce(0) { $0 + $1.nonzeroBitCount } ?? 0
             let metadataChanged = (before?.addedObjects ?? []) != (after.addedObjects ?? []) || (before?.removedObjects ?? []) != after.removedObjects
             guard changed > 0 || metadataChanged else { continue }
-            count += max(changed,metadataChanged ? 1 : 0)
-            pages.append(PageChange(address: key,before: before,after: after))
+            count += max(changed, metadataChanged ? 1 : 0)
+            pages.append(PageChange(address: key, before: before, after: after))
         }
-        let changesEntities = placements.contains { !$0.isEmpty } || edits.contains {
-            $0.entityPatch != nil || !$0.entityPatches.isEmpty || $0.removeEntities || $0.removeCreatures || $0.removeItems
-        }
-        guard changesEntities else { return PreparedColumnEdit(pages: pages,entities: nil,count: count) }
+        let changesEntities =
+            placements.contains { !$0.isEmpty }
+            || edits.contains {
+                $0.entityReplacement != nil || $0.entityPatch != nil || !$0.entityPatches.isEmpty || $0.removeEntities || $0.removeCreatures || $0.removeItems
+            }
+        guard changesEntities else { return PreparedColumnEdit(pages: pages, entities: nil, count: count) }
         var roots = try EntityTree.roots(originalColumn.entities)
-        for (i,edit) in edits.enumerated() where edit.selection.columns.contains(address) {
+        for (i, edit) in edits.enumerated() where edit.selection.columns.contains(address) {
             if let patch = edit.entityPatch ?? edit.entityPatches[address] {
-                guard try (patch.before+patch.after).allSatisfy({ try edit.selection.contains(EntityTree.block($0)) }) else {
+                guard try (patch.before + patch.after).allSatisfy({ try edit.selection.contains(EntityTree.block($0)) }) else {
                     throw WorldError.invalid("Recovered creatures extend beyond the preview bounds")
                 }
                 roots = try patch.applying(to: roots)
             }
-            if edit.removeEntities || edit.removeCreatures || edit.removeItems {
+            if edit.entityReplacement != nil || edit.removeEntities || edit.removeCreatures || edit.removeItems {
                 roots = try roots.filter { node in
                     let p = try EntityTree.block(node)
-                    guard edit.selection.contains(p),edit.cells?.contains(p) != false else { return true }
+                    guard edit.shape.contains(p, in: edit.selection, thickness: edit.thickness), edit.cells?.contains(p) != false else { return true }
                     let nodes = try EntityTree.renderNodes([node])
                     if nodes.contains(where: { $0["id"]?.text == "minecraft:player" }) { return true }
                     let item = node["id"]?.text == "minecraft:item"
-                    return !(edit.removeEntities || (item ? edit.removeItems : edit.removeCreatures))
+                    return !(edit.entityReplacement != nil || edit.removeEntities || (item ? edit.removeItems : edit.removeCreatures))
                 }
             }
             roots += inputs.entities[i][address] ?? []
         }
         try WorldEntity.validateRoots(roots)
-        guard try roots.allSatisfy({ try EntityTree.block($0).column == address }) else { throw WorldError.invalid("Creature changes extend beyond their destination chunk") }
-        let afterEntities = try WorldEntity.read(.list(type: 10,roots))
+        guard try roots.allSatisfy({ try EntityTree.block($0).column == address }) else {
+            throw WorldError.invalid("Creature changes extend beyond their destination chunk")
+        }
+        let afterEntities = try WorldEntity.read(.list(type: 10, roots))
         var entityChange: EntityChange?
         if originalColumn.entities != afterEntities {
-            count += max(1,abs(originalColumn.entities.count-afterEntities.count))
-            entityChange = EntityChange(column: address,before: snapshot.entities[address],after: afterEntities)
+            count += max(1, abs(originalColumn.entities.count - afterEntities.count))
+            entityChange = EntityChange(column: address, before: snapshot.entities[address], after: afterEntities)
         }
-        return PreparedColumnEdit(pages: pages,entities: entityChange,count: count)
+        return PreparedColumnEdit(pages: pages, entities: entityChange, count: count)
     }
 }

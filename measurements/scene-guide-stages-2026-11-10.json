@@ -1,0 +1,3205 @@
+{
+  "date_local": "2026-11-10",
+  "block": "K5 selection and guide encoding stages",
+  "status": "closed_selection_and_guide_stages",
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "before_sha256": "26d7e9de82e48ec11acb317bc8d8adf8fb7d3421ab0f565cd596b7f55d9d9bad",
+    "baseline_sha256": "2302302f182c2f47a2efa4d61ffbaa11cccdb698d00b31b2988b1ca695b2c728",
+    "sha256": "d5e79ad8e0f0b1e09fa353bc73aa7db11a25c7176a24e54ac22cefa7978cd293",
+    "patch": {
+      "path": "measurements/scene-guide-stages-2026-11-10.patch",
+      "sha256": "edf06ac787434399ab95204d83af24fc52b45b0f6a324b147fa2c7cb51aa336b",
+      "bytes": 16662
+    },
+    "files": [
+      {
+        "path": "Modules/Engine/Rendering/Sources/MetalRenderer.swift",
+        "before_sha256": "a90b9e9a4a23fe2beecab5f3b2fad05293c7f99a31f814b5f3918a8d32c2456e",
+        "after_sha256": "8acba24f7e9af7dca4603271c4299e1d584617e29162e1e3f488ff0fd9c0127f",
+        "bytes": 113082
+      },
+      {
+        "path": "Modules/Shell/Tests/RenderContractCaptureTests.swift",
+        "before_sha256": "97894f0cebaf4c02a0afd2a037ed7a4dcefb99963e033dbfc0f392e8dfaacc25",
+        "after_sha256": "4ed05a26b19ca7e568f3c674d453e1f49817fa477994d8a0f0c2374cc1d0fb75",
+        "bytes": 19135
+      }
+    ]
+  },
+  "scope": {
+    "methods": [
+      "drawSelectionBounds",
+      "drawInteractionOutlines",
+      "drawGridGuides"
+    ],
+    "moved_original_lines": [
+      55,
+      70,
+      25
+    ],
+    "new_persistent_fields": 0,
+    "new_dependencies": 0,
+    "new_caches": 0,
+    "new_queues": 0
+  },
+  "implementation": [
+    "Pass DrawableFrame by borrowing and use the existing encoder and frame slot.",
+    "Replace only the resolved local preview check with hasPreview. Keep the separate submission.preview check unchanged.",
+    "Alias the existing aura array locally so the short-circuit condition does not capture a borrowed frame. No whole-frame copy.",
+    "Keep geometry passes, continuation encoder setup, bindings, depth bias, limits, buffer ownership, order and encoding completion unchanged."
+  ],
+  "mechanical_review": {
+    "methods": {
+      "drawSelectionBounds": {
+        "matches_original_tokens": true,
+        "sha256_before": "0d187930c970d273096cd49d5e2c2a76ccb553ca7cb3154548c13c3b58a89c28"
+      },
+      "drawInteractionOutlines": {
+        "matches_original_tokens": true,
+        "sha256_before": "0dd97b1e24f80caca118531787d48046f08165b3c659abc512c684a551fe8714"
+      },
+      "drawGridGuides": {
+        "matches_original_tokens": true,
+        "sha256_before": "d4c6a1e9d77bd37183c58dde9bd7e051a1d3b3d342bfccb157122d9d149deec3"
+      }
+    },
+    "renderer_outside_moved_body_byte_identical": true,
+    "current_renderer_sha256": "8acba24f7e9af7dca4603271c4299e1d584617e29162e1e3f488ff0fd9c0127f",
+    "resolved_preview_boolean_and_local_array_alias_only": true
+  },
+  "acceptance": {
+    "set_before_measurement": true,
+    "frames": "all 24 RGBA/BGRA SHA256 hashes identical before/after",
+    "runtime": "selected boundaries, strokes, aura and volume continuation tests pass; no change to buffer binding, lifetime or draw order",
+    "descriptive_thresholds": {
+      "maximum_median_cpu_increase_per_32_frames_ms": 1,
+      "maximum_p95_wall_increase_per_32_frames_ms": 3
+    },
+    "performance_scope": "one Release process per phase, 20 warm internal samples; uncontrolled page cache and scheduling; not live presented FPS, energy or a statistical speedup claim"
+  },
+  "verification": {
+    "baseline_release": {
+      "command": "test RenderContractCaptureTests/testOffscreenFrameCorpus RenderContractCaptureTests/testSelectionAndGuidesFrameCost ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode --configuration Release",
+      "status": "passed",
+      "pid": 25044,
+      "source_sha256": "2302302f182c2f47a2efa4d61ffbaa11cccdb698d00b31b2988b1ca695b2c728",
+      "directory": "<PROJECT>/build/dev/runs/20261110T032113.715557Z-a0b15a",
+      "seconds": 133.248,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T032113.715557Z-a0b15a/release.xcresult",
+            "-only-testing:StructuraTests/RenderContractCaptureTests/testOffscreenFrameCorpus",
+            "-only-testing:StructuraTests/RenderContractCaptureTests/testSelectionAndGuidesFrameCost",
+            "-only-testing:StructuraTests/ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T032113.715557Z-a0b15a/tests.log",
+          "storage": {
+            "free_bytes": 136772489216,
+            "build_bytes": 14755794944,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 25054,
+          "seconds": 132.765,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T032113.715557Z-a0b15a/release.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "baseline_debug": {
+      "command": "test RenderContractCaptureTests/testOffscreenFrameCorpus VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable EntityStrokeFeedbackTests/testOffscreenMarkersAreInstancedReusedAndReleasedAfterCancellation TerrainStrokeFeedbackTests/testOffscreenFramesShowTheOldFootprintAndUploadEachRevisionOnce SurfacePolicyRenderingTests/testOpaqueFrameAlphaSurvivesGridAndHoverSelectionSequences",
+      "status": "passed",
+      "pid": 25139,
+      "source_sha256": "2302302f182c2f47a2efa4d61ffbaa11cccdb698d00b31b2988b1ca695b2c728",
+      "directory": "<PROJECT>/build/dev/runs/20261110T032516.235836Z-2e1279",
+      "seconds": 19.065,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T032516.235836Z-2e1279/debug.xcresult",
+            "-only-testing:StructuraTests/EntityStrokeFeedbackTests/testOffscreenMarkersAreInstancedReusedAndReleasedAfterCancellation",
+            "-only-testing:StructuraTests/RenderContractCaptureTests/testOffscreenFrameCorpus",
+            "-only-testing:StructuraTests/SurfacePolicyRenderingTests/testOpaqueFrameAlphaSurvivesGridAndHoverSelectionSequences",
+            "-only-testing:StructuraTests/TerrainStrokeFeedbackTests/testOffscreenFramesShowTheOldFootprintAndUploadEachRevisionOnce",
+            "-only-testing:StructuraTests/VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T032516.235836Z-2e1279/tests.log",
+          "storage": {
+            "free_bytes": 136768974848,
+            "build_bytes": 14755418112,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 25150,
+          "seconds": 18.758,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T032516.235836Z-2e1279/debug.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "debug": {
+      "command": "test RenderContractCaptureTests/testOffscreenFrameCorpus VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable EntityStrokeFeedbackTests/testOffscreenMarkersAreInstancedReusedAndReleasedAfterCancellation TerrainStrokeFeedbackTests/testOffscreenFramesShowTheOldFootprintAndUploadEachRevisionOnce SurfacePolicyRenderingTests/testOpaqueFrameAlphaSurvivesGridAndHoverSelectionSequences",
+      "status": "passed",
+      "pid": 25265,
+      "source_sha256": "d5e79ad8e0f0b1e09fa353bc73aa7db11a25c7176a24e54ac22cefa7978cd293",
+      "directory": "<PROJECT>/build/dev/runs/20261110T032859.319582Z-cf17c8",
+      "seconds": 40.708,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T032859.319582Z-cf17c8/debug.xcresult",
+            "-only-testing:StructuraTests/EntityStrokeFeedbackTests/testOffscreenMarkersAreInstancedReusedAndReleasedAfterCancellation",
+            "-only-testing:StructuraTests/RenderContractCaptureTests/testOffscreenFrameCorpus",
+            "-only-testing:StructuraTests/SurfacePolicyRenderingTests/testOpaqueFrameAlphaSurvivesGridAndHoverSelectionSequences",
+            "-only-testing:StructuraTests/TerrainStrokeFeedbackTests/testOffscreenFramesShowTheOldFootprintAndUploadEachRevisionOnce",
+            "-only-testing:StructuraTests/VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T032859.319582Z-cf17c8/tests.log",
+          "storage": {
+            "free_bytes": 136766246912,
+            "build_bytes": 14756179968,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 25275,
+          "seconds": 40.411,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T032859.319582Z-cf17c8/debug.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "release": {
+      "command": "test RenderContractCaptureTests ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable EntityStrokeFeedbackTests/testOffscreenMarkersAreInstancedReusedAndReleasedAfterCancellation TerrainStrokeFeedbackTests/testOffscreenFramesShowTheOldFootprintAndUploadEachRevisionOnce SurfacePolicyRenderingTests/testOpaqueFrameAlphaSurvivesGridAndHoverSelectionSequences --configuration Release",
+      "status": "passed",
+      "pid": 25369,
+      "source_sha256": "d5e79ad8e0f0b1e09fa353bc73aa7db11a25c7176a24e54ac22cefa7978cd293",
+      "directory": "<PROJECT>/build/dev/runs/20261110T033005.716298Z-f5d30b",
+      "seconds": 211.855,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261110T033005.716298Z-f5d30b/release.xcresult",
+            "-only-testing:StructuraTests/EntityStrokeFeedbackTests/testOffscreenMarkersAreInstancedReusedAndReleasedAfterCancellation",
+            "-only-testing:StructuraTests/RenderContractCaptureTests",
+            "-only-testing:StructuraTests/ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode",
+            "-only-testing:StructuraTests/SurfacePolicyRenderingTests/testOpaqueFrameAlphaSurvivesGridAndHoverSelectionSequences",
+            "-only-testing:StructuraTests/TerrainStrokeFeedbackTests/testOffscreenFramesShowTheOldFootprintAndUploadEachRevisionOnce",
+            "-only-testing:StructuraTests/VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T033005.716298Z-f5d30b/tests.log",
+          "storage": {
+            "free_bytes": 136764469248,
+            "build_bytes": 14756757504,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 25379,
+          "seconds": 211.506,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T033005.716298Z-f5d30b/release.xcresult"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 25562,
+      "source_sha256": "d5e79ad8e0f0b1e09fa353bc73aa7db11a25c7176a24e54ac22cefa7978cd293",
+      "directory": "<PROJECT>/build/dev/runs/20261110T033959.811954Z-e3420d",
+      "seconds": 50.537,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T033959.811954Z-e3420d/repository-policy.log",
+          "pid": 25575,
+          "seconds": 0.031,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T033959.811954Z-e3420d/source-format.log",
+          "pid": 25577,
+          "seconds": 26.268,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T033959.811954Z-e3420d/architecture.log",
+          "pid": 27000,
+          "seconds": 6.547,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T033959.811954Z-e3420d/module-map.log",
+          "pid": 27003,
+          "seconds": 0.131,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T033959.811954Z-e3420d/tool-tests.log",
+          "pid": 27006,
+          "seconds": 17.349,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "test_runner_environment": {
+      "TEST_RUNNER_STRUCTURA_PERFORMANCE": "1",
+      "TEST_RUNNER_STRUCTURA_DIAGNOSTICS": "off",
+      "TEST_RUNNER_STRUCTURA_PERFORMANCE_REPETITIONS": "20",
+      "before_performance_output": "build/scene-guides-2026-11-10/before/performance",
+      "before_frame_output": "build/scene-guides-2026-11-10/before/frames",
+      "after_performance_output": "build/scene-guides-2026-11-10/after/performance",
+      "after_frame_output": "build/scene-guides-2026-11-10/after/frames"
+    },
+    "trials": {
+      "baseline_fixture": {
+        "command": "test RenderContractCaptureTests/testOffscreenFrameCorpus RenderContractCaptureTests/testSelectionAndGuidesFrameCost ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode --configuration Release",
+        "status": "failed",
+        "pid": 24942,
+        "source_sha256": "b2932d7708f65d6d3c3be90becf9a2d95e4714e2d46d8cd5313185359728e3ce",
+        "directory": "<PROJECT>/build/dev/runs/20261110T031756.779981Z-e2a2ff",
+        "seconds": 139.805,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/release",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261110T031756.779981Z-e2a2ff/release.xcresult",
+              "-only-testing:StructuraTests/RenderContractCaptureTests/testOffscreenFrameCorpus",
+              "-only-testing:StructuraTests/RenderContractCaptureTests/testSelectionAndGuidesFrameCost",
+              "-only-testing:StructuraTests/ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261110T031756.779981Z-e2a2ff/tests.log",
+            "storage": {
+              "free_bytes": 136989679616,
+              "build_bytes": 14662975488,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 24953,
+            "seconds": 139.407,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 3,
+              "passedTests": 2,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertNotEqual failed: (\"Optional(\"63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03\")\") is equal to (\"Optional(\"63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03\")\") - paint-brush",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "RenderContractCaptureTests/testOffscreenFrameCorpus()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/RenderContractCaptureTests/testOffscreenFrameCorpus",
+                  "testName": "testOffscreenFrameCorpus()"
+                }
+              ]
+            }
+          }
+        ],
+        "sources_unchanged": true
+      },
+      "baseline_fixture_reason": "New corpus initially omitted prepareBrush; new visibility assertions detected missing Paint/Erase outline. Only harness preparation changed, then the same three baseline tests passed.",
+      "transfer_guard": {
+        "reason": "A substring count saw two preview == nil checks and aborted before writing. One check is the resolved local preview, the other submission.preview. Only the intended expression was substituted.",
+        "accidental_debug_run": "The guarded transfer wrote nothing; the immediately started Debug run completed before cancellation was attempted. It passed all five old-renderer cases and is recorded only as baseline_debug."
+      },
+      "borrow_compile": {
+        "run": {
+          "command": "test RenderContractCaptureTests/testOffscreenFrameCorpus VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable EntityStrokeFeedbackTests/testOffscreenMarkersAreInstancedReusedAndReleasedAfterCancellation TerrainStrokeFeedbackTests/testOffscreenFramesShowTheOldFootprintAndUploadEachRevisionOnce SurfacePolicyRenderingTests/testOpaqueFrameAlphaSurvivesGridAndHoverSelectionSequences",
+          "status": "failed",
+          "pid": 25206,
+          "source_sha256": "3e884e14e6d454337d03d0cda759448e226f31c852affa28c29eb2183b5f717e",
+          "directory": "<PROJECT>/build/dev/runs/20261110T032650.393752Z-befde4",
+          "seconds": 4.678,
+          "steps": [
+            {
+              "name": "tests",
+              "command": [
+                "xcodebuild",
+                "-jobs",
+                "2",
+                "-quiet",
+                "-project",
+                "<PROJECT>/Structura.xcodeproj",
+                "-scheme",
+                "Structura",
+                "-destination",
+                "platform=macOS,arch=arm64",
+                "-configuration",
+                "Debug",
+                "-derivedDataPath",
+                "<PROJECT>/build/dev/derived/debug",
+                "CODE_SIGNING_ALLOWED=NO",
+                "-resultBundlePath",
+                "<PROJECT>/build/dev/runs/20261110T032650.393752Z-befde4/debug.xcresult",
+                "-only-testing:StructuraTests/EntityStrokeFeedbackTests/testOffscreenMarkersAreInstancedReusedAndReleasedAfterCancellation",
+                "-only-testing:StructuraTests/RenderContractCaptureTests/testOffscreenFrameCorpus",
+                "-only-testing:StructuraTests/SurfacePolicyRenderingTests/testOpaqueFrameAlphaSurvivesGridAndHoverSelectionSequences",
+                "-only-testing:StructuraTests/TerrainStrokeFeedbackTests/testOffscreenFramesShowTheOldFootprintAndUploadEachRevisionOnce",
+                "-only-testing:StructuraTests/VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable",
+                "test"
+              ],
+              "status": "failed",
+              "log": "<PROJECT>/build/dev/runs/20261110T032650.393752Z-befde4/tests.log",
+              "storage": {
+                "free_bytes": 136770928640,
+                "build_bytes": 14755618816,
+                "minimum_free_bytes": 32212254720,
+                "maximum_build_bytes": 21474836480
+              },
+              "pid": 25216,
+              "seconds": 4.378,
+              "exit_code": 65,
+              "tests": {
+                "result": "unknown",
+                "totalTestCount": 0,
+                "passedTests": 0,
+                "failedTests": 0,
+                "skippedTests": 0,
+                "testFailures": []
+              }
+            }
+          ],
+          "sources_unchanged": true
+        },
+        "diagnostics": [
+          "<PROJECT>/Modules/Engine/Rendering/Sources/MetalRenderer.swift:1748:11: error: 'submission' is borrowed and cannot be consumed",
+          "     |           `- error: 'submission' is borrowed and cannot be consumed",
+          "\t'submission' is borrowed and cannot be consumed"
+        ]
+      }
+    }
+  },
+  "frames": {
+    "before": {
+      "frames": {
+        "accepted-erase-preview": "7e08d402b51562e2d84d37b3b6c1fb6367f3b2b90042a9c41ab9bf44a583e849",
+        "ambient-occlusion-off": "e219bf1d701224d5233b306278341f773d4f4350bb69dd4e18db9f05fe729a9d",
+        "atmosphere": "8a742c4261fe2c25b05f48faafb477b59814c30227a9584793c245e63279c16a",
+        "bounds-pending-hover-stamps": "ee665a493f0bc47812fdd9f2faec4b597a54b36444e63a68c7a360407cf30535",
+        "build-grid-guides-selection": "788f93ca266627e5625c1d7abddf84b204b8bb17e6b77708e8bf7eb50cd5641d",
+        "clip": "9e3fbcd2d8e1cc7c20d97df359edc5e0b3db191edecbd335ffc631317d300c31",
+        "day-preview": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "erase-brush": "a82805fdf4c509ec3649a0d67ccb1e3baaeff063f388f62ebfcb840059056a69",
+        "erase-preview": "b102edd48e055e2b44aef09d7c8db68fc41d8b8f269186bfaca9e11d37bed692",
+        "filled-selection": "d290ec0437830bceeed066c77aa50ee534a3cd168ec29ca9a73759a496eada40",
+        "hovered-object-aura": "494246c8cdfe5523a3662249be879ed111366a0cc1c32cf018a0df43aaa469ca",
+        "isolate": "5b8dea9d0ff913a1ae92a274de24346cc1dfffd20881a8b325b34acc934a659f",
+        "model-animation-0": "35e8e6b34d18fa247181910b93502e93656a5eedcef938ef7b7cbdcb015b1f39",
+        "model-animation-075": "4f2913f303df9c82a3c89edf6640427403abc7b48a07331f42e229b9e67c9670",
+        "night-preview": "fcc48cb7ddd29ec5556556a19bbcee7ba4a84d16b3e6ce726f6bc8766d5698dc",
+        "orthographic-grid": "ddcc0ccfe00eac69fe0c66d4255b7fb8fa0b99eb220af8218fb13dd02c9c2d38",
+        "paint-brush": "4c0eb2a448779e7dff1c91713aa0757579276d803f107c93a2d8b5ef14d0d55c",
+        "rain-snow-weather": "7117bef9d94381216b8cb5e9c27129df2b665ae15f1754bb95a03731d394d203",
+        "saved-light": "5bfe7c42a119acc0d806e740740b8ee1fe96fa39807038e77dd98e159210ebe8",
+        "selected-object-aura": "e3d611ce84dabda85bb8f8bc37d9ccabdc47980c1ea5614977d12bc6e1b31864",
+        "surface-grid": "a2e3f041d45a543640723ced0c8670564391c769f185520c9f6d797f1b5d8031",
+        "terrain-ao-water-cutout-clipped-face": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "terrain-entity-strokes": "13bfd24fb4750da8a454c91dee27e839cae666c6ebafe14390d5202d8dc777ea",
+        "underwater-fog": "824a924739e7365c7d4477705318857012a5942d22a5d9a0ce1dd82bb57ac67c"
+      },
+      "height": 320,
+      "width": 512
+    },
+    "after": {
+      "frames": {
+        "accepted-erase-preview": "7e08d402b51562e2d84d37b3b6c1fb6367f3b2b90042a9c41ab9bf44a583e849",
+        "ambient-occlusion-off": "e219bf1d701224d5233b306278341f773d4f4350bb69dd4e18db9f05fe729a9d",
+        "atmosphere": "8a742c4261fe2c25b05f48faafb477b59814c30227a9584793c245e63279c16a",
+        "bounds-pending-hover-stamps": "ee665a493f0bc47812fdd9f2faec4b597a54b36444e63a68c7a360407cf30535",
+        "build-grid-guides-selection": "788f93ca266627e5625c1d7abddf84b204b8bb17e6b77708e8bf7eb50cd5641d",
+        "clip": "9e3fbcd2d8e1cc7c20d97df359edc5e0b3db191edecbd335ffc631317d300c31",
+        "day-preview": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "erase-brush": "a82805fdf4c509ec3649a0d67ccb1e3baaeff063f388f62ebfcb840059056a69",
+        "erase-preview": "b102edd48e055e2b44aef09d7c8db68fc41d8b8f269186bfaca9e11d37bed692",
+        "filled-selection": "d290ec0437830bceeed066c77aa50ee534a3cd168ec29ca9a73759a496eada40",
+        "hovered-object-aura": "494246c8cdfe5523a3662249be879ed111366a0cc1c32cf018a0df43aaa469ca",
+        "isolate": "5b8dea9d0ff913a1ae92a274de24346cc1dfffd20881a8b325b34acc934a659f",
+        "model-animation-0": "35e8e6b34d18fa247181910b93502e93656a5eedcef938ef7b7cbdcb015b1f39",
+        "model-animation-075": "4f2913f303df9c82a3c89edf6640427403abc7b48a07331f42e229b9e67c9670",
+        "night-preview": "fcc48cb7ddd29ec5556556a19bbcee7ba4a84d16b3e6ce726f6bc8766d5698dc",
+        "orthographic-grid": "ddcc0ccfe00eac69fe0c66d4255b7fb8fa0b99eb220af8218fb13dd02c9c2d38",
+        "paint-brush": "4c0eb2a448779e7dff1c91713aa0757579276d803f107c93a2d8b5ef14d0d55c",
+        "rain-snow-weather": "7117bef9d94381216b8cb5e9c27129df2b665ae15f1754bb95a03731d394d203",
+        "saved-light": "5bfe7c42a119acc0d806e740740b8ee1fe96fa39807038e77dd98e159210ebe8",
+        "selected-object-aura": "e3d611ce84dabda85bb8f8bc37d9ccabdc47980c1ea5614977d12bc6e1b31864",
+        "surface-grid": "a2e3f041d45a543640723ced0c8670564391c769f185520c9f6d797f1b5d8031",
+        "terrain-ao-water-cutout-clipped-face": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "terrain-entity-strokes": "13bfd24fb4750da8a454c91dee27e839cae666c6ebafe14390d5202d8dc777ea",
+        "underwater-fog": "824a924739e7365c7d4477705318857012a5942d22a5d9a0ce1dd82bb57ac67c"
+      },
+      "height": 320,
+      "width": 512
+    },
+    "all_identical": true,
+    "source_artifacts_before": [
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/day-preview.png",
+        "sha256": "8a0530aecc33aeeac459fc31c38d48687cdad17f7f26afaf60465cfdda102888",
+        "bytes": 23200
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/surface-grid.bgra",
+        "sha256": "a2e3f041d45a543640723ced0c8670564391c769f185520c9f6d797f1b5d8031",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/bounds-pending-hover-stamps.png",
+        "sha256": "f644c9ae886391f688ce4bf9e38e949f6c85c03797198daebfe705dc8b95a351",
+        "bytes": 28194
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/build-grid-guides-selection.bgra",
+        "sha256": "788f93ca266627e5625c1d7abddf84b204b8bb17e6b77708e8bf7eb50cd5641d",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/terrain-entity-strokes.png",
+        "sha256": "fef21b123f9b1955f17faa66ff4c7dd3e49a8f5e6255d99c7aa977dfd6890f6b",
+        "bytes": 23080
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/model-animation-075.png",
+        "sha256": "40b899627c95bbb6f52500396a34fae3bb032afadcd108978492f969411dc8ee",
+        "bytes": 6840
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/underwater-fog.png",
+        "sha256": "9cf26ba3c99e8f618b4bdf760ccb7223b2d341cfcfb3f735e0e39d46b1155d89",
+        "bytes": 24963
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/isolate.bgra",
+        "sha256": "5b8dea9d0ff913a1ae92a274de24346cc1dfffd20881a8b325b34acc934a659f",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/saved-light.bgra",
+        "sha256": "5bfe7c42a119acc0d806e740740b8ee1fe96fa39807038e77dd98e159210ebe8",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/erase-preview.bgra",
+        "sha256": "b102edd48e055e2b44aef09d7c8db68fc41d8b8f269186bfaca9e11d37bed692",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/accepted-erase-preview.bgra",
+        "sha256": "7e08d402b51562e2d84d37b3b6c1fb6367f3b2b90042a9c41ab9bf44a583e849",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/atmosphere.png",
+        "sha256": "30c0cdf8af6d6c57b1e27c9da8c1450e7223895dff3ae8f5af1fd13923d8b898",
+        "bytes": 31020
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/rain-snow-weather.bgra",
+        "sha256": "7117bef9d94381216b8cb5e9c27129df2b665ae15f1754bb95a03731d394d203",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/paint-brush.png",
+        "sha256": "2ac0591df38a8dc76cae06bb9fb35b27aebc17e8b146c521b8921c7dd3e9087a",
+        "bytes": 22952
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/rain-snow-weather.png",
+        "sha256": "54705a7762b5b21b604cd6b75cac800692afb4178d71d66d19acd8105cf79767",
+        "bytes": 26770
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/build-grid-guides-selection.png",
+        "sha256": "1a53b3e61457af99463ac9efd4626d860a7ba1eccb3f75cbb2d6bbcb005920b9",
+        "bytes": 50815
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/isolate.png",
+        "sha256": "102767da9a9a11b1997619790b503f48156ee82445c7d1398f577f82a60ec2d1",
+        "bytes": 17717
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/bounds-pending-hover-stamps.bgra",
+        "sha256": "ee665a493f0bc47812fdd9f2faec4b597a54b36444e63a68c7a360407cf30535",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/ambient-occlusion-off.png",
+        "sha256": "f4ce7364f45a296c46c0b625e21174c299d2952c41b071e0b0c11efc055841e1",
+        "bytes": 23086
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/night-preview.png",
+        "sha256": "9a1361cec3698b294abbaf4d519fd538984826943c9974bf720c3e0016b73260",
+        "bytes": 19450
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/clip.png",
+        "sha256": "edace8af510d69864ce1fe9eb83845b772f4f2408dbd684dc5ab214ee4f5faee",
+        "bytes": 18932
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/terrain-ao-water-cutout-clipped-face.bgra",
+        "sha256": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/day-preview.bgra",
+        "sha256": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/terrain-ao-water-cutout-clipped-face.png",
+        "sha256": "8a0530aecc33aeeac459fc31c38d48687cdad17f7f26afaf60465cfdda102888",
+        "bytes": 23200
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/frames.json",
+        "sha256": "59769febee6bee016a111ad407449470a162cbd7da0fac1d0624cd2c6108277b",
+        "bytes": 2301
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/terrain-entity-strokes.bgra",
+        "sha256": "13bfd24fb4750da8a454c91dee27e839cae666c6ebafe14390d5202d8dc777ea",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/hovered-object-aura.png",
+        "sha256": "1ddbfc17baeb02ae80002d73dd71995ad0d733c35ca64f71a358437110a88258",
+        "bytes": 23396
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/selected-object-aura.png",
+        "sha256": "a849baefc5b25a285e742d713585c6ff8a9a5ef3b5abc068001847e8b0073db7",
+        "bytes": 23290
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/terrain-recipe27.bin",
+        "sha256": "ce19122ee40e19e4d07ce715838b4427d6d8d24898f216261de561e97f416ded",
+        "bytes": 4000
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/night-preview.bgra",
+        "sha256": "fcc48cb7ddd29ec5556556a19bbcee7ba4a84d16b3e6ce726f6bc8766d5698dc",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/hovered-object-aura.bgra",
+        "sha256": "494246c8cdfe5523a3662249be879ed111366a0cc1c32cf018a0df43aaa469ca",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/orthographic-grid.png",
+        "sha256": "0ce5278ace2ddedd6621af313db3734b695dd1ef8b14b43f62e06a62c8a63f93",
+        "bytes": 39316
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/model-animation-0.bgra",
+        "sha256": "35e8e6b34d18fa247181910b93502e93656a5eedcef938ef7b7cbdcb015b1f39",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/orthographic-grid.bgra",
+        "sha256": "ddcc0ccfe00eac69fe0c66d4255b7fb8fa0b99eb220af8218fb13dd02c9c2d38",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/clip.bgra",
+        "sha256": "9e3fbcd2d8e1cc7c20d97df359edc5e0b3db191edecbd335ffc631317d300c31",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/filled-selection.png",
+        "sha256": "9ef2a2528bac6b8af0b2c0efe5b04f339d590fba60f38eac0695fb64eeec930f",
+        "bytes": 28439
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/model-animation-0.png",
+        "sha256": "f15e29c59662aa4d448db69e1bc819781a0085815bf1177a0232c3ead430ea19",
+        "bytes": 6866
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/selected-object-aura.bgra",
+        "sha256": "e3d611ce84dabda85bb8f8bc37d9ccabdc47980c1ea5614977d12bc6e1b31864",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/underwater-fog.bgra",
+        "sha256": "824a924739e7365c7d4477705318857012a5942d22a5d9a0ce1dd82bb57ac67c",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/atmosphere.bgra",
+        "sha256": "8a742c4261fe2c25b05f48faafb477b59814c30227a9584793c245e63279c16a",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/accepted-erase-preview.png",
+        "sha256": "8a84d2d693758549d1d30073d98b387377288cd73d1ae19b0d1c778408b94fbc",
+        "bytes": 23171
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/surface-grid.png",
+        "sha256": "a0b1d30ae7ac4aa97283c9310cc6dc7d53575a5e4ae970863917b551d98979c8",
+        "bytes": 23396
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/saved-light.png",
+        "sha256": "5b80a84d75d0833a85744d4abd1d6b3e49df1643bccaff6c4c2a6cb92ca67474",
+        "bytes": 23162
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/ambient-occlusion-off.bgra",
+        "sha256": "e219bf1d701224d5233b306278341f773d4f4350bb69dd4e18db9f05fe729a9d",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/erase-preview.png",
+        "sha256": "456f7d5ae22119337c41cdda9a7f5171c0f04121d7eb78ee53ab5315bb7dbc61",
+        "bytes": 23244
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/paint-brush.bgra",
+        "sha256": "4c0eb2a448779e7dff1c91713aa0757579276d803f107c93a2d8b5ef14d0d55c",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/erase-brush.png",
+        "sha256": "2ea06fb7565e7db41591ff5878464151e436adf71fd698af41799d23102b691d",
+        "bytes": 22915
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/erase-brush.bgra",
+        "sha256": "a82805fdf4c509ec3649a0d67ccb1e3baaeff063f388f62ebfcb840059056a69",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/filled-selection.bgra",
+        "sha256": "d290ec0437830bceeed066c77aa50ee534a3cd168ec29ca9a73759a496eada40",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/frames/model-animation-075.bgra",
+        "sha256": "4f2913f303df9c82a3c89edf6640427403abc7b48a07331f42e229b9e67c9670",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/performance/guides-32-bounds-pending-hover-stamps.json",
+        "sha256": "2893b2f590de7abdc7848cd95eae3d6836f68cea5045b50ac93e7ed76112d59a",
+        "bytes": 6869
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/performance/guides-32-build-grid-guides-selection.json",
+        "sha256": "e5cae65283703895b9f8287e7065d28a9d3f1b03c54e0497f484ac54baa97265",
+        "bytes": 6867
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/performance/guides-32-terrain-entity-strokes.json",
+        "sha256": "92ab4ddcd5074baef8a219d760aa40226143b032b45f19ef24fa1e9cf74db733",
+        "bytes": 6861
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/before/performance/render-32.json",
+        "sha256": "af44abf0bf623a3eb2c6c5bb8bf5665d15cb6e569ade658f285fa65453fbf783",
+        "bytes": 6845
+      }
+    ],
+    "source_artifacts_after": [
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/day-preview.png",
+        "sha256": "8a0530aecc33aeeac459fc31c38d48687cdad17f7f26afaf60465cfdda102888",
+        "bytes": 23200
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/surface-grid.bgra",
+        "sha256": "a2e3f041d45a543640723ced0c8670564391c769f185520c9f6d797f1b5d8031",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/bounds-pending-hover-stamps.png",
+        "sha256": "f644c9ae886391f688ce4bf9e38e949f6c85c03797198daebfe705dc8b95a351",
+        "bytes": 28194
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/build-grid-guides-selection.bgra",
+        "sha256": "788f93ca266627e5625c1d7abddf84b204b8bb17e6b77708e8bf7eb50cd5641d",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/terrain-entity-strokes.png",
+        "sha256": "fef21b123f9b1955f17faa66ff4c7dd3e49a8f5e6255d99c7aa977dfd6890f6b",
+        "bytes": 23080
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/model-animation-075.png",
+        "sha256": "40b899627c95bbb6f52500396a34fae3bb032afadcd108978492f969411dc8ee",
+        "bytes": 6840
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/underwater-fog.png",
+        "sha256": "9cf26ba3c99e8f618b4bdf760ccb7223b2d341cfcfb3f735e0e39d46b1155d89",
+        "bytes": 24963
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/isolate.bgra",
+        "sha256": "5b8dea9d0ff913a1ae92a274de24346cc1dfffd20881a8b325b34acc934a659f",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/saved-light.bgra",
+        "sha256": "5bfe7c42a119acc0d806e740740b8ee1fe96fa39807038e77dd98e159210ebe8",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/erase-preview.bgra",
+        "sha256": "b102edd48e055e2b44aef09d7c8db68fc41d8b8f269186bfaca9e11d37bed692",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/accepted-erase-preview.bgra",
+        "sha256": "7e08d402b51562e2d84d37b3b6c1fb6367f3b2b90042a9c41ab9bf44a583e849",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/atmosphere.png",
+        "sha256": "30c0cdf8af6d6c57b1e27c9da8c1450e7223895dff3ae8f5af1fd13923d8b898",
+        "bytes": 31020
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/rain-snow-weather.bgra",
+        "sha256": "7117bef9d94381216b8cb5e9c27129df2b665ae15f1754bb95a03731d394d203",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/paint-brush.png",
+        "sha256": "2ac0591df38a8dc76cae06bb9fb35b27aebc17e8b146c521b8921c7dd3e9087a",
+        "bytes": 22952
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/rain-snow-weather.png",
+        "sha256": "54705a7762b5b21b604cd6b75cac800692afb4178d71d66d19acd8105cf79767",
+        "bytes": 26770
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/build-grid-guides-selection.png",
+        "sha256": "1a53b3e61457af99463ac9efd4626d860a7ba1eccb3f75cbb2d6bbcb005920b9",
+        "bytes": 50815
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/isolate.png",
+        "sha256": "102767da9a9a11b1997619790b503f48156ee82445c7d1398f577f82a60ec2d1",
+        "bytes": 17717
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/bounds-pending-hover-stamps.bgra",
+        "sha256": "ee665a493f0bc47812fdd9f2faec4b597a54b36444e63a68c7a360407cf30535",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/ambient-occlusion-off.png",
+        "sha256": "f4ce7364f45a296c46c0b625e21174c299d2952c41b071e0b0c11efc055841e1",
+        "bytes": 23086
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/night-preview.png",
+        "sha256": "9a1361cec3698b294abbaf4d519fd538984826943c9974bf720c3e0016b73260",
+        "bytes": 19450
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/clip.png",
+        "sha256": "edace8af510d69864ce1fe9eb83845b772f4f2408dbd684dc5ab214ee4f5faee",
+        "bytes": 18932
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/terrain-ao-water-cutout-clipped-face.bgra",
+        "sha256": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/day-preview.bgra",
+        "sha256": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/terrain-ao-water-cutout-clipped-face.png",
+        "sha256": "8a0530aecc33aeeac459fc31c38d48687cdad17f7f26afaf60465cfdda102888",
+        "bytes": 23200
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/frames.json",
+        "sha256": "59769febee6bee016a111ad407449470a162cbd7da0fac1d0624cd2c6108277b",
+        "bytes": 2301
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/terrain-entity-strokes.bgra",
+        "sha256": "13bfd24fb4750da8a454c91dee27e839cae666c6ebafe14390d5202d8dc777ea",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/hovered-object-aura.png",
+        "sha256": "1ddbfc17baeb02ae80002d73dd71995ad0d733c35ca64f71a358437110a88258",
+        "bytes": 23396
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/selected-object-aura.png",
+        "sha256": "a849baefc5b25a285e742d713585c6ff8a9a5ef3b5abc068001847e8b0073db7",
+        "bytes": 23290
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/terrain-recipe27.bin",
+        "sha256": "b7715f443b3b14ad8bb8991fbbcf9622df46aa2d9be25790b3e953e351c61da1",
+        "bytes": 3999
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/night-preview.bgra",
+        "sha256": "fcc48cb7ddd29ec5556556a19bbcee7ba4a84d16b3e6ce726f6bc8766d5698dc",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/hovered-object-aura.bgra",
+        "sha256": "494246c8cdfe5523a3662249be879ed111366a0cc1c32cf018a0df43aaa469ca",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/orthographic-grid.png",
+        "sha256": "0ce5278ace2ddedd6621af313db3734b695dd1ef8b14b43f62e06a62c8a63f93",
+        "bytes": 39316
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/model-animation-0.bgra",
+        "sha256": "35e8e6b34d18fa247181910b93502e93656a5eedcef938ef7b7cbdcb015b1f39",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/orthographic-grid.bgra",
+        "sha256": "ddcc0ccfe00eac69fe0c66d4255b7fb8fa0b99eb220af8218fb13dd02c9c2d38",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/clip.bgra",
+        "sha256": "9e3fbcd2d8e1cc7c20d97df359edc5e0b3db191edecbd335ffc631317d300c31",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/filled-selection.png",
+        "sha256": "9ef2a2528bac6b8af0b2c0efe5b04f339d590fba60f38eac0695fb64eeec930f",
+        "bytes": 28439
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/model-animation-0.png",
+        "sha256": "f15e29c59662aa4d448db69e1bc819781a0085815bf1177a0232c3ead430ea19",
+        "bytes": 6866
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/selected-object-aura.bgra",
+        "sha256": "e3d611ce84dabda85bb8f8bc37d9ccabdc47980c1ea5614977d12bc6e1b31864",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/underwater-fog.bgra",
+        "sha256": "824a924739e7365c7d4477705318857012a5942d22a5d9a0ce1dd82bb57ac67c",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/atmosphere.bgra",
+        "sha256": "8a742c4261fe2c25b05f48faafb477b59814c30227a9584793c245e63279c16a",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/accepted-erase-preview.png",
+        "sha256": "8a84d2d693758549d1d30073d98b387377288cd73d1ae19b0d1c778408b94fbc",
+        "bytes": 23171
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/surface-grid.png",
+        "sha256": "a0b1d30ae7ac4aa97283c9310cc6dc7d53575a5e4ae970863917b551d98979c8",
+        "bytes": 23396
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/saved-light.png",
+        "sha256": "5b80a84d75d0833a85744d4abd1d6b3e49df1643bccaff6c4c2a6cb92ca67474",
+        "bytes": 23162
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/ambient-occlusion-off.bgra",
+        "sha256": "e219bf1d701224d5233b306278341f773d4f4350bb69dd4e18db9f05fe729a9d",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/erase-preview.png",
+        "sha256": "456f7d5ae22119337c41cdda9a7f5171c0f04121d7eb78ee53ab5315bb7dbc61",
+        "bytes": 23244
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/paint-brush.bgra",
+        "sha256": "4c0eb2a448779e7dff1c91713aa0757579276d803f107c93a2d8b5ef14d0d55c",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/erase-brush.png",
+        "sha256": "2ea06fb7565e7db41591ff5878464151e436adf71fd698af41799d23102b691d",
+        "bytes": 22915
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/erase-brush.bgra",
+        "sha256": "a82805fdf4c509ec3649a0d67ccb1e3baaeff063f388f62ebfcb840059056a69",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/filled-selection.bgra",
+        "sha256": "d290ec0437830bceeed066c77aa50ee534a3cd168ec29ca9a73759a496eada40",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/frames/model-animation-075.bgra",
+        "sha256": "4f2913f303df9c82a3c89edf6640427403abc7b48a07331f42e229b9e67c9670",
+        "bytes": 655360
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/performance/guides-32-bounds-pending-hover-stamps.json",
+        "sha256": "65c8f0528497d7c2c8c5e586c7400820a00a7cf64c1e0ffcd25c9567b71b4365",
+        "bytes": 6871
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/performance/guides-32-build-grid-guides-selection.json",
+        "sha256": "26e531840b9aca26f6a3a882d983d543dd4f8017d64618e6e051de50f2c196f9",
+        "bytes": 6865
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/performance/guides-32-terrain-entity-strokes.json",
+        "sha256": "ed34260e5333e5c294a5583c5b3e93e7d16fa9c0752c09f1784ce77454f0b149",
+        "bytes": 6858
+      },
+      {
+        "path": "build/scene-guides-2026-11-10/after/performance/render-32.json",
+        "sha256": "666ffff5d5e4bf4fd539fee6602c46bc7f6f32b3f63e19f7e8dc1e8ab3d3e6ab",
+        "bytes": 6842
+      }
+    ]
+  },
+  "performance": {
+    "before": {
+      "guides-32-bounds-pending-hover-stamps.json": {
+        "absoluteMilliseconds": 1000,
+        "cache": "warm",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "512x320 offscreen"
+        },
+        "fixtureDigest": "06dffccf9572d2c4cb8e8d726c3463cefdc8baf19d70674da1f32ccb687005ae",
+        "format": 2,
+        "mode": "off",
+        "processID": 25106,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 3.066000000000031,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.0431666895747185,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.109000000000151,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.021333345212042,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0950000000000273,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.185249960049987,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0850000000000364,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.175874917767942,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0520000000001346,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.003958358429372,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1620000000000346,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.107833305373788,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.241999999999962,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.098000052385032,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.4329999999999927,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.17295824829489,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.306999999999789,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.144000053405762,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.242999999999938,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.200541694648564,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.2489999999997963,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.2553333807736635,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.2049999999999272,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.284666665829718,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.241999999999962,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.19354164134711,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.15300000000002,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.2198333432897925,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.178000000000111,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.183000001125038,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.2639999999998963,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.248999921604991,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.2460000000000946,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.25874993763864,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.2129999999999654,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.20641659386456,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1590000000001055,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.167291732504964,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.147999999999911,
+            "footprintAfter": 263570320,
+            "footprintBefore": 263570320,
+            "milliseconds": 5.353625048883259,
+            "residentAfter": 207159296,
+            "residentBefore": 207159296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "guides-32-bounds-pending-hover-stamps",
+        "status": "complete",
+        "units": 32,
+        "work": {}
+      },
+      "guides-32-build-grid-guides-selection.json": {
+        "absoluteMilliseconds": 1000,
+        "cache": "warm",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "512x320 offscreen"
+        },
+        "fixtureDigest": "2ec84b5692ac243d5e7bf328d7b0c522ff90662ee5aa13044baf9d1aec3b51a2",
+        "format": 2,
+        "mode": "off",
+        "processID": 25106,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 4.757000000000062,
+            "footprintAfter": 263357328,
+            "footprintBefore": 263357328,
+            "milliseconds": 9.637541603296995,
+            "residentAfter": 206913536,
+            "residentBefore": 206897152,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.5620000000001255,
+            "footprintAfter": 263357328,
+            "footprintBefore": 263357328,
+            "milliseconds": 7.964125019498169,
+            "residentAfter": 206913536,
+            "residentBefore": 206913536,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.372000000000071,
+            "footprintAfter": 263357328,
+            "footprintBefore": 263357328,
+            "milliseconds": 7.2373750153928995,
+            "residentAfter": 206913536,
+            "residentBefore": 206913536,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.461000000000013,
+            "footprintAfter": 263373712,
+            "footprintBefore": 263373712,
+            "milliseconds": 7.188916672021151,
+            "residentAfter": 206929920,
+            "residentBefore": 206929920,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.285000000000082,
+            "footprintAfter": 263373712,
+            "footprintBefore": 263373712,
+            "milliseconds": 6.881166715174913,
+            "residentAfter": 206929920,
+            "residentBefore": 206929920,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.642000000000053,
+            "footprintAfter": 263406480,
+            "footprintBefore": 263373712,
+            "milliseconds": 6.904250010848045,
+            "residentAfter": 206962688,
+            "residentBefore": 206929920,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.262000000000171,
+            "footprintAfter": 263406480,
+            "footprintBefore": 263406480,
+            "milliseconds": 6.771333399228752,
+            "residentAfter": 206962688,
+            "residentBefore": 206962688,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.177999999999884,
+            "footprintAfter": 263406480,
+            "footprintBefore": 263406480,
+            "milliseconds": 6.306916708126664,
+            "residentAfter": 206962688,
+            "residentBefore": 206962688,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.279999999999973,
+            "footprintAfter": 263406480,
+            "footprintBefore": 263406480,
+            "milliseconds": 6.3585416646674275,
+            "residentAfter": 206962688,
+            "residentBefore": 206962688,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.240000000000009,
+            "footprintAfter": 263406480,
+            "footprintBefore": 263406480,
+            "milliseconds": 6.2441249610856175,
+            "residentAfter": 206962688,
+            "residentBefore": 206962688,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.1749999999999545,
+            "footprintAfter": 263406480,
+            "footprintBefore": 263406480,
+            "milliseconds": 6.14879175554961,
+            "residentAfter": 206962688,
+            "residentBefore": 206962688,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.185999999999922,
+            "footprintAfter": 263406480,
+            "footprintBefore": 263406480,
+            "milliseconds": 6.212875014171004,
+            "residentAfter": 206962688,
+            "residentBefore": 206962688,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.142000000000053,
+            "footprintAfter": 263406480,
+            "footprintBefore": 263406480,
+            "milliseconds": 6.1906250193715096,
+            "residentAfter": 206962688,
+            "residentBefore": 206962688,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.161000000000058,
+            "footprintAfter": 263406480,
+            "footprintBefore": 263406480,
+            "milliseconds": 6.155541748739779,
+            "residentAfter": 206962688,
+            "residentBefore": 206962688,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.151999999999816,
+            "footprintAfter": 263406480,
+            "footprintBefore": 263406480,
+            "milliseconds": 6.118500023148954,
+            "residentAfter": 206962688,
+            "residentBefore": 206962688,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.161000000000058,
+            "footprintAfter": 263406480,
+            "footprintBefore": 263406480,
+            "milliseconds": 6.134916679002345,
+            "residentAfter": 206962688,
+            "residentBefore": 206962688,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.166000000000167,
+            "footprintAfter": 263406480,
+            "footprintBefore": 263406480,
+            "milliseconds": 6.116583361290395,
+            "residentAfter": 206962688,
+            "residentBefore": 206962688,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.754999999999882,
+            "footprintAfter": 263406480,
+            "footprintBefore": 263406480,
+            "milliseconds": 6.311791599728167,
+            "residentAfter": 206962688,
+            "residentBefore": 206962688,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.6590000000001055,
+            "footprintAfter": 263406480,
+            "footprintBefore": 263406480,
+            "milliseconds": 5.479249986819923,
+            "residentAfter": 206962688,
+            "residentBefore": 206962688,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.4580000000000837,
+            "footprintAfter": 263406480,
+            "footprintBefore": 263406480,
+            "milliseconds": 5.245249951258302,
+            "residentAfter": 206962688,
+            "residentBefore": 206962688,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "guides-32-build-grid-guides-selection",
+        "status": "complete",
+        "units": 32,
+        "work": {}
+      },
+      "guides-32-terrain-entity-strokes.json": {
+        "absoluteMilliseconds": 1000,
+        "cache": "warm",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "512x320 offscreen"
+        },
+        "fixtureDigest": "181f27933af9e2a3b54a97f46332104958952087a4ae8cb36f282152dd6c1490",
+        "format": 2,
+        "mode": "off",
+        "processID": 25106,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 3.175999999999931,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.364874959923327,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.282000000000153,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.357916699722409,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.15300000000002,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.407208343967795,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.130999999999858,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.32200001180172,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1219999999998436,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.365416640415788,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1269999999999527,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.378250032663345,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1489999999998872,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.305374972522259,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1130000000000564,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.285124992951751,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.15099999999984,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.403999937698245,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1539999999999964,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.333749926649034,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1259999999999764,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.476833321154118,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1720000000000255,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.5202916264534,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.11200000000008,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.3906666580587626,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1340000000000146,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.3645833395421505,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.163000000000011,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.402583396062255,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.106999999999971,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.272833281196654,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.105000000000018,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.246208398602903,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.106999999999971,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.368249956518412,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1240000000000236,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.329541745595634,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0950000000002547,
+            "footprintAfter": 264094608,
+            "footprintBefore": 264094608,
+            "milliseconds": 5.365916644223034,
+            "residentAfter": 207175680,
+            "residentBefore": 207175680,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "guides-32-terrain-entity-strokes",
+        "status": "complete",
+        "units": 32,
+        "work": {}
+      },
+      "render-32.json": {
+        "absoluteMilliseconds": 1000,
+        "cache": "warm",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "256x160 offscreen"
+        },
+        "fixtureDigest": "55dc1a00c451eca461c227b8419b3e0257e498b56eebb975eea3f1ac9c50c20a",
+        "format": 2,
+        "mode": "off",
+        "processID": 25106,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 3.0470000000000255,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.589333315379918,
+            "residentAfter": 173244416,
+            "residentBefore": 173228032,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.9680000000000746,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.492791602388024,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0219999999999345,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.487458383664489,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.019999999999982,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.592624958604574,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.997000000000071,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.543000017292798,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.9429999999999836,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.432875080965459,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.9349999999999454,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.525125026702881,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.9279999999998836,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.498708411119878,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.910000000000082,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.464416764676571,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.9199999999998454,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.561333335004747,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.8989999999998872,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.498041584156454,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.9939999999999145,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.506208351813257,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.935999999999922,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.498333320952952,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.9700000000000273,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.5363332610577345,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.887000000000171,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.446583334356546,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.92899999999986,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.4842916540801525,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1510000000000673,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.621125059202313,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.04300000000012,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.491416737437248,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0039999999999054,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.447791608981788,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.895999999999958,
+            "footprintAfter": 230802320,
+            "footprintBefore": 230802320,
+            "milliseconds": 4.3895000126212835,
+            "residentAfter": 173244416,
+            "residentBefore": 173244416,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "render-32",
+        "status": "complete",
+        "units": 32,
+        "work": {}
+      }
+    },
+    "after": {
+      "guides-32-bounds-pending-hover-stamps.json": {
+        "absoluteMilliseconds": 1000,
+        "cache": "warm",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "512x320 offscreen"
+        },
+        "fixtureDigest": "065cd751464ae6dd0bcf57b568945299e4db198584e27ea1af57aa0136c6da27",
+        "format": 2,
+        "mode": "off",
+        "processID": 25471,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 2.9990000000000236,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 4.823708324693143,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.106999999999971,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.066958372481167,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1180000000001655,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 4.996250034309924,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.2409999999999854,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.184083362109959,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.143000000000029,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.036791670136154,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.150000000000091,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.0582916010171175,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1799999999998363,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.115916719660163,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1779999999998836,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.0532916793599725,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.185999999999922,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.138791631907225,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.173000000000002,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.11224998626858,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1180000000001655,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.060374969616532,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0779999999999745,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.092791747301817,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.158999999999878,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.079166614450514,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1059999999999945,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.169916665181518,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.02800000000002,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.04554167855531,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0590000000001965,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.075625027529895,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0699999999999363,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.047166720032692,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0850000000000364,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.045916652306914,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.203999999999951,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.085458280518651,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1800000000000637,
+            "footprintAfter": 263586728,
+            "footprintBefore": 263586728,
+            "milliseconds": 5.174583406187594,
+            "residentAfter": 207339520,
+            "residentBefore": 207339520,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "guides-32-bounds-pending-hover-stamps",
+        "status": "complete",
+        "units": 32,
+        "work": {}
+      },
+      "guides-32-build-grid-guides-selection.json": {
+        "absoluteMilliseconds": 1000,
+        "cache": "warm",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "512x320 offscreen"
+        },
+        "fixtureDigest": "533fe34d293cceb011c21151cdaf010b09a5d035a4311229764975fd135bcf19",
+        "format": 2,
+        "mode": "off",
+        "processID": 25471,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 4.423999999999978,
+            "footprintAfter": 263521192,
+            "footprintBefore": 263521192,
+            "milliseconds": 8.021041634492576,
+            "residentAfter": 207241216,
+            "residentBefore": 207224832,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.352999999999838,
+            "footprintAfter": 263521192,
+            "footprintBefore": 263521192,
+            "milliseconds": 6.447958410717547,
+            "residentAfter": 207241216,
+            "residentBefore": 207241216,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.3599999999999,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 6.2926666578277946,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.2970000000000255,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 6.223500007763505,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.29300000000012,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 6.264166673645377,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.253999999999905,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 6.35320832952857,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.182999999999993,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 6.1145833460614085,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.161000000000058,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 6.0769167030230165,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.185000000000173,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 6.190458312630653,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 4.173999999999978,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 6.083291722461581,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.9789999999998145,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 5.921000032685697,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.477999999999838,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 5.24266657885164,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.411000000000058,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 5.274916649796069,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.3910000000000764,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 5.177708342671394,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.3519999999998618,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 5.203583394177258,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.3789999999999054,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 5.243541672825813,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.352000000000089,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 5.135249928571284,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.4659999999998945,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 5.265624960884452,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.4820000000001983,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 5.300375050865114,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.548999999999978,
+            "footprintAfter": 263537576,
+            "footprintBefore": 263537576,
+            "milliseconds": 5.231124931015074,
+            "residentAfter": 207257600,
+            "residentBefore": 207257600,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "guides-32-build-grid-guides-selection",
+        "status": "complete",
+        "units": 32,
+        "work": {}
+      },
+      "guides-32-terrain-entity-strokes.json": {
+        "absoluteMilliseconds": 1000,
+        "cache": "warm",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "512x320 offscreen"
+        },
+        "fixtureDigest": "d6f2d522c3a04c705565b72ccd8430e2f6dd76a224d96c2cb9a6747c0361b366",
+        "format": 2,
+        "mode": "off",
+        "processID": 25471,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 3.0219999999999345,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.052249995060265,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1359999999999673,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.296333343721926,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.048999999999978,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.218166625127196,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0670000000000073,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.254333256743848,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.06899999999996,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.282583297230303,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0620000000001255,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.242499988526106,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.089999999999918,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.332583328709006,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0750000000000455,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.382250063121319,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.104000000000042,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.289374967105687,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.038000000000011,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.238749901764095,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0950000000000273,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.196791607886553,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0730000000000928,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.302666686475277,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0949999999998,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.25583338458091,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0860000000000127,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.296291667036712,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.05600000000004,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.273749935440719,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.112999999999829,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.328791681677103,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.1159999999999854,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.3270000498741865,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.115000000000009,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.280833225697279,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.038000000000011,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.321000004187226,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.02800000000002,
+            "footprintAfter": 264111016,
+            "footprintBefore": 264111016,
+            "milliseconds": 5.23095834068954,
+            "residentAfter": 207355904,
+            "residentBefore": 207355904,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "guides-32-terrain-entity-strokes",
+        "status": "complete",
+        "units": 32,
+        "work": {}
+      },
+      "render-32.json": {
+        "absoluteMilliseconds": 1000,
+        "cache": "warm",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2 (Build 26B123)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "256x160 offscreen"
+        },
+        "fixtureDigest": "55dc1a00c451eca461c227b8419b3e0257e498b56eebb975eea3f1ac9c50c20a",
+        "format": 2,
+        "mode": "off",
+        "processID": 25471,
+        "resourceAllowances": {
+          "cpuMilliseconds": 0,
+          "footprintBytes": 0,
+          "residentBytes": 0
+        },
+        "samples": [
+          {
+            "cpuMilliseconds": 3.0519999999999072,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.4807917438447475,
+            "residentAfter": 172261376,
+            "residentBefore": 172244992,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.964999999999918,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.479458322748542,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.967999999999847,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.4480833457782865,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.95900000000006,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.427250009030104,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0219999999999345,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.448250052519143,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.9079999999999018,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.464583238586783,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.910999999999831,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.378458252176642,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.905999999999949,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.382666666060686,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.880999999999858,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.476708360016346,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.9120000000000346,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.406541585922241,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.8840000000000146,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.388458328321576,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.9500000000000455,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.484541714191437,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.918999999999869,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.36362496111542,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.8999999999998636,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.379625082947314,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.9099999999998545,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.478291724808514,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.147999999999911,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.493291722610593,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.116999999999962,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.496249952353537,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 3.0260000000000673,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.537291708402336,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.9680000000000746,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.481708281673491,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          },
+          {
+            "cpuMilliseconds": 2.9549999999999272,
+            "footprintAfter": 229671824,
+            "footprintBefore": 229671824,
+            "milliseconds": 4.43354167509824,
+            "residentAfter": 172261376,
+            "residentBefore": 172261376,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "render-32",
+        "status": "complete",
+        "units": 32,
+        "work": {}
+      }
+    },
+    "comparison": [
+      {
+        "scenario": "guides-32-bounds-pending-hover-stamps.json",
+        "fixture_equal": false,
+        "environment_equal": true,
+        "before": {
+          "median_wall_ms": 5.184124980587512,
+          "p95_wall_ms": 5.284666665829718,
+          "median_cpu_ms": 3.191500000000019
+        },
+        "after": {
+          "median_wall_ms": 5.071291700005531,
+          "p95_wall_ms": 5.174583406187594,
+          "median_cpu_ms": 3.1305000000000973
+        },
+        "delta_median_cpu_ms": -0.06099999999992178,
+        "delta_p95_wall_ms": -0.11008325964212418,
+        "within_declared_thresholds": true
+      },
+      {
+        "scenario": "guides-32-build-grid-guides-selection.json",
+        "fixture_equal": false,
+        "environment_equal": true,
+        "before": {
+          "median_wall_ms": 6.275520834606141,
+          "p95_wall_ms": 7.964125019498169,
+          "median_cpu_ms": 4.212999999999965
+        },
+        "after": {
+          "median_wall_ms": 5.998958367854357,
+          "p95_wall_ms": 6.447958410717547,
+          "median_cpu_ms": 4.069999999999936
+        },
+        "delta_median_cpu_ms": -0.1430000000000291,
+        "delta_p95_wall_ms": -1.5161666087806225,
+        "within_declared_thresholds": true
+      },
+      {
+        "scenario": "guides-32-terrain-entity-strokes.json",
+        "fixture_equal": false,
+        "environment_equal": true,
+        "before": {
+          "median_wall_ms": 5.365145800169557,
+          "p95_wall_ms": 5.476833321154118,
+          "median_cpu_ms": 3.1289999999999054
+        },
+        "after": {
+          "median_wall_ms": 5.281708261463791,
+          "p95_wall_ms": 5.332583328709006,
+          "median_cpu_ms": 3.074000000000069
+        },
+        "delta_median_cpu_ms": -0.05499999999983629,
+        "delta_p95_wall_ms": -0.14424999244511127,
+        "within_declared_thresholds": true
+      },
+      {
+        "scenario": "render-32.json",
+        "fixture_equal": true,
+        "environment_equal": true,
+        "before": {
+          "median_wall_ms": 4.498187452554703,
+          "p95_wall_ms": 4.592624958604574,
+          "median_cpu_ms": 2.955500000000029
+        },
+        "after": {
+          "median_wall_ms": 4.456416645552963,
+          "p95_wall_ms": 4.496249952353537,
+          "median_cpu_ms": 2.9524999999999864
+        },
+        "delta_median_cpu_ms": -0.0030000000000427463,
+        "delta_p95_wall_ms": -0.09637500625103712,
+        "within_declared_thresholds": true
+      }
+    ],
+    "scope": "One Release process per phase, 20 internal warm samples each, three guide-heavy 512x320 cases plus an existing plain render-32 256x160 control. CPU is process time. Four absolute budgets are 1000 ms per 32 completed offscreen frames.",
+    "limits": [
+      "No live presentation, input-to-present, energy, full R512 route, strict statistical speedup or allocation-event profile.",
+      "RSS and footprint are process endpoint samples, not exact peak usage.",
+      "Draw order and loops are mechanically preserved; no new full GPU draw-call counter was introduced."
+    ],
+    "recipe_identity_review": {
+      "equal_decoded_header_and_geometry": true,
+      "difference": "JSONEncoder object key ordering changes compressed bytes; decoded JSON values and every geometry byte are identical. No renderer input change.",
+      "reader": "Independent Python + installed libcompression compression_decode_buffer(COMPRESSION_LZFSE), STQ7 SHA256 checked; JSON values normalized by sorted keys.",
+      "records": {
+        "before": {
+          "raw_size": 29334,
+          "header_bytes_sha256": "b81a1435bf3299b3ecce7a4551487e341de71504986bbe6ad2ee9770c57cba94",
+          "geometry_bytes": 13780,
+          "geometry_sha256": "0fc5d4b566ce6d8bdf6f6e0bc768eb4a76c93d4d1087618115194227e374e4b8",
+          "canonical_content_sha256": "119585fe36f63f61a614b7fad7a6aa2fa2deda05cbb330f0bd57fe9932e9875b",
+          "header_summary": {
+            "opaque": 652,
+            "translucent": 37,
+            "objects": 0,
+            "overlays": 0,
+            "weather_count": 256,
+            "minimum_y": 0,
+            "maximum_y": 5,
+            "fingerprint": 0
+          }
+        },
+        "after": {
+          "raw_size": 29334,
+          "header_bytes_sha256": "5b8c4acb0008a93fee84e066413d4384faf0842a17768d4e31e24b9c72762ee5",
+          "geometry_bytes": 13780,
+          "geometry_sha256": "0fc5d4b566ce6d8bdf6f6e0bc768eb4a76c93d4d1087618115194227e374e4b8",
+          "canonical_content_sha256": "119585fe36f63f61a614b7fad7a6aa2fa2deda05cbb330f0bd57fe9932e9875b",
+          "header_summary": {
+            "opaque": 652,
+            "translucent": 37,
+            "objects": 0,
+            "overlays": 0,
+            "weather_count": 256,
+            "minimum_y": 0,
+            "maximum_y": 5,
+            "fingerprint": 0
+          }
+        }
+      }
+    },
+    "result": "Identical decoded inputs, environments and all 24 pixels; no observed growth within predeclared thresholds. Raw compressed recipe fixture digests differ because JSON object key ordering is not canonical. This is descriptive evidence, not a strict controlled performance certification or speedup."
+  },
+  "resources": {
+    "before_free_bytes": 136806400000,
+    "release_build_bytes": 14756757504,
+    "jobs": 2,
+    "source_tree_copies": 0,
+    "new_build_cache": 0,
+    "cleanup": {
+      "removed_output_bytes": 32582071,
+      "retained_pngs": [
+        {
+          "path": "measurements/scene-guide-stages-2026-11-10/bounds-pending-hover-stamps.png",
+          "bytes": 28194,
+          "sha256": "f644c9ae886391f688ce4bf9e38e949f6c85c03797198daebfe705dc8b95a351"
+        },
+        {
+          "path": "measurements/scene-guide-stages-2026-11-10/paint-brush.png",
+          "bytes": 22952,
+          "sha256": "2ac0591df38a8dc76cae06bb9fb35b27aebc17e8b146c521b8921c7dd3e9087a"
+        },
+        {
+          "path": "measurements/scene-guide-stages-2026-11-10/terrain-entity-strokes.png",
+          "bytes": 23080,
+          "sha256": "fef21b123f9b1955f17faa66ff4c7dd3e49a8f5e6255d99c7aa977dfd6890f6b"
+        },
+        {
+          "path": "measurements/scene-guide-stages-2026-11-10/selected-object-aura.png",
+          "bytes": 23290,
+          "sha256": "a849baefc5b25a285e742d713585c6ff8a9a5ef3b5abc068001847e8b0073db7"
+        }
+      ],
+      "retained_png_bytes": 97516,
+      "retention": "Only four unique PNGs and compact records remain. Both raw BGRA sets, repeated PNGs, generated recipe records and per-scenario JSON were folded then removed. No cache/runtime/source fixture removed."
+    }
+  },
+  "boundaries": [
+    "The initial 17-frame corpus was extended to 24 before renderer changes. New cases prove filled bounds, pending/hover/stamps, Paint/Erase brush, terrain/entity stroke and selected/unselected auras are visible.",
+    "Debug checks include continuation after volume rendering, instanced marker reuse/release, terrain stroke uploads and opaque alpha through aura sequences.",
+    "No source or shader ABI change outside the three extracted bodies and calls. Shader recipe compatibility remains checked by the existing test.",
+    "This finite block does not close remaining K5 stages, whole renderer lifetime, live present or performance work."
+  ]
+}

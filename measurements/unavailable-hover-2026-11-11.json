@@ -1,7 +1,7 @@
 {
   "date_local": "2026-11-11",
   "block": "LIVE10-09: unavailable hover terrain and visible cursor status",
-  "status": "verified",
+  "status": "published",
   "commits": [
     "4f58a0d8d67924a446ec338a49ed1e7619a34f91 Show inspection availability in the cursor HUD",
     "595ba575f8e6729ca9c40b252ec9ee9b261a77af Check player framing in the visible scene area",
@@ -220,5 +220,55 @@
   "worktree_before_publication": {
     "original_paths": 3674,
     "original_source_sha256": "db678996c3034534f62d7f0b01f26f9c8b15821109f66a041e0755de8393eb74"
+  },
+  "publication": {
+    "head": "40dd2e287cf5c3d7d3d6d332b4dec2623f08de78",
+    "remote_head_confirmed": "40dd2e287cf5c3d7d3d6d332b4dec2623f08de78",
+    "prepush": {
+      "command": "verify-head 40dd2e287cf5c3d7d3d6d332b4dec2623f08de78 --quick",
+      "status": "passed",
+      "pid": 23910,
+      "source_sha256": "f341ff9dbd2b6a6cc680a65d56b9b0495fac9d6c2da82091553007d6fc5fd73f",
+      "seconds": 16.098,
+      "head": "40dd2e287cf5c3d7d3d6d332b4dec2623f08de78"
+    }
+  },
+  "restoration": {
+    "original_paths": 3674,
+    "original_source_sha256": "db678996c3034534f62d7f0b01f26f9c8b15821109f66a041e0755de8393eb74",
+    "original_restored_exactly_before_carry": true,
+    "carried_paths": [
+      "Modules/Features/Inspection/Composition/TargetMiniInspector.swift",
+      "Modules/Shell/Tests/InspectionWorkflowTests.swift",
+      "Modules/Shell/Tests/UnavailableHoverTests.swift",
+      "docs/decisions/0544-unavailable-hover-is-availability.md",
+      "docs/decisions/README.md",
+      "docs/product/selection-and-inspection.md",
+      "docs/research/2026-11-10-live-editor-fixes.md",
+      "docs/ui/presentation.md"
+    ],
+    "final_worktree_source_sha256": "92a95deec80dd5da556c1d31488468eebae7954c365fe94f1c080bb91a70b3bd",
+    "index_empty": true,
+    "conflicts": 0,
+    "own_stash_removed": true
+  },
+  "working_tree_verification": {
+    "command": "test UnavailableHoverTests InspectionWorkflowTests/testPlayerGoToAndInventorySavePreserveUnknownPlayerAndWorldData",
+    "status": "passed",
+    "pid": 26418,
+    "source_sha256": "92a95deec80dd5da556c1d31488468eebae7954c365fe94f1c080bb91a70b3bd",
+    "seconds": 41.583,
+    "head": "40dd2e287cf5c3d7d3d6d332b4dec2623f08de78",
+    "run": "20261111T025130.972526Z-0cddcf",
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 5,
+      "passedTests": 5,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "compatibility_note": "The restored UI places side panels outside the viewport; the headless Go to Player assertion uses the viewport center. The first integration attempt stopped at compilation because the published test referenced the old sceneRightPanelWidth API; only that test adaptation changed before this passing run.",
+    "initial_failure_run": "20261111T024746.596750Z-b71793"
   }
 }

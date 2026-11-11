@@ -2,47 +2,48 @@ import Foundation
 import Synchronization
 
 package final class WorkPool: Sendable {
-    package static let inventory = WorkPool(name: "Inventory",count: 1,priority: .interactive)
-    package static let graphics = WorkPool(name: "Graphics setup",count: 1,priority: .interactive)
+    package static let inventory = WorkPool(name: "Inventory", count: 1, priority: .interactive)
+    package static let graphics = WorkPool(name: "Graphics setup", count: 1, priority: .interactive)
     private let scheduler: WorkScheduler
-    private let client: UUID
-    package var outstanding: Int { scheduler.outstanding(client) }
+    private let clientID: UUID
+    package var outstanding: Int { scheduler.outstanding(clientID) }
 
-    package init(name: String,count: Int,priority: WorkPriority = .foreground,scheduler: WorkScheduler = .shared) {
+    package init(name: String, count: Int, priority: WorkPriority = .foreground, scheduler: WorkScheduler = .shared) {
         precondition(count > 0)
         self.scheduler = scheduler
-        client = scheduler.register(name: name,limit: count,priority: priority)
+        clientID = scheduler.register(name: name, limit: count, priority: priority)
     }
 
-    deinit { scheduler.retire(client) }
+    deinit { scheduler.retire(clientID) }
 
     package func run<T: Sendable>(_ operation: @escaping @Sendable () throws -> T) async throws -> T {
         try await runCancellable { _ in try operation() }
     }
 
     package func runCancellable<T: Sendable>(_ operation: @escaping @Sendable (@Sendable () throws -> Void) throws -> T) async throws -> T {
-        let result = WorkResult(operation),id = UUID()
+        let workResult = WorkResult(operation)
+        let jobID = UUID()
         return try await withTaskCancellationHandler {
             try Task.checkCancellation()
             return try await withCheckedThrowingContinuation { continuation in
-                guard result.attach(continuation) else {
+                guard workResult.attach(continuation) else {
                     continuation.resume(throwing: CancellationError())
                     return
                 }
-                if !scheduler.enqueue(client: client,id: id,cancelled: { result.isCancelled },execute: { result.execute() }) {
-                    result.finish(.failure(result.isCancelled ? CancellationError() : WorkSchedulingError.full))
+                if !scheduler.enqueue(client: clientID, id: jobID, cancelled: { workResult.isCancelled }, execute: { workResult.execute() }) {
+                    workResult.finish(.failure(workResult.isCancelled ? CancellationError() : WorkSchedulingError.full))
                 }
             }
         } onCancel: {
-            result.cancel()
-            scheduler.cancel(client: client,id: id)
+            workResult.cancel()
+            scheduler.cancel(client: clientID, id: jobID)
         }
     }
 }
 
 private final class WorkResult<Value: Sendable>: Sendable {
     private struct State {
-        var continuation: CheckedContinuation<Value,Error>?
+        var continuation: CheckedContinuation<Value, Error>?
         var operation: (@Sendable (@Sendable () throws -> Void) throws -> Value)?
     }
     private let state: Mutex<State>
@@ -54,15 +55,15 @@ private final class WorkResult<Value: Sendable>: Sendable {
     }
 
     func execute() -> WorkOutcome {
-        let operation = state.withLock {
-            let operation = $0.operation
-            $0.operation = nil
-            return operation
+        let operationToRun = state.withLock { lockedState in
+            let operationToRun = lockedState.operation
+            lockedState.operation = nil
+            return operationToRun
         }
-        guard let operation else { return .cancelled }
+        guard let operationToRun else { return .cancelled }
         do {
             if isCancelled { throw CancellationError() }
-            finish(.success(try operation { if self.isCancelled { throw CancellationError() } }))
+            finish(.success(try operationToRun { if self.isCancelled { throw CancellationError() } }))
             return .completed
         } catch {
             finish(.failure(error))
@@ -70,29 +71,29 @@ private final class WorkResult<Value: Sendable>: Sendable {
         }
     }
 
-    func attach(_ continuation: CheckedContinuation<Value,Error>) -> Bool {
-        state.withLock {
+    func attach(_ continuation: CheckedContinuation<Value, Error>) -> Bool {
+        state.withLock { lockedState in
             guard !isCancelled else { return false }
-            $0.continuation = continuation
+            lockedState.continuation = continuation
             return true
         }
     }
 
-    func finish(_ result: Result<Value,Error>) {
-        let continuation = state.withLock {
-            let continuation = $0.continuation
-            $0.continuation = nil
+    func finish(_ result: Result<Value, Error>) {
+        let continuation = state.withLock { lockedState in
+            let continuation = lockedState.continuation
+            lockedState.continuation = nil
             return continuation
         }
         continuation?.resume(with: result)
     }
 
     func cancel() {
-        let continuation = state.withLock {
-            cancelled.store(true,ordering: .releasing)
-            $0.operation = nil
-            let continuation = $0.continuation
-            $0.continuation = nil
+        let continuation = state.withLock { lockedState in
+            cancelled.store(true, ordering: .releasing)
+            lockedState.operation = nil
+            let continuation = lockedState.continuation
+            lockedState.continuation = nil
             return continuation
         }
         continuation?.resume(throwing: CancellationError())

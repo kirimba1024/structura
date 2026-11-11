@@ -1,8 +1,8 @@
 import Assets
-import Jigsaw
-import Rendering
 import Foundation
+import Jigsaw
 import Observation
+import Rendering
 
 @Observable @MainActor final class AppSession {
     let options: LaunchOptions
@@ -12,7 +12,7 @@ import Observation
     var resourcePacks: [URL]
     var chosenClient: URL?
     private let installedClient = MinecraftClient.automatic()
-    var documentSessions: [DocumentSession] { [document].compactMap { $0 }+workshop.documents }
+    var documentSessions: [DocumentSession] { [document].compactMap { $0 } + workshop.documents }
     var client: URL? { options.assets ?? chosenClient ?? installedClient }
     @ObservationIgnored weak var document: DocumentSession?
     @ObservationIgnored let resources = ResourceMaterials()
@@ -31,11 +31,17 @@ import Observation
         let issues = issues ?? IssueLog(directory: nil, mode: options.diagnostics)
         self.issues = issues
         jigsaw = JigsawWorkspace { issues.report("Jigsaw: " + $0) }
+        jigsaw.runtimeJava = preferences.jigsawRuntime["java"]
+        jigsaw.runtimeServer = preferences.jigsawRuntime["server"]
+        jigsaw.runtimeEula = preferences.jigsawRuntime["eula"]
         catalog = DocumentCatalog(preferences: preferences, issues: issues)
         resourcePacks = options.packs.isEmpty ? preferences.resourcePacks : options.packs
         if let client = preferences.client {
-            if FileManager.default.fileExists(atPath: client.path) { chosenClient = client }
-            else { issues.report("Saved Minecraft client is unavailable: \(client.path). Choose a client in Resources.") }
+            if FileManager.default.fileExists(atPath: client.path) {
+                chosenClient = client
+            } else {
+                issues.report("Saved Minecraft client is unavailable: \(client.path). Choose a client in Resources.")
+            }
         }
     }
 }

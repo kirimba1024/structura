@@ -20,7 +20,7 @@ final class MaterialReplaceWorldTests: XCTestCase {
             let selection = BlockSelection(.zero, BlockPosition(x: 15, y: 15, z: 15))
             let edits = try replacements.sorted(by: { $0.key < $1.key }).map { source, target in
                 var edit = RegionEdit(selection: selection, state: try BlockCatalog.resolve(target), predicate: .name("minecraft:" + source))
-                edit.materialReplacement = try BlockState(identifier: target)
+                edit = try edit.replacingMaterial(with: BlockState(identifier: target))
                 return edit
             }
             let prepared = try await document.prepareEdit(edits, label: "Replace material", context: [SaveWorldFixture.first])
@@ -51,7 +51,7 @@ final class MaterialReplaceWorldTests: XCTestCase {
                 XCTAssertEqual(saved.blockEntities, before.blockEntities)
                 XCTAssertEqual(saved.sections[1], before.sections[1])
                 XCTAssertEqual(try fixture.root()["test:foreign"], SaveWorldFixture.typed)
-                XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))), fixture.neighborPayload)
+                XCTAssertEqual(try fixture.root(SaveWorldFixture.neighbor), try fixture.relitNeighbor())
                 XCTAssertEqual(try fixture.root(SaveWorldFixture.second), fixture.original[SaveWorldFixture.second])
                 XCTAssertEqual(try fixture.root(folder: "entities")["Entities"], .list(type: 10, [fixture.parent]))
                 XCTAssertEqual(try Data(contentsOf: fixture.profile), fixture.profileBytes)
@@ -70,7 +70,7 @@ final class MaterialReplaceWorldTests: XCTestCase {
         let file = fixture.world.appendingPathComponent("region/r.0.0.mca")
         let bytes = try Data(contentsOf: file)
         var edit = RegionEdit(selection: BlockSelection(.init(x: 15, y: 1, z: 1), .init(x: 16, y: 1, z: 1)), state: SaveWorldFixture.glass)
-        edit.materialReplacement = try BlockState(identifier: "glass")
+        edit = try edit.replacingMaterial(with: BlockState(identifier: "glass"))
         do {
             _ = try await document.prepareEdit([edit], label: "Replace material")
             XCTFail("Prepared an unknown material schema")

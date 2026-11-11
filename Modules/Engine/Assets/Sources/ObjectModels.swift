@@ -41,6 +41,7 @@ package struct ObjectModels: Sendable {
     package let glyphs: [UInt32: BitmapGlyph]
     package let atlas: ObjectAtlas
     package let fingerprint: Data
+    package let atlasFingerprint: Data
     package let version: String
     package let creatures: [String: CreatureModel]
     package let models: [String: [[[Float]]]]
@@ -53,8 +54,12 @@ package struct ObjectModels: Sendable {
     package var itemTextures: [String: [String]] = [:]
     package var itemVisuals: [String: [ItemVisualModel]] = [:]
     package var villagerHats: [String: VillagerHat] = [:]
+    package var animations: [String: [String: EntityAnimationDefinition]] = [:]
 
-    package static func load(_ archive: ZipArchive, additionalTextures: [TexturePixels] = [], progress: @Sendable (LoadingStep) throws -> Void = { _ in })
+    package static func load(
+        _ archive: ZipArchive, additionalTextures: [TexturePixels] = [], blockFallbacks: [String: TexturePixels] = [:],
+        progress: @Sendable (LoadingStep) throws -> Void = { _ in }
+    )
         throws -> Self
     {
         try progress(LoadingStep(title: "Creature models"))
@@ -65,7 +70,8 @@ package struct ObjectModels: Sendable {
         let catalog = try JSONDecoder().decode(Catalog.self, from: data)
         let version = try MinecraftClient.resourceVersion(archive) ?? catalog.version
         let exactModels = version == catalog.version
-        var atlas = try ObjectAtlas.load(archive, additionalTextures: additionalTextures, progress: progress)
+        let animations = exactModels ? try EntityAnimationLibrary.load() : nil
+        var atlas = try ObjectAtlas.load(archive, additionalTextures: additionalTextures, blockFallbacks: blockFallbacks, progress: progress)
         try progress(LoadingStep(title: "Fonts"))
         let glyphs = try BitmapFont.load(archive, atlas: &atlas)
         let loadedIcons = try ObjectIcons.load(archive, progress: progress)
@@ -75,7 +81,7 @@ package struct ObjectModels: Sendable {
         let hats = exactModels ? VillagerHat.load(archive) : (hats: [:], issues: [])
         try progress(LoadingStep(title: "Preparing object models"))
         var hash = SHA256()
-        hash.update(data: Data("native-entity-head-body-and-textures-37".utf8))
+        hash.update(data: Data("native-entity-head-body-and-textures-43".utf8))
         hash.update(data: data)
         hash.update(data: Data(atlas.pixels))
         hash.update(data: Data(version.utf8))
@@ -123,6 +129,7 @@ package struct ObjectModels: Sendable {
             blocks: blocks, bakedBlocks: baked, properties: properties, icons: icons, iconIssues: loadedIcons.issues + items.issues + hats.issues + limitations,
             itemTextures: items.textures)
         result.villagerHats = hats.hats
+        result.animations = animations?.clips ?? [:]
         result.itemVisuals = items.visuals
         return result
     }
@@ -163,5 +170,38 @@ package struct ObjectModels: Sendable {
         self.icons = icons
         self.iconIssues = iconIssues
         self.itemTextures = itemTextures
+        var hash = SHA256()
+        hash.update(data: Data("atlas-block-objects-1".utf8))
+        var textures = Set<String>()
+        for name in blocks.keys.sorted() {
+            for variant in blocks[name]!.keys.sorted() {
+                hash.update(data: Data("\(name)\0\(variant)\0".utf8))
+                for face in blocks[name]![variant]! {
+                    hash.update(data: Data("\(face.texture)\0\(face.direction)\0\(face.vertices)\0\(face.tint ?? [])\0\(face.surface?.flags ?? 0)\0".utf8))
+                    textures.insert(face.texture)
+                }
+            }
+        }
+        for texture in textures.sorted() {
+            hash.update(data: Data((texture + "\0").utf8))
+            if let tile = atlas.tiles[texture], (1...2048).contains(atlas.width), (1...16384).contains(atlas.height),
+                [tile.size.x, tile.size.y, tile.origin.x, tile.origin.y].allSatisfy({ $0.isFinite && $0.rounded() == $0 && abs($0) <= 16384 })
+            {
+                let width = Int(tile.size.x)
+                let height = Int(tile.size.y)
+                let x = Int(tile.origin.x)
+                let y = Int(tile.origin.y)
+                if width > 0, height > 0, x >= 0, y >= 0, x + width <= atlas.width, y + height <= atlas.height,
+                    atlas.pixels.count == atlas.width * atlas.height * 4
+                {
+                    hash.update(data: Data("\(width):\(height)\0".utf8))
+                    for row in y..<(y + height) {
+                        let start = (x + row * atlas.width) * 4
+                        hash.update(data: Data(atlas.pixels[start..<(start + width * 4)]))
+                    }
+                }
+            }
+        }
+        atlasFingerprint = Data(hash.finalize())
     }
 }

@@ -1,14 +1,24 @@
-import WorldModel
 import Foundation
+import WorldModel
+
+package struct RegionEntityReplacement: Sendable {
+    package let dataVersion: Int
+    package let roots: [NBT]
+
+    package init(dataVersion: Int, roots: [NBT]) {
+        self.dataVersion = dataVersion
+        self.roots = roots
+    }
+}
 
 package struct RegionEdit: Sendable {
     package var selection: BlockSelection
     package let state: BlockState
     package var matching: BlockState? = nil
-    package var materialReplacement: BlockState? = nil
+    package private(set) var materialReplacement: BlockState? = nil
     package var pairedPlacement: [BlockPosition: BlockPosition] = [:]
     package var shape: SelectionShape = .box
-    package var clipboard: BlockClipboard? = nil
+    package let clipboard: BlockClipboard?
     package var predicate: BlockPredicate = .any
     package var pattern: BlockPattern? = nil
     package var includeAir = true
@@ -19,17 +29,24 @@ package struct RegionEdit: Sendable {
     package var preserveEntityIDs = false
     package var entityScope: ObjectAnchors.Scope { clipboard?.anchorScope ?? .structure }
     package var updatesConnections = false
-    package var changesBlocks = true
+    package let changesBlocks: Bool
     package var expandsStructure = false
+    package var previewsRemovals = false
     package var thickness = 1
-    package var entityPatch: EntityPatch? = nil
-    package var entityPatches: [ColumnAddress: EntityPatch] = [:]
-    package init(selection: BlockSelection, state: BlockState, matching: BlockState? = nil, shape: SelectionShape = .box, clipboard: BlockClipboard? = nil, predicate: BlockPredicate = .any, pattern: BlockPattern? = nil, includeAir: Bool = true, cells: Set<BlockPosition>? = nil, removeEntities: Bool = false, removeCreatures: Bool = false, removeItems: Bool = false, preserveEntityIDs: Bool = false, changesBlocks: Bool = true, expandsStructure: Bool = false, thickness: Int = 1, entityPatch: EntityPatch? = nil, entityPatches: [ColumnAddress: EntityPatch] = [:]) {
+    package let entityPatch: EntityPatch?
+    package let entityPatches: [ColumnAddress: EntityPatch]
+    package let entityReplacement: RegionEntityReplacement?
+    package init(
+        selection: BlockSelection, state: BlockState, matching: BlockState? = nil, shape: SelectionShape = .box,
+        predicate: BlockPredicate = .any, pattern: BlockPattern? = nil, includeAir: Bool = true, cells: Set<BlockPosition>? = nil, removeEntities: Bool = false,
+        removeCreatures: Bool = false, removeItems: Bool = false, preserveEntityIDs: Bool = false, expandsStructure: Bool = false,
+        thickness: Int = 1
+    ) {
         self.selection = selection
         self.state = state
         self.matching = matching
         self.shape = shape
-        self.clipboard = clipboard
+        self.clipboard = nil
         self.predicate = predicate
         self.pattern = pattern
         self.includeAir = includeAir
@@ -38,10 +55,154 @@ package struct RegionEdit: Sendable {
         self.removeCreatures = removeCreatures
         self.removeItems = removeItems
         self.preserveEntityIDs = preserveEntityIDs
-        self.changesBlocks = changesBlocks
+        self.changesBlocks = true
         self.expandsStructure = expandsStructure
         self.thickness = thickness
-        self.entityPatch = entityPatch
-        self.entityPatches = entityPatches
+        self.entityPatch = nil
+        self.entityPatches = [:]
+        self.entityReplacement = nil
+    }
+
+    package init(
+        selection: BlockSelection, removingEntities: Bool, shape: SelectionShape = .box, cells: Set<BlockPosition>? = nil,
+        removeCreatures: Bool = false, removeItems: Bool = false, thickness: Int = 1
+    ) {
+        self.selection = selection
+        self.state = .air
+        self.shape = shape
+        self.cells = cells
+        self.removeEntities = removingEntities
+        self.removeCreatures = removeCreatures
+        self.removeItems = removeItems
+        self.thickness = thickness
+        self.clipboard = nil
+        self.changesBlocks = false
+        self.entityPatch = nil
+        self.entityPatches = [:]
+        self.entityReplacement = nil
+    }
+
+    package init(
+        selection: BlockSelection, pasting clipboard: BlockClipboard, shape: SelectionShape = .box,
+        predicate: BlockPredicate = .any, includeAir: Bool = true, cells: Set<BlockPosition>? = nil,
+        removeEntities: Bool = false, preserveEntityIDs: Bool = false, blocks: Bool = true, expandsStructure: Bool = false,
+        thickness: Int = 1, patchingEntities patches: [ColumnAddress: EntityPatch] = [:]
+    ) {
+        self.selection = selection
+        self.state = .air
+        self.shape = shape
+        self.clipboard = clipboard
+        self.predicate = predicate
+        self.includeAir = includeAir
+        self.cells = cells
+        self.removeEntities = removeEntities
+        self.preserveEntityIDs = preserveEntityIDs
+        self.changesBlocks = blocks
+        self.expandsStructure = expandsStructure
+        self.thickness = thickness
+        self.entityPatch = nil
+        self.entityPatches = patches
+        self.entityReplacement = nil
+    }
+
+    package init(selection: BlockSelection, patchingEntities patch: EntityPatch, in column: ColumnAddress? = nil) {
+        self.selection = selection
+        self.state = .air
+        self.clipboard = nil
+        self.changesBlocks = false
+        self.entityPatch = column == nil ? patch : nil
+        self.entityPatches = column.map { [$0: patch] } ?? [:]
+        self.entityReplacement = nil
+    }
+
+    package init(selection: BlockSelection, patchingEntities patches: [ColumnAddress: EntityPatch]) {
+        self.selection = selection
+        self.state = .air
+        self.clipboard = nil
+        self.changesBlocks = false
+        self.entityPatch = nil
+        self.entityPatches = patches
+        self.entityReplacement = nil
+    }
+
+    package init(
+        selection: BlockSelection, clearingBlocks: Bool, cells: Set<BlockPosition>? = nil,
+        removingEntities: Bool
+    ) {
+        self.selection = selection
+        self.state = .air
+        self.clipboard = nil
+        self.cells = cells
+        self.changesBlocks = clearingBlocks
+        self.removeEntities = removingEntities
+        self.entityPatch = nil
+        self.entityPatches = [:]
+        self.entityReplacement = nil
+    }
+
+    package init(
+        selection: BlockSelection, replacingEntities replacement: RegionEntityReplacement, shape: SelectionShape = .box,
+        cells: Set<BlockPosition>? = nil, thickness: Int = 1
+    ) {
+        self.selection = selection
+        self.shape = shape
+        self.cells = cells
+        self.thickness = thickness
+        self.state = .air
+        self.clipboard = nil
+        self.changesBlocks = false
+        self.entityPatch = nil
+        self.entityPatches = [:]
+        self.entityReplacement = replacement
+    }
+
+    package func replacingMaterial(with target: BlockState) throws -> Self {
+        var result = self
+        result.materialReplacement = target
+        try result.validateInput()
+        return result
+    }
+
+    func validateInput() throws {
+        if entityReplacement != nil {
+            guard case .any = predicate, matching == nil, pattern == nil,
+                pairedPlacement.isEmpty, !updatesConnections, !removeEntities, !removeCreatures, !removeItems
+            else { throw WorldError.invalid("Entity replacement cannot use block filters, placement or removals") }
+        }
+        if !changesBlocks, pattern != nil || !pairedPlacement.isEmpty || updatesConnections {
+            throw WorldError.invalid("Entity-only edits cannot request block placement or automatic connections")
+        }
+        if !changesBlocks, clipboard == nil {
+            guard matching == nil, case .any = predicate else {
+                throw WorldError.invalid("Entity-only edits cannot use block-state filters")
+            }
+        }
+        if !entityPatches.isEmpty {
+            let lower = selection.lower.column
+            let upper = selection.upper.column
+            guard entityPatches.count <= EditLimits.selectionColumns,
+                entityPatches.keys.allSatisfy({ lower.x <= $0.x && $0.x <= upper.x && lower.z <= $0.z && $0.z <= upper.z })
+            else {
+                throw WorldError.invalid("Entity patch columns must fit the selected area and its column limit")
+            }
+        }
+        if clipboard != nil, pattern != nil {
+            throw WorldError.invalid("Clipboard placement cannot use a material mixture")
+        }
+        if !pairedPlacement.isEmpty {
+            guard changesBlocks, materialReplacement == nil, clipboard == nil, shape == .box else {
+                throw WorldError.invalid("Paired placement needs a plain Paint stroke")
+            }
+            guard let cells,
+                pairedPlacement.allSatisfy({ anchor, other in
+                    anchor != other && selection.contains(anchor) && selection.contains(other) && cells.contains(anchor) && cells.contains(other)
+                })
+            else { throw WorldError.invalid("Both halves must be included in the Paint preview") }
+        }
+        if let target = materialReplacement {
+            guard target.name == state.name, clipboard == nil, pattern == nil, shape != .hollow, changesBlocks else {
+                throw WorldError.invalid("Material replacement uses one target block without a mixture, clipboard or hollow fill")
+            }
+        }
     }
 }

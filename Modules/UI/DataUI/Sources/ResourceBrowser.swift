@@ -39,7 +39,7 @@ package struct ResourceBrowser: View {
             )
             .font(Appearance.note).foregroundStyle(Appearance.ink).background(Appearance.paper)
             .task(id: browser.request) { await browser.update() }
-            .task(id: usesModels ? (hoveredKind ?? "") + "|" + (hovered ?? "") : nil) {
+            .task(id: usesModels ? "\(hoveredKind ?? "")|\(hovered ?? "")|\(reduceMotion)" : nil) {
                 await preview.load(usesModels ? hovered : nil, kind: hoveredKind, materials: browser.materials, motion: !reduceMotion)
             }
             .onChange(of: usesModels, initial: true) { _, value in browser.models = value }
@@ -81,19 +81,29 @@ package struct ResourceBrowser: View {
             }
             if let typeSelection, !types.isEmpty {
                 PixelActionGroup {
-                    ForEach(types) { type in
-                        IconActionButton(
-                            type.symbol, title: type.title, detail: "Browse " + type.title.lowercased() + " in this catalog.", enabled: canChangeType,
-                            selected: typeSelection.wrappedValue == type
-                        ) { typeSelection.wrappedValue = type }
+                    if types.count == 2 {
+                        PixelChoiceToggle(
+                            selection: typeSelection, values: (types[0], types[1]), symbol: { $0.symbol }, title: { $0.title },
+                            detail: { "Browse " + $0.title.lowercased() + " in this catalog." }
+                        ).disabled(!canChangeType)
+                    } else {
+                        ForEach(types) { type in
+                            IconActionButton(
+                                type.symbol, title: type.title, detail: "Browse " + type.title.lowercased() + " in this catalog.", enabled: canChangeType,
+                                selected: typeSelection.wrappedValue == type
+                            ) { typeSelection.wrappedValue = type }
+                        }
                     }
                 }
             }
             HStack(spacing: 4) {
+                if allows3DPreviews, browser.kind != "player" {
+                    PixelIconToggle("rotate.3d", title: "3D previews", detail: "Show 3D models; hover over one to rotate it.", isOn: $models)
+                }
                 TextField("", text: $browser.search, prompt: Text("Search…").foregroundStyle(Appearance.secondaryInk))
                     .modifier(PixelTextFieldAppearance()).focused($searching).accessibilityLabel("Search names, IDs, tags or Wiki information")
                     .hoverHint(
-                        "Search resources\nSearch every category by name, ID, alias, tags, properties or local Wiki information. Use #logs for a tag, or waterlogged=true for a property. Names and IDs rank first. Select a category to narrow the results."
+                        "Search resources\nSearch the current catalog by name, ID, alias, tags, properties or local Wiki information. Use #logs for a tag, or waterlogged=true for a property. Names and IDs rank first."
                     )
                     .onSubmit { if browser.isCurrent { selectFirst() } else { submitted = browser.request } }
                 if let customIdentifier {
@@ -107,34 +117,6 @@ package struct ResourceBrowser: View {
             }
             if let notice = browser.catalogNotice {
                 Text(notice).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
-            }
-            if browser.kind != "player" {
-                PixelActionGroup {
-                    if allows3DPreviews {
-                        PixelIconToggle("cube.transparent", title: "3D previews", detail: "Show 3D models; hover over one to rotate it.", isOn: $models)
-                    }
-                    IconActionButton(
-                        "square.grid.2x2", title: "All categories",
-                        detail: "Show every category in the current catalog. The selected material and document stay unchanged.",
-                        selected: browser.category == nil
-                    ) { browser.category = nil }
-                    ForEach(browser.content?.categories ?? []) { category in
-                        Button {
-                            browser.category = category.id
-                        } label: {
-                            if let image = browser.groupImages[category.id] {
-                                CatalogThumbnail(image: image, name: category.name).frame(width: 24, height: 24)
-                            } else {
-                                Image(systemName: category.iconKind == "entity" ? "pawprint" : category.iconKind == "effect" ? "sparkles" : "shippingbox")
-                                    .font(.system(size: 18)).foregroundStyle(Appearance.secondaryInk).frame(width: 24, height: 24)
-                            }
-                        }.buttonStyle(PixelButtonStyle(expands: true, selected: browser.category == category.id, horizontalPadding: 0))
-                            .frame(width: Appearance.controlHeight, height: Appearance.controlHeight)
-                            .hoverHint(category.name + " · \(category.count)" + (category.count == 0 ? "\nNo resources of this type in this category." : ""))
-                            .accessibilityLabel(category.name).accessibilityAddTraits(browser.category == category.id ? .isSelected : [])
-                            .disabled(category.count == 0)
-                    }
-                }
             }
         }.background {
             GeometryReader { geometry in
@@ -161,7 +143,8 @@ package struct ResourceBrowser: View {
                             CatalogThumbnail(
                                 image: ["minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:structure_void"].contains(entry.identifier)
                                     ? nil : browser.images[entry.identifier], name: entry.name,
-                                frames: preview.identifier == entry.identifier ? preview.frames : [], kind: entry.kind, identifier: entry.identifier
+                                frames: preview.identifier == entry.identifier ? preview.frames : [], kind: entry.kind, identifier: entry.identifier,
+                                problem: preview.identifier == entry.identifier ? preview.problem : nil
                             )
                             .frame(width: usesModels ? 44 : 32, height: usesModels ? 44 : 32)
                             .frame(width: 48, height: 48)
@@ -190,12 +173,7 @@ package struct ResourceBrowser: View {
             if browser.isCurrent, browser.content?.total == 0 {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(browser.emptyMessage).fixedSize(horizontal: false, vertical: true)
-                    if browser.category != nil {
-                        Button("Search all categories") { browser.category = nil }.buttonStyle(PixelButtonStyle())
-                            .hoverHint("Search all categories\nKeep this query and show matches from every category.")
-                    } else {
-                        Text("Try another name or ID.").foregroundStyle(Appearance.secondaryInk)
-                    }
+                    Text("Try another name or ID.").foregroundStyle(Appearance.secondaryInk)
                 }.frame(maxWidth: .infinity, alignment: .leading).padding(.top, 12)
             }
         }
@@ -204,14 +182,14 @@ package struct ResourceBrowser: View {
     private var pageNavigation: some View {
         HStack(spacing: 2) {
             IconActionButton(
-                "chevron.left", title: "Previous page", detail: "Show the previous page of resources in this category and search.",
+                "chevron.left", title: "Previous page", detail: "Show the previous page of resources in this catalog and search.",
                 disabledReason: !browser.isCurrent ? "Wait for the current resource query." : browser.page == 0 ? "This is the first page." : nil
             ) { browser.turnPage(-1) }
             Text("\((browser.content?.index ?? 0)+1)/\(browser.content?.count ?? 1)")
                 .font(.system(size: 10)).monospacedDigit().lineLimit(1).fixedSize()
                 .accessibilityLabel("Page \((browser.content?.index ?? 0)+1) of \(browser.content?.count ?? 1)")
             IconActionButton(
-                "chevron.right", title: "Next page", detail: "Show the next page of resources in this category and search.",
+                "chevron.right", title: "Next page", detail: "Show the next page of resources in this catalog and search.",
                 disabledReason: !browser.isCurrent
                     ? "Wait for the current resource query." : browser.page + 1 >= (browser.content?.count ?? 1) ? "This is the last page." : nil
             ) { browser.turnPage(1) }

@@ -5,7 +5,7 @@ import WorldModel
 package struct AtlasTile: Codable, Sendable {
     package static let format = 2
     package let key: AtlasTileKey
-    package let sourceKey: String
+    package private(set) var sourceKey: String
     package let rgba: Data
     package let known: Data
     package let heightBytes: Data
@@ -35,6 +35,12 @@ package struct AtlasTile: Codable, Sendable {
         self.knownSourceCells = knownSourceCells
         self.issues = issues
         checksum = Self.digest(rgba, known, heightBytes, linear, weights)
+    }
+
+    package func reusing(sourceKey: String) -> Self {
+        var result = self
+        result.sourceKey = sourceKey
+        return result
     }
 
     package func validate(key: AtlasTileKey, sourceKey: String) throws {

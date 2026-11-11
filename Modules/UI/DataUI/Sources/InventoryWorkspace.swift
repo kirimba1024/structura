@@ -1,15 +1,15 @@
-import DataEditing
-import PixelUI
-import Meshing
-import Formats
 import Assets
-import Document
 import Concurrency
-import WorldModel
+import DataEditing
+import Document
+import Formats
+import Meshing
+import PixelUI
 import SwiftUI
+import WorldModel
 
 package struct InventoryWorkspace: View {
-    @Binding  package var text: String
+    @Binding package var text: String
     package let entities: Bool
     package let dataVersion: Int
     package let materials: MaterialLibrary?
@@ -19,54 +19,66 @@ package struct InventoryWorkspace: View {
     package var input: InventoryInputSession? = nil
     package var acceptance = InventoryGridPanel.documentAcceptance
     package var properties: NBTPropertiesInputSession? = nil
+    package var tree: NBTTreeInput? = nil
     @State private var targets: [InventoryTarget] = []
-    @State private var names: [String:String] = [:]
+    @State private var names: [String: String] = [:]
     @State private var chosen = ""
     @State private var message = ""
 
     package var body: some View {
-        VStack(alignment: .leading,spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
             if !targets.isEmpty {
                 if let target = targets.first(where: { $0.id == chosen }) {
                     if targets.count > 1 {
-                        PixelPicker(title: "Inventory",selection: $chosen,values: targets.map(\.id),label: { names[$0] ?? $0 }).hoverHint(target.label)
+                        PixelPicker(title: "Inventory", selection: $chosen, values: targets.map(\.id), label: { names[$0] ?? $0 }).hoverHint(target.label)
                     }
                     InventoryGridPanel(
                         text: $text, dataVersion: dataVersion, key: target.key, materials: materials, acceptance: acceptance, path: target.path,
                         copyBaseline: copyBaseline, copyItem: target.equipment ? nil : copyItem, input: input, entityEquipment: target.equipment,
-                        properties: properties
+                        properties: properties, tree: tree
                     ).id(target.id)
                 }
-            } else { PanelNote(message.isEmpty ? "This object has no supported inventory. Fields and Raw NBT keep all of its stored data available." : message) }
+            } else {
+                PanelNote(message.isEmpty ? "This object has no supported inventory. Fields and Raw NBT keep all of its stored data available." : message)
+            }
         }.task(id: text) {
             let source = text
             do {
                 let values = try await worker.runCancellable { check in
-                    let values = try InventoryTargets.read(SNBT.decode(source,check: check),entities: entities,includeEquipment: true,check: check)
-                    return (values,Self.targetNames(values))
+                    let values = try InventoryTargets.read(SNBT.decode(source, check: check), entities: entities, includeEquipment: true, check: check)
+                    return (values, Self.targetNames(values))
                 }
-                guard !Task.isCancelled,text == source else { return }
-                targets = values.0; names = values.1; message = ""
+                guard !Task.isCancelled, text == source else { return }
+                targets = values.0
+                names = values.1
+                message = ""
                 if !targets.contains(where: { $0.id == chosen }) { chosen = targets.first?.id ?? "" }
-            } catch is CancellationError {}
-            catch { if !Task.isCancelled { targets = []; names = [:]; message = error.localizedDescription } }
+            } catch is CancellationError {} catch {
+                if !Task.isCancelled {
+                    targets = []
+                    names = [:]
+                    message = error.localizedDescription
+                }
+            }
         }
     }
-    nonisolated private static func targetNames(_ values: [InventoryTarget]) -> [String:String] {
+    nonisolated private static func targetNames(_ values: [InventoryTarget]) -> [String: String] {
         let labels = values.map { target in
-            (target,(target.owner.hasPrefix("minecraft:") ? ObjectNames.display(target.owner) : target.owner)+(target.equipment ? " · Equipment" : ""))
+            (target, (target.owner.hasPrefix("minecraft:") ? ObjectNames.display(target.owner) : target.owner) + (target.equipment ? " · Equipment" : ""))
         }
-        let counts = Dictionary(grouping: labels,by: { $0.1 }).mapValues { $0.count }
-        return Dictionary(uniqueKeysWithValues: labels.map { target,name in
-            guard counts[name,default: 0] > 1 else { return (target.id,name) }
-            let path = NBTOutline.row(.compound([:]),path: target.equipment ? target.path : target.path+[.key(target.key)]).pathText
-            return (target.id,path+" · "+name)
-        })
+        let counts = Dictionary(grouping: labels, by: { $0.1 }).mapValues { $0.count }
+        return Dictionary(
+            uniqueKeysWithValues: labels.map { target, name in
+                guard counts[name, default: 0] > 1 else { return (target.id, name) }
+                let path = NBTOutline.row(.compound([:]), path: target.equipment ? target.path : target.path + [.key(target.key)]).pathText
+                return (target.id, path + " · " + name)
+            })
     }
     package init(
         text: Binding<String>, entities: Bool, dataVersion: Int, materials: MaterialLibrary?, worker: WorkPool,
         copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil,
-        input: InventoryInputSession? = nil, acceptance: String = InventoryGridPanel.documentAcceptance, properties: NBTPropertiesInputSession? = nil
+        input: InventoryInputSession? = nil, acceptance: String = InventoryGridPanel.documentAcceptance, properties: NBTPropertiesInputSession? = nil,
+        tree: NBTTreeInput? = nil
     ) {
         self._text = text
         self.entities = entities
@@ -78,5 +90,6 @@ package struct InventoryWorkspace: View {
         self.input = input
         self.acceptance = acceptance
         self.properties = properties
+        self.tree = tree
     }
 }

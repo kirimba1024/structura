@@ -1,0 +1,1076 @@
+{
+  "status": "verified",
+  "goal": "доделай план",
+  "classification": "progress",
+  "baseline_source_sha256": "b6a7ab2c76275e0e3f7387b945941b594634277f49a2724508dc902e2eb8d21e",
+  "scope": "CLEAN03 ST4: explicit catalogs for IndividualTemplate Create/Validate/Place and current-owner errors",
+  "requirements": [
+    "Catalog failure never becomes a raw unvalidated block template.",
+    "Known block properties are validated; explicit unknown custom IDs remain supported.",
+    "Create, Validate and Place use the same captured catalog from selected materials.",
+    "A failed current operation preserves prior template, input and source bytes, reports original cause and permits retry.",
+    "Late results and errors cannot publish after a changed editor, workspace, template input or material owner.",
+    "Unchanged entity/item and typed NBT behavior, bounded shared workers, immutable Debug/Release and targeted ASan snapshots."
+  ],
+  "remaining_goal": "Full queue remains active; this block does not close the plan.",
+  "regression_before_fix": {
+    "owner": "Structura dev runner",
+    "command": "test IndividualCatalogWorkflowTests",
+    "status": "failed",
+    "pid": 8164,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T155248.201255Z-d6dec7/debug.xcresult",
+          "-only-testing:StructuraTests/IndividualCatalogWorkflowTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T155248.201255Z-d6dec7/tests.log",
+        "storage": {
+          "free_bytes": 136010543104,
+          "build_bytes": 14890389504,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 8179,
+        "seconds": 23.443,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 1,
+          "passedTests": 0,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertTrue failed",
+              "targetName": "StructuraTests",
+              "testIdentifier": 1,
+              "testIdentifierString": "IndividualCatalogWorkflowTests/testRefusedCatalogKeepsThePreviousTemplateAndReportsItsOriginalCause()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IndividualCatalogWorkflowTests/testRefusedCatalogKeepsThePreviousTemplateAndReportsItsOriginalCause",
+              "testName": "testRefusedCatalogKeepsThePreviousTemplateAndReportsItsOriginalCause()"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T155248.201255Z",
+    "source_sha256": "0d639ca65485ab6e9032953a7a59d6c54873ebd3c5cbbba2d38daa32a7caec5f",
+    "directory": "<PROJECT>/build/dev/runs/20261110T155248.201255Z-d6dec7",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 23.762,
+    "exit_code": 65
+  },
+  "regression_reason": "A refused selected-material catalog still selected a new oak_log template, replaced the old stone template, and reported neither original message nor Issue.",
+  "snapshot": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "source_sha256": "2f79955d977fa6d4f4131a61e3b52dd5816b52e1633b6c09c0c47e2ddfc0c4cb",
+    "files": {
+      "Modules/Engine/Document/Sources/IndividualTemplate.swift": "c4515d31c082613268deb35c2c2da95c2b7cb07edfc26b9802b86a72a7c8e007",
+      "Modules/Features/DataEditing/Composition/IndividualSession.swift": "7b1a14cf0e37d7d38725962bc17d370594d89db6569fa9d4cc7c04db90ece515",
+      "Modules/Shell/Sources/App/ScenePalette.swift": "f355e1e72f5c1bda98e558ea50f4d727fb464dab0fb9e5d3b180389a87b840e8",
+      "Modules/Engine/Document/Tests/IndividualTemplateCatalogTests.swift": "134a1894491b3e057b91c695a88a4d7f508764f6e3097c4ff1e97f5ce7ba3082",
+      "Modules/Shell/Tests/IndividualCatalogWorkflowTests.swift": "92bf476332bb8e305c62f195e95f86b4eda80f9789922e8016bfd806d4d8f488",
+      "Modules/Engine/Document/AGENTS.md": "36d460b36b924c3d340038fa68d417b1814a5ce3de6cd96578aec2c6f92512f3",
+      "Modules/Features/DataEditing/AGENTS.md": "261a10fc1e123da049771af8682dffc8906edf3b3cddbafc4d0ba01539e74dd9",
+      "Modules/Shell/AGENTS.md": "04ffe6900c9115b4c2bbedbc5747c1c2b96d4a8bd050001ebc12a60c9189f27d",
+      "Modules/Shell/Tests/WorkflowQualityTests.swift": "2f6b467884ccaa0b7ef64aa4dbcb6b2eb9c880258f7a017f31f7786eb4930098",
+      "docs/decisions/0536-prepared-catalog-for-individual-templates.md": "d50fd6216e07e28925c5c81281c246028fcb7457a067bbb409a064be5346a75b",
+      "docs/product/data-and-individual.md": "e5268c5808e50f79e1f55f7e7f9bc9d294198ba7d35b2c5700a70d764a6aadfa",
+      "docs/plan.md": "bb6158caf1c8cfda88bb257d53ec21a8780412326c1c47feb3388743ff6582d2",
+      "docs/debt.md": "164320a9ef00ec77797951c8d2a98f66987329ef320b9011c5fbb6ffdaa0219c",
+      "docs/research/2026-11-03-claude-cleanup-and-strength.md": "56639aca0591d5e17d9e9c6852259afadcf0735e8fb25d06f653ffddbbefcbd2",
+      "docs/decisions/README.md": "04c0da87af80cc8d993e83d0cd556aac2c7d08014866459304ee7b2b0a489069",
+      "measurements/README.md": "98730dea24ce04369d6e26bc1961e1aaa5fe0d7237c1943e5af3be1739d01b2a"
+    },
+    "diff": "measurements/individual-catalog-2026-11-10.patch",
+    "diff_sha256": "4c7bf43b4e8396370938eff29efd076ac5a1b9b5e6fa382fe25cd5a0e2940f3d",
+    "diff_bytes": 255981,
+    "qualification": "Exact current diff against HEAD for these paths, including pre-existing worktree changes; not an authorship assertion."
+  },
+  "debug_initial": {
+    "owner": "Structura dev runner",
+    "command": "test IndividualTemplateCatalogTests EntityCreationTests ItemCountLimitsTests InventoryItemCopyTests IndividualCatalogWorkflowTests IndividualWorkflowTests IndividualCountInputTests NBTEditingTests WorkflowQualityTests",
+    "status": "failed",
+    "pid": 8416,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.EntityCreationTests|DocumentTests\\.IndividualTemplateCatalogTests|DocumentTests\\.InventoryItemCopyTests|DocumentTests\\.ItemCountLimitsTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T155731.342269Z-e456f5/package-tests.log",
+        "storage": {
+          "free_bytes": 135831580672,
+          "build_bytes": 14965747712,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 8424,
+        "seconds": 40.412,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 19,
+          "passedTests": 19,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T155731.342269Z-e456f5/debug.xcresult",
+          "-only-testing:StructuraTests/IndividualCatalogWorkflowTests",
+          "-only-testing:StructuraTests/IndividualCountInputTests",
+          "-only-testing:StructuraTests/IndividualWorkflowTests",
+          "-only-testing:StructuraTests/NBTEditingTests",
+          "-only-testing:StructuraTests/WorkflowQualityTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T155731.342269Z-e456f5/tests.log",
+        "storage": {
+          "free_bytes": 135843426304,
+          "build_bytes": 14966960128,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 9038,
+        "seconds": 49.458,
+        "exit_code": 65,
+        "tests": {
+          "result": "unknown",
+          "totalTestCount": 0,
+          "passedTests": 0,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "started_utc": "20261110T155731.342269Z",
+    "source_sha256": "e3fcc5dc4f4d4554a4b26199c4e99d159236df8879ef6312c86dd1189f4b3302",
+    "directory": "<PROJECT>/build/dev/runs/20261110T155731.342269Z-e456f5",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 90.173,
+    "exit_code": 65
+  },
+  "initial_hosted_build_refusal": "New test referenced absent Issue.code. Corrected the test to assert the original failure text exposed to the user; production source unchanged after 19 passed package tests.",
+  "debug_after_test_build_correction": {
+    "owner": "Structura dev runner",
+    "command": "test IndividualTemplateCatalogTests EntityCreationTests ItemCountLimitsTests InventoryItemCopyTests IndividualCatalogWorkflowTests IndividualWorkflowTests IndividualCountInputTests NBTEditingTests WorkflowQualityTests",
+    "status": "failed",
+    "pid": 9239,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.EntityCreationTests|DocumentTests\\.IndividualTemplateCatalogTests|DocumentTests\\.InventoryItemCopyTests|DocumentTests\\.ItemCountLimitsTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T155944.382808Z-15c1e7/package-tests.log",
+        "storage": {
+          "free_bytes": 135856021504,
+          "build_bytes": 14968147968,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 9247,
+        "seconds": 6.383,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 19,
+          "passedTests": 19,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T155944.382808Z-15c1e7/debug.xcresult",
+          "-only-testing:StructuraTests/IndividualCatalogWorkflowTests",
+          "-only-testing:StructuraTests/IndividualCountInputTests",
+          "-only-testing:StructuraTests/IndividualWorkflowTests",
+          "-only-testing:StructuraTests/NBTEditingTests",
+          "-only-testing:StructuraTests/WorkflowQualityTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T155944.382808Z-15c1e7/tests.log",
+        "storage": {
+          "free_bytes": 135855624192,
+          "build_bytes": 14968164352,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 9370,
+        "seconds": 53.982,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 44,
+          "passedTests": 40,
+          "failedTests": 4,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertEqual failed: (\"2\") is not equal to (\"1\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 32,
+              "testIdentifierString": "WorkflowQualityTests/testApplyChoiceSurvivesToolChangesAndCannotChangeDuringAStroke()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkflowQualityTests/testApplyChoiceSurvivesToolChangesAndCannotChangeDuringAStroke",
+              "testName": "testApplyChoiceSurvivesToolChangesAndCannotChangeDuringAStroke()"
+            },
+            {
+              "failureText": "XCTAssertTrue failed",
+              "targetName": "StructuraTests",
+              "testIdentifier": 34,
+              "testIdentifierString": "WorkflowQualityTests/testEnteredPlacementCoordinatesPinThePreviewAndEnterUsesTheApplyChoice()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkflowQualityTests/testEnteredPlacementCoordinatesPinThePreviewAndEnterUsesTheApplyChoice",
+              "testName": "testEnteredPlacementCoordinatesPinThePreviewAndEnterUsesTheApplyChoice()"
+            },
+            {
+              "failureText": "XCTAssertNotNil failed",
+              "targetName": "StructuraTests",
+              "testIdentifier": 39,
+              "testIdentifierString": "WorkflowQualityTests/testInventoryInputSurvivesNavigationAndExplicitPreviewStillWaitsForApply()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkflowQualityTests/testInventoryInputSurvivesNavigationAndExplicitPreviewStillWaitsForApply",
+              "testName": "testInventoryInputSurvivesNavigationAndExplicitPreviewStillWaitsForApply()"
+            },
+            {
+              "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(WorldModel.NBT.int(11))\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 41,
+              "testIdentifierString": "WorkflowQualityTests/testPlaceAcceptsPendingTemplateInventoryWithoutASeparateSetSlot()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkflowQualityTests/testPlaceAcceptsPendingTemplateInventoryWithoutASeparateSetSlot",
+              "testName": "testPlaceAcceptsPendingTemplateInventoryWithoutASeparateSetSlot()"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T155944.382808Z",
+    "source_sha256": "93075a94b424882e14a42c6bc97fe10d13ee673ede4aeb8480cf0d006c6a2442",
+    "directory": "<PROJECT>/build/dev/runs/20261110T155944.382808Z-15c1e7",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 60.681,
+    "exit_code": 65
+  },
+  "workflow_test_conditions": {
+    "production_placement_unchanged": true,
+    "reason": "Four existing tests assumed pre-0412/0483/0489 behavior: counted UI actions as world edits, changed apply mode during a current preview, did not explicitly request NBT preview under Immediate, and expected Place to skip the cursor gesture.",
+    "correction": "Assert worldActions, explicitly call NBT preview with immediately:false, exercise both Preview/Apply and a fresh Immediate placement, and stamp the accepted template before checking NBT and Undo.",
+    "positive_checks_preserved": [
+      "Typed inventory count and custom fields",
+      "Both Preview and Immediate behavior",
+      "Source bytes and one world Undo",
+      "Coordinate pinning and mode-change refusal"
+    ],
+    "event_wait_correction": "After confirmPlacement, wait for PlacementSession confirmation before waitForAction. Template placement performs the ordinary begin/release structure stroke before inspecting pinned-copy NBT.",
+    "undo_preview": "Undo restores the prior placement preview; cancel it explicitly before starting the separate Immediate attempt. The preview mode gate correctly rejects a toggle while that preview remains."
+  },
+  "debug_workflow_conditions": {
+    "owner": "Structura dev runner",
+    "command": "test IndividualTemplateCatalogTests EntityCreationTests ItemCountLimitsTests InventoryItemCopyTests IndividualCatalogWorkflowTests IndividualWorkflowTests IndividualCountInputTests NBTEditingTests WorkflowQualityTests NBTPreviewAcceptanceTests PaintContentWorkflowTests",
+    "status": "failed",
+    "pid": 9536,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.EntityCreationTests|DocumentTests\\.IndividualTemplateCatalogTests|DocumentTests\\.InventoryItemCopyTests|DocumentTests\\.ItemCountLimitsTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T160513.904964Z-25f546/package-tests.log",
+        "storage": {
+          "free_bytes": 135697854464,
+          "build_bytes": 15045603328,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 9544,
+        "seconds": 6.187,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 19,
+          "passedTests": 19,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T160513.904964Z-25f546/debug.xcresult",
+          "-only-testing:StructuraTests/IndividualCatalogWorkflowTests",
+          "-only-testing:StructuraTests/IndividualCountInputTests",
+          "-only-testing:StructuraTests/IndividualWorkflowTests",
+          "-only-testing:StructuraTests/NBTEditingTests",
+          "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+          "-only-testing:StructuraTests/PaintContentWorkflowTests",
+          "-only-testing:StructuraTests/WorkflowQualityTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T160513.904964Z-25f546/tests.log",
+        "storage": {
+          "free_bytes": 135697440768,
+          "build_bytes": 15045619712,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 9665,
+        "seconds": 26.121,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 50,
+          "passedTests": 48,
+          "failedTests": 2,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertNil failed: \"placement(Document.PlacementPlan(contentID: local-id-ae971dbc1278, clipboard: WorldModel.BlockClipboard(dataVersion: 3955, size: SIMD3<Int>(1, 1, 1), palette: [WorldModel.BlockState(name: \"minecraft:glass\", properties: [:])], indices: [0], objects: [], entities: nil, entityScope: nil), origin: WorldModel.BlockPosition(x: 11, y: 1, z: 2), source: nil, sourceEntities: nil, predicate: Voxel.BlockPredicate.any, includeAir: true, repeatCount: 1, step: SIMD3<Int>(0, 0, 0), blocks: true, creatures: true, actionLabel: nil, tail: nil))\"",
+              "targetName": "StructuraTests",
+              "testIdentifier": 40,
+              "testIdentifierString": "WorkflowQualityTests/testEnteredPlacementCoordinatesPinPreviewBeforeApplyAndImmediatePlacement()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkflowQualityTests/testEnteredPlacementCoordinatesPinPreviewBeforeApplyAndImmediatePlacement",
+              "testName": "testEnteredPlacementCoordinatesPinPreviewBeforeApplyAndImmediatePlacement()"
+            },
+            {
+              "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(WorldModel.NBT.int(11))\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 47,
+              "testIdentifierString": "WorkflowQualityTests/testPlaceAcceptsPendingTemplateInventoryWithoutASeparateSetSlot()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkflowQualityTests/testPlaceAcceptsPendingTemplateInventoryWithoutASeparateSetSlot",
+              "testName": "testPlaceAcceptsPendingTemplateInventoryWithoutASeparateSetSlot()"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T160513.904964Z",
+    "source_sha256": "be165734383d3b74c1a7bda10f0adda6603c79e5a4409e175d07b62ac9a077ba",
+    "directory": "<PROJECT>/build/dev/runs/20261110T160513.904964Z-25f546",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 32.619,
+    "exit_code": 65
+  },
+  "debug_confirmation_gate": {
+    "owner": "Structura dev runner",
+    "command": "test IndividualTemplateCatalogTests EntityCreationTests ItemCountLimitsTests InventoryItemCopyTests IndividualCatalogWorkflowTests IndividualWorkflowTests IndividualCountInputTests NBTEditingTests WorkflowQualityTests NBTPreviewAcceptanceTests PaintContentWorkflowTests",
+    "status": "failed",
+    "pid": 9736,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.EntityCreationTests|DocumentTests\\.IndividualTemplateCatalogTests|DocumentTests\\.InventoryItemCopyTests|DocumentTests\\.ItemCountLimitsTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T160712.038609Z-b8ca29/package-tests.log",
+        "storage": {
+          "free_bytes": 135543648256,
+          "build_bytes": 15121223680,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 9744,
+        "seconds": 6.096,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 19,
+          "passedTests": 19,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T160712.038609Z-b8ca29/debug.xcresult",
+          "-only-testing:StructuraTests/IndividualCatalogWorkflowTests",
+          "-only-testing:StructuraTests/IndividualCountInputTests",
+          "-only-testing:StructuraTests/IndividualWorkflowTests",
+          "-only-testing:StructuraTests/NBTEditingTests",
+          "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+          "-only-testing:StructuraTests/PaintContentWorkflowTests",
+          "-only-testing:StructuraTests/WorkflowQualityTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261110T160712.038609Z-b8ca29/tests.log",
+        "storage": {
+          "free_bytes": 135543689216,
+          "build_bytes": 15121240064,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 9865,
+        "seconds": 26.022,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 50,
+          "passedTests": 49,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertTrue failed",
+              "targetName": "StructuraTests",
+              "testIdentifier": 40,
+              "testIdentifierString": "WorkflowQualityTests/testEnteredPlacementCoordinatesPinPreviewBeforeApplyAndImmediatePlacement()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkflowQualityTests/testEnteredPlacementCoordinatesPinPreviewBeforeApplyAndImmediatePlacement",
+              "testName": "testEnteredPlacementCoordinatesPinPreviewBeforeApplyAndImmediatePlacement()"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261110T160712.038609Z",
+    "source_sha256": "6a12ab99828374812303235612bb829b142325e41558114458fcf6f8f97016cf",
+    "directory": "<PROJECT>/build/dev/runs/20261110T160712.038609Z-b8ca29",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 32.434,
+    "exit_code": 65
+  },
+  "lazy_catalog_review": "Catalog API defaults to nil and resolves shared only inside the block branch. Composition passes the optional captured catalog into the existing worker, so unused entity/item paths and nil-material calls do not initialize the shared block catalog on MainActor.",
+  "debug_final": {
+    "owner": "Structura dev runner",
+    "command": "test IndividualTemplateCatalogTests EntityCreationTests ItemCountLimitsTests InventoryItemCopyTests IndividualCatalogWorkflowTests IndividualWorkflowTests IndividualCountInputTests NBTEditingTests WorkflowQualityTests NBTPreviewAcceptanceTests PaintContentWorkflowTests",
+    "status": "passed",
+    "pid": 9926,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.EntityCreationTests|DocumentTests\\.IndividualTemplateCatalogTests|DocumentTests\\.InventoryItemCopyTests|DocumentTests\\.ItemCountLimitsTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T160926.394018Z-66854d/package-tests.log",
+        "storage": {
+          "free_bytes": 135388524544,
+          "build_bytes": 15197261824,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 9934,
+        "seconds": 35.787,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 19,
+          "passedTests": 19,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T160926.394018Z-66854d/debug.xcresult",
+          "-only-testing:StructuraTests/IndividualCatalogWorkflowTests",
+          "-only-testing:StructuraTests/IndividualCountInputTests",
+          "-only-testing:StructuraTests/IndividualWorkflowTests",
+          "-only-testing:StructuraTests/NBTEditingTests",
+          "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+          "-only-testing:StructuraTests/PaintContentWorkflowTests",
+          "-only-testing:StructuraTests/WorkflowQualityTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T160926.394018Z-66854d/tests.log",
+        "storage": {
+          "free_bytes": 135383965696,
+          "build_bytes": 15197663232,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 10542,
+        "seconds": 71.462,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 50,
+          "passedTests": 50,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T160926.394018Z-66854d/debug.xcresult"
+      }
+    ],
+    "started_utc": "20261110T160926.394018Z",
+    "source_sha256": "2f79955d977fa6d4f4131a61e3b52dd5816b52e1633b6c09c0c47e2ddfc0c4cb",
+    "directory": "<PROJECT>/build/dev/runs/20261110T160926.394018Z-66854d",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 107.558,
+    "exit_code": 0
+  },
+  "review": {
+    "local_links_checked": 948,
+    "broken_links": [],
+    "source_comments_added": false,
+    "external_dependencies_added": false,
+    "downloaded_files": false,
+    "source_worlds_written": false,
+    "diff_check": "passed"
+  },
+  "release": {
+    "owner": "Structura dev runner",
+    "command": "test IndividualTemplateCatalogTests EntityCreationTests ItemCountLimitsTests InventoryItemCopyTests IndividualCatalogWorkflowTests IndividualWorkflowTests IndividualCountInputTests NBTEditingTests WorkflowQualityTests NBTPreviewAcceptanceTests PaintContentWorkflowTests --configuration Release",
+    "status": "passed",
+    "pid": 10716,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "DocumentTests\\.EntityCreationTests|DocumentTests\\.IndividualTemplateCatalogTests|DocumentTests\\.InventoryItemCopyTests|DocumentTests\\.ItemCountLimitsTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T161148.217749Z-84796c/package-tests.log",
+        "storage": {
+          "free_bytes": 135465725952,
+          "build_bytes": 15122923520,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 10724,
+        "seconds": 128.287,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 19,
+          "passedTests": 19,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T161148.217749Z-84796c/release.xcresult",
+          "-only-testing:StructuraTests/IndividualCatalogWorkflowTests",
+          "-only-testing:StructuraTests/IndividualCountInputTests",
+          "-only-testing:StructuraTests/IndividualWorkflowTests",
+          "-only-testing:StructuraTests/NBTEditingTests",
+          "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+          "-only-testing:StructuraTests/PaintContentWorkflowTests",
+          "-only-testing:StructuraTests/WorkflowQualityTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T161148.217749Z-84796c/tests.log",
+        "storage": {
+          "free_bytes": 135461167104,
+          "build_bytes": 15123456000,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 11241,
+        "seconds": 255.091,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 50,
+          "passedTests": 50,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T161148.217749Z-84796c/release.xcresult"
+      }
+    ],
+    "started_utc": "20261110T161148.217749Z",
+    "source_sha256": "2f79955d977fa6d4f4131a61e3b52dd5816b52e1633b6c09c0c47e2ddfc0c4cb",
+    "directory": "<PROJECT>/build/dev/runs/20261110T161148.217749Z-84796c",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 383.746,
+    "exit_code": 0
+  },
+  "asan": {
+    "owner": "Structura dev runner",
+    "command": "test IndividualTemplateCatalogTests IndividualCatalogWorkflowTests WorkflowQualityTests --asan",
+    "status": "passed",
+    "pid": 11375,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests\\.IndividualTemplateCatalogTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T161837.869918Z-4e0fe2/package-tests.log",
+        "storage": {
+          "free_bytes": 135456362496,
+          "build_bytes": 15124033536,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 11383,
+        "seconds": 45.383,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 4,
+          "passedTests": 4,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T161837.869918Z-4e0fe2/debug-asan.xcresult",
+          "-only-testing:StructuraTests/IndividualCatalogWorkflowTests",
+          "-only-testing:StructuraTests/WorkflowQualityTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T161837.869918Z-4e0fe2/tests.log",
+        "storage": {
+          "free_bytes": 135409713152,
+          "build_bytes": 15125610496,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 11961,
+        "seconds": 50.354,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 17,
+          "passedTests": 17,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T161837.869918Z-4e0fe2/debug-asan.xcresult"
+      }
+    ],
+    "started_utc": "20261110T161837.869918Z",
+    "source_sha256": "2f79955d977fa6d4f4131a61e3b52dd5816b52e1633b6c09c0c47e2ddfc0c4cb",
+    "directory": "<PROJECT>/build/dev/runs/20261110T161837.869918Z-4e0fe2",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 96.097,
+    "exit_code": 0
+  },
+  "verified_current_sources": {
+    "debug_final": {
+      "source_sha256": "2f79955d977fa6d4f4131a61e3b52dd5816b52e1633b6c09c0c47e2ddfc0c4cb",
+      "sources_unchanged": true,
+      "run": "<PROJECT>/build/dev/runs/20261110T160926.394018Z-66854d",
+      "status": "passed",
+      "passed": 69
+    },
+    "release": {
+      "source_sha256": "2f79955d977fa6d4f4131a61e3b52dd5816b52e1633b6c09c0c47e2ddfc0c4cb",
+      "sources_unchanged": true,
+      "run": "<PROJECT>/build/dev/runs/20261110T161148.217749Z-84796c",
+      "status": "passed",
+      "passed": 69
+    },
+    "asan": {
+      "source_sha256": "2f79955d977fa6d4f4131a61e3b52dd5816b52e1633b6c09c0c47e2ddfc0c4cb",
+      "sources_unchanged": true,
+      "run": "<PROJECT>/build/dev/runs/20261110T161837.869918Z-4e0fe2",
+      "status": "passed",
+      "passed": 21
+    }
+  },
+  "outcomes": [
+    "Block templates resolve their explicit catalog; catalog failures and invalid known properties no longer fall back to unvalidated states.",
+    "Unknown custom block IDs preserve their properties and typed NBT. Entity/item paths do not consume unused block-catalog data.",
+    "Create/Validate/Place and Paint capture the selected resources. Current refusals preserve input and prior templates, retain original causes in Issues and allow retry.",
+    "Late acceptance checks material identity, including equal fingerprints for different failed catalogs; existing editor/navigation/input/placement-owner gates remain.",
+    "Related workflow checks use the accepted Paint/Preview/Immediate behavior and event ownership while retaining typed data, coordinate pinning and one-world-action Undo controls."
+  ],
+  "limits": [
+    "Only the two catalog-swallowing sites in IndividualTemplate and their consumers are closed by this block; other CLEAN03/lifetime/K3/K5 work remains open.",
+    "No new game-version or mod-resource support is claimed.",
+    "No input-to-present, performance, memory or energy improvement was measured.",
+    "Full authorized plan remains active in docs/plan.md."
+  ],
+  "quick": {
+    "owner": "Structura dev runner",
+    "command": "check --quick",
+    "status": "passed",
+    "pid": 12122,
+    "steps": [
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T162108.033635Z-1a6ca6/repository-policy.log",
+        "pid": 12129,
+        "seconds": 0.032,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "source-format",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T162108.033635Z-1a6ca6/source-format.log",
+        "pid": 12131,
+        "seconds": 27.772,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T162108.033635Z-1a6ca6/architecture.log",
+        "pid": 13569,
+        "seconds": 6.788,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T162108.033635Z-1a6ca6/module-map.log",
+        "pid": 13570,
+        "seconds": 0.143,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T162108.033635Z-1a6ca6/tool-tests.log",
+        "pid": 13571,
+        "seconds": 17.539,
+        "exit_code": 0,
+        "tests": null
+      }
+    ],
+    "started_utc": "20261110T162108.033635Z",
+    "source_sha256": "2f79955d977fa6d4f4131a61e3b52dd5816b52e1633b6c09c0c47e2ddfc0c4cb",
+    "directory": "<PROJECT>/build/dev/runs/20261110T162108.033635Z-1a6ca6",
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "sources_unchanged": true,
+    "seconds": 52.477,
+    "exit_code": 0
+  },
+  "workflow_final_failure_locations": [
+    {
+      "test": "WorkflowQualityTests.testEnteredPlacementCoordinatesPinPreviewBeforeApplyAndImmediatePlacement()",
+      "message": "XCTAssertTrue failed",
+      "location": "file://<PROJECT>/Modules/Shell/Tests/WorkflowQualityTests.swift#EndingLineNumber=110&StartingLineNumber=110"
+    },
+    {
+      "test": "WorkflowQualityTests.testEnteredPlacementCoordinatesPinPreviewBeforeApplyAndImmediatePlacement()",
+      "message": "XCTAssertNil failed: \"placement(Document.PlacementPlan(contentID: local-id-8c013b433ddc, clipboard: WorldModel.BlockClipboard(dataVersion: 3955, size: SIMD3<Int>(1, 1, 1), palette: [Wor",
+      "location": "file://<PROJECT>/Modules/Shell/Tests/WorkflowQualityTests.swift#EndingLineNumber=117&StartingLineNumber=117"
+    },
+    {
+      "test": "WorkflowQualityTests.testEnteredPlacementCoordinatesPinPreviewBeforeApplyAndImmediatePlacement()",
+      "message": "XCTAssertEqual failed: (\"Optional(\"minecraft:air\")\") is not equal to (\"Optional(\"minecraft:glass\")\")",
+      "location": "file://<PROJECT>/Modules/Shell/Tests/WorkflowQualityTests.swift#EndingLineNumber=120&StartingLineNumber=120"
+    }
+  ],
+  "checks_completed": {
+    "debug": {
+      "package": 19,
+      "hosted": 50,
+      "skipped": 0
+    },
+    "release": {
+      "package": 19,
+      "hosted": 50,
+      "skipped": 0
+    },
+    "asan": {
+      "package": 4,
+      "hosted": 17,
+      "skipped": 0
+    },
+    "quick": "passed",
+    "source_sha256": "2f79955d977fa6d4f4131a61e3b52dd5816b52e1633b6c09c0c47e2ddfc0c4cb",
+    "source_snapshots_match": true
+  },
+  "goal_progress": {
+    "classification": "progress",
+    "full_goal_status": "active",
+    "completed_block": "CLEAN03 ST4: prepared catalog for IndividualTemplate and current resource-owner acceptance in Create/Validate/Place/Paint",
+    "remaining": "Other CLEAN03 failure/wait consumers, remaining RegionEdit variants, document lifetime and all other open authorized plan items."
+  },
+  "retained": {
+    "diff_bytes": 255981,
+    "free_GiB": 126.27,
+    "build_GiB": 13.88,
+    "failed_xcresults_removed_after_compact_extraction": [
+      "build/dev/runs/20261110T160712.038609Z-b8ca29/debug.xcresult"
+    ],
+    "successful_xcresults": "Removed by runner after compact summaries.",
+    "temporary_worlds": "Only test fixtures; test defers remove them. User source worlds were not written.",
+    "additional_source_trees_or_caches_created": false
+  }
+}

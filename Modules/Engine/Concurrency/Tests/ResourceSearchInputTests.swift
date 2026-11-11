@@ -1,4 +1,5 @@
 import XCTest
+
 @testable import Concurrency
 
 final class ResourceSearchInputTests: XCTestCase {
@@ -14,10 +15,10 @@ final class ResourceSearchInputTests: XCTestCase {
     func testChosenIdentifierAndClearAreImmediateAndBecomeTheNewInputBaseline() {
         var input = ResourceSearchInput()
         XCTAssertFalse(input.receive("stone"))
-        XCTAssertFalse(input.receive("minecraft:stone",typing: false))
+        XCTAssertFalse(input.receive("minecraft:stone", typing: false))
         XCTAssertFalse(input.receive("minecraft:stone"))
         XCTAssertTrue(input.receive("dirt"))
-        XCTAssertFalse(input.receive("",typing: false))
+        XCTAssertFalse(input.receive("", typing: false))
         XCTAssertFalse(input.receive(""))
         XCTAssertTrue(input.receive("sand"))
     }
@@ -25,9 +26,9 @@ final class ResourceSearchInputTests: XCTestCase {
     func testTabOrGroupChangeBypassesTheOldQueryDelayWhileLaterTypingStillWaits() {
         var input = ResourceSearchInput()
         _ = input.receive("stone")
-        XCTAssertFalse(input.receive("sheep",typing: false))
+        XCTAssertFalse(input.receive("sheep", typing: false))
         XCTAssertTrue(input.receive("cow"))
-        XCTAssertFalse(input.receive("cow",typing: false))
+        XCTAssertFalse(input.receive("cow", typing: false))
         XCTAssertTrue(input.receive("pig"))
     }
 }

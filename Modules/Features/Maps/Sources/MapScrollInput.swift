@@ -65,11 +65,19 @@ package struct MapScrollInput: NSViewRepresentable {
             super.viewDidMoveToWindow()
             detach()
             guard window != nil else { return }
-            monitor = NSEvent.addLocalMonitorForEvents(matching: [.scrollWheel, .leftMouseDown, .leftMouseDragged, .leftMouseUp]) { [weak self] event in
+            monitor = NSEvent.addLocalMonitorForEvents(matching: [.scrollWheel, .magnify, .leftMouseDown, .leftMouseDragged, .leftMouseUp]) {
+                [weak self] event in
                 guard let self, enabled, !isHiddenOrHasHiddenAncestor, let window, event.window === window,
                     window.isKeyWindow, window.attachedSheet == nil
                 else { return event }
                 let point = convert(event.locationInWindow, from: nil)
+                if event.type == .magnify {
+                    guard accepts(CGPoint(x: point.x - bounds.minX, y: point.y - bounds.minY)) else { return event }
+                    if let motion = MapInteraction.magnify(Double(event.magnification)) {
+                        receive?(motion, CGPoint(x: point.x - bounds.minX, y: point.y - bounds.minY), bounds.size)
+                    }
+                    return nil
+                }
                 if event.type != .scrollWheel {
                     mouseEvent(event, at: CGPoint(x: point.x - bounds.minX, y: point.y - bounds.minY))
                     return event

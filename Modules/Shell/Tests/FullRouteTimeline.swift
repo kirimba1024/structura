@@ -26,6 +26,7 @@ struct FullRouteTimelineResult: Codable, Sendable {
     let slotLimitedDeadlines: Int
     let schedulingMissedDeadlines: Int
     let maximumPendingFrames: Int
+    let readinessProbeIntervalMilliseconds: Double
     let readinessProbeMilliseconds: Double
     let receipts: [FullRouteReceipt]
 }
@@ -47,6 +48,7 @@ struct FullRouteTimelineResult: Codable, Sendable {
         var maximumPending = 0
         var lastLoop = started
         var lastProbe = started
+        let probeInterval = 0.02
         var probeMilliseconds = 0.0
         var receipts: [FullRouteReceipt] = []
         var waitingReceipt: Int?
@@ -88,7 +90,7 @@ struct FullRouteTimelineResult: Codable, Sendable {
                             readyObservedAt: changed ? nil : action.returnedAt))
                     waitingReceipt = receipts.count - 1
                 }
-                if let index = waitingReceipt, receipts[index].readyObservedAt == nil, now - lastProbe >= 0.1 {
+                if let index = waitingReceipt, receipts[index].readyObservedAt == nil, now - lastProbe >= probeInterval {
                     let before = ProcessInfo.processInfo.systemUptime
                     let ready = try await graphics.exactReady(revision: receipts[index].revision)
                     let sampled = ProcessInfo.processInfo.systemUptime
@@ -147,7 +149,7 @@ struct FullRouteTimelineResult: Codable, Sendable {
         return FullRouteTimelineResult(
             startedAt: started, windowEndedAt: ended, drainedAt: ProcessInfo.processInfo.systemUptime,
             requestedDeadlines: deadlines, slotLimitedDeadlines: limited, schedulingMissedDeadlines: schedulingMissed, maximumPendingFrames: maximumPending,
-            readinessProbeMilliseconds: probeMilliseconds, receipts: receipts)
+            readinessProbeIntervalMilliseconds: probeInterval * 1000, readinessProbeMilliseconds: probeMilliseconds, receipts: receipts)
     }
 }
 

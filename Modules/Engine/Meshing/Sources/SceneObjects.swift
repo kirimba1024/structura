@@ -1,9 +1,9 @@
-import Voxel
-import Minecraft
-import Formats
 import Assets
-import WorldModel
+import Formats
 import Foundation
+import Minecraft
+import Voxel
+import WorldModel
 
 package struct SceneObjects: Sendable {
     package static let faceLimit = 4096
@@ -17,19 +17,22 @@ package struct SceneObjects: Sendable {
         }
     }
 
-    package static func build(_ entities: [WorldEntity],materials: MaterialLibrary) throws -> Self? {
-        guard let models = materials.objects,let first = entities.first,let point = try? EntityTree.block(first.data) else { return nil }
-        let origin = BlockPosition(x: point.column.x*16,y: 0,z: point.column.z*16)
+    package static func build(_ entities: [WorldEntity], materials: MaterialLibrary) throws -> Self? {
+        guard let models = materials.objects, let first = entities.first, let point = try? EntityTree.block(first.data) else { return nil }
+        let origin = BlockPosition(x: point.column.x * 16, y: 0, z: point.column.z * 16)
         var quads: [ObjectQuad] = []
         for entity in entities.prefix(16) {
             try Task.checkCancellation()
             let address = try EntityTree.block(entity.data).column
-            let column = ChunkColumn(address: address,dataVersion: MinecraftTarget.dataVersion,sections: [:],sourceBytes: 0,fingerprint: 0,entities: [entity])
-            let packet = try ObjectMesher(library: models,materials: materials).attach(to: TerrainPacket(address: address,opaque: [],translucent: [],minimumY: 0,maximumY: 0,sourceFingerprint: 0,approximateStates: []),column: column)
-            let offset = SIMD3<Float>(Float(address.x*16-origin.x),0,Float(address.z*16-origin.z))
+            let column = ChunkColumn(
+                address: address, dataVersion: MinecraftTarget.dataVersion, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [entity])
+            let packet = try ObjectMesher(library: models, materials: materials).attach(
+                to: TerrainPacket(address: address, opaque: [], translucent: [], minimumY: 0, maximumY: 0, sourceFingerprint: 0, approximateStates: []),
+                column: column)
+            let offset = SIMD3<Float>(Float(address.x * 16 - origin.x), 0, Float(address.z * 16 - origin.z))
             quads += packet.objects.map { $0.translated(offset) }
         }
-        return Self(origin: origin,quads: quads)
+        return Self(origin: origin, quads: quads)
     }
     package init(origin: BlockPosition, quads: [ObjectQuad]) {
         self.origin = origin

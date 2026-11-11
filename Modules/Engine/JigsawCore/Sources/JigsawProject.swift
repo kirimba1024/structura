@@ -95,6 +95,7 @@ package struct JigsawProject: Codable, Equatable, Sendable {
     package var extraResources: [String: Data] = [:]
     package var extras: [String: JigsawJSON] = [:]
     package var packMetadata: [String: JigsawJSON]?
+    package var assembly: JigsawAssembly?
 
     package init(id: String = "my_structures:main", description: String = "Jigsaw structures created with Structura") {
         self.id = id
@@ -154,6 +155,7 @@ package struct JigsawProject: Codable, Equatable, Sendable {
             try check()
             try result.put(JigsawPart(id: part.id, template: part.template, check: check))
         }
+        try result.assembly?.verified(in: result)
         return result
     }
 
@@ -279,6 +281,8 @@ package struct JigsawProject: Codable, Equatable, Sendable {
         let failures = findings().filter { $0.severity == "error" }
         guard failures.isEmpty else { throw WorldError.invalid(failures.prefix(8).map { $0.location + ": " + $0.message }.joined(separator: "\n")) }
         var output = extraResources
+        var assemblies = try output.removeValue(forKey: "structura-assembly.json").map(JigsawPackImport.preparedAssemblies) ?? [:]
+        if let assembly { assemblies[id] = assembly }
         func add(_ path: String, _ value: Data) throws {
             guard output[path] == nil else { throw WorldError.invalid("Duplicate export path: " + path) }
             output[path] = value
@@ -289,6 +293,11 @@ package struct JigsawProject: Codable, Equatable, Sendable {
         if pack["description"] == nil || pack["description"]?.text != nil { pack["description"] = .string(description) }
         metadata["pack"] = .object(pack)
         try add("pack.mcmeta", JigsawJSON.object(metadata).data())
+        if !assemblies.isEmpty {
+            let data = try JSONEncoder().encode(assemblies)
+            guard data.count <= 16 << 20 else { throw WorldError.invalid("The prepared assemblies exceed 16 MiB") }
+            try add("structura-assembly.json", data)
+        }
         for part in parts {
             try check()
             let template = try part.template.starts(with: [0x1f, 0x8b]) ? part.template : Deflater.encode(part.template, gzip: true)

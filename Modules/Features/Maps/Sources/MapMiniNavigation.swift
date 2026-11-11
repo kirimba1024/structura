@@ -5,12 +5,12 @@ import Minecraft
 import simd
 
 extension MapSession {
-    package func miniSpan(_ projection: MapProjection, frame: MapFrame? = nil) -> Double {
+    package func miniSpan(_ projection: OrthographicProjection, frame: MapFrame? = nil) -> Double {
         let initial = projection == .top && isStructureMap ? frame?.region.span : nil
         return boundedSpan(miniSpans[projection] ?? initial ?? 192, projection: projection, mini: true)
     }
 
-    package func miniRegion(at position: SIMD3<Double>, projection: MapProjection, size: CGSize, frame: MapFrame? = nil) -> MapViewRegion {
+    package func miniRegion(at position: SIMD3<Double>, projection: OrthographicProjection, size: CGSize, frame: MapFrame? = nil) -> MapViewRegion {
         let aspect = Double(size.height / max(1, size.width))
         let span = miniSpan(projection, frame: frame)
         if let center = miniCenters[projection] {
@@ -29,7 +29,7 @@ extension MapSession {
     }
 
     package func zoomedMiniRegion(
-        at position: SIMD3<Double>, projection: MapProjection, size: CGSize, by scale: Double, at anchor: SIMD2<Double>, frame: MapFrame?
+        at position: SIMD3<Double>, projection: OrthographicProjection, size: CGSize, by scale: Double, at anchor: SIMD2<Double>, frame: MapFrame?
     ) -> MapViewRegion {
         let region = miniRegion(at: position, projection: projection, size: size, frame: frame)
         guard scale.isFinite, scale > 0, scale != 1 else { return region }
@@ -37,7 +37,7 @@ extension MapSession {
     }
 
     package func navigateMini(
-        _ motion: MapScrollMotion, at position: SIMD3<Double>, projection: MapProjection, size: CGSize, anchor: SIMD2<Double>, frame: MapFrame?
+        _ motion: MapScrollMotion, at position: SIMD3<Double>, projection: OrthographicProjection, size: CGSize, anchor: SIMD2<Double>, frame: MapFrame?
     ) {
         guard MapInteraction.valid(point: CGPoint(x: anchor.x, y: anchor.y), size: size),
             (0...1).contains(anchor.x), (0...1).contains(anchor.y)

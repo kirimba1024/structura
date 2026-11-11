@@ -1,0 +1,50 @@
+{
+  "date": "2026-11-07",
+  "change": "Select triple-click frames the successfully picked target; hover preview grows from 52 to 80 pt.",
+  "head": "137c71247df777094a1aa709912a6df470cf9b52",
+  "command": "./dev test ViewportSelectionClickTests WorkspaceToolDockTests/testHoverPictureStaysCenteredBelowItsCaptionWhenNamesAndPropertiesChange",
+  "pid": 68661,
+  "mode": "headless/offscreen",
+  "result": "passed",
+  "source_sha256": "d0b481f166c399f94d8c45e5c803be42ef9779b9f1f60471f98e8406e4c0095a",
+  "files_sha256": {
+    "Modules/Features/Editing/Sources/EditingSelection.swift": "d7942734f5019de6aba663f42972d86340c3948639a3dabaf91dbd1eb1074ee1",
+    "Modules/Features/DataEditing/Composition/ScenePlayerSession.swift": "3f3b670f1ba80a65b1ce5511391d71541ac3d7818db0b65323a64f5c00c4ebce",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "8638917d82b8969b9db6f720387230fc0602a5380af6503726564e836d19b2f5",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "b6d57eaa916f7d4d07042695bd28fdfcf5b5325221e75cb3f591e279a4cc04e8",
+    "Modules/Features/Inspection/Composition/TargetMiniInspector.swift": "932fadcb578b4c771c205d4035025ab7f116ac2d8a91833150336339ea9372cf",
+    "Modules/Shell/Sources/App/WorkspaceSheets.swift": "f013b9a2d25ee4d3728881f27ae2a2162144da84db34f00a1e3b1ced09390373",
+    "Modules/Features/Editing/Composition/PointerTools.swift": "3d23221f4f44be217e76108007c01aa46381cea9e6df3d8dd678d5a5301b819e",
+    "Modules/Shell/Tests/ViewportSelectionClickTests.swift": "1c57223d1337f9b307cff9f437b150c2222f3109c348a01471e4880b9e79e0e6"
+  },
+  "hover_layout_test_sha256": "22bd4efeb8481cfc06364767bdea9b60d13b2d252f9f509dedfe180e5bc5b127",
+  "log": "<PROJECT>/build/dev/runs/20261107T100153.950471Z-d1a1fe/tests.log",
+  "run_report": "build/dev/runs/20261107T100153.950471Z-d1a1fe/run.json",
+  "tests": {
+    "result": "Passed",
+    "totalTestCount": 5,
+    "passedTests": 5,
+    "failedTests": 0,
+    "skippedTests": 0,
+    "testFailures": []
+  },
+  "regression_suites_passed": [
+    "SelectionFlowTests",
+    "ScenePlayerSelectionTests",
+    "SelectionHandlePriorityTests"
+  ],
+  "prior_test_issue": "The Shift/drag test crashed in the Swift concurrency task allocator at shutdown; its camera and bounds now use the existing AsyncTestCheckpoint. Assertions are retained.",
+  "quick": {
+    "command": "./dev check --quick",
+    "pid": 69394,
+    "result": "failed",
+    "reason": "Existing Modules/Package.swift fails swift-format; this change does not edit the manifest.",
+    "report": "build/dev/runs/20261107T100327.276597Z-a75c73/run.json"
+  },
+  "static_checks": {
+    "changed_swift_format": "passed",
+    "diff_whitespace": "passed",
+    "architecture": "passed: 747 Swift files, 0 cyclic groups",
+    "module_map": "passed"
+  }
+}

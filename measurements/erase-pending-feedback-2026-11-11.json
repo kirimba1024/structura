@@ -84,9 +84,113 @@
     ]
   },
   "publication": {
-    "status": "ready_to_push",
+    "status": "pushed",
     "source_copy": false,
-    "source_sha256": "78454f5a1b5b852552f3e4e85156858a2c7b22a372d83afd20b4e59bfecf96a2"
+    "source_sha256": "78454f5a1b5b852552f3e4e85156858a2c7b22a372d83afd20b4e59bfecf96a2",
+    "commit": "ef10d49c0f7ba6067ce1db3fed2c8424e38caaa7",
+    "remote_confirmed": "ef10d49c0f7ba6067ce1db3fed2c8424e38caaa7",
+    "remote_branch": "origin/main",
+    "pre_push": {
+      "command": "verify-head ef10d49c0f7ba6067ce1db3fed2c8424e38caaa7 --quick",
+      "status": "passed",
+      "seconds": 16.77,
+      "source_sha256": "78454f5a1b5b852552f3e4e85156858a2c7b22a372d83afd20b4e59bfecf96a2",
+      "directory": "<PROJECT>/build/dev/runs/20261110T232955.497082Z-b4d265",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "head-repository-policy",
+          "status": "passed",
+          "seconds": 0.03,
+          "log": "<PROJECT>/build/dev/runs/20261110T232955.497082Z-b4d265/head-repository-policy.log",
+          "tests": null
+        },
+        {
+          "name": "head-swift-format",
+          "status": "passed",
+          "seconds": 0.038,
+          "log": "<PROJECT>/build/dev/runs/20261110T232955.497082Z-b4d265/head-swift-format.log",
+          "tests": null
+        },
+        {
+          "name": "head-architecture",
+          "status": "passed",
+          "seconds": 6.18,
+          "log": "<PROJECT>/build/dev/runs/20261110T232955.497082Z-b4d265/head-architecture.log",
+          "tests": null
+        },
+        {
+          "name": "head-module-map",
+          "status": "passed",
+          "seconds": 0.119,
+          "log": "<PROJECT>/build/dev/runs/20261110T232955.497082Z-b4d265/head-module-map.log",
+          "tests": null
+        },
+        {
+          "name": "head-tool-tests",
+          "status": "passed",
+          "seconds": 10.154,
+          "log": "<PROJECT>/build/dev/runs/20261110T232955.497082Z-b4d265/head-tool-tests.log",
+          "tests": null
+        }
+      ]
+    },
+    "pre_commit": {
+      "command": "check --quick",
+      "status": "passed",
+      "seconds": 17.734,
+      "source_sha256": "78454f5a1b5b852552f3e4e85156858a2c7b22a372d83afd20b4e59bfecf96a2",
+      "directory": "<PROJECT>/build/dev/runs/20261110T232901.126681Z-dabf23",
+      "pid": 74239,
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "seconds": 0.075,
+          "log": "<PROJECT>/build/dev/runs/20261110T232901.126681Z-dabf23/repository-policy.log",
+          "tests": null
+        },
+        {
+          "name": "swift-format",
+          "status": "passed",
+          "seconds": 0.201,
+          "log": "<PROJECT>/build/dev/runs/20261110T232901.126681Z-dabf23/swift-format.log",
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "seconds": 6.065,
+          "log": "<PROJECT>/build/dev/runs/20261110T232901.126681Z-dabf23/architecture.log",
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "seconds": 0.124,
+          "log": "<PROJECT>/build/dev/runs/20261110T232901.126681Z-dabf23/module-map.log",
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "seconds": 11.097,
+          "log": "<PROJECT>/build/dev/runs/20261110T232901.126681Z-dabf23/tool-tests.log",
+          "tests": null
+        }
+      ]
+    },
+    "working_tree_restoration": {
+      "restored_paths": 3662,
+      "source_sha256": "4673e55d7844317e4822de2c258f6d70f07fefe9fa444202ed25628ce892701c",
+      "exact_match": true
+    },
+    "own_stash_removed": true,
+    "commits": [
+      "34d3fc42",
+      "ef10d49c0f7ba6067ce1db3fed2c8424e38caaa7"
+    ]
   },
   "results": [
     "15 hosted tests passed with zero skips on the exact scoped source.",

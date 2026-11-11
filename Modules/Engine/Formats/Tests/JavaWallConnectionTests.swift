@@ -38,7 +38,8 @@ final class JavaWallConnectionTests: XCTestCase {
         let catalog = try BlockCatalog.shared.get()
         for version in [3700, 3837, 3955] {
             let schema = try JavaBlockRegistry.schema(dataVersion: version)
-            let walls = catalog.blocks.keys.filter { $0.hasSuffix("_wall") && schema.definitions?[$0] != nil && (version == 3955 || !$0.contains("tuff")) }.sorted()
+            let walls = catalog.blocks.keys.filter { $0.hasSuffix("_wall") && schema.definitions?[$0] != nil && (version == 3955 || !$0.contains("tuff")) }
+                .sorted()
             XCTAssertEqual(walls.count, version == 3955 ? 25 : 22)
             for name in walls {
                 let wall = try BlockCatalog.resolve(name)
@@ -52,7 +53,8 @@ final class JavaWallConnectionTests: XCTestCase {
                         XCTAssertFalse(try JavaHorizontalConnections.connects(wall, to: BlockCatalog.resolve(support), direction: side, dataVersion: version))
                     }
                     let gate = try BlockCatalog.resolve("oak_fence_gate[facing=north]")
-                    XCTAssertEqual(try JavaHorizontalConnections.connects(wall, to: gate, direction: side, dataVersion: version), side == .east || side == .west)
+                    XCTAssertEqual(
+                        try JavaHorizontalConnections.connects(wall, to: gate, direction: side, dataVersion: version), side == .east || side == .west)
                 }
             }
         }
@@ -60,13 +62,16 @@ final class JavaWallConnectionTests: XCTestCase {
 
     func testExplicitWallSidesPostAndWaterSurviveWhileUnknownShapesRefuse() throws {
         let wall = try BlockCatalog.resolve("cobblestone_wall[north=low,up=true,waterlogged=true]")
-        let actual = try JavaHorizontalConnections.wallState(wall, above: BlockCatalog.resolve("stone"), connections: [.north, .south], preserving: ["north", "up"], dataVersion: 3955)
+        let actual = try JavaHorizontalConnections.wallState(
+            wall, above: BlockCatalog.resolve("stone"), connections: [.north, .south], preserving: ["north", "up"], dataVersion: 3955)
         XCTAssertEqual(actual.properties["north"], "low")
         XCTAssertEqual(actual.properties["south"], "tall")
         XCTAssertEqual(actual.properties["up"], "true")
         XCTAssertEqual(actual.properties["waterlogged"], "true")
-        for above in [BlockState(name: "test:stone", properties: [:]), try BlockCatalog.resolve("shulker_box"), try BlockCatalog.resolve("bamboo"),
-            try BlockCatalog.resolve("pointed_dripstone"), BlockState.omitted] {
+        for above in [
+            BlockState(name: "test:stone", properties: [:]), try BlockCatalog.resolve("shulker_box"), try BlockCatalog.resolve("bamboo"),
+            try BlockCatalog.resolve("pointed_dripstone"), BlockState.omitted,
+        ] {
             XCTAssertThrowsError(try JavaHorizontalConnections.wallState(wall, above: above, connections: [.north], dataVersion: 3955))
         }
         XCTAssertThrowsError(try JavaHorizontalConnections.wallState(wall, above: .air, connections: [], dataVersion: 9999))

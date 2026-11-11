@@ -35,17 +35,20 @@ final class HorizontalConnectionSaveTests: XCTestCase {
     private func stairFixture(version: Int = 3955) throws -> SaveWorldFixture {
         let fixture = try fixture(version: version)
         let original = try XCTUnwrap(AnvilReader(world: fixture.world).read(support)?.sections[0])
-        var palette = original.palette, indices = (0..<4096).map { original.indices[$0] }
+        var palette = original.palette
+        var indices = (0..<4096).map { original.indices[$0] }
         let front = BlockPosition(x: 512, y: 0, z: 3)
         indices[front.index] = UInt16(palette.count)
         palette.append(try BlockCatalog.resolve("brick_stairs[facing=north]"))
         let page = SectionPage(y: 0, palette: palette, indices: indices)
         var root = try SaveWorldFixture.fields(fixture.root(support))
-        root["sections"] = .list(type: 10, try XCTUnwrap(root["sections"]?.items).map { item in
-            var section = try SaveWorldFixture.fields(item)
-            if section["Y"]?.integer == 0 { section["block_states"] = AnvilWriter.blockStates(page) }
-            return .compound(section)
-        })
+        root["sections"] = .list(
+            type: 10,
+            try XCTUnwrap(root["sections"]?.items).map { item in
+                var section = try SaveWorldFixture.fields(item)
+                if section["Y"]?.integer == 0 { section["block_states"] = AnvilWriter.blockStates(page) }
+                return .compound(section)
+            })
         try AnvilWriter.write([support: NBTWriter.encode(.compound(root))], to: fixture.world.appendingPathComponent("region"))
         return fixture
     }
@@ -53,7 +56,8 @@ final class HorizontalConnectionSaveTests: XCTestCase {
     private func prepareStair(_ document: WorldDocument) async throws -> DocumentEditPreparation {
         let choice = try SurfacePlacement.choice("oak_stairs[facing=east]")
         let edit = RegionEdit(selection: BlockSelection(point, point), state: choice.state, pattern: BlockPattern(entries: [choice], seed: 0))
-        return try await document.prepareEdit(EditProposal.edit(edit, brush: true).validatedEdits(), label: "Stair corner at region seam", context: [point.column, support])
+        return try await document.prepareEdit(
+            EditProposal.edit(edit, brush: true).validatedEdits(), label: "Stair corner at region seam", context: [point.column, support])
     }
 
     func testStairCornersSaveUndoRedoAcrossRegionsWithIndependentTypedNBT() async throws {
@@ -61,7 +65,8 @@ final class HorizontalConnectionSaveTests: XCTestCase {
             let fixture = try stairFixture(version: version)
             defer { fixture.remove() }
             let document = fixture.document()
-            let supportFile = fixture.world.appendingPathComponent("region/r.1.0.mca"), supportBytes = try Data(contentsOf: supportFile)
+            let supportFile = fixture.world.appendingPathComponent("region/r.1.0.mca")
+            let supportBytes = try Data(contentsOf: supportFile)
             let columns = try [point.column: fixture.root(point.column), support: fixture.root(support)]
             let expected = try BlockCatalog.resolve("oak_stairs[facing=east,shape=outer_left]")
             let prepared = try await prepareStair(document)
@@ -85,17 +90,20 @@ final class HorizontalConnectionSaveTests: XCTestCase {
     func testStairReadDependencySurvivesClearedHistoryAndRefusesExternalChanges() async throws {
         let fixture = try stairFixture()
         defer { fixture.remove() }
-        let document = fixture.document(), prepared = try await prepareStair(document)
+        let document = fixture.document()
+        let prepared = try await prepareStair(document)
         _ = try await document.apply(prepared.edit, id: UUID())
         let snapshot = await document.snapshot()
         _ = try await document.clearHistory(revision: snapshot.revision, id: UUID())
         let archive = await document.archive
         XCTAssertNotNil(archive.sources[support])
-        let file = fixture.world.appendingPathComponent("region/r.0.0.mca"), original = try Data(contentsOf: file)
+        let file = fixture.world.appendingPathComponent("region/r.0.0.mca")
+        let original = try Data(contentsOf: file)
         var external = try SaveWorldFixture.fields(fixture.root(support))
         external["test:external"] = .short(19)
         try AnvilWriter.write([support: NBTWriter.encode(.compound(external))], to: fixture.world.appendingPathComponent("region"))
-        let supportFile = fixture.world.appendingPathComponent("region/r.1.0.mca"), supportBytes = try Data(contentsOf: supportFile)
+        let supportFile = fixture.world.appendingPathComponent("region/r.1.0.mca")
+        let supportBytes = try Data(contentsOf: supportFile)
         do {
             _ = try await document.save()
             XCTFail("Stair shape was saved from a stale support")
@@ -124,10 +132,16 @@ final class HorizontalConnectionSaveTests: XCTestCase {
         for identifier in ["oak_fence", "glass_pane", "iron_bars", "cobblestone_wall"] {
             let fixture = try fixture()
             defer { fixture.remove() }
-            let original = try BlockCatalog.resolve(identifier + (identifier.hasSuffix("_wall") ? "[east=low,north=none,south=none,west=none,waterlogged=true]" : "[east=true,north=false,south=false,west=false,waterlogged=true]"))
-            let stone = try BlockCatalog.resolve("stone"), north = point + SIMD3(0, 0, -1), target = point + SIMD3(1, 0, 0)
+            let original = try BlockCatalog.resolve(
+                identifier
+                    + (identifier.hasSuffix("_wall")
+                        ? "[east=low,north=none,south=none,west=none,waterlogged=true]" : "[east=true,north=false,south=false,west=false,waterlogged=true]"))
+            let stone = try BlockCatalog.resolve("stone")
+            let north = point + SIMD3(0, 0, -1)
+            let target = point + SIMD3(1, 0, 0)
             var indices = [UInt16](repeating: 0, count: 4096)
-            indices[point.index] = 1; indices[north.index] = 2
+            indices[point.index] = 1
+            indices[north.index] = 2
             let page = SectionPage(y: 0, palette: [.air, original, stone], indices: indices)
             var root = try SaveWorldFixture.fields(fixture.root(point.column))
             var section = try SaveWorldFixture.fields(try XCTUnwrap(root["sections"]?.items.first))
@@ -137,7 +151,8 @@ final class HorizontalConnectionSaveTests: XCTestCase {
             let columns = try [point.column: fixture.root(point.column), support: fixture.root(support)]
             let document = fixture.document()
             let edit = RegionEdit(selection: BlockSelection(target, target), state: .air, cells: [target])
-            let prepared = try await document.prepareEdit(EditProposal.edit(edit, brush: true).validatedEdits(), label: "Erase one neighbour", context: [point.column, support])
+            let prepared = try await document.prepareEdit(
+                EditProposal.edit(edit, brush: true).validatedEdits(), label: "Erase one neighbour", context: [point.column, support])
             XCTAssertEqual(prepared.edit.command.changedBlocks, 2)
             _ = try await document.apply(prepared.edit, id: UUID())
             for phase in 0..<3 {
@@ -150,7 +165,8 @@ final class HorizontalConnectionSaveTests: XCTestCase {
                 let saved = try XCTUnwrap(AnvilReader(world: fixture.world).read(point.column))
                 XCTAssertEqual(saved.sections[0]?.state(15, 0, 3), state)
                 XCTAssertEqual(try fixture.root(point.column)["test:foreign"], SaveWorldFixture.typed)
-                try WorldEditNBTCheck.verify(fixture, states: [(point, state), (north, stone), (target, phase == 1 ? stone : .air)], version: 3955, columns: columns)
+                try WorldEditNBTCheck.verify(
+                    fixture, states: [(point, state), (north, stone), (target, phase == 1 ? stone : .air)], version: 3955, columns: columns)
             }
         }
     }
@@ -228,7 +244,8 @@ final class HorizontalConnectionSaveTests: XCTestCase {
                 }
                 XCTAssertEqual(try fixture.root(point.column)["test:foreign"], SaveWorldFixture.typed)
                 XCTAssertEqual(try Data(contentsOf: externalFile), original)
-                let expected = phase == 1 ? BlockState.air : try BlockCatalog.resolve(identifier + (identifier.hasSuffix("_wall") ? "[east=low]" : "[east=true]"))
+                let expected =
+                    phase == 1 ? BlockState.air : try BlockCatalog.resolve(identifier + (identifier.hasSuffix("_wall") ? "[east=low]" : "[east=true]"))
                 try WorldEditNBTCheck.verify(fixture, states: [(point, expected)], version: 3955, columns: columns)
             }
         }

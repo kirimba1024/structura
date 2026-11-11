@@ -1,5 +1,6 @@
 import Voxel
 import WorldModel
+
 package struct BrushCursor: Sendable {
     package let center: BlockPosition
     package let settings: BrushSettings

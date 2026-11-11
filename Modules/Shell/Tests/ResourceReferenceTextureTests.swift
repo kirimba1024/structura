@@ -6,6 +6,7 @@ import Formats
 import ImageIO
 import PixelUI
 import SwiftUI
+import Synchronization
 import TestSupport
 import Voxel
 import WorldModel
@@ -236,9 +237,9 @@ import XCTest
         let stale = expectation(description: "Retired PNG request must not present")
         let current = expectation(description: "Current PNG request may present")
         stale.isInverted = true
-        var active = false
+        let active = Mutex(false)
         let dialogs = WindowDialogs { _, completion in
-            (active ? current : stale).fulfill()
+            (active.withLock { $0 } ? current : stale).fulfill()
             completion(.cancel)
         }
         let session = DocumentSession(
@@ -250,7 +251,7 @@ import XCTest
         session.exportTexture(texture)
         dialogs.cancel()
         await fulfillment(of: [stale], timeout: 0.1)
-        active = true
+        active.withLock { $0 = true }
         session.exportTexture(texture)
         await fulfillment(of: [current], timeout: 5)
         XCTAssertEqual(session.sheet, .reference)

@@ -31,7 +31,7 @@ package enum WeatherColumns {
             for y in column.sections.keys.sorted(by: >) {
                 try check()
                 let page = column.sections[y]!
-                let blocking = try page.palette.enumerated().map { index,state in
+                let blocking = try page.palette.enumerated().map { index, state in
                     if index & 63 == 0 { try check() }
                     let traits = BlockTraits(state, guide: materials.guide)
                     return !state.isAir && !state.isOmitted && !traits.crossPlant && !traits.crop && !(traits.foliage && !traits.leaves)

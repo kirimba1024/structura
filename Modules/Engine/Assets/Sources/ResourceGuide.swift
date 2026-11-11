@@ -10,6 +10,7 @@ package struct ResourceGuide: Sendable {
         package let kinds: Set<String>
         package let description: String
         package let tags: [String]
+        private let kindTags: [String: [String]]
         package let properties: [String: [String]]
         package let groupDescription: String?
         package let stateCatalogVersion: String?
@@ -21,16 +22,17 @@ package struct ResourceGuide: Sendable {
         package init(
             id: String, name: String, kinds: Set<String>, description: String, tags: [String], properties: [String: [String]], groupDescription: String? = nil,
             stateCatalogVersion: String? = nil, facts: [ResourceKnowledge.Fact] = [], source: URL? = nil, aliases: [String] = [],
-            kindNames: [String: String] = [:]
+            kindNames: [String: String] = [:], kindTags: [String: [String]]? = nil
         ) {
             self.id = id
             self.name = name
             self.kinds = kinds
             self.description = description
-            self.tags = tags
+            self.kindTags = kindTags ?? Dictionary(uniqueKeysWithValues: kinds.map { ($0, tags) })
+            self.tags = Set(self.kindTags.values.joined()).sorted()
             self.properties = properties
             self.groupDescription = groupDescription
-            self.facts = facts + ResourceKnowledge.facts(tags: tags, properties: properties)
+            self.facts = facts + ResourceKnowledge.facts(tags: self.tags, properties: properties)
             self.source = source
             self.stateCatalogVersion = stateCatalogVersion
             self.aliases = aliases
@@ -38,6 +40,7 @@ package struct ResourceGuide: Sendable {
         }
 
         package func name(for kind: String) -> String { kindNames[kind] ?? name }
+        package func tags(for kind: String) -> [String] { kindTags[kind] ?? [] }
 
         package func kinds(named name: String) -> Set<String> {
             let query = ResourceGuide.normalized(name)
@@ -57,6 +60,7 @@ package struct ResourceGuide: Sendable {
     package let entries: [Entry]
     package let recipes: ResourceRecipes?
     package let coverage: Coverage
+    package let issues: [String]
     private let indices: [String: Int]
     private struct SearchEntry: Sendable {
         let index: Int
@@ -80,9 +84,10 @@ package struct ResourceGuide: Sendable {
             }, coverage: .bundledBlocks)
     }
 
-    package init(entries: [Entry], recipes: ResourceRecipes? = nil, coverage: Coverage = .clientResources) {
+    package init(entries: [Entry], recipes: ResourceRecipes? = nil, coverage: Coverage = .clientResources, issues: [String] = []) {
         self.recipes = recipes
         self.coverage = coverage
+        self.issues = issues
         self.entries = entries.sorted {
             (Self.commonBlocks[$0.id] ?? Int.max, $0.name, $0.id) < (Self.commonBlocks[$1.id] ?? Int.max, $1.name, $1.id)
         }
@@ -111,11 +116,13 @@ package struct ResourceGuide: Sendable {
         let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
         return searchEntries.compactMap { entry -> (Int, Int)? in
             if let kind, !entries[entry.index].kinds.contains(kind) { return nil }
+            let matchingTags = kind.map { entries[entry.index].tags(for: $0) } ?? entry.tags
             guard
                 tags.allSatisfy({ term in
                     !term.isEmpty
-                        && entry.tags.contains { tag in
-                            (term.contains(":") ? tag : tag.minecraftPath).contains(term)
+                        && matchingTags.contains { tag in
+                            let tag = tag.lowercased()
+                            return (term.contains(":") ? tag : tag.minecraftPath).contains(term)
                         }
                 })
             else { return nil }
@@ -136,6 +143,13 @@ package struct ResourceGuide: Sendable {
 
     package static func load(_ archive: ZipArchive, recipeArchives: [URL] = []) throws -> Self {
         let catalog = try BlockCatalog.shared.get()
+        var issues: [String] = []
+        func reference<Value>(_ name: String, read: () throws -> Value) throws -> Value? {
+            do { return try read() } catch is CancellationError { throw CancellationError() } catch {
+                issues.append("Unable to read resource reference \(name): " + error.localizedDescription)
+                return nil
+            }
+        }
         var language: [String: String] = [:]
         let namespaces = Set(
             archive.entries.keys.compactMap { path -> String? in
@@ -148,8 +162,12 @@ package struct ResourceGuide: Sendable {
                 guard parts.count > 3, parts[0] == "assets", parts[2] == "blockstates", path.hasSuffix(".json") else { return nil }
                 return parts[1] + ":" + parts.dropFirst(3).joined(separator: "/").dropLast(5)
             })
-        try archive.readLayers(namespaces.sorted().map { "assets/\($0)/lang/en_us.json" }) { bytes in
-            language.merge(try JSONDecoder().decode([String: String].self, from: bytes)) { _, new in new }
+        _ = try reference("en_us.json") {
+            try archive.readLayers(namespaces.sorted().map { "assets/\($0)/lang/en_us.json" }) { bytes in
+                if let names = try reference("en_us.json", read: { try JSONDecoder().decode([String: String].self, from: bytes) }) {
+                    language.merge(names) { _, new in new }
+                }
+            }
         }
         var names: [String: String] = [:]
         var kinds: [String: Set<String>] = [:]
@@ -196,9 +214,10 @@ package struct ResourceGuide: Sendable {
                 names[id] = resource.path.replacingOccurrences(of: "/", with: " ").split(separator: "_").map { $0.capitalized }.joined(separator: " ")
             }
         }
-        var memberships: [String: Set<String>] = [:]
+        var memberships: [String: [String: Set<String>]] = [:]
         var food: [String: [ResourceKnowledge.Fact]] = [:]
         for kind in ["block", "item", "entity_type"] {
+            let resourceKind = kind == "entity_type" ? "entity" : kind
             let prefix = "data/minecraft/tags/" + kind + "/"
             let paths = archive.entries.keys.filter { $0.hasPrefix(prefix) && $0.hasSuffix(".json") }
             var tags: [String: [String]] = [:]
@@ -224,7 +243,7 @@ package struct ResourceGuide: Sendable {
             }
             for tag in tags.keys {
                 let values = members(tag, seen: [])
-                for id in values { memberships[id, default: []].insert(tag) }
+                for id in values { memberships[id, default: [:]][resourceKind, default: []].insert(tag) }
                 if kind == "item", tag.hasSuffix("_food") {
                     let creature = String(tag.dropLast(5))
                     if kinds[creature]?.contains("entity") == true {
@@ -235,13 +254,17 @@ package struct ResourceGuide: Sendable {
                 }
             }
         }
-        let notes =
-            try AssetsResources.bundle.url(forResource: "ResourceNotes", withExtension: "json").map {
-                try JSONDecoder().decode([String: String].self, from: Data(contentsOf: $0))
+        let notes: [String: String] =
+            try reference("ResourceNotes.json") {
+                try AssetsResources.bundle.url(forResource: "ResourceNotes", withExtension: "json").map {
+                    try JSONDecoder().decode([String: String].self, from: Data(contentsOf: $0))
+                } ?? [:]
             } ?? [:]
-        let articles =
-            try AssetsResources.bundle.url(forResource: "ResourceArticles", withExtension: "json").map {
-                try JSONDecoder().decode([String: ResourceKnowledge.Article].self, from: Data(contentsOf: $0))
+        let articles: [String: ResourceKnowledge.Article] =
+            try reference("ResourceArticles.json") {
+                try AssetsResources.bundle.url(forResource: "ResourceArticles", withExtension: "json").map {
+                    try JSONDecoder().decode([String: ResourceKnowledge.Article].self, from: Data(contentsOf: $0))
+                } ?? [:]
             } ?? [:]
         let recipes =
             recipeArchives.isEmpty
@@ -253,14 +276,15 @@ package struct ResourceGuide: Sendable {
                 })
         return Self(
             entries: kinds.map { id, types in
-                let tags = (memberships[id] ?? []).sorted()
+                let kindTags = (memberships[id] ?? [:]).mapValues { $0.sorted() }
+                let tags = kindTags["block"] ?? kindTags["item"] ?? kindTags["entity"] ?? []
                 return Entry(
-                    id: id, name: names[id] ?? id, kinds: types, description: articles[id]?.summary ?? notes[id] ?? "", tags: tags,
+                    id: id, name: names[id] ?? id, kinds: types, description: articles[id]?.summary ?? notes[id] ?? "", tags: [],
                     properties: catalog.blocks[id]?.properties ?? [:], groupDescription: categoryDescription(tags: tags),
                     stateCatalogVersion: catalog.blocks[id] == nil ? nil : catalog.version, facts: (articles[id]?.facts ?? []) + (food[id] ?? []),
                     source: articles[id]?.source,
-                    aliases: (aliases[id] ?? []).subtracting([names[id] ?? id, id]).sorted(), kindNames: kindNames[id] ?? [:])
-            }, recipes: recipes)
+                    aliases: (aliases[id] ?? []).subtracting([names[id] ?? id, id]).sorted(), kindNames: kindNames[id] ?? [:], kindTags: kindTags)
+            }, recipes: recipes, issues: issues)
     }
 
     private static func categoryDescription(tags: [String]) -> String? {

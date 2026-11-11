@@ -1,0 +1,565 @@
+{
+  "date": "2026-11-06",
+  "work_item": "SEP06",
+  "status": "implemented-targeted-checks-passed-workspace-changed",
+  "performance_claim": false,
+  "scope": "Registry-specific tags, independent model motion, command-specific batch flags, prepared preview commands, entity-only payloads, optional resource reference data.",
+  "remaining": [
+    "Measure WorldStore column delivery before considering a map-preparation split.",
+    "Revisit map contracts during substantive map work; avoid a module cycle."
+  ],
+  "validation": [
+    {
+      "command": "SEP06: targeted Debug/Release + quick",
+      "status": "failed",
+      "pid": 67026,
+      "source_sha256": "21dfc2c1ca6d9a769f135f1251b796a0742e4a61525cfedbc9e119860adf676d",
+      "head": "a926caebe3fb06a8fdc626871508f827017f6b61",
+      "started_utc": "20261106T120354.827629Z",
+      "sources_unchanged": true,
+      "seconds": 635.47,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.ResourceMeaningTests|AssetsTests\\.ResourceReferenceFailureTests|AssetsTests\\.ResourceTagIsolationTests|DocumentTests\\.EntityRegionReplacementTests"
+          ],
+          "pid": 68994,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261106T120354.827629Z-81d39e/debug-package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 22,
+            "passedTests": 22,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "seconds": 41.775,
+          "exit_code": 0
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261106T120354.827629Z-81d39e/debug.xcresult",
+            "-only-testing:StructuraTests/BatchOptionTests",
+            "-only-testing:StructuraTests/EntityAnchorWorkflowTests",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests",
+            "-only-testing:StructuraTests/EntityPlacementWorkflowTests",
+            "-only-testing:StructuraTests/EntityPreservationTests",
+            "-only-testing:StructuraTests/ModelMotionIsolationTests",
+            "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+            "-only-testing:StructuraTests/NativeIdleRenderingTests",
+            "-only-testing:StructuraTests/NativeOperationsTests",
+            "-only-testing:StructuraTests/PreparedEditWorkflowTests",
+            "-only-testing:StructuraTests/PreviewCommandFailureTests",
+            "-only-testing:StructuraTests/SceneEntityAnimationTests",
+            "test"
+          ],
+          "pid": 69431,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261106T120354.827629Z-81d39e/debug-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 47,
+            "passedTests": 47,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "seconds": 15.665,
+          "exit_code": 0
+        },
+        {
+          "name": "release-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AssetsTests\\.ResourceMeaningTests|AssetsTests\\.ResourceReferenceFailureTests|AssetsTests\\.ResourceTagIsolationTests|DocumentTests\\.EntityRegionReplacementTests"
+          ],
+          "pid": 69644,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261106T120354.827629Z-81d39e/release-package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 22,
+            "passedTests": 22,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "seconds": 206.258,
+          "exit_code": 0
+        },
+        {
+          "name": "release-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261106T120354.827629Z-81d39e/release.xcresult",
+            "-only-testing:StructuraTests/BatchOptionTests",
+            "-only-testing:StructuraTests/EntityAnchorWorkflowTests",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests",
+            "-only-testing:StructuraTests/EntityPlacementWorkflowTests",
+            "-only-testing:StructuraTests/EntityPreservationTests",
+            "-only-testing:StructuraTests/ModelMotionIsolationTests",
+            "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+            "-only-testing:StructuraTests/NativeIdleRenderingTests",
+            "-only-testing:StructuraTests/NativeOperationsTests",
+            "-only-testing:StructuraTests/PreparedEditWorkflowTests",
+            "-only-testing:StructuraTests/PreviewCommandFailureTests",
+            "-only-testing:StructuraTests/SceneEntityAnimationTests",
+            "test"
+          ],
+          "pid": 71794,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261106T120354.827629Z-81d39e/release-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 47,
+            "passedTests": 47,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "seconds": 360.096,
+          "exit_code": 0
+        },
+        {
+          "name": "quick-repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "pid": 74486,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261106T120354.827629Z-81d39e/quick-repository-policy.log",
+          "tests": null,
+          "seconds": 0.223,
+          "exit_code": 0
+        },
+        {
+          "name": "quick-swift-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "pid": 74518,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261106T120354.827629Z-81d39e/quick-swift-format.log",
+          "tests": null,
+          "seconds": 4.494,
+          "exit_code": 0
+        },
+        {
+          "name": "quick-architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "pid": 74712,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261106T120354.827629Z-81d39e/quick-architecture.log",
+          "tests": null,
+          "seconds": 6.249,
+          "exit_code": 0
+        },
+        {
+          "name": "quick-module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "pid": 74721,
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261106T120354.827629Z-81d39e/quick-module-map.log",
+          "tests": null,
+          "seconds": 0.163,
+          "exit_code": 1
+        }
+      ],
+      "reviewed_files_sha256": {
+        "Modules/Engine/Assets/Sources/BlockTraits.swift": "829177c207cff9953ab90477a72b803382b1a488e177dc5670cee1fc95a1680e",
+        "Modules/Engine/Assets/Sources/Materials.swift": "b48127194a824229dc8de64bbbb28dbca87f55f41d690f5620a79ab8cd0fe459",
+        "Modules/Engine/Assets/Sources/ResourceGuide.swift": "80dbaf53e10b8f947dccc0a4240aa36c533b0b90057753c86a983a8826a329e2",
+        "Modules/Engine/Assets/Tests/ResourceTagIsolationTests.swift": "43e72393885bd0a5557386650fa0e09a3d5b2456d190d7820310a2e3d0f16281",
+        "Modules/Engine/Assets/Tests/ResourceReferenceFailureTests.swift": "bb9f721935a04a68cbee07e96d0bd122a07c7323dce93524cb067c5cde54f1ba",
+        "Modules/Engine/Voxel/Sources/RegionEdit.swift": "23a6b2d078887a4766dd6f5cd9aeabe493cb9b148ff2015f677e2452259b6077",
+        "Modules/Engine/Document/Sources/DocumentEditing.swift": "a6456d329ffc330ef4d7a28c61d0a73a32802fed6c64980b597f959b275313fa",
+        "Modules/Engine/Document/Sources/EditPreparation.swift": "658b002cd99b47972d478ad4a6a5679e45a530218c77aecc80331dcc90f0e893",
+        "Modules/Engine/Document/Sources/EditProposal.swift": "3ddc5cc009a4d1153fbdd997435fcc5f9a64cd771c2729799466f9d88639eb4a",
+        "Modules/Engine/Document/Sources/EntityNBTEdit.swift": "74c28d18322b729994a29a7b47cbfd588bfec1e941d81091343f38544e2633fe",
+        "Modules/Engine/Document/Tests/EntityRegionReplacementTests.swift": "c4955011b2e34983491efa128c9ee68e4109e932739eb126f51d75359d04247b",
+        "Modules/Features/Analysis/Composition/SelectionModelView.swift": "710ab1703ff9a65db033ce4ecabb247e827c8d882d925a56e71580444c72e4ed",
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "a44938cd9483b1d32cf6314177748cea3de261e8c295bb8b8f5ae45f812905f0",
+        "Modules/Features/Inspection/Composition/TargetModelView.swift": "48dd58f2cc17759c9accf6a4b08ec4db39aa1ec7bb19690abe95e72a9365484a",
+        "Modules/Features/Editing/Sources/EditingPreview.swift": "8393963a47c6e922660e055c46913feb60be623f2c361a635221dfc89743f81e",
+        "Modules/Features/Batch/Sources/BatchRequest.swift": "002678080996dd818bf0a335360de6170b59e2029f336d1c39a82174b2343117",
+        "Modules/Shell/Tests/ModelMotionIsolationTests.swift": "057cff1485ad5e8d1d076dbf402bb384c80483df8815570fa91e1b90677e9e1e",
+        "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "85a584edeb88e33d0f1ce5ef4c019a27ea4069c055e14b87b7daf2169c44b5c8",
+        "Modules/Shell/Tests/PreviewCommandFailureTests.swift": "d0d0cebeace84eb5cd7ceaa1d63b93574759b49ad667351855c2d8d2d264fa80",
+        "Modules/Shell/Tests/BatchOptionTests.swift": "ba13f9afbbcc685450688166b60320475b494e1c606942f6014b2e7e7e79e6c9",
+        "Modules/Shell/Tests/DragonRenderingTests.swift": "1c77e225f0d0006ba8707e6bc4a6f73533ad0c40cf3aaf2be1f2875142637c3a",
+        "Modules/Shell/Tests/EntityIdlePreviewTests.swift": "3272e486f6bbee1126d08960f054aac97dee5f29e2b4a893437c4a3a693a0d2f",
+        "Modules/Shell/Tests/MetalResourceRegressionTests.swift": "ede1449f969a2b69eab7be259284492687cffde2d40e00b2d59b45c5082318a0"
+      }
+    },
+    {
+      "command": "SEP06: individual entity preview follow-up",
+      "status": "changed",
+      "pid": 70913,
+      "source_sha256": "103211a9a179be9f807de6dd817459ad0e989ac59cb6f4a24c5fecf2500c6243",
+      "head": "a926caebe3fb06a8fdc626871508f827017f6b61",
+      "started_utc": "20261106T122032.560353Z",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Shell/Tests/ResourceCatalogBrowsingTests.swift",
+        "Modules/Shell/Tests/ResourceCatalogDensityTests.swift",
+        "Modules/UI/DataUI/Sources/ResourceBrowser.swift",
+        "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift"
+      ],
+      "seconds": 276.45,
+      "exit_code": 1,
+      "reason": "Sources changed during the run; results do not verify the current snapshot.",
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261106T122032.560353Z-92d8b4/debug.xcresult",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+            "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+            "-only-testing:StructuraTests/PreparedEditWorkflowTests",
+            "-only-testing:StructuraTests/PreviewCommandFailureTests",
+            "test"
+          ],
+          "pid": 76020,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261106T122032.560353Z-92d8b4/debug-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 16,
+            "passedTests": 16,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "seconds": 38.326,
+          "exit_code": 0
+        },
+        {
+          "name": "release-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261106T122032.560353Z-92d8b4/release.xcresult",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+            "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+            "-only-testing:StructuraTests/PreparedEditWorkflowTests",
+            "-only-testing:StructuraTests/PreviewCommandFailureTests",
+            "test"
+          ],
+          "pid": 76420,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261106T122032.560353Z-92d8b4/release-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 16,
+            "passedTests": 16,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "seconds": 214.527,
+          "exit_code": 0
+        },
+        {
+          "name": "quick-repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "pid": 76929,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261106T122032.560353Z-92d8b4/quick-repository-policy.log",
+          "tests": null,
+          "seconds": 0.23,
+          "exit_code": 0
+        },
+        {
+          "name": "quick-swift-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "pid": 76962,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261106T122032.560353Z-92d8b4/quick-swift-format.log",
+          "tests": null,
+          "seconds": 4.594,
+          "exit_code": 0
+        },
+        {
+          "name": "quick-architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "pid": 77158,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261106T122032.560353Z-92d8b4/quick-architecture.log",
+          "tests": null,
+          "seconds": 6.221,
+          "exit_code": 0
+        },
+        {
+          "name": "quick-module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "pid": 77166,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261106T122032.560353Z-92d8b4/quick-module-map.log",
+          "tests": null,
+          "seconds": 0.166,
+          "exit_code": 0
+        },
+        {
+          "name": "quick-tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "pid": 77168,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261106T122032.560353Z-92d8b4/quick-tool-tests.log",
+          "tests": null,
+          "seconds": 11.947,
+          "exit_code": 0
+        }
+      ]
+    }
+  ],
+  "validation_note": "All 69 originally selected tests passed in Debug and Release on an unchanged whole-tree snapshot. The stale decision index was refreshed. The final preview follow-up passed 16 tests in each configuration and all five quick checks. Its runner status is correctly changed: four resource-catalog UI/test files changed concurrently, so this is not verification of an unchanged final whole-tree snapshot. All 23 reviewed files match the follow-up input hashes; only EditingPreview.swift and PreviewCommandFailureTests.swift differ from the main run.",
+  "earlier_attempts": [
+    {
+      "run": "20261106T111221.378074Z-0cd2b2",
+      "pid": 39352,
+      "source_sha256": "e51f1b7107d0203cf0d8fbcccd3baf7d2978d16343c0da6c3a3cbe26ef77325f",
+      "result": "15 package tests passed; 26 shell tests passed, 2 cancellation tests aborted in Swift Concurrency.",
+      "command": [
+        "./dev",
+        "test",
+        "ResourceTagIsolationTests",
+        "ResourceMeaningTests",
+        "ModelMotionIsolationTests",
+        "BatchOptionTests",
+        "NativeOperationsTests",
+        "NativeIdleRenderingTests",
+        "EntityIdlePreviewTests",
+        "SceneEntityAnimationTests"
+      ],
+      "child_pids": [
+        39361,
+        40485
+      ]
+    },
+    {
+      "run": "20261106T112153.445785Z-12e705",
+      "pid": 44053,
+      "source_sha256": "ee1cecaf295c7d7309f7c35650365f09668b0a26b66921eab2b68b0a22f8f988",
+      "result": "10 targeted shell tests passed after replacing the SIMD3 frame key with named scalar fields. The earlier abort did not recur; its root cause was not established.",
+      "command": [
+        "./dev",
+        "test",
+        "EntityIdlePreviewTests",
+        "ModelMotionIsolationTests",
+        "NativeIdleRenderingTests"
+      ],
+      "child_pids": [
+        44072
+      ]
+    },
+    {
+      "run": "20261106T115712.733720Z-d4538f",
+      "pid": 60726,
+      "source_sha256": "a8803abeae8b615b58a567f4db604d8081d4a1f15cf177b004ad38020f848692",
+      "result": "A new test incorrectly expected an ambiguous anonymous entity move with typed empty NBT lists to succeed. Corrected the fixture and added a separate refusal test; kept the production type-preservation guard."
+    }
+  ],
+  "retention": "Commands, PIDs, results and source hashes are retained here. Common runner logs expire under the repository retention policy; successful xcresult bundles are removed.",
+  "global_snapshot_verified": false,
+  "reviewed_files_unchanged_during_follow_up": true,
+  "final_reviewed_files_sha256": {
+    "Modules/Engine/Assets/Sources/BlockTraits.swift": "829177c207cff9953ab90477a72b803382b1a488e177dc5670cee1fc95a1680e",
+    "Modules/Engine/Assets/Sources/Materials.swift": "b48127194a824229dc8de64bbbb28dbca87f55f41d690f5620a79ab8cd0fe459",
+    "Modules/Engine/Assets/Sources/ResourceGuide.swift": "80dbaf53e10b8f947dccc0a4240aa36c533b0b90057753c86a983a8826a329e2",
+    "Modules/Engine/Assets/Tests/ResourceTagIsolationTests.swift": "43e72393885bd0a5557386650fa0e09a3d5b2456d190d7820310a2e3d0f16281",
+    "Modules/Engine/Assets/Tests/ResourceReferenceFailureTests.swift": "bb9f721935a04a68cbee07e96d0bd122a07c7323dce93524cb067c5cde54f1ba",
+    "Modules/Engine/Voxel/Sources/RegionEdit.swift": "23a6b2d078887a4766dd6f5cd9aeabe493cb9b148ff2015f677e2452259b6077",
+    "Modules/Engine/Document/Sources/DocumentEditing.swift": "a6456d329ffc330ef4d7a28c61d0a73a32802fed6c64980b597f959b275313fa",
+    "Modules/Engine/Document/Sources/EditPreparation.swift": "658b002cd99b47972d478ad4a6a5679e45a530218c77aecc80331dcc90f0e893",
+    "Modules/Engine/Document/Sources/EditProposal.swift": "3ddc5cc009a4d1153fbdd997435fcc5f9a64cd771c2729799466f9d88639eb4a",
+    "Modules/Engine/Document/Sources/EntityNBTEdit.swift": "74c28d18322b729994a29a7b47cbfd588bfec1e941d81091343f38544e2633fe",
+    "Modules/Engine/Document/Tests/EntityRegionReplacementTests.swift": "c4955011b2e34983491efa128c9ee68e4109e932739eb126f51d75359d04247b",
+    "Modules/Features/Analysis/Composition/SelectionModelView.swift": "710ab1703ff9a65db033ce4ecabb247e827c8d882d925a56e71580444c72e4ed",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "a44938cd9483b1d32cf6314177748cea3de261e8c295bb8b8f5ae45f812905f0",
+    "Modules/Features/Inspection/Composition/TargetModelView.swift": "48dd58f2cc17759c9accf6a4b08ec4db39aa1ec7bb19690abe95e72a9365484a",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "5d4aec7974d006fcd3dea9466b18b0ee683c1ed12e20e43ddf37400bd6ef466d",
+    "Modules/Features/Batch/Sources/BatchRequest.swift": "002678080996dd818bf0a335360de6170b59e2029f336d1c39a82174b2343117",
+    "Modules/Shell/Tests/ModelMotionIsolationTests.swift": "057cff1485ad5e8d1d076dbf402bb384c80483df8815570fa91e1b90677e9e1e",
+    "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "85a584edeb88e33d0f1ce5ef4c019a27ea4069c055e14b87b7daf2169c44b5c8",
+    "Modules/Shell/Tests/PreviewCommandFailureTests.swift": "1f0c7ba8b28fb8df5d0e7b87ea69a4f9ff1c769212f8cc428b55326ca67d01f6",
+    "Modules/Shell/Tests/BatchOptionTests.swift": "ba13f9afbbcc685450688166b60320475b494e1c606942f6014b2e7e7e79e6c9",
+    "Modules/Shell/Tests/DragonRenderingTests.swift": "1c77e225f0d0006ba8707e6bc4a6f73533ad0c40cf3aaf2be1f2875142637c3a",
+    "Modules/Shell/Tests/EntityIdlePreviewTests.swift": "3272e486f6bbee1126d08960f054aac97dee5f29e2b4a893437c4a3a693a0d2f",
+    "Modules/Shell/Tests/MetalResourceRegressionTests.swift": "ede1449f969a2b69eab7be259284492687cffde2d40e00b2d59b45c5082318a0"
+  },
+  "reviewed_files_changed_between_runs": [
+    "Modules/Features/Editing/Sources/EditingPreview.swift",
+    "Modules/Shell/Tests/PreviewCommandFailureTests.swift"
+  ],
+  "final_document_checks": {
+    "pid": 78976,
+    "steps": [
+      {
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "pid": 78977,
+        "exit_code": 0,
+        "seconds": 0.035,
+        "output": ""
+      },
+      {
+        "command": [
+          "python3",
+          "tools/repository_policy.py"
+        ],
+        "pid": 78978,
+        "exit_code": 0,
+        "seconds": 0.253,
+        "output": "Repository artifact budget passed\n"
+      },
+      {
+        "command": [
+          "python3",
+          "tools/agent-map.py",
+          "--check"
+        ],
+        "pid": 79008,
+        "exit_code": 0,
+        "seconds": 0.128,
+        "output": ""
+      }
+    ],
+    "files_sha256": {
+      "docs/plan.md": "317abc9e55ed4ccb9031e02b0f1a49a35e6c11d012c8dc0e7ff572133ec2ffb9",
+      "docs/research/2026-11-06-concern-boundaries.md": "61d009d24f9df5669a7f07ae3d5fde0eb72ddb3f6a7882a06e0582d60a10ef90",
+      "docs/decisions/0430-explicit-tags-motion-and-batch-options.md": "52cdde11bdaae6493814d150cbc3b413df9e9c6945305d8e32fe1a08a2848b99",
+      "docs/decisions/README.md": "b53f53b36d004ab2cf1bb27b78f14d9bf50f34a7c4e8350e8bc98547ecfe4ac3",
+      "docs/guide/batch.md": "39fe02a79d729a3d57465db60550ddbe574d753a8e718f9f7632abc59e161327",
+      "docs/ui.md": "a606fabf27687901222c571502649fe75cfa070714dbba301279760939a2b59a"
+    },
+    "files_unchanged": true,
+    "plan_lines": 60,
+    "ui_bytes": 24558,
+    "note": "Condensed existing UI rules after concurrent additions exceeded the 24 KiB limit; retained current requirements."
+  },
+  "reviewed_files_still_match_after_document_checks": true
+}

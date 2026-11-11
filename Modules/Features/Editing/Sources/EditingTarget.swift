@@ -1,10 +1,10 @@
 import Analysis
 import DataEditing
-import Voxel
-import Meshing
 import Document
-import WorldModel
 import Foundation
+import Meshing
+import Voxel
+import WorldModel
 
 package enum EditingTarget: Sendable {
     case virtual(VirtualStructure)
@@ -26,17 +26,16 @@ package enum EditingTarget: Sendable {
 }
 
 extension EditingSession {
-    package func prepareTarget<Value: Sendable>(_ label: String,
-        work: @escaping @Sendable (BlockClipboard,BlockPosition,@Sendable () throws -> Void) throws -> Value,
-        receive: @escaping @MainActor (Value,EditingTarget) throws -> Void)
-    {
-        guard !busy,preview == nil else { return }
+    package func prepareTarget<Value: Sendable>(
+        _ label: String,
+        work: @escaping @Sendable (BlockClipboard, BlockPosition, @Sendable () throws -> Void) throws -> Value,
+        receive: @escaping @MainActor (Value, EditingTarget) throws -> Void
+    ) {
+        guard !busy, preview == nil else { return }
         let target: EditingTarget
-        if let virtualStructure { target = .virtual(virtualStructure) }
-        else if let selectionRequest { target = .selection(selectionRequest) }
-        else { return }
+        if let virtualStructure { target = .virtual(virtualStructure) } else if let selectionRequest { target = .selection(selectionRequest) } else { return }
         let files = files
-        prepareAction(label) { document,_ in
+        prepareAction(label) { document, _ in
             let source: BlockClipboard
             let captured: CapturedSelection?
             switch target {
@@ -49,10 +48,10 @@ extension EditingSession {
                 captured = selection
             }
             let result = try await files.runCancellable { check in
-                try work(source,target.origin ?? BlockPosition.zero,check)
+                try work(source, target.origin ?? BlockPosition.zero, check)
             }
-            if let captured,case .selection(let request) = target {
-                guard await document.matches(captured.dependencies,in: request.selection) else { throw CancellationError() }
+            if let captured, case .selection(let request) = target {
+                guard await document.matches(captured.dependencies, in: request.dependencyBounds) else { throw CancellationError() }
             }
             return result
         } receive: { [self] result in
@@ -60,18 +59,18 @@ extension EditingSession {
             case .virtual(let structure):
                 guard virtualStructure?.id == structure.id else { throw CancellationError() }
             case .selection(let request):
-                guard virtualStructure == nil,selectionRequest == request else { throw CancellationError() }
+                guard virtualStructure == nil, selectionRequest == request else { throw CancellationError() }
             }
-            try receive(result,target)
+            try receive(result, target)
         }
     }
 
-    package func acceptTarget(_ value: BlockClipboard,target: EditingTarget,label: String) {
+    package func acceptTarget(_ value: BlockClipboard, target: EditingTarget, label: String) {
         switch target {
         case .virtual:
-            showVirtual(value,name: target.name,origin: target.origin)
+            showVirtual(value, name: target.name, origin: target.origin)
         case .selection(let request):
-            acceptProposal(.edit(RegionEdit(selection: request.selection,state: BlockState.air,clipboard: value.withoutEntities),label: label))
+            acceptProposal(.edit(RegionEdit(selection: request.selection, pasting: value.withoutEntities), label: label))
         }
     }
 }

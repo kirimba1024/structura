@@ -1,47 +1,58 @@
-import TestSupport
-import DataEditing
-import Voxel
-import Meshing
-import MapsCore
-import WorldModel
-import Formats
-import Assets
-import WorldFiles
-@testable import WorldModel
-import XCTest
 import AppKit
+import Assets
+import DataEditing
+import Formats
+import MapsCore
+import Meshing
+import TestSupport
+import Voxel
+import WorldFiles
+import WorldModel
+import XCTest
+
 @testable import Shell
+@testable import WorldModel
 
 @MainActor final class PlayerTransformLifetimeTests: XCTestCase {
     func testSelectingTheDisplayedPlayerAfterACreatureImmediatelyRebindsEveryPoseControl() async throws {
-        for fromMap in [false,true] {
-            let fixture = try PlayerTransformFixture(); defer { fixture.remove() }
+        for fromMap in [false, true] {
+            let fixture = try PlayerTransformFixture()
+            defer { fixture.remove() }
             try await fixture.open()
-            let session = fixture.session,editing = try XCTUnwrap(session.editing)
-            _ = session.cancelGhost(); await session.waitForPlayerGeometry()
+            let session = fixture.session
+            let editing = try XCTUnwrap(session.editing)
+            _ = session.cancelGhost()
+            await session.waitForPlayerGeometry()
             let player = try XCTUnwrap(session.scenePlayer.entity)
             session.scenePlayer.clear()
-            let cowData: NBT = .compound(["id":.string("minecraft:cow"),"Pos":.list(type: 6,[.double(1),.double(70),.double(1)])])
-            let cow = try XCTUnwrap(WorldEntity.read(.list(type: 10,[cowData])).first)
-            editing.select(cow); session.entityTransform.activate(.move,in: session)
+            let cowData: NBT = .compound(["id": .string("minecraft:cow"), "Pos": .list(type: 6, [.double(1), .double(70), .double(1)])])
+            let cow = try XCTUnwrap(WorldEntity.read(.list(type: 10, [cowData])).first)
+            editing.select(cow)
+            session.entityTransform.activate(.move, in: session)
             if fromMap {
-                session.selectMapEntity(MapEntity(name: "Player",position: try EntityTree.block(player.data),entity: player))
-            } else { session.scenePlayer.selectDisplayed(editing: editing) }
-            var pose = try XCTUnwrap(session.entityTransform.pose(in: session),"The player has visible controls without another click")
-            pose.position.x += 2.25; pose.yaw = 73; pose.pitch = -24
-            session.entityTransform.update(pose,in: session); await session.entityTransform.waitUntilIdle()
+                session.selectMapEntity(MapEntity(name: "Player", position: try EntityTree.block(player.data), entity: player))
+            } else {
+                session.scenePlayer.selectDisplayed(editing: editing)
+            }
+            var pose = try XCTUnwrap(session.entityTransform.pose(in: session), "The player has visible controls without another click")
+            pose.position.x += 2.25
+            pose.yaw = 73
+            pose.pitch = -24
+            session.entityTransform.update(pose, in: session)
+            await session.entityTransform.waitUntilIdle()
             XCTAssertTrue(session.entityTransform.hasPlayerPreview)
-            XCTAssertEqual(session.scenePlayer.entity?.position,pose.position)
-            XCTAssertEqual(session.scenePlayer.entity?.yaw,Float(pose.yaw))
-            XCTAssertEqual(session.scenePlayer.entity.map(EntityPose.init)?.pitch,pose.pitch)
+            XCTAssertEqual(session.scenePlayer.entity?.position, pose.position)
+            XCTAssertEqual(session.scenePlayer.entity?.yaw, Float(pose.yaw))
+            XCTAssertEqual(session.scenePlayer.entity.map(EntityPose.init)?.pitch, pose.pitch)
             XCTAssertNil(editing.preview)
-            XCTAssertEqual(try Data(contentsOf: fixture.scenario.file),fixture.scenario.original)
+            XCTAssertEqual(try Data(contentsOf: fixture.scenario.file), fixture.scenario.original)
             await session.shutdown()
         }
     }
 
     func testRapidPlayerMovesFinishAtTheLatestPoseAndCancelRestoresTheSavedProfile() async throws {
-        let fixture = try PlayerTransformFixture(); defer { fixture.remove() }
+        let fixture = try PlayerTransformFixture()
+        defer { fixture.remove() }
         try await fixture.open()
         let session = fixture.session
         var pose = try XCTUnwrap(session.entityTransform.pose(in: session))
@@ -70,43 +81,50 @@ import AppKit
     }
 
     func testCancelDuringReloadCannotApplyTheOldPlayerPose() async throws {
-        let fixture = try PlayerTransformFixture(); defer { fixture.remove() }
+        let fixture = try PlayerTransformFixture()
+        defer { fixture.remove() }
         try await fixture.open()
         let session = fixture.session
         let applying = Task { await session.entityTransform.applyPlayer(in: session) }
         await fixture.gate.waitUntilStarted()
         XCTAssertTrue(session.cancelGhost())
         await fixture.gate.release()
-        await applying.value; await session.waitForPlayerGeometry()
-        XCTAssertEqual(try SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player),fixture.scenario.player.player)
-        XCTAssertEqual(session.scenePlayer.entity?.position,fixture.scenario.player.position)
+        await applying.value
+        await session.waitForPlayerGeometry()
+        XCTAssertEqual(try SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player), fixture.scenario.player.player)
+        XCTAssertEqual(session.scenePlayer.entity?.position, fixture.scenario.player.position)
         XCTAssertFalse(session.entityTransform.hasPlayerPreview)
-        XCTAssertEqual(try Data(contentsOf: fixture.scenario.file),fixture.scenario.original)
+        XCTAssertEqual(try Data(contentsOf: fixture.scenario.file), fixture.scenario.original)
         await session.shutdown()
     }
 
     func testReopeningTheSameWorldRejectsTheOldApplyAndKeepsTheNewDraft() async throws {
-        let fixture = try PlayerTransformFixture(); defer { fixture.remove() }
+        let fixture = try PlayerTransformFixture()
+        defer { fixture.remove() }
         try await fixture.open()
         let session = fixture.session
         let applying = Task { await session.entityTransform.applyPlayer(in: session) }
         await fixture.gate.waitUntilStarted()
         try await fixture.reopen()
         session.players.text = try SNBT.encode(fixture.scenario.updated)
-        let editing = try XCTUnwrap(session.editing),message = editing.statusModel.message
+        let editing = try XCTUnwrap(session.editing)
+        let message = editing.statusModel.message
         await fixture.gate.release()
-        await applying.value; await session.waitForPlayerGeometry()
-        XCTAssertEqual(try SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player),fixture.scenario.updated)
-        XCTAssertEqual(editing.statusModel.message,message)
+        await applying.value
+        await session.waitForPlayerGeometry()
+        XCTAssertEqual(try SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player), fixture.scenario.updated)
+        XCTAssertEqual(editing.statusModel.message, message)
         XCTAssertNil(session.scenePlayer.displayed)
-        XCTAssertEqual(try Data(contentsOf: fixture.scenario.file),fixture.scenario.original)
+        XCTAssertEqual(try Data(contentsOf: fixture.scenario.file), fixture.scenario.original)
         await session.shutdown()
     }
 
     func testFocusLossKeepsThePlayerPreviewWithoutApplyingUntilExplicitApply() async throws {
-        let fixture = try PlayerTransformFixture(); defer { fixture.remove() }
+        let fixture = try PlayerTransformFixture()
+        defer { fixture.remove() }
         try await fixture.open()
-        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
         editing.brushModel.applyImmediately = true
         session.entityTransform.finishGesture(in: session)
         await fixture.gate.waitUntilStarted()
@@ -116,17 +134,18 @@ import AppKit
         XCTAssertFalse(session.players.busy)
         XCTAssertTrue(session.entityTransform.hasPlayerPreview)
         await session.players.reload()
-        XCTAssertEqual(try SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player),fixture.scenario.player.player)
+        XCTAssertEqual(try SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player), fixture.scenario.player.player)
         await session.entityTransform.applyPlayer(in: session)
         let applied = try SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player)
-        XCTAssertEqual(try EntityTree.position(applied),try XCTUnwrap(fixture.pose).position)
-        XCTAssertEqual(applied["Inventory"],fixture.scenario.player.player["Inventory"])
-        XCTAssertEqual(try Data(contentsOf: fixture.scenario.file),fixture.scenario.original)
+        XCTAssertEqual(try EntityTree.position(applied), try XCTUnwrap(fixture.pose).position)
+        XCTAssertEqual(applied["Inventory"], fixture.scenario.player.player["Inventory"])
+        XCTAssertEqual(try Data(contentsOf: fixture.scenario.file), fixture.scenario.original)
         await session.shutdown()
     }
 
     func testSavePlayerCannotWriteANewDraftAfterReopeningDuringReload() async throws {
-        let fixture = try PlayerTransformFixture(); defer { fixture.remove() }
+        let fixture = try PlayerTransformFixture()
+        defer { fixture.remove() }
         try await fixture.open()
         let session = fixture.session
         let saving = Task { await session.entityTransform.savePlayer(in: session) }
@@ -136,20 +155,22 @@ import AppKit
         await fixture.gate.release()
         await saving.value
         let writes = await fixture.gate.writes
-        XCTAssertEqual(writes,0)
-        XCTAssertEqual(try SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player),fixture.scenario.updated)
-        XCTAssertEqual(try Data(contentsOf: fixture.scenario.file),fixture.scenario.original)
+        XCTAssertEqual(writes, 0)
+        XCTAssertEqual(try SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player), fixture.scenario.updated)
+        XCTAssertEqual(try Data(contentsOf: fixture.scenario.file), fixture.scenario.original)
         await session.shutdown()
     }
 
     func testPanelApplySurvivesRepeatedInactiveViewportUpdates() async throws {
-        let fixture = try PlayerTransformFixture(); defer { fixture.remove() }
+        let fixture = try PlayerTransformFixture()
+        defer { fixture.remove() }
         try await fixture.open()
-        let session = fixture.session,viewport = MetalViewport(session: fixture.session)
+        let session = fixture.session
+        let viewport = MetalViewport(session: fixture.session)
         session.releaseInput()
         var pose = try XCTUnwrap(session.entityTransform.pose(in: session))
         pose.position.x = 21.625
-        session.entityTransform.update(pose,in: session)
+        session.entityTransform.update(pose, in: session)
         await session.entityTransform.waitUntilIdle()
         let applying = Task { await session.entityTransform.applyPlayer(in: session) }
         await fixture.gate.waitUntilStarted()
@@ -157,8 +178,8 @@ import AppKit
         await fixture.gate.release()
         await applying.value
         XCTAssertFalse(session.entityTransform.hasPlayerPreview)
-        XCTAssertEqual(try EntityTree.position(SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player)),pose.position)
-        XCTAssertEqual(try Data(contentsOf: fixture.scenario.file),fixture.scenario.original)
+        XCTAssertEqual(try EntityTree.position(SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player)), pose.position)
+        XCTAssertEqual(try Data(contentsOf: fixture.scenario.file), fixture.scenario.original)
         await session.shutdown()
     }
 }
@@ -172,34 +193,38 @@ import AppKit
 
     init() throws {
         materials = try TestResources.java1211Materials()
-        scenario = try PlayerSaveScenario(nested: false,rich: true)
+        scenario = try PlayerSaveScenario(nested: false, rich: true)
         gate = PlayerTransformGate(player: scenario.player)
         let gate = gate
-        let players = PlayerSession(load: { _ in await gate.read() },write: { player,text in
-            await gate.recordWrite()
-            return try player.replacing(SNBT.decode(text))
-        })
-        session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]),players: players)
+        let players = PlayerSession(
+            load: { _ in await gate.read() },
+            write: { player, text in
+                await gate.recordWrite()
+                return try player.replacing(SNBT.decode(text))
+            })
+        session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", scenario.world.appendingPathComponent("drafts").path]), players: players)
     }
 
     func open() async throws {
-        session.open(scenario.world,preparedMaterials: materials)
+        session.open(scenario.world, preparedMaterials: materials)
         await session.waitForOpening()
-        let editing = try XCTUnwrap(session.editing,session.details)
-        session.showPlayer(scenario.player); await session.waitForPlayerGeometry()
+        let editing = try XCTUnwrap(session.editing, session.details)
+        session.showPlayer(scenario.player)
+        await session.waitForPlayerGeometry()
         session.scenePlayer.selectDisplayed(editing: editing)
-        session.entityTransform.activate(.move,in: session)
+        session.entityTransform.activate(.move, in: session)
         var changed = try XCTUnwrap(session.entityTransform.pose(in: session))
-        changed.position = SIMD3(20.125,72.75,-9.375); changed.yaw = 45
+        changed.position = SIMD3(20.125, 72.75, -9.375)
+        changed.yaw = 45
         pose = changed
-        session.entityTransform.update(changed,in: session)
+        session.entityTransform.update(changed, in: session)
         await session.entityTransform.waitUntilIdle()
     }
 
     func reopen() async throws {
-        session.open(scenario.world,preparedMaterials: materials)
+        session.open(scenario.world, preparedMaterials: materials)
         await session.waitForOpening()
-        _ = try XCTUnwrap(session.editing,session.details)
+        _ = try XCTUnwrap(session.editing, session.details)
         await session.players.reload()
     }
 
@@ -209,8 +234,8 @@ import AppKit
 private actor PlayerTransformGate {
     private let player: PlayerData
     private var held = false
-    private var pending: CheckedContinuation<Void,Never>?
-    private var waiters: [CheckedContinuation<Void,Never>] = []
+    private var pending: CheckedContinuation<Void, Never>?
+    private var waiters: [CheckedContinuation<Void, Never>] = []
     private(set) var writes = 0
 
     init(player: PlayerData) { self.player = player }
@@ -218,7 +243,11 @@ private actor PlayerTransformGate {
     func read() async -> FileCatalog<PlayerData> {
         if !held {
             held = true
-            await withCheckedContinuation { pending = $0; waiters.forEach { $0.resume() }; waiters.removeAll() }
+            await withCheckedContinuation {
+                pending = $0
+                for waiter in waiters { waiter.resume() }
+                waiters.removeAll()
+            }
         }
         return FileCatalog(items: [player])
     }
@@ -228,6 +257,9 @@ private actor PlayerTransformGate {
         await withCheckedContinuation { waiters.append($0) }
     }
 
-    func release() { pending?.resume(); pending = nil }
+    func release() {
+        pending?.resume()
+        pending = nil
+    }
     func recordWrite() { writes += 1 }
 }

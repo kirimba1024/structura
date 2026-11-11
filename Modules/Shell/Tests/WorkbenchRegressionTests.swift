@@ -1,22 +1,23 @@
-import TestSupport
-import Maps
-import Voxel
-import Meshing
-import MapsCore
-import WorldModel
-import Formats
-import Assets
-@testable import WorldModel
-import XCTest
 import AppKit
+import Assets
+import Formats
+import Maps
+import MapsCore
+import Meshing
+import TestSupport
+import Voxel
+import WorldModel
+import XCTest
+
 @testable import Shell
+@testable import WorldModel
 
 final class WorkbenchRegressionTests: XCTestCase {
     @MainActor func testTerrainRangeIsFixedAndHasNoDistanceMenu() throws {
-        XCTAssertEqual(TerrainRange.chunks,32)
-        XCTAssertEqual(TerrainRange.blocks,512)
-        XCTAssertThrowsError(try LaunchOptions(["--radius","256"]))
-        XCTAssertThrowsError(try LaunchOptions(["--far-radius","1024"]))
+        XCTAssertEqual(TerrainRange.chunks, 32)
+        XCTAssertEqual(TerrainRange.blocks, 512)
+        XCTAssertThrowsError(try LaunchOptions(["--radius", "256"]))
+        XCTAssertThrowsError(try LaunchOptions(["--far-radius", "1024"]))
         let session = DocumentSession(options: try LaunchOptions([]))
         let menus = ApplicationMenu(session: session)
         let view = try XCTUnwrap(menus.root.item(withTitle: "View")?.submenu)
@@ -24,54 +25,65 @@ final class WorkbenchRegressionTests: XCTestCase {
     }
 
     func testWindowStartsInsideUsableScreenIncludingNegativeMonitorOrigin() {
-        for visible in [NSRect(x: 0,y: 72,width: 1440,height: 780),NSRect(x: -1280,y: 60,width: 1280,height: 620)] {
+        for visible in [NSRect(x: 0, y: 72, width: 1440, height: 780), NSRect(x: -1280, y: 60, width: 1280, height: 620)] {
             let frame = WindowPlacement.initialFrame(visibleFrame: visible)
             XCTAssertTrue(visible.contains(frame))
-            XCTAssertEqual(frame.midX,visible.midX,accuracy: 0.01)
-            XCTAssertEqual(frame.midY,visible.midY,accuracy: 0.01)
-            let oversized = NSRect(x: visible.minX-500,y: visible.minY-1500,width: 2400,height: 3000)
-            XCTAssertTrue(visible.contains(WindowPlacement.constrained(oversized,to: visible)))
+            XCTAssertEqual(frame.midX, visible.midX, accuracy: 0.01)
+            XCTAssertEqual(frame.midY, visible.midY, accuracy: 0.01)
+            let oversized = NSRect(x: visible.minX - 500, y: visible.minY - 1500, width: 2400, height: 3000)
+            XCTAssertTrue(visible.contains(WindowPlacement.constrained(oversized, to: visible)))
         }
     }
 
     func testMapDirectionUsesTheSameAxesAsItsProjection() {
         var camera = FlightCamera()
-        camera.yaw = 0; camera.pitch = 0
-        XCTAssertEqual(MapInteraction.cameraDirection(camera.forward,projection: .top),SIMD2(0,1))
+        camera.yaw = 0
+        camera.pitch = 0
+        XCTAssertEqual(MapInteraction.cameraDirection(camera.forward, projection: .top), SIMD2(0, 1))
         camera.yaw = 90
-        XCTAssertEqual(MapInteraction.cameraDirection(camera.forward,projection: .top).x,-1,accuracy: 0.001)
-        XCTAssertEqual(MapInteraction.cameraDirection(camera.forward,projection: .north).x,-1,accuracy: 0.001)
+        XCTAssertEqual(MapInteraction.cameraDirection(camera.forward, projection: .top).x, -1, accuracy: 0.001)
+        XCTAssertEqual(MapInteraction.cameraDirection(camera.forward, projection: .north).x, -1, accuracy: 0.001)
         camera.pitch = 45
-        XCTAssertGreaterThan(MapInteraction.cameraDirection(camera.forward,projection: .north).y,0)
+        XCTAssertGreaterThan(MapInteraction.cameraDirection(camera.forward, projection: .north).y, 0)
     }
 
     func testExactTerrainDoesNotRaiseAFlatGrassSurface() {
-        let states = [BlockState.air,BlockState(name: "minecraft:stone",properties: [:]),BlockState(name: "minecraft:dirt",properties: [:]),BlockState(name: "minecraft:grass_block",properties: [:])]
-        let materials = MaterialLibrary(textures: [],layers: ["stone":1,"dirt":2,"grass_block_top":3,"grass_block_side":4])
-        let page = SectionPage(y: 0,palette: states,indices: (0..<4096).map { i in
-            let y = i/256
-            return UInt16(y > 5 ? 0 : y == 5 ? 3 : y == 4 ? 2 : 1)
-        })
-        let column = ChunkColumn(address: ColumnAddress(x: 0,z: 0),dataVersion: 3955,sections: [0:page],sourceBytes: 0,fingerprint: 0)
-        let packet = TerrainMesher.build(column,neighbors: [:],materials: materials)
-        let top = packet.opaque.filter { $0.surface>>16 & 7 == 3 }
+        let states = [
+            BlockState.air, BlockState(name: "minecraft:stone", properties: [:]), BlockState(name: "minecraft:dirt", properties: [:]),
+            BlockState(name: "minecraft:grass_block", properties: [:]),
+        ]
+        let materials = MaterialLibrary(textures: [], layers: ["stone": 1, "dirt": 2, "grass_block_top": 3, "grass_block_side": 4])
+        let page = SectionPage(
+            y: 0, palette: states,
+            indices: (0..<4096).map { i in
+                let y = i / 256
+                return UInt16(y > 5 ? 0 : y == 5 ? 3 : y == 4 ? 2 : 1)
+            })
+        let column = ChunkColumn(address: ColumnAddress(x: 0, z: 0), dataVersion: 3955, sections: [0: page], sourceBytes: 0, fingerprint: 0)
+        let packet = TerrainMesher.build(column, neighbors: [:], materials: materials)
+        let top = packet.opaque.filter { $0.surface >> 16 & 7 == 3 }
         XCTAssertFalse(top.isEmpty)
-        XCTAssertTrue(top.allSatisfy { Int($0.position>>8 & 65535)-2048 == 5 && $0.surface & 65535 == 3 })
-        XCTAssertEqual(packet.maximumY,6)
+        XCTAssertTrue(top.allSatisfy { Int($0.position >> 8 & 65535) - 2048 == 5 && $0.surface & 65535 == 3 })
+        XCTAssertEqual(packet.maximumY, 6)
     }
 
     func testMapFenceColorComesFromBakedModelTexture() {
-        let face = ModelFace(shape: 0,texture: 1,direction: 3,cull: nil,coverage: .full,tinted: false)
-        let model = BakedModel(faces: [face],boundary: Array(repeating: .full,count: 6),occlusion: Array(repeating: .full,count: 6),missing: false,contained: true)
-        let group = ModelGroup(choices: [ModelChoice(model: model,weight: 1)],totalWeight: 1)
-        let models = BlockModels(rules: ["minecraft:oak_fence":[ModelRule(condition: .all([]),group: group)]],multipart: [],quads: [],fingerprint: Data())
-        let materials = MaterialLibrary(textures: [TexturePixels(name: "missing",rgba: [255,0,255,255]),TexturePixels(name: "oak_planks",rgba: [160,120,70,255])],layers: ["oak_planks":1],models: models)
-        XCTAssertEqual(materials.averageColor(for: BlockState(name: "minecraft:oak_fence",properties: [:])),SIMD4(160,120,70,255))
+        let face = ModelFace(shape: 0, texture: 1, direction: 3, cull: nil, coverage: .full, tinted: false)
+        let model = BakedModel(
+            faces: [face], boundary: Array(repeating: .full, count: 6), occlusion: Array(repeating: .full, count: 6), missing: false, contained: true)
+        let group = ModelGroup(choices: [ModelChoice(model: model, weight: 1)], totalWeight: 1)
+        let models = BlockModels(rules: ["minecraft:oak_fence": [ModelRule(condition: .all([]), group: group)]], multipart: [], quads: [], fingerprint: Data())
+        let materials = MaterialLibrary(
+            textures: [TexturePixels(name: "missing", rgba: [255, 0, 255, 255]), TexturePixels(name: "oak_planks", rgba: [160, 120, 70, 255])],
+            layers: ["oak_planks": 1], models: models)
+        XCTAssertEqual(materials.averageColor(for: BlockState(name: "minecraft:oak_fence", properties: [:])), SIMD4(160, 120, 70, 255))
     }
 
     @MainActor func testNativeMenuHasAllWorkspaceCommandsWithoutAnInnerFileMenu() throws {
-        let session = DocumentSession(options: try LaunchOptions([])),menus = ApplicationMenu(session: session)
-        XCTAssertEqual(menus.root.items.map(\.title),["Structura","File","Edit","Blocks","Objects","History","World","View","Resources","Window","Help"])
+        let session = DocumentSession(options: try LaunchOptions([]))
+        let menus = ApplicationMenu(session: session)
+        XCTAssertEqual(
+            menus.root.items.map(\.title), ["Structura", "File", "Edit", "Blocks", "Objects", "History", "World", "View", "Resources", "Window", "Help"])
         let file = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
         XCTAssertTrue(file.items.contains { $0.title == "Open…" && $0.keyEquivalent == "o" })
         XCTAssertTrue(file.items.contains { $0.title == "Save" && $0.keyEquivalent == "s" })
@@ -80,15 +92,16 @@ final class WorkbenchRegressionTests: XCTestCase {
     @MainActor func testHistoryMenuCannotUndoOrRedoWhileAPreviewIsActive() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
-        try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
-        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]))
+        let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(3955), "SpawnX": .int(8), "SpawnY": .int(30), "SpawnZ": .int(8)])])
+        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", world.appendingPathComponent("drafts").path]))
         session.open(world)
         await session.waitForOpening()
-        let editing = try XCTUnwrap(session.editing,session.details)
-        let point = BlockPosition.zero,selection = BlockSelection(point,point)
-        for state in [BlockState.air,BlockState(name: "minecraft:gold_block",properties: [:])] {
-            editing.perform { document,id in try await document.fill(selection,with: state,id: id) }
+        let editing = try XCTUnwrap(session.editing, session.details)
+        let point = BlockPosition.zero
+        let selection = BlockSelection(point, point)
+        for state in [BlockState.air, BlockState(name: "minecraft:gold_block", properties: [:])] {
+            editing.perform { document, id in try await document.fill(selection, with: state, id: id) }
             await editing.waitForAction()
         }
         editing.undo()
@@ -97,24 +110,28 @@ final class WorkbenchRegressionTests: XCTestCase {
         XCTAssertTrue(editing.statusModel.canRedo)
         let menu = ApplicationMenu(session: session)
         let history = try XCTUnwrap(menu.root.item(withTitle: "History")?.submenu)
-        let original = try [XCTUnwrap(history.item(withTitle: EditorCommand.undo.title(in: session))),XCTUnwrap(history.item(withTitle: EditorCommand.redo.title(in: session)))]
+        let original = try [
+            XCTUnwrap(history.item(withTitle: EditorCommand.undo.title(in: session))),
+            XCTUnwrap(history.item(withTitle: EditorCommand.redo.title(in: session))),
+        ]
         for item in original {
             let validation = try XCTUnwrap(item.target as? NSMenuItemValidation)
             XCTAssertTrue(validation.validateMenuItem(item))
         }
         let revision = await editing.document.status().revision
-        editing.preview = .edit(RegionEdit(selection: selection,state: .air),label: "Remove")
+        editing.replacePreview(.edit(RegionEdit(selection: selection, state: .air), label: "Remove"), accepting: editing.pendingNBTDraft)
         menu.refresh(history)
         for item in history.items.prefix(2) {
             let validation = try XCTUnwrap(item.target as? NSMenuItemValidation)
             XCTAssertFalse(validation.validateMenuItem(item))
         }
         for item in original {
-            let target = try XCTUnwrap(item.target as? NSObject),action = try XCTUnwrap(item.action)
-            _ = target.perform(action,with: item)
+            let target = try XCTUnwrap(item.target as? NSObject)
+            let action = try XCTUnwrap(item.action)
+            _ = target.perform(action, with: item)
             await editing.waitForAction()
             let current = await editing.document.status().revision
-            XCTAssertEqual(current,revision)
+            XCTAssertEqual(current, revision)
             XCTAssertNotNil(editing.preview)
         }
         await session.shutdown()

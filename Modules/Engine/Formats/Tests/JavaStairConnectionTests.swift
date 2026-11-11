@@ -20,16 +20,22 @@ final class JavaStairConnectionTests: XCTestCase {
             let dataVersion = try XCTUnwrap(Int(version))
             XCTAssertEqual(try JavaHorizontalConnections.stairKinds(dataVersion: dataVersion), Set(native.kinds))
             let states = try native.states.map { try BlockState(identifier: $0) }
-            let neighbours = [BlockState.air] + states, results = Array(native.results.utf8)
+            let neighbours = [BlockState.air] + states
+            let results = Array(native.results.utf8)
             XCTAssertEqual(results.count, 52_488)
             for (target, state) in states.enumerated() {
                 for code in 0..<6561 {
-                    var remaining = code, near: [BlockDirection: BlockState] = [:]
-                    for direction in directions { near[direction] = neighbours[remaining % 9]; remaining /= 9 }
+                    var remaining = code
+                    var near: [BlockDirection: BlockState] = [:]
+                    for direction in directions {
+                        near[direction] = neighbours[remaining % 9]
+                        remaining /= 9
+                    }
                     let result = try JavaStairConnections.state(state, dataVersion: dataVersion) { near[$0]! }
                     let expected = names[Int(results[target * 6561 + code] - 48)]
                     guard result.properties["shape"] == expected else {
-                        return XCTFail("Native \(version): \(state), neighbours \(code): \(String(describing: result.properties["shape"])) instead of \(expected)")
+                        return XCTFail(
+                            "Native \(version): \(state), neighbours \(code): \(String(describing: result.properties["shape"])) instead of \(expected)")
                     }
                     var properties = state.properties
                     properties["shape"] = expected
@@ -60,8 +66,10 @@ final class JavaStairConnectionTests: XCTestCase {
 
     func testUnknownRequiredNeighboursRefuseAndOuterCornersDoNotReadTheUnusedBack() throws {
         let stair = try BlockCatalog.resolve("oak_stairs[facing=north]")
-        for unknown in [BlockState.omitted, BlockState(name: "test:stairs", properties: [:]),
-            BlockState(name: "minecraft:oak_stairs", properties: ["half": "unknown"])] {
+        for unknown in [
+            BlockState.omitted, BlockState(name: "test:stairs", properties: [:]),
+            BlockState(name: "minecraft:oak_stairs", properties: ["half": "unknown"]),
+        ] {
             XCTAssertThrowsError(try JavaStairConnections.state(stair, dataVersion: 3955) { _ in unknown })
         }
         let front = try BlockCatalog.resolve("stone_stairs[facing=west]")

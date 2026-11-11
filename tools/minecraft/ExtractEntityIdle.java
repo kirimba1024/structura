@@ -48,10 +48,23 @@ public final class ExtractEntityIdle {
             {"salmon", "SALMON", "fwy"}, {"tadpole", "TADPOLE", "fxo"}, {"tropical_fish_small", "TROPICAL_FISH_SMALL", "fxq"},
             {"tropical_fish_large", "TROPICAL_FISH_LARGE", "fxr"}, {"pufferfish_small", "PUFFERFISH_SMALL", "fwt"},
             {"pufferfish_medium", "PUFFERFISH_MEDIUM", "fws"}, {"pufferfish_big", "PUFFERFISH_BIG", "fwr"},
-            {"skeleton", "SKELETON", "humanoid"}, {"zombie", "ZOMBIE", "zombie"}};
+            {"skeleton", "SKELETON", "humanoid"}, {"zombie", "ZOMBIE", "zombie"},
+            {"fox_sleeping", "FOX", "fvm"}, {"fox_baby_sleeping", "FOX", "fvm"}};
         for (String[] entry : cases) for (float seconds : new float[]{0, 0.25f, 1, 5}) {
-            Object root = root(entry[0]);
-            if (entry[2].equals("humanoid") || entry[2].equals("zombie")) {
+            boolean fox = entry[0].startsWith("fox_");
+            boolean baby = entry[0].equals("fox_baby_sleeping");
+            Object root = root(fox ? "fox" : entry[0]);
+            if (fox) {
+                ExtractEntityLocomotion.memory = memory;
+                ExtractEntityLocomotion.allocate = memory.getClass().getMethod("allocateInstance", Class.class);
+                Class<?> entityType = Class.forName("cfo"), type = Class.forName("fvm");
+                Object entity = ExtractEntityLocomotion.entity(entityType, "fox", seconds, false);
+                Method sleep = entityType.getDeclaredMethod("D", boolean.class); sleep.setAccessible(true); sleep.invoke(entity, true);
+                Object model = type.getConstructor(part).newInstance(root);
+                field(type, "e").setBoolean(model, baby);
+                type.getMethod("a", entityType, float.class, float.class, float.class).invoke(model, entity, 0f, 0f, 0f);
+                type.getMethod("a", entityType, float.class, float.class, float.class, float.class, float.class).invoke(model, entity, 0f, 0f, seconds * 20, 0f, 0f);
+            } else if (entry[2].equals("humanoid") || entry[2].equals("zombie")) {
                 Object left = part.getMethod("b", String.class).invoke(root, "left_arm");
                 Object right = part.getMethod("b", String.class).invoke(root, "right_arm");
                 Class<?> util = Class.forName("fuh");
@@ -67,6 +80,7 @@ public final class ExtractEntityIdle {
             }
             JsonObject sample = new JsonObject(), transforms = new JsonObject();
             sample.addProperty("layer", entry[1]); sample.addProperty("seconds", seconds);
+            if (fox) { sample.addProperty("sleeping", true); sample.addProperty("baby", baby); }
             capture(root, "", transforms); sample.add("parts", transforms); samples.add(sample);
         }
         JsonObject result = new JsonObject(); result.addProperty("version", "1.21.1"); result.add("samples", samples);

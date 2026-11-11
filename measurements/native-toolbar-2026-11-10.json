@@ -1,0 +1,1241 @@
+{
+  "date_local": "2026-11-10",
+  "block": "RAILS06-07",
+  "status": "closed_automatic",
+  "result": "Native NSToolbar and system overflow replace the floating one/two-row toolbar; persistent status lives in a right titlebar accessory.",
+  "scope": [
+    "Reuse PixelUI and EditorCommand for Undo/Redo, Preview/Immediate, Apply/Cancel and named Save.",
+    "Use the existing ApplicationMenu availability and save-owner guards for overflow; retain dimension and room actions.",
+    "Keep loading, Issues, source-document Lighting, document information and FPS visible outside the viewport.",
+    "Detach or replace chrome with the active workspace; retire retained actions after owner/document/room changes.",
+    "Remove toolbar width and height from selection-model and tool-dock layout."
+  ],
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "baseline": "Exact working files captured before this block; inherited changes are excluded from this incremental patch.",
+    "sha256": "82ca435e02d0f41e4a3ef7c93683e95d3e6a429693b113ed1d253ad2483b0cf0",
+    "patch": {
+      "path": "measurements/native-toolbar-2026-11-10.patch",
+      "bytes": 82964,
+      "sha256": "695e9962424cf345c9698961ac546e5cec30bb2701f195d839cd3e88286c3004",
+      "reverse_check": "passed against final working files, without changing them"
+    },
+    "files": [
+      {
+        "path": "Modules/Shell/Sources/App/WorkspaceToolbar.swift",
+        "before_sha256": "74f6bdf7a8258a39474f506ce1a13c824450ba358aa8d44f70ff4f0d07cbe1d1",
+        "after_sha256": "9aedbddf9541b0fdc31b06d05a08ca7e9f34e43d53b0f9c8671033d890d803e9",
+        "before_bytes": 5158,
+        "after_bytes": 5226,
+        "patch_bytes": 9130,
+        "changed": true
+      },
+      {
+        "path": "Modules/Shell/Sources/App/WorkspaceView.swift",
+        "before_sha256": "4870ff3c7359c3cae7c39fc57633d34a3844c4645b6b3409b2be555bcbfca0ea",
+        "after_sha256": "7a5f3f90bfc28afe0ee2b5a39da82f2ccbbbbd37e37876d4661798406d2b2a81",
+        "before_bytes": 5880,
+        "after_bytes": 5977,
+        "patch_bytes": 557,
+        "changed": true
+      },
+      {
+        "path": "Modules/Shell/Sources/App/ApplicationMenu.swift",
+        "before_sha256": "83b8c3b3592650c2af8695bcd284497c1caaeee7c3cb81a3b64f04fec8cf9391",
+        "after_sha256": "d717b17e2eb821795587a33b8798a726f231a338442dbbb5319908dcacd2ef4b",
+        "before_bytes": 18356,
+        "after_bytes": 18464,
+        "patch_bytes": 2344,
+        "changed": true
+      },
+      {
+        "path": "Modules/Shell/Sources/App/WorkspaceOverlays.swift",
+        "before_sha256": "2e392a10c426973b151a6fa6d9b21a82a0576610cc05597678739c753134d078",
+        "after_sha256": "1f8b059139cb8141d90cbe7d3e1901e096e9a089b7d5c8fcc9cf85e4e820a993",
+        "before_bytes": 9555,
+        "after_bytes": 8879,
+        "patch_bytes": 3309,
+        "changed": true
+      },
+      {
+        "path": "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift",
+        "before_sha256": "3e110d052d0083be5ef6f4c326af26ea7de691a2afd02657910320066a4cc87f",
+        "after_sha256": "b1d196122aa2c1adcc0422c18a118cf2c23ce40c9e3840fcc45d4e0d1afb1c78",
+        "before_bytes": 5760,
+        "after_bytes": 5590,
+        "patch_bytes": 931,
+        "changed": true
+      },
+      {
+        "path": "Modules/Shell/Sources/App/LoadingStatusBar.swift",
+        "before_sha256": "8b203535db5386b07d5b3b9a8c1425a9519be327af0f5373a5ffaee63b5ceb48",
+        "after_sha256": "af4656a53440c04571457a398d1e7c0389273f572b920d1d93ad3638e24b8a48",
+        "before_bytes": 9730,
+        "after_bytes": 9752,
+        "patch_bytes": 2219,
+        "changed": true
+      },
+      {
+        "path": "Modules/Shell/Sources/App/PerformanceMonitor.swift",
+        "before_sha256": "4ed6d28c741664ce736b9b014d2a973467be91b850138c796117f6a4d76c07e9",
+        "after_sha256": "cfa078a3ef08fb15a1494ab3b5867f49bb74247a209be201699547c5fd0910e4",
+        "before_bytes": 8167,
+        "after_bytes": 8281,
+        "patch_bytes": 1019,
+        "changed": true
+      },
+      {
+        "path": "Modules/Shell/Sources/App/SceneLightingControls.swift",
+        "before_sha256": "38d4c2fdb02cb434e3d4cf4bbb262a3750e4a8dfb56869029d39df640ea8c702",
+        "after_sha256": "5567f09b22044987a340473b1c1fe06f0f8ba025580a3a21d4a1ee588867d4cf",
+        "before_bytes": 10004,
+        "after_bytes": 10099,
+        "patch_bytes": 1011,
+        "changed": true
+      },
+      {
+        "path": "Modules/Shell/Sources/App/WorkspaceDocumentContext.swift",
+        "before_sha256": "1996f15172f582955f5c64cccfd10e455230f6132091669af4a634d978d2918c",
+        "after_sha256": "6724995bcc1b381037cf701fae86ad0a44e5d0d9a8bd3bff5a959550b5cbd2b1",
+        "before_bytes": 6034,
+        "after_bytes": 6125,
+        "patch_bytes": 1172,
+        "changed": true
+      },
+      {
+        "path": "Modules/Features/Editing/Composition/ActionBar.swift",
+        "before_sha256": "e6517f857b993cbcd7f55f61c9c76bc5a951e51347b1b995f01c86b6b91aee31",
+        "after_sha256": "136e6cb55818e13989e3511942c4bebe576f32dcdeaa597841be665188d71bfe",
+        "before_bytes": 3151,
+        "after_bytes": 4110,
+        "patch_bytes": 5197,
+        "changed": true
+      },
+      {
+        "path": "Modules/Features/Editing/Composition/ApplyModeToggle.swift",
+        "before_sha256": "25105ddc30b0b72ae74a9d0bd533c0a9047843e069f344ccd5aed09b987c6be2",
+        "after_sha256": "84e617627a61e0a6e29bd2687cf607bd0a1e78652128ba5f8416998b0738cbaf",
+        "before_bytes": 2774,
+        "after_bytes": 2919,
+        "patch_bytes": 1300,
+        "changed": true
+      },
+      {
+        "path": "Modules/Shell/Tests/SelectionPreviewRegressionTests.swift",
+        "before_sha256": "74c54ae70c3ac6d2870703f385e7b3a8c1b30004e21c51b89f135cb04a749809",
+        "after_sha256": "aa48abb9c6af3e4e5cf1aac5b494d3df9a37fd69736a47592d488361aab9a711",
+        "before_bytes": 10494,
+        "after_bytes": 10455,
+        "patch_bytes": 954,
+        "changed": true
+      },
+      {
+        "path": "Modules/Shell/Tests/WorkspaceToolDockTests.swift",
+        "before_sha256": "b56f75d6f5a51b7afc78c80514ff90e8618f5e7531200f6f366c17018dba569c",
+        "after_sha256": "4e69c5a93b246bcdb8e0fbde6ab32e9646ce175c3ec12fa10a3a83b128da7e7f",
+        "before_bytes": 71123,
+        "after_bytes": 73230,
+        "patch_bytes": 12454,
+        "changed": true
+      },
+      {
+        "path": "Modules/Shell/Tests/InterfaceTests.swift",
+        "before_sha256": "bc33bcbd3990840b7fa0bb6f4bb654abf97c21bbbc5a5ff9218b6aef4e4a950f",
+        "after_sha256": "4cd598da4de2491c54fd7e1ea0a2c41a59218e2cd332c09dd138360ac3d3d2e8",
+        "before_bytes": 198898,
+        "after_bytes": 198711,
+        "patch_bytes": 11343,
+        "changed": true
+      },
+      {
+        "path": "Modules/Shell/Tests/IsolatedWorkspaceChromeTests.swift",
+        "before_sha256": "3eb9f6176df7f7695a03aa0eda525c85eb9d4885fc98c082d55833455490ebff",
+        "after_sha256": "c3f1ca9de1c3468a5e7e9ba01cbc11d149da14e9e7446990d5c3a26d8aa9e05e",
+        "before_bytes": 8985,
+        "after_bytes": 9802,
+        "patch_bytes": 3212,
+        "changed": true
+      },
+      {
+        "path": "Modules/Shell/Sources/App/WorkspaceWindowToolbar.swift",
+        "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_sha256": "32ec75af09e33be933529817038f39295cd383d373fd51d86700c039a4556139",
+        "before_bytes": 0,
+        "after_bytes": 14097,
+        "patch_bytes": 14511,
+        "changed": true
+      },
+      {
+        "path": "Modules/Shell/Tests/NativeWorkspaceToolbarTests.swift",
+        "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_sha256": "a85ae121be27e9258c4811f633515463e4260d60a9b064df06e53c8bae52f58c",
+        "before_bytes": 0,
+        "after_bytes": 9904,
+        "patch_bytes": 10232,
+        "changed": true
+      }
+    ]
+  },
+  "environment": {
+    "macOS": "27.2 (26B123)",
+    "architecture": "arm64",
+    "Xcode": "27.0 (27A266a)",
+    "Swift": "6.4 (swiftlang-6.4.0.34.1)",
+    "app_deployment_target": "macOS 15; not run on macOS 15"
+  },
+  "verification": {
+    "initial_trials": [
+      {
+        "command": "test NativeWorkspaceToolbarTests",
+        "status": "failed",
+        "pid": 97968,
+        "source_sha256": "b68cd796493cd6a769cf460301c93dfa4cc22c05eaf961f30cd8f12d760990a1",
+        "directory": "<PROJECT>/build/dev/runs/20261109T220251.770535Z-a3bb7f",
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261109T220251.770535Z-a3bb7f/debug.xcresult",
+              "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261109T220251.770535Z-a3bb7f/tests.log",
+            "storage": {
+              "free_bytes": 152839532544,
+              "build_bytes": 14513008640,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 97985,
+            "seconds": 41.819,
+            "exit_code": 65,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test NativeWorkspaceToolbarTests",
+        "status": "failed",
+        "pid": 98133,
+        "source_sha256": "ee08cbc18b357a5452dfb09772a4f7f26d76b9b22123bbf17a25b3cd6d4e894a",
+        "directory": "<PROJECT>/build/dev/runs/20261109T220351.735934Z-f52ed9",
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261109T220351.735934Z-f52ed9/debug.xcresult",
+              "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261109T220351.735934Z-f52ed9/tests.log",
+            "storage": {
+              "free_bytes": 152842088448,
+              "build_bytes": 14517194752,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 98143,
+            "seconds": 55.396,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 4,
+              "passedTests": 2,
+              "failedTests": 2,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"Optional(WorldModel.BlockState(name: \"minecraft:stone\", properties: [:]))\") is not equal to (\"Optional(WorldModel.BlockState(name: \"minecraft:gold_block\", properties: [:]))\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 3,
+                  "testIdentifierString": "NativeWorkspaceToolbarTests/testOverflowUsesTheSameUndoRedoApplyModeAndSaveOperations()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeWorkspaceToolbarTests/testOverflowUsesTheSameUndoRedoApplyModeAndSaveOperations",
+                  "testName": "testOverflowUsesTheSameUndoRedoApplyModeAndSaveOperations()"
+                },
+                {
+                  "failureText": "Crash: xctest at static xctest.main(). libsystem_c.dylib: abort() called",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 4,
+                  "testIdentifierString": "NativeWorkspaceToolbarTests/testReplacingTheControllerRetiresItsMenuAndDismantlingItPreservesTheNewToolbar()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeWorkspaceToolbarTests/testReplacingTheControllerRetiresItsMenuAndDismantlingItPreservesTheNewToolbar",
+                  "testName": "testReplacingTheControllerRetiresItsMenuAndDismantlingItPreservesTheNewToolbar()"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "command": "test NativeWorkspaceToolbarTests",
+        "status": "failed",
+        "pid": 98239,
+        "source_sha256": "1c9da05988dd460cd27c9336b7edc759bdbc367f215fb204e7f46672be0b0000",
+        "directory": "<PROJECT>/build/dev/runs/20261109T220544.192095Z-37f201",
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261109T220544.192095Z-37f201/debug.xcresult",
+              "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261109T220544.192095Z-37f201/tests.log",
+            "storage": {
+              "free_bytes": 152681549824,
+              "build_bytes": 14593527808,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 98250,
+            "seconds": 59.487,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 4,
+              "passedTests": 3,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "Crash: xctest at static xctest.main(). libsystem_c.dylib: abort() called",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 4,
+                  "testIdentifierString": "NativeWorkspaceToolbarTests/testReplacingTheControllerRetiresItsMenuAndDismantlingItPreservesTheNewToolbar()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeWorkspaceToolbarTests/testReplacingTheControllerRetiresItsMenuAndDismantlingItPreservesTheNewToolbar",
+                  "testName": "testReplacingTheControllerRetiresItsMenuAndDismantlingItPreservesTheNewToolbar()"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "command": "test NativeWorkspaceToolbarTests --asan",
+        "status": "failed",
+        "pid": 98390,
+        "source_sha256": "46a535d61780aeebafe62857ee5ff4cffcd7c4b1fd12f3b3a7703f59854f8bb8",
+        "directory": "<PROJECT>/build/dev/runs/20261109T220809.381174Z-fd9613",
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug-asan",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-enableAddressSanitizer",
+              "YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261109T220809.381174Z-fd9613/debug-asan.xcresult",
+              "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261109T220809.381174Z-fd9613/tests.log",
+            "storage": {
+              "free_bytes": 152480370688,
+              "build_bytes": 14668599296,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 98402,
+            "seconds": 85.337,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 4,
+              "passedTests": 3,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "Crash: xctest at static xctest.main(). libsystem_c.dylib: abort() called",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 4,
+                  "testIdentifierString": "NativeWorkspaceToolbarTests/testReplacingTheControllerRetiresItsMenuAndDismantlingItPreservesTheNewToolbar()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeWorkspaceToolbarTests/testReplacingTheControllerRetiresItsMenuAndDismantlingItPreservesTheNewToolbar",
+                  "testName": "testReplacingTheControllerRetiresItsMenuAndDismantlingItPreservesTheNewToolbar()"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "intermediate_trials": [
+      {
+        "command": "test NativeWorkspaceToolbarTests NativeWorkspaceToolbarLifetimeTests WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel InterfaceTests/testGlobalApplyModeAndPreviewActionsLiveBesideSaveForEveryTool",
+        "status": "failed",
+        "pid": 98590,
+        "source_sha256": "b7c474d11fa3eb60e4eced463992e353046ad564f0894c77199487587cb9cb06",
+        "directory": "<PROJECT>/build/dev/runs/20261109T222759.989932Z-c44984",
+        "seconds": 9.961,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261109T222759.989932Z-c44984/debug.xcresult",
+              "-only-testing:StructuraTests/InterfaceTests/testGlobalApplyModeAndPreviewActionsLiveBesideSaveForEveryTool",
+              "-only-testing:StructuraTests/NativeWorkspaceToolbarLifetimeTests",
+              "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+              "-only-testing:StructuraTests/WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261109T222759.989932Z-c44984/tests.log",
+            "storage": {
+              "free_bytes": 152149127168,
+              "build_bytes": 14751989760,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 98603,
+            "seconds": 9.663,
+            "exit_code": 65,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test NativeWorkspaceToolbarTests NativeWorkspaceToolbarLifetimeTests WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel InterfaceTests/testGlobalApplyModeAndPreviewActionsLiveBesideSaveForEveryTool",
+        "status": "failed",
+        "pid": 98653,
+        "source_sha256": "b95f990af0251b6c0cb8eb5cdf7e3a399ee57ccad5df1fc92cc48e021f117702",
+        "directory": "<PROJECT>/build/dev/runs/20261109T222840.665325Z-9f658c",
+        "seconds": 69.641,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261109T222840.665325Z-9f658c/debug.xcresult",
+              "-only-testing:StructuraTests/InterfaceTests/testGlobalApplyModeAndPreviewActionsLiveBesideSaveForEveryTool",
+              "-only-testing:StructuraTests/NativeWorkspaceToolbarLifetimeTests",
+              "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+              "-only-testing:StructuraTests/WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261109T222840.665325Z-9f658c/tests.log",
+            "storage": {
+              "free_bytes": 152154800128,
+              "build_bytes": 14769401856,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 98663,
+            "seconds": 69.333,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 7,
+              "passedTests": 4,
+              "failedTests": 3,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "Invalid parameter not satisfying: index>=0 && index<[_currentItems count] (NSInternalInconsistencyException)",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 3,
+                  "testIdentifierString": "NativeWorkspaceToolbarTests/testAttachmentFollowsTheHostedWorkspaceAndRemovesItsChrome()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeWorkspaceToolbarTests/testAttachmentFollowsTheHostedWorkspaceAndRemovesItsChrome",
+                  "testName": "testAttachmentFollowsTheHostedWorkspaceAndRemovesItsChrome()"
+                },
+                {
+                  "failureText": "XCTAssertFalse failed - Isolate\nOpen your independent room. Right-click for New, Open and the structure collection. Returning keeps the room's work, camera and selection.",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 7,
+                  "testIdentifierString": "WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel",
+                  "testName": "testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel()"
+                },
+                {
+                  "failureText": "Invalid parameter not satisfying: index>=0 && index<[_currentItems count] (NSInternalInconsistencyException)",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 2,
+                  "testIdentifierString": "NativeWorkspaceToolbarLifetimeTests/testReplacementRetiresTheOldMenuAndPreservesTheNewToolbar()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeWorkspaceToolbarLifetimeTests/testReplacementRetiresTheOldMenuAndPreservesTheNewToolbar",
+                  "testName": "testReplacementRetiresTheOldMenuAndPreservesTheNewToolbar()"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "command": "test NativeWorkspaceToolbarTests NativeWorkspaceToolbarLifetimeTests WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel",
+        "status": "failed",
+        "pid": 98755,
+        "source_sha256": "b297cba91e43872db18ae05624ffe587984fabf6e1b242e6b09c2b7eacae8658",
+        "directory": "<PROJECT>/build/dev/runs/20261109T223107.663306Z-0ed49e",
+        "seconds": 64.923,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261109T223107.663306Z-0ed49e/debug.xcresult",
+              "-only-testing:StructuraTests/NativeWorkspaceToolbarLifetimeTests",
+              "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+              "-only-testing:StructuraTests/WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261109T223107.663306Z-0ed49e/tests.log",
+            "storage": {
+              "free_bytes": 151999447040,
+              "build_bytes": 14845591552,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 98768,
+            "seconds": 64.555,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 6,
+              "passedTests": 5,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertFalse failed - Isolate\nOpen your independent room. Right-click for New, Open and the structure collection. Returning keeps the room's work, camera and selection. · (0.0, 0.0, 28.0, 28.0) · scene (0.0, 0.0, 1040.0, 480.0) · width 1040.0",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 6,
+                  "testIdentifierString": "WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel",
+                  "testName": "testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel()"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "debug_broad": {
+      "command": "test chrome NativeWorkspaceToolbarTests NativeWorkspaceToolbarLifetimeTests InterfaceTests SelectionPreviewRegressionTests",
+      "status": "failed",
+      "pid": 98848,
+      "source_sha256": "70dd968b3f76835bbbc96976eaed1bf0ae3aea462252360f200a3144bde6849b",
+      "directory": "<PROJECT>/build/dev/runs/20261109T223248.347095Z-a590cc",
+      "seconds": 333.891,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261109T223248.347095Z-a590cc/debug.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/InspectorPresentationTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarLifetimeTests",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+            "-only-testing:StructuraTests/SelectionPreviewRegressionTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261109T223248.347095Z-a590cc/tests.log",
+          "storage": {
+            "free_bytes": 151917322240,
+            "build_bytes": 14849355776,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 98859,
+          "seconds": 333.528,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 135,
+            "passedTests": 118,
+            "failedTests": 16,
+            "skippedTests": 1,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"0\") is not equal to (\"1\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 18,
+                "testIdentifierString": "InterfaceTests/testApplyRejectionIsVisibleWithoutMovingTheMinimumWorkspaceActions()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testApplyRejectionIsVisibleWithoutMovingTheMinimumWorkspaceActions",
+                "testName": "testApplyRejectionIsVisibleWithoutMovingTheMinimumWorkspaceActions()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 121,
+                "testIdentifierString": "WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+                "testName": "testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()"
+              },
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"HoverHintTarget\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 31,
+                "testIdentifierString": "InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes",
+                "testName": "testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes()"
+              },
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 123,
+                "testIdentifierString": "WorkspaceToolDockTests/testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts",
+                "testName": "testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional((298.0, 4.0, 28.0, 28.0))\") is not equal to (\"Optional((266.0, 4.0, 28.0, 28.0))\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 37,
+                "testIdentifierString": "InterfaceTests/testFriendlyPropertiesAndDirectBuildingFitTheMinimumWorkspace()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testFriendlyPropertiesAndDirectBuildingFitTheMinimumWorkspace",
+                "testName": "testFriendlyPropertiesAndDirectBuildingFitTheMinimumWorkspace()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"0\") is not equal to (\"1\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 53,
+                "testIdentifierString": "InterfaceTests/testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes",
+                "testName": "testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes()"
+              },
+              {
+                "failureText": "XCTAssertFalse failed - Save structure",
+                "targetName": "StructuraTests",
+                "testIdentifier": 95,
+                "testIdentifierString": "IsolatedWorkspaceChromeTests/testIsolatedRegionsAndEntitiesKeepLocalActionsWithoutWorldMapsOrCameraReadouts()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolatedWorkspaceChromeTests/testIsolatedRegionsAndEntitiesKeepLocalActionsWithoutWorldMapsOrCameraReadouts",
+                "testName": "testIsolatedRegionsAndEntitiesKeepLocalActionsWithoutWorldMapsOrCameraReadouts()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 57,
+                "testIdentifierString": "InterfaceTests/testMirrorControlsAndRefusalFitTheMinimumWorkspaceWithoutMovingApply()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testMirrorControlsAndRefusalFitTheMinimumWorkspaceWithoutMovingApply",
+                "testName": "testMirrorControlsAndRefusalFitTheMinimumWorkspaceWithoutMovingApply()"
+              },
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 127,
+                "testIdentifierString": "WorkspaceToolDockTests/testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows",
+                "testName": "testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows()"
+              },
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"HoverHintTarget\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 82,
+                "testIdentifierString": "InterfaceTests/testSaveFeedbackKeepsTheMinimumWorkspaceAndDockActionsFixed()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testSaveFeedbackKeepsTheMinimumWorkspaceAndDockActionsFixed",
+                "testName": "testSaveFeedbackKeepsTheMinimumWorkspaceAndDockActionsFixed()"
+              },
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 130,
+                "testIdentifierString": "WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls",
+                "testName": "testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()"
+              },
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 132,
+                "testIdentifierString": "WorkspaceToolDockTests/testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning",
+                "testName": "testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning()"
+              },
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 133,
+                "testIdentifierString": "WorkspaceToolDockTests/testShortDataFormsFitTheirContentsAndKeepTheDraftAcrossFullHeightTabs()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testShortDataFormsFitTheirContentsAndKeepTheDraftAcrossFullHeightTabs",
+                "testName": "testShortDataFormsFitTheirContentsAndKeepTheDraftAcrossFullHeightTabs()"
+              },
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"HoverHintTarget\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 89,
+                "testIdentifierString": "InterfaceTests/testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave",
+                "testName": "testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"0\") is not equal to (\"1\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 90,
+                "testIdentifierString": "InterfaceTests/testTerrainOperationsAreVisibleAndKeepApplyFixedInTheMinimumInspector()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testTerrainOperationsAreVisibleAndKeepApplyFixedInTheMinimumInspector",
+                "testName": "testTerrainOperationsAreVisibleAndKeepApplyFixedInTheMinimumInspector()"
+              },
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 135,
+                "testIdentifierString": "WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput",
+                "testName": "testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "debug_second": {
+      "command": "test InterfaceTests WorkspaceToolDockTests IsolatedWorkspaceChromeTests NativeWorkspaceToolbarTests NativeWorkspaceToolbarLifetimeTests SelectionPreviewRegressionTests",
+      "status": "failed",
+      "pid": 99121,
+      "source_sha256": "2e147b622cf713b780d4271a470940d3fbff524b6c8d5839339c767b4e2805d3",
+      "directory": "<PROJECT>/build/dev/runs/20261109T224311.939978Z-a5f589",
+      "seconds": 345.347,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261109T224311.939978Z-a5f589/debug.xcresult",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarLifetimeTests",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+            "-only-testing:StructuraTests/SelectionPreviewRegressionTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261109T224311.939978Z-a5f589/tests.log",
+          "storage": {
+            "free_bytes": 151836512256,
+            "build_bytes": 14853271552,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 99132,
+          "seconds": 344.97,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 110,
+            "passedTests": 105,
+            "failedTests": 4,
+            "skippedTests": 1,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed: throwing \"NSInternalInconsistencyException: titlebarAccessoryViewControllers not supported for this window style\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 85,
+                "testIdentifierString": "NativeWorkspaceToolbarTests/testBorderlessHostsDoNotInstallWindowCommands()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeWorkspaceToolbarTests/testBorderlessHostsDoNotInstallWindowCommands",
+                "testName": "testBorderlessHostsDoNotInstallWindowCommands()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 96,
+                "testIdentifierString": "WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+                "testName": "testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()"
+              },
+              {
+                "failureText": "XCTAssertLessThanOrEqual failed: (\"499.5\") is greater than (\"200.5\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 43,
+                "testIdentifierString": "InterfaceTests/testModernInventoryQuantityRefusalIsVisibleAndCorrectionKeepsTheOwner()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testModernInventoryQuantityRefusalIsVisibleAndCorrectionKeepsTheOwner",
+                "testName": "testModernInventoryQuantityRefusalIsVisibleAndCorrectionKeepsTheOwner()"
+              },
+              {
+                "failureText": "XCTAssertLessThanOrEqual failed: (\"984.0\") is greater than (\"720.0\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 107,
+                "testIdentifierString": "WorkspaceToolDockTests/testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning",
+                "testName": "testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "debug_final_followup": {
+      "command": "test NativeWorkspaceToolbarTests NativeWorkspaceToolbarLifetimeTests WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales WorkspaceToolDockTests/testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning InterfaceTests/testModernInventoryQuantityRefusalIsVisibleAndCorrectionKeepsTheOwner IsolatedWorkspaceChromeTests",
+      "status": "passed",
+      "pid": 99298,
+      "source_sha256": "82ca435e02d0f41e4a3ef7c93683e95d3e6a429693b113ed1d253ad2483b0cf0",
+      "directory": "<PROJECT>/build/dev/runs/20261109T225107.860786Z-47c3c6",
+      "seconds": 69.973,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261109T225107.860786Z-47c3c6/debug.xcresult",
+            "-only-testing:StructuraTests/InterfaceTests/testModernInventoryQuantityRefusalIsVisibleAndCorrectionKeepsTheOwner",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarLifetimeTests",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261109T225107.860786Z-47c3c6/tests.log",
+          "storage": {
+            "free_bytes": 151731945472,
+            "build_bytes": 14860488704,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 99311,
+          "seconds": 69.668,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261109T225107.860786Z-47c3c6/debug.xcresult"
+        }
+      ]
+    },
+    "release": {
+      "command": "test chrome NativeWorkspaceToolbarTests NativeWorkspaceToolbarLifetimeTests InterfaceTests SelectionPreviewRegressionTests --configuration Release",
+      "status": "passed",
+      "pid": 99390,
+      "source_sha256": "82ca435e02d0f41e4a3ef7c93683e95d3e6a429693b113ed1d253ad2483b0cf0",
+      "directory": "<PROJECT>/build/dev/runs/20261109T225245.074708Z-c35054",
+      "seconds": 497.671,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261109T225245.074708Z-c35054/release.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/InspectorPresentationTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarLifetimeTests",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+            "-only-testing:StructuraTests/SelectionPreviewRegressionTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261109T225245.074708Z-c35054/tests.log",
+          "storage": {
+            "free_bytes": 151729397760,
+            "build_bytes": 14860582912,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 99401,
+          "seconds": 497.31,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 136,
+            "passedTests": 135,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261109T225245.074708Z-c35054/release.xcresult"
+        }
+      ]
+    },
+    "asan": {
+      "command": "test NativeWorkspaceToolbarTests NativeWorkspaceToolbarLifetimeTests WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts WorkspaceToolDockTests/testShortDataFormsFitTheirContentsAndKeepTheDraftAcrossFullHeightTabs WorkspaceToolDockTests/testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows --asan",
+      "status": "passed",
+      "pid": 99604,
+      "source_sha256": "82ca435e02d0f41e4a3ef7c93683e95d3e6a429693b113ed1d253ad2483b0cf0",
+      "directory": "<PROJECT>/build/dev/runs/20261109T230146.200109Z-e47e6c",
+      "seconds": 111.699,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261109T230146.200109Z-e47e6c/debug-asan.xcresult",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarLifetimeTests",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testShortDataFormsFitTheirContentsAndKeepTheDraftAcrossFullHeightTabs",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261109T230146.200109Z-e47e6c/tests.log",
+          "storage": {
+            "free_bytes": 151672926208,
+            "build_bytes": 14812221440,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 99616,
+          "seconds": 111.394,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261109T230146.200109Z-e47e6c/debug-asan.xcresult"
+        }
+      ]
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 99752,
+      "source_sha256": "82ca435e02d0f41e4a3ef7c93683e95d3e6a429693b113ed1d253ad2483b0cf0",
+      "directory": "<PROJECT>/build/dev/runs/20261109T230835.313492Z-859f15",
+      "seconds": 50.144,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261109T230835.313492Z-859f15/repository-policy.log",
+          "pid": 99758,
+          "seconds": 0.032,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261109T230835.313492Z-859f15/source-format.log",
+          "pid": 99762,
+          "seconds": 26.263,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261109T230835.313492Z-859f15/architecture.log",
+          "pid": 1479,
+          "seconds": 6.508,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261109T230835.313492Z-859f15/module-map.log",
+          "pid": 1483,
+          "seconds": 0.201,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261109T230835.313492Z-859f15/tool-tests.log",
+          "pid": 1486,
+          "seconds": 16.948,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    }
+  },
+  "review": {
+    "failures_resolved": [
+      "Replacing or detaching a toolbar formerly removed items after AppKit detached it, causing an NSInternalInconsistencyException; initial async XCTest failures surfaced as swift_task_dealloc. A synchronous lifecycle test exposed the AppKit exception. No compiler defect is claimed.",
+      "A detached toolbar is replaced instead of editing its stale items array; old menu factories and action generations are retired.",
+      "Toolbar attachment is deferred outside SwiftUI layout and is restricted to titled windows.",
+      "Tests now use real offscreen titlebars and frame-view bounds. Overflowed views are not treated as visible scene controls. A loaded borderless fixture verifies the guard without querying its unsupported titlebar-accessory API.",
+      "Standalone inventory quantity validation keeps its original windowless layout test. Data, camera, selection, draft, history and pick assertions remain.",
+      "Native loading uses system colors; clipped Save progress preserves its word label."
+    ],
+    "debug_limit": "Broad Debug runs had failures. The final 12-test follow-up passed all remaining failures and owner/lifetime checks; the full selected Release and 10 ASan tests passed on the same final source SHA. A final full Debug rerun was not performed.",
+    "offscreen_assertions": [
+      "Undo/Redo and real Save reopen with expected block bytes.",
+      "Retained Save cannot write after player/document owner changes or document replacement.",
+      "Jigsaw removes editing chrome and retained menus stay retired on return.",
+      "Controller replacement releases the old controller and preserves the new toolbar.",
+      "Geometry, permanent status, system overflow, selection-model stability and save progress cover widths 1040/1280/1440, source structures and worlds, Immediate/Preview, ready/saving."
+    ],
+    "visual_qa": "Viewed the final three retained offscreen PNGs; native overflow, long title truncation, persistent loading/status and readable Save progress were verified.",
+    "limits": [
+      "No visible application window or Computer Use was opened.",
+      "Live mouse, focus, VoiceOver, actual user opening of overflow and popover presentation are not claimed.",
+      "No macOS 15 runtime or dark-mode acceptance; runtime was macOS 27.2.",
+      "One opt-in placement capture was skipped in the full Release; native-toolbar captures were generated separately under ASan.",
+      "No download, mod resource or external dependency was added."
+    ]
+  },
+  "artifacts": {
+    "retained": [
+      {
+        "path": "measurements/native-toolbar-2026-11-10/toolbar-world-1040-preview-saving.png",
+        "bytes": 76654,
+        "sha256": "a4e7f534f094bf181f3907ee3e54b1406d3169664d3838ad44a3aea3a2c00127"
+      },
+      {
+        "path": "measurements/native-toolbar-2026-11-10/toolbar-world-1440-preview-saving.png",
+        "bytes": 93686,
+        "sha256": "270ffd9ed4baf301f037fb58538c851af7f7466760bf1542545f65e3229546c6"
+      },
+      {
+        "path": "measurements/native-toolbar-2026-11-10/toolbar-structure-1040-preview-ready.png",
+        "bytes": 82033,
+        "sha256": "3c5eae9b082b22ed935f369ed922a354a1148934368651bac16d21e268f61a93"
+      }
+    ],
+    "retained_bytes": 252373,
+    "removed_png_count": 29,
+    "removed_bytes": 2467032
+  },
+  "resources": {
+    "before_asan": {
+      "free_KiB": 148118456,
+      "build_KiB": 14464724
+    },
+    "policy": "One runner, two build jobs, existing shared Debug/Release/ASan caches; temporary frames removed and three unique PNGs retained."
+  }
+}

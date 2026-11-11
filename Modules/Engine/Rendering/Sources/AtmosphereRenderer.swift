@@ -1,8 +1,8 @@
-import RenderStyle
 import Assets
 import Foundation
 import Meshing
 import Metal
+import RenderStyle
 import WorldModel
 
 final class AtmosphereRenderer: @unchecked Sendable {
@@ -28,7 +28,7 @@ final class AtmosphereRenderer: @unchecked Sendable {
     private let lightmaps: [any MTLBuffer]
     private var key: Key?
     private var state: AtmosphereState?
-    private lazy var editorState = AtmosphereState(resources: resources,dimension: "",biome: nil,time: 6000,world: nil,weather: false)
+    private lazy var editorState = AtmosphereState(resources: resources, dimension: "", biome: nil, time: 6000, world: nil, weather: false)
     private var brightness: Float?
     private var lightmap: [SIMD4<Float>] = []
     private var updatedSlots: Set<Int> = []
@@ -121,8 +121,10 @@ final class AtmosphereRenderer: @unchecked Sendable {
     }
 
     func prepare(_ submission: DrawableFrame, slot: Int, elapsed: Double) -> AtmosphereState {
-        if submission.dimensionID.isEmpty,!submission.view.isWorldLighting,submission.view.savedLighting != true {
-            skyEnabled = false; cloudsEnabled = false; weatherEnabled = false
+        if submission.dimensionID.isEmpty, !submission.view.isWorldLighting, submission.view.savedLighting != true {
+            skyEnabled = false
+            cloudsEnabled = false
+            weatherEnabled = false
             return editorState
         }
         let key = Key(
@@ -136,12 +138,12 @@ final class AtmosphereRenderer: @unchecked Sendable {
         let state = state!
         let camera = submission.camera
         let brightness = submission.view.brightness ?? 0.5
-        if (submission.view.savedLighting == true || submission.view.isWorldLighting),self.brightness != brightness {
+        if submission.view.savedLighting == true || submission.view.isWorldLighting, self.brightness != brightness {
             lightmap = state.lightmap(brightness: brightness)
             self.brightness = brightness
             updatedSlots.removeAll(keepingCapacity: true)
         }
-        if !lightmap.isEmpty,updatedSlots.insert(slot).inserted {
+        if !lightmap.isEmpty, updatedSlots.insert(slot).inserted {
             lightmap.withUnsafeBytes { lightmaps[slot].contents().copyMemory(from: $0.baseAddress!, byteCount: $0.count) }
         }
         skyEnabled = submission.view.isWorldLighting && !submission.dimensionID.isEmpty && camera.orthographicSpan == nil && submission.fog.w <= 0
@@ -155,16 +157,17 @@ final class AtmosphereRenderer: @unchecked Sendable {
             Float((value.truncatingRemainder(dividingBy: Double(period)) + Double(period)).truncatingRemainder(dividingBy: Double(period)))
         }
         var frame = RenderAtmosphereUniforms()
-        frame.sky = SIMD4(state.sky,0)
+        frame.sky = SIMD4(state.sky, 0)
         frame.skyKind = UInt32(state.dimension.sky.rawValue)
-        frame.horizon = SIMD4(state.fog,0)
+        frame.horizon = SIMD4(state.fog, 0)
         frame.cloudColor = state.cloud
-        frame.celestial = SIMD4(state.sunAngle,state.moonAngle,state.starAngle,state.stars)
-        frame.weather = SIMD4(state.rain,Float(elapsed.truncatingRemainder(dividingBy: 4096)),Float(camera.position.y),10)
-        frame.cloudOrigin = SIMD4(-Float(cx-floor(cx))*12,Float(Double(state.dimension.cloudHeight ?? 192)-camera.position.y),-Float(cz-floor(cz))*12,0)
-        frame.cloudGrid = SIMD4(wrapped(floor(cx),cloudCells.width),wrapped(floor(cz),cloudCells.height),64,12)
+        frame.celestial = SIMD4(state.sunAngle, state.moonAngle, state.starAngle, state.stars)
+        frame.weather = SIMD4(state.rain, Float(elapsed.truncatingRemainder(dividingBy: 4096)), Float(camera.position.y), 10)
+        frame.cloudOrigin = SIMD4(
+            -Float(cx - floor(cx)) * 12, Float(Double(state.dimension.cloudHeight ?? 192) - camera.position.y), -Float(cz - floor(cz)) * 12, 0)
+        frame.cloudGrid = SIMD4(wrapped(floor(cx), cloudCells.width), wrapped(floor(cz), cloudCells.height), 64, 12)
         frame.sunrise = state.sunrise
-        frame.camera = SIMD4(wrapped(camera.position.x,8192),Float(camera.position.y),wrapped(camera.position.z,8192),0)
+        frame.camera = SIMD4(wrapped(camera.position.x, 8192), Float(camera.position.y), wrapped(camera.position.z, 8192), 0)
         withUnsafeBytes(of: &frame) { uniforms[slot].contents().copyMemory(from: $0.baseAddress!, byteCount: $0.count) }
         return state
     }
@@ -195,9 +198,9 @@ final class AtmosphereRenderer: @unchecked Sendable {
         }
     }
 
-    var cloudCellCount: Int { cloudsEnabled ? 129*129 : 0 }
+    var cloudCellCount: Int { cloudsEnabled ? 129 * 129 : 0 }
 
-    func drawClouds(_ encoder: any MTLRenderCommandEncoder,depthRead: any MTLDepthStencilState,depthWrite: any MTLDepthStencilState) {
+    func drawClouds(_ encoder: any MTLRenderCommandEncoder, depthRead: any MTLDepthStencilState, depthWrite: any MTLDepthStencilState) {
         guard cloudsEnabled else { return }
         encoder.setVertexTexture(cloudCells, index: 0)
         encoder.setVertexTexture(textures[.clouds], index: 1)

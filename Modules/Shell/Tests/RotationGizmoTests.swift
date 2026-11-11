@@ -14,6 +14,45 @@ import simd
 @testable import WorldModel
 
 @MainActor final class RotationGizmoTests: XCTestCase {
+    func testCornerReadoutsFindSpaceBeyondBlockedAdjacentPositions() throws {
+        let area = CGRect(x: 48, y: 8, width: 664, height: 464)
+        let marker = CGRect(x: 180, y: 180, width: 40, height: 40)
+        let obstacles = [
+            CGRect(x: 120, y: 230, width: 180, height: 36), CGRect(x: 230, y: 180, width: 180, height: 36),
+            CGRect(x: 8, y: 180, width: 160, height: 36), CGRect(x: 120, y: 138, width: 180, height: 32),
+        ]
+        let rect = try XCTUnwrap(SelectionCornerLabels.labelRect(marker: marker, width: 144, in: area, excluding: obstacles))
+        XCTAssertTrue(area.insetBy(dx: 8, dy: 8).contains(rect))
+        XCTAssertEqual(rect.size, CGSize(width: 144, height: 28))
+        XCTAssertFalse(obstacles.contains { rect.intersects($0) })
+        XCTAssertFalse(rect.intersects(marker.insetBy(dx: -4, dy: -4)))
+        let large = try XCTUnwrap(SelectionCornerLabels.labelRect(marker: area, width: 144, in: area, excluding: obstacles))
+        XCTAssertTrue(area.insetBy(dx: 8, dy: 8).contains(large))
+        XCTAssertFalse(obstacles.contains { large.intersects($0) })
+    }
+
+    func testRotationRowsFitTheSceneEdgesWithoutCoveringMoveOrExpandHandles() throws {
+        for size in [CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
+            let view = PlacementGizmo(frame: CGRect(origin: .zero, size: size))
+            let area = CGRect(x: 368, y: 80, width: size.width - 320 - 368, height: size.height - 88)
+            let selection = BlockSelection(.zero, .init(x: 3, y: 3, z: 3))
+            let camera = CameraSnapshot(
+                position: .init(9, 8, -9), forward: simd_normalize(SIMD3<Float>(-7, -6, 11)), aspect: Float(size.width / size.height), inputAt: nil)
+            view.update(camera: camera, selection: selection, controlBounds: area, canExpand: true)
+            for axis in BlockAxis.allCases {
+                view.selectAxis(axis)
+                XCTAssertEqual(view.quarterTurns.count, 2)
+                XCTAssertNotNil(view.mirrorRect)
+                for rect in view.rotationControlRects {
+                    XCTAssertTrue(area.insetBy(dx: GizmoMetrics.margin, dy: GizmoMetrics.margin).contains(rect))
+                    for point in view.handles.map(\.end) + view.handles.compactMap(\.expansion) {
+                        XCTAssertFalse(rect.intersects(CGRect(x: point.x - 12, y: point.y - 12, width: 24, height: 24)))
+                    }
+                }
+            }
+        }
+    }
+
     func testCollapsedControlAreaCannotProduceNonfiniteHandlesOrHeadTilt() throws {
         let view = gizmo(try EntityPose(entity()))
         let camera = try XCTUnwrap(view.projection?.camera)

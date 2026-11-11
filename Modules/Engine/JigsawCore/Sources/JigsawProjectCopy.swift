@@ -6,7 +6,10 @@ enum JigsawProjectCopy {
     static func named(_ original: JigsawProject, name: String, check: () throws -> Void = {}) throws -> JigsawProject {
         var result = try JigsawNames.project(name)
         var namespace = String(result.id.split(separator: ":")[0])
-        if namespace == "minecraft" { namespace = "minecraft_copy"; result.id = namespace + ":main" }
+        if namespace == "minecraft" {
+            namespace = "minecraft_copy"
+            result.id = namespace + ":main"
+        }
         func mapped(_ id: String) -> String { namespace + ":" + id.split(separator: ":", maxSplits: 1)[1] }
         let pools = Dictionary(uniqueKeysWithValues: original.pools.map { ($0.id, mapped($0.id)) })
         let templates = Dictionary(uniqueKeysWithValues: original.parts.map { ($0.id, mapped($0.id)) })
@@ -40,15 +43,19 @@ enum JigsawProjectCopy {
                 throw WorldError.invalid("The copied part has no typed block list")
             }
             let points = Set(part.connectors.map(\.point))
-            fields["blocks"] = .list(type: type, try blocks.map { block in
-                try check()
-                guard case .compound(var record) = block, let position = record["pos"]?.items, position.count == 3,
-                      let x = position[0].integer, let y = position[1].integer, let z = position[2].integer,
-                      points.contains(BlockPosition(x: x, y: y, z: z)), case .compound(var nbt)? = record["nbt"],
-                      let pool = nbt["pool"]?.text, let replacement = pools[try JigsawID.canonical(pool)] else { return block }
-                nbt["pool"] = .string(replacement); record["nbt"] = .compound(nbt)
-                return .compound(record)
-            })
+            fields["blocks"] = .list(
+                type: type,
+                try blocks.map { block in
+                    try check()
+                    guard case .compound(var record) = block, let position = record["pos"]?.items, position.count == 3,
+                        let x = position[0].integer, let y = position[1].integer, let z = position[2].integer,
+                        points.contains(BlockPosition(x: x, y: y, z: z)), case .compound(var nbt)? = record["nbt"],
+                        let pool = nbt["pool"]?.text, let replacement = pools[try JigsawID.canonical(pool)]
+                    else { return block }
+                    nbt["pool"] = .string(replacement)
+                    record["nbt"] = .compound(nbt)
+                    return .compound(record)
+                })
             let template = try Deflater.encode(NBTWriter.encode(.compound(fields)), gzip: true)
             try result.put(JigsawPart(id: templates[part.id]!, template: template, check: check))
         }
@@ -64,7 +71,9 @@ enum JigsawProjectCopy {
             switch fields["element_type"]?.text {
             case "minecraft:single_pool_element", "minecraft:legacy_single_pool_element":
                 if let location = fields["location"]?.text, let mapped = templates[try JigsawID.canonical(location)] { fields["location"] = .string(mapped) }
-                if let processor = fields["processors"]?.text, let mapped = processors[try JigsawID.canonical(processor)] { fields["processors"] = .string(mapped) }
+                if let processor = fields["processors"]?.text, let mapped = processors[try JigsawID.canonical(processor)] {
+                    fields["processors"] = .string(mapped)
+                }
             case "minecraft:list_pool_element":
                 if let children = fields["elements"]?.items { fields["elements"] = .array(try children.map { try mappedElement($0, depth: depth + 1) }) }
             default: break

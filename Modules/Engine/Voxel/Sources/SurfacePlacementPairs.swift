@@ -3,7 +3,8 @@ import WorldModel
 
 extension SurfacePlacement {
     private static let verticalPairs: Set<String> = [
-        "minecraft:door", "minecraft:weathering_copper_door", "minecraft:double_plant", "minecraft:tall_flower",
+        "minecraft:door", "minecraft:weathering_copper_door", "minecraft:double_plant", "minecraft:tall_flower", "minecraft:tall_seagrass",
+        "minecraft:small_dripleaf",
     ]
 
     package static func addingPairs(
@@ -14,6 +15,7 @@ extension SurfacePlacement {
         func isPaired(_ state: BlockState) -> Bool {
             let type = catalog.blocks[state.name]?.type ?? ""
             return verticalPairs.contains(type) || type == "minecraft:bed"
+                || type == "minecraft:pitcher_crop" && (Int(state.properties["age"] ?? "0") ?? 0) >= 3
         }
         guard
             isPaired(input.state) || input.pattern?.entries.contains(where: { isPaired($0.state) }) == true
@@ -29,10 +31,10 @@ extension SurfacePlacement {
         let requests = try anchors.map { point in
             try check()
             guard input.selection.contains(point), allowed(point) else { throw WorldError.invalid("Keep both halves inside the editable area") }
-            let choice = input.pattern?.entry(at: point,in: input.selection) ?? .init(state: input.state,weight: 1)
+            let choice = input.pattern?.entry(at: point, in: input.selection) ?? .init(state: input.state, weight: 1)
             let partner = try companion(of: choice.state, at: point, catalog: catalog)
-            let offset = partner.map { SIMD3($0.0.x-point.x, $0.0.y-point.y, $0.0.z-point.z) } ?? .zero
-            return (point: point, choice: choice, partner: partner, order: point.x*offset.x+point.y*offset.y+point.z*offset.z)
+            let offset = partner.map { SIMD3($0.0.x - point.x, $0.0.y - point.y, $0.0.z - point.z) } ?? .zero
+            return (point: point, choice: choice, partner: partner, order: point.x * offset.x + point.y * offset.y + point.z * offset.z)
         }.sorted {
             if $0.order != $1.order { return $0.order < $1.order }
             if $0.point.x != $1.point.x { return $0.point.x < $1.point.x }
@@ -61,7 +63,7 @@ extension SurfacePlacement {
             }
             guard states[other] == nil else { throw overlap }
             pairs[point] = other
-            states[other] = .init(state: partner,weight: 1,retainsWater: choice.retainsWater)
+            states[other] = .init(state: partner, weight: 1, retainsWater: choice.retainsWater)
             edit.selection = edit.selection.union(BlockSelection(other, other))
         }
         guard !pairs.isEmpty else { return input }
@@ -109,8 +111,28 @@ extension SurfacePlacement {
                 guard objects[point] == nil else {
                     throw WorldError.invalid("Paired placement cannot overwrite block data. Move or erase the existing block first")
                 }
-                guard try point != other || old.isAir || canReplace(old,with: [target.name]) else {
+                let aquatic = target.name == "minecraft:tall_seagrass"
+                let sameHalf = old.name == target.name && old.properties["half"] != nil && old.properties["half"] == target.properties["half"]
+                let knownSource = registry.definitions?[old.name] != nil && registry.restriction(old) == nil
+                let sourceWater =
+                    knownSource
+                    && (old.name == "minecraft:water" && (old.properties["level"] ?? "0") == "0"
+                        || old.name == "minecraft:seagrass" || old.name == "minecraft:tall_seagrass" && sameHalf)
+                guard !aquatic || sourceWater else {
+                    throw WorldError.invalid("Both halves of tall seagrass need known source water; no blocks were changed")
+                }
+                guard
+                    try point != other || old.isAir || canReplace(old, with: [target.name]) || knownSource && sameHalf
+                        || sourceWater && (aquatic || target.properties["waterlogged"] != nil)
+                else {
                     throw WorldError.invalid("The second half needs an empty cell; no blocks were changed")
+                }
+                if target.name == "minecraft:pitcher_crop", target.properties["half"] == "lower" {
+                    let below = point + BlockDirection.down.vector
+                    let soil = column.sections[below.section]?.state(below.x & 15, below.y & 15, below.z & 15) ?? .air
+                    guard soil.name == "minecraft:farmland" else {
+                        throw WorldError.invalid("A mature pitcher crop needs known farmland; no blocks were changed")
+                    }
                 }
             }
         }
@@ -120,7 +142,7 @@ extension SurfacePlacement {
         let type = catalog.blocks[state.name]?.type
         var properties = state.properties
         let offset: SIMD3<Int>
-        if verticalPairs.contains(type ?? "") {
+        if verticalPairs.contains(type ?? "") || type == "minecraft:pitcher_crop" && (Int(properties["age"] ?? "0") ?? 0) >= 3 {
             guard let half = properties["half"], ["lower", "upper"].contains(half) else { throw WorldError.invalid("A paired block needs a valid half") }
             offset = SIMD3(0, half == "lower" ? 1 : -1, 0)
             properties["half"] = half == "lower" ? "upper" : "lower"

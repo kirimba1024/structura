@@ -14,7 +14,7 @@ import XCTest
     private let size = CGSize(width: 320, height: 200)
 
     func testProjectionAndSliceKeepTheDisplayedViewportDespiteDifferentTerrainHeights() {
-        for direction in [MapProjection.north, .east] {
+        for direction in [OrthographicProjection.north, .east] {
             for height in [80.0, 200, 320] {
                 let maps = MapSession()
                 maps.update(position: camera, sideVisible: true)
@@ -55,7 +55,7 @@ import XCTest
     }
 
     func testLoupesKeepTheDisplayedCenterThroughBothZoomLimitsAndFrameReplacement() {
-        for direction in [MapProjection.north, .east] {
+        for direction in [OrthographicProjection.north, .east] {
             let maps = MapSession()
             maps.update(position: camera, sideVisible: true)
             let projected = frame(direction, projects: true, maximum: 155)
@@ -76,7 +76,7 @@ import XCTest
         let maps = MapSession()
         maps.update(position: camera, sideVisible: true)
         let anchor = SIMD2<Double>(0.2, 0.7)
-        let directions = [MapProjection.top, .north, .east]
+        let directions = [OrthographicProjection.top, .north, .east]
         for direction in directions {
             maps.navigateMini(.zoom(2), at: camera, projection: direction, size: size, anchor: anchor, frame: nil)
             maps.pan(CGSize(width: 60, height: -40), size: size, projection: direction)
@@ -101,7 +101,7 @@ import XCTest
     func testCenteredMiniMapsFollowFlightBeyondWorldHeightWithoutChangingZoomOrMode() async {
         let maps = MapSession()
         maps.update(position: camera, sideVisible: true)
-        for direction in [MapProjection.top, .north, .east] {
+        for direction in [OrthographicProjection.top, .north, .east] {
             maps.centerOnCamera(direction)
             let before = maps.miniRegion(at: camera, projection: direction, size: size)
             maps.zoomCrossSection(direction, factor: 2, region: before)
@@ -109,7 +109,7 @@ import XCTest
         maps.projectCrossSection(.north, enabled: false, region: maps.miniRegion(at: camera, projection: .north, size: size))
         for position in [SIMD3<Double>(-300, 500, 200), SIMD3(400, -150, -600)] {
             maps.update(position: position, sideVisible: true)
-            for direction in [MapProjection.top, .north, .east] {
+            for direction in [OrthographicProjection.top, .north, .east] {
                 let region = maps.miniRegion(
                     at: position, projection: direction, size: size, frame: direction == .top ? nil : frame(direction, projects: true, maximum: 91))
                 XCTAssertEqual(region.center, position)
@@ -150,7 +150,7 @@ import XCTest
         let position = SIMD3<Double>(-897.8, 500, 636)
         maps.update(position: position, sideVisible: false)
         maps.shown = true
-        for direction in MapProjection.allCases {
+        for direction in OrthographicProjection.allCases {
             maps.mode = .projection
             maps.projection = direction
             maps.pinnedCenter = SIMD3(40, 10, -70)
@@ -210,7 +210,7 @@ import XCTest
         await session.shutdown()
     }
 
-    private func frame(_ direction: MapProjection, projects: Bool, maximum: Int) -> MapFrame {
+    private func frame(_ direction: OrthographicProjection, projects: Bool, maximum: Int) -> MapFrame {
         let geometry = LocalMapGeometry.plane(at: camera, height: .overworld, projection: direction, projects: projects)
         return MapFrame(
             origin: geometry.bounds.lower.column, width: geometry.width, pixels: Data(), loaded: 1, total: 1,

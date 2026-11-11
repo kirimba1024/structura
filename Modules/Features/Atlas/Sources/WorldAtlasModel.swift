@@ -10,14 +10,16 @@ package struct WorldAtlasRequest: Codable, Sendable {
     package let packs: [URL]
     package let cache: URL
     package let quotaBytes: Int
+    package let interactive: Bool?
 
-    package init(world: URL, client: URL, packs: [URL] = [], cache: URL, quotaBytes: Int = 512 << 20, token: UUID = UUID()) {
+    package init(world: URL, client: URL, packs: [URL] = [], cache: URL, quotaBytes: Int = 512 << 20, token: UUID = UUID(), interactive: Bool = false) {
         self.token = token
         self.world = world.standardizedFileURL
         self.client = client.standardizedFileURL
         self.packs = packs.map(\.standardizedFileURL)
         self.cache = cache.standardizedFileURL
         self.quotaBytes = quotaBytes
+        self.interactive = interactive
     }
 
     package func validate() throws {
@@ -51,11 +53,13 @@ package struct WorldAtlasManifest: Codable, Sendable {
     package let failed: Int
     package let issues: [AtlasIssue]
     package let created: Date
+    package let tileFingerprints: [String: String]?
+    package let materialFingerprint: String?
 
     package init(
         version: Int = WorldAtlasManifest.format, world: URL, sourceFingerprint: String, sourceKey: String,
         level: Int, side: Int = 256, bounds: [Int], tiles: [AtlasTileKey], columns: Int, notGenerated: Int = 0,
-        failed: Int = 0, issues: [AtlasIssue] = [], created: Date = Date()
+        failed: Int = 0, issues: [AtlasIssue] = [], created: Date = Date(), tileFingerprints: [String: String]? = nil, materialFingerprint: String? = nil
     ) {
         self.version = version
         self.world = world
@@ -70,6 +74,8 @@ package struct WorldAtlasManifest: Codable, Sendable {
         self.failed = failed
         self.issues = issues
         self.created = created
+        self.tileFingerprints = tileFingerprints
+        self.materialFingerprint = materialFingerprint
     }
 
     package func validate() throws {
@@ -79,15 +85,24 @@ package struct WorldAtlasManifest: Codable, Sendable {
             !tiles.isEmpty, tiles.count <= 2048, Set(tiles).count == tiles.count, (1...2_000_000).contains(columns),
             (0...columns).contains(notGenerated), (0...columns).contains(failed), notGenerated + failed <= columns, issues.count <= 128
         else { throw WorldError.invalid("Invalid world atlas manifest") }
+        if let tileFingerprints {
+            let names = Set(tiles.map(\.name))
+            guard tileFingerprints.count <= tiles.count,
+                tileFingerprints.allSatisfy({ names.contains($0.key) && $0.value.count == 64 && $0.value.allSatisfy(\.isHexDigit) })
+            else { throw WorldError.invalid("Invalid world atlas tile fingerprints") }
+        }
+        guard materialFingerprint.map({ $0.count == 64 && $0.allSatisfy(\.isHexDigit) }) ?? true else {
+            throw WorldError.invalid("Invalid atlas material fingerprint")
+        }
         for tile in tiles {
             _ = try AtlasTileKey(x: tile.x, z: tile.z, level: tile.level, side: tile.side)
-            guard tile.side == side, tile.level >= level else { throw WorldError.invalid("Incompatible world atlas tile scale") }
+            guard tile.side == side else { throw WorldError.invalid("Incompatible world atlas tile scale") }
         }
     }
 }
 
 package struct WorldAtlasProgress: Codable, Sendable {
-    package enum Phase: String, Codable, Sendable { case checking, resources, catalog, building, finishing }
+    package enum Phase: String, Codable, Sendable { case checking, resources, catalog, building, finishing, refining }
     package let phase: Phase
     package let completed: Int
     package let total: Int?
@@ -112,6 +127,72 @@ package enum WorldAtlasEvent: Codable, Sendable {
     case statistics(WorldAtlasStatistics)
     case completed(WorldAtlasManifest)
     case failed(String)
+    case cache(WorldAtlasCacheState)
+    case removed([AtlasTileKey])
+    case issue(AtlasIssue)
+}
+
+package enum WorldAtlasCacheState: String, Codable, Sendable {
+    case missing, compatible, terrainChanged, appearanceChanged, upgraded
+
+    package var message: String {
+        switch self {
+        case .missing: "No saved map yet · preparing the first overview"
+        case .compatible: "Saved map matches · reusing cached terrain"
+        case .terrainChanged: "Saved terrain changed · updating affected areas"
+        case .appearanceChanged: "Map appearance changed · updating cached colors"
+        case .upgraded: "Saved map needs a compatibility update"
+        }
+    }
+}
+
+package struct WorldAtlasDemand: Codable, Equatable, Sendable {
+    package let bounds: [Double]
+    package let level: Int
+
+    package init(viewport: WorldAtlasViewport, size: SIMD2<Double>, displayScale: Double) {
+        let low = viewport.world(at: .zero, size: size)
+        let high = viewport.world(at: size, size: size)
+        let minimum = Double(WorldLimits.horizontal.lowerBound)
+        let maximum = Double(WorldLimits.horizontal.upperBound) + 1
+        bounds = [max(minimum, low.x), max(minimum, low.y), min(maximum, high.x), min(maximum, high.y)]
+        var level = min(16, max(0, Int(floor(log2(max(1, viewport.blocksPerPoint / displayScale))))))
+        while level < 16, Self.count(bounds: bounds, level: level) > 32 { level += 1 }
+        self.level = level
+    }
+
+    package func validate() throws {
+        guard bounds.count == 4, bounds.allSatisfy({ $0.isFinite && abs($0) <= Double(1 << 29) }),
+            bounds[0] < bounds[2], bounds[1] < bounds[3], (0...16).contains(level), Self.count(bounds: bounds, level: level) <= 32
+        else { throw WorldError.invalid("Invalid atlas viewport request") }
+    }
+
+    package var keys: [AtlasTileKey] {
+        let span = Double(256 << level)
+        let x0 = Int(floor(bounds[0] / span))
+        let x1 = Int(ceil(bounds[2] / span)) - 1
+        let z0 = Int(floor(bounds[1] / span))
+        let z1 = Int(ceil(bounds[3] / span)) - 1
+        guard x0 <= x1, z0 <= z1 else { return [] }
+        return (z0...z1).flatMap { z in (x0...x1).compactMap { try? AtlasTileKey(x: $0, z: z, level: level, side: 256) } }
+            .sorted { priority($0) < priority($1) }
+    }
+
+    package func priority(_ key: AtlasTileKey) -> Double {
+        let x = (Double(key.x) + 0.5) * Double(key.span)
+        let z = (Double(key.z) + 0.5) * Double(key.span)
+        let dx = x - (bounds[0] + bounds[2]) / 2
+        let dz = z - (bounds[1] + bounds[3]) / 2
+        let visible =
+            x + Double(key.span) / 2 > bounds[0] && x - Double(key.span) / 2 < bounds[2]
+            && z + Double(key.span) / 2 > bounds[1] && z - Double(key.span) / 2 < bounds[3]
+        return (visible ? 0 : 1e20) + dx * dx + dz * dz
+    }
+
+    private static func count(bounds: [Double], level: Int) -> Double {
+        let span = Double(256 << level)
+        return max(0, ceil(bounds[2] / span) - floor(bounds[0] / span)) * max(0, ceil(bounds[3] / span) - floor(bounds[1] / span))
+    }
 }
 
 package struct WorldAtlasStatistics: Codable, Sendable {

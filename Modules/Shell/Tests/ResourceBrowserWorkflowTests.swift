@@ -12,45 +12,49 @@ import XCTest
 @testable import Shell
 
 @MainActor final class ResourceBrowserWorkflowTests: XCTestCase {
-    func testBlockPickerKeepsEveryVanillaTabInNativeOrderEvenWhenATypeHasNoMatches() throws {
+    func testCatalogResizeKeepsItsHistoryAnchorAndRestoresUsingTheCurrentPageSize() async {
+        let browser = ResourceBrowserSession(materials: nil, kind: "player")
+        browser.profiles = (0..<100).map { CatalogProfile(id: "player-\($0)", name: "Player \($0)") }
+        await browser.update()
+        browser.turnPage(1)
+        XCTAssertEqual(browser.page, 1)
+        let navigation = browser.navigation
+        browser.resizePage(to: 18)
+        XCTAssertEqual(browser.page, 2)
+        XCTAssertEqual(browser.navigation, navigation)
+        browser.resizePage(to: 40)
+        browser.restoreNavigation(navigation)
+        XCTAssertEqual(browser.page, 0)
+        XCTAssertEqual(browser.navigation, navigation)
+    }
+
+    func testBlockPickerSearchesOneCompleteCatalogInNativeOrder() throws {
         let materials = try TestResources.java1211Materials()
         let guide = try XCTUnwrap(materials.guide)
         let catalog = try XCTUnwrap(materials.creativeCatalog)
-        let tabs = CreativeCatalog.resourceTabs(entries: guide.entries.filter { $0.kinds.contains("block") }, catalog: catalog, kind: "block")
-        XCTAssertEqual(Array(tabs.prefix(catalog.tabs.count)).map(\.id), catalog.tabs.map(\.id))
-        let blocks = Set(guide.entries.filter { $0.kinds.contains("block") }.map(\.id))
-        for (actual, native) in zip(tabs, catalog.tabs) {
-            XCTAssertEqual(actual.name, native.name)
-            XCTAssertEqual(actual.entries.filter { native.entries.contains($0) }, native.entries.filter { blocks.contains($0) })
-        }
+        let all = ResourceCatalogPage(guide: guide, kind: "block", request: .init(search: "", page: 0), catalog: catalog)
+        XCTAssertEqual(all.total, guide.entries.filter { $0.kinds.contains("block") }.count)
+        XCTAssertEqual(all.choices.first?.identifier, "minecraft:oak_log")
         for query in ["dirt", "portal", "frame", "#leaves"] {
-            let page = ResourceCatalogPage(guide: guide, kind: "block", request: .init(search: query, category: nil, page: 0), catalog: catalog)
+            let page = ResourceCatalogPage(guide: guide, kind: "block", request: .init(search: query, page: 0), catalog: catalog)
             XCTAssertGreaterThan(page.total, 0, query)
-            XCTAssertEqual(Array(page.categories.prefix(catalog.tabs.count)).map(\.id), catalog.tabs.map(\.id))
+            XCTAssertTrue(page.choices.allSatisfy { $0.kind == "block" })
         }
     }
 
-    func testRegistryContextSeparatesTheWitherMobFromStatusEffectsAndClassifiesEveryEntityOnce() throws {
+    func testRegistryContextSeparatesTheWitherMobFromStatusEffects() throws {
         let guide = try XCTUnwrap(TestResources.java1211Materials().guide)
-        let entities = ResourceCatalogPage(guide: guide, kind: "entity", request: .init(search: "", category: nil, page: 0))
-        XCTAssertFalse(entities.categories.contains { $0.id == "structura:effects" || $0.id.hasPrefix("minecraft:") })
-        let tabs = CreativeCatalog.resourceTabs(entries: guide.entries.filter { $0.kinds.contains("entity") }, catalog: nil, kind: "entity")
-        let ids = tabs.flatMap(\.entries)
-        XCTAssertEqual(ids.count, Set(ids).count)
-        XCTAssertEqual(Set(ids), Set(guide.entries.filter { $0.kinds.contains("entity") }.map(\.id)))
-        XCTAssertTrue(tabs.first { $0.name == "Creatures" }?.entries.contains("minecraft:wither") == true)
-        XCTAssertFalse(tabs.first { $0.name == "Creatures" }?.entries.contains("minecraft:area_effect_cloud") == true)
-        XCTAssertTrue(tabs.first { $0.name == "World effects" }?.entries.contains("minecraft:area_effect_cloud") == true)
-        XCTAssertTrue(tabs.first { $0.name == "Displays" }?.entries.contains("minecraft:block_display") == true)
-        let mob = ResourceCatalogPage(guide: guide, kind: "entity", request: .init(search: "minecraft:wither", category: nil, page: 0))
-        let effect = ResourceCatalogPage(guide: guide, kind: nil, request: .init(search: "minecraft:wither", category: "structura:effects", page: 0))
+        let entities = ResourceCatalogPage(guide: guide, kind: "entity", request: .init(search: "", page: 0))
+        XCTAssertEqual(entities.total, guide.entries.filter { $0.kinds.contains("entity") }.count)
+        let mob = ResourceCatalogPage(guide: guide, kind: "entity", request: .init(search: "minecraft:wither", page: 0))
+        let effect = ResourceCatalogPage(guide: guide, kind: "effect", request: .init(search: "minecraft:wither", page: 0))
         XCTAssertEqual(mob.choices.first?.identifier, effect.choices.first?.identifier)
         XCTAssertEqual(mob.choices.first?.kind, "entity")
         XCTAssertEqual(effect.choices.first?.kind, "effect")
         XCTAssertNotEqual(mob.choices.first?.id, effect.choices.first?.id)
-        let statuses = ResourceCatalogPage(guide: guide, kind: "effect", request: .init(search: "", category: nil, page: 0))
+        let statuses = ResourceCatalogPage(guide: guide, kind: "effect", request: .init(search: "", page: 0))
         XCTAssertEqual(statuses.total, guide.entries.filter { $0.kinds.contains("effect") }.count)
-        XCTAssertEqual(statuses.categories.map(\.name), ["Status effects"])
+        XCTAssertTrue(statuses.choices.allSatisfy { $0.kind == "effect" })
     }
 
     func testSavedPlayersUseTheSharedPagesAndSearchWithoutNormalizingTheirUUIDs() async throws {
@@ -60,7 +64,6 @@ import XCTest
         XCTAssertTrue(browser.isCurrent)
         XCTAssertEqual(browser.content?.total, 75)
         XCTAssertEqual(browser.content?.choices.count, 36)
-        XCTAssertTrue(browser.content?.categories.isEmpty == true)
         XCTAssertTrue(browser.images.isEmpty)
         XCTAssertEqual(browser.content?.choices.first?.identifier, "ABC-00")
         browser.turnPage(2)
@@ -118,7 +121,7 @@ import XCTest
         XCTAssertNil(try InventoryItemIcon.catalog("example:missing_candle_cake", kind: "block", materials: materials))
     }
 
-    func testTypingFindsMobsFromEveryPreviousCategoryAndExplicitFilteringCanBeCleared() async throws {
+    func testTypingFindsEveryResourceInTheCatalogAndRespectsTheFieldKind() async throws {
         let guide = ResourceGuide(
             entries: ["ghast", "blaze", "piglin", "warden"].map {
                 .init(id: "minecraft:" + $0, name: $0.capitalized, kinds: ["entity"], description: "", tags: [], properties: [:])
@@ -127,29 +130,18 @@ import XCTest
                 .init(id: "minecraft:redstone_block", name: "Block of Redstone", kinds: ["block", "item"], description: "", tags: [], properties: [:]),
             ])
         let browser = ResourceBrowserSession(materials: nil, kind: nil, guide: guide, waitForSearch: {})
-        for group in CreativeResourceGroup.allCases {
-            for query in ["ghast", "minecraft:ghast", "blaze", "piglin", "warden", "example:ghast", "Cloud Spirit"] {
-                browser.search = ""
-                browser.category = group.rawValue
-                browser.search = query
-                await browser.update()
-                XCTAssertNil(browser.category, "\(group): \(query)")
-                let expected =
-                    query == "example:ghast" || query == "Cloud Spirit"
-                    ? "example:ghast" : "minecraft:" + query.replacingOccurrences(of: "minecraft:", with: "")
-                XCTAssertEqual(browser.content?.entries.first?.id, expected)
-            }
+        for query in ["ghast", "minecraft:ghast", "blaze", "piglin", "warden", "example:ghast", "Cloud Spirit"] {
+            browser.search = query
+            await browser.update()
+            let expected =
+                query == "example:ghast" || query == "Cloud Spirit"
+                ? "example:ghast" : "minecraft:" + query.replacingOccurrences(of: "minecraft:", with: "")
+            XCTAssertEqual(browser.content?.entries.first?.id, expected)
         }
         browser.search = "ghast"
-        browser.category = CreativeResourceGroup.redstone.rawValue
         await browser.update()
-        XCTAssertEqual(browser.content?.total, 0)
-        browser.category = nil
-        await browser.update()
-        XCTAssertEqual(browser.search, "ghast")
         XCTAssertEqual(Set(try XCTUnwrap(browser.content).entries.map(\.id)), ["minecraft:ghast", "example:ghast"])
         let picker = ResourceBrowserSession(materials: nil, kind: "block", guide: guide, waitForSearch: {}, accepts: { $0.id == "minecraft:redstone_block" })
-        picker.category = CreativeResourceGroup.building.rawValue
         picker.search = "ghast"
         await picker.update()
         XCTAssertEqual(picker.content?.total, 0)
@@ -174,15 +166,11 @@ import XCTest
         await browser.update()
         XCTAssertEqual(browser.content?.index, 1)
         XCTAssertEqual(pauses.withLock { $0 }, 0)
-        browser.category = CreativeResourceGroup.other.rawValue
-        await browser.update()
-        XCTAssertEqual(browser.content?.index, 0)
-        XCTAssertEqual(pauses.withLock { $0 }, 0)
         browser.search = "Block 79"
         await browser.update()
         XCTAssertEqual(browser.content?.entries.map(\.id), ["example:block_79"])
         XCTAssertEqual(pauses.withLock { $0 }, 1)
-        browser.category = nil
+        browser.models.toggle()
         await browser.update()
         XCTAssertEqual(pauses.withLock { $0 }, 1)
         browser.search = "Block 78"
@@ -245,21 +233,17 @@ import XCTest
         XCTAssertEqual(browser.content?.entries.map(\.id), ["minecraft:stone"])
     }
 
-    func testNativeCreativeTabsAndAdditionalResourcesCoverEveryBlockWithoutHidingAir() throws {
+    func testSharedBlockCatalogIncludesEveryBlockWithoutHidingAir() throws {
         let guide = try ResourceGuide.catalog.get()
         let catalog = try XCTUnwrap(CreativeCatalog.bundled(version: "1.21.1"))
         let blocks = guide.entries.filter { $0.kinds.contains("block") }
         XCTAssertGreaterThan(blocks.count, 1000)
-        let tabs = CreativeCatalog.resourceTabs(entries: blocks, catalog: catalog)
-        XCTAssertEqual(Set(tabs.flatMap(\.entries)), Set(blocks.map(\.id)))
-        let ordinary = ResourceCatalogPage(guide: guide, kind: "block", request: .init(search: "", category: nil, page: 0), catalog: catalog)
+        let ordinary = ResourceCatalogPage(guide: guide, kind: "block", request: .init(search: "", page: 0), catalog: catalog)
         XCTAssertEqual(ordinary.total, blocks.count)
-        XCTAssertEqual(ordinary.categories.first?.id, "minecraft:building_blocks")
         XCTAssertEqual(ordinary.entries.first?.id, "minecraft:oak_log")
         for id in ["minecraft:air", "minecraft:cave_air", "minecraft:void_air"] {
-            let found = ResourceCatalogPage(guide: guide, kind: "block", request: .init(search: id, category: nil, page: 0), catalog: catalog)
+            let found = ResourceCatalogPage(guide: guide, kind: "block", request: .init(search: id, page: 0), catalog: catalog)
             XCTAssertTrue(found.entries.contains { $0.id == id })
-            XCTAssertTrue(tabs.first { $0.id == "structura:other" }?.entries.contains(id) == true)
         }
         XCTAssertTrue(catalog.tabs.first { $0.id == "minecraft:natural_blocks" }?.entries.contains("minecraft:cactus") == true)
         XCTAssertFalse(catalog.tabs.first { $0.id == "minecraft:colored_blocks" }?.entries.contains("minecraft:red_sand") == true)
@@ -267,7 +251,7 @@ import XCTest
             catalog.tabs.filter { $0.entries.contains("minecraft:white_bed") }.map(\.id), ["minecraft:colored_blocks", "minecraft:functional_blocks"])
     }
 
-    func testBrowsePagesSearchAndCategoriesStayWithinTheFieldsResourceKind() async {
+    func testBrowsePagesAndSearchStayWithinTheFieldsResourceKind() async {
         let entries =
             (0..<80).map { index in
                 ResourceGuide.Entry(
@@ -298,11 +282,8 @@ import XCTest
             XCTAssertEqual(browser.page, 0)
             XCTAssertEqual(browser.content?.entries.map(\.id), kind == "entity" ? [] : ["example:block_79"])
             browser.search = ""
-            browser.category = CreativeResourceGroup.other.rawValue
             await browser.update()
-            XCTAssertEqual(browser.content?.total, entries.filter { $0.kinds.contains(kind) && CreativeResourceGroup.groups($0).contains(.other) }.count)
-            XCTAssertTrue(browser.content?.entries.allSatisfy { CreativeResourceGroup.groups($0).contains(.other) } == true)
-            browser.category = nil
+            XCTAssertEqual(browser.content?.total, entries.filter { $0.kinds.contains(kind) }.count)
             browser.search = "no-such-resource"
             await browser.update()
             XCTAssertEqual(browser.content?.total, 0)

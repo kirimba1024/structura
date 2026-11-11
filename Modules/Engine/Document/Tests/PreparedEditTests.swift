@@ -108,7 +108,7 @@ final class PreparedEditTests: XCTestCase {
         let original = source(objects: [object(point, value: 1)])
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/" + UUID().uuidString)) { _ in original }
         let clipboard = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [chest], indices: [0], objects: [object(.zero, value: 2)])
-        let edits = [RegionEdit(selection: BlockSelection(point, point), state: chest, clipboard: clipboard)]
+        let edits = [RegionEdit(selection: BlockSelection(point, point), pasting: clipboard)]
         let other = point + SIMD3(1, 0, 0)
         _ = try await document.fill(BlockSelection(other, other), with: .air, id: UUID())
         _ = try await document.edit(edits, label: "First NBT", id: UUID())
@@ -116,7 +116,7 @@ final class PreparedEditTests: XCTestCase {
         let history = await document.history()
         let next = BlockClipboard(dataVersion: 3955, size: clipboard.size, palette: [chest], indices: [0], objects: [object(.zero, value: 3)])
         let prepared = try await document.prepareEdit(
-            [RegionEdit(selection: BlockSelection(point, point), state: chest, clipboard: next)],
+            [RegionEdit(selection: BlockSelection(point, point), pasting: next)],
             label: "Second NBT", context: [address])
         let still = await document.snapshot()
         let status = await document.status()
@@ -147,7 +147,7 @@ final class PreparedEditTests: XCTestCase {
             .build(at: SIMD3(0.25, 0, 0.5), dataVersion: 3955)
         let value = BlockClipboard(
             dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [BlockClipboard.omitted], objects: [], entities: [root])
-        let edit = RegionEdit(selection: BlockSelection(point, point), state: .air, clipboard: value, changesBlocks: false)
+        let edit = RegionEdit(selection: BlockSelection(point, point), pasting: value, blocks: false)
         let prepared = try await document.prepareEdit([edit], label: "Paste", context: [address])
         let expected = try XCTUnwrap(prepared.after[address]?.entities)
         XCTAssertEqual(prepared.edit.summary, "Paste")

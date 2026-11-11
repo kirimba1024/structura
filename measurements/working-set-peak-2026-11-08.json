@@ -1,0 +1,179 @@
+{
+  "date": "2026-11-08",
+  "status": "complete_automatic_acceptance",
+  "scope": "R2 sampled startup working set; accepted native-map retention and Open/Cancel cycles are not repeated",
+  "measurement": {
+    "bounds": {
+      "footprint_bytes": 3221225472,
+      "maximum_sample_gap_ms": 100,
+      "resident_bytes": 2147483648
+    },
+    "cpu_terrain_bytes": 268420291,
+    "geometry_ready_ms": 5418.368708342314,
+    "limits": [
+      "The sampled maximum is a lower bound, not the exact operation peak.",
+      "OS page cache is uncontrolled; this is not a physically cold input or a causal speed comparison.",
+      "No input-to-present or live window is measured. No edit or Save is submitted."
+    ],
+    "loaded_columns": 3357,
+    "map_frame": {
+      "action": "Initial native map",
+      "completedAt": 832901.9779163334,
+      "gpuMilliseconds": 8.954666671343148,
+      "index": 1,
+      "mapDocumentRevision": 0,
+      "mapRenderID": "local-id-cdc00ee54724",
+      "requestedAt": 832901.9590253334,
+      "requestedDocumentRevision": 0,
+      "slot": 0,
+      "submittedAt": 832901.9669321667,
+      "view": "map"
+    },
+    "memory": {
+      "after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1269727232,
+        "physical_footprint_bytes": 1220413096,
+        "rss_bytes": 1215496192,
+        "virtual_bytes": 501449670656
+      },
+      "attempted_samples": 468,
+      "before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 39059456,
+        "physical_footprint_bytes": 11797176,
+        "rss_bytes": 39059456,
+        "virtual_bytes": 500712718336
+      },
+      "elapsed_ms": 6493.879791698419,
+      "interval_ms": 10,
+      "max_gap_ms": 15.111500048078597,
+      "max_observed_compressed_bytes": 0,
+      "max_observed_footprint_bytes": 1409500888,
+      "max_observed_rss_bytes": 1269727232,
+      "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+      "sampling_cancelled": false,
+      "unavailable_samples": 0,
+      "unobserved_intervals_lower_bound": 0
+    },
+    "native_map": {
+      "lastUploadBytes": 3686400,
+      "outputTextureBytes": 11993088,
+      "textureAllocations": 3,
+      "uploadedBytes": 3686400,
+      "uploads": 1
+    },
+    "pending_replacements": 0,
+    "process_id": 4886,
+    "renderer_revision": 0,
+    "requested_columns": 3357,
+    "resources_ms": 928.5263333003968,
+    "scene_frame": {
+      "action": "Initial scene",
+      "completedAt": 832900.9731819584,
+      "gpuMilliseconds": 34.3848749762401,
+      "index": 0,
+      "requestedAt": 832900.9271633751,
+      "requestedDocumentRevision": 0,
+      "slot": 0,
+      "submittedAt": 832900.9318787918,
+      "view": "scene"
+    },
+    "scope": "Read-only R512 startup: resources, ready geometry, initial scene/native-map completion and shutdown; one fresh process",
+    "shutdown_ms": 6492.792583303526,
+    "source_sha256": "a7cfd4ceda056da51bdd0b17f94f0b60b08ca548fe0a1b93fbbf0db7fb919aa9",
+    "status": "complete",
+    "viewport": [
+      1280,
+      720
+    ],
+    "world": "<LOCAL>/Library/Application Support/minecraft/saves/A"
+  },
+  "input_integrity": {
+    "before": {
+      "sha256": "989ef0126de84644a200bbb9aaf619c69c2be2230c559e58c5e27ab152242b40",
+      "bytes": 2042801131,
+      "files": 799
+    },
+    "after": {
+      "sha256": "989ef0126de84644a200bbb9aaf619c69c2be2230c559e58c5e27ab152242b40",
+      "bytes": 2042801131,
+      "files": 799
+    },
+    "unchanged": true
+  },
+  "run": {
+    "command": "test MemoryLifecycleMeasurementsTests/testR512OpeningPeakIncludesResourcesGeometryAndNativeMap --configuration Release",
+    "pid": 4583,
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "directory": "<PROJECT>/build/dev/runs/20261108T142047.391449Z-97d0a2",
+    "started_utc": "20261108T142047.391449Z",
+    "source_sha256": "a7cfd4ceda056da51bdd0b17f94f0b60b08ca548fe0a1b93fbbf0db7fb919aa9",
+    "sources_unchanged": true,
+    "status": "passed",
+    "seconds": 192.192
+  },
+  "tests": [
+    {
+      "name": "tests",
+      "pid": 4592,
+      "status": "passed",
+      "seconds": 191.846,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "log": "<PROJECT>/build/dev/runs/20261108T142047.391449Z-97d0a2/tests.log"
+    }
+  ],
+  "acceptance_note": "One fresh Release process passed the predeclared sampled RSS 2 GiB, footprint 3 GiB and maximum-gap 100 ms guards. Sampled maxima are lower bounds. Earlier native-map retention and Open/Cancel acceptance is retained without repetition. R1 latency, live input-to-present and exact physical peak are not claimed.",
+  "prior_diagnostic": {
+    "run": {
+      "command": "test MemoryLifecycleMeasurementsTests/testR512OpeningPeakIncludesResourcesGeometryAndNativeMap --configuration Release",
+      "pid": 3436,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "directory": "<PROJECT>/build/dev/runs/20261108T141026.402435Z-d1fe2e",
+      "started_utc": "20261108T141026.402435Z",
+      "source_sha256": "907af7f5a65e19d9bbfff9bcd11f27f63bcb8b8563e7a92ad999104adeba750c",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Meshing/Sources/SelectionFraming.swift",
+        "Modules/Engine/Meshing/Tests/SelectionFramingTests.swift",
+        "Modules/Features/Editing/Composition/PlacementSettings.swift",
+        "Modules/Shell/Sources/App/MetalViewport.swift",
+        "Modules/Shell/Tests/JigsawAssemblyWorkflowTests.swift",
+        "Modules/Shell/Tests/WorkspaceToolDockTests.swift"
+      ],
+      "status": "changed",
+      "seconds": 253.155
+    },
+    "observed_rss_bytes": 1273151488,
+    "observed_footprint_bytes": 1399998144,
+    "acceptance": "Not accepted because Sources changed during compilation; repeated once on a stable snapshot."
+  },
+  "snapshot": {
+    "source": "Modules/Shell/Tests/MemoryLifecycleMeasurementsTests.swift",
+    "source_sha256": "76bb5b7a88199b21176a82982235929e7582035ce9b1e8e158c49c9391fb38a2",
+    "git_diff_sha256": "4f3cfaa6dfc1de586a413d147a866b3f8f108ec8b3e8b61a4db27e2e06dd2967",
+    "git_diff_bytes": 76137,
+    "note": "Current shared branch; no copied source tree or archive. Existing peer changes are preserved."
+  },
+  "environment": {
+    "STRUCTURA_PERFORMANCE": "1",
+    "STRUCTURA_DIAGNOSTICS": "off",
+    "TEST_RUNNER_STRUCTURA_OPENING_WORLD": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+    "STRUCTURA_PERFORMANCE_OUTPUT": "/private/tmp/structura-working-set-peak",
+    "TEST_RUNNER_STRUCTURA_PERFORMANCE_SOURCE_SHA256": "a7cfd4ceda056da51bdd0b17f94f0b60b08ca548fe0a1b93fbbf0db7fb919aa9",
+    "Metal_validation": "disabled",
+    "OS_page_cache": "uncontrolled; fingerprinting streamed the world before startup"
+  },
+  "static_checks": {
+    "swift_format": "xcrun swift-format lint --strict Modules/Shell/Tests/MemoryLifecycleMeasurementsTests.swift: passed",
+    "diff_check": "git diff --check -- Modules/Shell/Tests/MemoryLifecycleMeasurementsTests.swift docs/debt.md docs/plan.md measurements/README.md measurements/working-set-peak-2026-11-08.json: passed",
+    "documentation_map": "python3 tools/agent-map.py --check: passed"
+  }
+}

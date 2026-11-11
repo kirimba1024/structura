@@ -63,16 +63,18 @@ extension EditingSession {
                     return
                 }
                 let proposal = EditProposal.edit(
-                    RegionEdit(selection: value.selection(at: origin), state: BlockState.air, clipboard: value, entityPatches: result.entityPatches),
+                    RegionEdit(selection: value.selection(at: origin), pasting: value, patchingEntities: result.entityPatches),
                     label: label, brush: true)
                 if !submit(proposal, immediately: immediate) || immediate { terrainStrokeOutline = nil }
                 statusModel.message = "\(label) · \(result.summary)"
             } catch is CancellationError {
+                gestureQueue.cancel()
                 terrainStrokeOutline = nil
                 statusModel.message = "Terrain stroke cancelled"
             } catch {
+                gestureQueue.cancel()
                 terrainStrokeOutline = nil
-                fail(error, label)
+                fail(error, label, selection: region)
             }
         }
     }

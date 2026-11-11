@@ -1,16 +1,17 @@
 import Assets
 import AtlasCore
+import CryptoKit
 import Darwin
 import Foundation
 import WorldModel
 
 package enum WorldAtlasWorker {
     package static func build(
-        _ request: WorldAtlasRequest, materials: MaterialLibrary,
+        _ request: WorldAtlasRequest, materials: MaterialLibrary, demand: WorldAtlasDemandSource? = nil,
         publish: @escaping @Sendable (WorldAtlasEvent) -> Void = { _ in }
     ) async throws -> WorldAtlasManifest {
         let preparation = try prepare(request, publish: publish)
-        return try await build(request, materials: materials, preparation: preparation, publish: publish)
+        return try await build(request, materials: materials, preparation: preparation, demand: demand, publish: publish)
     }
 
     private struct Preparation: Sendable {
@@ -41,24 +42,69 @@ package enum WorldAtlasWorker {
     }
 
     private static func build(
-        _ request: WorldAtlasRequest, materials: MaterialLibrary, preparation: Preparation,
+        _ request: WorldAtlasRequest, materials: MaterialLibrary, preparation: Preparation, demand: WorldAtlasDemandSource? = nil,
         publish: @escaping @Sendable (WorldAtlasEvent) -> Void
     ) async throws -> WorldAtlasManifest {
         let check: @Sendable () throws -> Void = { try Task.checkCancellation() }
         let source = preparation.source
         let catalog = preparation.catalog
+        var seenResourceIssues = Set<String>()
+        let resourceIssues = materials.resourceIssues.filter { seenResourceIssues.insert($0).inserted }.prefix(128).map {
+            AtlasIssue(WorldError.invalid($0), phase: "resources", location: ([request.client] + request.packs).map(\.path).joined(separator: ", "))
+        }
+        for issue in resourceIssues { publish(.issue(issue)) }
         guard let level = catalog.jobs.first?.key.level else { throw WorldError.invalid("No saved terrain chunks were indexed") }
         let sourceKey = AtlasBuilder.sourceKey(inputFingerprint: source.fingerprint, materials: materials, limit: nil)
-        let cache = try WorldAtlasCache(root: request.cache,world: request.world,limit: request.quotaBytes,sourceKey: sourceKey)
+        let previous = try? WorldAtlasCache.latest(root: request.cache, world: request.world)
+        let materialFingerprint = materials.atlasFingerprint.map { String(format: "%02x", $0) }.joined()
+        let state: WorldAtlasCacheState
+        if let previous {
+            if previous.sourceKey == sourceKey {
+                state = .compatible
+            } else if previous.materialFingerprint == nil {
+                state = .upgraded
+            } else if previous.materialFingerprint != materialFingerprint {
+                state = .appearanceChanged
+            } else {
+                state = .terrainChanged
+            }
+        } else {
+            state = .missing
+        }
+        publish(.cache(state))
+        let fingerprints = try tileFingerprints(source: source, catalog: catalog, materials: materials)
+        let cache = try WorldAtlasCache(root: request.cache, world: request.world, limit: request.quotaBytes, sourceKey: sourceKey)
         let index = WorldAtlasIndex(
             sourceKey: sourceKey, level: level, side: 256, bounds: catalog.bounds, columns: catalog.columns, totalTiles: catalog.jobs.count)
         try index.validate()
         publish(.indexed(index))
         let store = try AtlasTileStore(directory: request.cache, sourceKey: sourceKey, world: request.world, willWrite: { try cache.reserve($0, at: $1) })
-        let overview = try AtlasOverviewBuilder(bounds: catalog.bounds,columns: catalog.columns,sourceKey: sourceKey)
+        if let previous, previous.sourceKey != sourceKey, previous.tileFingerprints != nil,
+            let lease = try? WorldAtlasCache.readLease(root: request.cache, source: previous.sourceKey, world: request.world)
+        {
+            try withExtendedLifetime(lease) {
+                let old = try AtlasTileStore(directory: request.cache, sourceKey: previous.sourceKey, world: request.world)
+                for job in catalog.jobs {
+                    try check()
+                    guard previous.tileFingerprints?[job.key.name] == fingerprints[job.key.name],
+                        let tile = try? old.read(job.key), tile.columns == job.columns.count, tile.failed == 0
+                    else { continue }
+                    try store.write(tile.reusing(sourceKey: sourceKey))
+                }
+            }
+        }
+        let overview = try AtlasOverviewBuilder(bounds: catalog.bounds, columns: catalog.columns, sourceKey: sourceKey)
+        let refinement = WorldAtlasRefinement(
+            catalog: catalog, source: source, materials: materials, cache: cache, store: store, demand: demand,
+            previous: previous?.sourceKey == sourceKey ? previous : nil, limit: max(1, min(64, request.quotaBytes / 4 / 3_000_000)), publish: publish)
         let result = try await AtlasBuilder.build(
             world: request.world, catalog: catalog, materials: materials, store: store, workers: 1,
-            reuse: true, partialInterval: 1, published: { publish(.tile($0.key)) },colors: { publish(.overview(try overview.replace($0))) }
+            reuse: true, partialInterval: 1, published: { publish(.tile($0.key)) }, colors: { publish(.overview(try overview.replace($0))) },
+            priority: { demand?.current?.priority($0) ?? Double($0.x * $0.x + $0.z * $0.z) },
+            focus: {
+                demand?.current.map { SIMD2(($0.bounds[0] + $0.bounds[2]) / 2, ($0.bounds[1] + $0.bounds[3]) / 2) }
+            },
+            service: { _ = try await refinement.service() }
         ) { done, total in
             publish(.progress(WorldAtlasProgress(phase: done == total ? .finishing : .building, completed: done, total: total)))
         }
@@ -66,15 +112,42 @@ package enum WorldAtlasWorker {
         publish(.progress(WorldAtlasProgress(phase: .checking, completed: 0, total: nil)))
         let after = try WorldAtlasSource.read(world: request.world, check: check)
         guard source == after else { throw WorldAtlasSource.changed() }
-        let issues = (catalog.issues + result.tiles.flatMap(\.issues)).prefix(128)
+        let issues = (catalog.issues + resourceIssues + result.tiles.flatMap(\.issues)).prefix(128)
         let manifest = WorldAtlasManifest(
             version: WorldAtlasManifest.format, world: request.world, sourceFingerprint: source.fingerprint,
             sourceKey: sourceKey, level: level, side: 256, bounds: catalog.bounds, tiles: (result.tiles + result.parentTiles).map(\.key),
             columns: result.tiles.reduce(0) { $0 + $1.columns }, notGenerated: result.tiles.reduce(0) { $0 + $1.notGenerated },
-            failed: result.tiles.reduce(0) { $0 + $1.failed }, issues: Array(issues), created: Date())
-        try cache.save(manifest)
-        publish(.completed(manifest))
-        return manifest
+            failed: result.tiles.reduce(0) { $0 + $1.failed }, issues: Array(issues), created: Date(), tileFingerprints: fingerprints,
+            materialFingerprint: materialFingerprint)
+        let completed = try await refinement.complete(manifest)
+        if request.interactive == true, let demand {
+            var revision: UInt64 = 0
+            while let next = await demand.wait(after: revision) {
+                revision = next
+                while try await refinement.service() { try Task.checkCancellation() }
+            }
+            try Task.checkCancellation()
+        }
+        return completed
+    }
+
+    package static func tileFingerprints(source: WorldAtlasSource, catalog: AtlasCatalog, materials: MaterialLibrary) throws -> [String: String] {
+        try Dictionary(
+            uniqueKeysWithValues: catalog.jobs.map { job in
+                try Task.checkCancellation()
+                var names = Set<String>()
+                for (index, column) in job.columns.enumerated() {
+                    if index & 4095 == 0 { try Task.checkCancellation() }
+                    names.insert("r.\(floorDiv(column.x, 32)).\(floorDiv(column.z, 32)).mca")
+                    let external = "c.\(column.x).\(column.z).mcc"
+                    if source.fileDigests[external] != nil { names.insert(external) }
+                }
+                var hash = SHA256()
+                hash.update(data: Data("atlas-prototype-3:format-\(AtlasTile.format):\(job.key.name)".utf8))
+                hash.update(data: materials.atlasFingerprint)
+                for name in names.sorted() { hash.update(data: Data("\(name):\(source.fileDigests[name] ?? "missing")\n".utf8)) }
+                return (job.key.name, hash.finalize().map { String(format: "%02x", $0) }.joined())
+            })
     }
 
     package static func run(requestFile: URL) async -> Int32 {
@@ -86,6 +159,9 @@ package enum WorldAtlasWorker {
             guard data.count <= 65_536 else { throw WorldError.invalid("The world atlas request exceeds its limit") }
             let request = try JSONDecoder().decode(WorldAtlasRequest.self, from: data)
             try request.validate()
+            let demand = request.interactive == true ? WorldAtlasDemandSource() : nil
+            demand?.attach(.standardInput)
+            defer { FileHandle.standardInput.readabilityHandler = nil }
             let task = Task.detached(priority: .utility) {
                 let preparation = try prepare(request, publish: { output.send($0) })
                 output.send(.progress(WorldAtlasProgress(phase: .resources, completed: 0, total: nil)))
@@ -93,7 +169,7 @@ package enum WorldAtlasWorker {
                     try Task.checkCancellation()
                     output.send(.progress(WorldAtlasProgress(phase: .resources, completed: step.completed, total: step.total)))
                 }
-                return try await build(request, materials: materials, preparation: preparation, publish: { output.send($0) })
+                return try await build(request, materials: materials, preparation: preparation, demand: demand, publish: { output.send($0) })
             }
             signal(SIGTERM, SIG_IGN)
             signal(SIGINT, SIG_IGN)

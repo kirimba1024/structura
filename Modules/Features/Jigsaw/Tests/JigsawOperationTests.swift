@@ -1,154 +1,121 @@
 import Foundation
 import Jigsaw
 import JigsawCore
+import Synchronization
 import WorldModel
 import XCTest
 
 @MainActor final class JigsawOperationTests: XCTestCase {
-    func testRejectedBusySavePublishesItsOwnRefusal() async throws {
-        let root = temporaryRoot()
-        defer { try? FileManager.default.removeItem(at: root) }
-        let workspace = JigsawWorkspace()
-        try workspace.create(id: "keep:original")
-        workspace.createExample(id: "copy:main")
-        workspace.save(to: root.appendingPathComponent("rejected.structurajigsaw"))
-        let refusal = workspace.error
-        await workspace.waitUntilIdle()
-        XCTAssertTrue(refusal.contains("current jigsaw operation"), refusal)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: root.path))
-        XCTAssertEqual(workspace.project?.id, "copy:main")
+    func testSeedsUseOneImmutableRecipeAndPublishOnlyAcceptedResultMetadata() async throws {
+        let example = try JigsawExample.preparedProject(id: "structura:example")
+        let baseline = try XCTUnwrap(example.assembly)
+        let requests = Mutex<[Int64]>([])
+        let workspace = JigsawWorkspace(generator: { input, config, check, _ in
+            try check()
+            XCTAssertNil(input.assembly)
+            XCTAssertEqual(input.parts, example.parts)
+            requests.withLock { $0.append(config.seed) }
+            var assembly = baseline
+            assembly.seed = config.seed
+            return (assembly, "Runtime: test\nOrigin: 0, 80, 0")
+        })
+        try await workspace.openExample().value
+        configure(workspace)
+        let fingerprint = workspace.sourceSHA256
+        try await workspace.generateAssembly(seed: 42).value
+        let first = workspace.project?.assembly
+        workspace.runtimeSeed = "99"
+        XCTAssertEqual(workspace.project?.assembly?.seed, 42)
+        XCTAssertTrue(workspace.variationDetails.contains("Seed: 42"))
+        try await workspace.generateAssembly(seed: 99).value
+        try await workspace.generateAssembly(seed: 42).value
+        XCTAssertEqual(requests.withLock { $0 }, [42, 99, 42])
+        XCTAssertEqual(workspace.project?.assembly, first)
+        XCTAssertEqual(workspace.sourceSHA256, fingerprint)
+        XCTAssertEqual(workspace.project?.parts, example.parts)
+        XCTAssertEqual(workspace.runtimeSeed, "42")
+        try await workspace.generateAssembly().value
+        XCTAssertNotEqual(workspace.project?.assembly?.seed, 42)
+        XCTAssertEqual(requests.withLock { $0.count }, 4)
+        XCTAssertEqual(workspace.sourceSHA256, fingerprint)
     }
 
-    func testCompletedResultsSurviveNewProjectsAndUnrelatedDisplayErrors() async throws {
-        let root = temporaryRoot()
-        defer { try? FileManager.default.removeItem(at: root) }
-        let workspace = JigsawWorkspace()
-        let failed = workspace.open(root.appendingPathComponent("missing.structurajigsaw"))
-        await workspace.waitUntilIdle()
-        XCTAssertFalse(workspace.error.isEmpty)
-        try workspace.create(id: "new:project")
-        XCTAssertTrue(workspace.error.isEmpty)
-        await assertFailure(failed)
-        let output = root.appendingPathComponent("new.structurajigsaw")
-        let saved = workspace.save(to: output)
-        await workspace.waitUntilIdle()
-        workspace.report(WorldError.invalid("Unrelated field error"))
-        try await saved.value
-        XCTAssertEqual(try JigsawProjectFiles.read(output).0.id, "new:project")
-        XCTAssertFalse(workspace.isDirty)
-        XCTAssertEqual(workspace.error, "Unrelated field error")
-        await assertFailure(failed)
-    }
-
-    func testBusyRequestsCannotBorrowAnAcceptedWritesResultOrCancelIt() async throws {
-        let root = temporaryRoot()
-        defer { try? FileManager.default.removeItem(at: root) }
-        let workspace = JigsawWorkspace()
-        try workspace.create(id: "saved:project")
-        let output = root.appendingPathComponent("accepted.structurajigsaw")
-        let accepted = workspace.save(to: output)
-        let rejected = [
-            workspace.open(root.appendingPathComponent("missing.structurajigsaw")),
-            workspace.save(to: root.appendingPathComponent("rejected.structurajigsaw")),
-            workspace.export(to: root.appendingPathComponent("rejected-pack")),
-            workspace.test(configuration(root))
-        ]
-        workspace.cancel()
-        for operation in rejected { await assertFailure(operation, contains: "current jigsaw operation") }
-        let waiter = Task { try await accepted.value }
-        waiter.cancel()
-        try await waiter.value
-        XCTAssertEqual(try JigsawProjectFiles.read(output).0.id, "saved:project")
-        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("rejected.structurajigsaw").path))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("rejected-pack").path))
-        XCTAssertNil(workspace.lastTest)
-        XCTAssertFalse(workspace.busy)
-        XCTAssertFalse(workspace.writing)
-    }
-
-    func testCancellationReturnsToItsCallerAndKeepsThePreviousProject() async throws {
-        let workspace = JigsawWorkspace()
-        try workspace.create(id: "keep:original")
-        let original = workspace.project, identifier = workspace.identifier
-        let cancelled = workspace.createExample(id: "discard:copy")
-        workspace.cancel()
+    func testFailedGenerationKeepsThePreviousGeometrySeedAndSelection() async throws {
+        let workspace = JigsawWorkspace(generator: { _, _, _, _ in throw WorldError.invalid("Generator failed") })
+        try await workspace.openExample().value
+        configure(workspace)
+        workspace.selectedInstance = "hall"
+        let previous = workspace.project
+        let details = workspace.variationDetails
         do {
-            try await cancelled.value
-            XCTFail("A cancelled preparation must not succeed")
-        } catch is CancellationError {} catch { XCTFail(error.localizedDescription) }
-        XCTAssertEqual(workspace.project, original)
-        XCTAssertEqual(workspace.identifier, identifier)
-        XCTAssertTrue(workspace.error.isEmpty)
-        XCTAssertTrue(workspace.message.contains("cancelled"))
-        try await workspace.createExample(id: "accepted:copy").value
-        XCTAssertEqual(workspace.project?.id, "accepted:copy")
-        XCTAssertNotEqual(workspace.identifier, identifier)
-    }
-
-    func testPendingFieldsRejectEachRequestWithoutLosingTheInputOrWriting() async throws {
-        let root = temporaryRoot()
-        defer { try? FileManager.default.removeItem(at: root) }
-        let workspace = JigsawWorkspace()
-        try await workspace.createExample(id: "keep:original").value
-        try workspace.readConnector(.init(point: .zero), revision: 1, part: "keep:start")
-        workspace.connectorInput?.finalState = "minecraft:stone"
-        let original = workspace.project, identifier = workspace.identifier
-        let rejected = [
-            workspace.createExample(id: "other:copy"),
-            workspace.open(root.appendingPathComponent("missing.structurajigsaw")),
-            workspace.importPack(root.appendingPathComponent("missing.json")),
-            workspace.importMinecraftExample("minecraft:sample", client: root.appendingPathComponent("missing.jar"), name: "Copy"),
-            workspace.save(to: root.appendingPathComponent("rejected.structurajigsaw")),
-            workspace.export(to: root.appendingPathComponent("rejected-pack")),
-            workspace.test(configuration(root))
-        ]
-        for operation in rejected { await assertFailure(operation, contains: "pending jigsaw fields") }
-        XCTAssertEqual(workspace.project, original)
-        XCTAssertEqual(workspace.identifier, identifier)
-        XCTAssertEqual(workspace.connectorInput?.finalState, "minecraft:stone")
-        XCTAssertTrue(workspace.hasPendingInput)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: root.path))
+            try await workspace.generateAssembly(seed: 17).value
+            XCTFail("Generation must fail")
+        } catch {}
+        XCTAssertEqual(workspace.project, previous)
+        XCTAssertEqual(workspace.selectedInstance, "hall")
+        XCTAssertEqual(workspace.variationDetails, details)
+        XCTAssertEqual(workspace.error, "Generator failed")
         XCTAssertFalse(workspace.busy)
     }
 
-    func testConflictingSaveKeepsItsFailureAfterSuccessfulSaveToAnotherFile() async throws {
-        let root = temporaryRoot()
-        defer { try? FileManager.default.removeItem(at: root) }
-        let workspace = JigsawWorkspace()
-        try workspace.create(id: "mine:project")
-        let original = root.appendingPathComponent("original.structurajigsaw")
-        try await workspace.save(to: original).value
-        var project = try XCTUnwrap(workspace.project)
-        project.description = "Unsaved changes"
-        workspace.update(project, label: "Edit description")
-        let external = Data("external replacement".utf8)
-        try external.write(to: original)
-        let conflicted = workspace.save()
-        await assertFailure(conflicted)
-        XCTAssertTrue(workspace.isDirty)
-        XCTAssertEqual(try Data(contentsOf: original), external)
-        let copy = root.appendingPathComponent("copy.structurajigsaw")
-        try await workspace.save(to: copy).value
-        XCTAssertTrue(workspace.error.isEmpty)
-        XCTAssertEqual(try JigsawProjectFiles.read(copy).0.description, "Unsaved changes")
-        XCTAssertEqual(try Data(contentsOf: original), external)
-        await assertFailure(conflicted)
-    }
-
-    private func assertFailure(_ operation: JigsawOperation, contains text: String? = nil, file: StaticString = #filePath, line: UInt = #line) async {
-        do {
-            try await operation.value
-            XCTFail("The rejected operation must return its own failure", file: file, line: line)
-        } catch {
-            if let text { XCTAssertTrue(error.localizedDescription.contains(text), error.localizedDescription, file: file, line: line) }
+    func testRepeatedRequestsCannotQueueGeneratorsAndStopRejectsALateResult() async throws {
+        let example = try JigsawExample.preparedProject(id: "structura:example")
+        let baseline = try XCTUnwrap(example.assembly)
+        let calls = Mutex(0)
+        let gate = DispatchSemaphore(value: 0)
+        defer { gate.signal() }
+        let workspace = JigsawWorkspace(generator: { _, config, _, progress in
+            calls.withLock { $0 += 1 }
+            _ = gate.wait(timeout: .now() + 3)
+            progress("Late progress")
+            var assembly = baseline
+            assembly.seed = config.seed
+            return (assembly, "Late result")
+        })
+        try await workspace.openExample().value
+        configure(workspace)
+        let previous = workspace.project
+        let identity = workspace.identifier
+        let pending = workspace.generateAssembly(seed: 42)
+        for _ in 0..<10 {
+            do {
+                try await workspace.generateAssembly().value
+                XCTFail("Busy generation must be rejected")
+            } catch {}
         }
+        let deadline = Date(timeIntervalSinceNow: 3)
+        while calls.withLock({ $0 }) == 0, workspace.busy, Date() < deadline { await Task.yield() }
+        XCTAssertEqual(calls.withLock { $0 }, 1)
+        workspace.cancel()
+        gate.signal()
+        do {
+            try await pending.value
+            XCTFail("A cancelled generator must not publish its result")
+        } catch is CancellationError {} catch { XCTFail(error.localizedDescription) }
+        XCTAssertLessThanOrEqual(calls.withLock { $0 }, 1)
+        XCTAssertEqual(workspace.project, previous)
+        XCTAssertEqual(workspace.identifier, identity)
+        XCTAssertFalse(workspace.busy)
+        XCTAssertEqual(workspace.generationDetails, "")
     }
 
-    private func temporaryRoot() -> URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    func testMissingRuntimeNeverPreventsOpeningAPreparedAssembly() async throws {
+        let workspace = JigsawWorkspace()
+        try await workspace.openExample().value
+        let previous = workspace.project
+        XCTAssertNotNil(workspace.generationUnavailable)
+        do {
+            try await workspace.generateAssembly().value
+            XCTFail("Missing runtime must be explained")
+        } catch {}
+        XCTAssertEqual(workspace.project, previous)
+        let scene = try await workspace.prepareScene()
+        XCTAssertGreaterThan(scene.blocks.indices.count, 0)
     }
 
-    private func configuration(_ root: URL) -> JigsawRuntimeConfiguration {
-        JigsawRuntimeConfiguration(java: root.appendingPathComponent("missing-java"), server: root.appendingPathComponent("missing-server.jar"), eula: root.appendingPathComponent("missing-eula.txt"))
+    private func configure(_ workspace: JigsawWorkspace) {
+        workspace.runtimeJava = URL(fileURLWithPath: "/unused/java")
+        workspace.runtimeServer = URL(fileURLWithPath: "/unused/server.jar")
+        workspace.runtimeEula = URL(fileURLWithPath: "/unused/eula.txt")
     }
 }

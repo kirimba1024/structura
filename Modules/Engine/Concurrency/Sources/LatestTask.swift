@@ -3,39 +3,45 @@ import Foundation
 @MainActor package final class LatestTask {
     package typealias Ticket = OperationTicket
 
-    private var current = Ticket(generation: 0)
-    private var pending: (@MainActor (Ticket) async -> Void)?
-    private var waiters: [UUID:CheckedContinuation<Void,Error>] = [:]
-    package private(set) var task: Task<Void,Never>?
+    private var currentTicket = Ticket(generation: 0)
+    private var pendingOperation: (@MainActor (Ticket) async -> Void)?
+    private var continuationsByID: [UUID: CheckedContinuation<Void, Error>] = [:]
+    package private(set) var task: Task<Void, Never>?
     package var running: Bool { task != nil }
-    package var generation: UInt64 { current.generation }
+    package var generation: UInt64 { currentTicket.generation }
 
     package init() {}
 
     deinit { task?.cancel() }
 
-    package func start(coalescing: Bool = false,_ operation: @escaping @MainActor (Ticket) async -> Void) {
-        if coalescing,task != nil { pending = operation; return }
+    package func start(coalescing: Bool = false, _ operation: @escaping @MainActor (Ticket) async -> Void) {
+        if coalescing, task != nil {
+            pendingOperation = operation
+            return
+        }
         cancel()
-        let ticket = current
+        let ticket = currentTicket
         task = Task { [weak self] in
             await operation(ticket)
-            while let self,self.current == ticket,let next = self.pending {
-                self.pending = nil
-                await next(ticket)
+            while let self, self.currentTicket == ticket, let queuedOperation = self.pendingOperation {
+                self.pendingOperation = nil
+                await queuedOperation(ticket)
             }
-            if let self,self.current == ticket { self.task = nil; self.finishWaiters(.success(())) }
+            if let self, self.currentTicket == ticket {
+                self.task = nil
+                self.resumeWaiters(.success(()))
+            }
         }
     }
 
-    package func accepts(_ ticket: Ticket) -> Bool { current == ticket && !Task.isCancelled }
+    package func accepts(_ ticket: Ticket) -> Bool { currentTicket == ticket && !Task.isCancelled }
 
     package func cancel() {
-        current = Ticket(generation: current.generation &+ 1)
+        currentTicket = Ticket(generation: currentTicket.generation &+ 1)
         task?.cancel()
         task = nil
-        pending = nil
-        finishWaiters(.failure(CancellationError()))
+        pendingOperation = nil
+        resumeWaiters(.failure(CancellationError()))
     }
 
     package func wait() async { await task?.value }
@@ -43,18 +49,18 @@ import Foundation
     package func waitCancellable() async throws {
         try Task.checkCancellation()
         guard task != nil else { return }
-        let id = UUID()
+        let waiterID = UUID()
         try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { continuation in waiters[id] = continuation }
+            try await withCheckedThrowingContinuation { continuation in continuationsByID[waiterID] = continuation }
         } onCancel: {
-            Task { @MainActor [weak self] in self?.waiters.removeValue(forKey: id)?.resume(throwing: CancellationError()) }
+            Task { @MainActor [weak self] in self?.continuationsByID.removeValue(forKey: waiterID)?.resume(throwing: CancellationError()) }
         }
         try Task.checkCancellation()
     }
 
-    private func finishWaiters(_ result: Result<Void,Error>) {
-        let pending = waiters.values
-        waiters = [:]
-        for waiter in pending { waiter.resume(with: result) }
+    private func resumeWaiters(_ result: Result<Void, Error>) {
+        let continuationsToResume = continuationsByID.values
+        continuationsByID = [:]
+        for continuation in continuationsToResume { continuation.resume(with: result) }
     }
 }

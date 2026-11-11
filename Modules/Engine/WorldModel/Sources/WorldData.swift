@@ -10,7 +10,7 @@ package struct ColumnAddress: Hashable, Codable, Sendable, Comparable {
     }
 
     package func offset(_ x: Int, _ z: Int) -> Self { Self(x: self.x + x, z: self.z + z) }
-    package var neighbors: [Self] { [offset(-1,0),offset(1,0),offset(0,-1),offset(0,1),offset(-1,-1),offset(-1,1),offset(1,-1),offset(1,1)] }
+    package var neighbors: [Self] { [offset(-1, 0), offset(1, 0), offset(0, -1), offset(0, 1), offset(-1, -1), offset(-1, 1), offset(1, -1), offset(1, 1)] }
     package init(x: Int, z: Int) {
         self.x = x
         self.z = z
@@ -25,8 +25,8 @@ package func floorDiv(_ value: Int, _ divisor: Int) -> Int {
 package struct BlockState: Hashable, Codable, Sendable {
     package let name: String
     package let properties: [String: String]
-    package static let air = BlockState(name: "minecraft:air",properties: [:])
-    package static let omitted = BlockState(name: "structura:omitted",properties: [:])
+    package static let air = BlockState(name: "minecraft:air", properties: [:])
+    package static let omitted = BlockState(name: "structura:omitted", properties: [:])
     package var isOmitted: Bool { self == Self.omitted }
     package var isAir: Bool { ["minecraft:air", "minecraft:cave_air", "minecraft:void_air"].contains(name) }
     package init(name: String, properties: [String: String]) {
@@ -40,15 +40,17 @@ package struct SectionPage: Equatable, Codable, Sendable {
     package let palette: [BlockState]
     package let indices: SectionIndices
 
-    package init(y: Int,palette: [BlockState],indices: [UInt16]) {
-        self.init(y: y,palette: palette,indices: SectionIndices(indices))
+    package init(y: Int, palette: [BlockState], indices: [UInt16]) {
+        self.init(y: y, palette: palette, indices: SectionIndices(indices))
     }
 
-    package init(y: Int,palette: [BlockState],indices: SectionIndices) {
-        self.y = y; self.palette = palette; self.indices = indices
+    package init(y: Int, palette: [BlockState], indices: SectionIndices) {
+        self.y = y
+        self.palette = palette
+        self.indices = indices
     }
 
-    package var byteCount: Int { indices.byteCount+palette.count*128+64 }
+    package var byteCount: Int { indices.byteCount + palette.count * 128 + 64 }
 
     package func state(_ x: Int, _ y: Int, _ z: Int) -> BlockState {
         palette[Int(indices[x + z * ChunkLayout.side + y * ChunkLayout.layer])]
@@ -56,12 +58,12 @@ package struct SectionPage: Equatable, Codable, Sendable {
 }
 
 extension ChunkColumn {
-    package func surface(x: Int,z: Int) -> Int? {
+    package func surface(x: Int, z: Int) -> Int? {
         for sy in sections.keys.sorted(by: >) {
             let page = sections[sy]!
-            for y in stride(from: ChunkLayout.localMask,through: 0,by: -1) {
-                let state = page.state(x & ChunkLayout.localMask,y,z & ChunkLayout.localMask)
-                if !state.isAir && !state.isOmitted { return sy*ChunkLayout.side+y }
+            for y in stride(from: ChunkLayout.localMask, through: 0, by: -1) {
+                let state = page.state(x & ChunkLayout.localMask, y, z & ChunkLayout.localMask)
+                if !state.isAir && !state.isOmitted { return sy * ChunkLayout.side + y }
             }
         }
         return nil
@@ -82,14 +84,19 @@ package struct ChunkColumn: Codable, Equatable, Sendable {
     package var light: [Int: SavedLightSection]? = nil
     package var lightIssues: [String]? = nil
     package var motionBlocking: [Int]? = nil
-    package var isFullyGenerated: Bool { JavaChunkStatus.isComplete(generationStatus,dataVersion: dataVersion) }
+    package var isFullyGenerated: Bool { JavaChunkStatus.isComplete(generationStatus, dataVersion: dataVersion) }
     package var byteCount: Int {
-        let terrain = sections.values.reduce(sourceBytes) { $0+$1.byteCount }
-        let records = entities.reduce(0) { $0+$1.data.byteCount }+blockEntities.reduce(0) { $0+$1.data.byteCount }
-        let savedLight = (light?.values.reduce(0) { $0+$1.byteCount } ?? 0)+(lightIssues?.reduce(0) { $0+$1.utf8.count+32 } ?? 0)
-        return terrain+records+savedLight+(biomes?.count ?? 0)*256+(motionBlocking?.count ?? 0)*8+(quarantined?.reduce(0) { $0+$1.byteCount } ?? 0)
+        let terrain = sections.values.reduce(sourceBytes) { $0 + $1.byteCount }
+        let records = entities.reduce(0) { $0 + $1.data.byteCount } + blockEntities.reduce(0) { $0 + $1.data.byteCount }
+        let savedLight = (light?.values.reduce(0) { $0 + $1.byteCount } ?? 0) + (lightIssues?.reduce(0) { $0 + $1.utf8.count + 32 } ?? 0)
+        return terrain + records + savedLight + (biomes?.count ?? 0) * 256 + (motionBlocking?.count ?? 0) * 8
+            + (quarantined?.reduce(0) { $0 + $1.byteCount } ?? 0)
     }
-    package init(address: ColumnAddress, dataVersion: Int, sections: [Int: SectionPage], sourceBytes: Int, fingerprint: UInt32, entities: [WorldEntity] = [], blockEntities: [BlockEntity] = [], biomes: [Int: BiomePage]? = nil, generationStatus: String? = nil,quarantined: [QuarantinedRecord]? = nil,light: [Int: SavedLightSection]? = nil,lightIssues: [String]? = nil,motionBlocking: [Int]? = nil) {
+    package init(
+        address: ColumnAddress, dataVersion: Int, sections: [Int: SectionPage], sourceBytes: Int, fingerprint: UInt32, entities: [WorldEntity] = [],
+        blockEntities: [BlockEntity] = [], biomes: [Int: BiomePage]? = nil, generationStatus: String? = nil, quarantined: [QuarantinedRecord]? = nil,
+        light: [Int: SavedLightSection]? = nil, lightIssues: [String]? = nil, motionBlocking: [Int]? = nil
+    ) {
         self.address = address
         self.dataVersion = dataVersion
         self.sections = sections

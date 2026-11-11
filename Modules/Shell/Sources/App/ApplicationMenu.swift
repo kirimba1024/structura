@@ -8,7 +8,7 @@ import Voxel
 @MainActor final class ApplicationMenu: NSObject, NSMenuDelegate {
     let root = NSMenu()
     private let rootSession: DocumentSession
-    private var session: DocumentSession { rootSession.workshop.documentForPresentation ?? rootSession }
+    var session: DocumentSession { rootSession.workshop.documentForPresentation ?? rootSession }
     private var contents: [String: (NSMenu) -> Void] = [:]
 
     init(session: DocumentSession, includesSections: Bool = true) {
@@ -127,13 +127,8 @@ import Voxel
         let session = session
         let rootSession = rootSession
         if session.workshop.isJigsawRoom {
-            add("New jigsaw project…", to: menu, key: "n") { session.showNewJigsawProject() }
-            add("Open jigsaw project…", to: menu, key: "o") { session.openJigsawProject() }
-            command(.save, to: menu, key: "s")
-            menu.addItem(.separator())
-            add("Import datapack…", to: menu) { session.importJigsawPack() }
-            add("Export datapack…", to: menu, enabled: session.application.jigsaw.project != nil) { session.exportJigsaw(modResources: false) }
-            add("Export mod resources…", to: menu, enabled: session.application.jigsaw.project != nil) { session.exportJigsaw(modResources: true) }
+            add("Open Jigsaw…", to: menu, key: "o") { session.openJigsawProject() }
+            add("New variation", to: menu, enabled: session.application.jigsaw.generationUnavailable == nil) { session.generateJigsawAssembly() }
             return
         }
         add("Open…", to: menu, key: "o", allowInCollection: true) { session.chooseWorld() }
@@ -175,7 +170,7 @@ import Voxel
         let origin = session
         command(primary, to: menu, title: primary == .cancel ? "Cancel preview" : nil, key: "z")
         command(.redo, to: menu, key: "Z")
-        if session.commandContext == .jigsawProject { return }
+        if session.commandContext == .jigsaw { return }
         menu.addItem(.separator())
         add("Copy selection", to: menu, key: "c", enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) {
             origin.copySelection()
@@ -194,13 +189,28 @@ import Voxel
                 session.returnDocumentTitle, to: menu, enabled: session.canChangeEditorMode,
                 disabledReason: "Finish the current edit or dialog before returning"
             ) { session.showWorld() }
+            if session.isIsolatedWorkspace {
+                let target = session.workshop.isolationReturnDocument?.editing
+                add(
+                    target?.structure != nil ? "Place in source" : "Place in world", to: menu,
+                    enabled: session.canChangeEditorMode && !session.workshop.busy && target != nil && target?.preview == nil
+                        && target?.brushModel.strokeActive == false,
+                    disabledReason: "Finish pending edits in the structure and destination before placing a copy"
+                ) {
+                    Task {
+                        do { try await session.workshop.placeInDocument() } catch { session.issues.report(error.localizedDescription) }
+                    }
+                }
+            }
             return
         }
         command(.diagnostics, to: menu)
         command(.players, to: menu)
         command(.findObjects, to: menu)
         menu.addItem(.separator())
-        for world in session.catalog.worldShortcuts { add(world.name, to: menu) { session.chooseShortcut(world.url) } }
+        for world in session.catalog.worldShortcuts {
+            add(world.available ? world.name : "Locate \(world.name)…", to: menu) { session.chooseShortcut(world.url, available: world.available) }
+        }
         if !session.dimensions.isEmpty {
             menu.addItem(.separator())
             for dimension in session.dimensions {
@@ -227,16 +237,14 @@ import Voxel
 
     private func blocks(_ menu: NSMenu) {
         let session = session
-        if session.commandContext == .jigsawProject { return }
+        if session.commandContext == .jigsaw { return }
         let editing = session.editing
         for tool in PointerTool.allCases {
             add(
                 tool.rawValue, to: menu, enabled: editing != nil && editing?.preview == nil && editing?.busy == false,
                 checked: editing != nil && session.selectedPointerTool == tool
             ) {
-                if session.editsJigsawPart {
-                    session.chooseJigsawTool(tool)
-                } else if session.isIsolatedWorkspace {
+                if session.isIsolatedWorkspace {
                     session.chooseIsolateTool(tool)
                 } else {
                     session.choosePointerTool(tool)
@@ -244,16 +252,19 @@ import Voxel
             }
         }
         add("Replace selected blocks…", to: menu, enabled: editing?.selection != nil && editing?.selectedEntity == nil) { session.openTools(.blocks) }
-        add("Apply immediately", to: menu, enabled: editing?.canChangeApplyMode == true, checked: editing?.brushModel.applyImmediately ?? false) {
-            editing?.setApplyImmediately(!(editing?.brushModel.applyImmediately ?? false))
+        add(
+            "Apply immediately", to: menu, enabled: editing != nil && session.applyModeDisabledReason == nil,
+            checked: editing?.brushModel.applyImmediately ?? false
+        ) {
+            session.setApplyImmediately(!(editing?.brushModel.applyImmediately ?? false))
         }
     }
 
     private func objects(_ menu: NSMenu) {
-        if session.commandContext == .jigsawProject { return }
+        if session.commandContext == .jigsaw { return }
         command(.structure, to: menu)
         menu.addItem(.separator())
-        for value in [WorkspaceCommand.findObjects, .editData, .editEntities, .players] { command(value, to: menu) }
+        for value in [WorkspaceCommand.selectionActions, .findObjects, .editData, .editEntities, .players] { command(value, to: menu) }
     }
 
     private func history(_ menu: NSMenu) {
@@ -261,14 +272,14 @@ import Voxel
         let editing = session.editing
         command(.undo, to: menu)
         command(.redo, to: menu)
-        if session.commandContext == .jigsawProject { return }
+        if session.commandContext == .jigsaw { return }
         add("Document history…", to: menu, enabled: editing != nil) { session.openTools(.history) }
     }
 
     private func view(_ menu: NSMenu) {
         let session = session
-        if session.commandContext == .jigsawProject {
-            add("Fit graph", to: menu) { session.application.jigsaw.fitGraph() }
+        if session.commandContext == .jigsaw {
+            add("Fit assembly", to: menu) { session.fitJigsawAssembly() }
             return
         }
         let ready = session.editing != nil

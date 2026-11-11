@@ -31,7 +31,7 @@ import XCTest
             editing.trackPlacement(ray)
             timings.append((ProcessInfo.processInfo.systemUptime - began) * 1000)
             if editing.presentedPreview?.proposal.placement?.origin.x == x { fresh += 1 }
-            if let buffer = editing.presentedPreview?.render?.geometry?.buffer { buffers.insert(ObjectIdentifier(buffer)) }
+            if let buffer = fixture.renderer.resolvePreview(editing.presentedPreview?.render)?.geometry?.buffer { buffers.insert(ObjectIdentifier(buffer)) }
         }
         let tracking = (ProcessInfo.processInfo.systemUptime - started) * 1000
         let queued = ProcessMemory.read()

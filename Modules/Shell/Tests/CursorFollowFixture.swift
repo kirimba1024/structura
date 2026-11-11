@@ -41,7 +41,7 @@ import XCTest
             return DocumentSource(column: column, digest: Data([1]))
         }
         editing = EditingSession(
-            document: document, showPreview: { try await renderer.preparePreview($0) },
+            document: document, showPreview: { try await renderer.prepareEditorPreview($0) },
             acceptPreview: { render, change, erasing in
                 await renderer.commitPreview(render, revision: change.revision, addresses: change.affected, erasing: erasing)
             }

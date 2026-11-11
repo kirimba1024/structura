@@ -14,6 +14,7 @@ package struct StructureSource: Sendable {
     package let clipboard: BlockClipboard
     package let bounds: BlockSelection
     package let columns: [ColumnAddress: ChunkColumn]
+    package let openingIssues: [FileReadIssue]
 
     package let region: String?
     package let paletteIndex: Int
@@ -50,6 +51,7 @@ package struct StructureSource: Sendable {
         self.bounds = bounds
         try bounds.validateDocument()
         columns = try ClipboardColumns.build(clipboard, at: origin)
+        openingIssues = LegacyBlockContext.warnings(root, value: clipboard).map { FileReadIssue(file: file, message: $0) }
     }
 
     package init(value: BlockClipboard, file: URL) throws {
@@ -66,6 +68,7 @@ package struct StructureSource: Sendable {
         columns = try ClipboardColumns.build(value, at: .zero)
         region = nil
         paletteIndex = 0
+        openingIssues = LegacyBlockContext.warnings(root, value: value).map { FileReadIssue(file: file, message: $0) }
     }
 
     package var location: WorldLocation {
@@ -87,9 +90,11 @@ package struct StructureSource: Sendable {
     }
 
     package func encoded(_ value: BlockClipboard, to destination: URL, extent: BlockSelection? = nil, output: StructureOutput = .document) throws -> Data {
+        if output == .game { try LegacyBlockContext.validateGameOutput(value) }
         try extent?.validateDocument()
         let updated = try updatedRoot(value, to: destination, extent: extent)
         let root = StructureMetadata.applying(to: updated, origin: extent?.lower, output: output)
+        if output == .game { try LegacyBlockContext.validateGameNBT([root]) }
         return try StructureFormat.encodedRoot(root, extension: destination.pathExtension)
     }
 
@@ -126,19 +131,21 @@ package struct StructureSource: Sendable {
             return .compound(fields)
         }
         if root["Materials"] != nil {
-            guard ["nbt", "snbt", "schem", "litematic", "schematic"].contains(destination.pathExtension.lowercased()) else {
-                throw WorldError.invalid("Legacy structure copies require .nbt, .schem or .litematic")
+            guard destination.pathExtension.lowercased() == "schematic" else {
+                throw WorldError.invalid(
+                    "This edit preserves the legacy format. Choose .schematic; use batch convert to review a separate format conversion and its losses")
             }
-            switch destination.pathExtension.lowercased() {
-            case "schematic":
-                guard case .compound(var fields) = root, case .compound(let fresh) = try LegacySchematic.root(value) else {
-                    throw WorldError.invalid("Invalid legacy structure root")
-                }
-                fields.merge(fresh) { _, new in new }
-                return .compound(fields)
-            case "litematic": return try LitematicFormat.root(value)
-            default: return try StructureFormat.root(value, spongeVersion: destination.pathExtension.lowercased() == "schem" ? 3 : nil)
+            guard case .compound(var fields) = root, case .compound(let fresh) = try LegacySchematic.root(value) else {
+                throw WorldError.invalid("Invalid legacy structure root")
             }
+            fields["AddBlocks"] = fresh["AddBlocks"]
+            fields.merge(fresh) { _, new in new }
+            if root["BlockIDs"] != nil || root["SchematicaMapping"] != nil {
+                let restored = try LegacySchematic.read(.compound(fields))
+                guard LegacySchematic.sameBlocks(restored, value)
+                else { throw WorldError.invalid("Legacy registry remapping prevents an exact Save; preserve the source and resolve its registry first") }
+            }
+            return .compound(fields)
         }
         if root["Regions"] != nil {
             guard destination.pathExtension.lowercased() == "litematic" else {

@@ -41,7 +41,7 @@ enum InspectorPage: CaseIterable {
     }
 }
 
-struct SelectionInspectorTarget: Equatable {
+struct SelectionInspectorTarget: Hashable {
     let editor: ObjectIdentifier
     let version: UInt64
     let virtual: UUID?
@@ -65,9 +65,9 @@ extension DocumentSession {
 
     func openSelectionInspector(_ page: InspectorPage) {
         guard canChangeEditorMode, let editing, InspectorPage.available(in: self, editing: editing).contains(page) else { return }
-        let next = toolControlsShown && selectionInspectorPage == page ? InspectorPage.model : page
-        showScene(tool: .select, preservingPreview: true)
+        let next = selectionInspectorPage == page ? InspectorPage.model : page
         selectionInspector = (SelectionInspectorTarget(editing: editing, player: scenePlayer.selected?.id), next)
-        toolControlsShown = true
     }
+
+    func closeSelectionInspector() { selectionInspector = nil }
 }

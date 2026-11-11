@@ -1,8 +1,8 @@
-import Meshing
 import Assets
 import Concurrency
-import WorldModel
 import Foundation
+import Meshing
+import WorldModel
 
 package struct TerrainCacheStatistics: Codable, Sendable {
     package var memoryHits = 0
@@ -15,7 +15,10 @@ package struct TerrainCacheStatistics: Codable, Sendable {
     package var pendingWrites = 0
     package var pendingBytes = 0
     package var warning: String?
-    package init(memoryHits: Int = 0, diskHits: Int = 0, misses: Int = 0, writes: Int = 0, skippedWrites: Int = 0, corruptRecords: Int = 0, memoryBytes: Int = 0, pendingWrites: Int = 0, pendingBytes: Int = 0, warning: String? = nil) {
+    package init(
+        memoryHits: Int = 0, diskHits: Int = 0, misses: Int = 0, writes: Int = 0, skippedWrites: Int = 0, corruptRecords: Int = 0, memoryBytes: Int = 0,
+        pendingWrites: Int = 0, pendingBytes: Int = 0, warning: String? = nil
+    ) {
         self.memoryHits = memoryHits
         self.diskHits = diskHits
         self.misses = misses
@@ -30,54 +33,67 @@ package struct TerrainCacheStatistics: Codable, Sendable {
 }
 
 package actor TerrainCache {
-    private struct Resident { let packet: TerrainPacket; let bytes: Int }
+    private struct Resident {
+        let packet: TerrainPacket
+        let bytes: Int
+    }
     private let disk: TerrainDiskCache
-    private let io = WorkPool(name: "Terrain cache",count: 1)
-    private let writerPool = WorkPool(name: "Terrain persistence",count: 1,priority: .maintenance)
+    private let io = WorkPool(name: "Terrain cache", count: 1)
+    private let writerPool = WorkPool(name: "Terrain persistence", count: 1, priority: .maintenance)
     private let memoryLimit: Int
     private let writeLimit = 16 << 20
     private var residents: [Data: Resident] = [:]
-    private var writers: [Data: Task<Void,Never>] = [:]
+    private var writers: [Data: Task<Void, Never>] = [:]
     private var order = RecencyOrder<Data>()
     private var stats = TerrainCacheStatistics()
     private var stopped = false
 
-    package init(directory: URL,memoryLimit: Int = 128 << 20,diskLimit: Int = 2 << 30) {
-        disk = TerrainDiskCache(directory: directory,byteLimit: diskLimit)
-        self.memoryLimit = max(0,memoryLimit)
+    package init(directory: URL, memoryLimit: Int = 128 << 20, diskLimit: Int = 2 << 30) {
+        disk = TerrainDiskCache(directory: directory, byteLimit: diskLimit)
+        self.memoryLimit = max(0, memoryLimit)
     }
 
-    package func read(_ key: Data,address: ColumnAddress,layerCount: Int,modelCount: Int = 0) async throws -> TerrainPacket? {
+    package func read(_ key: Data, address: ColumnAddress, layerCount: Int, modelCount: Int = 0) async throws -> TerrainPacket? {
         try Task.checkCancellation()
         if let entry = residents[key] {
-            order.touch(key); stats.memoryHits += 1
+            order.touch(key)
+            stats.memoryHits += 1
             return entry.packet
         }
         if let writer = writers[key] { await writer.value }
-        guard stats.warning == nil else { stats.misses += 1; return nil }
+        guard stats.warning == nil else {
+            stats.misses += 1
+            return nil
+        }
         let disk = disk
         do {
-            let (packet,corrupt) = try await io.run { () -> (TerrainPacket?,Bool) in
-                guard let record = try disk.read(key) else { return (nil,false) }
-                do { return (try TerrainPacketCodec.decode(record,address: address,layerCount: layerCount,modelCount: modelCount),false) }
-                catch { try disk.remove(key); return (nil,true) }
+            let (packet, corrupt) = try await io.run { () -> (TerrainPacket?, Bool) in
+                guard let record = try disk.read(key) else { return (nil, false) }
+                do { return (try TerrainPacketCodec.decode(record, address: address, layerCount: layerCount, modelCount: modelCount), false) } catch {
+                    try disk.remove(key)
+                    return (nil, true)
+                }
             }
             try Task.checkCancellation()
             if corrupt { stats.corruptRecords += 1 }
-            if let packet { stats.diskHits += 1; remember(packet,key: key); return packet }
-        } catch is CancellationError { throw CancellationError() }
-        catch { stats.warning = error.localizedDescription }
+            if let packet {
+                stats.diskHits += 1
+                remember(packet, key: key)
+                return packet
+            }
+        } catch is CancellationError { throw CancellationError() } catch { stats.warning = error.localizedDescription }
         stats.misses += 1
         return nil
     }
 
-    package func offer(_ packet: TerrainPacket,key: Data) {
+    package func offer(_ packet: TerrainPacket, key: Data) {
         guard !stopped else { return }
-        remember(packet,key: key)
+        remember(packet, key: key)
         let size = cost(packet)
         guard writers[key] == nil else { return }
-        guard stats.warning == nil, writers.count < 8, size <= writeLimit-stats.pendingBytes else {
-            stats.skippedWrites += 1; return
+        guard stats.warning == nil, writers.count < 8, size <= writeLimit - stats.pendingBytes else {
+            stats.skippedWrites += 1
+            return
         }
         stats.pendingBytes += size
         writers[key] = Task {
@@ -85,7 +101,7 @@ package actor TerrainCache {
             do {
                 let written = try await writerPool.run {
                     guard let record = try TerrainPacketCodec.encode(packet) else { return false }
-                    return try disk.write(record,key: key)
+                    return try disk.write(record, key: key)
                 }
                 if written { stats.writes += 1 } else { stats.skippedWrites += 1 }
             } catch { stats.warning = error.localizedDescription }
@@ -99,8 +115,7 @@ package actor TerrainCache {
             for writer in Array(writers.values) { await writer.value }
         }
         let disk = disk
-        do { try await writerPool.run { try disk.flush() } }
-        catch { stats.warning = error.localizedDescription }
+        do { try await writerPool.run { try disk.flush() } } catch { stats.warning = error.localizedDescription }
     }
 
     package func stop() {
@@ -109,23 +124,29 @@ package actor TerrainCache {
     }
 
     package func statistics() -> TerrainCacheStatistics {
-        var result = stats; result.pendingWrites = writers.count
+        var result = stats
+        result.pendingWrites = writers.count
         return result
     }
 
     private func cost(_ packet: TerrainPacket) -> Int {
-        packet.residentByteCount+RecencyOrder<Data>.entryBytes
+        packet.residentByteCount + RecencyOrder<Data>.entryBytes
     }
 
-    private func remember(_ packet: TerrainPacket,key: Data) {
+    private func remember(_ packet: TerrainPacket, key: Data) {
         let bytes = cost(packet)
         guard bytes <= memoryLimit else { return }
-        if let old = residents.removeValue(forKey: key) { stats.memoryBytes -= old.bytes; order.remove(key) }
-        while stats.memoryBytes+bytes > memoryLimit,
-              let victim = order.oldest {
-            stats.memoryBytes -= residents.removeValue(forKey: victim)!.bytes; order.remove(victim)
+        if let old = residents.removeValue(forKey: key) {
+            stats.memoryBytes -= old.bytes
+            order.remove(key)
         }
-        residents[key] = Resident(packet: packet,bytes: bytes)
+        while stats.memoryBytes + bytes > memoryLimit,
+            let victim = order.oldest
+        {
+            stats.memoryBytes -= residents.removeValue(forKey: victim)!.bytes
+            order.remove(victim)
+        }
+        residents[key] = Resident(packet: packet, bytes: bytes)
         order.touch(key)
         stats.memoryBytes += bytes
     }

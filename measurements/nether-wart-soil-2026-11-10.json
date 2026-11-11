@@ -1,0 +1,574 @@
+{
+  "date_local": "2026-11-10",
+  "block": "Known soul sand for manual Nether wart Paint",
+  "status": "closed_in_declared_scope",
+  "source": {
+    "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+    "before_sha256": "76187191aabbfe8c35610178d79cc8e49ab7e700420ca5673c3f19ad619143b6",
+    "sha256": "33b7ecf78c303ef724186aed77a79b2226d7913826e10a8fbe267041802dac66",
+    "patch": {
+      "path": "measurements/nether-wart-soil-2026-11-10.patch",
+      "sha256": "30dde169a8d3983764c4f529a42583ddb0c69460cc84b32a4b390c6138ce67c2",
+      "bytes": 9167
+    },
+    "files": [
+      {
+        "path": "Modules/Engine/Voxel/Sources/SurfacePlacement.swift",
+        "before_sha256": "8dd6e8336f4ce8f4ed08b8cca3d133392c6b4a83561e83076426caecb00916ab",
+        "after_sha256": "bc0ebd8c14433457dcc93f1859dd2ae0ed413279b46d9e0dc491f71f903c123d",
+        "bytes": 11917
+      },
+      {
+        "path": "Modules/Engine/Voxel/Sources/BlockFill.swift",
+        "before_sha256": "3604ec50fb621329cddcb0cbba3daf9939e8e5dd6f029c8a36a7c193b3611837",
+        "after_sha256": "cc8fd17b4d748b596db13cf08d654e002452e3885739babc6e09ec930eeb8c28",
+        "bytes": 20986
+      },
+      {
+        "path": "Modules/Engine/Voxel/Tests/CropPlacementTests.swift",
+        "before_sha256": "3ef3e8a654412d70d7a1f2a570f510436fe3663ba8dc619e4dcb86688b0529b0",
+        "after_sha256": "42e8b5636c7cd12e1d4acc375782655132cb17cb9cf0f16b9145bc309d517e12",
+        "bytes": 7182
+      },
+      {
+        "path": "Modules/Engine/WorldFiles/Tests/CropPlacementWorldTests.swift",
+        "before_sha256": "e1178dc06e812bad89e12330093f09c437e3b4a6109673a29d3bce161c8edbaf",
+        "after_sha256": "8f6b6819688b010b5f9ba8056636777e166029d15ab0c4f46709ac714a423cad",
+        "bytes": 3265
+      }
+    ],
+    "rule_source": {
+      "title": "Mojang Block of the Week: Soul Sand",
+      "url": "https://www.minecraft.net/en-us/article/block-week-soul-sand",
+      "scope": "Soul sand is identified as the only block on which Nether wart grows; no verbatim article copied."
+    },
+    "world_oracle_binary_sha256": "7b09a5fc63b1023e09dde87dcd3940a479e5cf611af8d29e7777a5faf9d992d0"
+  },
+  "scope": {
+    "manual_operation": "Existing updatesConnections Paint with no clipboard or material replacement",
+    "nether_wart_ages": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "unit_data_versions": [
+      3700,
+      3837,
+      3955
+    ],
+    "wrong_soils": [
+      "minecraft:stone",
+      "minecraft:soul_soil",
+      "minecraft:farmland"
+    ],
+    "unsupported_schema_rejected": 3465,
+    "exact_fill_preserved": true
+  },
+  "implementation": [
+    "Replace the farmland-only boolean with the required soil name for known crops.",
+    "Reuse existing schema, property, quarantine and atomic input guards; no new survival system.",
+    "Use the current prepared soil for same-stroke placement across section boundaries; retain no-op/filter behavior within a verified schema.",
+    "Existing ordinary crops and lower pitcher crop still require farmland; Nether wart requires soul sand."
+  ],
+  "verification": {
+    "reproduction": {
+      "run": {
+        "command": "test CropPlacementTests/testNetherWartUsesOnlyKnownSoulSandAtEveryAge",
+        "status": "failed",
+        "pid": 33698,
+        "source_sha256": "02946237d3d30c1b467209252d59055fec2877b18e08d66d354703b09f8f30b9",
+        "directory": "<PROJECT>/build/dev/runs/20261110T050059.987489Z-1800c5",
+        "seconds": 54.824,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug",
+              "--configuration",
+              "debug",
+              "--filter",
+              "VoxelTests\\.CropPlacementTests/testNetherWartUsesOnlyKnownSoulSandAtEveryAge"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261110T050059.987489Z-1800c5/package-tests.log",
+            "storage": {
+              "free_bytes": 136868990976,
+              "build_bytes": 14670168064,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 33708,
+            "seconds": 54.565,
+            "exit_code": 1,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 36,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            }
+          }
+        ],
+        "sources_unchanged": true
+      },
+      "failures": [
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - stone, age 0, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - soul_soil, age 0, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - farmland, age 0, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - stone, age 1, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - soul_soil, age 1, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - farmland, age 1, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - stone, age 2, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - soul_soil, age 2, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - farmland, age 2, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - stone, age 3, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - soul_soil, age 3, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - farmland, age 3, version 3700",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - stone, age 0, version 3837",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - soul_soil, age 0, version 3837",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - farmland, age 0, version 3837",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - stone, age 1, version 3837",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - soul_soil, age 1, version 3837",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - farmland, age 1, version 3837",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - stone, age 2, version 3837",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - soul_soil, age 2, version 3837",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - farmland, age 2, version 3837",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - stone, age 3, version 3837",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - soul_soil, age 3, version 3837",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - farmland, age 3, version 3837",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - stone, age 0, version 3955",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - soul_soil, age 0, version 3955",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - farmland, age 0, version 3955",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - stone, age 1, version 3955",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - soul_soil, age 1, version 3955",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - farmland, age 1, version 3955",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - stone, age 2, version 3955",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - soul_soil, age 2, version 3955",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - farmland, age 2, version 3955",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - stone, age 3, version 3955",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - soul_soil, age 3, version 3955",
+        "<PROJECT>/Modules/Engine/Voxel/Tests/CropPlacementTests.swift:40: error: -[VoxelTests.CropPlacementTests testNetherWartUsesOnlyKnownSoulSandAtEveryAge] : XCTAssertThrowsError failed: did not throw an error - farmland, age 3, version 3955"
+      ]
+    },
+    "debug": {
+      "command": "test CropPlacementTests CropPlacementDocumentTests CropPlacementWorldTests PairedPlacementTests PairedPlacementDocumentTests WaterPlacementTests",
+      "status": "passed",
+      "pid": 34265,
+      "source_sha256": "33b7ecf78c303ef724186aed77a79b2226d7913826e10a8fbe267041802dac66",
+      "directory": "<PROJECT>/build/dev/runs/20261110T050408.409908Z-9c83d7",
+      "seconds": 41.49,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|VoxelTests\\.CropPlacementTests|VoxelTests\\.PairedPlacementTests|VoxelTests\\.WaterPlacementTests|WorldFilesTests\\.CropPlacementWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T050408.409908Z-9c83d7/package-tests.log",
+          "storage": {
+            "free_bytes": 136859430912,
+            "build_bytes": 14671192064,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 34275,
+          "seconds": 41.235,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 32,
+            "passedTests": 32,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "release": {
+      "command": "test CropPlacementTests CropPlacementDocumentTests CropPlacementWorldTests PairedPlacementTests PairedPlacementDocumentTests WaterPlacementTests --configuration Release",
+      "status": "passed",
+      "pid": 34897,
+      "source_sha256": "33b7ecf78c303ef724186aed77a79b2226d7913826e10a8fbe267041802dac66",
+      "directory": "<PROJECT>/build/dev/runs/20261110T050654.055696Z-253b58",
+      "seconds": 158.975,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests\\.CropPlacementDocumentTests|DocumentTests\\.PairedPlacementDocumentTests|VoxelTests\\.CropPlacementTests|VoxelTests\\.PairedPlacementTests|VoxelTests\\.WaterPlacementTests|WorldFilesTests\\.CropPlacementWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T050654.055696Z-253b58/package-tests.log",
+          "storage": {
+            "free_bytes": 136866758656,
+            "build_bytes": 14671503360,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 34907,
+          "seconds": 158.719,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 32,
+            "passedTests": 32,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "world_oracle_build": {
+      "command": "build WorldOracle Release for Nether wart soil validation",
+      "status": "passed",
+      "pid": 35455,
+      "source_sha256": "33b7ecf78c303ef724186aed77a79b2226d7913826e10a8fbe267041802dac66",
+      "directory": "<PROJECT>/build/dev/runs/20261110T051019.388530Z-891700",
+      "seconds": 70.439,
+      "steps": [
+        {
+          "name": "world-oracle-build",
+          "command": [
+            "swift",
+            "build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "-c",
+            "release",
+            "--product",
+            "structura-world-oracle"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T051019.388530Z-891700/world-oracle-build.log",
+          "storage": {
+            "free_bytes": 136854532096,
+            "build_bytes": 14674964480,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 35461,
+          "seconds": 70.241,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    "native": {
+      "run": {
+        "command": "server-oracle check --plants --version 1.21.1 --server-jar build/minecraft-runtime/1.21.1/server.jar --eula-file build/minecraft-runtime/1.21.1/eula.txt --oracle build/dev/derived/swift-release/release/structura-world-oracle --java <LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java --world fixtures/vanilla-server/1.21.1-plants",
+        "status": "passed",
+        "pid": 35689,
+        "source_sha256": "33b7ecf78c303ef724186aed77a79b2226d7913826e10a8fbe267041802dac66",
+        "directory": "<PROJECT>/build/dev/runs/20261110T051507.124436Z-559641",
+        "seconds": 15.552,
+        "steps": [
+          {
+            "name": "server-oracle",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/tools/server-check.py",
+              "check",
+              "--plants",
+              "--version",
+              "1.21.1",
+              "--server-jar",
+              "build/minecraft-runtime/1.21.1/server.jar",
+              "--eula-file",
+              "build/minecraft-runtime/1.21.1/eula.txt",
+              "--oracle",
+              "build/dev/derived/swift-release/release/structura-world-oracle",
+              "--java",
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "--world",
+              "fixtures/vanilla-server/1.21.1-plants",
+              "--run-directory",
+              "<PROJECT>/build/dev/runs/20261110T051507.124436Z-559641"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261110T051507.124436Z-559641/server-oracle.log",
+            "pid": 35693,
+            "seconds": 15.361,
+            "exit_code": 0,
+            "tests": null
+          }
+        ],
+        "sources_unchanged": true
+      },
+      "oracle": {
+        "status": "passed",
+        "action": "check",
+        "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+        "source_world": "<PROJECT>/fixtures/vanilla-server/1.21.1-plants",
+        "source_inventory": {
+          "provenance.json": "78cb93a7f8aa9685373ef62505ea7ca539da744d7f8e1c28f9ed8930ca6b1073",
+          "level.dat": "e0e68973328c630b03287ecfcc6015b35b4664352ebd06a2a96418d2f7a7dd75",
+          "region/r.0.0.mca": "3aa21ea0fb9be8da62077faeaebaaf413e140a58fce02685582146abeca31662",
+          "region/r.1.0.mca": "891b025d96ab528bf9c97a01d7252709a67bbc413f5431ae8fcc584232b6ef34"
+        },
+        "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+        "version": "1.21.1",
+        "dimension": "overworld",
+        "storage": {
+          "free_bytes": 136875347968,
+          "build_bytes": 14653222912,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "before_ticks": {
+          "plant_states_checked": 42,
+          "cases": 32,
+          "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+          "reader": "independent Python Anvil/NBT"
+        },
+        "comparison": {
+          "blocks_checked": 23552,
+          "retained_plants": {
+            "plant_states_checked": 42,
+            "cases": 32,
+            "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+            "reader": "independent Python Anvil/NBT"
+          },
+          "reader": "independent Python Anvil/NBT",
+          "reference": "vanilla setblock, neutral west-neighbor pulse, at least 200 game ticks; random ticks disabled",
+          "reference_unclassified_warnings": []
+        },
+        "unclassified_warnings": [],
+        "source_unchanged": true
+      },
+      "server": {
+        "command": [
+          "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+          "-jar",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+          "nogui"
+        ],
+        "pid": 35704,
+        "cwd": "<PROJECT>/build/dev/runs/20261110T051507.124436Z-559641/server",
+        "status": "passed",
+        "version": "1.21.1",
+        "ticks": {
+          "before": 296,
+          "after": 498,
+          "minimum": 200
+        },
+        "exit_code": 0
+      },
+      "reference_server": {
+        "command": [
+          "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+          "-jar",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+          "nogui"
+        ],
+        "pid": 35716,
+        "cwd": "<PROJECT>/build/dev/runs/20261110T051507.124436Z-559641/server",
+        "status": "passed",
+        "version": "1.21.1",
+        "ticks": {
+          "before": 296,
+          "after": 498,
+          "minimum": 200
+        },
+        "exit_code": 0
+      },
+      "reviews": {
+        "latest-log-review": {
+          "errors": [],
+          "unclassified_warnings": []
+        },
+        "reference-server-review": {
+          "errors": [],
+          "unclassified_warnings": []
+        },
+        "server-review": {
+          "errors": [],
+          "unclassified_warnings": []
+        }
+      }
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 35736,
+      "source_sha256": "33b7ecf78c303ef724186aed77a79b2226d7913826e10a8fbe267041802dac66",
+      "directory": "<PROJECT>/build/dev/runs/20261110T051606.425933Z-171cd7",
+      "seconds": 50.677,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T051606.425933Z-171cd7/repository-policy.log",
+          "pid": 35744,
+          "seconds": 0.031,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T051606.425933Z-171cd7/source-format.log",
+          "pid": 35746,
+          "seconds": 26.386,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T051606.425933Z-171cd7/architecture.log",
+          "pid": 37176,
+          "seconds": 6.602,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T051606.425933Z-171cd7/module-map.log",
+          "pid": 37179,
+          "seconds": 0.133,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261110T051606.425933Z-171cd7/tool-tests.log",
+          "pid": 37182,
+          "seconds": 17.317,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    }
+  },
+  "result": {
+    "reproduced_invalid_acceptance_assertions": 36,
+    "known_soul_sand_and_exact_fill_positive_controls": true,
+    "same_stroke_soul_sand_boundary": true,
+    "temporary_anvil_rejection_preserves_files_history_and_original_fixture": true,
+    "before_ticks": {
+      "plant_states_checked": 42,
+      "cases": 32,
+      "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+      "reader": "independent Python Anvil/NBT"
+    },
+    "after_ticks": {
+      "blocks_checked": 23552,
+      "retained_plants": {
+        "plant_states_checked": 42,
+        "cases": 32,
+        "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+        "reader": "independent Python Anvil/NBT"
+      },
+      "reader": "independent Python Anvil/NBT",
+      "reference": "vanilla setblock, neutral west-neighbor pulse, at least 200 game ticks; random ticks disabled",
+      "reference_unclassified_warnings": []
+    }
+  },
+  "resources": {
+    "jobs": 2,
+    "source_tree_copy": 0,
+    "new_cache": 0,
+    "fixture": "Existing fixtures/vanilla-server/1.21.1-plants; no new source fixture",
+    "cleanup": {
+      "removed_temporary_world_bytes": 6717782,
+      "original_fixture_unchanged": true,
+      "server_pids_exited": [
+        35704,
+        35716
+      ]
+    }
+  },
+  "boundaries": [
+    "No support removal, random growth, lighting requirement, all-plant-family or visible UI acceptance claim.",
+    "Native regression is the existing 32-case/42-cell supported-plant corpus in Overworld 1.21.1; it does not compare light arrays or test deliberately invalid native placement.",
+    "Other versions are schema/unit checks only, not native server verification.",
+    "ASan is not repeated for this scalar soil-name extension; existing neighbor reads/pointer loops are unchanged, and the initial soil-guard implementation was checked under ASan in 0511.",
+    "No mod, download, dependency, new runtime cache, new persistent field or source-world mutation."
+  ]
+}

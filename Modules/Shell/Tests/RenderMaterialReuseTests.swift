@@ -24,7 +24,7 @@ final class RenderMaterialReuseTests: XCTestCase {
         XCTAssertTrue(resources.allSatisfy { ObjectIdentifier($0) == identity })
         let independent = try store.resources(device: device, materials: library())
         XCTAssertNotEqual(ObjectIdentifier(independent), identity)
-        weak var released = resources.first
+        weak let released = resources.first
         resources.removeAll()
         XCTAssertNil(released)
         let rebuilt = try store.resources(device: device, materials: materials)

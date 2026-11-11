@@ -82,21 +82,6 @@ package enum JigsawProjectFiles {
         else { throw WorldError.invalid("Unsafe resource path: " + path) }
     }
 
-    package static func editingFile(_ part: JigsawPart) throws -> URL {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Structura/Jigsaw/" + UUID().uuidString)
-        let name = part.id.split(separator: ":").last?.split(separator: "/").last.map(String.init) ?? "Part"
-        let file = directory.appendingPathComponent(name + ".nbt")
-        try DurableFile.write(part.template, to: file)
-        return file
-    }
-
-    package static func removeEditingFile(_ file: URL) throws {
-        let parent = file.deletingLastPathComponent().resolvingSymlinksInPath()
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("Structura/Jigsaw").resolvingSymlinksInPath()
-        guard parent.deletingLastPathComponent() == root, UUID(uuidString: parent.lastPathComponent) != nil, file.pathExtension == "nbt" else { return }
-        try FileManager.default.removeItem(at: parent)
-    }
-
     package static func requireOutsideWorld(_ path: URL) throws {
         var parent = path.standardizedFileURL
         while !FileManager.default.fileExists(atPath: parent.path), parent.path != "/" { parent.deleteLastPathComponent() }

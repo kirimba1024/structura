@@ -39,7 +39,10 @@ final class JigsawFinalStateTests: XCTestCase {
         let custom = "example:building[mode=blue]ignored"
         XCTAssertEqual(try JigsawFinalState.parse(custom), BlockState(name: "example:building", properties: ["mode": "blue"]))
         XCTAssertEqual(try JigsawConnector(point: .zero, finalState: custom).block().objects[0].data["final_state"], .string(custom))
-        for value in ["", "minecraft:", "minecraft:does_not_exist", "minecraft:stone[mode=blue]", "minecraft:stone{broken", "minecraft:stone[west=]", "minecraft:stone[foo=bar,foo=baz]"] {
+        for value in [
+            "", "minecraft:", "minecraft:does_not_exist", "minecraft:stone[mode=blue]", "minecraft:stone{broken", "minecraft:stone[west=]",
+            "minecraft:stone[foo=bar,foo=baz]",
+        ] {
             XCTAssertThrowsError(try JigsawFinalState.parse(value), value)
         }
     }

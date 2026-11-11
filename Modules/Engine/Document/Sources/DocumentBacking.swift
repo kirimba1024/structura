@@ -1,6 +1,6 @@
 import Concurrency
-import WorldModel
 import Foundation
+import WorldModel
 
 package struct DocumentGrowthInfo: Sendable {
     package let version: Int
@@ -13,18 +13,18 @@ package struct DocumentGrowthInfo: Sendable {
 
 package protocol PreparedDocumentSave: Sendable {
     func release()
-    func install(sources: [ColumnAddress: Data],absentVersions: [ColumnAddress: Int]) throws -> SaveInstallation
+    func install(sources: [ColumnAddress: Data], absentVersions: [ColumnAddress: Int]) throws -> SaveInstallation
 }
 
 package struct SavedFileChange: Sendable, Equatable {
     package let file: URL
     package let removed: Bool
-    package init(file: URL,removed: Bool = false) {
+    package init(file: URL, removed: Bool = false) {
         self.file = file.standardizedFileURL
         self.removed = removed
     }
-    package static func merging(_ previous: [Self],with changes: [Self]) -> [Self] {
-        var files = Dictionary(uniqueKeysWithValues: previous.map { ($0.file,$0) })
+    package static func merging(_ previous: [Self], with changes: [Self]) -> [Self] {
+        var files = Dictionary(uniqueKeysWithValues: previous.map { ($0.file, $0) })
         for change in changes { files[change.file] = change }
         return files.values.sorted { $0.file.path < $1.file.path }
     }
@@ -34,7 +34,7 @@ package struct SaveInstallation: Sendable {
     package let backing: any DocumentBacking
     package let sources: [ColumnAddress: Data]
     package let files: [SavedFileChange]
-    package init(backing: any DocumentBacking, sources: [ColumnAddress: Data],files: [SavedFileChange] = []) {
+    package init(backing: any DocumentBacking, sources: [ColumnAddress: Data], files: [SavedFileChange] = []) {
         self.backing = backing
         self.sources = sources
         self.files = files
@@ -45,7 +45,7 @@ package struct SaveInstallationFailure: LocalizedError {
     package let installation: SaveInstallation
     package let cause: any Error
     package var errorDescription: String? {
-        "Some files were saved. Keep this document open and try saving again. "+cause.localizedDescription
+        "Some files were saved. Keep this document open and try saving again. " + cause.localizedDescription
     }
     package init(installation: SaveInstallation, cause: any Error) {
         self.installation = installation
@@ -59,16 +59,18 @@ package protocol DocumentContext: Sendable {
     var structureVersion: Int? { get }
     func growthInfo() throws -> DocumentGrowthInfo
     func editingHeight() throws -> WorldHeight?
-    func validateCreation(_ columns: Set<ColumnAddress>,check: @Sendable () throws -> Void) throws
+    func validateCreation(_ columns: Set<ColumnAddress>, check: @Sendable () throws -> Void) throws
 }
 
 extension DocumentContext {
-    package func validateCreation(_ columns: Set<ColumnAddress>,check: @Sendable () throws -> Void) throws { try check() }
+    package func validateCreation(_ columns: Set<ColumnAddress>, check: @Sendable () throws -> Void) throws { try check() }
 }
 
 package protocol DocumentBacking: DocumentContext {
     func source(_ address: ColumnAddress) throws -> DocumentSource?
     func checkSources(_ expected: [ColumnAddress: Data]) throws
-    func prepare(view: DocumentView,sources: [ColumnAddress: Data],
-                 progress: @Sendable (LoadingStep) -> Void) throws -> any PreparedDocumentSave
+    func prepare(
+        view: DocumentView, sources: [ColumnAddress: Data],
+        progress: @Sendable (LoadingStep) -> Void
+    ) throws -> any PreparedDocumentSave
 }

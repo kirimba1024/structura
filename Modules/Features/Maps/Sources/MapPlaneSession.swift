@@ -17,7 +17,7 @@ import WorldModel
             self.image = image
         }
     }
-    package let projection: MapProjection
+    package let projection: OrthographicProjection
     @Published package private(set) var content: Content?
     package var frame: MapFrame? { content?.frame }
     package var image: CGImage? { content?.image }
@@ -33,7 +33,7 @@ import WorldModel
     private var generation: UInt64 = 0
     private var task: Task<Void, Never>?
 
-    package init(_ projection: MapProjection) { self.projection = projection }
+    package init(_ projection: OrthographicProjection) { self.projection = projection }
 
     package func connect(
         store: WorldStore, materials: MaterialLibrary, height: WorldHeight, document: WorldDocument, projections: MapProjectionCache = MapProjectionCache()
@@ -121,7 +121,7 @@ import WorldModel
     }
 
     package static func region(
-        at position: SIMD3<Double>, height: WorldHeight, projection: MapProjection, readyBounds: BlockSelection? = nil,
+        at position: SIMD3<Double>, height: WorldHeight, projection: OrthographicProjection, readyBounds: BlockSelection? = nil,
         occupiedHeight: WorldHeight? = nil, span: Double = 192, aspect: Double = 1
     ) -> MapViewRegion {
         var center = position

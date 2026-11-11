@@ -1,13 +1,14 @@
-import Editing
-import Assets
-import Voxel
-import Meshing
-import WorldModel
-import Formats
-import Document
-import XCTest
 import AppKit
+import Assets
 import Darwin
+import Document
+import Editing
+import Formats
+import Meshing
+import Voxel
+import WorldModel
+import XCTest
+
 @testable import Shell
 
 @MainActor final class WorkshopReplacementTests: XCTestCase {
@@ -18,14 +19,14 @@ import Darwin
         fixture.response = .alertSecondButtonReturn
         let original = try Data(contentsOf: fixture.draftFile)
         let invalid = fixture.root.appendingPathComponent("broken.nbt")
-        try Data([0,1,2,3]).write(to: invalid)
+        try Data([0, 1, 2, 3]).write(to: invalid)
         do {
-            try await fixture.session.workshop.openForPlacement(invalid)
+            try await fixture.session.workshop.openForEditing(invalid)
             XCTFail("An unreadable successor must report its failure")
         } catch { XCTAssertFalse(error is CancellationError) }
-        XCTAssertEqual(fixture.confirmations,0)
+        XCTAssertEqual(fixture.confirmations, 0)
         try await fixture.assertRetained()
-        XCTAssertEqual(try Data(contentsOf: fixture.draftFile),original)
+        XCTAssertEqual(try Data(contentsOf: fixture.draftFile), original)
         await fixture.session.shutdown()
     }
 
@@ -34,14 +35,13 @@ import Darwin
         defer { fixture.remove() }
         try await fixture.open()
         fixture.response = .alertSecondButtonReturn
-        let blocker = fixture.root.appendingPathComponent("not-a-directory")
-        try Data([0]).write(to: blocker)
-        let destination = blocker.appendingPathComponent("replacement.nbt")
+        let destination = fixture.root.appendingPathComponent("replacement.nbt")
+        let invalid = BlockClipboard(dataVersion: 3955, size: SIMD3(2, 2, 2), palette: [], indices: Array(repeating: 0, count: 8), objects: [])
         do {
-            try await fixture.session.workshop.create(fixture.value,to: destination)
-            XCTFail("A failed write must reject the replacement")
+            try await fixture.session.workshop.create(invalid, to: destination)
+            XCTFail("Invalid structure data must reject the replacement")
         } catch { XCTAssertFalse(error is CancellationError) }
-        XCTAssertEqual(fixture.confirmations,0)
+        XCTAssertEqual(fixture.confirmations, 0)
         try await fixture.assertRetained()
         await fixture.session.shutdown()
     }
@@ -57,8 +57,8 @@ import Darwin
             XCTAssertTrue(fixture?.session.workshop.editor === fixture?.previous)
             completion(.cancel)
         }
-        try await fixture.session.workshop.openForPlacement(fixture.parentFile)
-        XCTAssertEqual(fixture.confirmations,1)
+        try await fixture.session.workshop.openForEditing(fixture.parentFile)
+        XCTAssertEqual(fixture.confirmations, 1)
         XCTAssertTrue(try XCTUnwrap(candidate).closing)
         try await fixture.assertRetained()
         await fixture.session.shutdown()
@@ -76,8 +76,8 @@ import Darwin
             completion = callback
             shown.fulfill()
         }
-        let replacement = Task { try await fixture.session.workshop.openForPlacement(fixture.parentFile) }
-        await fulfillment(of: [shown],timeout: 5)
+        let replacement = Task { try await fixture.session.workshop.openForEditing(fixture.parentFile) }
+        await fulfillment(of: [shown], timeout: 5)
         XCTAssertNotNil(candidate?.editing)
         replacement.cancel()
         try await replacement.value
@@ -93,7 +93,7 @@ import Darwin
         try await fixture.open()
         let gate = try fixture.gatedReplacement()
         defer { gate.release() }
-        let replacement = Task { try await fixture.session.workshop.openForPlacement(gate.file) }
+        let replacement = Task { try await fixture.session.workshop.openForEditing(gate.file) }
         defer { replacement.cancel() }
         let candidate = try await fixture.waitForCandidate()
         try await gate.waitForReader()
@@ -103,7 +103,7 @@ import Darwin
         gate.release()
         await candidate.waitForOpening()
         XCTAssertTrue(candidate.closing)
-        XCTAssertEqual(fixture.confirmations,0)
+        XCTAssertEqual(fixture.confirmations, 0)
         try await fixture.assertRetained()
         await fixture.session.shutdown()
     }
@@ -114,7 +114,7 @@ import Darwin
         try await fixture.open()
         let gate = try fixture.gatedReplacement()
         defer { gate.release() }
-        let replacement = Task { try await fixture.session.workshop.openForPlacement(gate.file) }
+        let replacement = Task { try await fixture.session.workshop.openForEditing(gate.file) }
         defer { replacement.cancel() }
         let candidate = try await fixture.waitForCandidate()
         try await gate.waitForReader()
@@ -134,7 +134,7 @@ import Darwin
         try await fixture.open()
         let gate = try fixture.gatedReplacement()
         defer { gate.release() }
-        let replacement = Task { try await fixture.session.workshop.openForPlacement(gate.file) }
+        let replacement = Task { try await fixture.session.workshop.openForEditing(gate.file) }
         defer { replacement.cancel() }
         let candidate = try await fixture.waitForCandidate()
         try await gate.waitForReader()
@@ -142,7 +142,7 @@ import Darwin
         try await replacement.value
         gate.release()
         XCTAssertTrue(candidate.closing)
-        XCTAssertEqual(fixture.confirmations,0)
+        XCTAssertEqual(fixture.confirmations, 0)
         try await fixture.assertRetained(active: false)
         await fixture.session.shutdown()
     }
@@ -153,10 +153,13 @@ import Darwin
         try await fixture.open()
         let shown = expectation(description: "Prepared successor awaits confirmation")
         var completion: WindowDialogs.Completion?
-        fixture.present = { callback in completion = callback; shown.fulfill() }
-        let replacement = Task { try await fixture.session.workshop.openForPlacement(fixture.parentFile) }
+        fixture.present = { callback in
+            completion = callback
+            shown.fulfill()
+        }
+        let replacement = Task { try await fixture.session.workshop.openForEditing(fixture.parentFile) }
         defer { replacement.cancel() }
-        await fulfillment(of: [shown],timeout: 5)
+        await fulfillment(of: [shown], timeout: 5)
         let candidate = try XCTUnwrap(fixture.session.workshop.opening)
         XCTAssertNotNil(candidate.editing)
         XCTAssertNil(candidate.openingStage)
@@ -169,30 +172,33 @@ import Darwin
     }
 
     func testNewStructureResolvesThePreviousOwnerAndDoesNotRetainIt() async throws {
-        let fixture = try WorkshopReplacementFixture(); defer { fixture.remove() }
+        let fixture = try WorkshopReplacementFixture()
+        defer { fixture.remove() }
         try await fixture.open()
         let previous = fixture.previous
         let destination = fixture.root.appendingPathComponent("new-structure.nbt")
-        try await fixture.session.workshop.create(fixture.value,to: destination,newStructure: true)
+        try await fixture.session.workshop.create(fixture.value, to: destination)
         XCTAssertTrue(fixture.session.workshop.editor === previous)
         XCTAssertFalse(previous!.closing)
-        XCTAssertEqual(fixture.confirmations,1)
+        XCTAssertEqual(fixture.confirmations, 1)
         fixture.response = .alertSecondButtonReturn
-        try await fixture.session.workshop.create(fixture.value,to: destination,newStructure: true)
+        try await fixture.session.workshop.create(fixture.value, to: destination)
         let successor = try XCTUnwrap(fixture.session.workshop.editor)
         XCTAssertFalse(successor === previous)
         XCTAssertNotNil(successor.editing)
         XCTAssertTrue(previous!.closing)
-        XCTAssertEqual(fixture.confirmations,2)
-        XCTAssertEqual(fixture.session.workshop.documents.count,1)
+        XCTAssertEqual(fixture.confirmations, 2)
+        XCTAssertEqual(fixture.session.workshop.documents.count, 1)
         XCTAssertFalse(FileManager.default.fileExists(atPath: destination.path))
         await fixture.session.shutdown()
     }
 }
 
 @MainActor private final class WorkshopReplacementFixture {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("workshop-replacement-"+UUID().uuidString)
-    let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,2,2),palette: [BlockState(name: "minecraft:stone",properties: [:])],indices: Array(repeating: 0,count: 8),objects: [])
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("workshop-replacement-" + UUID().uuidString)
+    let value = BlockClipboard(
+        dataVersion: 3955, size: SIMD3(2, 2, 2), palette: [BlockState(name: "minecraft:stone", properties: [:])], indices: Array(repeating: 0, count: 8),
+        objects: [])
     let session: DocumentSession
     var previous: DocumentSession!
     var response = NSApplication.ModalResponse.cancel
@@ -200,68 +206,73 @@ import Darwin
     var confirmations = 0
     var parentFile: URL { root.appendingPathComponent("parent.nbt") }
     var draftFile: URL { root.appendingPathComponent("draft.nbt") }
-    let selection = BlockSelection(.zero,.zero)
+    let selection = BlockSelection(.zero, .zero)
 
     init() throws {
-        try FileManager.default.createDirectory(at: root,withIntermediateDirectories: true)
-        session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",root.appendingPathComponent("logs").path]))
-        try StructureFormat.write(value,to: parentFile)
-        try StructureFormat.write(value,to: draftFile)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", root.appendingPathComponent("logs").path]))
+        try StructureFormat.write(value, to: parentFile)
+        try StructureFormat.write(value, to: draftFile)
     }
 
     func open() async throws {
-        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: 255,count: 1024))],layers: ["stone":0])
-        session.open(parentFile,preparedMaterials: materials)
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: Array(repeating: 255, count: 1024))], layers: ["stone": 0])
+        session.open(parentFile, preparedMaterials: materials)
         await session.waitForOpening()
-        _ = try XCTUnwrap(session.editing,session.details)
-        let dialogs = WindowDialogs { [weak self] _,completion in
-            guard let self else { completion(.cancel); return }
+        _ = try XCTUnwrap(session.editing, session.details)
+        let dialogs = WindowDialogs { [weak self] _, completion in
+            guard let self else {
+                completion(.cancel)
+                return
+            }
             confirmations += 1
-            if let present { present(completion) }
-            else { completion(response) }
+            if let present { present(completion) } else { completion(response) }
         }
-        let child = DocumentSession(options: session.options,dialogs: dialogs,application: session.application)
-        child.open(draftFile,preparedMaterials: materials)
+        let child = DocumentSession(options: session.options, dialogs: dialogs, application: session.application, role: .isolate)
+        child.open(draftFile, preparedMaterials: materials)
         await child.waitForOpening()
-        let editing = try XCTUnwrap(child.editing,child.details)
+        let editing = try XCTUnwrap(child.editing, child.details)
         previous = child
-        session.workshopDocument = child
-        session.workshop.active = true
-        _ = try await editing.document.fill(selection,with: BlockState(name: "minecraft:gold_block",properties: [:]),id: UUID())
+        session.isolatedDocument = child
+        session.workshop.resume(child)
+        _ = try await editing.document.fill(selection, with: BlockState(name: "minecraft:gold_block", properties: [:]), id: UUID())
         await editing.refreshStatus()
         editing.select(selection)
         await editing.waitForSelection()
-        editing.preview = try .edit(RegionEdit(selection: selection,state: .air),label: "Retained preview")
-        child.camera.position = SIMD3(20,30,40)
+        editing.replacePreview(try .edit(RegionEdit(selection: selection, state: .air), label: "Retained preview"), accepting: editing.pendingNBTDraft)
+        child.camera.position = SIMD3(20, 30, 40)
     }
 
-    func assertRetained(active: Bool = true,file: StaticString = #filePath,line: UInt = #line) async throws {
-        XCTAssertTrue(session.workshop.editor === previous,file: file,line: line)
-        XCTAssertEqual(session.workshop.active,active,file: file,line: line)
-        XCTAssertFalse(previous.closing,file: file,line: line)
-        XCTAssertNil(session.workshop.opening,file: file,line: line)
-        XCTAssertFalse(session.workshop.busy,file: file,line: line)
-        let editing = try XCTUnwrap(previous.editing,file: file,line: line)
+    func assertRetained(active: Bool = true, file: StaticString = #filePath, line: UInt = #line) async throws {
+        XCTAssertTrue(session.workshop.editor === previous, file: file, line: line)
+        XCTAssertEqual(session.workshop.active, active, file: file, line: line)
+        XCTAssertFalse(previous.closing, file: file, line: line)
+        XCTAssertNil(session.workshop.opening, file: file, line: line)
+        XCTAssertFalse(session.workshop.busy, file: file, line: line)
+        let editing = try XCTUnwrap(previous.editing, file: file, line: line)
         let state = await editing.document.status()
-        XCTAssertTrue(state.isDirty,file: file,line: line)
-        XCTAssertTrue(state.canUndo,file: file,line: line)
-        XCTAssertEqual(state.revision,1,file: file,line: line)
-        XCTAssertEqual(editing.preview?.label,"Retained preview",file: file,line: line)
-        XCTAssertEqual(editing.selection,selection,file: file,line: line)
-        XCTAssertEqual(previous.camera.position,SIMD3(20,30,40),file: file,line: line)
+        XCTAssertTrue(state.isDirty, file: file, line: line)
+        XCTAssertTrue(state.canUndo, file: file, line: line)
+        XCTAssertEqual(state.revision, 1, file: file, line: line)
+        XCTAssertEqual(editing.preview?.label, "Retained preview", file: file, line: line)
+        XCTAssertEqual(editing.selection, selection, file: file, line: line)
+        XCTAssertEqual(previous.camera.position, SIMD3(20, 30, 40), file: file, line: line)
     }
 
     func gatedReplacement() throws -> WorkshopReadGate {
-        try WorkshopReadGate(file: root.appendingPathComponent("pending.nbt"),data: Data(contentsOf: parentFile))
+        try WorkshopReadGate(file: root.appendingPathComponent("pending.nbt"), data: Data(contentsOf: parentFile))
     }
 
     func waitForCandidate() async throws -> DocumentSession {
         let deadline = ContinuousClock.now.advanced(by: .seconds(5))
-        while session.workshop.opening == nil,ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(1)) }
+        while session.workshop.opening == nil, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(1)) }
         return try XCTUnwrap(session.workshop.opening)
     }
 
-    func remove() { present = nil; try? FileManager.default.removeItem(at: root) }
+    func remove() {
+        present = nil
+        try? FileManager.default.removeItem(at: root)
+    }
 }
 
 @MainActor private final class WorkshopReadGate {
@@ -269,17 +280,21 @@ import Darwin
     private let data: Data
     private var descriptor: Int32?
 
-    init(file: URL,data: Data) throws {
-        self.file = file; self.data = data
-        guard mkfifo(file.path,0o600) == 0 else { throw NSError(domain: NSPOSIXErrorDomain,code: Int(errno)) }
+    init(file: URL, data: Data) throws {
+        self.file = file
+        self.data = data
+        guard mkfifo(file.path, 0o600) == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
     }
 
     func waitForReader() async throws {
         let deadline = ContinuousClock.now.advanced(by: .seconds(5))
         while ContinuousClock.now < deadline {
-            let writer = Darwin.open(file.path,O_WRONLY | O_NONBLOCK)
-            if writer >= 0 { descriptor = writer; return }
-            guard errno == ENXIO else { throw NSError(domain: NSPOSIXErrorDomain,code: Int(errno)) }
+            let writer = Darwin.open(file.path, O_WRONLY | O_NONBLOCK)
+            if writer >= 0 {
+                descriptor = writer
+                return
+            }
+            guard errno == ENXIO else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
             try await Task.sleep(for: .milliseconds(1))
         }
         throw WorldError.invalid("The structure reader did not start")
@@ -289,7 +304,7 @@ import Darwin
         guard let descriptor else { return }
         self.descriptor = nil
         defer { Darwin.close(descriptor) }
-        let written = data.withUnsafeBytes { Darwin.write(descriptor,$0.baseAddress,$0.count) }
-        XCTAssertEqual(written,data.count)
+        let written = data.withUnsafeBytes { Darwin.write(descriptor, $0.baseAddress, $0.count) }
+        XCTAssertEqual(written, data.count)
     }
 }

@@ -7,6 +7,8 @@ from package_targets import read_targets, source_files
 
 DECLARATION = re.compile(r"\b(?:class|struct|enum|actor|protocol|typealias|extension)\s+(\w+)")
 TEST_CLASS = re.compile(r"\bclass\s+(\w+)\s*:\s*(?:\w+\.)?XCTestCase\b")
+TEST_DECLARATION = re.compile(r"\b(?:class|struct|enum|actor|protocol|typealias)\s+(\w+)")
+FUNCTION = re.compile(r"\bfunc\s+(\w+)")
 
 
 def changed_sources(root, base="HEAD"):
@@ -52,6 +54,7 @@ def select_tests(root, changed, previous=None):
         reasons.setdefault(name, set()).add(reason)
 
     owners, symbols, unknown = set(), set(), []
+    test_symbols = {}
     tool_changes = False
     for name in sorted(set(changed)):
         path = (root / name).resolve()
@@ -69,8 +72,10 @@ def select_tests(root, changed, previous=None):
             for owner, text, classes in matched_tests:
                 for test_class in classes:
                     add(selector(owner, test_class), "changed test: " + name)
-                symbols.update(DECLARATION.findall(text))
+                scoped = test_symbols.setdefault(owner, set())
+                scoped.update(TEST_DECLARATION.findall(text))
                 if not classes:
+                    scoped.update(FUNCTION.findall(text))
                     add("chrome" if owner == "StructuraTests" else owner.removesuffix("Tests"), "changed shared test support: " + name)
             continue
         matches = [(directory, target) for directory, target in directories if path.is_relative_to(directory)]
@@ -100,6 +105,8 @@ def select_tests(root, changed, previous=None):
                             add(selector(test_owner, test_class), "changed input or free function in " + owner)
             continue
         if name.startswith("Modules/Shell/Tests/"):
+            text = previous.get(name, "")
+            test_symbols.setdefault("StructuraTests", set()).update(TEST_DECLARATION.findall(text) + FUNCTION.findall(text))
             add("chrome", "changed hosted test input: " + name)
         elif name.startswith("App/"):
             owners.add("App")
@@ -108,13 +115,16 @@ def select_tests(root, changed, previous=None):
         elif path.suffix == ".swift":
             unknown.append(name)
 
-    tokens = re.compile(r"\b(?:" + "|".join(map(re.escape, sorted(symbols))) + r")\b") if symbols else None
-    if tokens:
-        for owner, _, text, classes in tests:
-            used = sorted(set(tokens.findall(text)))
-            if used:
-                for test_class in classes:
-                    add(selector(owner, test_class), "mentions " + ", ".join(used))
+    patterns = {}
+    for owner, _, text, classes in tests:
+        if owner not in patterns:
+            names = symbols | test_symbols.get(owner, set())
+            patterns[owner] = re.compile(r"\b(?:" + "|".join(map(re.escape, sorted(names))) + r")\b") if names else None
+        pattern = patterns[owner]
+        used = sorted(set(pattern.findall(text))) if pattern else []
+        if used:
+            for test_class in classes:
+                add(selector(owner, test_class), "mentions " + ", ".join(used))
     for target in targets.values():
         alias = target["name"].removesuffix("Tests")
         if target["test"] and alias in reasons:

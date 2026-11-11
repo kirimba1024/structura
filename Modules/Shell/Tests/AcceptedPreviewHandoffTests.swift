@@ -2,8 +2,6 @@ import Assets
 import Document
 import Editing
 import Meshing
-import Metal
-import Rendering
 import Voxel
 import WorldModel
 import XCTest
@@ -12,9 +10,7 @@ import XCTest
     private let point = BlockPosition(x: 1, y: 1, z: 1)
     private let dirt = BlockState(name: "minecraft:dirt", properties: [:])
     private func fixture(previewReady: Bool = true) throws -> (EditingSession, AcceptedPreviewProbe) {
-        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
-        let buffer = try XCTUnwrap(device.makeBuffer(length: 16, options: .storageModeShared))
-        let render = RenderPreview(geometry: nil, overlays: nil, origin: point, entities: [], maskedColumns: [], mask: (buffer, 1, point))
+        let render = PreparedPreview(origin: point)
         let source = DocumentSource(
             column: ChunkColumn(
                 address: point.column, dataVersion: 3955,
@@ -37,7 +33,7 @@ import XCTest
         for ready in [false, true] {
             let (editing, probe) = try fixture(previewReady: ready)
             let selection = editing.selectionRequest
-            editing.preview = .edit(RegionEdit(selection: BlockSelection(point, point), state: .air), label: "Erase stroke", brush: true)
+            editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(point, point), state: .air), label: "Erase stroke", brush: true), accepting: nil)
             await editing.previewWork.wait()
             editing.apply()
             await editing.waitForAction()
@@ -53,7 +49,7 @@ import XCTest
 
     func testOnlyTheActualAcceptedCommandIsPublishedBeforeStatusRefresh() async throws {
         let (editing, probe) = try fixture()
-        editing.preview = .edit(RegionEdit(selection: BlockSelection(point, point), state: dirt))
+        editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(point, point), state: dirt)), accepting: editing.pendingNBTDraft)
         await editing.previewWork.wait()
         let prepared = try XCTUnwrap(editing.presentedPreview?.edit)
         editing.apply()
@@ -67,23 +63,23 @@ import XCTest
     }
     func testUnrelatedImmediateSubmissionDoesNotPublishTheOldVisiblePreview() async throws {
         let (editing, probe) = try fixture()
-        editing.preview = .edit(RegionEdit(selection: BlockSelection(point, point), state: dirt))
+        editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(point, point), state: dirt)), accepting: editing.pendingNBTDraft)
         await editing.previewWork.wait()
         let other = point + SIMD3(2, 0, 0)
         XCTAssertTrue(editing.submit(.edit(RegionEdit(selection: BlockSelection(other, other), state: dirt)), immediately: true))
         await editing.waitForAction()
         XCTAssertEqual(probe.events, ["changed"])
         XCTAssertTrue(probe.commands.isEmpty)
-        let value = try await editing.document.readSelection(BlockSelection(point, other))
-        XCTAssertEqual(value.state(.zero)?.name, "minecraft:stone")
-        XCTAssertEqual(value.state(.init(x: 2, y: 0, z: 0)), dirt)
+        let value = AsyncTestCheckpoint(try await editing.document.readSelection(BlockSelection(point, other)))
+        XCTAssertEqual(value.value.state(.zero)?.name, "minecraft:stone")
+        XCTAssertEqual(value.value.state(.init(x: 2, y: 0, z: 0)), dirt)
         await editing.finish()
     }
     func testRepreparedStaleAndNoChangeCommandsNeverPublishAnOldFrame() async throws {
         for stale in [false, true] {
             let (editing, probe) = try fixture()
             let state = stale ? dirt : BlockState(name: "minecraft:stone", properties: [:])
-            editing.preview = .edit(RegionEdit(selection: BlockSelection(point, point), state: state))
+            editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(point, point), state: state)), accepting: editing.pendingNBTDraft)
             await editing.previewWork.wait()
             let prepared = try XCTUnwrap(editing.presentedPreview?.edit)
             if stale {

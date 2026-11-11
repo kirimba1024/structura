@@ -29,6 +29,7 @@ package struct BrushStroke {
     @discardableResult package mutating func append(_ point: BlockPosition, check: @Sendable () throws -> Void = {}) throws -> Set<BlockPosition> {
         try check()
         guard (0...16).contains(radius) else { throw WorldError.invalid("Brush radius must be 0…16") }
+        guard CoordinateLimits.contains(point) else { throw WorldError.invalid("Keep the brush inside the supported world range") }
         guard point != last else { return [] }
         let start = last ?? point
         let delta = SIMD3(point.x - start.x, point.y - start.y, point.z - start.z)
@@ -62,10 +63,10 @@ package struct BrushStroke {
             }
             previousCenter = center
             for offset in candidates {
-                let p = BlockPosition(x: center.x + offset.x, y: center.y + offset.y, z: center.z + offset.z)
-                guard (height.minimum..<height.maximum).contains(p.y) else { continue }
-                guard limit?.contains(p) ?? true else { continue }
-                additions.insert(p)
+                let cell = BlockPosition(x: center.x + offset.x, y: center.y + offset.y, z: center.z + offset.z)
+                guard (height.minimum..<height.maximum).contains(cell.y) else { continue }
+                guard limit?.contains(cell) ?? true else { continue }
+                additions.insert(cell)
             }
         }
         additions.subtract(cells)
@@ -75,9 +76,9 @@ package struct BrushStroke {
         }
         var low = bounds?.lower ?? first
         var high = bounds?.upper ?? first
-        for p in additions {
-            low = BlockPosition(x: min(low.x, p.x), y: min(low.y, p.y), z: min(low.z, p.z))
-            high = BlockPosition(x: max(high.x, p.x), y: max(high.y, p.y), z: max(high.z, p.z))
+        for cell in additions {
+            low = BlockPosition(x: min(low.x, cell.x), y: min(low.y, cell.y), z: min(low.z, cell.z))
+            high = BlockPosition(x: max(high.x, cell.x), y: max(high.y, cell.y), z: max(high.z, cell.z))
         }
         let next = BlockSelection(low, high)
         try next.validateEdit()
@@ -93,9 +94,13 @@ package struct BrushStroke {
 extension BlockClipboard {
     package func extruded(axis: BlockAxis, distance: Int, check: @Sendable () throws -> Void = {}) throws -> Self {
         try check()
-        guard distance != 0, abs(distance) <= 128, size[axis.index] == 1 else {
+        guard distance != 0, (-128...128).contains(distance), size[axis.index] == 1 else {
             throw WorldError.invalid("Extrude requires a one-block-thick selection on the chosen axis and a distance of 1…128")
         }
+        guard objects.isEmpty, entities?.isEmpty != false else {
+            throw WorldError.invalid("Extrude geometry without block entities or creatures; use Repeat to duplicate objects")
+        }
+        try validate()
         var dimensions = size
         dimensions[axis.index] = abs(distance) + 1
         let bounds = BlockSelection(BlockPosition.zero, BlockPosition(x: dimensions.x - 1, y: dimensions.y - 1, z: dimensions.z - 1))
@@ -104,16 +109,15 @@ extension BlockClipboard {
         for y in 0..<dimensions.y {
             for z in 0..<dimensions.z {
                 for x in 0..<dimensions.x {
-                    if (x + z * dimensions.x + y * dimensions.x * dimensions.z) & 4095 == 0 { try check() }
+                    let outputIndex = x + z * dimensions.x + y * dimensions.x * dimensions.z
+                    if outputIndex & 4095 == 0 { try check() }
                     var original = SIMD3(x, y, z)
                     original[axis.index] = 0
-                    let index = indices[original.x + original.z * size.x + original.y * size.x * size.z]
-                    if index != Self.omitted && !palette[Int(index)].isAir { output[x + z * dimensions.x + y * dimensions.x * dimensions.z] = index }
+                    let paletteIndex = indices[original.x + original.z * size.x + original.y * size.x * size.z]
+                    guard paletteIndex != Self.omitted, !palette[Int(paletteIndex)].isAir else { continue }
+                    output[outputIndex] = paletteIndex
                 }
             }
-        }
-        guard objects.isEmpty, entities?.isEmpty != false else {
-            throw WorldError.invalid("Extrude geometry without block entities or creatures; use Repeat to duplicate objects")
         }
         return Self(dataVersion: dataVersion, size: dimensions, palette: palette, indices: output, objects: [])
     }

@@ -15,8 +15,17 @@ final class ShulkerPoseTests: XCTestCase {
     }
 
     private struct Native: Decodable {
+        private enum CodingKeys: String, CodingKey {
+            case version
+            case clientSha256 = "client_sha256"
+            case poses
+            case headPoses
+            case headYaws
+            case placements
+        }
+
         let version: String
-        let client_sha256: String
+        let clientSha256: String
         let poses: [String: NativePart]
         let headPoses: [String: NativePart]
         let headYaws: [String: NativePart]
@@ -61,8 +70,8 @@ final class ShulkerPoseTests: XCTestCase {
                     let saved = try entity(peek: .byte(Int8(peek)), face: .byte(Int8(face)), yaw: Float(yaw))
                     let posed = applying(try XCTUnwrap(native.poses[String(peek)]), to: root)
                     var children = posed.children
-                    children["head"] = applying(try XCTUnwrap(native.headYaws[String(yaw)]?.children["head"]),to: try XCTUnwrap(root.children["head"]))
-                    let expectedRoot = ModelPart(transform: posed.transform,cubes: posed.cubes,children: children,visible: posed.visible)
+                    children["head"] = applying(try XCTUnwrap(native.headYaws[String(yaw)]?.children["head"]), to: try XCTUnwrap(root.children["head"]))
+                    let expectedRoot = ModelPart(transform: posed.transform, cubes: posed.cubes, children: children, visible: posed.visible)
                     let expected = ArticulatedModel.faces(expectedRoot, data: .compound([:]))
                     let actual = try packet(saved, materials: materials)
                     XCTAssertEqual(actual.objects.count, 18)
@@ -121,15 +130,21 @@ final class ShulkerPoseTests: XCTestCase {
             XCTAssertEqual(points, shape.faces)
             XCTAssertEqual(points, preview.shape?.faces)
             XCTAssertTrue(world.motions.isEmpty)
-            XCTAssertTrue(try packet(saved, materials: materials, animate: true).motions.isEmpty)
+            let animated = try packet(saved, materials: materials, animate: true)
+            XCTAssertFalse(animated.motions.isEmpty)
+            XCTAssertTrue(animated.objects.contains { $0.motionIndex > 0 })
+            XCTAssertEqual(animated.objects.map(\.points), world.objects.map(\.points))
             XCTAssertTrue(mesh.limitations.isEmpty)
             let centers = shape.faces.map { $0.reduce(SIMD3<Float>.zero, +) / 4 }
-            let extended = try XCTUnwrap(centers.indices.max { simd_length(centers[$0] - SIMD3(0.5, 0.5, 0.5)) < simd_length(centers[$1] - SIMD3(0.5, 0.5, 0.5)) })
+            let extended = try XCTUnwrap(
+                centers.indices.max { simd_length(centers[$0] - SIMD3(0.5, 0.5, 0.5)) < simd_length(centers[$1] - SIMD3(0.5, 0.5, 0.5)) })
             let quad = shape.faces[extended]
             let normal = simd_normalize(simd_cross(quad[1] - quad[0], quad[2] - quad[0]))
             let p = centers[extended] + normal * 0.01
             XCTAssertEqual(
-                try XCTUnwrap(shape.intersection(origin: SIMD3(Double(p.x), Double(p.y), Double(p.z)), direction: SIMD3(-Double(normal.x), -Double(normal.y), -Double(normal.z)))),
+                try XCTUnwrap(
+                    shape.intersection(
+                        origin: SIMD3(Double(p.x), Double(p.y), Double(p.z)), direction: SIMD3(-Double(normal.x), -Double(normal.y), -Double(normal.z)))),
                 0.01, accuracy: 0.00001)
             XCTAssertEqual(saved.data, original)
             XCTAssertEqual(saved.data["UUID"], .ints([1, 2, 3, 4]))
@@ -141,21 +156,26 @@ final class ShulkerPoseTests: XCTestCase {
         let url = try XCTUnwrap(Bundle.module.url(forResource: "NativeShulkerPoses", withExtension: "json", subdirectory: "Fixtures"))
         let value = try JSONDecoder().decode(Native.self, from: Data(contentsOf: url))
         XCTAssertEqual(value.version, "1.21.1")
-        XCTAssertEqual(value.client_sha256, "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99")
+        XCTAssertEqual(value.clientSha256, "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99")
         return value
     }
 
     private func applying(_ native: NativePart, to original: ModelPart) -> ModelPart {
         ModelPart(
             transform: native.transform, cubes: original.cubes,
-            children: Dictionary(uniqueKeysWithValues: original.children.map { name, child in
-                (name, native.children[name].map { applying($0, to: child) } ?? child)
-            }), visible: native.visible)
+            children: Dictionary(
+                uniqueKeysWithValues: original.children.map { name, child in
+                    (name, native.children[name].map { applying($0, to: child) } ?? child)
+                }), visible: native.visible)
     }
 
     private func matrix(_ values: [Float]) throws -> simd_float4x4 {
         XCTAssertEqual(values.count, 16)
-        return simd_float4x4(columns: (SIMD4(values[0], values[1], values[2], values[3]), SIMD4(values[4], values[5], values[6], values[7]), SIMD4(values[8], values[9], values[10], values[11]), SIMD4(values[12], values[13], values[14], values[15])))
+        return simd_float4x4(
+            columns: (
+                SIMD4(values[0], values[1], values[2], values[3]), SIMD4(values[4], values[5], values[6], values[7]),
+                SIMD4(values[8], values[9], values[10], values[11]), SIMD4(values[12], values[13], values[14], values[15])
+            ))
     }
 
     private func assertEqual(_ actual: simd_float4x4, _ expected: simd_float4x4, _ message: String) {

@@ -9,7 +9,6 @@ import Foundation
 import Inspection
 import Meshing
 import Observation
-import Rendering
 import Streaming
 import Voxel
 import WorldFiles
@@ -19,43 +18,76 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
 
 @Observable @MainActor package final class EditingSession {
     package let selectionModel = EditingSelectionModel()
-    package let brushModel = EditingBrushModel()
+    package let brushModel: EditingBrushModel
+    let gestureQueue = EditingGestureQueue()
     package let groundModel = EditingGroundModel()
+    package let generationModel = EditingGenerationModel()
     package let materialModel = EditingMaterialModel()
     package let objectModel = EditingObjectModel()
     package let statusModel = EditingStatusModel()
     package let editHistory = EditingHistory()
+    @ObservationIgnored package weak var interactionHistory: (any EditorHistoryRecording)?
+    package var hasInteractionHistory: Bool { interactionHistory != nil }
+    package private(set) var previewHistoryID = UUID()
+    package private(set) var previewHistoryLabel: String?
+    @ObservationIgnored package var cursorPreview = false
+    private var clipboardHistoryID = UUID()
+    package let groupMoveWork = LatestTask()
+    package var preparingGroupMove = false
+    package var groupMovePosition: BlockPosition?
+    @ObservationIgnored package var groupMoveFinish: Task<Void, Never>?
     package let historyInspectionWork = LatestTask()
     package var inspectedHistoryEntry: HistoryEntry?
     package var historyInspection: HistoryInspectionPresentation?
     package var historyInspectionDetail = ""
-    @ObservationIgnored private var historyTask: Task<Void, Never>?
     @ObservationIgnored private var previewCleanup: Task<Void, Never>?
-    private var historyOperation: UUID?
     package var cornerA: BlockPosition? { selectionModel.selected.a }
     package var cornerB: BlockPosition? { selectionModel.selected.b }
     package var selectedEntity: WorldEntity? { selectionModel.selected.entity }
-    package var preview: EditProposal? {
-        didSet {
-            if preview == nil {
-                if !blockTransform.publishing { blockTransform.cancel() }
-                pendingNBTDraft = nil
-                if !brushModel.strokeActive, !preparing { terrainStrokeOutline = nil }
-            }
-            updatePreviewGeometry()
-        }
-    }
+    private var previewProposal: EditProposal?
+    package var preview: EditProposal? { previewProposal }
     package var virtualStructure: VirtualStructure?
     package var entityShapes: EntityShapeCache?
     package let blockTransform = BlockTransformSession()
     package let placement: PlacementSession
-    package var isStamping: Bool { placement.isStamping }
+    package var isStamping: Bool { brushModel.pointerTool == .paint && !usesTerrainBrush && placement.isStamping && preview?.isPlacement != true }
     package var paintClipboard: BlockClipboard? { placement.stamp?.clipboard }
-    package var previewDetail = ""
-    package var previewFailure: String?
+    package var placementAnchor: BlockPosition {
+        preview?.placement?.source == nil ? placement.stamp?.anchor ?? clipboardAnchor : clipboardAnchor
+    }
+    package private(set) var previewDetail = ""
+    package private(set) var previewFailure: String?
     package private(set) var presentedPreview: PreviewPresentation?
-    func presentPreview(_ presentation: PreviewPresentation?) {
+    package func replacePreview(_ proposal: EditProposal?, accepting draft: NBTDraftSession.Snapshot?) {
+        if !cursorPreview, proposal != nil || previewProposal != nil {
+            previewHistoryID = UUID()
+            previewHistoryLabel = proposal?.label
+        }
+        previewProposal = proposal
+        pendingNBTDraft = proposal == nil ? nil : draft
+        if proposal == nil {
+            if !blockTransform.publishing { blockTransform.cancel() }
+            if !brushModel.strokeActive, !preparing { terrainStrokeOutline = nil }
+        }
+        updatePreviewGeometry()
+    }
+    func beginPreviewPreparation() -> UInt64 {
+        previewGeneration &+= 1
+        previewFailure = nil
+        describePreview("Preparing exact preview…")
+        return previewGeneration
+    }
+    func describePreview(_ detail: String) { previewDetail = detail }
+    func presentPreview(_ presentation: PreviewPresentation?, detail: String? = nil, failure: String? = nil) {
+        if let detail {
+            describePreview(detail)
+            previewFailure = failure
+        } else if presentation == nil {
+            describePreview("")
+            previewFailure = nil
+        }
         presentedPreview = presentation
+        if presentation?.render != nil { placement.clearStrokePreview() }
         if presentedPreview != nil { terrainStrokeOutline = nil }
         if let entity = presentedPreview?.proposal.displayedEntity {
             projections.showEntity(entity)
@@ -71,7 +103,9 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         return isStamping || preview?.isPlacement == true ? nil : selectedEntity
     }
     package var sceneEntityShape: EntityShape? {
-        presentedPreview?.shape ?? (presentedPreview == nil && !isStamping && preview?.isPlacement != true ? selectionModel.selectedShape : nil)
+        if let presentedPreview { return presentedPreview.shape }
+        guard !isStamping, preview?.isPlacement != true else { return nil }
+        return selectionModel.selectedShape
     }
     package var sceneEntityBox: OutlineBox? {
         if let shape = sceneEntityShape { return OutlineBox(lower: shape.lower, upper: shape.upper) }
@@ -80,23 +114,27 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     package let previewWork = LatestTask()
     @ObservationIgnored package let placementBodyWork = LatestTask()
     @ObservationIgnored package var placementBody: PlacementBodyState?
-    @ObservationIgnored package var previewGeneration: UInt64 = 0
+    @ObservationIgnored package private(set) var previewGeneration: UInt64 = 0
     package let rotationWork = LatestTask()
     package var rotationAxes: Set<BlockAxis> = []
     @ObservationIgnored package var rotationTarget: SelectionRequest?
     @ObservationIgnored package var rotationRevision: UInt64?
     package var previewTicket: UInt64 { previewWork.generation }
     package let previewPool: WorkPool
-    package let showPreview: @Sendable (PreviewGeometry?) async throws -> RenderPreview?
-    package let acceptPreview: @Sendable (RenderPreview, DocumentChange, Bool) async -> Void
+    package let showPreview: @Sendable (PreviewGeometry?) async throws -> PreparedPreview?
+    package let acceptPreview: @Sendable (PreparedPreview, DocumentChange, Bool) async -> Void
     package let acceptBounds: @Sendable ([BlockSelection], DocumentChange, Bool) async -> Void
-    package var busy: Bool { operations.busy || historyOperation != nil }
+    package var busy: Bool { operations.busy }
     package var fileBusy: Bool { operations.fileBusy }
     package var preparingFile: Bool { operations.preparingFile }
     package var hasAcceptedWrites: Bool { operations.hasAcceptedWrites }
     package func waitForAcceptedWrites() async { await operations.waitForAcceptedWrites() }
     package var retired: Bool { operations.retired }
     package func chooseMaterial(_ name: String) {
+        cancelActiveStroke()
+        placement.stop()
+        clipboardTicket &+= 1
+        if preview != nil { replacePreview(nil, accepting: nil) }
         materialModel.blockIdentifier = name
         hoverBrush(at: brushHoverPoint, surface: brushHoverSurface)
     }
@@ -116,7 +154,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     package var clipboardAnchor = BlockPosition.zero
     @ObservationIgnored package var entityInspection: (request: SelectionRequest, revision: UInt64)?
     @ObservationIgnored package var blockInspection: (point: BlockPosition, revision: UInt64)?
-    @ObservationIgnored package var pendingNBTDraft: NBTDraftSession.Draft?
+    @ObservationIgnored package private(set) var pendingNBTDraft: NBTDraftSession.Snapshot?
     package var hasUnsavedChanges: Bool { statusModel.isDirty || objectModel.drafts.isDirty || isNewStructure }
     package private(set) var documentRevision: UInt64 = 0
     var selectionAnalysis: SelectionAnalysisSnapshot?
@@ -152,10 +190,10 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         }
     }
     package var isolationMask: IsolationMask?
-    package var isolatedTerrain: IsolatedTerrain?
+    package var isolatedTerrain: PreparedIsolation?
     package let isolationWork = LatestTask()
     @ObservationIgnored package var isolationChanged: (() -> Void)?
-    package let showIsolation: @Sendable ([TerrainPacket]) async throws -> IsolatedTerrain?
+    package let showIsolation: @Sendable ([TerrainPacket]) async throws -> PreparedIsolation?
     package var buildPlaneY: Int? { brushModel.planeY ?? isolation?.lower.y ?? documentBounds?.lower.y }
     package var brushBounds: BlockSelection? { brushModel.pointerTool == .erase || !brushModel.placeBlocks ? documentBounds ?? editingBounds : buildingBounds }
     package var buildingBounds: BlockSelection? {
@@ -195,26 +233,16 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     package let height: WorldHeight
     package let worldDataVersion: Int?
     package var usesTerrainBrush: Bool { brushModel.pointerTool == .paint && brushModel.brushOperation != .paint }
-    package var brushAction: String {
-        brushModel.pointerTool == .erase
-            ? "erase" : usesTerrainBrush ? brushModel.brushOperation.rawValue.lowercased() : brushModel.placeBlocks ? "place" : "replace"
-    }
     package var brushSettings: BrushSettings {
         usesTerrainBrush
             ? BrushSettings(radius: brushModel.brushRadius, shape: brushModel.terrainShape, axis: .y, height: 1)
             : BrushSettings(radius: brushModel.brushRadius, shape: brushModel.brushShape, axis: brushModel.brushAxis, height: brushModel.brushHeight)
     }
-    @ObservationIgnored package var stroke: BrushStroke?
-    @ObservationIgnored package var strokeStates: [BlockPosition: BlockState] = [:]
-    @ObservationIgnored package var strokeSurface: SurfacePlacement.Surface?
-    @ObservationIgnored package var strokeTool: PointerTool = .paint
-    @ObservationIgnored package var strokeTerrain: TerrainBrushSettings?
+    @ObservationIgnored var strokeState = EditingStrokeState()
     package var terrainStrokeOutline: BrushStrokeOutline?
-    @ObservationIgnored package var strokeReleased = false
     @ObservationIgnored package let strokeInput = LatestTask()
     @ObservationIgnored package let strokePreviewWork = LatestTask()
     @ObservationIgnored package var strokeSamples = BrushStrokeSamples()
-    @ObservationIgnored package var strokePreviewDirty = false
     @ObservationIgnored package var issues: (any IssueSink)? {
         didSet {
             operations.issues = issues
@@ -222,20 +250,19 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         }
     }
     package private(set) var clipboard: BlockClipboard? {
-        didSet { clipboardTicket &+= 1 }
+        didSet {
+            clipboardTicket &+= 1
+            clipboardHistoryID = UUID()
+        }
     }
     package private(set) var copiedSelection: SelectionRequest?
     package private(set) var clipboardOrigin: BlockPosition?
-    package var canRestoreCopiedSelection: Bool { copiedSelection != nil && !busy && preview == nil && !isStamping }
+    package var canRestoreCopiedSelection: Bool { copiedSelection != nil && !busy && preview == nil }
     package var selectedCells: Set<BlockPosition>? {
         get { selectionModel.selected.cells }
         set { selectionModel.selected.cells = newValue }
     }
     package var pasteOptions = PasteOptions()
-    package var keepPlacing: Bool {
-        get { pasteOptions.keepPlacing }
-        set { pasteOptions.keepPlacing = newValue }
-    }
     package var transformAxis: BlockAxis = .y
     package var mirrorAxis: BlockAxis = .x
     package var structure: StructureSource?
@@ -269,9 +296,9 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         chooseFile: @escaping @MainActor (EditingFileRequest) async -> URL? = { _ in nil },
         cancelFileChoice: @escaping @MainActor () -> Void = {},
         chooseFirstSaveFile: @escaping @MainActor () async -> URL? = { nil },
-        showPreview: @escaping @Sendable (PreviewGeometry?) async throws -> RenderPreview? = { _ in nil },
-        showIsolation: @escaping @Sendable ([TerrainPacket]) async throws -> IsolatedTerrain? = { _ in nil },
-        acceptPreview: @escaping @Sendable (RenderPreview, DocumentChange, Bool) async -> Void = { _, _, _ in },
+        showPreview: @escaping @Sendable (PreviewGeometry?) async throws -> PreparedPreview? = { _ in nil },
+        showIsolation: @escaping @Sendable ([TerrainPacket]) async throws -> PreparedIsolation? = { _ in nil },
+        acceptPreview: @escaping @Sendable (PreparedPreview, DocumentChange, Bool) async -> Void = { _, _, _ in },
         acceptBounds: @escaping @Sendable ([BlockSelection], DocumentChange, Bool) async -> Void = { _, _, _ in },
         changed: @escaping @Sendable (DocumentChange) async -> Void
     ) {
@@ -289,6 +316,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         self.cancelFileChoice = cancelFileChoice
         self.chooseFirstSaveFile = chooseFirstSaveFile
         self.preferences = preferences
+        brushModel = EditingBrushModel(applyMode: preferences?.applyMode ?? EditingApplyMode())
         materialModel.recentMaterials = preferences?.recentMaterials ?? []
         let operations = EditingOperations(document: document)
         self.operations = operations
@@ -307,7 +335,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         }
         selectionModel.changed = { [weak self] in self?.selectionChanged() }
     }
-    package var canCancel: Bool { !busy || operation != nil || historyTask != nil }
+    package var canCancel: Bool { gestureQueue.pending || !busy || operation != nil }
     package var selection: BlockSelection? { cornerA.map { BlockSelection($0, cornerB ?? $0) } }
     package var selectionRequest: SelectionRequest? { selectionModel.request }
     package var selectionCaptureUnavailable: String? {
@@ -317,12 +345,26 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
             return nil
         } catch { return error.localizedDescription + ". Reduce the A/B bounds." }
     }
-    package var selectionSummary: String { selectedEntity.map { "Selected \(ObjectNames.label($0))" } ?? selection?.description ?? "No selection" }
+    package var selectionSummary: String {
+        selectedGroup.map { "Selected \($0.entities.count) entities" } ?? selectedEntity.map { "Selected \(ObjectNames.label($0))" } ?? selection?.description
+            ?? "No selection"
+    }
     package var overlay: SelectionOverlay? {
         let proposal = presentedPreview?.proposal
         if isStamping || preview?.isPlacement == true, proposal == nil { return nil }
         guard brushModel.pointerTool == .select, proposal?.brush != true else { return nil }
-        guard let selection = proposal?.extent ?? selection else { return nil }
+        guard let selection = proposal?.extent ?? displayedGroup?.bounds ?? selection else { return nil }
+        if let group = displayedGroup {
+            let boxes = group.entities.compactMap(EntityBounds.box)
+            let box = boxes.reduce(nil as OutlineBox?) { result, value in
+                result.map {
+                    OutlineBox(
+                        lower: SIMD3(min($0.lower.x, value.lower.x), min($0.lower.y, value.lower.y), min($0.lower.z, value.lower.z)),
+                        upper: SIMD3(max($0.upper.x, value.upper.x), max($0.upper.y, value.upper.y), max($0.upper.z, value.upper.z)))
+                } ?? OutlineBox(lower: value.lower, upper: value.upper)
+            }
+            return SelectionOverlay(selection: selection, preview: proposal != nil, erase: false, brush: false, showsBounds: true, box: box)
+        }
         let box = sceneEntityBox
         let fallback = sceneEntity != nil && sceneEntityShape == nil && box != nil
         return SelectionOverlay(
@@ -392,6 +434,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     }
 
     private func selectionChanged() {
+        cancelGroupMovement()
         closeHistoryInspection()
         virtualStructure = nil
         if isolation != nil, isolationTracksSelection {
@@ -410,7 +453,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         if var plan = preview?.placement {
             plan.blocks = placement.blocks
             plan.creatures = placement.creatures
-            preview = .placement(plan)
+            replacePreview(.placement(plan), accepting: pendingNBTDraft)
         }
     }
 
@@ -443,6 +486,9 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
             try selection.validateEdit()
             selectionModel.picking.cancel()
             var edit = try materialModel.editInput.edit(in: selection, erase: erase, manual: erase)
+            edit.shape = selectionModel.shape
+            edit.cells = selectedCells
+            edit.thickness = selectionModel.thickness
             if !erase {
                 materialModel.recentMaterials = Array(
                     ([edit.state.identifier] + materialModel.recentMaterials.filter { $0 != edit.state.identifier }).prefix(12))
@@ -453,7 +499,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
                 let match = try BlockCatalog.resolve(materialModel.replaceIdentifier)
                 if materialModel.replaceMatch == .exactState { edit.matching = match } else { edit.predicate = .all([edit.predicate, .name(match.name)]) }
                 if materialModel.replaceMatch == .material {
-                    edit.materialReplacement = try BlockState(identifier: materialModel.editInput.identifier)
+                    edit = try edit.replacingMaterial(with: BlockState(identifier: materialModel.editInput.identifier))
                 }
                 func name(_ state: BlockState) -> String {
                     let title = state.name.hasPrefix("minecraft:") ? ObjectNames.display(state.name) : state.name
@@ -467,21 +513,17 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
                 let destination = edit.pattern.map { $0.entries.map { "\($0.weight) × " + name($0.state) }.joined(separator: "; ") } ?? name(target)
                 label = "Replace \(name(source)) → \(destination) · \(materialModel.replaceMatch.rawValue)"
             }
-            edit.shape = selectionModel.shape
-            edit.cells = selectedCells
-            edit.thickness = selectionModel.thickness
             let proposal = EditProposal.edit(edit, label: label)
             _ = try proposal.validatedEdits()
-            placement.stopStamping()
-            preview = proposal
-            statusModel.message = "Apply to accept, Cancel to keep the world"
-        } catch { fail(error) }
+            placement.freezeStamping()
+            submit(proposal, immediately: brushModel.applyImmediately)
+        } catch { fail(error, replace ? "Replace" : erase ? "Erase" : "Fill", selection: selection) }
     }
 
     package func apply() {
         guard !busy, !brushModel.strokeActive else { return }
         if blockTransform.isUnchanged {
-            preview = nil
+            replacePreview(nil, accepting: nil)
             statusModel.message = "No changes · Original selection kept"
             return
         }
@@ -491,10 +533,8 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
             return
         }
         guard submitPreview(immediately: true) else { return }
-        let retainedStamp = placement.stamp
-        placement.stopStamping()
+        placement.freezeStamping()
         placement.freezePlacement()
-        if let retainedStamp { placement.stamp = retainedStamp }
     }
 
     @discardableResult package func submitPreview(immediately: Bool) -> Bool {
@@ -505,28 +545,28 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
             return true
         }
         if preview.isPlacement, presentedPreview?.awaitingSurface == true { return false }
-        return submit(preview, immediately: immediately, preparation: previewGeneration)
+        return submit(preview, immediately: immediately, preparation: previewGeneration, accepting: pendingNBTDraft)
     }
 
-    @discardableResult package func submit(_ proposal: EditProposal, immediately: Bool) -> Bool {
-        submit(proposal, immediately: immediately, preparation: nil)
+    @discardableResult package func submit(_ proposal: EditProposal, immediately: Bool, accepting draft: NBTDraftSession.Snapshot? = nil) -> Bool {
+        submit(proposal, immediately: immediately, preparation: nil, accepting: draft)
     }
 
     package func submitStampHint(at point: SIMD3<Double>) -> Bool {
         guard preview == nil, let hint = placement.hint(at: point), presentedPreview?.generation == previewGeneration,
             presentedPreview?.edit != nil
         else { return false }
-        return submit(hint, immediately: true, preparation: previewGeneration)
+        return submit(hint, immediately: true, preparation: previewGeneration, accepting: nil)
     }
 
-    private func submit(_ proposal: EditProposal, immediately: Bool, preparation: UInt64?) -> Bool {
+    private func submit(_ proposal: EditProposal, immediately: Bool, preparation: UInt64?, accepting draft: NBTDraftSession.Snapshot?) -> Bool {
         guard !busy, !brushModel.strokeActive else { return false }
         do {
             let edits = try proposal.validatedEdits()
             if immediately {
-                commit(proposal, edits: edits, preparation: preparation)
+                commit(proposal, edits: edits, preparation: preparation, accepting: draft)
             } else {
-                preview = proposal
+                replacePreview(proposal, accepting: draft)
                 statusModel.message = "\(proposal.label) · Apply to accept, Cancel to keep the original"
             }
             return true
@@ -536,12 +576,10 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         }
     }
 
-    private func commit(_ proposal: EditProposal, edits: [RegionEdit], preparation generation: UInt64?) {
-        let draft = pendingNBTDraft
+    private func commit(_ proposal: EditProposal, edits: [RegionEdit], preparation generation: UInt64?, accepting draft: NBTDraftSession.Snapshot?) {
+        let prepared = preparedEdit(generation: generation)
         let bounds = edits.filter { $0.changesBlocks && $0.clipboard?.isEntityOnly != true }.map(\.selection)
-        if preview == nil { pendingNBTDraft = nil }
         let work: @Sendable (WorldDocument, UUID) async throws -> DocumentChange = { [weak self] document, id in
-            let prepared = await self?.preparedEdit(generation: generation)
             if let prepared, let change = try await document.apply(prepared, id: id) { return change }
             if await self?.hasPlacementBody(generation: generation) == true {
                 let candidate = try await document.prepareEdit(edits, label: proposal.label).edit
@@ -566,16 +604,24 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         case .createColumns(let selection):
             perform(label: proposal.label) { document, id in try await document.createColumns(selection, id: id) }
         case .entity(let plan):
-            perform(label: proposal.label, selecting: plan.after, accepting: draft, work)
+            perform(label: proposal.label, selecting: .entity(plan.after), accepting: draft, work)
+        case .entityGroup(let plan):
+            perform(label: proposal.label, selecting: plan.after.map(SelectionAfterEdit.group) ?? .clear, work)
         case .placement(let plan):
-            let retained = keepPlacing && proposal.placement?.source == nil && proposal.isPlacement ? proposal : nil
+            let retained =
+                !placement.pinnedCopy && paintClipboard != nil && brushModel.pointerTool == .paint && !usesTerrainBrush && plan.source == nil
+                    && plan.repeatCount == 1
+                ? proposal : nil
             let entity = proposal.displayedEntity
-            perform(label: proposal.label, retaining: retained, selecting: entity, selectingBlocks: entity == nil ? plan.selection : nil, showing: bounds, work)
+            perform(
+                label: proposal.label, retaining: retained, selecting: entity.map(SelectionAfterEdit.entity) ?? .blocks(plan.selection), showing: bounds, work)
         case .stamps:
             perform(label: proposal.label, showing: bounds, work)
         case .edit(let edit, _, _):
             let entity = edit.clipboard?.isEntityOnly == true && !edit.removeEntities ? proposal.displayedEntity : nil
-            perform(label: proposal.label, selecting: entity, accepting: draft, showing: bounds, erasing: proposal.erase, work)
+            perform(
+                label: proposal.label, selecting: entity.map(SelectionAfterEdit.entity) ?? .unchanged, accepting: draft, showing: bounds,
+                erasing: proposal.erase, work)
         }
     }
 
@@ -586,13 +632,14 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         return presentedPreview?.edit
     }
     package var canApplyPreview: Bool {
+        if hasGenerationPreview {
+            guard generationModel.isCurrent, preparedEdit(generation: previewGeneration) != nil else { return false }
+        }
+        guard !preparingGroupMove else { return false }
         guard blockTransform.canApply else { return false }
         guard let preview, !placement.confirming, !placement.drawingStructureStroke else { return false }
         if let pendingNBTDraft {
-            guard let current = objectModel.drafts.current(pendingNBTDraft.target), current.id == pendingNBTDraft.id,
-                current.text == pendingNBTDraft.text, current.inputSnapshot == pendingNBTDraft.inputSnapshot,
-                current.propertySnapshot == pendingNBTDraft.propertySnapshot
-            else { return false }
+            guard objectModel.drafts.matches(pendingNBTDraft) else { return false }
         }
         if placement.pendingCursor != nil, preview.isPlacement { return true }
         if presentedPreview?.awaitingSurface == true { return false }
@@ -602,11 +649,19 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     }
     package var playerPreview = false { didSet { if playerPreview { closeHistoryInspection() } } }
     package var canNavigateHistory: Bool {
-        !busy && preview == nil && !playerPreview && !brushModel.strokeActive && !placement.reading && !placement.drawingStructureStroke
+        !retired && !busy && !preparingGroupMove && interactionHistory?.isPending != true && (hasInteractionHistory || preview == nil && !playerPreview)
+            && !brushModel.strokeActive && !placement.reading
+            && !placement.drawingStructureStroke && !blockTransform.isRunning && !gestureQueue.pending
     }
 
-    package func undo() { if !blockTransform.navigate(-1, in: self) { navigateHistory(offset: -1) } }
-    package func redo() { if !blockTransform.navigate(1, in: self) { navigateHistory(offset: 1) } }
+    package func undo() {
+        interactionHistory?.flush()
+        if hasInteractionHistory || !blockTransform.navigate(-1, in: self) { navigateHistory(offset: -1) }
+    }
+    package func redo() {
+        interactionHistory?.flush()
+        if hasInteractionHistory || !blockTransform.navigate(1, in: self) { navigateHistory(offset: 1) }
+    }
 
     package func restoreHistory(to index: Int) {
         navigateHistory(target: index)
@@ -626,81 +681,80 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     package var canClearHistory: Bool { historyClearRestriction == nil }
 
     package func clearHistory(_ expected: DocumentHistory) {
+        interactionHistory?.flush()
         guard canClearHistory else { return }
         guard editHistory.presentation == expected else {
             statusModel.message = "History changed while confirmation was open. Review it before clearing."
             return
         }
         closeHistoryInspection()
-        let id = UUID()
         let revision = documentRevision
-        historyOperation = id
-        statusModel.message = "Clearing history…"
-        let issues = issues
-        let activity = issues?.beginActivity(command: "Clear history", screen: structure == nil ? "World" : "Structure", revision: revision)
-        historyTask = Task { [self] in
-            defer {
-                issues?.endActivity(activity)
-                historyTask = nil
-                historyOperation = nil
-                updateHistoryStatus()
-            }
-            do {
-                let history = try await document.clearHistory(revision: revision, id: id)
-                editHistory.reset(to: history)
-                await refreshStatus()
-                statusModel.message = "History cleared · Current changes kept"
-            } catch is CancellationError { statusModel.message = "History clearing cancelled" } catch { fail(error) }
+        runHistory("Clear history", message: "Clearing history…", cancelled: "History clearing cancelled") { [self] id in
+            let history = try await document.clearHistory(revision: revision, id: id)
+            editHistory.reset(to: history)
+            await refreshStatus()
+            statusModel.message = "History cleared · Current changes kept"
         }
     }
 
     private func navigateHistory(target: Int? = nil, offset: Int = 0, only: HistoryEntry? = nil) {
-        guard canNavigateHistory, historyTask == nil else { return }
+        interactionHistory?.flush()
+        guard canNavigateHistory else { return }
         closeHistoryInspection()
         selectionModel.picking.cancel()
+        let pinnedCopy = placement.pinnedCopy
         placement.freezeStamping()
+        let followsCursor = placement.followsCursor
         placement.freezePlacement()
-        blockTransform.cancel()
-        let id = UUID()
-        historyOperation = id
+        if hasInteractionHistory {
+            placement.followsCursor = followsCursor
+            placement.pinnedCopy = pinnedCopy
+        }
+        if hasInteractionHistory { blockTransform.freeze() } else { blockTransform.cancel() }
         let command = target == nil ? (offset < 0 ? "Undo" : "Redo") : "History"
-        statusModel.message = command == "Undo" ? "Undoing…" : command == "Redo" ? "Redoing…" : "Updating history…"
-        let issues = issues
-        let activity = issues?.beginActivity(command: command, screen: structure == nil ? "World" : "Structure", revision: documentRevision)
-        historyTask = Task { [self] in
-            defer {
-                issues?.endActivity(activity)
-                historyTask = nil
-                historyOperation = nil
-                updateHistoryStatus()
-            }
-            do {
-                try Task.checkCancellation()
-                await refreshStatus()
-                try Task.checkCancellation()
-                if let only {
-                    try await editHistory.undoOnly(only, document: document, id: id) { [self] change in
-                        await refreshStatus(searching: change.affected)
-                        await changed(change)
-                    }
-                    await refreshStatus()
-                    statusModel.message = "Undo \(only.label) only · later independent actions kept"
-                    return
-                }
-                let index = target ?? editHistory.cursor + offset
-                let history = editHistory.presentation
-                let range = min(index, history.cursor)..<max(index, history.cursor)
-                let entries = history.entries.filter { range.contains($0.index - 1) }
-                let direction = index < history.cursor ? "Undo" : "Redo"
-                let label = entries.count == 1 ? direction + " " + entries[0].label : "\(direction) \(entries.count) actions"
-                let count = HistoryEntry.countDescription(entries).map { " · " + $0 } ?? ""
-                try await editHistory.travel(to: index, document: document, id: id) { [self] change in
+        let message = command == "Undo" ? "Undoing…" : command == "Redo" ? "Redoing…" : "Updating history…"
+        runHistory(command, message: message, cancelled: "History navigation cancelled") { [self] id in
+            try Task.checkCancellation()
+            await refreshStatus()
+            try Task.checkCancellation()
+            if let only {
+                try await editHistory.undoOnly(only, document: document, id: id) { [self] change in
                     await refreshStatus(searching: change.affected)
                     await changed(change)
                 }
                 await refreshStatus()
-                statusModel.message = label + count
-            } catch is CancellationError { statusModel.message = "History navigation cancelled" } catch { fail(error) }
+                statusModel.message = "Undo \(only.label) only · later independent actions kept"
+                return
+            }
+            let index = target ?? editHistory.cursor + offset
+            let history = editHistory.presentation
+            let range = min(index, history.cursor)..<max(index, history.cursor)
+            let entries = history.entries.filter { range.contains($0.index - 1) }
+            let direction = index < history.cursor ? "Undo" : "Redo"
+            let label = entries.count == 1 ? direction + " " + entries[0].label : "\(direction) \(entries.count) actions"
+            let count = HistoryEntry.countDescription(entries).map { " · " + $0 } ?? ""
+            try await editHistory.travel(to: index, document: document, id: id) { [self] change in
+                await refreshStatus(searching: change.affected)
+                await changed(change)
+            }
+            await refreshStatus()
+            statusModel.message = label + count
+        }
+    }
+
+    private func runHistory(
+        _ command: String, message: String, cancelled: String, work: @escaping @MainActor (UUID) async throws -> Void
+    ) {
+        statusModel.message = message
+        operations.start(
+            kind: .history, command: command, screen: structure == nil ? "World" : "Structure", revision: documentRevision,
+            work: { _, id in try await work(id) }
+        ) { [self] result in
+            if case .failure(let error) = result {
+                if error is CancellationError { statusModel.message = cancelled } else { fail(error) }
+            }
+            updateHistoryStatus()
+            interactionHistory?.rebase()
         }
     }
 
@@ -711,27 +765,28 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     }
 
     package func cancel() {
+        if cancelActiveStroke() { return }
         if closeHistoryInspection() { return }
-        keepPlacing = false
+        cancelGroupMovement()
+        clipboardTicket &+= 1
         if fileSelection.running {
             fileSelection.cancel()
             cancelFileChoice()
             statusModel.fileMessage = "File selection cancelled"
             return
         }
-        if let historyTask, let historyOperation {
-            historyTask.cancel()
-            Task { _ = await document.cancel(historyOperation) }
+        if let historyOperation = operations.cancelHistory() {
+            Task { _ = await operations.cancel(historyOperation) }
             statusModel.message = "Cancelling history navigation…"
             return
         }
         blockTransform.cancel()
-        let wasStamping = isStamping
-        placement.stopStamping()
+        placement.freezeStamping()
         if brushModel.strokeActive || terrainStrokeOutline != nil {
             cancelStroke()
         } else if preparing {
             operations.cancelPreparation()
+            if hasGenerationPreview { replacePreview(nil, accepting: nil) }
             statusModel.message = "Cancelling…"
         } else if operations.preparingFile {
             operations.cancelPreparation()
@@ -747,26 +802,15 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
             statusModel.message = "Finishing the file operation…"
         } else {
             placement.freezePlacement()
-            preview = nil
+            replacePreview(nil, accepting: nil)
             selectionModel.picking.cancel()
-            statusModel.message = wasStamping ? "Placement stopped" : "Preview cancelled"
+            statusModel.message = isStamping ? structureStampHint : "Preview cancelled"
         }
     }
 
     package func copy(_ intent: CopyIntent = .copy) {
-        let move = intent == .move
-        let place = intent == .duplicate || intent == .stamp
-        let stamping = intent == .stamp
         if let virtualStructure {
-            var options = pasteOptions
-            options.keepPlacing = false
-            retainClipboard(virtualStructure.value, origin: virtualStructure.origin)
-            if stamping { pasteOptions = options }
-            if place {
-                paste(stamping: stamping, followCursor: true, label: "Duplicate")
-            } else {
-                statusModel.message = "Virtual structure copied · choose a destination, then Paste or Duplicate"
-            }
+            copyVirtualStructure(virtualStructure, intent: intent)
             return
         }
         guard !busy, let selection, let request = selectionRequest else { return }
@@ -774,46 +818,72 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
             statusModel.showActionError(reason)
             return
         }
-        placement.stopStamping()
+        placement.freezeStamping()
         placement.freezePlacement()
         let ticket = beginClipboardRead()
-        let shape = selectionModel.shape
-        let cells = selectedCells
-        let thickness = selectionModel.thickness
         let files = files
         prepareAction("Copy") { document, id in
-            let raw = request.entity == nil ? try await document.copy(selection, id: id) : try await document.readSelection(request).value
+            let raw: BlockClipboard
+            if request.entity != nil { raw = try await document.readSelection(request).value } else { raw = try await document.copy(selection, id: id) }
             return try await files.run {
-                let value = request.entity == nil ? try raw.filtered(in: selection, shape: shape, cells: cells, thickness: thickness) : raw
-                return (value, move ? value.sparsePositions(at: selection.lower) : nil)
+                let value: BlockClipboard
+                if request.entity != nil {
+                    value = raw
+                } else {
+                    value = try raw.filtered(in: selection, shape: request.shape, cells: request.cells, thickness: request.thickness)
+                }
+                let sourceCells = intent == .move ? value.sparsePositions(at: selection.lower) : nil
+                return (value, sourceCells)
             }
-        } receive: { value, sourceCells in
-            guard ticket == self.clipboardTicket else { return }
-            self.clipboard = value
-            self.copiedSelection = request
-            self.clipboardOrigin = selection.lower
-            self.clipboardAnchor = BlockPosition.zero
-            if intent == .copy { self.pasteOptions = PasteOptions() }
-            self.preview = nil
-            self.placement.followsCursor = move || place
-            if move {
-                self.preview = .placement(
-                    PlacementPlan(
-                        clipboard: value, origin: selection.lower,
-                        source: SelectionRequest(selection: selection, cells: sourceCells, entity: request.entity),
-                        blocks: request.entity == nil && self.placement.blocks, creatures: self.placement.creatures))
+        } receive: { [self] value, sourceCells in
+            guard ticket == clipboardTicket else { return }
+            try receiveCopy(value, request: request, sourceCells: sourceCells, intent: intent)
+        }
+    }
+
+    private func copyVirtualStructure(_ virtual: VirtualStructure, intent: CopyIntent) {
+        let options = pasteOptions
+        retainClipboard(virtual.value, origin: virtual.origin)
+        switch intent {
+        case .copy, .move:
+            statusModel.message = "Virtual structure copied · choose a destination, then Paste or Duplicate"
+        case .duplicate:
+            paste(stamping: false, followCursor: true, label: "Duplicate")
+        case .stamp:
+            pasteOptions = options
+            paste(stamping: true, followCursor: true, label: "Duplicate")
+        }
+    }
+
+    private func receiveCopy(_ value: BlockClipboard, request: SelectionRequest, sourceCells: Set<BlockPosition>?, intent: CopyIntent) throws {
+        clipboard = value
+        copiedSelection = request
+        clipboardOrigin = request.selection.lower
+        clipboardAnchor = .zero
+        replacePreview(nil, accepting: nil)
+        switch intent {
+        case .copy:
+            pasteOptions = PasteOptions()
+            placement.followsCursor = false
+            if request.entity == nil {
+                statusModel.message = "Copied blocks, block entities and creatures"
+            } else {
+                statusModel.message = "Copied the selected entity"
             }
-            if place {
-                try self.preparePlacement(
-                    stamping: stamping, followCursor: true, options: stamping ? self.pasteOptions : PasteOptions(), defaultContents: !stamping,
-                    label: "Duplicate")
-            }
-            if !place {
-                self.statusModel.message =
-                    move
-                    ? "Move the preview, click to fix its position, then Apply"
-                    : request.entity == nil ? "Copied blocks, block entities and creatures" : "Copied the selected entity"
-            }
+        case .move:
+            placement.followsCursor = true
+            let source = SelectionRequest(selection: request.selection, cells: sourceCells, entity: request.entity)
+            let plan = PlacementPlan(
+                clipboard: value, origin: request.selection.lower, source: source,
+                blocks: request.entity == nil && placement.blocks, creatures: request.entity != nil || placement.creatures)
+            replacePreview(.placement(plan), accepting: pendingNBTDraft)
+            statusModel.message = "Move the preview, click to fix its position, then Apply"
+        case .duplicate:
+            placement.followsCursor = true
+            try preparePlacement(stamping: false, followCursor: true, options: PasteOptions(), defaultContents: true, label: "Duplicate")
+        case .stamp:
+            placement.followsCursor = true
+            try preparePlacement(stamping: true, followCursor: true, options: pasteOptions, defaultContents: false, label: "Duplicate")
         }
     }
 
@@ -839,7 +909,6 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         if stamping {
             applied.copies = 1
             applied.step = .zero
-            applied.keepPlacing = false
         }
         let plan = try applied.applying(to: PlacementPlan(clipboard: clipboard, origin: origin, blocks: blocks, creatures: creatures, label: label))
         if stamping {
@@ -847,14 +916,16 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
                 clipboard: clipboard, anchor: clipboardAnchor, predicate: plan.predicate, includeAir: options.includeAir, label: label ?? "Duplicate")
             _ = try stamp.edit(at: origin, blocks: blocks, creatures: creatures)
             placement.beginStamping(stamp)
+            brushModel.pointerTool = .paint
+            brushModel.brushOperation = .paint
             selectionModel.picking.cancel()
-            preview = nil
+            replacePreview(nil, accepting: nil)
             statusModel.message = structureStampHint
         } else {
             let proposal = EditProposal.placement(plan)
-            placement.stopStamping()
+            placement.freezeStamping()
             placement.freezePlacement()
-            preview = proposal
+            replacePreview(proposal, accepting: pendingNBTDraft)
             placement.followsCursor = followCursor
             blockTransform.cancel()
             statusModel.message =
@@ -862,7 +933,6 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
                 ? "Move the preview, then click to place · Undo reverses the placement" : "Move the preview, click to fix its position, then Apply"
         }
         pasteOptions = options
-        if stamping { keepPlacing = false }
         _ = placement.setContents(blocks: blocks, creatures: creatures)
     }
 
@@ -872,7 +942,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
             plan.origin = point
             let moved = EditProposal.placement(plan)
             _ = try moved.validatedEdits()
-            preview = .placement(blockTransform.relocate(plan))
+            replacePreview(.placement(blockTransform.relocate(plan)), accepting: pendingNBTDraft)
             return true
         } catch {
             fail(error)
@@ -895,7 +965,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         let transform = BlockTransform(axis: mirror ? mirrorAxis : transformAxis, mirror: mirror, allowLoss: !mirror)
         let allowed = allowedStates
         let files = files
-        let originalAnchor = clipboardAnchor
+        let originalAnchor = placementAnchor
         let followsCursor = placement.followsCursor
         let ticket = clipboardTicket
         placement.freezePlacement()
@@ -934,7 +1004,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
             }
             self.clipboardAnchor = anchor
             if let proposal {
-                self.preview = proposal
+                self.replacePreview(proposal, accepting: self.pendingNBTDraft)
                 self.placement.followsCursor = followsCursor
                 if followsCursor, let cursor { self.trackPlacement(cursor.ray) }
             }
@@ -954,7 +1024,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
             return try await files.runCancellable { check in try value.connected(from: start, in: selection, plane: plane, check: check) }
         } receive: { cells in
             self.selectedCells = cells
-            self.preview = nil
+            self.replacePreview(nil, accepting: nil)
             self.statusModel.message = "Selected \(cells.count.formatted()) connected blocks inside the box"
         }
     }
@@ -987,7 +1057,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     }
 
     private func adoptMaterial(_ state: BlockState) {
-        materialModel.blockIdentifier = state.identifier
+        chooseMaterial(state.identifier)
         statusModel.message = "Material: \(state.identifier)"
     }
 
@@ -1026,7 +1096,6 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     }
 
     package func beginClipboardRead() -> UInt64 {
-        keepPlacing = false
         clipboardTicket &+= 1
         return clipboardTicket
     }
@@ -1042,8 +1111,13 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         statusModel.message = "Selection restored at the copied source · no blocks changed"
     }
 
-    package func fail(_ error: Error, _ context: String? = nil) {
-        let text = context.map { "\($0): \(error.localizedDescription)" } ?? error.localizedDescription
+    package func fail(_ error: Error, _ context: String? = nil, selection area: BlockSelection? = nil) {
+        var context = context ?? ""
+        if let area {
+            if !context.isEmpty { context += " · " }
+            context += "selection (\(area.lower.x), \(area.lower.y), \(area.lower.z)) to (\(area.upper.x), \(area.upper.y), \(area.upper.z))"
+        }
+        let text = context.isEmpty ? error.localizedDescription : "\(context): \(error.localizedDescription)"
         statusModel.showActionError(text)
         issues?.report(text, code: error is WorldError ? "operation.rejected" : "operation.failed", operation: operations.diagnosticID)
     }
@@ -1077,27 +1151,35 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         }
     }
 
+    package enum SelectionAfterEdit: Sendable {
+        case unchanged
+        case clear
+        case entity(WorldEntity)
+        case blocks(BlockSelection)
+        case group(EntitySelection)
+    }
+
     package func perform(
-        label: String? = nil, retaining retained: EditProposal? = nil, selecting entity: WorldEntity? = nil, selectingBlocks blocks: BlockSelection? = nil,
-        accepting draft: NBTDraftSession.Draft? = nil, showing bounds: [BlockSelection] = [], erasing: Bool = false,
+        label: String? = nil, retaining retained: EditProposal? = nil, selecting selectionAfterEdit: SelectionAfterEdit = .unchanged,
+        accepting draft: NBTDraftSession.Snapshot? = nil, showing bounds: [BlockSelection] = [], erasing: Bool = false,
         _ work: @escaping @Sendable (WorldDocument, UUID) async throws -> DocumentChange
     ) {
         guard !busy else { return }
+        interactionHistory?.flush()
         let clipboardGeneration = clipboardTicket
+        let paintContent = placement.contentID
         selectionModel.picking.cancel()
         statusModel.message = "Reading the required blocks…"
         let label = label ?? preview?.label ?? "Edit"
+        let area = preview?.extent ?? selection
         let started = issues?.enabled == true ? ProcessInfo.processInfo.systemUptime : 0
         let region =
             issues?.enabled == true ? selection.map { "\($0.lower.x),\($0.lower.y),\($0.lower.z):\($0.upper.x),\($0.upper.y),\($0.upper.z)" } ?? "" : ""
-        let previewWork = previewWork
-        let needsPreview = preview != nil && presentedPreview?.isPlacementBody != true
         let selectionBefore = selectionModel.snapshot
-        if !needsPreview { previewWork.cancel() }
+        previewWork.cancel()
         operations.start(
             kind: .change, command: label, screen: structure == nil ? "World" : "Structure", revision: documentRevision,
             work: { document, id in
-                if needsPreview { try await previewWork.waitCancellable() }
                 try Task.checkCancellation()
                 return try await work(document, id)
             }
@@ -1116,24 +1198,39 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
                     statusModel.clearDataError()
                 }
                 let shape = presentedPreview?.shape
-                if let entity, let point = try? EntityTree.block(entity.data) {
-                    let identity = change.placedEntityID ?? EntityIdentity(entity.data)
-                    let current = identity.flatMap { identity in change.view.entities[point.column]?.first { EntityIdentity($0.data) == identity } } ?? entity
-                    assignSelection(a: point, b: point, entity: current)
-                    selectionModel.selectedShape = shape
-                } else if let blocks {
+                switch selectionAfterEdit {
+                case .unchanged: break
+                case .clear:
+                    selectionModel.selected = EditingSelectionState()
+                case .entity(let entity):
+                    if let point = try? EntityTree.block(entity.data) {
+                        let identity = change.placedEntityID ?? EntityIdentity(entity.data)
+                        let current =
+                            identity.flatMap { identity in change.view.entities[point.column]?.first { EntityIdentity($0.data) == identity } } ?? entity
+                        assignSelection(a: point, b: point, entity: current)
+                        selectionModel.selectedShape = shape
+                    }
+                case .blocks(let blocks):
                     assignSelection(a: blocks.lower, b: blocks.upper)
+                case .group(let group):
+                    selectionModel.selected = EditingSelectionState(group: group)
                 }
                 await refreshStatus(searching: change.affected)
                 let entry = statusModel.history.entries.first { $0.index == statusModel.history.cursor && $0.label == change.label }
                 statusModel.message = entry?.summary ?? change.label
                 await changed(change)
-                let followup = keepPlacing && clipboardTicket == clipboardGeneration ? retained : nil
-                preview = followup
+                let followup =
+                    clipboardTicket == clipboardGeneration && placement.contentID == paintContent && paintClipboard != nil
+                        && brushModel.pointerTool == .paint && !usesTerrainBrush ? retained : nil
+                replacePreview(followup, accepting: pendingNBTDraft)
                 if change.changedBlocks > 0 {
-                    editHistory.recordSelection(before: selectionBefore, after: selectionModel.snapshot) { [weak self] snapshot in
+                    let retained = editHistory.recordSelection(before: selectionBefore, after: selectionModel.snapshot) { [weak self] snapshot in
                         self?.selectionModel.restore(snapshot)
                     }
+                    if !retained {
+                        statusModel.showActionError("The content change is in history. Its prior selection exceeded the history memory limit and was released.")
+                    }
+                    updateHistoryStatus()
                 }
                 if followup != nil { placement.followsCursor = true }
                 if let selection, selectedEntity == nil, change.affected.contains(selection.lower.column) {
@@ -1146,11 +1243,12 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
                         "selection": region,
                     ])
             case .failure(let error):
+                gestureQueue.cancel()
                 if error is CancellationError {
                     statusModel.message = "Cancelled; no blocks changed"
                     issues?.action(label, status: "Cancelled", started: started, details: ["operation_id": operations.diagnosticID ?? ""])
                 } else {
-                    fail(error)
+                    fail(error, label, selection: area)
                     issues?.action(
                         label, status: "Failed", started: started,
                         details: ["operation_id": operations.diagnosticID ?? "", "error": error.localizedDescription, "selection": region])
@@ -1158,6 +1256,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
                 await refreshStatus()
             }
         }
+        if gestureQueue.pending { drainBrushGestures() }
     }
 
     package func finish(drainRendering: Bool = true) async {
@@ -1173,12 +1272,15 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     }
 
     package func waitForAction() async {
+        await groupMoveWork.wait()
+        await groupMoveFinish?.value
         await blockTransform.waitUntilIdle()
         await operations.waitForAction()
-        await historyTask?.value
     }
 
     package func pauseBackgroundWork() {
+        gestureQueue.cancel()
+        cancelGroupMovement()
         terrainStrokeOutline = nil
         isolationWork.cancel()
         brushHoverWork.cancel()
@@ -1206,12 +1308,12 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     }
 
     package func settleAcceptedChanges() async {
-        await historyTask?.value
         await operations.settleAcceptedChanges()
     }
 
     package func settleCurrentAction() async {
-        await historyTask?.value
+        await groupMoveWork.wait()
+        await groupMoveFinish?.value
         await operations.settle()
     }
 
@@ -1220,7 +1322,6 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         guard !retired else { return }
         operations.retire()
         objectModel.drafts.cancelInput()
-        historyTask?.cancel()
         fileSelection.cancel()
         cancelFileChoice()
         cancelBackgroundWork()
@@ -1229,7 +1330,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     }
 
     package func acceptProposal(_ proposal: EditProposal) {
-        if submit(proposal, immediately: false) { placement.stopStamping() }
+        if submit(proposal, immediately: brushModel.applyImmediately) { placement.freezeStamping() }
     }
 
     package func prepareProposal(_ label: String, work: @escaping @Sendable (BlockClipboard, @Sendable () throws -> Void) throws -> EditProposal) {
@@ -1243,7 +1344,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         guard !busy, let area = region ?? selection else { return }
         let files = files
         prepareAction(
-            label,
+            label, selection: area,
             work: { document, id in
                 let value = try await document.copy(area, id: id)
                 return try await files.runCancellable { check in try work(value, check) }
@@ -1251,15 +1352,55 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     }
 
     package func prepareAction<Value: Sendable>(
-        _ label: String, updatesStatus: Bool = true, work: @escaping @Sendable (WorldDocument, UUID) async throws -> Value,
+        _ label: String, updatesStatus: Bool = true, selection area: BlockSelection? = nil,
+        work: @escaping @Sendable (WorldDocument, UUID) async throws -> Value,
         receive: @escaping @MainActor (Value) throws -> Void
     ) {
         guard !busy else { return }
+        let area = area ?? selection
         selectionModel.picking.cancel()
         if updatesStatus { statusModel.message = "\(label)…" }
         operations.start(kind: .preparation, command: label, screen: structure == nil ? "World" : "Structure", revision: documentRevision, work: work) {
             [self] result in
-            do { try receive(result.get()) } catch is CancellationError { statusModel.message = "\(label) cancelled" } catch { fail(error, label) }
+            do { try receive(result.get()) } catch is CancellationError { statusModel.message = "\(label) cancelled" } catch {
+                fail(error, label, selection: area)
+            }
         }
+    }
+}
+
+extension EditingSession {
+    package func beginPreviewHistoryChange(_ label: String) {
+        previewHistoryID = UUID()
+        previewHistoryLabel = label
+    }
+    package var clipboardHistoryState: EditorClipboardState {
+        EditorClipboardState(id: clipboardHistoryID, value: clipboard, origin: clipboardOrigin, selection: copiedSelection)
+    }
+
+    package func restoreClipboardHistory(_ state: EditorClipboardState) {
+        clipboard = state.value
+        clipboardOrigin = state.origin
+        copiedSelection = state.selection
+        clipboardHistoryID = state.id
+    }
+
+    package var previewHistoryState: EditorPreviewState {
+        EditorPreviewState(
+            id: previewHistoryID, proposal: preview, virtual: virtualStructure, draft: pendingNBTDraft, label: previewHistoryLabel,
+            transform: blockTransform.historyState, generation: hasGenerationPreview ? generationModel.snapshot : nil)
+    }
+
+    package func restorePreviewHistory(_ state: EditorPreviewState) {
+        previewWork.cancel()
+        rotationWork.cancel()
+        blockTransform.freeze()
+        replacePreview(state.proposal, accepting: state.draft.map { objectModel.drafts.current($0.target) ?? $0 })
+        virtualStructure = state.virtual
+        previewHistoryID = state.id
+        previewHistoryLabel = state.label
+        if let generation = state.generation { generationModel.restore(generation) }
+        blockTransform.restoreHistory(state.transform, in: self)
+        if let virtualStructure, preview == nil { projections.showVirtual(virtualStructure.value) }
     }
 }

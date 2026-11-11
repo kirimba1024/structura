@@ -39,7 +39,8 @@ struct ProfileContractState: Equatable {
         try JSONSerialization.data(withJSONObject: names).write(to: world.appendingPathComponent("usercache.json"))
         let a = a
         let b = b
-        let nextA = nextA, reads = ProfileContractReads()
+        let nextA = nextA
+        let reads = ProfileContractReads()
         let ids = ids
         let worker = WorkPool(name: "Contract profile read", count: 1)
         session = PlayerSession(readProfile: { reference in
@@ -106,7 +107,10 @@ struct ProfileContractState: Equatable {
 
 private actor ProfileContractReads {
     private var count = 0
-    func nextA() -> Int { count += 1; return count }
+    func nextA() -> Int {
+        count += 1
+        return count
+    }
 }
 
 private actor ProfileContractGate {

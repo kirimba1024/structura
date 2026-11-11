@@ -1,5 +1,5 @@
-import Minecraft
 import Foundation
+import Minecraft
 
 package enum CoordinateLimits {
     package static let horizontal = WorldLimits.horizontal

@@ -39,6 +39,29 @@ import simd
         await fixture.renderer.finish()
     }
 
+    func testAcceptedBoundsWithoutAPreparedPreviewRemainUntilTheirRevisionIsInstalled() async throws {
+        let fixture = try await HandoffRenderFixture()
+        let a = BlockSelection(.zero, .init(x: 2, y: 2, z: 2))
+        let b = BlockSelection(.init(x: 6, y: 0, z: 0), .init(x: 8, y: 2, z: 2))
+        let empty = await fixture.pixels()
+        await fixture.renderer.commitPreviewBounds([a], revision: 1, addresses: [a.lower.column])
+        await fixture.renderer.commitPreviewBounds([b], revision: 2, addresses: [b.lower.column])
+        let pending = await fixture.renderer.pendingPreviewBounds
+        XCTAssertEqual(pending, [a, b])
+        let marked = await fixture.pixels()
+        XCTAssertGreaterThan(fixture.difference(empty, marked), 20)
+        _ = try await fixture.renderer.install([fixture.packet([])], documentRevision: 1)
+        let partial = await fixture.renderer.pendingPreviewBounds
+        XCTAssertEqual(partial, [b])
+        _ = try await fixture.renderer.install([fixture.packet([])], documentRevision: 2)
+        let ready = await fixture.renderer.pendingPreviewBounds
+        XCTAssertTrue(ready.isEmpty)
+        await fixture.renderer.commitPreviewBounds([a], revision: 1, addresses: [a.lower.column])
+        let late = await fixture.renderer.pendingPreviewBounds
+        XCTAssertTrue(late.isEmpty)
+        await fixture.renderer.finish()
+    }
+
     func testEarlierCopiesStayVisibleAsBoundsWhileTheNextCopyIsActive() async throws {
         let fixture = try await HandoffRenderFixture()
         let a = BlockPosition.zero
@@ -64,6 +87,21 @@ import simd
         await fixture.renderer.commitPreview(fixture.body.placed(at: a), revision: 1, addresses: [a.column])
         let afterLate = await fixture.renderer.pendingPreviewBounds
         XCTAssertTrue(afterLate.isEmpty)
+        await fixture.renderer.finish()
+    }
+
+    func testAcceptedEntityPreviewNeverFlashesABlockBoundsMarker() async throws {
+        let fixture = try await HandoffRenderFixture()
+        let empty = await fixture.pixels()
+        let geometry = PreviewGeometry(vertices: [], origin: .init(x: 1, y: 1, z: 1), changedCells: 0, replacedEntities: [Data([1])])
+        let prepared = try await fixture.renderer.preparePreview(geometry)
+        let preview = try XCTUnwrap(prepared)
+        XCTAssertTrue(preview.bounds.isEmpty)
+        await fixture.renderer.commitPreview(preview, revision: 1, addresses: [.init(x: 0, z: 0)])
+        let pending = await fixture.renderer.pendingPreviewBounds
+        XCTAssertTrue(pending.isEmpty)
+        let accepted = await fixture.pixels()
+        XCTAssertEqual(fixture.difference(empty, accepted), 0)
         await fixture.renderer.finish()
     }
 

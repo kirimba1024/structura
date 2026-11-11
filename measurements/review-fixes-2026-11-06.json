@@ -1,0 +1,506 @@
+{
+  "date": "2026-11-06",
+  "status": "passed_targeted",
+  "head": "a926caebe3fb06a8fdc626871508f827017f6b61",
+  "checked_source_sha256": "3b55f5f82cb99abeca53325acf597d22c334bf7046cebd9d48eabecb0b065dd6",
+  "decisions": [
+    "0435",
+    "0436",
+    "0437"
+  ],
+  "checks": [
+    {
+      "name": "debug-package-tests",
+      "status": "passed",
+      "pid": 85383,
+      "command": [
+        "swift",
+        "test",
+        "--jobs",
+        "2",
+        "--package-path",
+        "Modules",
+        "--scratch-path",
+        "build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "DeepNBTSaveTests|HorizontalConnectionSaveTests|ItemStackSchemaTests|NBTDepthTests|NBTHashingTests|NBTPreservationTests|NBTUnicodeIdentityTests|NBTUnicodeRoundTripTests|NBTUnicodeSaveTests|PlacementCleanupConnectionTests|PlacementPreparationTests|StructureConversionLossTests|StructurePreservationTests|WorkSchedulerTests"
+      ],
+      "seconds": 9.861,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 55,
+        "passedTests": 55,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "name": "debug-shell-tests",
+      "status": "passed",
+      "pid": 85560,
+      "command": [
+        "xcodebuild",
+        "-jobs",
+        "2",
+        "-quiet",
+        "-project",
+        "Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "build/dev/derived/debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "build/dev/runs/20261106T124929.913953Z-eae7f3/debug.xcresult",
+        "-only-testing:StructuraTests/BatchPreservationTests",
+        "-only-testing:StructuraTests/NativeOperationsTests/testBatchTrimAndCleanupKeepJavaMetadataAndAlternatePalettes",
+        "-only-testing:StructuraTests/NativeOperationsTests/testBatchTrimKeepsAllLitematicRegionsAndForeignMetadataWhenNoEdgeIsRemoved",
+        "-only-testing:StructuraTests/SaveRetryTests",
+        "-only-testing:StructuraTests/SaveTests",
+        "test"
+      ],
+      "seconds": 38.279,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 22,
+        "passedTests": 22,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "name": "independent-save",
+      "status": "passed",
+      "pid": 85664,
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "-B",
+        "tools/world_contracts.py",
+        "--oracle",
+        "build/dev/derived/swift-debug/debug/structura-world-oracle",
+        "--output",
+        "build/dev/runs/20261106T124929.913953Z-eae7f3/world-contracts"
+      ],
+      "seconds": 16.726,
+      "tests": null
+    },
+    {
+      "name": "release-package-tests",
+      "status": "passed",
+      "pid": 85770,
+      "command": [
+        "swift",
+        "test",
+        "--jobs",
+        "2",
+        "--package-path",
+        "Modules",
+        "--scratch-path",
+        "build/dev/derived/swift-release",
+        "--configuration",
+        "release",
+        "--filter",
+        "DeepNBTSaveTests|HorizontalConnectionSaveTests|ItemStackSchemaTests|NBTDepthTests|NBTHashingTests|NBTPreservationTests|NBTUnicodeIdentityTests|NBTUnicodeRoundTripTests|NBTUnicodeSaveTests|PlacementCleanupConnectionTests|PlacementPreparationTests|StructureConversionLossTests|StructurePreservationTests|WorkSchedulerTests"
+      ],
+      "seconds": 193.538,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 55,
+        "passedTests": 55,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "name": "asan-package-tests",
+      "status": "passed",
+      "pid": 86722,
+      "command": [
+        "swift",
+        "test",
+        "--jobs",
+        "2",
+        "--package-path",
+        "Modules",
+        "--scratch-path",
+        "build/dev/derived/swift-debug-asan",
+        "--configuration",
+        "debug",
+        "--filter",
+        "DeepNBTSaveTests|NBTDepthTests|NBTUnicodeIdentityTests|NBTUnicodeRoundTripTests|NBTUnicodeSaveTests|PlacementCleanupConnectionTests|StructurePreservationTests",
+        "--sanitize",
+        "address"
+      ],
+      "seconds": 152.776,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 27,
+        "passedTests": 27,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    }
+  ],
+  "independent_save": {
+    "world_cases": 6,
+    "interrupted_writes": 28
+  },
+  "checked_files_sha256": {
+    "Modules/Engine/AtlasCore/Sources/AtlasTerrainSource.swift": "b6e8ccb864538add5358f0beb0b4a04a6054a22aaa322b10f8c45765f776db72",
+    "Modules/Engine/Concurrency/Sources/WorkScheduler.swift": "fe4b49775ba5491660eede50be32e3bfe30ec390cba8a1c743b48dab0050ec9c",
+    "Modules/Engine/Document/Sources/EntityEquipmentEditing.swift": "9ff28269b1ae33597415258e18dd95c927570408fd692e762c9f98b6bc4cbd56",
+    "Modules/Engine/Document/Sources/InventoryEditing.swift": "669bdc65e81e22d7faa33b464ad247b7506273d3191e58d2de1c23b570d7c2f4",
+    "Modules/Engine/Formats/Sources/BedrockFormat.swift": "60fba5c01d81f36b22a1185d0a6aa35c56584054127399746286fd1ce8d9ddb4",
+    "Modules/Engine/Formats/Sources/BedrockObjectNBT.swift": "e8f7e6426bb136ac54b25fb59e4ea6459105d3eb48ca6320ea74bf3a83a6184d",
+    "Modules/Engine/Formats/Sources/EntityCopy.swift": "e528598785d813135c348800ca6f5eb06e8bc46f9b2ea77b30b89620bc57590a",
+    "Modules/Engine/Formats/Sources/ItemStackSchema.swift": "9224bc28790ac70f55f0ded249a078a3f2fbd7d6356ca42f70d0d9ec5edbad06",
+    "Modules/Engine/Formats/Sources/JavaBlockEntityDefaults.swift": "f8bee165a2bd18042388298394bc0733dd605a31fd1ff0fb35e5645f29e8bbe1",
+    "Modules/Engine/Formats/Sources/LitematicFormat.swift": "e27fb0a73287d480b09f9b69b4f359e2f22002d92b63e9a9ee3b9cd61f294986",
+    "Modules/Engine/Formats/Sources/NBTReader.swift": "d20bc722040f39ee67b296f35239b79da24692b104986dd208dc6c5108487e58",
+    "Modules/Engine/Formats/Sources/NBTTypePreservation.swift": "22f8f8380e7a651c6c1a942eed6607b857c27ce690a6213698f3cb28c2d43999",
+    "Modules/Engine/Formats/Sources/SNBT.swift": "409edf6a9b39a2c818ba7c3aaae9ef6599a66902e5a3c58698a4a75385132b57",
+    "Modules/Engine/Formats/Sources/StructureBlocks.swift": "e5b1fb7ef54aa007e30cb6053f55e9e31b6e964dfa6f69a9720c162f028be104",
+    "Modules/Engine/Formats/Tests/ItemStackSchemaTests.swift": "c8541f9cfa1753b2c5309cd2b5ae4cc26210a16619391fed5e5226313a889829",
+    "Modules/Engine/Formats/Tests/NBTUnicodeRoundTripTests.swift": "668cd4cabbb71c5cb7057a99ac5d396217f41cae807a89e4d9ec3964f24ce6a6",
+    "Modules/Engine/JigsawCore/Sources/JigsawConnector.swift": "25df25b63f2f18bd24befb766765798679926fa3a902e0bd68827b576d9fb7a3",
+    "Modules/Engine/JigsawCore/Tests/MinecraftJigsawExampleTests.swift": "a98ec9961acc4f50ec4d7977a48b8d1284ddfa7e0288094dc7579ad7820ef3a6",
+    "Modules/Engine/Meshing/Sources/EntityItems.swift": "f1bdca2de20d7ed8290706025462563c306bcb9f25c8baa645aeecfe15ebda40",
+    "Modules/Engine/Voxel/Sources/PlacementCleanup.swift": "beaf0a05a896c40a7dbc49218f3cca8fc528df089961c5468b1ea6a3b9f7634b",
+    "Modules/Engine/Voxel/Tests/PlacementCleanupConnectionTests.swift": "5402c96135437c9294a1ed8744201fc0bf341a56adfea191cdf7136c99bc489b",
+    "Modules/Engine/WorldFiles/Sources/AnvilReader.swift": "fc2e8781ba113ea52cc7cee8e19b65d5361af07b54cecdb185675530cb8ab33c",
+    "Modules/Engine/WorldFiles/Sources/LegacyProjectImport.swift": "f1fc56a32d19aa4cb98f48f9d37b47ce749c0990f5deab36011da237739dfb5d",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "cb07e804bdd56cca48c63b8ce1b453fb0fb3d4f9d056ae57ab64416fa7707e7d",
+    "Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift": "b7dd013145c00f8363c2e16d4b966d1855f47ebbee87321f2a4143e631b31706",
+    "Modules/Engine/WorldFiles/Tests/NBTUnicodeSaveTests.swift": "18461a7d6ff4fca688461ad56b01bb7880bf0354a396c86569f2310ccc13da3c",
+    "Modules/Engine/WorldModel/Sources/NBT.swift": "5527582f3efe2afe285a1517060fafd461913b0f7ef8c127d33ddffb41124d64",
+    "Modules/Engine/WorldModel/Sources/NBTChildCursor.swift": "c478fd7c5d054fa5c4739198601823c0f39ecf421ae0b9f45100439ef2e59d3c",
+    "Modules/Engine/WorldModel/Sources/NBTCoding.swift": "7b1f2e480bd66c6a1173bc6ad210c9f9b72d1c9cf6350b380703879adf960228",
+    "Modules/Engine/WorldModel/Sources/NBTCompound.swift": "06187f666ef9f576cfd43f173f732ea6ece0195b38506bc38391b6890ed6ba0b",
+    "Modules/Engine/WorldModel/Sources/NBTPath.swift": "7b8075ec932f5f251aae34800e62d4a94a156e8cce151b81b319c1cc263242eb",
+    "Modules/Engine/WorldModel/Sources/ObjectAnchors.swift": "1aa1ad5cda96ff415c9e6ca7c34b92f0413b0790ce9385d0a37f30c78c77e50c",
+    "Modules/Engine/WorldModel/Tests/NBTHashingTests.swift": "b93f164645e07ed3108cbc7f03770138bc7d76824b6fee1e2e9fb76c97a40b75",
+    "Modules/Engine/WorldModel/Tests/NBTUnicodeIdentityTests.swift": "c0f7fd637ef8add9469004157880081f6fdbbad60ac3cf16a3993916449f0fb7",
+    "Modules/Features/Jigsaw/Sources/JigsawRuntime.swift": "5a5aa85ab0951811f7e5b52cbb01efabaef0781b3eb672bc783cccd4cbb28a84",
+    "Modules/Shell/Tests/BatchPreservationTests.swift": "ff1bdbef438e688e8953842c172586a070055ee1c7e838546a83c8576cdf5d6b",
+    "Modules/Shell/Tests/TerrainLoadFeedbackTests.swift": "fed5498d5306c83558fdda6db78c5b0eaf171bc52a876a3fb4b957964465f863",
+    "Modules/TestSupport/SaveWorldFixture.swift": "d081ed46c00267b71e10ad0df959dedbc1d0cb911598facc9e9028fea358aa43"
+  },
+  "external_changes_since_checks": [
+    "Modules/Engine/Assets/Sources/ClientArtwork.swift",
+    "Modules/Engine/Assets/Sources/ObjectIcons.swift",
+    "Modules/Engine/Assets/Sources/PixelImage.swift",
+    "Modules/Features/Atlas/Tests/WorldAtlasProcessTests.swift",
+    "tools/README.md",
+    "tools/minecraft/extract-armadillo-poses.py",
+    "tools/minecraft/extract-camel-poses.py",
+    "tools/minecraft/extract-renderer-roots.py",
+    "tools/minecraft/extract-renderer-scales.py",
+    "tools/minecraft/extract-saved-poses.py",
+    "tools/minecraft/extract-sleeping-pose.py",
+    "tools/minecraft/extract-wolf-tail.py"
+  ],
+  "limits": "Targeted checks on the recorded sources; the shared worktree also contains changes from other chats. No Minecraft runtime or visible-window check.",
+  "quick_source_sha256": "c41be6d8670e8d494c7b892fc83c89f638dd0e1e9268f31bf470e8c7d233a7bc",
+  "post_test_formatting": {
+    "Modules/Engine/WorldModel/Sources/ObjectAnchors.swift": "Only the equivalent grouped enum cases were split into separate case declarations; the pre-formatting hash matches the tested source."
+  },
+  "current_files_sha256": {
+    "Modules/Engine/AtlasCore/Sources/AtlasTerrainSource.swift": "b6e8ccb864538add5358f0beb0b4a04a6054a22aaa322b10f8c45765f776db72",
+    "Modules/Engine/Concurrency/Sources/WorkScheduler.swift": "fe4b49775ba5491660eede50be32e3bfe30ec390cba8a1c743b48dab0050ec9c",
+    "Modules/Engine/Document/Sources/EntityEquipmentEditing.swift": "9ff28269b1ae33597415258e18dd95c927570408fd692e762c9f98b6bc4cbd56",
+    "Modules/Engine/Document/Sources/InventoryEditing.swift": "669bdc65e81e22d7faa33b464ad247b7506273d3191e58d2de1c23b570d7c2f4",
+    "Modules/Engine/Formats/Sources/BedrockFormat.swift": "60fba5c01d81f36b22a1185d0a6aa35c56584054127399746286fd1ce8d9ddb4",
+    "Modules/Engine/Formats/Sources/BedrockObjectNBT.swift": "e8f7e6426bb136ac54b25fb59e4ea6459105d3eb48ca6320ea74bf3a83a6184d",
+    "Modules/Engine/Formats/Sources/EntityCopy.swift": "e528598785d813135c348800ca6f5eb06e8bc46f9b2ea77b30b89620bc57590a",
+    "Modules/Engine/Formats/Sources/ItemStackSchema.swift": "9224bc28790ac70f55f0ded249a078a3f2fbd7d6356ca42f70d0d9ec5edbad06",
+    "Modules/Engine/Formats/Sources/JavaBlockEntityDefaults.swift": "f8bee165a2bd18042388298394bc0733dd605a31fd1ff0fb35e5645f29e8bbe1",
+    "Modules/Engine/Formats/Sources/LitematicFormat.swift": "e27fb0a73287d480b09f9b69b4f359e2f22002d92b63e9a9ee3b9cd61f294986",
+    "Modules/Engine/Formats/Sources/NBTReader.swift": "d20bc722040f39ee67b296f35239b79da24692b104986dd208dc6c5108487e58",
+    "Modules/Engine/Formats/Sources/NBTTypePreservation.swift": "22f8f8380e7a651c6c1a942eed6607b857c27ce690a6213698f3cb28c2d43999",
+    "Modules/Engine/Formats/Sources/SNBT.swift": "409edf6a9b39a2c818ba7c3aaae9ef6599a66902e5a3c58698a4a75385132b57",
+    "Modules/Engine/Formats/Sources/StructureBlocks.swift": "e5b1fb7ef54aa007e30cb6053f55e9e31b6e964dfa6f69a9720c162f028be104",
+    "Modules/Engine/Formats/Tests/ItemStackSchemaTests.swift": "c8541f9cfa1753b2c5309cd2b5ae4cc26210a16619391fed5e5226313a889829",
+    "Modules/Engine/Formats/Tests/NBTUnicodeRoundTripTests.swift": "668cd4cabbb71c5cb7057a99ac5d396217f41cae807a89e4d9ec3964f24ce6a6",
+    "Modules/Engine/JigsawCore/Sources/JigsawConnector.swift": "25df25b63f2f18bd24befb766765798679926fa3a902e0bd68827b576d9fb7a3",
+    "Modules/Engine/JigsawCore/Tests/MinecraftJigsawExampleTests.swift": "a98ec9961acc4f50ec4d7977a48b8d1284ddfa7e0288094dc7579ad7820ef3a6",
+    "Modules/Engine/Meshing/Sources/EntityItems.swift": "f1bdca2de20d7ed8290706025462563c306bcb9f25c8baa645aeecfe15ebda40",
+    "Modules/Engine/Voxel/Sources/PlacementCleanup.swift": "beaf0a05a896c40a7dbc49218f3cca8fc528df089961c5468b1ea6a3b9f7634b",
+    "Modules/Engine/Voxel/Tests/PlacementCleanupConnectionTests.swift": "5402c96135437c9294a1ed8744201fc0bf341a56adfea191cdf7136c99bc489b",
+    "Modules/Engine/WorldFiles/Sources/AnvilReader.swift": "fc2e8781ba113ea52cc7cee8e19b65d5361af07b54cecdb185675530cb8ab33c",
+    "Modules/Engine/WorldFiles/Sources/LegacyProjectImport.swift": "f1fc56a32d19aa4cb98f48f9d37b47ce749c0990f5deab36011da237739dfb5d",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "cb07e804bdd56cca48c63b8ce1b453fb0fb3d4f9d056ae57ab64416fa7707e7d",
+    "Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift": "b7dd013145c00f8363c2e16d4b966d1855f47ebbee87321f2a4143e631b31706",
+    "Modules/Engine/WorldFiles/Tests/NBTUnicodeSaveTests.swift": "18461a7d6ff4fca688461ad56b01bb7880bf0354a396c86569f2310ccc13da3c",
+    "Modules/Engine/WorldModel/Sources/NBT.swift": "5527582f3efe2afe285a1517060fafd461913b0f7ef8c127d33ddffb41124d64",
+    "Modules/Engine/WorldModel/Sources/NBTChildCursor.swift": "c478fd7c5d054fa5c4739198601823c0f39ecf421ae0b9f45100439ef2e59d3c",
+    "Modules/Engine/WorldModel/Sources/NBTCoding.swift": "7b1f2e480bd66c6a1173bc6ad210c9f9b72d1c9cf6350b380703879adf960228",
+    "Modules/Engine/WorldModel/Sources/NBTCompound.swift": "06187f666ef9f576cfd43f173f732ea6ece0195b38506bc38391b6890ed6ba0b",
+    "Modules/Engine/WorldModel/Sources/NBTPath.swift": "7b8075ec932f5f251aae34800e62d4a94a156e8cce151b81b319c1cc263242eb",
+    "Modules/Engine/WorldModel/Sources/ObjectAnchors.swift": "547f78f2141b169f022f0c83c0527bef248a70c5976163302409a5b847b3e6ae",
+    "Modules/Engine/WorldModel/Tests/NBTHashingTests.swift": "b93f164645e07ed3108cbc7f03770138bc7d76824b6fee1e2e9fb76c97a40b75",
+    "Modules/Engine/WorldModel/Tests/NBTUnicodeIdentityTests.swift": "c0f7fd637ef8add9469004157880081f6fdbbad60ac3cf16a3993916449f0fb7",
+    "Modules/Features/Jigsaw/Sources/JigsawRuntime.swift": "5a5aa85ab0951811f7e5b52cbb01efabaef0781b3eb672bc783cccd4cbb28a84",
+    "Modules/Shell/Tests/BatchPreservationTests.swift": "ff1bdbef438e688e8953842c172586a070055ee1c7e838546a83c8576cdf5d6b",
+    "Modules/Shell/Tests/TerrainLoadFeedbackTests.swift": "fed5498d5306c83558fdda6db78c5b0eaf171bc52a876a3fb4b957964465f863",
+    "Modules/TestSupport/SaveWorldFixture.swift": "d081ed46c00267b71e10ad0df959dedbc1d0cb911598facc9e9028fea358aa43"
+  },
+  "quick": [
+    {
+      "name": "diff",
+      "status": "passed",
+      "pid": 89581,
+      "seconds": 0.034
+    },
+    {
+      "name": "repository-policy",
+      "status": "passed",
+      "pid": 89582,
+      "seconds": 0.038
+    },
+    {
+      "name": "swift-format",
+      "status": "passed",
+      "pid": 89585,
+      "seconds": 6.176
+    },
+    {
+      "name": "architecture",
+      "status": "passed",
+      "pid": 89915,
+      "seconds": 6.385
+    },
+    {
+      "name": "module-map",
+      "status": "passed",
+      "pid": 89955,
+      "seconds": 0.135
+    },
+    {
+      "name": "tool-tests",
+      "status": "passed",
+      "pid": 89957,
+      "seconds": 14.887
+    }
+  ],
+  "followups": [
+    {
+      "id": "legacy_addblocks",
+      "status": "passed_targeted",
+      "decision": "0435",
+      "change": "Rebuild or remove the owned AddBlocks field when rewriting legacy blocks; preserve foreign typed metadata.",
+      "verified_source_sha256": {
+        "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "3dbce6da5d74895e707a558bdd8bf759b074c2dc0a1d7badc4083d63ab9d7df5",
+        "Modules/Engine/WorldFiles/Tests/LegacyStructurePreservationTests.swift": "ad5c8bc2eb0896dfe2dd426a4702495b7aa50278fd0298c88cd18dae1eb33695"
+      },
+      "checks": [
+        {
+          "name": "debug-worldfiles-build",
+          "status": "passed",
+          "command": [
+            "swift",
+            "build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "Modules",
+            "--scratch-path",
+            "build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--target",
+            "WorldFilesTests"
+          ],
+          "pid": 11583,
+          "seconds": 2.085,
+          "tests": null
+        },
+        {
+          "name": "debug-worldfiles-tests",
+          "status": "passed",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "Modules",
+            "--scratch-path",
+            "build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldFilesTests\\.LegacyStructurePreservationTests|WorldFilesTests\\.StructurePreservationTests",
+            "--skip-build"
+          ],
+          "pid": 11649,
+          "seconds": 4.984,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-package-tests",
+          "status": "passed",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "Modules",
+            "--scratch-path",
+            "build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "FormatsTests\\.LegacySchematicEncodingTests|WorldFilesTests\\.LegacyStructurePreservationTests|WorldFilesTests\\.StructurePreservationTests"
+          ],
+          "pid": 16204,
+          "seconds": 252.133,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-shell-tests",
+          "status": "passed",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "build/dev/runs/20261106T162731.677468Z-afa708/debug.xcresult",
+            "-only-testing:StructuraTests/BatchPreservationTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "test"
+          ],
+          "pid": 17131,
+          "seconds": 14.604,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 20,
+            "passedTests": 20,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "tools/repository_policy.py"
+          ],
+          "pid": 17200,
+          "seconds": 0.033,
+          "tests": null
+        },
+        {
+          "name": "swift-format",
+          "status": "passed",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "tools/check-format.py"
+          ],
+          "pid": 17202,
+          "seconds": 6.166,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "tools/check-architecture.py"
+          ],
+          "pid": 17465,
+          "seconds": 6.212,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "tools/agent-map.py",
+            "--check"
+          ],
+          "pid": 17469,
+          "seconds": 0.183,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_*.py"
+          ],
+          "pid": 17473,
+          "seconds": 15.922,
+          "tests": null
+        }
+      ],
+      "limits": "All selected tests and gates passed. Concurrent UI changes prevent claiming a frozen whole worktree; the reviewed source/test files and Engine/TestSupport inputs were unchanged during the canonical run.",
+      "canonical_source_sha256": "e53d8943c929b74a5a1d442d0785b96addfcf1c2fc772f0aa2cf573a92cd9417",
+      "runner_status": "changed",
+      "external_changes_during_checks": [
+        "Modules/Features/DataEditing/Composition/DataWorkspace.swift",
+        "Modules/Shell/Sources/App/WorkspaceNavigation.swift",
+        "Modules/Shell/Tests/DirectEditingExperienceTests.swift",
+        "Modules/Shell/Tests/InterfaceTests.swift",
+        "Modules/Shell/Tests/IsolatedStructureTests.swift",
+        "Modules/Shell/Tests/JigsawRoomTests.swift",
+        "Modules/Shell/Tests/PlacementIsolationTests.swift",
+        "Modules/Shell/Tests/SceneEditingRegressionTests.swift",
+        "Modules/Shell/Tests/WeekendReviewTests.swift"
+      ],
+      "decision_sha256": "3281d19576c8abbaa88e9de5755e2aaa72c8c0229acfe030b4da8b3bb26d4e88"
+    }
+  ]
+}

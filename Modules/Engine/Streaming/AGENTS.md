@@ -1,6 +1,9 @@
 # Streaming
 
 Спрос, доставка, reuse, receipts и ограниченные производные кэши. Sources/Delivery содержит доставку, Sources/Cache — хранение результатов. Не владеет точными правками и GPU.
+MapRasterCache и MapHistoryCache хранят и инвалидируют тайлы; чистой сборкой MapRasterProduct владеет MapsCore.MapRasterAssembly.
+Предыдущая сборка учитывается в прежнем бюджете своего кэша и уступает место тайлам; отдельного бюджета удержания нет.
+Отказ подготовки Surface, включая колонку без Anvil-источника, идёт в MapIssue с проверкой поколения конфигурации/ревизии. История и callback отказа сохраняют владельца при A→B→A; отказ не записывает готовый тайл.
 
 Исходники — [Modules/Engine/Streaming/Sources](Sources).
 Доступ package, зависимости заданы в Package.swift; внешний вход только Launcher.

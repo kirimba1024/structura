@@ -1,0 +1,1188 @@
+{
+  "status": "complete",
+  "decision": "0470",
+  "changes": [
+    "PlayerSession accepted saves carry errors in Task<Void, Error>; saveAll throws the original error",
+    "Existing Bool save adapter and durable accepted-save lifetime retained",
+    "EditingSession owns request replacement, generation and description/failure/presentation transitions with private setters",
+    "NBT snapshots are submitted with their commands; unrelated commands cannot acknowledge stale input",
+    "No new modules, queues, caches, dependencies or state machine"
+  ],
+  "regressions": [
+    "First player saved, second fails with its original error and first receipt retained",
+    "SaveAll preserves CancellationError and unsaved input",
+    "Successful player write with failed catalog reread remains successful",
+    "Twenty A/B preview replacements reject delayed upload failures; exactly 21 preparations for 21 requests",
+    "A new unrelated command leaves block/entity Raw NBT drafts dirty and unapplied",
+    "Cancel/Apply retry, newer Raw NBT, single Undo and accepted-preview handoff"
+  ],
+  "validation_plan": [
+    "Targeted Debug and Release workflows",
+    "Targeted ASan for changed task and preview lifetimes",
+    "check --quick"
+  ],
+  "resources": {
+    "runner_count": 1,
+    "maximum_parallel_build_jobs": 2,
+    "new_caches": 0,
+    "source_copies": 0,
+    "final_free_bytes": 217907200000,
+    "final_build_bytes": 14339624960
+  },
+  "diagnostic": {
+    "command": "test PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests PlayerCloseTests PlayerTransformLifetimeTests PendingInventorySaveTests SelectivePlayerHistoryTests NBTPreviewAcceptanceTests PreviewCommandFailureTests EditingCancellationTests AcceptedPreviewHandoffTests PreparedPreviewInspectionTests PreviewRotationTests PlacementBodyTests PlacementRayPreparationTests StampPreparationTests EditorInteractionHistoryTests BrushPreviewWorkflowTests EntityGroupWorkflowTests",
+    "status": "failed",
+    "pid": 83049,
+    "source_sha256": "3bc55eb75d4d3a7f8f30fa0a1028dfee6bb514666ec47d70769c3825b2e36374",
+    "sources_unchanged": true,
+    "seconds": 113.646,
+    "run": "20261107T202645.416164Z-897c91",
+    "tests": {
+      "result": "Failed",
+      "totalTestCount": 110,
+      "passedTests": 105,
+      "failedTests": 5,
+      "skippedTests": 0,
+      "testFailures": [
+        {
+          "failureText": "XCTAssertEqual failed: (\"undo\") is not equal to (\"cancel\")",
+          "targetName": "StructuraTests",
+          "testIdentifier": 63,
+          "testIdentifierString": "PlayerCloseTests/testAppliedPlayerPoseParticipatesInCloseCancelAndSave()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PlayerCloseTests/testAppliedPlayerPoseParticipatesInCloseCancelAndSave",
+          "testName": "testAppliedPlayerPoseParticipatesInCloseCancelAndSave()"
+        },
+        {
+          "failureText": "XCTAssertEqual failed: (\"2\") is not equal to (\"1\")",
+          "targetName": "StructuraTests",
+          "testIdentifier": 64,
+          "testIdentifierString": "PlayerCloseTests/testCancelCommandRestoresPlayerAndLeavesDocumentHistoryAvailable()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PlayerCloseTests/testCancelCommandRestoresPlayerAndLeavesDocumentHistoryAvailable",
+          "testName": "testCancelCommandRestoresPlayerAndLeavesDocumentHistoryAvailable()"
+        },
+        {
+          "failureText": "XCTAssertEqual failed: (\"[\"Select Selection\", \"Copy\", \"Duplicate preview\", \"Duplicate\"]\") is not equal to (\"[\"Duplicate\"]\")",
+          "targetName": "StructuraTests",
+          "testIdentifier": 95,
+          "testIdentifierString": "PreparedPreviewInspectionTests/testCopyAndPasteKeepDifferentHistoryLabelsAndCancelDoesNotAddAnAction()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreparedPreviewInspectionTests/testCopyAndPasteKeepDifferentHistoryLabelsAndCancelDoesNotAddAnAction",
+          "testName": "testCopyAndPasteKeepDifferentHistoryLabelsAndCancelDoesNotAddAnAction()"
+        },
+        {
+          "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional([\"minecraft:stone\"])\")",
+          "targetName": "StructuraTests",
+          "testIdentifier": 96,
+          "testIdentifierString": "PreparedPreviewInspectionTests/testFillAndEveryReplaceModeShowThePreparedMaterialAndRestoreOnCancelUndoAndRedo()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreparedPreviewInspectionTests/testFillAndEveryReplaceModeShowThePreparedMaterialAndRestoreOnCancelUndoAndRedo",
+          "testName": "testFillAndEveryReplaceModeShowThePreparedMaterialAndRestoreOnCancelUndoAndRedo()"
+        },
+        {
+          "failureText": "XCTAssertEqual failed: (\"Optional(\"Replace Stone → 1 × Dirt; 1 × Gold Block · All states\")\") is not equal to (\"Optional(\"Replace Stone → 1 × Dirt; 1 × Gold Block · Exact state\")\")",
+          "targetName": "StructuraTests",
+          "testIdentifier": 98,
+          "testIdentifierString": "PreparedPreviewInspectionTests/testReplacementMixtureNamesAndInspectsTheActualPattern()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreparedPreviewInspectionTests/testReplacementMixtureNamesAndInspectsTheActualPattern",
+          "testName": "testReplacementMixtureNamesAndInspectsTheActualPattern()"
+        }
+      ]
+    },
+    "cause": "New regressions passed. Five existing tests expected pre-0446 content-only History, a default Exact state mode (current default is All states), or synchronous preview completion after Undo.",
+    "resolution": "Check player commands with DocumentSession context, allow unified History, check content history separately, set Exact state explicitly, and await restored preview. World contents are asserted separately from the restored display."
+  },
+  "source_sha256": "ef807130040e9ac718efe458e6e48685e7fc686817759efd5fa780f4c4ea84e4",
+  "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+  "asan_diagnostic": {
+    "command": "test PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests NBTPreviewAcceptanceTests EditingCancellationTests PreviewCommandFailureTests AcceptedPreviewHandoffTests PreparedPreviewLifetimeTests --asan",
+    "status": "failed",
+    "pid": 85673,
+    "source_sha256": "a03470df3db6083555f65d4f67242ff3f412daf546608accd4c88be51e9a54e2",
+    "sources_unchanged": true,
+    "seconds": 131.826,
+    "run": "20261107T203426.202605Z-56b1ce",
+    "tests": {
+      "result": "Failed",
+      "totalTestCount": 35,
+      "passedTests": 34,
+      "failedTests": 1,
+      "skippedTests": 0,
+      "testFailures": [
+        {
+          "failureText": "Crash: xctest. libsystem_c.dylib: abort() called",
+          "targetName": "StructuraTests",
+          "testIdentifier": 3,
+          "testIdentifierString": "AcceptedPreviewHandoffTests/testUnrelatedImmediateSubmissionDoesNotPublishTheOldVisiblePreview()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/AcceptedPreviewHandoffTests/testUnrelatedImmediateSubmissionDoesNotPublishTheOldVisiblePreview",
+          "testName": "testUnrelatedImmediateSubmissionDoesNotPublishTheOldVisiblePreview()"
+        }
+      ]
+    },
+    "report": "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x61d000252ef0 at pc 0x00012a615490 bp 0x00016d25ab20 sp 0x00016d25ab18\nWRITE of size 8 at 0x61d000252ef0 thread T4\n    #0 0x00012a61548c in (6) await resume partial function for StructuraTests.AcceptedPreviewHandoffTests.testUnrelatedImmediateSubmissionDoesNotPublishTheOldVisiblePreview() async throws -> ()+0x7a8 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1148c)\n    #1 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x61d000252ef0 is located 0 bytes after 2160-byte region [0x61d000252680,0x61d000252ef0)\nallocated by thread T0 here:\n    #0 0x000103a29274 in malloc+0x78 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001944d3ed4 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1eed4)\n    #2 0x000196c8dda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x00012a6183a8 in (1) suspend resume partial function for @objc closure #1 () async -> () in StructuraTests.AcceptedPreviewHandoffTests.testUnrelatedImmediateSubmissionDoesNotPublishTheOldVisiblePreview() async throws -> ()+0x174 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x143a8)\n    #4 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nThread T4 created by T2 here:\n    <empty stack>\n\nThread T2 created by T1 here:\n    <empty stack>\n\nThread T1 created by T0 here:\n    <empty stack>\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1148c) in (6) await resume partial function for StructuraTests.AcceptedPreviewHandoffTests.testUnrelatedImmediateSubmissionDoesNotPublishTheOldVisiblePreview() async throws -> ()+0x7a8\n",
+    "temporary_diagnostic_export_bytes": 274272804,
+    "temporary_diagnostic_export_removed": true,
+    "resolution": "Keep the control BlockClipboard in existing AsyncTestCheckpoint; no assertion or sanitizer disabled. Compiler cause not proven.",
+    "targeted_confirmation": {
+      "command": "test AcceptedPreviewHandoffTests/testUnrelatedImmediateSubmissionDoesNotPublishTheOldVisiblePreview --asan",
+      "status": "passed",
+      "pid": 87130,
+      "source_sha256": "50b59e4e8e5c66feb87d1c9d089f20dbf1fa9ff8ddf08ee5836618997ecc14ef",
+      "sources_unchanged": true,
+      "seconds": 10.367,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    }
+  },
+  "preliminary_runs": [
+    {
+      "status": "passed",
+      "pid": 85322,
+      "source_sha256": "a03470df3db6083555f65d4f67242ff3f412daf546608accd4c88be51e9a54e2",
+      "sources_unchanged": true,
+      "seconds": 28.588,
+      "exit_code": 0,
+      "command": "./dev test PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests PlayerCloseTests PlayerTransformLifetimeTests PendingInventorySaveTests SelectivePlayerHistoryTests NBTPreviewAcceptanceTests PreviewCommandFailureTests EditingCancellationTests AcceptedPreviewHandoffTests PreparedPreviewInspectionTests PreviewRotationTests PlacementBodyTests PlacementRayPreparationTests StampPreparationTests EditorInteractionHistoryTests BrushPreviewWorkflowTests EntityGroupWorkflowTests",
+      "run": "20261107T203254.042071Z-acaf26",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 85329,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261107T203254.042071Z-acaf26/debug.xcresult",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/EditingCancellationTests",
+            "-only-testing:StructuraTests/EditorInteractionHistoryTests",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+            "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+            "-only-testing:StructuraTests/PendingInventorySaveTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/PlacementRayPreparationTests",
+            "-only-testing:StructuraTests/PlayerCloseTests",
+            "-only-testing:StructuraTests/PlayerDraftTests",
+            "-only-testing:StructuraTests/PlayerLifetimeTests",
+            "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+            "-only-testing:StructuraTests/PlayerTransformLifetimeTests",
+            "-only-testing:StructuraTests/PreparedPreviewInspectionTests",
+            "-only-testing:StructuraTests/PreviewCommandFailureTests",
+            "-only-testing:StructuraTests/PreviewRotationTests",
+            "-only-testing:StructuraTests/SelectivePlayerHistoryTests",
+            "-only-testing:StructuraTests/StampPreparationTests",
+            "test"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261107T203254.042071Z-acaf26/tests.log",
+          "seconds": 28.259,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 110,
+            "passedTests": 110,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "pid": 2501,
+      "source_sha256": "9aedfa500fd232f348ceb293c6687535698549f24b5aa6d9cd7c063d2f3aa343",
+      "sources_unchanged": true,
+      "seconds": 75.663,
+      "exit_code": 0,
+      "command": "test AcceptedPreviewHandoffTests BrushPreviewWorkflowTests CatalogPreviewTests DisplayRenderingTests EditingCancellationTests EditorInteractionHistoryTests EntityGroupWorkflowTests NBTPreviewAcceptanceTests PendingInventorySaveTests PlacementBodyTests PlacementRayPreparationTests PlayerCloseTests PlayerDraftTests PlayerLifetimeTests PlayerSaveRecoveryTests PlayerTransformLifetimeTests PreparedPreviewInspectionTests PreviewCommandFailureTests PreviewRotationTests ResourceIconIdentityTests ResourceReferenceTextureTests/testRetirementBeforeThePublicExportTaskStartsDoesNotPresentInTheNewContext SelectivePlayerHistoryTests StampPreparationTests ObjectTests/testLooseItemsAndFallingBlocksUseTheirOwnGeometry PortalRenderingTests",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T212140.905521Z-852023",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 2511,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261107T212140.905521Z-852023/debug.xcresult",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/CatalogPreviewTests",
+            "-only-testing:StructuraTests/DisplayRenderingTests",
+            "-only-testing:StructuraTests/EditingCancellationTests",
+            "-only-testing:StructuraTests/EditorInteractionHistoryTests",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+            "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+            "-only-testing:StructuraTests/ObjectTests/testLooseItemsAndFallingBlocksUseTheirOwnGeometry",
+            "-only-testing:StructuraTests/PendingInventorySaveTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/PlacementRayPreparationTests",
+            "-only-testing:StructuraTests/PlayerCloseTests",
+            "-only-testing:StructuraTests/PlayerDraftTests",
+            "-only-testing:StructuraTests/PlayerLifetimeTests",
+            "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+            "-only-testing:StructuraTests/PlayerTransformLifetimeTests",
+            "-only-testing:StructuraTests/PortalRenderingTests",
+            "-only-testing:StructuraTests/PreparedPreviewInspectionTests",
+            "-only-testing:StructuraTests/PreviewCommandFailureTests",
+            "-only-testing:StructuraTests/PreviewRotationTests",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests",
+            "-only-testing:StructuraTests/ResourceReferenceTextureTests/testRetirementBeforeThePublicExportTaskStartsDoesNotPresentInTheNewContext",
+            "-only-testing:StructuraTests/SelectivePlayerHistoryTests",
+            "-only-testing:StructuraTests/StampPreparationTests",
+            "test"
+          ],
+          "status": "passed",
+          "seconds": 75.324,
+          "log": "<PROJECT>/build/dev/runs/20261107T212140.905521Z-852023/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 136,
+            "passedTests": 136,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "pid": 2667,
+      "source_sha256": "9aedfa500fd232f348ceb293c6687535698549f24b5aa6d9cd7c063d2f3aa343",
+      "sources_unchanged": true,
+      "seconds": 18.525,
+      "exit_code": 0,
+      "command": "test EntityDisplayTests EntityItemGeometryTests EntityRaycastTests SurfaceMaterialFlowTests DisplayCacheTests",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T212318.721966Z-364ac0",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 2688,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.EntityDisplayTests|MeshingTests\\.EntityItemGeometryTests|MeshingTests\\.EntityRaycastTests|MeshingTests\\.SurfaceMaterialFlowTests|StreamingTests\\.DisplayCacheTests"
+          ],
+          "status": "passed",
+          "seconds": 18.246,
+          "log": "<PROJECT>/build/dev/runs/20261107T212318.721966Z-364ac0/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 25,
+            "passedTests": 25,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "joint_diagnostics": [
+    {
+      "command": "test PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests PlayerCloseTests PlayerTransformLifetimeTests PendingInventorySaveTests SelectivePlayerHistoryTests NBTPreviewAcceptanceTests PreviewCommandFailureTests EditingCancellationTests AcceptedPreviewHandoffTests PreparedPreviewInspectionTests PreviewRotationTests PlacementBodyTests PlacementRayPreparationTests StampPreparationTests EditorInteractionHistoryTests BrushPreviewWorkflowTests EntityGroupWorkflowTests EntityDisplayTests EntityItemGeometryTests EntityRaycastTests SurfaceMaterialFlowTests DisplayCacheTests DisplayRenderingTests CatalogPreviewTests ResourceIconIdentityTests",
+      "status": "failed",
+      "pid": 95241,
+      "source_sha256": "e04ac2d3bab1490823431736c6b036f8778e297431bf709b32610afc5f36f016",
+      "sources_unchanged": false,
+      "seconds": 21.044,
+      "run": "20261107T205734.164706Z-ab7d47",
+      "reason": "Peer display block 0473 did not compile: EntityPreview passes motions to PreviewGeometry, whose explicit initializer lacks the parameter. No tests started."
+    },
+    {
+      "command": "test PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests PlayerCloseTests PlayerTransformLifetimeTests PendingInventorySaveTests SelectivePlayerHistoryTests NBTPreviewAcceptanceTests PreviewCommandFailureTests EditingCancellationTests AcceptedPreviewHandoffTests PreparedPreviewInspectionTests PreviewRotationTests PlacementBodyTests PlacementRayPreparationTests StampPreparationTests EditorInteractionHistoryTests BrushPreviewWorkflowTests EntityGroupWorkflowTests EntityDisplayTests EntityItemGeometryTests EntityRaycastTests SurfaceMaterialFlowTests DisplayCacheTests DisplayRenderingTests CatalogPreviewTests ResourceIconIdentityTests",
+      "status": "failed",
+      "pid": 95713,
+      "source_sha256": "086ab902b150eec7b953c26488a33b5c5decebf977a079985dc6a883dd686a42",
+      "sources_unchanged": true,
+      "seconds": 71.769,
+      "run": "20261107T205931.370281Z-97c239",
+      "reason": "Peer display block 0473 did not compile: MetalRenderer used sceneGeometry before its local declaration. No tests started."
+    },
+    {
+      "command": "test PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests PlayerCloseTests PlayerTransformLifetimeTests PendingInventorySaveTests SelectivePlayerHistoryTests NBTPreviewAcceptanceTests PreviewCommandFailureTests EditingCancellationTests AcceptedPreviewHandoffTests PreparedPreviewInspectionTests PreviewRotationTests PlacementBodyTests PlacementRayPreparationTests StampPreparationTests EditorInteractionHistoryTests BrushPreviewWorkflowTests EntityGroupWorkflowTests EntityDisplayTests EntityItemGeometryTests EntityRaycastTests SurfaceMaterialFlowTests DisplayCacheTests DisplayRenderingTests CatalogPreviewTests ResourceIconIdentityTests",
+      "status": "failed",
+      "pid": 96952,
+      "source_sha256": "a760d27a9b7da9e7ed3c3562c720b31b46b540707d597a02ffb66444b39015d7",
+      "sources_unchanged": true,
+      "seconds": 7.414,
+      "run": "20261107T210226.854462Z-d31a59",
+      "reason": "Swift-package compiler rejected an ambiguous trailing closure in PixelActionGroup.swift:63. Parenthesized the map argument; layout behavior unchanged. No tests started."
+    },
+    {
+      "command": "test PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests PlayerCloseTests PlayerTransformLifetimeTests PendingInventorySaveTests SelectivePlayerHistoryTests NBTPreviewAcceptanceTests PreviewCommandFailureTests EditingCancellationTests AcceptedPreviewHandoffTests PreparedPreviewInspectionTests PreviewRotationTests PlacementBodyTests PlacementRayPreparationTests StampPreparationTests EditorInteractionHistoryTests BrushPreviewWorkflowTests EntityGroupWorkflowTests EntityDisplayTests EntityItemGeometryTests EntityRaycastTests SurfaceMaterialFlowTests DisplayCacheTests DisplayRenderingTests CatalogPreviewTests ResourceIconIdentityTests",
+      "status": "failed",
+      "pid": 97569,
+      "source_sha256": "880589c114cc0fb0c9513378a2c43bfdbd7c4df7ec4568746b6f2ce2c629e258",
+      "sources_unchanged": true,
+      "seconds": 169.025,
+      "run": "20261107T210510.193815Z-4a7a3c",
+      "reason": "Package tests passed 25/25. Hosted test bundle compilation rejected a mutable Bool captured by a sendable fixture callback in ResourceReferenceTextureTests. Replaced only the test flag with Mutex."
+    },
+    {
+      "command": "test PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests PlayerCloseTests PlayerTransformLifetimeTests PendingInventorySaveTests SelectivePlayerHistoryTests NBTPreviewAcceptanceTests PreviewCommandFailureTests EditingCancellationTests AcceptedPreviewHandoffTests PreparedPreviewInspectionTests PreviewRotationTests PlacementBodyTests PlacementRayPreparationTests StampPreparationTests EditorInteractionHistoryTests BrushPreviewWorkflowTests EntityGroupWorkflowTests EntityDisplayTests EntityItemGeometryTests EntityRaycastTests SurfaceMaterialFlowTests DisplayCacheTests DisplayRenderingTests CatalogPreviewTests ResourceIconIdentityTests ResourceReferenceTextureTests/testRetirementBeforeThePublicExportTaskStartsDoesNotPresentInTheNewContext",
+      "status": "failed",
+      "pid": 99496,
+      "source_sha256": "e719d162cc7a9da45469a83b3100984a5fc25889b7d8f6481f3b000cb55d11f8",
+      "sources_unchanged": true,
+      "seconds": 202.988,
+      "run": "20261107T211004.380739Z-faa417",
+      "reason": "New peer warnings-as-errors project gate found three obsolete unused local draft-path constants in CompletionTests and MigrationCompletionTests; removed the unused URL constructions only."
+    },
+    {
+      "command": "test PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests NBTPreviewAcceptanceTests EditingCancellationTests PreviewCommandFailureTests AcceptedPreviewHandoffTests PreparedPreviewLifetimeTests DisplayRenderingTests CatalogPreviewTests DisplayCacheTests EntityDisplayTests ResourceReferenceTextureTests/testRetirementBeforeThePublicExportTaskStartsDoesNotPresentInTheNewContext SessionOwnershipTests RenderMaterialReuseTests --asan",
+      "status": "failed",
+      "pid": 2861,
+      "source_sha256": "9aedfa500fd232f348ceb293c6687535698549f24b5aa6d9cd7c063d2f3aa343",
+      "sources_unchanged": true,
+      "seconds": 371.384,
+      "run": "20261107T212350.376147Z-1f83d4",
+      "steps": [
+        {
+          "name": "package-tests",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261107T212350.376147Z-1f83d4/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 57,
+            "passedTests": 55,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 54,
+                "testIdentifierString": "SessionOwnershipTests/testLateNBTPreparationCannotPublishAfterLeavingItsContext()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SessionOwnershipTests/testLateNBTPreparationCannotPublishAfterLeavingItsContext",
+                "testName": "testLateNBTPreparationCannotPublishAfterLeavingItsContext()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"4\") is not equal to (\"1\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 55,
+                "testIdentifierString": "SessionOwnershipTests/testNBTPreviewBelongsToTheSessionAndRejectsInputABAWithoutAView()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SessionOwnershipTests/testNBTPreviewBelongsToTheSessionAndRejectsInputABAWithoutAView",
+                "testName": "testNBTPreviewBelongsToTheSessionAndRejectsInputABAWithoutAView()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261107T212350.376147Z-1f83d4/tests.log"
+        }
+      ],
+      "reason": "No sanitizer memory error. Only two stale SessionOwnershipTests assertions counted unified UI history as document history; switched them to await document.history(). Production sources unchanged."
+    }
+  ],
+  "joint_validation": {
+    "blocks": [
+      "0470",
+      "0471",
+      "0472",
+      "0473",
+      "0474"
+    ],
+    "coordination": "One runner and existing shared caches. Every run verified an immutable snapshot. Main player/preview Debug and ASan share the root snapshot; one bounded display-text follow-up changed exactly two recorded files, checked separately before combined Release. Independent later display/GC changes are outside this block.",
+    "scope": "Player-save/preview workflows, explicit preview callers (0472), display/cache/catalog/loose-item/portal classes requested by the display owner (0473), and the warnings-as-errors gate (0474). Hosted Debug and package Debug use the same source SHA.",
+    "display_text_followup": {
+      "before_source_sha256": "68369ff758ce27b428f3a64307b2f91000a7ed7a5fab27f293bfc9562adfd10a",
+      "after_source_sha256": "ef807130040e9ac718efe458e6e48685e7fc686817759efd5fa780f4c4ea84e4",
+      "changed_files": [
+        {
+          "path": "Modules/Engine/Meshing/Sources/DisplayText.swift",
+          "before_sha256": "d7d3c2fbe27c32b273816f03123b5ce07b17a163e499dbc32bd3da245ac7c037",
+          "after_sha256": "4efcf1f030432d36aae2beeee4bddd56359589b5d0d1f9381b2e90aa03df9968"
+        },
+        {
+          "path": "Modules/Engine/Meshing/Tests/EntityDisplayTests.swift",
+          "before_sha256": "f44f63f5ab0672738e446d90638400d27a43c75d3d67225f99238bc4dadcf4fa",
+          "after_sha256": "b2e149e633d4a5598be4b1667ba71dc6b65380a4a9420a8df9ffd898f223ede4"
+        }
+      ],
+      "reason": "Independent peer DisplayText fix: root component arrays inherit the first effective style; extra children inherit their parent independently. All player/preview source and test hashes are unchanged."
+    }
+  },
+  "warning_gate_cleanup": {
+    "reason": "The new warnings-as-errors gate compiles all hosted tests even with class selectors. Earlier iterations stopped at compilation; only test warning fixes reopened the source snapshot.",
+    "changes": [
+      "Remove three unused draft-path locals and one unused player bytes local",
+      "Use weak let for initialized, never reassigned lifetime observers; weak ownership preserved",
+      "Remove unnecessary try from nonthrowing measurement preparation",
+      "Mark two local recursive AppKit helpers MainActor and use explicit optional branching",
+      "Protect the ResourceReferenceTextureTests sendable fixture flag with Mutex",
+      "ObjectTests adopts throwing EntityItems.quads (fixed by display owner)",
+      "Two additional SessionOwnershipTests assertions now inspect document history under the existing 0446 unified History contract"
+    ],
+    "failed_runs": [
+      "20261107T211510.407099Z-ffa074",
+      "20261107T211637.591443Z-97636b",
+      "20261107T211809.189494Z-0f524b",
+      "20261107T212055.503393Z-19bc3f"
+    ],
+    "confirmed_by": "Hosted Debug compiled and passed 136/136 on the final source snapshot; targeted lifetime scenarios are also included in ASan."
+  },
+  "runs": [
+    {
+      "command": "test PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests PlayerCloseTests PlayerTransformLifetimeTests PendingInventorySaveTests SelectivePlayerHistoryTests NBTPreviewAcceptanceTests PreviewCommandFailureTests EditingCancellationTests AcceptedPreviewHandoffTests PreparedPreviewInspectionTests PreviewRotationTests PlacementBodyTests PlacementRayPreparationTests StampPreparationTests EditorInteractionHistoryTests BrushPreviewWorkflowTests EntityGroupWorkflowTests EntityDisplayTests EntityItemGeometryTests EntityRaycastTests SurfaceMaterialFlowTests DisplayCacheTests DisplayRenderingTests CatalogPreviewTests ResourceIconIdentityTests ResourceReferenceTextureTests/testRetirementBeforeThePublicExportTaskStartsDoesNotPresentInTheNewContext ObjectTests/testLooseItemsAndFallingBlocksUseTheirOwnGeometry PortalRenderingTests SessionOwnershipTests RenderMaterialReuseTests SelectionPreviewRegressionTests OperationLifecycleTests PreparedPreviewLifetimeTests ToolGestureCancellationTests PreparedEditWorkflowTests",
+      "status": "passed",
+      "pid": 5241,
+      "source_sha256": "68369ff758ce27b428f3a64307b2f91000a7ed7a5fab27f293bfc9562adfd10a",
+      "sources_unchanged": true,
+      "seconds": 70.723,
+      "exit_code": 0,
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T213113.380827Z-211eac",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 5250,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.EntityDisplayTests|MeshingTests\\.EntityItemGeometryTests|MeshingTests\\.EntityRaycastTests|MeshingTests\\.SurfaceMaterialFlowTests|StreamingTests\\.DisplayCacheTests"
+          ],
+          "status": "passed",
+          "seconds": 19.796,
+          "log": "<PROJECT>/build/dev/runs/20261107T213113.380827Z-211eac/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 25,
+            "passedTests": 25,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 5377,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261107T213113.380827Z-211eac/debug.xcresult",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/CatalogPreviewTests",
+            "-only-testing:StructuraTests/DisplayRenderingTests",
+            "-only-testing:StructuraTests/EditingCancellationTests",
+            "-only-testing:StructuraTests/EditorInteractionHistoryTests",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+            "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+            "-only-testing:StructuraTests/ObjectTests/testLooseItemsAndFallingBlocksUseTheirOwnGeometry",
+            "-only-testing:StructuraTests/OperationLifecycleTests",
+            "-only-testing:StructuraTests/PendingInventorySaveTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/PlacementRayPreparationTests",
+            "-only-testing:StructuraTests/PlayerCloseTests",
+            "-only-testing:StructuraTests/PlayerDraftTests",
+            "-only-testing:StructuraTests/PlayerLifetimeTests",
+            "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+            "-only-testing:StructuraTests/PlayerTransformLifetimeTests",
+            "-only-testing:StructuraTests/PortalRenderingTests",
+            "-only-testing:StructuraTests/PreparedEditWorkflowTests",
+            "-only-testing:StructuraTests/PreparedPreviewInspectionTests",
+            "-only-testing:StructuraTests/PreparedPreviewLifetimeTests",
+            "-only-testing:StructuraTests/PreviewCommandFailureTests",
+            "-only-testing:StructuraTests/PreviewRotationTests",
+            "-only-testing:StructuraTests/RenderMaterialReuseTests",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests",
+            "-only-testing:StructuraTests/ResourceReferenceTextureTests/testRetirementBeforeThePublicExportTaskStartsDoesNotPresentInTheNewContext",
+            "-only-testing:StructuraTests/SelectionPreviewRegressionTests",
+            "-only-testing:StructuraTests/SelectivePlayerHistoryTests",
+            "-only-testing:StructuraTests/SessionOwnershipTests",
+            "-only-testing:StructuraTests/StampPreparationTests",
+            "-only-testing:StructuraTests/ToolGestureCancellationTests",
+            "test"
+          ],
+          "status": "passed",
+          "seconds": 50.59,
+          "log": "<PROJECT>/build/dev/runs/20261107T213113.380827Z-211eac/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 171,
+            "passedTests": 171,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "pid": 5457,
+      "source_sha256": "68369ff758ce27b428f3a64307b2f91000a7ed7a5fab27f293bfc9562adfd10a",
+      "sources_unchanged": true,
+      "seconds": 90.628,
+      "exit_code": 0,
+      "command": "test PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests NBTPreviewAcceptanceTests EditingCancellationTests PreviewCommandFailureTests AcceptedPreviewHandoffTests PreparedPreviewLifetimeTests DisplayRenderingTests CatalogPreviewTests DisplayCacheTests EntityDisplayTests ResourceReferenceTextureTests/testRetirementBeforeThePublicExportTaskStartsDoesNotPresentInTheNewContext SessionOwnershipTests RenderMaterialReuseTests --asan",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T213244.523468Z-460e53",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 5465,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.EntityDisplayTests|StreamingTests\\.DisplayCacheTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "seconds": 35.606,
+          "log": "<PROJECT>/build/dev/runs/20261107T213244.523468Z-460e53/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 5622,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261107T213244.523468Z-460e53/debug-asan.xcresult",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/CatalogPreviewTests",
+            "-only-testing:StructuraTests/DisplayRenderingTests",
+            "-only-testing:StructuraTests/EditingCancellationTests",
+            "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+            "-only-testing:StructuraTests/PlayerDraftTests",
+            "-only-testing:StructuraTests/PlayerLifetimeTests",
+            "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+            "-only-testing:StructuraTests/PreparedPreviewLifetimeTests",
+            "-only-testing:StructuraTests/PreviewCommandFailureTests",
+            "-only-testing:StructuraTests/RenderMaterialReuseTests",
+            "-only-testing:StructuraTests/ResourceReferenceTextureTests/testRetirementBeforeThePublicExportTaskStartsDoesNotPresentInTheNewContext",
+            "-only-testing:StructuraTests/SessionOwnershipTests",
+            "test"
+          ],
+          "status": "passed",
+          "seconds": 54.649,
+          "log": "<PROJECT>/build/dev/runs/20261107T213244.523468Z-460e53/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 57,
+            "passedTests": 57,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "pid": 5757,
+      "source_sha256": "ef807130040e9ac718efe458e6e48685e7fc686817759efd5fa780f4c4ea84e4",
+      "sources_unchanged": true,
+      "seconds": 18.906,
+      "exit_code": 0,
+      "command": "test EntityDisplayTests/testComponentArraysInheritTheFirstStyleAndExtrasKeepTheParentStyle",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T213537.004785Z-49d070",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 5765,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.EntityDisplayTests/testComponentArraysInheritTheFirstStyleAndExtrasKeepTheParentStyle"
+          ],
+          "status": "passed",
+          "seconds": 18.648,
+          "log": "<PROJECT>/build/dev/runs/20261107T213537.004785Z-49d070/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "pid": 6239,
+      "source_sha256": "ef807130040e9ac718efe458e6e48685e7fc686817759efd5fa780f4c4ea84e4",
+      "sources_unchanged": true,
+      "seconds": 30.453,
+      "exit_code": 0,
+      "command": "test EntityDisplayTests/testComponentArraysInheritTheFirstStyleAndExtrasKeepTheParentStyle --asan",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T213619.067095Z-97f470",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 6249,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.EntityDisplayTests/testComponentArraysInheritTheFirstStyleAndExtrasKeepTheParentStyle",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "seconds": 30.14,
+          "log": "<PROJECT>/build/dev/runs/20261107T213619.067095Z-97f470/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "pid": 6660,
+      "source_sha256": "ef807130040e9ac718efe458e6e48685e7fc686817759efd5fa780f4c4ea84e4",
+      "sources_unchanged": true,
+      "seconds": 52.315,
+      "exit_code": 0,
+      "command": "check --quick",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T213716.313509Z-057629",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 6666,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "seconds": 0.032,
+          "log": "<PROJECT>/build/dev/runs/20261107T213716.313509Z-057629/repository-policy.log",
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "pid": 6668,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "seconds": 28.073,
+          "log": "<PROJECT>/build/dev/runs/20261107T213716.313509Z-057629/source-format.log",
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "pid": 8040,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "seconds": 6.645,
+          "log": "<PROJECT>/build/dev/runs/20261107T213716.313509Z-057629/architecture.log",
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "pid": 8044,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "seconds": 0.164,
+          "log": "<PROJECT>/build/dev/runs/20261107T213716.313509Z-057629/module-map.log",
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "pid": 8045,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "seconds": 17.203,
+          "log": "<PROJECT>/build/dev/runs/20261107T213716.313509Z-057629/tool-tests.log",
+          "tests": null
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "pid": 8857,
+      "source_sha256": "ef807130040e9ac718efe458e6e48685e7fc686817759efd5fa780f4c4ea84e4",
+      "sources_unchanged": true,
+      "seconds": 627.44,
+      "exit_code": 0,
+      "command": "test PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests PlayerCloseTests PlayerTransformLifetimeTests PendingInventorySaveTests SelectivePlayerHistoryTests NBTPreviewAcceptanceTests PreviewCommandFailureTests EditingCancellationTests AcceptedPreviewHandoffTests PreparedPreviewInspectionTests PreviewRotationTests PlacementBodyTests PlacementRayPreparationTests StampPreparationTests EditorInteractionHistoryTests BrushPreviewWorkflowTests EntityGroupWorkflowTests EntityDisplayTests EntityItemGeometryTests EntityRaycastTests SurfaceMaterialFlowTests DisplayCacheTests DisplayRenderingTests CatalogPreviewTests ResourceIconIdentityTests ResourceReferenceTextureTests/testRetirementBeforeThePublicExportTaskStartsDoesNotPresentInTheNewContext ObjectTests/testLooseItemsAndFallingBlocksUseTheirOwnGeometry PortalRenderingTests SessionOwnershipTests RenderMaterialReuseTests SelectionPreviewRegressionTests OperationLifecycleTests PreparedPreviewLifetimeTests ToolGestureCancellationTests PreparedEditWorkflowTests PlacementBodyMeasurementsTests --configuration Release",
+      "head": "43065a7efac9ff9f83167fb85105c1ed36fb694f",
+      "run": "20261107T213842.924479Z-4b6896",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 8867,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.EntityDisplayTests|MeshingTests\\.EntityItemGeometryTests|MeshingTests\\.EntityRaycastTests|MeshingTests\\.SurfaceMaterialFlowTests|StreamingTests\\.DisplayCacheTests"
+          ],
+          "status": "passed",
+          "seconds": 209.457,
+          "log": "<PROJECT>/build/dev/runs/20261107T213842.924479Z-4b6896/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 26,
+            "passedTests": 26,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 218351824896,
+            "build_bytes": 14263939072,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 9750,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261107T213842.924479Z-4b6896/release.xcresult",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/CatalogPreviewTests",
+            "-only-testing:StructuraTests/DisplayRenderingTests",
+            "-only-testing:StructuraTests/EditingCancellationTests",
+            "-only-testing:StructuraTests/EditorInteractionHistoryTests",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+            "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+            "-only-testing:StructuraTests/ObjectTests/testLooseItemsAndFallingBlocksUseTheirOwnGeometry",
+            "-only-testing:StructuraTests/OperationLifecycleTests",
+            "-only-testing:StructuraTests/PendingInventorySaveTests",
+            "-only-testing:StructuraTests/PlacementBodyMeasurementsTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/PlacementRayPreparationTests",
+            "-only-testing:StructuraTests/PlayerCloseTests",
+            "-only-testing:StructuraTests/PlayerDraftTests",
+            "-only-testing:StructuraTests/PlayerLifetimeTests",
+            "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+            "-only-testing:StructuraTests/PlayerTransformLifetimeTests",
+            "-only-testing:StructuraTests/PortalRenderingTests",
+            "-only-testing:StructuraTests/PreparedEditWorkflowTests",
+            "-only-testing:StructuraTests/PreparedPreviewInspectionTests",
+            "-only-testing:StructuraTests/PreparedPreviewLifetimeTests",
+            "-only-testing:StructuraTests/PreviewCommandFailureTests",
+            "-only-testing:StructuraTests/PreviewRotationTests",
+            "-only-testing:StructuraTests/RenderMaterialReuseTests",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests",
+            "-only-testing:StructuraTests/ResourceReferenceTextureTests/testRetirementBeforeThePublicExportTaskStartsDoesNotPresentInTheNewContext",
+            "-only-testing:StructuraTests/SelectionPreviewRegressionTests",
+            "-only-testing:StructuraTests/SelectivePlayerHistoryTests",
+            "-only-testing:StructuraTests/SessionOwnershipTests",
+            "-only-testing:StructuraTests/StampPreparationTests",
+            "-only-testing:StructuraTests/ToolGestureCancellationTests",
+            "test"
+          ],
+          "status": "passed",
+          "seconds": 417.598,
+          "log": "<PROJECT>/build/dev/runs/20261107T213842.924479Z-4b6896/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 172,
+            "passedTests": 172,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 218315575296,
+            "build_bytes": 14297366528,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    }
+  ],
+  "placement_measurement": {
+    "run": "20261107T213842.924479Z-4b6896",
+    "verified_source_sha256": "ef807130040e9ac718efe458e6e48685e7fc686817759efd5fa780f4c4ea84e4",
+    "source_binding": "The test source_sha256 field is null because ./dev does not forward this metadata variable to TEST_RUNNER. The enclosing run records and verifies the immutable source SHA.",
+    "invocation_environment": {
+      "STRUCTURA_PERFORMANCE": "1",
+      "STRUCTURA_PERFORMANCE_OUTPUT": "/tmp/structura-preview-operations-20261107",
+      "STRUCTURA_PERFORMANCE_SOURCE_SHA256": "ef807130040e9ac718efe458e6e48685e7fc686817759efd5fa780f4c4ea84e4"
+    },
+    "result": {
+      "blocked_allocations": {
+        "bytes": 10568960,
+        "count": 4,
+        "preparations": 2
+      },
+      "clipboard_cells": 26488,
+      "clipboard_size": [
+        43,
+        22,
+        28
+      ],
+      "cold_exact_milliseconds": 66.47104164585471,
+      "configuration": "Release",
+      "cpu_milliseconds": 136.74400000000014,
+      "current_pose_samples": 200,
+      "distinct_visible_geometry_buffers": 1,
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 355467264,
+        "physical_footprint_bytes": 177439968,
+        "rss_bytes": 334151680,
+        "virtual_bytes": 501070577664
+      },
+      "memory_blocked": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 355467264,
+        "physical_footprint_bytes": 172147936,
+        "rss_bytes": 328859648,
+        "virtual_bytes": 501065285632
+      },
+      "memory_ready": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 355467264,
+        "physical_footprint_bytes": 185943264,
+        "rss_bytes": 342654976,
+        "virtual_bytes": 501083619328
+      },
+      "memory_scope": "Three process boundary snapshots; not a phase peak or repeated-cycle retention measurement.",
+      "moving_milliseconds": 1.1758332839235663,
+      "pose_handler_milliseconds": {
+        "maximum": 0.022249994799494743,
+        "p50": 0.0039583537727594376,
+        "p95": 0.004333327524363995,
+        "p99": 0.00483333133161068
+      },
+      "pose_samples": 200,
+      "process_id": 10255,
+      "ready_allocations": {
+        "bytes": 15858336,
+        "count": 6,
+        "preparations": 3
+      },
+      "released_to_exact_milliseconds": 59.50604169629514,
+      "scenario": "placement-body-200-held-destination",
+      "scope": "Headless pose publication and Metal buffer preparation; no drawn frame or hardware input-to-present measurement",
+      "source_sha256": null,
+      "status": "complete",
+      "thermal_state": 0,
+      "warm_allocations": {
+        "bytes": 10568960,
+        "count": 4,
+        "preparations": 2
+      }
+    },
+    "comparison": "No before/after baseline. Describes pose publication and buffer reuse, without a drawn frame, input-to-present latency or phase memory peak.",
+    "temporary_output_removed": true
+  },
+  "root_block_source_sha256": "68369ff758ce27b428f3a64307b2f91000a7ed7a5fab27f293bfc9562adfd10a",
+  "verification_counts": {
+    "debug": 196,
+    "asan": 63,
+    "display_followup_debug": 1,
+    "display_followup_asan": 1,
+    "release": 198,
+    "tool_tests": 235,
+    "skipped": 0
+  },
+  "completed_at_utc": "2026-11-07T21:50:10.975344+00:00",
+  "k2a": {
+    "decision": "0472",
+    "status": "complete",
+    "completed_date_local": "2026-11-08",
+    "timezone": "Europe/Moscow",
+    "assignment_sites_migrated": 72,
+    "swift_files_changed": 30,
+    "selected_test_classes": [
+      "NBTPreviewAcceptanceTests",
+      "SelectionPreviewRegressionTests",
+      "PreviewCommandFailureTests",
+      "OperationLifecycleTests",
+      "AcceptedPreviewHandoffTests",
+      "PreparedPreviewLifetimeTests",
+      "PlacementBodyTests",
+      "EditingCancellationTests",
+      "ToolGestureCancellationTests",
+      "PreparedEditWorkflowTests",
+      "EditorInteractionHistoryTests",
+      "BrushPreviewWorkflowTests"
+    ],
+    "selected_cases_debug_and_release": 76,
+    "verified_runs": [
+      "20261107T213113.380827Z-211eac",
+      "20261107T213244.523468Z-460e53",
+      "20261107T213716.313509Z-057629",
+      "20261107T213842.924479Z-4b6896"
+    ],
+    "source_files_sha256": {
+      "Modules/Shell/Sources/App/MetalViewport.swift": "5ed8615b58ba6df3cdae3eeb8659850e937f029f8f2aaea6ed8b6b7c42e13b6d",
+      "Modules/Features/Editing/Sources/EditingStampStroke.swift": "3b857b566646f45d6d6e1c994b8de05d261cfce586dc9ab980f20a45bc2d6665",
+      "Modules/Features/Editing/Sources/EditingPlacement.swift": "1cc03b1b9572b38c929803fbe00bf0cec3c7e267df56c5923a00b1defd8d1bc2",
+      "Modules/Features/Editing/Sources/EditingCreation.swift": "39df0b3b4fc124f4634248bf73deea8c8855fab1ad686d4cabefb4bcca9f9c10",
+      "Modules/Features/Editing/Sources/EditingBrush.swift": "25a5f605177641a3408f575239176fa75933e57a8fa6a901b47f65093df24a6e",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "27a86461cccfbdf6cd09078a83860bcbc4ca5381055feb34a0df3ca930496687",
+      "Modules/Features/Editing/Sources/VirtualStructure.swift": "6d2b729a8dab7fc102052c7d01b7a6eaecf7182d1ad228b22984d1472b5f50a5",
+      "Modules/Features/Editing/Sources/EditingSelection.swift": "3f9c478ba3626cc1ae004c47b5bb4318f3745e7d8d8d3a31ab7e40e07303a2d7",
+      "Modules/Features/Editing/Sources/BlockTransformSession.swift": "a0961c3fe81766217edc5926e07437f5c0104ce01213d8061bc9d450f0bb8bbf",
+      "Modules/Features/Editing/Sources/EditingEntityGroup.swift": "42d50b6a684595519207e9b86ac8ae9090cf6b16d76e0f349e3ddbd047e3132b",
+      "Modules/Features/Editing/Composition/EntityDragSession.swift": "0b558a872c740ba62582b76bf596ab082889bfa3b26871fe82e5be74fe0c1607",
+      "Modules/Features/Editing/Composition/EntityTransformSession.swift": "7b79e65bcc2d5f3a9a961bac5fae7bf0d1b1f755c471eb3094bb8d8a40e078f0",
+      "Modules/Shell/Tests/BrushPreviewWorkflowTests.swift": "be8e89bdbcc5c43b60daaa8c61d5a946f846264957ca8af9580559c7e98d9043",
+      "Modules/Shell/Tests/WorkshopReplacementTests.swift": "d488064250ec18bf41382d1cd176331e8e92b96c856102e39669383a04d270fc",
+      "Modules/Shell/Tests/PreparedEditWorkflowTests.swift": "e13b2e8354accb1bd135cda4702edc6fd2c5cb3702666c4d7d3975eb8f981b92",
+      "Modules/Shell/Tests/PreparedEditPerformanceTests.swift": "4a2baf70d2f5e0781719e6e87d318d17fc989b9b4f9e4321c76668aa82feb247",
+      "Modules/Shell/Tests/WorkbenchRegressionTests.swift": "64b25279c87e02009a4ee7b7091ccfce21a4d24c7e508f23dc92398f12617ffe",
+      "Modules/Shell/Tests/EditingCancellationTests.swift": "b3636c8384c1b649aef675f96b22ebd797156029cff43aaa1a89b459dd0df5d6",
+      "Modules/Shell/Tests/MemoryLifecycleMeasurementsTests.swift": "7ef95f36602d9bafb9d6680c1b51e8422a999bc0cf4c727752b7d07de1b4ad59",
+      "Modules/Shell/Tests/EditorFeedbackTests.swift": "acd73679298ef3a9a6458fe617777e7e4dde9f38a8a31b4eba7ab0bfa66c32ca",
+      "Modules/Shell/Tests/ObservationBoundaryTests.swift": "7c2db479da3bd739303af3e5c7537c5a52cae4ebaea3055270c94b22eeb3a7bc",
+      "Modules/Shell/Tests/AcceptedPreviewHandoffTests.swift": "a45f2faf16284cc3fa675584bd3bbee124611f764ebd4d69ff7a62862ad86cb1",
+      "Modules/Shell/Tests/ExplicitSavingTests.swift": "a5ccb24db42341bd98beb3590d57a12c9bc3743eb7da55128fd5a755f903ab17",
+      "Modules/Shell/Tests/InterfaceTests.swift": "327cd1af8e2a54fb5d1e1ada0caa21583407b284ae30109b5b82979438f7c4b3",
+      "Modules/Shell/Tests/PatternExpansionTests.swift": "b1fe67b1e65641d78e2df6f790c1dcd59c6ebb75be1a4e64b0b860de8f982db2",
+      "Modules/Shell/Tests/WorkspaceNavigationTests.swift": "05d8592eb9f2f01b90b756f21ff6adc603cfc4ea72d825c6969e5a167b05963a",
+      "Modules/Shell/Tests/WorkspaceCommandFeedbackTests.swift": "a03da592867b47e398e38e79e91b08ce319a5220f5dbcb30c5d0fa49ea99faf6",
+      "Modules/Shell/Tests/FirstSaveWorkflowTests.swift": "ce7abaa8f5d8e846dd4bbe83f3f7a05400a7d0f3a0067693d4974b1e566cd16a",
+      "Modules/Shell/Tests/PreviewCommandFailureTests.swift": "fd00f10895db82c966bb64ea6694a93e5749d0df0419111a55cc7530b55edca9",
+      "Modules/Shell/Tests/UserScenarioRepairTests.swift": "30f5786449c0549b09112959c10ebd9865bf4925b09bff083879d238a2e3d1a1"
+    },
+    "all_recorded_k2a_files_match_each_verified_run": true,
+    "source_scope": "The same 30 K2a Swift files were checked in Debug, ASan, Release and quick. The independent DisplayText follow-up and its local checks are recorded in joint_validation; global source hashes differ across that follow-up.",
+    "own_diff": {
+      "path": "/tmp/structura-k2a.patch",
+      "sha256": "1b3ca938f147996a03b42dcb5e7698c837273a0f053d65546a97ae9ace2a9bec",
+      "scope": "Only K2a edits against the actual working sources; no source-tree copy."
+    },
+    "cost_contracts": {
+      "status": "passed",
+      "current_poses": 200,
+      "visible_geometry_buffers": 1,
+      "additional_gpu_allocations_during_poses": 0,
+      "additional_gpu_bytes_during_poses": 0,
+      "additional_preparations_during_poses": 0,
+      "evidence": "placement_measurement.result; warm and blocked counters are cumulative, not resident GPU memory."
+    },
+    "latency_comparison": {
+      "status": "unavailable",
+      "reason": "The initial pre-edit Release attempt failed to compile concurrently changing Meshing sources before any measurement. Current timings are descriptive; no speedup or statistically established zero slowdown is claimed.",
+      "failed_baseline": {
+        "command": "test PlacementBodyMeasurementsTests --configuration Release",
+        "status": "failed",
+        "pid": 92947,
+        "source_sha256": "15c42927ed9b3e70b9bf55652faa63eeffecfee6bf473e0f6683eb6819bbc5f9",
+        "sources_unchanged": false,
+        "changed_sources": [
+          "Modules/Engine/Meshing/Sources/EntityShape.swift",
+          "Modules/Engine/Streaming/Sources/Cache/TerrainPacketCodec.swift",
+          "Modules/Engine/Streaming/Sources/Delivery/EntityShapeCache.swift",
+          "Modules/Shell/Sources/App/MetalViewport.swift",
+          "tools/check-format.py",
+          "tools/test_format.py"
+        ],
+        "seconds": 79.311,
+        "exit_code": 65,
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 92956,
+            "status": "failed",
+            "seconds": 78.989,
+            "exit_code": 65,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ],
+        "compile_errors": [
+          "EntityDisplay: SIMD4/SIMD3 point mismatch",
+          "EntityShape: mutable billboard in Sendable class; concurrently corrected"
+        ]
+      }
+    },
+    "static_checks": {
+      "syntax_parse_swift_files": 30,
+      "own_diff_reviewed": true,
+      "read_only_preview_and_explicit_draft_binding": true
+    }
+  }
+}
