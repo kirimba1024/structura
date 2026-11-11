@@ -143,7 +143,6 @@ struct DocumentOpenFailure {
     @ObservationIgnored private var terrainMessages = Set<String>()
     @ObservationIgnored private var terrainIssues = Set<String>()
     @ObservationIgnored private var recentWriteNoticeWorld: URL?
-    var showsBounds = true
     let players: PlayerSession
     let scenePlayer = ScenePlayerSession()
     let entityDrag = EntityDragSession()

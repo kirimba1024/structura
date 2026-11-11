@@ -69,7 +69,6 @@ private struct SceneBackdropState: Equatable {
     let clip: SIMD4<Float>
     let clip2: SIMD4<Float>
     let panels: CGFloat
-    let bounds: Bool
     let terrain: Double
 }
 
@@ -347,10 +346,10 @@ private struct SceneBackdropState: Equatable {
         _ = editing.previewTicket
         _ = editing.presentedPreview?.generation
         _ = editing.selection
+        _ = editing.schematicExpansion
         _ = session.scenePlayer.revision
         _ = session.sceneEnvironment
         _ = session.sceneRightPanelWidth
-        _ = session.showsBounds
         _ = session.clipPlanes
         _ = session.progress
         _ = session.camera
@@ -429,7 +428,7 @@ private struct SceneBackdropState: Equatable {
                 presentationBuffer: editing.presentedPreview?.render.map { ObjectIdentifier($0.mask.buffer) },
                 player: session.scenePlayer.revision, camera: session.cameraPresentation, pixels: SIMD2(texture.width, texture.height),
                 options: session.sceneViewOptions, environment: session.sceneEnvironment, clip: planes.0, clip2: planes.1,
-                panels: session.sceneRightPanelWidth, bounds: session.showsBounds, terrain: session.progress)
+                panels: session.sceneRightPanelWidth, terrain: session.progress)
             guard state != backdropState else {
                 presentationID = nil
                 return nil
@@ -492,20 +491,22 @@ private struct SceneBackdropState: Equatable {
 
     func sceneFrame(texture: any MTLTexture, drawable: (any CAMetalDrawable)? = nil, camera: CameraSnapshot) -> DrawableFrame {
         let painting = session.selectedPointerTool == .paint && session.editing?.usesTerrainBrush != true
-        let ghost = session.editing?.isStamping == true || session.editing?.preview?.isPlacement == true
         let brush = painting && session.editing?.presentedPreview?.render != nil ? nil : brushCursor
         let planes = session.clipPlanes
         let options = session.sceneViewOptions
         let buildPlane = session.canOrbitScene ? session.editing?.buildingBounds : nil
+        let structureBounds =
+            session.isIsolatedWorkspace || session.editing?.structure != nil
+            ? session.editing?.historyInspection?.bounds ?? session.editing?.documentBounds : nil
         let guides =
-            options.chunkColumns || options.sectionGrid || buildPlane != nil
+            options.chunkColumns || options.sectionGrid || buildPlane != nil || structureBounds != nil
             ? GuideLines(
                 chunks: options.chunkColumns, sections: options.sectionGrid, height: session.heightRange, buildPlane: buildPlane,
-                planeY: session.editing?.buildPlaneY) : nil
+                planeY: session.editing?.buildPlaneY, structureBounds: structureBounds, expansion: session.editing?.schematicExpansion) : nil
         var frame = DrawableFrame(
             texture: texture, drawable: drawable, camera: camera,
             selection: session.canPickScene && brush == nil && !selectionHandles.isDragging ? session.editing?.overlay : nil,
-            preview: session.editing?.presentedPreview?.render, bounds: session.showsBounds && !ghost && !painting ? session.editing?.documentBounds : nil,
+            preview: session.editing?.presentedPreview?.render,
             hover: !painting && session.editing?.isStamping != true && !transforming && brush == nil && session.cursorMode && session.inspection.shape == nil
                 ? session.hoverBox : nil, brush: brush, auras: brush == nil ? entityAuras : [], pending: pendingSelection, guides: guides, view: options,
             clip: planes.0, clip2: planes.1,
@@ -519,7 +520,7 @@ private struct SceneBackdropState: Equatable {
             frame.showsPendingEdits = false
             frame.preview = history.render
             frame.selection = nil
-            frame.bounds = history.bounds
+            frame.bounds = structureBounds == nil ? history.bounds : nil
         }
         if let editing = session.editing, let rotation = trackpadRotation.rotation(in: editing), let preview = trackpadRotation.preview {
             frame.preview = preview

@@ -299,7 +299,6 @@ import Voxel
                 add(title, to: menu, checked: session.viewOptions[keyPath: path]) { session.viewOptions[keyPath: path].toggle() }
             }
         }
-        if session.editing?.structure != nil { add("Structure bounds", to: menu, checked: session.showsBounds) { session.showsBounds.toggle() } }
     }
 
     private func resources(_ menu: NSMenu) {
