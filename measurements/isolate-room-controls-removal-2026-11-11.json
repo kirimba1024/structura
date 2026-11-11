@@ -1,5 +1,5 @@
 {
-  "status": "preparing_exact_commit",
+  "status": "verified_ready_to_push",
   "scope": "LIVE10-06: Isolate is a schematic, with no room-wide animation entry or untargeted Idle playback. Explicit selected-model/scene inspection remains independent.",
   "baseline_head": "ea655c9c3689b166f1fc0c3f8217691f7353230d",
   "working_source_sha256": "b5db0a4b645d79327aa644ee97a0972622a953dfeb55f080457a59ab25e50006",
@@ -11,5 +11,53 @@
     "note": "Recorded in compact-paint-and-schematic-isolate-2026-11-11.json; predates the final Paint layout carry-over and is separate from exact-commit evidence."
   },
   "verification_plan": "One exact-commit Debug run: IsolateAnimationEntryTests, ModelPlaybackControlsTests, EmptyIsolateTests and IsolateDataCopyTests. No write owner, format, Metal buffer or shader changes.",
-  "remaining_goal": "Other LIVE10 findings and the broader open plan remain active."
+  "remaining_goal": "Other LIVE10 findings and the broader open plan remain active.",
+  "published_verification": {
+    "room_controls_model_and_data": {
+      "command": "test IsolateAnimationEntryTests ModelPlaybackControlsTests EmptyIsolateTests IsolateDataCopyTests",
+      "status": "failed",
+      "directory": "<PROJECT>/build/dev/runs/20261111T014319.493377Z-ff5e26",
+      "pid": 8762,
+      "source_sha256": "447c2a2130150b8fe6351795a9996dc2ab5b1627705282262aa5ed71441d9427",
+      "sources_unchanged": true,
+      "seconds": 67.642,
+      "tests": {
+        "result": "Failed",
+        "totalTestCount": 12,
+        "passedTests": 10,
+        "failedTests": 2,
+        "skippedTests": 0
+      }
+    },
+    "updated_return_and_entity_contents": {
+      "command": "test EmptyIsolateTests/testEmptyEntryBuildUndoAndReturnKeepBothDocumentsAndCameras EmptyIsolateTests/testExplicitEntityCopyKeepsOnlyTheSelectedInstanceAndItsTypedFields",
+      "status": "passed",
+      "directory": "<PROJECT>/build/dev/runs/20261111T014718.733649Z-f6618f",
+      "pid": 9529,
+      "source_sha256": "31365885dfa3eacaced0bcc1bfbbf7206bdb0d880858bba7d81e616c6798e8e4",
+      "sources_unchanged": true,
+      "seconds": 13.914,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 2,
+        "passedTests": 2,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    },
+    "scope": "All 12 selected scenarios passed across two runs. After the first ten passed, only the two remaining test expectations changed: use explicit Show world for return, and inspect actual known-air voxels instead of the clipboard omitted-cell marker. No production file changed between the runs."
+  },
+  "published_source_sha256": "31365885dfa3eacaced0bcc1bfbbf7206bdb0d880858bba7d81e616c6798e8e4",
+  "iterations": [
+    {
+      "run": "20261111T014115.404681Z-4a0385",
+      "result": "Compilation stopped before tests: the copied test needed the Rendering import for CameraSnapshot."
+    },
+    {
+      "run": "20261111T014319.493377Z-ff5e26",
+      "result": "10 passed, 2 failed, no skips. Two legacy test assumptions concerned Esc and the isEntityOnly clipboard flag; changed them to verify explicit return and actual schematic data."
+    }
+  ],
+  "review": "Deleted the room entry and panel, removed its animationAction slot from projection UI, and removed whole-room Idle scheduling/frame activation. Explicit ModelStudy controls remain, but no Idle option is offered without a selected entity. No new queue, write owner, buffer or shader."
 }

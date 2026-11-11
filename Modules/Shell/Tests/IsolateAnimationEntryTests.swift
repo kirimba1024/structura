@@ -6,6 +6,7 @@ import Formats
 import MapsCore
 import Meshing
 import PixelUI
+import Rendering
 import SwiftUI
 import WorldModel
 import XCTest
