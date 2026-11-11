@@ -69,6 +69,14 @@ import XCTest
         await fixture.session.shutdown()
     }
 
+    func testOpenFailureDoesNotClassifyArbitraryDiagnosticText() {
+        for detail in ["NBT root must be a compound", "Unsupported structure format", "Truncated binary data at byte 12", "Trailing NBT bytes"] {
+            let failure = DocumentOpenFailure(name: "broken.nbt", error: WorldError.invalid(detail), retry: {})
+            XCTAssertEqual(failure.message, detail)
+            XCTAssertEqual(failure.details, detail)
+        }
+    }
+
     func testFailedFirstOpenShowsItsReasonAndRetryReopensTheSameFile() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -77,6 +85,7 @@ import XCTest
         let invalidFiles = [
             (Data([0]), "NBT root must be a compound", "readable Minecraft data"),
             (Data([10]), "Truncated binary data", "incomplete or damaged"),
+            (try NBTWriter.encode(.compound([:])) + Data([0]), "Trailing NBT bytes", "incomplete or damaged"),
             (try NBTWriter.encode(.compound(["DataVersion": .int(3955)])), "Unsupported structure format", "not a supported Minecraft structure"),
         ]
         for (bytes, reason, explanation) in invalidFiles {

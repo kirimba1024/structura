@@ -128,10 +128,18 @@ package struct WorldLocation: Sendable {
 
 package enum WorldError: Error, LocalizedError, Sendable {
     case invalid(String)
+    case invalidNBTRoot
+    case unsupportedStructureFormat
+    case truncatedBinaryData(offset: Int)
+    case trailingNBTBytes
     case notGenerated
     package var errorDescription: String? {
         switch self {
         case .invalid(let message): message
+        case .invalidNBTRoot: "NBT root must be a compound"
+        case .unsupportedStructureFormat: "Unsupported structure format"
+        case .truncatedBinaryData(let offset): "Truncated binary data at byte \(offset)"
+        case .trailingNBTBytes: "Trailing NBT bytes"
         case .notGenerated: "Chunk is not fully generated"
         }
     }

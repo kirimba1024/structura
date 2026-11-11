@@ -36,28 +36,32 @@ import WorldModel
         }
     }
 
+    private struct FileOperation {
+        let id: UUID?
+        let kind: FileKind
+        let task: Task<Void, Never>
+    }
+
     package private(set) var active: Active?
-    package private(set) var fileBusy = false
+    package var fileBusy: Bool { file != nil }
     package private(set) var retired = false
     private let document: WorldDocument
     package weak var issues: (any IssueSink)?
     private var action: Task<Void, Never>?
     private var actionID: UUID?
     private var changeResult: ChangeResult?
-    private var fileID: UUID?
-    private var file: Task<Void, Never>?
-    private var fileKind: FileKind?
+    private var file: FileOperation?
     private var saves = 0
     private var saveWaiters: [CheckedContinuation<Void, Never>] = []
 
     package init(document: WorldDocument) { self.document = document }
 
-    package var diagnosticID: String? { (active?.id ?? actionID ?? fileID)?.uuidString }
+    package var diagnosticID: String? { (active?.id ?? actionID ?? file?.id)?.uuidString }
 
     package var busy: Bool { active != nil || retired }
     package var preparing: Bool { active?.kind == .preparation }
-    package var preparingFile: Bool { fileBusy && fileKind == .preparation }
-    package var hasAcceptedWrites: Bool { fileBusy && fileKind == .write || saves > 0 }
+    package var preparingFile: Bool { file?.kind == .preparation }
+    package var hasAcceptedWrites: Bool { file?.kind == .write || saves > 0 }
 
     package func beginSave() { saves += 1 }
 
@@ -70,7 +74,7 @@ import WorldModel
     }
 
     package func waitForAcceptedWrites() async {
-        if fileKind == .write { await file?.value }
+        if file?.kind == .write { await file?.task.value }
         if saves > 0 { await withCheckedContinuation { saveWaiters.append($0) } }
     }
 
@@ -80,7 +84,7 @@ import WorldModel
         completed: @escaping @MainActor (Result<Value, Error>) async -> Void
     ) {
         guard !busy else { return }
-        let precedingWrite = kind == .change && fileKind == .write ? file : nil
+        let precedingWrite = kind == .change && file?.kind == .write ? file?.task : nil
         let id = UUID()
         active = Active(id: id, kind: kind)
         actionID = id
@@ -119,18 +123,13 @@ import WorldModel
     ) {
         let preceding = afterChange && kind == .write && active?.kind == .change ? changeResult : nil
         guard !retired, !fileBusy, !busy || preceding != nil else { return }
-        fileBusy = true
-        fileID = diagnostics ? UUID() : nil
-        fileKind = kind
+        let id = diagnostics ? UUID() : nil
         let activity = issues?.beginActivity(command: command, screen: screen, revision: revision)
         let issues = issues
-        file = Task {
+        let task = Task {
             defer {
                 issues?.endActivity(activity)
-                fileBusy = false
                 file = nil
-                fileID = nil
-                fileKind = nil
             }
             do {
                 if let preceding {
@@ -144,11 +143,12 @@ import WorldModel
                 if !retired { completed(nil) }
             } catch { if !retired { completed(error) } }
         }
+        file = FileOperation(id: id, kind: kind, task: task)
     }
 
     package func cancelPreparation() {
         if preparing { action?.cancel() }
-        if preparingFile { file?.cancel() }
+        if preparingFile { file?.task.cancel() }
     }
 
     package func cancelHistory() -> UUID? {
@@ -169,14 +169,14 @@ import WorldModel
     }
 
     package func waitForDataChange() async {
-        await file?.value
+        await file?.task.value
         await waitForAction()
     }
 
     package func settle() async {
         if let active { _ = await cancel(active.id) }
         await waitForAction()
-        await file?.value
+        await file?.task.value
     }
 
     package func settleAcceptedChanges() async {
@@ -189,6 +189,6 @@ import WorldModel
     package func retire() {
         retired = true
         action?.cancel()
-        if preparingFile { file?.cancel() }
+        if preparingFile { file?.task.cancel() }
     }
 }

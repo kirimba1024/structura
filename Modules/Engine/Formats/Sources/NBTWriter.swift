@@ -9,7 +9,7 @@ package struct NBTWriter {
     private var littleEndian = false
 
     package static func encode(_ root: NBT, littleEndian: Bool = false) throws -> Data {
-        guard case .compound = root else { throw WorldError.invalid("NBT root must be a compound") }
+        guard case .compound = root else { throw WorldError.invalidNBTRoot }
         var writer = Self()
         writer.littleEndian = littleEndian
         writer.bytes.append(10)

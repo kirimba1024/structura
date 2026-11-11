@@ -18,7 +18,7 @@
 
 Сначала открытые отказы данных и ввода из [замечаний живого редактора 10.11](research/2026-11-10-live-editor-fixes.md); остальные UI-замечания входят в связанные этапы UX11.
 
-**AUD11 — остатки:** [09–11](research/2026-10-26-code-readability.md#audit-2026-11-11) — замеры и локальное повторное использование; [33–34](research/2026-10-26-code-readability.md#audit-2026-11-11-predictability) — типизированные ошибки и состояние открытия. [21–25](decisions/0551-export-ownership-and-new-batch-outputs.md) и [26–32](decisions/0552-shared-validated-inputs-and-independent-tools.md) закрыты; результаты — в исходном аудите. Горячие циклы проверяются по конкретному сценарию.
+**AUD11 — остатки:** [09–11](research/2026-10-26-code-readability.md#audit-2026-11-11) — замеры и локальное повторное использование; [34](research/2026-10-26-code-readability.md#audit-2026-11-11-predictability) — состояние открытия. [21–25](decisions/0551-export-ownership-and-new-batch-outputs.md) и [26–32](decisions/0552-shared-validated-inputs-and-independent-tools.md) и [33](decisions/0556-typed-open-failures-and-file-operation-state.md) закрыты; результаты — в исходном аудите. Горячие циклы проверяются по конкретному сценарию.
 
 **Результаты 11.11:** [RegionEdit/NBT/lifetime/растения/локальные карты](../measurements/reliability-semantics-maps-final-2026-11-11.json), [экспорт/batch/поиск](../measurements/export-search-batch-2026-11-11.json), [Jigsaw/коллекция/фрагменты/общий NBT/инвентарь/сущности](../measurements/validated-inputs-tools-2026-11-11.json) приняты в своих границах. Последний блок: 154 пакетных и 120 hosted Debug/ASan, один opt-in Release-замер не запускался. CLEAN03 целиком остаётся в работе.
 

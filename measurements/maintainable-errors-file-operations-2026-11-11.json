@@ -1,0 +1,324 @@
+{
+  "task": "Typed open failures and one file-operation state",
+  "base_head": "c10b9a0972e8fe19d138d7cebcdc25d8f559d54d",
+  "status": "passed: 29 targeted Debug/ASan tests and quick checks",
+  "source_sha256": {
+    "Modules/Engine/WorldModel/Sources/WorldData.swift": "0f0ce6a0b59f8f53535cd9591afa8935a14139cc8bd11aabde799fd241eee376",
+    "Modules/Engine/Formats/Sources/BinaryInput.swift": "c0a8f73dfeefe4bb91490202be80e50e461964a28e38dae15d62e058230e0b2c",
+    "Modules/Engine/Formats/Sources/NBTReader.swift": "6e298ba48469b0810dbfeb9d36ea36dbe39c40d5caf46d9e91f500c3dc664fb4",
+    "Modules/Engine/Formats/Sources/NBTWriter.swift": "a0f301ecb1bfa7f2286b20ab63198d892e886afaa1c216c5e1be5d27e7588c26",
+    "Modules/Engine/Formats/Sources/StructureFormat.swift": "a658d5fa2f643b31dd2b5b294319b094b7b27aacbb986111577ae864efa42e88",
+    "Modules/Engine/Formats/Tests/BinaryInputTests.swift": "676118571d18d7260bc90550a163eda59d2a6648e6f6d078dde65e3dfe35d58b",
+    "Modules/Engine/Formats/Tests/FormatFailureTests.swift": "e3a3668be13faa9749384b2be45c43c3280a29165016670e9466f391dba405e0",
+    "Modules/Features/Editing/Sources/EditingOperations.swift": "4f5cd4c66a3203fd525e5907a14d81a7d94ab29ff3e9eb15001d65700d814725",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "724168dc6db07af824324107c86bc7491b9811efabd221050109d7c70fd06b47",
+    "Modules/Shell/Tests/UserConvenienceTests.swift": "f8253c40a8e9b2085c0685391d5ce1c7d08287de789ee160aaace2e62639bce6"
+  },
+  "own_patch_sha256": "7813d8963ea24ae2bc97748ae1458e872f3bfe06824782c6ab800f608514e22a",
+  "scope": [
+    "Typed WorldError reasons preserve existing diagnostics",
+    "One FileOperation preserves cancellation, publication and accepted-write lifetime"
+  ],
+  "limits": [
+    "No performance claim",
+    "No GPU or successful decode loops changed",
+    "Unrelated working-tree edits are preserved"
+  ],
+  "checks": [
+    {
+      "command": "test BinaryInputTests FormatFailureTests NBTStructureReaderTests NBTListRecordsTests OperationLifecycleTests UserConvenienceTests/testOpenFailureDoesNotClassifyArbitraryDiagnosticText UserConvenienceTests/testFailedFirstOpenShowsItsReasonAndRetryReopensTheSameFile UserConvenienceTests/testOpeningFailurePreservesTheCurrentDocumentAndCanBeDismissed ApplicationExitTests/testQuitWaitsForADirectAcceptedSave --asan",
+      "pid": 36902,
+      "status": "failed",
+      "source_sha256": "76b98b659072603ab3965dc36f0c43d8e1ba37a4960718ff78bd7739bd996881",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/FileIO/Tests/BoundedFileTests.swift"
+      ],
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 36916,
+          "status": "passed",
+          "seconds": 139.848,
+          "passedTests": 15,
+          "failedTests": 0
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 86.69,
+          "exit_code": 65,
+          "reason": "Nested private @Observable Expressions cannot be referenced by its generated extension; no hosted tests ran."
+        }
+      ],
+      "retention": "20261111T135026.925324Z-95179c was pruned by the shared runner. Compact results were retained from tool output; no source copies were recreated."
+    },
+    {
+      "command": "test BinaryInputTests FormatFailureTests NBTStructureReaderTests NBTListRecordsTests OperationLifecycleTests UserConvenienceTests/testOpenFailureDoesNotClassifyArbitraryDiagnosticText UserConvenienceTests/testFailedFirstOpenShowsItsReasonAndRetryReopensTheSameFile UserConvenienceTests/testOpeningFailurePreservesTheCurrentDocumentAndCanBeDismissed ApplicationExitTests/testQuitWaitsForADirectAcceptedSave --asan",
+      "pid": 42225,
+      "head": "c10b9a0972e8fe19d138d7cebcdc25d8f559d54d",
+      "status": "failed",
+      "source_sha256": "36a91b192420f560b3efa691b662335e8bf7f60ad477ae37b0a4f2434bfacb3e",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/WorldFiles/Tests/DeepNBTSaveTests.swift",
+        "Modules/Engine/WorldFiles/Tests/EmptyAnvilRegionTests.swift",
+        "Modules/Engine/WorldFiles/Tests/WorldInputBoundaryTests.swift"
+      ],
+      "seconds": 23.133,
+      "exit_code": 65,
+      "run_id": "20261111T135957.404178Z-90b35d",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.BinaryInputTests|FormatsTests\\.FormatFailureTests|FormatsTests\\.NBTListRecordsTests|FormatsTests\\.NBTStructureReaderTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 42235,
+          "status": "passed",
+          "seconds": 10.748,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261111T135957.404178Z-90b35d/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 224266424320,
+            "build_bytes": 15980343296,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T135957.404178Z-90b35d/debug-asan.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests/testQuitWaitsForADirectAcceptedSave",
+            "-only-testing:StructuraTests/OperationLifecycleTests",
+            "-only-testing:StructuraTests/UserConvenienceTests/testFailedFirstOpenShowsItsReasonAndRetryReopensTheSameFile",
+            "-only-testing:StructuraTests/UserConvenienceTests/testOpenFailureDoesNotClassifyArbitraryDiagnosticText",
+            "-only-testing:StructuraTests/UserConvenienceTests/testOpeningFailurePreservesTheCurrentDocumentAndCanBeDismissed",
+            "test"
+          ],
+          "pid": 42397,
+          "status": "failed",
+          "seconds": 12.05,
+          "exit_code": 65,
+          "log": "<PROJECT>/build/dev/runs/20261111T135957.404178Z-90b35d/tests.log",
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 224265920512,
+            "build_bytes": 15979896832,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "reason": "The unrelated UI test accessed arrowPosition on NSPopUpButton instead of NSPopUpButtonCell; no hosted tests ran."
+        }
+      ]
+    },
+    {
+      "command": "test OperationLifecycleTests UserConvenienceTests/testOpenFailureDoesNotClassifyArbitraryDiagnosticText UserConvenienceTests/testFailedFirstOpenShowsItsReasonAndRetryReopensTheSameFile UserConvenienceTests/testOpeningFailurePreservesTheCurrentDocumentAndCanBeDismissed ApplicationExitTests/testQuitWaitsForADirectAcceptedSave --asan",
+      "pid": 43006,
+      "head": "c10b9a0972e8fe19d138d7cebcdc25d8f559d54d",
+      "status": "passed",
+      "source_sha256": "9726611b76e0945b9d0717c0f5d5a6fcea8d71bf1c37ff055e01990dc4e0f7af",
+      "sources_unchanged": true,
+      "seconds": 64.823,
+      "exit_code": 0,
+      "run_id": "20261111T140241.381820Z-3011b5",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T140241.381820Z-3011b5/debug-asan.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests/testQuitWaitsForADirectAcceptedSave",
+            "-only-testing:StructuraTests/OperationLifecycleTests",
+            "-only-testing:StructuraTests/UserConvenienceTests/testFailedFirstOpenShowsItsReasonAndRetryReopensTheSameFile",
+            "-only-testing:StructuraTests/UserConvenienceTests/testOpenFailureDoesNotClassifyArbitraryDiagnosticText",
+            "-only-testing:StructuraTests/UserConvenienceTests/testOpeningFailurePreservesTheCurrentDocumentAndCanBeDismissed",
+            "test"
+          ],
+          "pid": 43019,
+          "status": "passed",
+          "seconds": 64.348,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261111T140241.381820Z-3011b5/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 224264482816,
+            "build_bytes": 15980863488,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 44674,
+      "head": "c10b9a0972e8fe19d138d7cebcdc25d8f559d54d",
+      "status": "passed",
+      "source_sha256": "9726611b76e0945b9d0717c0f5d5a6fcea8d71bf1c37ff055e01990dc4e0f7af",
+      "sources_unchanged": true,
+      "seconds": 31.189,
+      "exit_code": 0,
+      "run_id": "20261111T140740.417868Z-bff68f",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 44684,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "seconds": 0.039,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261111T140740.417868Z-bff68f/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "pid": 44688,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "seconds": 1.951,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261111T140740.417868Z-bff68f/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "pid": 44797,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "seconds": 6.957,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261111T140740.417868Z-bff68f/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "pid": 44805,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "seconds": 0.143,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261111T140740.417868Z-bff68f/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "pid": 44807,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "seconds": 21.897,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261111T140740.417868Z-bff68f/tool-tests.log"
+        }
+      ]
+    }
+  ],
+  "supporting_test_fix": {
+    "path": "Modules/Shell/Tests/ReplacementFormInterfaceTests.swift",
+    "change": "Nested @Observable Expressions access changed from private to fileprivate so its generated extension compiles; read arrowPosition from the required NSPopUpButtonCell, preserving the visible-arrow assertion",
+    "source_sha256": "5cca39456e97ffd009282922bf6950ffaee4daa69290dfef54e64a9abbc2491e",
+    "ownership": "Pre-existing untracked test; preserve the rest of its contents and do not stage the other task"
+  },
+  "retry_reason": "Hosted test bundle could not compile the pre-existing nested private @Observable helper. One unrelated BoundedFileTests source also changed during the run; the ten files in this block stayed identical.",
+  "package_to_final_snapshot_changes": [
+    "Modules/Engine/WorldFiles/Tests/DeepNBTSaveTests.swift",
+    "Modules/Engine/WorldFiles/Tests/EmptyAnvilRegionTests.swift",
+    "Modules/Engine/WorldFiles/Tests/WorldInputBoundaryTests.swift",
+    "Modules/Shell/Tests/ReplacementFormInterfaceTests.swift"
+  ],
+  "package_checks_reused": "15 package checks passed. Only unrelated tests changed before the final hosted snapshot; production and selected package tests remained identical.",
+  "unique_tests_passed": 29,
+  "own_source_snapshot_unchanged": true,
+  "final_hosted_snapshot_unchanged": true,
+  "performance": "No benchmark or speedup claim. Successful decode loops, data layout, GPU paths, worker quotas and task counts are unchanged."
+}

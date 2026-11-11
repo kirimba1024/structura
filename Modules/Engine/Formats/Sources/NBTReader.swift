@@ -10,16 +10,16 @@ package struct NBTReader {
     package init(_ data: Data, littleEndian: Bool = false) { input = BinaryInput(data, littleEndian: littleEndian) }
 
     package mutating func read() throws -> NBT {
-        guard try input.u8() == 10 else { throw WorldError.invalid("NBT root must be a compound") }
+        guard try input.u8() == 10 else { throw WorldError.invalidNBTRoot }
         _ = try input.string()
         let root = try payload(10, depth: 0)
-        guard input.remaining == 0 else { throw WorldError.invalid("Trailing NBT bytes") }
+        guard input.remaining == 0 else { throw WorldError.trailingNBTBytes }
         return root
     }
 
     mutating func readListRanges(at path: [String], check: @Sendable () throws -> Void) throws -> (payload: Range<Int>, records: [Range<Int>], type: UInt8)? {
         guard !path.isEmpty, path.count < NBTLimits.maximumDepth else { throw WorldError.invalid("Invalid NBT record path") }
-        guard try input.u8() == 10 else { throw WorldError.invalid("NBT root must be a compound") }
+        guard try input.u8() == 10 else { throw WorldError.invalidNBTRoot }
         _ = try input.string()
         var result: (payload: Range<Int>, records: [Range<Int>], type: UInt8)?
         var stack = [RecordCompound(path: path[...], depth: 0)]
@@ -64,7 +64,7 @@ package struct NBTReader {
                 result = (start..<input.offset, records, element)
             }
         }
-        guard input.remaining == 0 else { throw WorldError.invalid("Trailing NBT bytes") }
+        guard input.remaining == 0 else { throw WorldError.trailingNBTBytes }
         return result
     }
 
@@ -76,7 +76,7 @@ package struct NBTReader {
 
     package mutating func readStructure() throws -> (root: NBT, blocks: StructureBlocks?) {
         preserveUnnamed = true
-        guard try input.u8() == 10 else { throw WorldError.invalid("NBT root must be a compound") }
+        guard try input.u8() == 10 else { throw WorldError.invalidNBTRoot }
         _ = try input.string()
         var fields = NBTCompound()
         var unnamed: [NBT] = []
@@ -94,7 +94,7 @@ package struct NBTReader {
                 try insert(value, name: name, fields: &fields, unnamed: &unnamed)
             }
         }
-        guard input.remaining == 0 else { throw WorldError.invalid("Trailing NBT bytes") }
+        guard input.remaining == 0 else { throw WorldError.trailingNBTBytes }
         try finishUnnamed(fields: &fields, unnamed: unnamed)
         guard !preservedUnnamed || fields["Materials"]?.text == "Alpha" else {
             throw WorldError.invalid("Duplicate unnamed NBT fields are only supported in legacy Alpha schematics")

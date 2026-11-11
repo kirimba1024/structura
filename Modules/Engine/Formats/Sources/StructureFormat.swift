@@ -63,7 +63,7 @@ package enum StructureFormat {
         if schematic["Version"] != nil { return try sponge(schematic, sourceDataVersion: sourceDataVersion) }
         let version = try dataVersion(root, declared: sourceDataVersion)
         let dimensions = root["size"]?.items.compactMap(\.integer) ?? []
-        guard dimensions.count == 3 else { throw WorldError.invalid("Unsupported structure format") }
+        guard dimensions.count == 3 else { throw WorldError.unsupportedStructureFormat }
         let size3 = SIMD3(dimensions[0], dimensions[1], dimensions[2])
         let count = try volume(size3)
         let entries: [NBT]

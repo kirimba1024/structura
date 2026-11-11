@@ -14,7 +14,7 @@ package struct BinaryInput {
     }
 
     package mutating func take(_ count: Int) throws -> ArraySlice<UInt8> {
-        guard count >= 0, count <= remaining else { throw WorldError.invalid("Truncated binary data at byte \(offset)") }
+        guard count >= 0, count <= remaining else { throw WorldError.truncatedBinaryData(offset: offset) }
         defer { offset += count }
         return bytes[offset..<(offset + count)]
     }

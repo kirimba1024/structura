@@ -81,16 +81,13 @@ struct DocumentOpenFailure {
             switch error {
             case .notGenerated:
                 message = "The starting area has not finished generating. Open it in Minecraft, let it finish, then try again."
-            case .invalid(let reason):
-                switch reason {
-                case "NBT root must be a compound":
-                    message = "This file does not contain readable Minecraft data. Check its format or choose another copy."
-                case "Unsupported structure format":
-                    message = "This file is not a supported Minecraft structure. Check its format or choose another file."
-                case _ where reason.hasPrefix("Truncated binary data"), "Trailing NBT bytes":
-                    message = "The Minecraft data in this file is incomplete or damaged. Try another copy."
-                default: message = reason
-                }
+            case .invalidNBTRoot:
+                message = "This file does not contain readable Minecraft data. Check its format or choose another copy."
+            case .unsupportedStructureFormat:
+                message = "This file is not a supported Minecraft structure. Check its format or choose another file."
+            case .truncatedBinaryData, .trailingNBTBytes:
+                message = "The Minecraft data in this file is incomplete or damaged. Try another copy."
+            case .invalid(let reason): message = reason
             }
         } else {
             message = details

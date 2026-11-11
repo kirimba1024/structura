@@ -1,5 +1,6 @@
 import Formats
 import Foundation
+import WorldModel
 import XCTest
 
 final class BinaryInputTests: XCTestCase {
@@ -34,6 +35,8 @@ final class BinaryInputTests: XCTestCase {
                     var input = BinaryInput(Data(repeating: 0xff, count: available + 1), littleEndian: little)
                     _ = try input.take(1)
                     XCTAssertThrowsError(try read(&input)) {
+                        guard case WorldError.truncatedBinaryData(let offset) = $0 else { return XCTFail("Unexpected error: \($0)") }
+                        XCTAssertEqual(offset, 1)
                         XCTAssertEqual($0.localizedDescription, "Truncated binary data at byte 1")
                     }
                     XCTAssertEqual(input.offset, 1)
