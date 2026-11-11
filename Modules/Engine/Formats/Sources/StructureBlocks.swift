@@ -5,6 +5,7 @@ package struct StructureBlocks: Sendable {
     package var positions: [Int32] = []
     package var states: [Int32] = []
     package var extras: [Int: NBTCompound] = [:]
+    package let emptyListType: UInt8
     package var count: Int { states.count }
 
     package func position(_ index: Int) -> BlockPosition {
@@ -17,9 +18,10 @@ package struct StructureBlocks: Sendable {
         fields["state"] = .int(states[index])
         return .compound(fields)
     }
-    package init(positions: [Int32] = [], states: [Int32] = [], extras: [Int: NBTCompound] = [:]) {
+    package init(positions: [Int32] = [], states: [Int32] = [], extras: [Int: NBTCompound] = [:], emptyListType: UInt8 = 10) {
         self.positions = positions
         self.states = states
         self.extras = extras
+        self.emptyListType = emptyListType
     }
 }

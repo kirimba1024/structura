@@ -149,7 +149,9 @@ import XCTest
         outline.selectRowIndexes(IndexSet(integer: 6002), byExtendingSelection: false)
         try await wait(host) { values.input.field?.row.path == [.key("ZAfter")] }
         let fields = NBTFieldSession(worker: values.worker)
-        await fields.refresh(values.text, expanded: [], search: "")
+        await fields.refresh(values.text, search: "")
+        XCTAssertTrue(fields.rows.isEmpty)
+        XCTAssertEqual(fields.root?["ALarge"]?.items.count, 6001)
         values.input.field?.draft = "9007199254740994"
         let updated = try await values.input.replacing(XCTUnwrap(values.input.field), using: fields, player: false)
         values.text = try XCTUnwrap(updated)
@@ -200,7 +202,7 @@ import XCTest
     func testAcceptingTheVisibleFieldKeepsOtherValuesAndTypes() async throws {
         let values = TreeValues()
         let fields = NBTFieldSession(worker: values.worker)
-        await fields.refresh(values.text, expanded: [], search: "")
+        await fields.refresh(values.text, search: "")
         try values.choose("Health", inline: true)
         try values.choose("Air")
         try values.choose("Health", inline: true)
@@ -251,7 +253,7 @@ import XCTest
         let text = try SNBT.encode(.compound(["Entities": .list(type: 10, [entity])]))
         let fields = NBTFieldSession(worker: WorkPool(name: "NBT field save", count: 1))
         let input = NBTTreeInput()
-        await fields.refresh(text, expanded: [], search: "")
+        await fields.refresh(text, search: "")
         for key in ["Health", "Air", "Health"] {
             let path: [NBTPath.Component] = [.key("Entities"), .index(0), .key(key)]
             let value = try XCTUnwrap(entity[key])
@@ -284,7 +286,7 @@ import XCTest
         for change in 0..<4 {
             let values = TreeValues()
             let fields = NBTFieldSession(worker: values.worker)
-            await fields.refresh(values.text, expanded: [], search: "")
+            await fields.refresh(values.text, search: "")
             try values.choose("Health", inline: true)
             values.input.field?.draft = "7"
             let gate = DispatchSemaphore(value: 0)
@@ -320,7 +322,7 @@ import XCTest
     func testAcceptanceDoesNotConsumeInputTypedBeforeTheTaskStarts() async throws {
         let values = TreeValues()
         let fields = NBTFieldSession(worker: values.worker)
-        await fields.refresh(values.text, expanded: [], search: "")
+        await fields.refresh(values.text, search: "")
         try values.choose("Health", inline: true)
         values.input.field?.draft = "7"
         let captured = try XCTUnwrap(values.input.field)

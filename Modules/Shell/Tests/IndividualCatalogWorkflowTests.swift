@@ -1,4 +1,5 @@
 import Assets
+import DataEditing
 import Document
 import Editing
 import Formats
@@ -10,6 +11,83 @@ import XCTest
 @testable import Shell
 
 @MainActor final class IndividualCatalogWorkflowTests: XCTestCase {
+    func testTemplateDirtyPreviewAndSnapshotsCompareExactTextBytes() throws {
+        let value = IndividualTemplate(kind: .item, state: .air, text: "{Foreign:'\u{e9}'}", dataVersion: 3955)
+        let draft = IndividualDraft(value: value, source: "Fixture", name: "Item", identifier: "minecraft:diamond")
+        draft.acceptPreview(value)
+        XCTAssertFalse(draft.isModified)
+        XCTAssertTrue(draft.previewIsCurrent)
+        draft.value.text = "{Foreign:'e\u{301}'}"
+        XCTAssertEqual(draft.value.text, value.text)
+        XCTAssertTrue(draft.isModified)
+        XCTAssertFalse(draft.previewIsCurrent)
+        XCTAssertFalse(draft.matches(value))
+        draft.acceptPreview(draft.value)
+        XCTAssertTrue(draft.previewIsCurrent)
+        XCTAssertTrue(draft.isModified)
+    }
+
+    func testUnicodeOnlyNewInputRejectsLateSuccessAndErrorAndPlacesItsExactTypedCopy() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let bytes = try Data(contentsOf: fixture.file)
+        session.openTemplateFields()
+        let individual = session.individual
+        individual.choose("minecraft:diamond", kind: .item, in: session)
+        await individual.waitUntilIdle()
+        let draft = try XCTUnwrap(individual.draft)
+        guard case .compound(var fields) = try SNBT.decode(draft.value.text) else { return XCTFail("Item template") }
+        fields["Foreign"] = .string("\u{e9}")
+        fields["ForeignEmpty"] = .list(type: 4, [])
+        let root = NBT.compound(fields)
+        let original = IndividualTemplate(kind: .item, state: .air, text: try SNBT.encode(root), dataVersion: 3955, baseline: root)
+        for invalidQuantity in [false, true] {
+            draft.value = original
+            draft.count = IndividualCountInput()
+            if invalidQuantity { draft.count.edit("invalid") }
+            draft.clearPreview()
+            let issueCount = session.issues.issues.count
+            let release = DispatchSemaphore(value: 0)
+            defer { release.signal() }
+            let held = try await holdFiles(editing, release: release)
+            individual.refresh(in: session)
+            try await waitForQueuedWork(editing.files, 2)
+            draft.value.text = original.text.replacingOccurrences(of: "\u{e9}", with: "e\u{301}")
+            XCTAssertEqual(draft.value.text, original.text)
+            XCTAssertFalse(draft.matches(original))
+            release.signal()
+            try await held.value
+            await individual.waitUntilIdle()
+            XCTAssertEqual(NBTString(try SNBT.decode(draft.value.text)["Foreign"]?.text ?? ""), NBTString("e\u{301}"))
+            XCTAssertFalse(draft.previewIsCurrent)
+            XCTAssertNil(draft.failure)
+            XCTAssertEqual(session.issues.issues.count, issueCount)
+        }
+        draft.count = IndividualCountInput()
+        individual.refresh(in: session)
+        await individual.waitUntilIdle()
+        XCTAssertTrue(draft.previewIsCurrent)
+        individual.place(in: session)
+        await individual.waitUntilIdle()
+        let copied = try XCTUnwrap(editing.placement.stamp?.clipboard.entities?.first)
+        XCTAssertEqual(NBTString(copied["Foreign"]?.text ?? ""), NBTString("e\u{301}"))
+        XCTAssertEqual(copied["ForeignEmpty"], .list(type: 4, []))
+        editing.setApplyImmediately(false)
+        try editing.stamp(at: .init(x: 10, y: 1, z: 3))
+        await editing.previewWork.wait()
+        editing.apply()
+        await editing.waitForAction()
+        XCTAssertTrue(editing.hasUnsavedChanges)
+        editing.undo()
+        await editing.waitForAction()
+        XCTAssertFalse(editing.hasUnsavedChanges)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        await session.shutdown()
+    }
+
     func testTemplateValidationAndPlacementUseCurrentResourcesWithoutLosingTheInput() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

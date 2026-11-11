@@ -76,7 +76,7 @@ import XCTest
         XCTAssertEqual(appearance.paths, [path + [.key("color")]])
         XCTAssertEqual(sections.first { $0.title == "Text & books" }?.paths, [path + [.key("Name")], path + [.key("Lore")]])
         let fields = NBTFieldSession(worker: WorkPool(name: "Legacy item fields", count: 1))
-        await fields.refresh(source, expanded: [], search: "", paths: appearance.paths)
+        await fields.refresh(source, search: "color", paths: appearance.paths)
         XCTAssertEqual(fields.rows.map(\.label), ["color"])
         let updated = try await fields.replacing(source, at: appearance.paths[0], with: "45", player: false)
         XCTAssertEqual(try SNBT.decode(updated), try NBTPath(components: appearance.paths[0]).replacing(in: root, with: .int(45)))
@@ -95,7 +95,7 @@ import XCTest
             XCTAssertEqual(trades.paths, paths)
             let fields = NBTFieldSession(worker: WorkPool(name: "NBT sections fixture", count: 1))
             let recipe: [NBTPath.Component] = paths[0] + [.key("Recipes"), .index(0)]
-            await fields.refresh(source, expanded: Set(paths + [paths[0] + [.key("Recipes")], recipe]), search: "", paths: paths)
+            await fields.refresh(source, search: "maxUses", paths: paths)
             XCTAssertTrue(fields.rows.contains { $0.label == "maxUses" })
             XCTAssertFalse(fields.rows.contains { $0.label == "CustomNumber" || $0.label == "equipment" || $0.label == "ArmorItems" })
             let updated = try await fields.replacing(source, at: recipe + [.key("maxUses")], with: "24", player: false)

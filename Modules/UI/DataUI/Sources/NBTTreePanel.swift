@@ -52,7 +52,7 @@ package struct NBTTreePanel: View {
             }
         }
         .task(id: Request(text: NBTString(text), search: input.search, paths: paths)) {
-            await fields.refresh(text, expanded: [], search: input.search, paths: paths)
+            await fields.refresh(text, search: input.search, paths: paths)
             guard !Task.isCancelled else { return }
             updateSelection()
         }

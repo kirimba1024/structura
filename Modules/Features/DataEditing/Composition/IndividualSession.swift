@@ -32,15 +32,17 @@ enum IndividualPlacementTarget { case current, world, structure }
     private var previewedText: String?
     private var previewedState: BlockState?
     var isModified: Bool {
-        value.text != initialText || value.state != initialState || count.hasChanges || inventory.hasChanges || properties.hasChanges || tree.hasChanges
+        !value.text.utf8.elementsEqual(initialText.utf8) || value.state != initialState || count.hasChanges || inventory.hasChanges || properties.hasChanges
+            || tree.hasChanges
     }
     var previewIsCurrent: Bool {
-        previewedText == value.text && previewedState == value.state && !count.hasChanges && !inventory.hasChanges && !properties.hasChanges && !tree.hasChanges
+        previewedText?.utf8.elementsEqual(value.text.utf8) == true && previewedState == value.state && !count.hasChanges && !inventory.hasChanges
+            && !properties.hasChanges && !tree.hasChanges
     }
     var previewStatus: String {
         previewIsCurrent ? "Template · Preview up to date" : previewedText == nil ? "Template · No preview yet" : "Template · Preview needs updating"
     }
-    func matches(_ snapshot: IndividualTemplate) -> Bool { value.text == snapshot.text && value.state == snapshot.state }
+    func matches(_ snapshot: IndividualTemplate) -> Bool { value.text.utf8.elementsEqual(snapshot.text.utf8) && value.state == snapshot.state }
     func clearPreview() {
         previewedText = nil
         previewedState = nil

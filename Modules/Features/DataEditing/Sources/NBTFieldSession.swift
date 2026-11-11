@@ -20,19 +20,16 @@ import WorldModel
         self.roots = roots
     }
 
-    package func refresh(_ text: String, expanded: Set<[NBTPath.Component]>, search: String, paths: [[NBTPath.Component]]? = nil, allExpanded: Bool = false)
-        async
-    {
+    package func refresh(_ text: String, search: String, paths: [[NBTPath.Component]]? = nil) async {
         generation &+= 1
         let ticket = generation
         do {
             let root = try await roots.read(text, worker: worker)
-            let result = try await worker.runCancellable { check in
-                let rows =
-                    try search.isEmpty
-                    ? NBTOutline.rows(root, expanded: expanded, paths: paths, allExpanded: allExpanded, check: check)
-                    : NBTOutline.matches(root, text: search, paths: paths, check: check)
-                return rows
+            let result: [NBTRow]
+            if search.isEmpty {
+                result = []
+            } else {
+                result = try await worker.runCancellable { check in try NBTOutline.matches(root, text: search, paths: paths, check: check) }
             }
             guard generation == ticket, !Task.isCancelled, roots.source?.utf8.elementsEqual(text.utf8) == true else { return }
             rootID = roots.revision

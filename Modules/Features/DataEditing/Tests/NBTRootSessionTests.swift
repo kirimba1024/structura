@@ -43,7 +43,7 @@ import XCTest
                 XCTAssertEqual(grid.entries.count, key == "Items" ? 1 : 0)
                 XCTAssertEqual(grid.slots.count, 27)
                 await properties.refresh(text, dataVersion: 3955)
-                await fields.refresh(text, expanded: [], search: "")
+                await fields.refresh(text, search: "")
                 await sections.refresh(text, entities: false, worker: worker, roots: roots)
             }
             XCTAssertEqual(decodes.withLock { $0 }, 1)

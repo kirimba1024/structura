@@ -204,9 +204,18 @@ package struct StructureSource: Sendable {
                 originalBlocks[zip(p, offset).map { String($0 + $1) }.joined(separator: ",")] = block
             }
             if case .compound(var fields) = output {
+                let generatedBlocks = generated["blocks"]?.items ?? []
+                let emptyType: UInt8
+                if let blocks {
+                    emptyType = blocks.emptyListType
+                } else if case .list(let type, _)? = root["blocks"] {
+                    emptyType = type
+                } else {
+                    emptyType = 10
+                }
                 fields["blocks"] = .list(
-                    type: 10,
-                    (generated["blocks"]?.items ?? []).map { block in
+                    type: generatedBlocks.isEmpty ? emptyType : 10,
+                    generatedBlocks.map { block in
                         let key = block["pos"]?.items.compactMap(\.integer).map(String.init).joined(separator: ",") ?? ""
                         guard case .compound(var old)? = originalBlocks[key] else { return block }
                         old["nbt"] = nil

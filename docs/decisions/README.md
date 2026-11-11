@@ -559,3 +559,4 @@
 | 0560 | [Проверенный session.lock и порядок освобождения SaveLease](0560-save-lease-input-and-release-order.md) | реализовано; проверка — в \[отчёте\](../../measurements/save-lease-boundaries-2026-11-11.json). |
 | 0561 | [Цель данных, прямой инвентарь и ширина кистей](0561-selection-inventory-menus-and-brush-width.md) | выбранный охват принят после повторной проверки на неизменном снимке 0562. |
 | 0562 | [Формы операций и устойчивые команды контекста](0562-operation-forms-and-stable-context-actions.md) | код внесён; общая приёмка UI открыта из-за двух падений широких тестов ASan. |
+| 0563 | [Точный ввод шаблона и тип пустого blocks](0563-exact-template-input-and-empty-block-lists.md) | исправлено и проверено 11.11.2026; 39 пакетных и 27 hosted Debug/ASan. |

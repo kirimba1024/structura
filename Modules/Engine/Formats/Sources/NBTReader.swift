@@ -125,7 +125,7 @@ package struct NBTReader {
         let element = try input.u8()
         let count = try input.count(stride: 10, maximum: BlockClipboard.cellLimit)
         guard element <= 12, element == 10 || count == 0 else { throw WorldError.invalid("Structure blocks must be compounds") }
-        var blocks = StructureBlocks()
+        var blocks = StructureBlocks(emptyListType: element)
         blocks.positions.reserveCapacity(count * 3)
         blocks.states.reserveCapacity(count)
         for index in 0..<count {

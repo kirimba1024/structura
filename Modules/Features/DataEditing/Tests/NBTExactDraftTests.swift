@@ -30,9 +30,9 @@ import XCTest
 
     func testFieldsReparseExactInputAndKeepUnicodeOnlyEditsPending() async throws {
         let fields = NBTFieldSession(worker: WorkPool(name: "Exact NBT fields", count: 1))
-        await fields.refresh(composed, expanded: [], search: "")
+        await fields.refresh(composed, search: "")
         let previous = fields.rootID
-        await fields.refresh(decomposed, expanded: [], search: "")
+        await fields.refresh(decomposed, search: "")
         XCTAssertNotEqual(fields.rootID, previous)
         XCTAssertTrue(fields.root?["Foreign"]?.text?.utf8.elementsEqual("e\u{301}".utf8) == true)
         let tree = NBTTreeInput()

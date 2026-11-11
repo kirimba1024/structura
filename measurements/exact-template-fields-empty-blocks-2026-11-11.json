@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "date": "2026-11-11",
+  "scope": "AUD11-05 template UTF-8 identity, AUD11-40 native Fields preparation, AUD11-42 empty blocks list tags",
+  "status": "passed",
+  "implementation_base_commit": "d0e24c3da3a7d0141b6ab4838872c6dd546f18af",
+  "verified_source_sha256": "7adb740b7d27a1148a89877fb8dae55ccd9972b84c128dbb4231415a36ae8bb2",
+  "sources": {
+    "Modules/Engine/Formats/AGENTS.md": "c0d99b068be5533e68a2101c97875a021c82cdf08d209f3872323a7056487900",
+    "Modules/Engine/Formats/Sources/NBTReader.swift": "5a4f048ec85b0a1a4d7d1a4688a81eb698ec61d9a536115de65a21b7939d8063",
+    "Modules/Engine/Formats/Sources/StructureBlocks.swift": "a98f0d372dae75468281ef9e375a7ec4e8f8293e3814e05fd21b223785ea2258",
+    "Modules/Engine/Formats/Sources/StructureFormat.swift": "eb043d3cf71fb13684681253150476443977034f5c66d6a1e4f2eee2bcdd87d4",
+    "Modules/Engine/Formats/Tests/NBTStructureReaderTests.swift": "bda7ebe7f54ee68f211924229d0c303cd58e5b46e155d1b8f08bbaa978701a08",
+    "Modules/Engine/WorldFiles/AGENTS.md": "71c99efd6bd32a198bf0ffb1d12fea324ac54e67c774added476c88fd3d2c6d3",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "b02e88073de0efd9f9b8fd7f29bf72ec47084e8e79d3b58a55e848ea8b0964c9",
+    "Modules/Engine/WorldFiles/Tests/StructureDestinationTests.swift": "2fc0b2bba8338fe192b3d557e9f0ea99c92aa528b8a9a1128ca3963b30c9c8fb",
+    "Modules/Features/DataEditing/AGENTS.md": "dbd2e7329ffd027c71e9936e35a5d156c73b8be2a0f655e4f4c05c0081221555",
+    "Modules/Features/DataEditing/Composition/IndividualQuantityField.swift": "666ef4623c49a8a6944610a5c0be3889e1d6576341637f10f408e84a0698f7d6",
+    "Modules/Features/DataEditing/Composition/IndividualSession.swift": "cdb570042ecaf63bb2eeba4b7ddd8f505aea01d00e63e113deac30816317119d",
+    "Modules/Features/DataEditing/Sources/NBTFieldSession.swift": "a7b108b6a64766463c8eeb01f6e49c5ea43c700f4e6d141ea2bf0eb10ff9a992",
+    "Modules/Features/DataEditing/Tests/NBTExactDraftTests.swift": "5988b1e9047a2786d5ba5a1eeb2bd7d065ff1cdbd9fc196b52a982202927c26a",
+    "Modules/Features/DataEditing/Tests/NBTFieldSessionTests.swift": "da517e855f02435ed7548c533c5bf3f4810077ee02a8165fd0660d592ad4bfb0",
+    "Modules/Features/DataEditing/Tests/NBTRootSessionTests.swift": "83d163ae0b29e7f60951f3a189601bf4d060b2839e2b23563ec61f0e81f1fd4a",
+    "Modules/Shell/Tests/IndividualCatalogWorkflowTests.swift": "e9be76a070a76066af2b1ccac08fe9dea9f8aa7822807f190e63d9415c87b5d8",
+    "Modules/Shell/Tests/NBTSectionTests.swift": "bdcfd3d649fd706d5f416361225283ba0509db7ddea5b1bf11dcfd0419501ae6",
+    "Modules/Shell/Tests/NBTTreeEditingTests.swift": "7199c788f09b99f1535408b077e8d3515bfdd3e6633a8948b42b3047971813cc",
+    "Modules/UI/DataUI/AGENTS.md": "db284f8ef33070762c35beae409450872140362401358bf9afd996e8c81870bf",
+    "Modules/UI/DataUI/Sources/NBTTreePanel.swift": "d047128ecc082e1be6e2663eefea5dab1254eefcf398c0f5dc4984b92684e877"
+  },
+  "verification": {
+    "command": "test NBTStructureReaderTests StructureInputValidationTests NBTPreservationTests StructureDestinationTests StructureConversionLossTests StructureSpaceTests StructurePreservationTests/testNativeSaveUndoRedoPreservesTypedMetadataOfUnchangedPaletteEntries StructurePreservationTests/testNativeSaveKeepsEntityRecordMetadataWhenMovingAndGrowing StructurePreservationTests/testNativeSaveKeepsRecordMetadataWithTheMovedUUIDInsteadOfTheNewOccupant NBTFieldSessionTests NBTRootSessionTests NBTExactDraftTests IndividualCatalogWorkflowTests IndividualWorkflowTests/testLateTemplatePreviewMutationAndPlacementPreserveNewerEdits IndividualWorkflowTests/testItemComponentsCountTypePassengersAndCopyIdentityArePreserved NBTTreeEditingTests NBTSectionTests --asan",
+    "status": "passed",
+    "pid": 88835,
+    "seconds": 171.688,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "status": "passed",
+        "pid": 88851,
+        "seconds": 71.364,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 39,
+          "passedTests": 39,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261111T173100.940325Z-e42c21/package-tests.log"
+      },
+      {
+        "name": "tests",
+        "status": "passed",
+        "pid": 89768,
+        "seconds": 99.984,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 27,
+          "passedTests": 27,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261111T173100.940325Z-e42c21/tests.log"
+      }
+    ]
+  },
+  "scenarios": [
+    "Template dirty state, preview freshness and captured values distinguish NFC/NFD input. Late success and late error are rejected; placed copies retain exact UTF-8 and typed empty lists, and Undo restores the document.",
+    "Fields retains the complete typed root without flat rows for an empty search. A 6001-field section is searchable with the existing 200-match limit; native NSOutlineView reaches all 6001 list elements and retains expansion and pending fields.",
+    "Fast and general readers agree on empty blocks tags 0 through 12. fullRoot, native conversion and native export retain them. Strict SNBT accepts tag 0 and refuses actual type loss before overwriting output; allowed loss emits the existing warning."
+  ],
+  "limits": [
+    "Headless/offscreen Debug with ASan; no live focus or input-to-present claim.",
+    "Removal of unused Fields work is verified by retained values and row counts; no measured whole-editor speed, peak memory or energy improvement is claimed.",
+    "AUD11-41 and AUD11-43 through 45 remain open. The two broader layout failures recorded in 0562 were not repeated."
+  ],
+  "resources": {
+    "preflight": {
+      "free_bytes": 196696432640,
+      "build_bytes": 16144863232
+    },
+    "build_bytes_after": 16146554880,
+    "free_bytes_after": 196608000000,
+    "parallel_build_jobs": 2,
+    "shared_cache": true,
+    "release_runs": 0,
+    "source_copies": 0,
+    "downloads": 0
+  },
+  "report": "build/dev/runs/20261111T173100.940325Z-e42c21/run.json"
+}

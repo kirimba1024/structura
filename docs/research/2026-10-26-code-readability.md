@@ -1431,6 +1431,8 @@ History по действующему 0446. Контракт уточнён в �
 
 ### Остаток AUD11-05 — точность черновика отдельного шаблона / DataEditing, Shell
 
+Закрыто 11.11 по [0563](../decisions/0563-exact-template-input-and-empty-block-lists.md); ниже исходная находка и условия приёмки.
+
 В [IndividualDraft](../../Modules/Features/DataEditing/Composition/IndividualSession.swift)
 isModified, previewIsCurrent и matches используют обычное String-равенство.
 Замена U+00E9 на U+0065 U+0301 в Raw-поле Foreign при том же состоянии блока
@@ -1454,6 +1456,8 @@ IndividualWorkflowTests; Quantity сохраняет revision/focus-защиту
 Это остаток 05, отдельный новый номер для того же правила не создаётся.
 
 ### AUD11-40 — Fields готовит плоский список только для поиска / DataEditing, DataUI
+
+Закрыто 11.11 по [0563](../decisions/0563-exact-template-input-and-empty-block-lists.md); ниже исходная находка и условия приёмки.
 
 [NBTFieldSession.refresh](../../Modules/Features/DataEditing/Sources/NBTFieldSession.swift)
 при пустом search вызывает NBTOutline.rows и удерживает его результат.
@@ -1528,13 +1532,16 @@ SHA-256 манифеста 11 связанных здесь исходников
 
 ## AUD11-42…45 — сохранность формата и цена следующего изменения
 
-Исследование по просьбе пользователя 11.11.2026. Все четыре пункта открыты;
-production и тесты этим проходом не изменены. Основание — исходники, контракты,
+Исходный исследовательский проход 11.11.2026 оставил четыре открытых пункта;
+production и тесты в нём не менялись. Затем 42 закрыт по 0563; 43–45 остаются
+открыты. Основание исследования — исходники, контракты,
 первоисточники ниже и dry-run маршрута проверок. Новый прогон приложения,
 тестов или профиля не выполнялся. 42 — потеря информации по цепочке кода;
 43–44 — предложения по поддерживаемости; 45 — гипотеза о цене памяти.
 
 ### AUD11-42 — компактный reader сохраняет тип пустого blocks / Formats, WorldFiles
+
+Закрыто 11.11 по [0563](../decisions/0563-exact-template-input-and-empty-block-lists.md); ниже исходная находка и условия приёмки.
 
 [NBTReader.blockList](../../Modules/Engine/Formats/Sources/NBTReader.swift)
 принимает пустой список с тегом элемента 0…12, но возвращает
@@ -1657,3 +1664,15 @@ FormatSavePanel, PlayerLifetimeTests, PlayerSaveRecoveryTests, Package.swift и 
 по ссылкам выше. HEAD: `e97329f7a673f3c6fd0db8f4aa70944df613293a`.
 SHA-256 манифеста этих файлов (`путь<TAB>SHA-256<LF>`, сортировка по пути):
 `cca7d27eb78f66f4be1e8c283bf9b92e79425dce3df291a01dcbf7979dcb818d`.
+
+## AUD11-05/40/42 — результат 11.11
+
+[0563](../decisions/0563-exact-template-input-and-empty-block-lists.md): точные байты
+IndividualDraft/Quantity, root без лишних строк Fields, теги пустого blocks в
+reader/fullRoot/нативном экспорте и конверсии. На неизменном снимке прошли
+39 пакетных и 27 hosted Debug/ASan за 171.688 с, один набор, без повторов и Release.
+Проверены поздние успех/ошибка после NFC/NFD-правки, Place/Undo и typed empty list;
+NSOutlineView достигает всех 6001 элементов, поиск сохраняет paths и лимит 200;
+теги blocks 0…12 сохраняются, Strict SNBT отказывает до изменения выхода при потере.
+[Команды, PID, SHA и границы](../../measurements/exact-template-fields-empty-blocks-2026-11-11.json).
+Время всего редактора и пик памяти не измерялись; 41 и 43–45 остаются открыты.

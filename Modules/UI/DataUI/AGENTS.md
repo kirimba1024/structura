@@ -4,6 +4,7 @@
 
 Исходники: `Modules/UI/DataUI/Sources`.
 InventoryWorkspace/InventoryGridPanel — формы; состояние ввода принадлежит DataEditing.
+NBTOutlineView получает полный root и раскрывает ветви по запросу; NBTFieldSession.rows передаётся только для непустого поиска.
 Выбранный слот имеет прямые предмет/Quantity/Remove; Item data раскрывается в той же форме. Принятые операции живут в InventoryInputSession независимо от показа; Update item не нужен перед общим Apply/Save.
 Слоты доступны после InventoryGridData; InventoryImages выдаёт по две иконки через прежний worker, между порциями доступен ввод. Смена материалов не перечитывает NBT и не сбрасывает готовность слотов; кэш не больше 256 ID.
 WikiArticleCard/WikiRecipeView получают проверенные Assets-значения и действия; адрес/история принадлежат Shell, чтение — Assets.

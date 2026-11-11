@@ -20,7 +20,7 @@ package enum StructureFormat {
 
     package static func fullRoot(_ root: NBT, blocks: StructureBlocks?) -> NBT {
         guard let blocks, case .compound(var fields) = root else { return root }
-        fields["blocks"] = .list(type: 10, (0..<blocks.count).map(blocks.record))
+        fields["blocks"] = .list(type: blocks.count == 0 ? blocks.emptyListType : 10, (0..<blocks.count).map(blocks.record))
         return .compound(fields)
     }
 

@@ -5,6 +5,45 @@ import WorldModel
 import XCTest
 
 final class StructureDestinationTests: XCTestCase {
+    func testEmptyBlockListTypesSurviveNativeCopiesAndStrictTextRefusesOnlyActualLoss() throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for tag: UInt8 in 0...12 {
+            let root: NBT = .compound([
+                "DataVersion": .int(3955), "size": .list(type: 3, [.int(1), .int(1), .int(1)]),
+                "palette": .list(type: 10, [.compound(["Name": .string("minecraft:air")])]),
+                "blocks": .list(type: tag, []), "Foreign": .long(9_007_199_254_740_993),
+            ])
+            let input = folder.appendingPathComponent("source-\(tag).nbt")
+            let native = folder.appendingPathComponent("converted-\(tag).nbt")
+            let exported = folder.appendingPathComponent("exported-\(tag).nbt")
+            let text = folder.appendingPathComponent("converted-\(tag).snbt")
+            try StructureFormat.writeRoot(root, to: input)
+            let original = try Data(contentsOf: input)
+            XCTAssertTrue(try StructureConversion.convert(input, to: native).warnings.isEmpty)
+            XCTAssertEqual(try StructureFormat.decode(Data(contentsOf: native), text: false), root)
+            let source = try StructureSource(file: input)
+            try source.export(source.clipboard, to: exported)
+            let saved = try StructureFormat.decode(Data(contentsOf: exported), text: false)
+            XCTAssertEqual(saved["blocks"], root["blocks"])
+            XCTAssertEqual(saved["Foreign"], root["Foreign"])
+            if tag == 0 {
+                XCTAssertTrue(try StructureConversion.convert(input, to: text).warnings.isEmpty)
+            } else {
+                let sentinel = Data("Keep existing output".utf8)
+                try sentinel.write(to: text)
+                XCTAssertThrowsError(try StructureConversion.convert(input, to: text)) {
+                    XCTAssertTrue($0.localizedDescription.contains("empty NBT lists"))
+                }
+                XCTAssertEqual(try Data(contentsOf: text), sentinel)
+                XCTAssertEqual(
+                    try StructureConversion.convert(input, to: text, strict: false).warnings,
+                    ["SNBT does not retain the element types of empty NBT lists"])
+            }
+            XCTAssertEqual(try Data(contentsOf: input), original)
+        }
+    }
+
     func testEachContainerAcceptsOnlyItsOwnExtensionAndExistingTextRoute() throws {
         let root = try folder()
         defer { try? FileManager.default.removeItem(at: root) }

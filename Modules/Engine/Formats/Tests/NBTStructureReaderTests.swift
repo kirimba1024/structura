@@ -17,8 +17,11 @@ final class NBTStructureReaderTests: XCTestCase {
             var structure = NBTReader(emptyBlocks(tag: tag))
             var general = NBTReader(emptyBlocks(tag: tag))
             let result = try structure.readStructure()
-            XCTAssertTrue(try XCTUnwrap(result.blocks).states.isEmpty)
-            XCTAssertEqual(try general.read()["blocks"]?.items.count, 0)
+            let blocks = try XCTUnwrap(result.blocks)
+            XCTAssertTrue(blocks.states.isEmpty)
+            let expected = try general.read()
+            XCTAssertEqual(expected["blocks"]?.items.count, 0)
+            XCTAssertEqual(StructureFormat.fullRoot(result.root, blocks: blocks), expected)
         }
     }
 

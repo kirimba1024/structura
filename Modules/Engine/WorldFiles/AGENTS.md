@@ -14,6 +14,7 @@ SaveLease принимает отсутствие session.lock, но откло�
 
 Исходники — [Modules/Engine/WorldFiles/Sources](Sources).
 Доступ package, зависимости заданы в Package.swift; внешний вход только Launcher.
+StructureSource сохраняет исходный тип пустого blocks при нативной записи/экспорте; появившиеся записи используют compound. Strict SNBT проверяет фактическую потерю типа до публикации.
 Контракты — [архитектура](../../../docs/architecture.md), проверки — [разработка](../../../docs/dev.md).
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).

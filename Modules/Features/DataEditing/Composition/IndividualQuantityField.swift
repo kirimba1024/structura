@@ -3,6 +3,7 @@ import Editing
 import Formats
 import PixelUI
 import SwiftUI
+import WorldModel
 
 struct IndividualQuantityField: View {
     @Bindable var draft: IndividualDraft
@@ -22,7 +23,7 @@ struct IndividualQuantityField: View {
             )
             .onSubmit { individual.refresh(in: session) }
             .disabled(individual.busy)
-            .task(id: draft.value.text) {
+            .task(id: NBTString(draft.value.text)) {
                 let text = draft.value.text
                 let revision = draft.count.revision
                 let amount = try? await editing.files.run {
@@ -30,7 +31,8 @@ struct IndividualQuantityField: View {
                     let stack = root["Item"] ?? root["item"]
                     return ItemStackSchema.countTag(in: stack)?.integer
                 }
-                if !Task.isCancelled, session.templateFieldsShown, session.editing === editing, individual.draft === draft, draft.value.text == text, let amount
+                if !Task.isCancelled, session.templateFieldsShown, session.editing === editing, individual.draft === draft,
+                    draft.value.text.utf8.elementsEqual(text.utf8), let amount
                 {
                     draft.count.receive(amount, revision: revision, editing: focused)
                 }
