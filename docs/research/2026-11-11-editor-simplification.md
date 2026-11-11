@@ -260,6 +260,12 @@ Replace со смесью и диапазоном Y → Paint → другой �
 
 [0553](../decisions/0553-persistent-replacement-and-structured-block-input.md) закрепил форму Replace/копии и общие контролы; [0561](../decisions/0561-selection-inventory-menus-and-brush-width.md) — Search. В [0562](../decisions/0562-operation-forms-and-stable-context-actions.md) внесены остальные формы и ограничение роста меню от точки открытия. Приёмка широких сценариев компоновки и живой возврат фокуса остаются открыты.
 
+[0565](../decisions/0565-catalog-keyboard-and-selection-context.md) добавил стрелки/Return/Escape
+каталога, сохранение native ввода и защиту адресата picker. Все 40 выбранных
+UI-сценариев прошли с ASan в общем неизменном снимке; [команды и границы](../../measurements/catalog-keyboard-2026-11-11.json).
+Размещение всех поверхностей и живой возврат фокуса в остальных контекстах
+этим блоком не закрыты; общий пункт остаётся открытым.
+
 - [ ] Сопоставить все открывающиеся поверхности с таблицей выше: Replace,
   выбор ресурса, сведения слота, Selection details, Lighting, Performance,
   Search и системные диалоги. У каждого есть задача, источник, граница размера

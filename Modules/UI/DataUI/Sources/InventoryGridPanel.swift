@@ -100,7 +100,11 @@ package struct InventoryGridPanel: View {
         .onAppear { slotNumber = String(editor.selected) }
         .onChange(of: editor.selected) { _, slot in
             slotNumber = String(slot)
-            if let request = pendingOverlay, request.slot == slot { present(request) }
+            if let request = pendingOverlay, request.slot == slot {
+                present(request)
+            } else if overlay?.slot != slot {
+                dismissOverlay(acceptQuantity: false)
+            }
         }
         .onChange(of: ObjectIdentifier(editor)) { _, _ in
             overlay = nil
@@ -133,16 +137,20 @@ package struct InventoryGridPanel: View {
     }
 
     private var slotControls: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let owner = editor
+        let slot = owner.selected
+        return VStack(alignment: .leading, spacing: 8) {
             Text(slotName(editor.selected)).font(Appearance.note)
             HStack(spacing: 4) {
                 ResourcePicker(
                     identifier: Binding(
-                        get: { editor.item },
+                        get: { owner.item },
                         set: {
-                            editor.item = $0
-                            if pendingAmount == 0, !$0.isEmpty { editor.countText = "1" }
-                        }), materials: materials)
+                            guard owner.selected == slot else { return }
+                            owner.item = $0
+                            if pendingAmount == 0, !$0.isEmpty { owner.countText = "1" }
+                        }), materials: materials
+                ).id(slot).id(ObjectIdentifier(owner))
             }
             HStack(spacing: 4) {
                 Text("Quantity").font(Appearance.note)
@@ -299,8 +307,13 @@ package struct InventoryGridPanel: View {
                 switch request.action {
                 case .item:
                     if let browser {
-                        ResourceBrowser(browser: browser, selected: ResourceIdentifier(editor.item).identifier) { entry in
-                            guard request.owner == ObjectIdentifier(editor), editor.selected == slot else { return }
+                        ResourceBrowser(
+                            browser: browser, selected: ResourceIdentifier(editor.item).identifier,
+                            onClose: {
+                                if self.browser === browser { dismissOverlay(acceptQuantity: false) }
+                            }
+                        ) { entry in
+                            guard self.browser === browser, request.owner == ObjectIdentifier(editor), editor.selected == slot else { return }
                             editor.item = entry.identifier
                             if pendingAmount == 0 { editor.countText = "1" }
                             acceptInput()

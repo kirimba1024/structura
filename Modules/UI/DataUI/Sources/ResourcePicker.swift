@@ -21,12 +21,13 @@ package struct ResourcePicker: View {
     package var labelOverride: String?
     @Binding package var browsing: Bool
     package var labelPrefix = ""
-    @FocusState private var focused: Bool
+    private enum Focus: Hashable { case identifier, browse }
+    @FocusState private var focus: Focus?
     @State private var suggestions = ResourceSuggestions()
     @State private var images: [String: CGImage] = [:]
     @State private var selectedName: (identifier: String, name: String)?
     @State private var browser: ResourceBrowserSession?
-    @State private var returnToField = false
+    @State private var returnTo: Focus?
     @State private var searchInput = ResourceSearchInput()
     private static let worker = WorkPool(name: "Resource identifier resolution", count: 1, priority: .maintenance)
 
@@ -50,10 +51,13 @@ package struct ResourcePicker: View {
                 if shown { openBrowser() } else { closeBrowser() }
             }
             .onChange(of: kind) { _, _ in
-                returnToField = false
-                browser = nil
-                browsing = false
+                closeBrowser(restoringFocus: false)
             }
+            .onChange(of: materials?.identity) { _, _ in closeBrowser(restoringFocus: false) }
+            .onChange(of: NBTString(identifier)) { _, _ in
+                if browser != nil { closeBrowser(restoringFocus: false) }
+            }
+            .onDisappear { closeBrowser(restoringFocus: false) }
     }
 
     private var browseButton: some View {
@@ -80,7 +84,7 @@ package struct ResourcePicker: View {
                         "Browse resources\nChoose a resource by name, ID or icon. The selected identifier fills this field; document data is not applied here."
                     ).accessibilityLabel("Browse resources")
             }
-        }.hintPopover(
+        }.focused($focus, equals: .browse).hintPopover(
             isPresented: Binding(
                 get: { browser != nil },
                 set: {
@@ -90,7 +94,16 @@ package struct ResourcePicker: View {
                 }), arrowEdge: .leading
         ) {
             if let browser {
-                ResourceBrowser(browser: browser, selected: ResourceIdentifier(identifier).identifier) { if let entry = $0.resource { choose(entry) } }
+                ResourceBrowser(
+                    browser: browser, selected: ResourceIdentifier(identifier).identifier,
+                    onClose: {
+                        guard self.browser === browser else { return }
+                        closeBrowser()
+                    }
+                ) {
+                    guard self.browser === browser, browser.kind == kind, browser.materials?.identity == materials?.identity else { return }
+                    if let entry = $0.resource { choose(entry) }
+                }
             }
         }
     }
@@ -101,24 +114,25 @@ package struct ResourcePicker: View {
                 title: "Resource name or ID",
                 detail: "Enter a resource name or complete identifier. Use the icon to browse the catalog; choosing a resource updates this field.")
         )
-        .focused($focused).onSubmit {
-            if kind == "block", identifier.contains("[") { focused = false } else if let first = suggestions.submit(identifier) { choose(first) }
+        .focused($focus, equals: .identifier).onSubmit {
+            if kind == "block", identifier.contains("[") { focus = nil } else if let first = suggestions.submit(identifier) { choose(first) }
         }
     }
 
     private func openBrowser() {
-        if browser == nil { returnToField = focused }
-        focused = false
+        suggestions.cancelSubmission()
+        if browser == nil { returnTo = focus ?? .browse }
+        focus = nil
         if browser == nil { browser = ResourceBrowserSession(materials: materials, kind: kind) }
         browsing = true
     }
 
-    private func closeBrowser() {
-        let restore = returnToField
-        returnToField = false
+    private func closeBrowser(restoringFocus: Bool = true) {
+        let restore = returnTo
+        returnTo = nil
         browser = nil
         browsing = false
-        if restore { focused = true }
+        if restoringFocus, let restore { focus = restore }
     }
 
     private func icon(_ id: String) -> some View {
@@ -137,14 +151,14 @@ package struct ResourcePicker: View {
 
     private func choose(_ entry: ResourceGuide.Entry) {
         identifier = entry.id
-        if browser == nil { focused = false } else { closeBrowser() }
+        if browser == nil { focus = nil } else { closeBrowser() }
     }
 
     private func update() async {
         let query = identifier
         let kind = kind
         let materials = materials
-        let debounce = searchInput.receive(query, typing: focused)
+        let debounce = searchInput.receive(query, typing: focus == .identifier)
         do {
             if debounce { try await Task.sleep(for: RequestTiming.resourceSearch) }
             let ready = try await Self.worker.runCancellable { check in
@@ -160,7 +174,7 @@ package struct ResourcePicker: View {
                 return (entries, pixels, guide.entry(term)?.name)
             }
             guard !Task.isCancelled, identifier.utf8.elementsEqual(query.utf8), self.kind == kind else { return }
-            if let first = suggestions.receive(ready.0, for: query, current: identifier) { choose(first) }
+            if let first = suggestions.receive(ready.0, for: query, current: identifier), browser == nil { choose(first) }
             images = ready.1.compactMapValues { PixelImage.rgba(Data($0.pixels), width: $0.width, height: $0.height) }
             selectedName = ready.2.map { (query, $0) }
         } catch {}

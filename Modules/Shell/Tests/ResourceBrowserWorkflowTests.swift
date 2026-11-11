@@ -12,6 +12,53 @@ import XCTest
 @testable import Shell
 
 @MainActor final class ResourceBrowserWorkflowTests: XCTestCase {
+    func testCancellingARefreshCannotReactivateThePreviousCards() async throws {
+        let worker = WorkPool(name: "Resource refresh cancellation", count: 1)
+        let browser = ResourceBrowserSession(materials: nil, kind: "player", worker: worker)
+        browser.profiles = [CatalogProfile(id: "saved-player", name: "Saved player")]
+        await browser.update()
+        XCTAssertTrue(browser.isCurrent)
+        let previous = browser.content?.choices.map(\.id)
+        let release = DispatchSemaphore(value: 0)
+        defer { release.signal() }
+        let occupied = expectation(description: "Refresh worker held")
+        let holding = Task {
+            try await worker.run {
+                occupied.fulfill()
+                release.wait()
+            }
+        }
+        await fulfillment(of: [occupied], timeout: 5)
+        let started = expectation(description: "Refresh started")
+        let refreshing = Task {
+            started.fulfill()
+            await browser.update()
+        }
+        await fulfillment(of: [started], timeout: 5)
+        refreshing.cancel()
+        await refreshing.value
+        XCTAssertFalse(browser.loading)
+        XCTAssertFalse(browser.isCurrent)
+        XCTAssertNil(browser.shownRequest)
+        XCTAssertTrue(browser.error.isEmpty)
+        XCTAssertEqual(browser.content?.choices.map(\.id), previous)
+        release.signal()
+        try await holding.value
+        await browser.update()
+        XCTAssertTrue(browser.isCurrent)
+        XCTAssertEqual(browser.content?.choices.map(\.id), previous)
+    }
+
+    func testOpeningTheCatalogCancelsPendingAutocompleteWithoutDiscardingItsResults() {
+        let entry = ResourceGuide.Entry(id: "minecraft:stone", name: "Stone", kinds: ["block"], description: "", tags: [], properties: [:])
+        var suggestions = ResourceSuggestions()
+        XCTAssertNil(suggestions.submit("stone"))
+        suggestions.cancelSubmission()
+        XCTAssertNil(suggestions.receive([entry], for: "stone", current: "stone"))
+        XCTAssertEqual(suggestions.matching("stone").map(\.id), [entry.id])
+        XCTAssertEqual(suggestions.submit("stone")?.id, entry.id)
+    }
+
     func testCatalogResizeKeepsItsHistoryAnchorAndRestoresUsingTheCurrentPageSize() async {
         let browser = ResourceBrowserSession(materials: nil, kind: "player")
         browser.profiles = (0..<100).map { CatalogProfile(id: "player-\($0)", name: "Player \($0)") }

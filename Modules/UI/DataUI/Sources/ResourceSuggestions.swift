@@ -6,6 +6,8 @@ package struct ResourceSuggestions {
     private var entries: [ResourceGuide.Entry] = []
     private var submitted: String?
 
+    package mutating func cancelSubmission() { submitted = nil }
+
     package func matching(_ query: String) -> [ResourceGuide.Entry] { self.query == query ? entries : [] }
 
     package mutating func submit(_ query: String) -> ResourceGuide.Entry? {

@@ -269,6 +269,7 @@ package struct ResourceCatalogPage: Sendable {
         updateID = id
         loading = true
         error = ""
+        shownRequest = nil
         defer { if updateID == id { loading = false } }
         do {
             if debounce { try await waitForSearch() }

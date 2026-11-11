@@ -1,0 +1,328 @@
+{
+  "schema": 1,
+  "date": "2026-11-11",
+  "scope": "UX11-02: catalog keyboard, native event ownership and picker targets",
+  "status": "passed",
+  "implementation_base_commit": "6a7908ef1cca02821d1def5bce8c22075dd9d420",
+  "current_head": "6a7908ef1cca02821d1def5bce8c22075dd9d420",
+  "verified_keyboard_source_sha256": "e83136051917ad5e1482b1ffc285e73918655556fd7509e007afde5ad87a47ac",
+  "sources": {
+    "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "efafafb2a61ab43de1359d2defb28e72ec5b935749ae9f10307cbaf6f2a856f6",
+    "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift": "b313d82f875cf9464b360da22afc37b95b93a91b937336982cd316b3a3d05d32",
+    "Modules/UI/DataUI/Sources/ResourcePicker.swift": "7c85019d5100f0e7a43ffe4a3e788da9d358ffad65a7fe3e3043c7b94ae2daaa",
+    "Modules/UI/DataUI/Sources/ResourceSuggestions.swift": "e9d8afabec8f592aee03c2326f05892a0f6e607836c5accb9065d1423b38b740",
+    "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": "b702133b7f01582b1e7944a21b1628d0d7bcb08e5b5c0e762044c45d9906b179",
+    "Modules/Shell/Tests/ResourceBrowserWorkflowTests.swift": "f5074f514446442ee2082dc561a29b45c660b84a4437fcebdd83460c1b1b4318",
+    "Modules/Shell/Tests/ResourceBrowserKeyboardTests.swift": "b648d2082fee6d2336d019fa8937f5a51500be604ef3dc22719bc9595a60a333",
+    "Modules/UI/DataUI/Sources/ResourceBrowserKeyInput.swift": "f816fceb7afb543762546c784745728a25e9e1af1f57b6c518ea71723e567635"
+  },
+  "accepted_verification": [
+    {
+      "command": "test ResourceBrowserKeyboardTests --asan",
+      "status": "passed",
+      "pid": 18136,
+      "seconds": 115.738,
+      "source_sha256": "e83136051917ad5e1482b1ffc285e73918655556fd7509e007afde5ad87a47ac",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "run": "build/dev/runs/20261111T194203.621545Z-54d685/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T194203.621545Z-54d685/debug-asan.xcresult",
+            "-only-testing:StructuraTests/ResourceBrowserKeyboardTests",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 18148,
+          "seconds": 115.234,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T194203.621545Z-54d685/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test ResourceBrowserKeyboardTests ResourceBrowserWorkflowTests ResourceSearchTests InventoryChoiceWorkflowTests InventoryItemWorkflowTests NativeResourceCatalogTests/testBrowserShowsOnlyFourKindsAboveOneNamedGridAt304And416Points InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid ToolContextSurfaceTests/testEveryToolContextHasAnOpaqueSurfaceAndKeepsItsPaddingOutOfTheScene InterfaceTests/testEditingPanelsFitTheSidePanel TerrainDiskRecencyTests DisplayCacheTests SurfacePlacementTests EndCrystalModelTests/testStaticAssemblyMatchesCapturedNativePositionsAndUVs ShulkerPoseTests/testEverySettledPeekAndSavedHeadPitchMatchesTheNativeModel CacheTests/testDiskBudgetEvictsOldestAndSurvivesReopen CacheTests/testCodecRejectsDamageWrongAddressAndUnknownTexture CacheTests/testEmptyCompressedRecordThrowsBeforeDecompression JigsawWorldCopyTests JigsawRuntimeTests BoundedFileTests SaveLeaseInputTests ExportFileTests USDZBudgetTests CutoutExportTests USDZPixelTextureTests OBJDestinationTests ExportDirectoryPublicationTests --asan",
+      "status": "passed",
+      "pid": 22547,
+      "seconds": 249.855,
+      "source_sha256": "617bff7f5b26841b0e4af49f2e4a88e40187f27326ddbd71d37edfc1a8b37747",
+      "sources_unchanged": true,
+      "run": "build/dev/runs/20261111T200434.869099Z-95c386/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.CutoutExportTests|AnalysisTests\\.ExportDirectoryPublicationTests|AnalysisTests\\.OBJDestinationTests|AnalysisTests\\.USDZBudgetTests|AnalysisTests\\.USDZPixelTextureTests|FileIOTests\\.BoundedFileTests|FileIOTests\\.ExportFileTests|JigsawTests\\.JigsawRuntimeTests|JigsawTests\\.JigsawWorldCopyTests|MeshingTests\\.EndCrystalModelTests/testStaticAssemblyMatchesCapturedNativePositionsAndUVs|MeshingTests\\.ShulkerPoseTests/testEverySettledPeekAndSavedHeadPitchMatchesTheNativeModel|StreamingTests\\.DisplayCacheTests|StreamingTests\\.TerrainDiskRecencyTests|VoxelTests\\.SurfacePlacementTests|WorldFilesTests\\.SaveLeaseInputTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "pid": 22566,
+          "seconds": 153.872,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 74,
+            "passedTests": 73,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T200434.869099Z-95c386/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T200434.869099Z-95c386/debug-asan.xcresult",
+            "-only-testing:StructuraTests/CacheTests/testCodecRejectsDamageWrongAddressAndUnknownTexture",
+            "-only-testing:StructuraTests/CacheTests/testDiskBudgetEvictsOldestAndSurvivesReopen",
+            "-only-testing:StructuraTests/CacheTests/testEmptyCompressedRecordThrowsBeforeDecompression",
+            "-only-testing:StructuraTests/InterfaceTests/testEditingPanelsFitTheSidePanel",
+            "-only-testing:StructuraTests/InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid",
+            "-only-testing:StructuraTests/InventoryChoiceWorkflowTests",
+            "-only-testing:StructuraTests/InventoryItemWorkflowTests",
+            "-only-testing:StructuraTests/NativeResourceCatalogTests/testBrowserShowsOnlyFourKindsAboveOneNamedGridAt304And416Points",
+            "-only-testing:StructuraTests/ResourceBrowserKeyboardTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceSearchTests",
+            "-only-testing:StructuraTests/ToolContextSurfaceTests/testEveryToolContextHasAnOpaqueSurfaceAndKeepsItsPaddingOutOfTheScene",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 24514,
+          "seconds": 95.648,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 43,
+            "passedTests": 43,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T200434.869099Z-95c386/tests.log"
+        }
+      ]
+    }
+  ],
+  "diagnostic_attempts": {
+    "compile_precondition": [
+      {
+        "status": "failed",
+        "pid": 5277,
+        "seconds": 13.261,
+        "source_sha256": "70a6e04abc1d597abf3afda517565e99f4da710bfdcd86c6e5f9204f801f4823",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261111T184100.247185Z-d7adfd"
+      }
+    ],
+    "compile_repeat_reason": "Compilation stopped before any tests: SelectionMenuPresenter referenced private CommandMenuItem and omitted import Document. Allow module-internal reuse of the existing menu item and import its equipment type owner; no menu behavior changed by this correction.",
+    "first_keyboard_diagnostic": {
+      "status": "failed",
+      "pid": 7572,
+      "seconds": 11.634,
+      "source_sha256": "afd1e0565591eddf3fb2553b819a6f3772a87c81db192c5d3b90b650dcee3078",
+      "sources_unchanged": false,
+      "command": "catalog keyboard diagnostic · existing Debug binary, no compilation",
+      "directory": "<PROJECT>/build/dev/runs/20261111T190032.904079Z-4e2f66",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 7579,
+          "seconds": 11.389,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 4,
+            "passedTests": 0,
+            "failedTests": 4,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"2\") is not equal to (\"0\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "ResourceBrowserKeyboardTests/testAnOldFocusedCardCannotBeChosenWhileTheQueryChangesOrHasNoMatches()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ResourceBrowserKeyboardTests/testAnOldFocusedCardCannotBeChosenWhileTheQueryChangesOrHasNoMatches",
+                "testName": "testAnOldFocusedCardCannotBeChosenWhileTheQueryChangesOrHasNoMatches()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"0\") is not equal to (\"1\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "ResourceBrowserKeyboardTests/testEscapeClosesThePickerAndTheEmbeddedCatalogLeavesEscapeToItsParent()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ResourceBrowserKeyboardTests/testEscapeClosesThePickerAndTheEmbeddedCatalogLeavesEscapeToItsParent",
+                "testName": "testEscapeClosesThePickerAndTheEmbeddedCatalogLeavesEscapeToItsParent()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"[]\") is not equal to (\"[\"player-01\"]\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 3,
+                "testIdentifierString": "ResourceBrowserKeyboardTests/testSearchKeepsTextArrowsAndReturnChoosesTheFocusedResource()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ResourceBrowserKeyboardTests/testSearchKeepsTextArrowsAndReturnChoosesTheFocusedResource",
+                "testName": "testSearchKeepsTextArrowsAndReturnChoosesTheFocusedResource()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"[\"player-00\"]\") is not equal to (\"[\"player-05\"]\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 4,
+                "testIdentifierString": "ResourceBrowserKeyboardTests/testVerticalArrowsFollowTheDisplayedRowsAndReturnToSearch()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ResourceBrowserKeyboardTests/testVerticalArrowsFollowTheDisplayedRowsAndReturnToSearch",
+                "testName": "testVerticalArrowsFollowTheDisplayedRowsAndReturnToSearch()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T190032.904079Z-4e2f66/tests.log"
+        }
+      ],
+      "repeat_reason": "All four new keyboard scenarios exposed the SwiftUI onKeyPress route failing for native text input. Replaced it with the bounded AppKit field/window route; retained the failed assertions and added native monitor and teardown cases."
+    },
+    "native_asan_attempt": null,
+    "fixture_correction": "Headless deferred NSWindow had windowNumber -1; events had no window. A bounded AppKit probe verified defer:false yields an owned NSEvent. Fixture now uses real hidden windows and asserts every event window, while all previous behavior assertions remain.",
+    "window_probe": {
+      "deferred": {
+        "window_number": -1,
+        "event_matches_window": false
+      },
+      "allocated_hidden": {
+        "event_matches_window": true
+      },
+      "visible_windows": 0,
+      "application_rebuilds": 0
+    },
+    "changed_existing_binary_followup": {
+      "command": "catalog and inventory acceptance · existing unchanged Debug/ASan binary",
+      "status": "changed",
+      "pid": 19344,
+      "seconds": 63.607,
+      "source_sha256": "e83136051917ad5e1482b1ffc285e73918655556fd7509e007afde5ad87a47ac",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Minecraft/Sources/MinecraftMath.swift",
+        "Modules/Engine/Streaming/Sources/Cache/TerrainDiskCache.swift",
+        "Modules/Engine/Streaming/Sources/Cache/TerrainPacketCodec.swift",
+        "Modules/Engine/Voxel/Sources/SurfacePlacement.swift"
+      ],
+      "run": "build/dev/runs/20261111T194614.396292Z-48708b/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-xctestrun",
+            "<PROJECT>/build/dev/derived/debug-asan/Build/Products/Structura_macosx27.0-arm64.xctestrun",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T194614.396292Z-48708b/debug-asan.xcresult",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceSearchTests",
+            "-only-testing:StructuraTests/InventoryChoiceWorkflowTests",
+            "-only-testing:StructuraTests/InventoryItemWorkflowTests",
+            "-only-testing:StructuraTests/NativeResourceCatalogTests/testBrowserShowsOnlyFourKindsAboveOneNamedGridAt304And416Points",
+            "-only-testing:StructuraTests/InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid",
+            "-only-testing:StructuraTests/ToolContextSurfaceTests/testEveryToolContextHasAnOpaqueSurfaceAndKeepsItsPaddingOutOfTheScene",
+            "-only-testing:StructuraTests/InterfaceTests/testEditingPanelsFitTheSidePanel",
+            "test-without-building"
+          ],
+          "status": "passed",
+          "pid": 19353,
+          "seconds": 63.201,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 33,
+            "passedTests": 33,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T194614.396292Z-48708b/tests.log"
+        }
+      ]
+    }
+  },
+  "changes": [
+    "Arrow selection follows the actual catalog columns; Return/Space chooses the highlighted card. Search keeps native caret movement and local Undo.",
+    "The input adapter accepts only its own window and a focused control inside the catalog, and releases its event monitor on detach/dismantle.",
+    "Picker callbacks validate their browser instance; inventory fields are scoped to the owner and slot. Source changes close the old picker without delayed focus capture.",
+    "Cancelled same-query refreshes do not reactivate old cards. Opening the catalog cancels pending autocomplete while retaining prepared suggestions."
+  ],
+  "limits": [
+    "The seven keyboard cases and all 33 remaining selected UI cases passed in the final joint Debug/ASan run on unchanged sources.",
+    "The final joint run also verified the independent readability and FileIO/USDZ/Jigsaw-copy blocks. Their owners retain their reports and commits.",
+    "One unrelated texture encoding measurement was explicitly skipped; no skipped functional test.",
+    "The whole UX11 plan, physical keyboard focus and visible native popovers are not closed by this report. The two broad layout ASan failures recorded in 0562 were not rerun.",
+    "No Release, downloads, external dependencies or source-tree copies."
+  ],
+  "resources": {
+    "free_bytes": 195788800000,
+    "build_bytes": 16396906496,
+    "maximum_parallel_build_jobs": 2,
+    "shared_cache": true,
+    "release_runs": 0,
+    "source_tree_copies": 0,
+    "downloads": 0,
+    "free_bytes_after": 195379200000,
+    "build_bytes_after": 16424964096
+  },
+  "decision": "docs/decisions/0565-catalog-keyboard-and-selection-context.md",
+  "verified_source_sha256": "617bff7f5b26841b0e4af49f2e4a88e40187f27326ddbd71d37edfc1a8b37747"
+}

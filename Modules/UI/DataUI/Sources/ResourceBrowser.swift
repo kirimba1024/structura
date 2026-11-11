@@ -1,3 +1,4 @@
+import AppKit
 import Assets
 import Meshing
 import PixelUI
@@ -12,6 +13,7 @@ package struct ResourceBrowser: View {
     private let canChangeType: Bool
     private let customIdentifier: ((String) -> Void)?
     private let maximumContentHeight: CGFloat?
+    private let onClose: (() -> Void)?
     var showsHeader: Bool
     var embedded: Bool
     var canChoose: Bool
@@ -21,6 +23,8 @@ package struct ResourceBrowser: View {
     @State private var hoveredKind: String?
     @State private var submitted: ResourceBrowserRequest?
     @State private var preview = CatalogPreview()
+    @State private var columnCount = 1
+    @State private var keyboardChoice: String?
     @AppStorage("catalog3dPreviews") private var models = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var searching: Bool
@@ -47,6 +51,7 @@ package struct ResourceBrowser: View {
             .onChange(of: browser.request) { _, value in
                 hovered = nil
                 hoveredKind = nil
+                keyboardChoice = nil
                 if submitted != value { submitted = nil }
             }
             .onChange(of: browser.isCurrent) { _, ready in
@@ -55,18 +60,24 @@ package struct ResourceBrowser: View {
                     selectFirst()
                 }
             }
+            .background(ResourceBrowserKeyInput(handle: handleKey))
             .onAppear { if !embedded { searching = true } }
     }
 
     private var content: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            header
-            if let maximumContentHeight = maximumContentHeight ?? (embedded ? nil : popupHeight) {
-                ContentSizedScrollView(maximumHeight: maximumContentHeight) { results }
-            } else {
-                ScrollView { results }.frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity).background(viewport)
-            }
-        }.padding(embedded ? 8 : 12)
+        ScrollViewReader { scroll in
+            VStack(alignment: .leading, spacing: 8) {
+                header
+                if let maximumContentHeight = maximumContentHeight ?? (embedded ? nil : popupHeight) {
+                    ContentSizedScrollView(maximumHeight: maximumContentHeight) { results }
+                } else {
+                    ScrollView { results }.frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity).background(viewport)
+                }
+            }.padding(embedded ? 8 : 12)
+                .onChange(of: keyboardChoice) { _, value in
+                    if let value { scroll.scrollTo(value, anchor: .center) }
+                }
+        }
     }
 
     private var header: some View {
@@ -76,7 +87,7 @@ package struct ResourceBrowser: View {
                     Text(browser.title).font(Appearance.body)
                     Spacer()
                     IconActionButton("xmark", title: "Close resources · Esc", detail: "Close this resource browser without choosing a different resource.") {
-                        dismiss()
+                        close()
                     }.keyboardShortcut(.cancelAction)
                 }
             }
@@ -91,7 +102,7 @@ package struct ResourceBrowser: View {
                 TextField("", text: $browser.search, prompt: Text("Search…").foregroundStyle(Appearance.secondaryInk))
                     .modifier(PixelTextFieldAppearance()).focused($searching).accessibilityLabel("Search names, IDs, tags or Wiki information")
                     .hoverHint(
-                        "Search resources\nSearch the current catalog by name, ID, alias, tags, properties or local Wiki information. Use #logs for a tag, or waterlogged=true for a property. Names and IDs rank first."
+                        "Search resources\nSearch by name, ID, alias, tags, properties or local Wiki information. Use #logs or waterlogged=true. Up/Down enters the results; arrows move between cards and Return chooses the focused resource. Esc closes a resource picker."
                     )
                     .onSubmit { if browser.isCurrent { selectFirst() } else { submitted = browser.request } }
                 if let customIdentifier {
@@ -142,19 +153,28 @@ package struct ResourceBrowser: View {
                             }
                         }.frame(width: cellWidth)
                             .background(entry.identifier == selected ? Appearance.highlight : Appearance.input)
-                            .border(entry.identifier == selected ? Appearance.accent : Appearance.muted, width: 1)
+                            .border(
+                                entry.identifier == selected || keyboardChoice == entry.id ? Appearance.accent : Appearance.muted,
+                                width: keyboardChoice == entry.id ? 2 : 1
+                            )
                             .contentShape(Rectangle())
                     }.buttonStyle(.plain).disabled(!browser.isCurrent || !canChoose)
+                        .id(entry.id)
                         .hoverHint(
                             entry.name + "\n" + entry.detail
                                 + (InventoryItemIcon.typeSymbol(entry.identifier, kind: entry.kind) == nil
                                     ? "" : "\nType symbol; actual contents belong to each instance.")
                         ).accessibilityLabel(entry.name + ", " + entry.identifier)
+                        .accessibilityValue(keyboardChoice == entry.id ? "Keyboard selection" : entry.identifier == selected ? "Current resource" : "")
                         .onHover {
                             hovered = $0 ? entry.identifier : nil
                             hoveredKind = $0 ? entry.kind : nil
                         }
                 }
+            }.onGeometryChange(for: Int.self) { [width = cellWidth] geometry in
+                max(1, Int((geometry.size.width + 4) / (width + 4)))
+            } action: {
+                columnCount = $0
             }
             if browser.isCurrent, browser.content?.total == 0 {
                 VStack(alignment: .leading, spacing: 8) {
@@ -214,18 +234,76 @@ package struct ResourceBrowser: View {
     private func select(_ entry: CatalogChoice) {
         guard browser.isCurrent, canChoose else { return }
         choose(entry)
-        if !embedded { dismiss() }
+        if !embedded { close() }
+    }
+
+    private func close() {
+        if let onClose { onClose() } else { dismiss() }
     }
 
     private func selectFirst() {
         if let first = browser.content?.choices.first { select(first) }
     }
 
+    private func handleKey(_ event: NSEvent) -> Bool {
+        if event.type == .leftMouseDown {
+            keyboardChoice = nil
+            return false
+        }
+        guard event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty else {
+            keyboardChoice = nil
+            return false
+        }
+        if event.keyCode == 53, !embedded {
+            if !event.isARepeat { close() }
+            return true
+        }
+        if event.keyCode == 36 || event.keyCode == 76 || event.keyCode == 49 && keyboardChoice != nil {
+            if !event.isARepeat {
+                if let keyboardChoice {
+                    if let entry = browser.content?.choices.first(where: { $0.id == keyboardChoice }) { select(entry) }
+                } else if searching {
+                    if browser.isCurrent { selectFirst() } else { submitted = browser.request }
+                }
+            }
+            return keyboardChoice != nil || searching || !embedded
+        }
+        guard [123, 124, 125, 126].contains(event.keyCode) else {
+            keyboardChoice = nil
+            return false
+        }
+        guard browser.isCurrent, canChoose, let choices = browser.content?.choices, !choices.isEmpty else {
+            keyboardChoice = nil
+            return event.keyCode == 125 || event.keyCode == 126
+        }
+        guard let index = keyboardChoice.flatMap({ id in choices.firstIndex { $0.id == id } }) else {
+            guard event.keyCode == 125 || event.keyCode == 126 else { return false }
+            keyboardChoice = event.keyCode == 125 ? choices[0].id : choices[choices.count - 1].id
+            return true
+        }
+        let movement: Int
+        switch event.keyCode {
+        case 123: movement = -1
+        case 124: movement = 1
+        case 126:
+            if index < columnCount {
+                keyboardChoice = nil
+                searching = true
+                return true
+            }
+            movement = -columnCount
+        default: movement = columnCount
+        }
+        keyboardChoice = choices[min(choices.count - 1, max(0, index + movement))].id
+        return true
+    }
+
     package init(
         browser: ResourceBrowserSession, selected: String, showsHeader: Bool = true, embedded: Bool = false, canChoose: Bool = true,
         showsNames: Bool = true, allows3DPreviews: Bool = true, types: [ResourceCatalogKind] = [], typeSelection: Binding<ResourceCatalogKind>? = nil,
         canChangeType: Bool = true,
-        customIdentifier: ((String) -> Void)? = nil, maximumContentHeight: CGFloat? = nil, choose: @escaping (CatalogChoice) -> Void
+        customIdentifier: ((String) -> Void)? = nil, maximumContentHeight: CGFloat? = nil, onClose: (() -> Void)? = nil,
+        choose: @escaping (CatalogChoice) -> Void
     ) {
         self.browser = browser
         self.selected = selected
@@ -235,6 +313,7 @@ package struct ResourceBrowser: View {
         self.canChangeType = canChangeType
         self.customIdentifier = customIdentifier
         self.maximumContentHeight = maximumContentHeight
+        self.onClose = onClose
         self.showsHeader = showsHeader
         self.embedded = embedded
         self.canChoose = canChoose
