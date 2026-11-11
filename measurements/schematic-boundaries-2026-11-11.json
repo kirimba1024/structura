@@ -1,0 +1,137 @@
+{
+  "date_local": "2026-11-11",
+  "block": "LIVE10-14: visible schematic voxel bounds and prospective growth",
+  "status": "verified",
+  "commits": [
+    "135c227b58c19eecbe168901021c96a73ecb776b Verify schematic growth on every face and mixed contents",
+    "764148553a5395e22170f772e048a6e859fdda79 Improve schematic boundary contrast",
+    "79730b9f28c6b82db79b5749014752151f1dc67f Keep schematic bounds visible while painting"
+  ],
+  "final_source_sha256": "785c863278c58a09bb0a11b2209d413508e217d1c7c26af375c3134a562d3b23",
+  "implementation": [
+    "Current schematic bounds remain visible in Select, Paint, Erase and placement. The obsolete Structure bounds toggle and state are removed.",
+    "Current edges use a neutral thin style; new external growth segments use a distinct blue style. Coincident current edges are not recolored.",
+    "Coordinates use whole voxel outer faces and camera-relative subtraction before Float conversion.",
+    "Read-only operation growth metadata separates non-growing edits and removals. Stamp batch metadata is computed once with the batch.",
+    "Hover and Preview keep actual bounds; accepted edits and Undo/Redo update the boundary from the document. History uses its own bounds."
+  ],
+  "checks": {
+    "initial_eight": {
+      "command": "test SchematicBoundsTests WorkbenchParityTests/testGuideLinesCoverChunkCornersAndSectionRows IsolatedEntityTransformTests",
+      "status": "passed",
+      "pid": 28815,
+      "source_sha256": "b48a4d79da98c8da86a846fb602f0680f0d90f824e230cfd44012d2d28a84cd7",
+      "head": "79730b9f28c6b82db79b5749014752151f1dc67f",
+      "seconds": 142.395,
+      "run": "20261111T032413.857267Z-9bd5b9",
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 8,
+        "passedTests": 8,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    },
+    "contrast_gpu": {
+      "command": "test SchematicBoundsTests/testBoundsAndExpansionHaveDistinctPixelsFromSelectionAndClearWithoutResidue",
+      "status": "passed",
+      "pid": 32390,
+      "source_sha256": "0a1b50427a107a669bcedc9757f2636cd9202f47c10f9576db31e79125307f6b",
+      "head": "764148553a5395e22170f772e048a6e859fdda79",
+      "seconds": 91.343,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "run": "20261111T033227.022142Z-8efb7f"
+    },
+    "additional_coverage": {
+      "command": "test SchematicBoundsTests/testBrushGrowthThroughAllSixFacesInBothModes SchematicBoundsTests/testMixedSchematicKeepsItsBoundsAcrossSelectPaintAndErase IsolatedEntityTransformTests",
+      "status": "passed",
+      "pid": 33891,
+      "source_sha256": "785c863278c58a09bb0a11b2209d413508e217d1c7c26af375c3134a562d3b23",
+      "head": "135c227b58c19eecbe168901021c96a73ecb776b",
+      "seconds": 15.268,
+      "run": "20261111T033747.011165Z-e86df5",
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 4,
+        "passedTests": 4,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    }
+  },
+  "coverage": [
+    "26 geometric face/edge/corner directions, exclusive upper faces and large translated coordinates.",
+    "Twelve real brush accept/undo paths: six faces times Preview and Immediate.",
+    "Paint hover, Preview/Cancel, Apply, Undo/Redo and Save/reopen retain the source file and revision.",
+    "Mixed block/entity schematic retains its boundary across Select/Paint/Erase.",
+    "Ghast move forecasts growth before accepting and keeps typed NBT, Undo/Redo and Save in both modes.",
+    "Offscreen GPU current/growth/selection colors differ; clearing guides restores the baseline. Existing chunk/section guides keep their geometry."
+  ],
+  "verification_scope": {
+    "distinct_scenarios": 10,
+    "initial_passed": 8,
+    "contrast_gpu_passed": 1,
+    "additional_passed": 4,
+    "skipped": 0,
+    "single_run_of_all_ten_on_final_source": false,
+    "configuration": "Debug",
+    "reason": "Visual guides and read-only scalar metadata; no I/O, async operation, lifetime, or C/Metal structure-layout behavior changed. Only changed/new scenarios repeated."
+  },
+  "visual_review": {
+    "initial": "Grid colors were too faint against the sky. Dedicated schematic and expansion styles increase contrast while retaining thin lines.",
+    "final": "Current and future contours are visible and remain distinct from the thick yellow Select outline.",
+    "captures": [
+      {
+        "name": "cleared.png",
+        "bytes": 4338,
+        "sha256": "ef56fe95445fbd070e310d6e0c46730dfcf53dff3ed4480ded076a03dd3619cd"
+      },
+      {
+        "name": "current.png",
+        "bytes": 5851,
+        "sha256": "54f578d3a2d4bde044aa33876caa8332032b5b7d03bcfed4c8e53123d18a375c"
+      },
+      {
+        "name": "empty.png",
+        "bytes": 4338,
+        "sha256": "ef56fe95445fbd070e310d6e0c46730dfcf53dff3ed4480ded076a03dd3619cd"
+      },
+      {
+        "name": "expansion.png",
+        "bytes": 6912,
+        "sha256": "470964ac3db9ca2763beb6fdddc279f4ac2e3398e60618b9c6ebbac5c0a39f10"
+      },
+      {
+        "name": "selected.png",
+        "bytes": 6566,
+        "sha256": "4271458471f6b2cdb85189889837638021e75c7fdc7841ff1225d68931b678cb"
+      }
+    ],
+    "retained": false
+  },
+  "resources": {
+    "per_box_vertices": 24,
+    "total_document_and_expansion_vertex_bound": 72,
+    "existing_guide_buffer_bytes": 65536,
+    "new_gpu_buffers": 0,
+    "copies_of_source_tree": 0
+  },
+  "limits": [
+    "No visible-window or live pointer-to-present measurement.",
+    "LIVE10-15 minimum workspace size and LIVE10-10 volume-layer publication remain open.",
+    "Selection-group operations exist in the current worktree but are not part of this published baseline; growth metadata supports them there."
+  ],
+  "goal_turn": {
+    "status": "progress",
+    "objective_complete": false
+  }
+}
