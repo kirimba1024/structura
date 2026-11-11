@@ -1168,9 +1168,11 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     private func prepareInteractionGeometry(_ submission: borrowing DrawableFrame) -> String? {
-        if submission.terrainStroke?.id != strokeGeometry?.id {
+        let terrainStroke = submission.terrainStroke
+        let entityStroke = submission.entityStroke
+        if terrainStroke?.id != strokeGeometry?.id {
             strokeGeometry = nil
-            if let outline = submission.terrainStroke {
+            if let outline = terrainStroke {
                 guard let buffer = outline.lines.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) })
                 else {
                     return "Unable to allocate the terrain stroke outline"
@@ -1179,9 +1181,9 @@ package actor MetalRenderer: TerrainDestination {
                 strokeOutlineUploads += 1
             }
         }
-        if submission.entityStroke?.id != entityStrokeGeometry?.id || submission.entityStroke?.count != entityStrokeGeometry?.count {
+        if entityStroke?.id != entityStrokeGeometry?.id || entityStroke?.count != entityStrokeGeometry?.count {
             entityStrokeGeometry = nil
-            if let markers = submission.entityStroke, markers.count > 0 {
+            if let markers = entityStroke, markers.count > 0 {
                 guard let buffer = markers.bounds.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) })
                 else {
                     return "Unable to allocate the object stroke markers"
@@ -1194,11 +1196,12 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     private static func frameContext(for submission: borrowing DrawableFrame, width: Int, height: Int) -> FrameContext {
-        let weather = submission.view.effectiveWeather.environment(submission.worldEnvironment)
+        let view = submission.view
+        let weather = view.effectiveWeather.environment(submission.worldEnvironment)
         return FrameContext(
-            lighting: submission.view.isWorldLighting ? "World" : "Editor", savedLight: submission.view.savedLighting == true,
-            weather: submission.view.isWorldLighting && weather?.raining == true ? weather?.thundering == true ? "Thunder" : "Rain" : "Clear",
-            clouds: submission.view.isWorldLighting && submission.view.clouds != false, width: width, height: height, dayTime: submission.view.dayTime,
+            lighting: view.isWorldLighting ? "World" : "Editor", savedLight: view.savedLighting == true,
+            weather: view.isWorldLighting && weather?.raining == true ? weather?.thundering == true ? "Thunder" : "Rain" : "Clear",
+            clouds: view.isWorldLighting && view.clouds != false, width: width, height: height, dayTime: view.dayTime,
             visibleWidth: submission.visibleArea?.z ?? width, terrainPath: submission.referenceTerrain ? "reference" : "optimized",
             scene: submission.isolation != nil ? "Isolate" : submission.bounds != nil ? "Structure" : "World",
             isolationReady: submission.isolation == nil ? nil : submission.isolatedTerrain != nil, presentation: submission.presentationState,
@@ -1212,7 +1215,6 @@ package actor MetalRenderer: TerrainDestination {
     ) -> [VisibleGeometry] {
         let camera = submission.camera
         let width = submission.texture.width
-        let height = submission.texture.height
         let culling =
             submission.visibleArea.map { area in
                 CameraSnapshot(
@@ -1247,6 +1249,8 @@ package actor MetalRenderer: TerrainDestination {
         visible ordered: [VisibleGeometry], encoder: any MTLRenderCommandEncoder, slot: Int
     ) -> Int {
         let camera = submission.camera
+        let effectTime = submission.effectTime
+        let frameTime = submission.time
         guard submission.view.effectPreviews != false else { return 0 }
         var active = Array((preview?.effects ?? []).prefix(EntityEffect.frameLimit))
         if let rotation = submission.previewRotation { active = active.map { $0.translated(rotation.point($0.position) - $0.position) } }
@@ -1259,7 +1263,7 @@ package actor MetalRenderer: TerrainDestination {
         }
         encoder.pushDebugGroup("Effect previews")
         effects.draw(
-            active, encoder: encoder, camera: camera, slot: slot, time: submission.effectTime ?? submission.time ?? CACurrentMediaTime() - animationStart,
+            active, encoder: encoder, camera: camera, slot: slot, time: effectTime ?? frameTime ?? CACurrentMediaTime() - animationStart,
             depth: depthRead)
         encoder.popDebugGroup()
         return active.count
@@ -1286,9 +1290,13 @@ package actor MetalRenderer: TerrainDestination {
         let camera = submission.camera
         let mask = preview?.mask
         let maskOrigin = preview?.sourceMaskOrigin != nil ? (try? BlockPosition.containing(camera.position)) ?? mask?.origin ?? .zero : mask?.origin ?? .zero
-        let supportsCompact =
-            !submission.referenceTerrain && submission.clip == .zero && submission.clip2 == .zero && submission.volumeSection == nil
-            && (submission.isolation == nil || submission.isolatedTerrain != nil)
+        let referenceTerrain = submission.referenceTerrain
+        let hasClip = submission.clip != .zero
+        let hasSecondClip = submission.clip2 != .zero
+        let hasSection = submission.volumeSection != nil
+        let isIsolated = submission.isolation != nil
+        let isolationReady = submission.isolatedTerrain != nil
+        let supportsCompact = !referenceTerrain && !hasClip && !hasSecondClip && !hasSection && (!isIsolated || isolationReady)
         var hurtFrame = frame
         hurtFrame.modelReaction.y = ModelReaction(progress: submission.hurtProgress).flash
         let hurtKey = hurtFrame.modelReaction.y > 0 ? submission.hurtEntityKey : nil
@@ -1385,7 +1393,9 @@ package actor MetalRenderer: TerrainDestination {
             excluded.formUnion(geometry.entityRanges.filter { !keys.contains($0.key) }.map(\.key))
             return EntityMeshRange.visible(geometry.entityRanges, count: count, excluding: excluded)
         }
-        return submission.isolatedTerrain != nil || submission.animatedEntity != nil
+        let hasIsolatedGeometry = submission.isolatedTerrain != nil
+        let hasAnimatedEntity = submission.animatedEntity != nil
+        return hasIsolatedGeometry || hasAnimatedEntity
             ? EntityMeshRange.visible(geometry.entityRanges, count: count, excluding: excluded) : geometry.previewObjectRanges
     }
 
@@ -1445,6 +1455,9 @@ package actor MetalRenderer: TerrainDestination {
         sample: inout RuntimeFrame, stage: (FrameStage, inout RuntimeFrame) -> Void
     ) {
         let camera = submission.camera
+        let includesSceneObjects = submission.isolation == nil ? true : submission.isolatesSceneObjects
+        let showsCreatures = submission.view.showsCreatures
+        let referenceTerrain = submission.referenceTerrain
         let preview = drawing.preview
         let ordered = drawing.columns
         let slot = drawing.slot
@@ -1452,14 +1465,14 @@ package actor MetalRenderer: TerrainDestination {
         let mask = preview?.mask
         let maskOrigin = drawing.maskOrigin
         var maskSize = mask?.count ?? 0
-        let compactObjects = supportsCompact && maskSize == 0 && submission.view.showsCreatures
+        let compactObjects = supportsCompact && maskSize == 0 && showsCreatures
         var hurtFrame = drawing.hurtFrame
         let hurtKey = drawing.hurtKey
         let compactOpaque = submission.view.surfaceGrid ? gridOpaquePipeline : compactOpaquePipeline
         for passIndex in GeometryPass.terrain.rawValue..<(GeometryPass.objects.rawValue + 1) {
             let overlay = passIndex == GeometryPass.overlays.rawValue
             let objects = passIndex == GeometryPass.objects.rawValue
-            if objects, let actor = sceneObjects, submission.isolation == nil || submission.isolatesSceneObjects {
+            if objects, let actor = sceneObjects, includesSceneObjects {
                 encoder.setVertexBuffer(uniforms[slot], offset: 0, index: 1)
                 encoder.setRenderPipelineState(compactObjects ? compactObjectPipeline : objectPipeline)
                 encoder.setDepthStencilState(depthWrite)
@@ -1490,7 +1503,7 @@ package actor MetalRenderer: TerrainDestination {
                 let geometry = column.part
                 guard let part = objects ? geometry.objects : overlay ? geometry.overlays : geometry.opaque else { continue }
                 encoder.setVertexBuffer(objects ? geometry.motions?.buffers[slot] ?? models : models, offset: 0, index: 3)
-                let columnCompact = supportsCompact && preview?.maskedColumns.contains(address) != true && (!objects || submission.view.showsCreatures)
+                let columnCompact = supportsCompact && preview?.maskedColumns.contains(address) != true && (!objects || showsCreatures)
                 if currentCompact != columnCompact {
                     encoder.setRenderPipelineState(
                         objects ? columnCompact ? compactObjectPipeline : objectPipeline : columnCompact ? compactOpaque : opaquePipeline)
@@ -1498,7 +1511,7 @@ package actor MetalRenderer: TerrainDestination {
                 }
                 var origin = Self.columnOrigin(address, terrain: !objects, camera: camera)
                 encoder.setVertexBytes(&origin, length: MemoryLayout<SIMD4<Float>>.stride, index: 2)
-                if !columnCompact && (mask != nil || submission.referenceTerrain) {
+                if !columnCompact && (mask != nil || referenceTerrain) {
                     var maskOffset = SIMD4<Float>(Float(address.x * 16 - maskOrigin.x), Float(-maskOrigin.y), Float(address.z * 16 - maskOrigin.z), 0)
                     encoder.setVertexBytes(&maskOffset, length: MemoryLayout<SIMD4<Float>>.stride, index: 4)
                 }
@@ -1526,6 +1539,8 @@ package actor MetalRenderer: TerrainDestination {
         _ submission: borrowing DrawableFrame, drawing: borrowing GeometryDrawing, columns blendColumns: BlendColumnOrder
     ) -> [BlendEntry] {
         let camera = submission.camera
+        let includesSceneObjects = submission.isolation == nil ? true : submission.isolatesSceneObjects
+        let showsCreatures = submission.view.showsCreatures
         let frame = drawing.frame
         let preview = drawing.preview
         let ordered = drawing.columns
@@ -1544,7 +1559,7 @@ package actor MetalRenderer: TerrainDestination {
             if let sorted = order.ordered(
                 slot: slot, origin: SIMD3(origin.x, origin.y, origin.z), camera: frame,
                 visible: { index in
-                    (submission.view.showsCreatures || quads?[index].isCreature != true) && (ranges?.contains { $0.contains(index) } ?? true)
+                    (showsCreatures || quads?[index].isCreature != true) && (ranges?.contains { $0.contains(index) } ?? true)
                 }, hurt: hurt, transforms: frame.flags & RenderEntityAnimation != 0 ? geometry.motions?.transforms(slot: slot) : nil,
                 column: column.address, columns: blendColumns)
             {
@@ -1552,7 +1567,7 @@ package actor MetalRenderer: TerrainDestination {
                 lastTransparencySortCPU += sorted.cpuMilliseconds
             }
         }
-        if let actor = sceneObjects, submission.isolation == nil || submission.isolatesSceneObjects,
+        if let actor = sceneObjects, includesSceneObjects,
             let sorted = actor.order?.ordered(
                 slot: slot, origin: SIMD3<Float>(actor.origin.vector - camera.position), camera: frame, column: actor.origin.column, columns: blendColumns)
         {
@@ -1590,6 +1605,7 @@ package actor MetalRenderer: TerrainDestination {
         sample: inout RuntimeFrame, stage: (FrameStage, inout RuntimeFrame) -> Void
     ) {
         let camera = submission.camera
+        let showsCreatures = submission.view.showsCreatures
         let frame = drawing.frame
         let preview = drawing.preview
         let slot = drawing.slot
@@ -1597,7 +1613,7 @@ package actor MetalRenderer: TerrainDestination {
         let mask = preview?.mask
         let maskOrigin = drawing.maskOrigin
         var maskSize = mask?.count ?? 0
-        let compactObjects = supportsCompact && maskSize == 0 && submission.view.showsCreatures
+        let compactObjects = supportsCompact && maskSize == 0 && showsCreatures
         var hurtFrame = drawing.hurtFrame
         let compactWater = submission.view.surfaceGrid ? gridWaterPipeline : compactWaterPipeline
         let blendColumns = BlendColumnOrder(
@@ -1622,7 +1638,7 @@ package actor MetalRenderer: TerrainDestination {
             let buffer: any MTLBuffer
             if let geometry = blend.part, let part = objects ? geometry.objects : geometry.translucent {
                 buffer = part.buffer
-                let compact = supportsCompact && preview?.maskedColumns.contains(blend.address) != true && (!objects || submission.view.showsCreatures)
+                let compact = supportsCompact && preview?.maskedColumns.contains(blend.address) != true && (!objects || showsCreatures)
                 encoder.setRenderPipelineState(objects ? compact ? compactObjectBlendPipeline : objectBlendPipeline : compact ? compactWater : waterPipeline)
                 encoder.setVertexBuffer(objects ? geometry.motions?.buffers[slot] ?? models : models, offset: 0, index: 3)
                 var origin = Self.columnOrigin(blend.address, terrain: !objects, camera: camera)

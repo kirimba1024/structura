@@ -140,6 +140,15 @@ def block_states(inventory, edited):
     return {"palette": (9, (10, palette)), "data": (12, words), "example:codec": (10, typed_fields())}
 
 
+def without_saved_light(root):
+    result = copy.deepcopy(root)
+    result["isLightOn"] = (1, 0)
+    for section in result["sections"][1][1]:
+        for key in ["SkyLight", "BlockLight"]:
+            section.pop(key, None)
+    return result
+
+
 def fixture(world, version, compression, edited=False):
     world.mkdir(parents=True)
     inventory = compression == 2
@@ -165,6 +174,9 @@ def fixture(world, version, compression, edited=False):
             "Status": (8, "minecraft:full"), "sections": (9, (10, sections)), "example:root": (10, typed_fields()),
             "block_entities": (9, (10 if inventory or compression == 3 else 0, objects)),
             "block_ticks": (9, (10, ticks)), "fluid_ticks": (9, (10, copy.deepcopy(ticks)))}
+    if edited:
+        for address in COLUMNS[1:]:
+            roots[address] = without_saved_light(roots[address])
     write_regions(world, "region", roots, compression)
     parent = {"id": (8, "minecraft:pig"), "UUID": (11, [1, 2, 3, 4]), "Pos": (9, (6, [-1.5, 1.0, -1.5])),
         "example:entity": (10, typed_fields()), "Passengers": (9, (10, [{"id": (8, "minecraft:chicken"),
@@ -274,7 +286,8 @@ def verify(source, edited, moving_entities=False, limit=1 << 20):
         original[key] = tag, (kind, [value for value in values if tuple(value.get(axis, (0, None))[1] for axis in ["x", "y", "z"]) != TARGET])
     same(saved, original, "terrain.NBT")
     for address in COLUMNS[1:]:
-        same(chunk(edited, "region", address)[1], chunk(source, "region", address)[1], f"neighbor{address}.payload")
+        expected = without_saved_light(chunk(source, "region", address)[0])
+        same(chunk(edited, "region", address)[0], expected, f"neighbor{address}.NBT")
     old_poi, _ = chunk(source, "poi", (-1, -1))
     new_poi, _ = chunk(edited, "poi", (-1, -1))
     old_poi["Sections"][1]["-1"][1]["Valid"] = (1, 0)

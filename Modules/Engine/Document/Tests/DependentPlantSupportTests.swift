@@ -17,7 +17,7 @@ final class DependentPlantSupportTests: XCTestCase {
                     let sources = try columns(
                         [root: attached, point: BlockCatalog.resolve(fruit), root + SIMD3(0, -1, 0): BlockCatalog.resolve("farmland")], version: version)
                     let document = document(sources, version: version)
-                    let prepared = try await document.prepareEdit([stroke(point, .air)], label: "Harvest fruit", context: Array(sources.keys))
+                    let prepared = try await document.prepareEdit([stroke(point, .air)], label: "Harvest fruit", context: Set(sources.keys))
                     XCTAssertEqual(state(root, in: prepared.after), try BlockCatalog.resolve(stem + "[age=7]"))
                     XCTAssertEqual(prepared.edit.command.changedBlocks, 2)
                     _ = try await document.apply(prepared.edit, id: UUID())
@@ -41,7 +41,7 @@ final class DependentPlantSupportTests: XCTestCase {
             values[root + SIMD3(0, -1, 0)] = try BlockCatalog.resolve("sand")
             let sources = try columns(values, version: version)
             let document = document(sources, version: version)
-            let prepared = try await document.prepareEdit([stroke(water, .air)], label: "Remove water", context: Array(sources.keys))
+            let prepared = try await document.prepareEdit([stroke(water, .air)], label: "Remove water", context: Set(sources.keys))
             XCTAssertEqual(prepared.edit.command.changedBlocks, 4)
             for point in points { XCTAssertTrue(state(point, in: prepared.after)?.isAir == true) }
             _ = try await document.apply(prepared.edit, id: UUID())
@@ -52,12 +52,18 @@ final class DependentPlantSupportTests: XCTestCase {
     }
 
     func testAPlantIsRevisitedWhenAnotherChangedCellRemovesItsSupportLater() async throws {
+        let root = BlockPosition(x: 16, y: 16, z: 15)
         let upper = root + SIMD3(0, 1, 0)
         let soil = root + SIMD3(0, -1, 0)
-        let sources = try columns([root: BlockCatalog.resolve("sugar_cane"), upper: BlockCatalog.resolve("sugar_cane"), soil: BlockCatalog.resolve("sand")])
+        let side = root + SIMD3(-1, 0, 0)
+        let sources = try columns([
+            root: BlockCatalog.resolve("sugar_cane"), upper: BlockCatalog.resolve("sugar_cane"), soil: BlockCatalog.resolve("sand"),
+            side: BlockCatalog.resolve("stone"), soil + SIMD3(1, 0, 0): BlockCatalog.resolve("water"),
+        ])
         let document = document(sources)
-        let prepared = try await document.prepareEdit(
-            [stroke(soil, .air), stroke(upper + SIMD3(1, -1, 0), BlockCatalog.resolve("stone"))], label: "Remove support", context: Array(sources.keys))
+        var edit = RegionEdit(selection: BlockSelection(soil, side), state: .air, cells: [soil, side])
+        edit.updatesConnections = true
+        let prepared = try await document.prepareEdit([edit], label: "Remove support", context: Set(sources.keys))
         XCTAssertTrue(state(root, in: prepared.after)?.isAir == true)
         XCTAssertTrue(state(upper, in: prepared.after)?.isAir == true)
     }
@@ -70,7 +76,7 @@ final class DependentPlantSupportTests: XCTestCase {
             let sources = try columns([root: BlockCatalog.resolve("cactus"), root + SIMD3(0, -1, 0): BlockCatalog.resolve("sand")])
             let document = document(sources)
             let prepared = try await document.prepareEdit(
-                [stroke(root + offset, BlockCatalog.resolve(neighbour))], label: "Change cactus neighbour", context: Array(sources.keys))
+                [stroke(root + offset, BlockCatalog.resolve(neighbour))], label: "Change cactus neighbour", context: Set(sources.keys))
             XCTAssertEqual(state(root, in: prepared.after)?.isAir, removed, neighbour)
         }
     }
@@ -82,7 +88,7 @@ final class DependentPlantSupportTests: XCTestCase {
             let upperState = try BlockCatalog.resolve(plant == "kelp" ? "kelp[age=25]" : "tall_seagrass[half=upper]")
             let sources = try columns([root: lowerState, upper: upperState, root + SIMD3(0, -1, 0): BlockCatalog.resolve("stone")])
             let document = document(sources)
-            let prepared = try await document.prepareEdit([stroke(root + SIMD3(0, -1, 0), .air)], label: "Remove floor", context: Array(sources.keys))
+            let prepared = try await document.prepareEdit([stroke(root + SIMD3(0, -1, 0), .air)], label: "Remove floor", context: Set(sources.keys))
             for point in [root, upper] { XCTAssertEqual(state(point, in: prepared.after), try BlockCatalog.resolve("water")) }
             _ = try await document.apply(prepared.edit, id: UUID())
             _ = try await document.undo(id: UUID())
@@ -100,7 +106,7 @@ final class DependentPlantSupportTests: XCTestCase {
         ] {
             let sources = try columns([root: BlockCatalog.resolve(plant), root + offset: BlockCatalog.resolve(soil)])
             let document = document(sources)
-            let prepared = try await document.prepareEdit([stroke(root + offset, .air)], label: "Remove support", context: Array(sources.keys))
+            let prepared = try await document.prepareEdit([stroke(root + offset, .air)], label: "Remove support", context: Set(sources.keys))
             XCTAssertTrue(state(root, in: prepared.after)?.isAir == true, plant)
             XCTAssertEqual(prepared.edit.command.changedBlocks, 2)
         }
@@ -151,7 +157,7 @@ final class DependentPlantSupportTests: XCTestCase {
         let plant = try BlockCatalog.resolve("vine[east=true]")
         let sources = try columns([root: plant, upper: plant, support: BlockCatalog.resolve("stone")])
         let document = document(sources)
-        let prepared = try await document.prepareEdit([stroke(support, .air)], label: "Remove vine support", context: Array(sources.keys))
+        let prepared = try await document.prepareEdit([stroke(support, .air)], label: "Remove vine support", context: Set(sources.keys))
         XCTAssertTrue(state(root, in: prepared.after)?.isAir == true)
         XCTAssertTrue(state(upper, in: prepared.after)?.isAir == true)
         XCTAssertEqual(prepared.edit.command.changedBlocks, 3)

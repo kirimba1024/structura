@@ -39,14 +39,26 @@ def public_snapshot(world):
     return regions, files
 
 
-def verify_publication(world, before, complete, atomic_entities=False):
+def external_records(world, regions):
+    return {(name, address) for name, entries in regions.items() for address in entries
+            if nbt.chunk(world, Path(name).parts[0], address, limit=2 << 20)[1][0] & 128}
+
+
+def verify_publication(world, before, complete, atomic_entities=False, external_chunks=frozenset()):
     regions, files = public_snapshot(world)
     old_regions, old_files = before
     new_regions, new_files = complete
     for name in set(regions) | set(old_regions) | set(new_regions):
         actual = regions.get(name)
         if actual != old_regions.get(name) and actual != new_regions.get(name):
-            raise AssertionError(f"Partial or changed NBT container: {name}")
+            external = {address for container, address in external_chunks if container == name and address in (actual or {})
+                        and nbt.chunk(world, Path(name).parts[0], address, limit=2 << 20)[1][0] & 128}
+            inline = lambda entries: {address: root for address, root in (entries or {}).items() if address not in external}
+            valid = bool(external) and inline(actual) in [inline(old_regions.get(name)), inline(new_regions.get(name))]
+            for address in external:
+                valid = valid and actual[address] in [(old_regions.get(name) or {}).get(address), (new_regions.get(name) or {}).get(address)]
+            if not valid:
+                raise AssertionError(f"Partial or changed NBT container: {name}")
     if atomic_entities:
         entities = lambda values: {key: value for key, value in values.items() if key.startswith("entities/")}
         if entities(regions) != entities(old_regions) and entities(regions) != entities(new_regions):
@@ -200,6 +212,7 @@ def run(oracle, output):
         saving.mkdir()
         nbt.command([oracle, "edit", complete, scenario_file, saving / "snapshot.json"], saving, 0)
         before, final = verify_reference(source, complete, scenario)
+        external = external_records(source, before[0]) | external_records(complete, final[0])
         targets = ["region/r.-1.-1.mca", "poi/r.-1.-1.mca", "entities-exchange" if kind == "cycle" else "entities/r.-1.-1.mca"]
         if kind in ("external", "cleanup"):
             targets.insert(0 if kind == "external" else 1, "region/c.-1.-1.mcc")
@@ -211,7 +224,7 @@ def run(oracle, output):
                 shutil.copytree(source, world)
                 (world / ".structura-oracle-copy").touch()
                 stopped = interrupt([oracle, "edit-stop", world, scenario_file], case, target, after)
-                verify_publication(world, before, final, atomic_entities=kind == "cycle")
+                verify_publication(world, before, final, atomic_entities=kind == "cycle", external_chunks=external)
                 reopened = case / "reopened"
                 reopened.mkdir()
                 nbt.command([oracle, "inspect", world, scenario_file, reopened / "snapshot.json"], reopened, 0)

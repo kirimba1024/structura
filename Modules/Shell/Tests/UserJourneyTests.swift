@@ -44,7 +44,7 @@ import XCTest
         XCTAssertEqual(try SNBT.decode(draft.value.text)["Item"]?["count"], .int(1))
         individual.place(in: session)
         await individual.waitUntilIdle()
-        XCTAssertEqual(editing.preview?.placement?.clipboard.entities?.first?["Item"]?["count"], .int(9))
+        XCTAssertEqual(editing.placement.stamp?.clipboard.entities?.first?["Item"]?["count"], .int(9))
         await session.shutdown()
     }
 
@@ -65,7 +65,7 @@ import XCTest
         let chosen = fixture.root.appendingPathComponent("New empty.nbt")
         try await editing.saveAccepted(refreshView: false, destination: chosen)
         XCTAssertFalse(editing.hasUnsavedChanges)
-        XCTAssertEqual(try StructureFormat.read(chosen).size, SIMD3(16, 16, 16))
+        XCTAssertEqual(try StructureFormat.read(chosen).size, SIMD3(8, 8, 8))
         XCTAssertFalse(editing.statusModel.canUndo)
         await fixture.session.shutdown()
     }
@@ -92,8 +92,13 @@ import XCTest
         individual.place(in: session)
         await individual.waitUntilIdle()
         XCTAssertNil(session.toolWorkspace)
-        XCTAssertEqual(editing.preview?.placement?.clipboard.entities?.first?["Item"]?["count"], .int(9))
+        XCTAssertEqual(editing.placement.stamp?.clipboard.entities?.first?["Item"]?["count"], .int(9))
         XCTAssertFalse(draft.count.hasChanges)
+        XCTAssertTrue(editing.canPaintStructure)
+        editing.setApplyImmediately(false)
+        editing.stamp(fixture.ray(2.5))
+        await editing.placement.waitForStamping()
+        await editing.previewWork.wait()
         editing.apply()
         await editing.waitForAction()
         XCTAssertEqual(editing.statusModel.history.worldActions, 1)
@@ -135,7 +140,7 @@ import XCTest
         draft.count.edit("4")
         individual.place(in: session)
         await individual.waitUntilIdle()
-        XCTAssertEqual(session.editing?.preview?.placement?.clipboard.entities?.first?["Item"]?["count"], .int(4))
+        XCTAssertEqual(session.editing?.placement.stamp?.clipboard.entities?.first?["Item"]?["count"], .int(4))
         await session.shutdown()
     }
 

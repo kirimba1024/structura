@@ -66,7 +66,7 @@ extension WorldDocument {
         let value: BlockClipboard
         if request.entity != nil {
             let captured = try await readEntities(request)
-            value = try BlockClipboard(
+            value = BlockClipboard(
                 dataVersion: captured.dataVersion, size: request.selection.dimensions, palette: [BlockState.air],
                 indices: [UInt32](repeating: BlockClipboard.omitted, count: request.selection.volume), objects: [],
                 entities: captured.entities,

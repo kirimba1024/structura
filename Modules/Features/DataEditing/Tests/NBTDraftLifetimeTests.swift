@@ -9,8 +9,8 @@ import XCTest
         let drafts = NBTDraftSession()
         let target = NBTDraftSession.Target.block(.zero)
         var live: NBTDraftSession.Draft? = drafts.install(target, revision: 0, text: "{Health:20f}", reload: false)
-        weak var inventory = live?.inventory
-        weak var tree = live?.tree
+        weak let inventory = live?.inventory
+        weak let tree = live?.tree
         drafts.blockText = "{Health:7f}"
         let snapshot = try XCTUnwrap(drafts.capture(target))
         let history = drafts.historyState
@@ -21,7 +21,7 @@ import XCTest
         XCTAssertEqual(snapshot.text, "{Health:7f}")
         XCTAssertTrue(snapshot.isDirty)
         drafts.restoreHistory(history, revision: 1)
-        XCTAssertEqual(drafts.blockText, snapshot.text)
+        XCTAssertEqual(drafts.current(target)?.text, snapshot.text)
         XCTAssertTrue(drafts.isDirty)
         XCTAssertNotNil(drafts.current(target)?.inventory)
     }

@@ -97,10 +97,12 @@ final class PlantSupportTests: XCTestCase {
         var mask = Data(repeating: 0, count: 512)
         for p in [floor, second] { mask[p.index >> 3] |= 1 << (p.index & 7) }
         XCTAssertThrowsError(
-            try PlantSupports.removals(in: [point.column: source], changed: [point.column: [0: mask]], bounds: nil, limit: 1, check: {}))
-        let result = try PlantSupports.removals(in: [point.column: source], changed: [point.column: [0: mask]], bounds: nil, limit: 2, check: {})
+            try PlantSupports.updates(
+                in: [point.column: source], before: [point.column: source], changed: [point.column: [0: mask]], bounds: nil, limit: 1, check: {}))
+        let result = try PlantSupports.updates(
+            in: [point.column: source], before: [point.column: source], changed: [point.column: [0: mask]], bounds: nil, limit: 2, check: {})
         XCTAssertEqual(result.candidates, 2)
-        XCTAssertTrue(result.removed.isEmpty)
+        XCTAssertTrue(result.states.isEmpty)
     }
 
     private func corrections(

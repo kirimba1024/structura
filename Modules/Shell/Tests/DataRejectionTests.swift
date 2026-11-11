@@ -111,7 +111,7 @@ import XCTest
         let accepted = expectation(description: "Document accepted NBT")
         let cancelled = expectation(description: "Reject reached the accepted operation")
         defer { Task { await gate.release() } }
-        editing.perform(label: "Edit NBT", accepting: draft) { document, id in
+        editing.perform(label: "Edit NBT", accepting: draft.snapshot()) { document, id in
             let change = try await document.edit(edits, label: "Edit NBT", id: id)
             await withTaskCancellationHandler {
                 accepted.fulfill()

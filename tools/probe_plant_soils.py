@@ -121,8 +121,11 @@ def paint(args):
         soil = detail.get("soil", planting_soil(block))
         environment = [([0, -1, 0], soil)]
         if detail.get("water"):
-            environment += [([dx, dy, dz], "stone") for dx in [-1, 0, 1] for dz in [-1, 0, 1]
-                            for dy in range(-1, 3) if dx or dz]
+            for lower, upper in [([-1, -1, -1], [1, 2, -1]), ([-1, -1, 1], [1, 2, 1]),
+                                 ([-1, -1, 0], [-1, 2, 0]), ([1, -1, 0], [1, 2, 0])]:
+                edits.append({"lower": [point[axis] + lower[axis] for axis in range(3)],
+                              "upper": [point[axis] + upper[axis] for axis in range(3)],
+                              "block": "minecraft:stone", "paint": False})
             environment.append(([0, -2, 0], "stone"))
             environment += [([0, offset, 0], "water[level=0]") for offset in range(3)]
         attachment = detail.get("attachment")

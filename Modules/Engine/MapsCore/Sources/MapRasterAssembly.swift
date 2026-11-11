@@ -62,7 +62,16 @@ package enum MapRasterAssembly {
         var known = seed?.raster.known ?? Data(count: count)
         var depths = seed?.raster.depths ?? [Int32](repeating: -1, count: count)
         let tracksUnknown = visible.contains { $0.1.raster.unknownDepths != nil }
-        var unknownDepths = tracksUnknown ? seed?.raster.unknownDepths ?? [SIMD2<Int32>](repeating: SIMD2(repeating: -2), count: count) : nil
+        var unknownDepths: [SIMD2<Int32>]?
+        if tracksUnknown {
+            if let previous = seed?.raster.unknownDepths {
+                unknownDepths = previous
+            } else if let seed {
+                unknownDepths = (0..<count).map { SIMD2(repeating: seed.raster.known?[$0] == 0 ? -2 : -1) }
+            } else {
+                unknownDepths = [SIMD2<Int32>](repeating: SIMD2(repeating: -2), count: count)
+            }
+        }
         var terrainHeights =
             seed?.raster.terrainHeights
             ?? (geometry.mode == .surface && geometry.projection == .top ? [Int32](repeating: .min, count: count) : nil)

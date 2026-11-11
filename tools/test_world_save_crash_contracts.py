@@ -62,6 +62,37 @@ class SaveCrashReaderTests(unittest.TestCase):
         with self.assertRaises(zlib.error):
             crashes.public_snapshot(self.actual)
 
+    def test_complete_external_chunk_can_precede_its_region_light_update(self):
+        source, complete, actual = (self.root / name for name in ["external-source", "external-complete", "external-actual"])
+        crashes.fixture(source, "external")
+        shutil.copytree(source, complete)
+        before = crashes.public_snapshot(source)
+        roots = copy.deepcopy(before[0]["region/r.-1.-1.mca"])
+        target = (-1, -1)
+        saved = copy.deepcopy(roots[target])
+        saved["example:root"][1]["long"] = 4, 42
+        roots[target].pop("example:external")
+        roots[(-2, -1)] = nbt.without_saved_light(roots[(-2, -1)])
+        nbt.write_regions(complete, "region", roots, 2)
+        path = complete / "region/r.-1.-1.mca"
+        data = bytearray(path.read_bytes())
+        sector = int.from_bytes(data[4092:4095], "big")
+        data[sector * 4096:sector * 4096 + 5] = b"\0\0\0\1\x83"
+        path.write_bytes(data)
+        relative = "region/c.-1.-1.mcc"
+        (complete / relative).write_bytes(nbt.encode(saved))
+        after = crashes.public_snapshot(complete)
+        shutil.copytree(source, actual)
+        shutil.copyfile(complete / relative, actual / relative)
+        with self.assertRaisesRegex(AssertionError, "Partial or changed NBT"):
+            crashes.verify_publication(actual, before, after)
+        external = crashes.external_records(source, before[0])
+        crashes.verify_publication(actual, before, after, external_chunks=external)
+        saved["example:root"][1]["long"] = 4, 43
+        (actual / relative).write_bytes(nbt.encode(saved))
+        with self.assertRaisesRegex(AssertionError, "Partial or changed NBT"):
+            crashes.verify_publication(actual, before, after, external_chunks=external)
+
     def test_a_mixed_entities_directory_is_rejected_only_for_atomic_exchange(self):
         source = self.root / "cycle"
         crashes.fixture(source, "cycle")

@@ -4,6 +4,7 @@ import FileIO
 import Formats
 import Synchronization
 import TestSupport
+import Voxel
 import WorldFiles
 import WorldModel
 import XCTest
@@ -170,7 +171,7 @@ final class MultiFileSaveFailureTests: XCTestCase {
                         XCTAssertEqual(try fixture.savedIdentities(), fixture.identities, label)
                         XCTAssertEqual(try reader.read(SaveWorldFixture.first)?.sections[0]?.state(1, 1, 1), SaveWorldFixture.glass, label)
                         XCTAssertEqual(try reader.read(SaveWorldFixture.second)?.sections[0]?.state(1, 1, 1), SaveWorldFixture.glass, label)
-                        XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(reader.source(SaveWorldFixture.neighbor))), fixture.base.neighborPayload, label)
+                        XCTAssertEqual(try fixture.base.root(SaveWorldFixture.neighbor), try fixture.base.relitNeighbor(), label)
                         XCTAssertEqual(try Data(contentsOf: fixture.base.profile), fixture.base.profileBytes, label)
                         _ = try await document.travel(to: 0, id: UUID())
                         _ = try await document.save()
@@ -194,8 +195,13 @@ final class MultiFileSaveFailureTests: XCTestCase {
                 let document = fixture.base.document(backing: FaultBacking(backing: backing, fault: fault))
                 let before = try WorldEntity.read(.list(type: 10, [fixture.parent]))[0]
                 let after = try WorldEntity.read(.list(type: 10, [fixture.moved]))[0]
-                let plan = EntityTransformPlan(before: before, after: after, label: "Move anonymous tree")
-                _ = try await document.edit(plan.edits(), label: plan.label, id: UUID())
+                let source = try EntityTree.block(before.data)
+                let target = try EntityTree.block(after.data)
+                let edits = [
+                    RegionEdit(selection: BlockSelection(source, source), replacingEntities: RegionEntityReplacement(dataVersion: 3955, roots: [])),
+                    RegionEdit(selection: BlockSelection(target, target), replacingEntities: RegionEntityReplacement(dataVersion: 3955, roots: [after.data])),
+                ]
+                _ = try await document.edit(edits, label: "Move anonymous tree", id: UUID())
                 do {
                     _ = try await document.save()
                     XCTFail("Expected a directory exchange failure")
@@ -250,7 +256,9 @@ final class MultiFileSaveFailureTests: XCTestCase {
                         let failure = try XCTUnwrap(error as? SaveInstallationFailure, label)
                         let backing = DocumentPersistence.world(fixture.world)
                         let actual = try Dictionary(
-                            uniqueKeysWithValues: [SaveWorldFixture.first, SaveWorldFixture.second].map { ($0, try XCTUnwrap(backing.source($0)).digest) })
+                            uniqueKeysWithValues: [SaveWorldFixture.first, SaveWorldFixture.second, SaveWorldFixture.neighbor].map {
+                                ($0, try XCTUnwrap(backing.source($0)).digest)
+                            })
                         XCTAssertEqual(failure.installation.sources, actual, label)
                     } else {
                         XCTAssertTrue(error is SaveFault.Failure, label)
@@ -290,7 +298,7 @@ final class MultiFileSaveFailureTests: XCTestCase {
                 var parent = try SaveWorldFixture.fields(fixture.parent)
                 parent["CustomName"] = .string("{\"text\":\"Updated\"}")
                 XCTAssertEqual(try fixture.root(folder: "entities")["Entities"], .list(type: 10, [.compound(parent)]), label)
-                XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(reader.source(SaveWorldFixture.neighbor))), fixture.neighborPayload, label)
+                XCTAssertEqual(try fixture.root(SaveWorldFixture.neighbor), try fixture.relitNeighbor(), label)
                 XCTAssertEqual(try Data(contentsOf: fixture.profile), fixture.profileBytes, label)
                 let files = FileManager.default.enumerator(at: fixture.world, includingPropertiesForKeys: nil)
                 while let file = files?.nextObject() as? URL { XCTAssertFalse(file.lastPathComponent.hasPrefix(".structura-write-"), label) }

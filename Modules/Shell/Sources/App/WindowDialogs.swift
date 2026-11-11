@@ -110,8 +110,8 @@ import Voxel
     init(windows: [NSWindow]) { self.windows = windows }
 
     func wait(timeout: Duration) async throws -> Bool {
-        let dismissed = try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { continuation in
+        let dismissed: Bool = try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, Error>) in
                 guard !Task.isCancelled else {
                     continuation.resume(throwing: CancellationError())
                     return

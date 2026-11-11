@@ -546,5 +546,5 @@
 | 0546 | [Начальное рабочее пространство Isolate](0546-minimum-isolate-workspace.md) | принято; \[проверки и границы охвата\](../../measurements/minimum-isolate-workspace-2026-11-11.json). |
 | 0547 | [Инкрементальные проверки без обычного Release](0547-incremental-checks-without-routine-release.md) | принято. |
 | 0548 | [Предсказуемые панели и простой ввод](0548-predictable-tool-panels-and-simple-input.md) | требования пользователя приняты; аудит не означает завершённую реализацию. |
-| 0549 | [Значения NBT-команды отделены от живого ввода](0549-value-snapshots-for-nbt-commands.md) | принято; код подготовлен, общий прогон ожидается. |
+| 0549 | [Значения NBT-команды отделены от живого ввода](0549-value-snapshots-for-nbt-commands.md) | принято; целевые Debug/ASan-регрессии прошли, \[охват и снимки\](../../measurements/reliability-semantics-maps-final-2026-11-11.json). |
 | 0550 | [Подготовленная классификация сохраняет текущего владельца](0550-prepared-classification-keeps-current-owner.md) | оценка AUD11-12 завершена; перенос не выбран. |

@@ -1395,7 +1395,7 @@ extension EditingSession {
         previewWork.cancel()
         rotationWork.cancel()
         blockTransform.freeze()
-        replacePreview(state.proposal, accepting: state.draft.map { objectModel.drafts.current($0.target) ?? $0 })
+        replacePreview(state.proposal, accepting: state.draft.map { objectModel.drafts.capture($0.target) ?? $0 })
         virtualStructure = state.virtual
         previewHistoryID = state.id
         previewHistoryLabel = state.label

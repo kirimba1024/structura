@@ -26,7 +26,7 @@ import XCTest
             "front_text": text, "back_text": text, "is_waxed": .byte(1), "Custom": .long(99),
         ])
         let value = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [source], indices: [0], objects: [.init(position: .zero, data: data)])
-        let change = try await editing.document.edit([.init(selection: value.selection(at: point), state: .air, clipboard: value)], label: "Sign", id: UUID())
+        let change = try await editing.document.edit([.init(selection: value.selection(at: point), pasting: value)], label: "Sign", id: UUID())
         await editing.changed(change)
         await editing.refreshStatus()
         editing.select(value.selection(at: point))
@@ -91,6 +91,10 @@ import XCTest
     }
 
     func testFillAndEveryReplaceModeShowThePreparedMaterialAndRestoreOnCancelUndoAndRedo() async throws {
+        try await checkFillAndEveryReplaceMode()
+    }
+
+    private func checkFillAndEveryReplaceMode() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -113,8 +117,8 @@ import XCTest
                 await editing.previewWork.wait()
                 await editing.projections.waitUntilIdle()
                 XCTAssertNil(editing.previewFailure, editing.previewDetail)
-                let prepared = try XCTUnwrap(editing.presentedPreview?.inspection, editing.previewDetail)
-                XCTAssertEqual(prepared.state(.zero)?.name, "minecraft:gold_block")
+                let prepared = AsyncTestCheckpoint(try XCTUnwrap(editing.presentedPreview?.inspection, editing.previewDetail))
+                XCTAssertEqual(prepared.value.state(.zero)?.name, "minecraft:gold_block")
                 XCTAssertEqual(editing.inspectionState?.name, "minecraft:gold_block")
                 XCTAssertEqual(editing.selectionIdentity?.title, "Block of Gold")
                 XCTAssertTrue(editing.selectionIdentity?.detail.hasPrefix("Preview result.") == true)
@@ -125,8 +129,8 @@ import XCTest
                 XCTAssertEqual(editing.projections.sheet?.views.first?.block(x: 0, y: 0), point)
                 editing.projections.mode = .model
                 await editing.projections.waitUntilIdle()
-                let original = try await editing.document.readSelection(selection)
-                XCTAssertEqual(original.state(.zero)?.name, "minecraft:stone")
+                let original = AsyncTestCheckpoint(try await editing.document.readSelection(selection))
+                XCTAssertEqual(original.value.state(.zero)?.name, "minecraft:stone")
                 editing.cancel()
                 await editing.previewWork.wait()
                 await editing.projections.waitUntilIdle()
@@ -147,15 +151,15 @@ import XCTest
                 await editing.projections.waitUntilIdle()
                 XCTAssertEqual(editing.preview?.label, label)
                 XCTAssertEqual(editing.projections.composition?.materials.map(\.id), ["minecraft:gold_block"])
-                let undone = try await editing.document.readSelection(selection)
-                XCTAssertEqual(undone.state(.zero)?.name, "minecraft:stone")
+                let undone = AsyncTestCheckpoint(try await editing.document.readSelection(selection))
+                XCTAssertEqual(undone.value.state(.zero)?.name, "minecraft:stone")
                 editing.redo()
                 await editing.waitForAction()
                 await editing.previewWork.wait()
                 await editing.projections.waitUntilIdle()
                 XCTAssertEqual(editing.projections.composition?.materials.map(\.id), ["minecraft:gold_block"])
-                let redone = try await editing.document.readSelection(selection)
-                XCTAssertEqual(redone.state(.zero)?.name, "minecraft:gold_block")
+                let redone = AsyncTestCheckpoint(try await editing.document.readSelection(selection))
+                XCTAssertEqual(redone.value.state(.zero)?.name, "minecraft:gold_block")
                 editing.undo()
                 await editing.waitForAction()
                 await editing.previewWork.wait()

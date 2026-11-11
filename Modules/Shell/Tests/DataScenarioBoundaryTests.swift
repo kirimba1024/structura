@@ -52,7 +52,7 @@ import XCTest
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
         EditorCommand.apply.perform(in: session)
         await session.waitForDataAcceptance()
-        XCTAssertEqual(editing.statusModel.history.entries.count, 2)
+        XCTAssertEqual(editing.statusModel.history.worldActions, 2)
         XCTAssertTrue(editing.statusModel.isDirty)
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
         XCTAssertEqual(editing.objectModel.drafts.pending.map(\.text), [otherDraft.text])
@@ -99,13 +99,17 @@ import XCTest
         editing.choose(.init(x: 1, y: 0, z: 1), extending: false)
         await session.waitForDataAcceptance()
         await editing.waitForAction()
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(editing.statusModel.history.worldActions, 0)
         XCTAssertEqual(editing.objectModel.drafts.current(.block(point))?.text, input)
         XCTAssertEqual(try StructureFormat.read(fixture.file).objects.first?.data["CustomChest"], .long(99))
         await session.shutdown()
     }
 
     func testIsolatedFieldsApplyAndSaveOnlyTheIndependentStructure() async throws {
+        try await checkIndependentStructureSave()
+    }
+
+    private func checkIndependentStructureSave() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         let original = try Data(contentsOf: fixture.file)
@@ -115,9 +119,9 @@ import XCTest
         source.choose(.init(x: 5, y: 1, z: 5), extending: false)
         await source.waitForSelection()
         let revision = source.documentRevision
-        let history = await source.document.history()
+        let history = source.statusModel.history
         let sourceInput = source.objectModel.objectNBT
-        let camera = session.cameraPresentation
+        let camera = AsyncTestCheckpoint(session.cameraPresentation)
         session.isolateSelection()
         await session.workshop.waitUntilReady()
         let child = try XCTUnwrap(session.workshop.activeEditor)
@@ -125,7 +129,7 @@ import XCTest
         XCTAssertFalse(copy === source)
         XCTAssertFalse(copy.document === source.document)
         XCTAssertTrue(child.isIsolatedWorkspace)
-        XCTAssertEqual(copy.documentBounds, BlockSelection(.zero, .zero))
+        XCTAssertEqual(copy.documentBounds, BlockSelection(.zero, .init(x: 7, y: 7, z: 7)))
         let saved = fixture.root.appendingPathComponent("isolated-fields.nbt")
         let placeholder = try XCTUnwrap(copy.structure).file
         copy.choose(.zero, extending: false)
@@ -147,9 +151,9 @@ import XCTest
         XCTAssertEqual(EditorCommand.save.title(in: child), "Save structure")
         XCTAssertTrue(EditorCommand.save.enabled(in: child))
         try await copy.saveAccepted(refreshView: false, destination: saved)
-        let first = try StructureFormat.read(saved)
-        XCTAssertEqual(first.objects.first?.position, .zero)
-        XCTAssertEqual(first.objects.first?.data["CustomChest"], .long(123))
+        let first = AsyncTestCheckpoint(try StructureFormat.read(saved))
+        XCTAssertEqual(first.value.objects.first?.position, .zero)
+        XCTAssertEqual(first.value.objects.first?.data["CustomChest"], .long(123))
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
         XCTAssertFalse(copy.statusModel.isDirty)
         XCTAssertFalse(copy.isNewStructure)
@@ -170,7 +174,7 @@ import XCTest
         XCTAssertFalse(source.statusModel.isDirty)
         child.showWorld()
         XCTAssertNil(session.workshop.activeEditor)
-        XCTAssertEqual(session.cameraPresentation, camera)
+        XCTAssertEqual(session.cameraPresentation, camera.value)
         await session.shutdown()
     }
 
@@ -261,7 +265,7 @@ import XCTest
         let shown = try await SceneCapture.pixels(frame, in: session)
         XCTAssertNotEqual(shown, pixels)
         XCTAssertNil(viewport.presentationFrame(texture: texture, camera: camera))
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(editing.statusModel.history.worldActions, 0)
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
     }
 
@@ -276,7 +280,7 @@ import XCTest
         let restored = try await SceneCapture.pixels(frame, in: session)
         XCTAssertEqual(restored, pixels)
         XCTAssertNotNil(session.dataEditor)
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(editing.statusModel.history.worldActions, 0)
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
     }
 }
@@ -323,7 +327,6 @@ import XCTest
         XCTAssertFalse(session.entityTransform.hasPlayerPreview)
         XCTAssertEqual(try PlayerStorage.list(fixture.world).first?.position?.x, 10.25)
         XCTAssertEqual(editing.statusModel.history.worldActions, 1)
-        XCTAssertEqual(editing.statusModel.history.entries.count, 2)
     }
 
     func saveProfile(screen: Int) async throws {

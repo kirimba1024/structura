@@ -16,6 +16,10 @@ import simd
 
 @MainActor final class PatternExpansionTests: XCTestCase {
     func testRepeatedGrassExpansionAndMoveKeepUniqueSurfacesAndUnchangedNeighbourTerrain() async throws {
+        try await checkRepeatedGrassExpansionAndMove()
+    }
+
+    private func checkRepeatedGrassExpansionAndMove() async throws {
         let materials = try TestResources.java1211Materials()
         let grass = try BlockCatalog.resolve("grass_block")
         let dirt = try BlockCatalog.resolve("dirt")
@@ -54,7 +58,7 @@ import simd
         editing.setApplyImmediately(false)
         let source = BlockSelection(.init(x: 0, y: 80, z: 2), .init(x: 15, y: 80, z: 3))
         let healthyColumn = try XCTUnwrap(original[healthy])
-        let initialHealthy = TerrainMesher.build(healthyColumn, neighbors: original, materials: materials, merge: false)
+        let initialHealthy = AsyncTestCheckpoint(TerrainMesher.build(healthyColumn, neighbors: original, materials: materials, merge: false))
         func check(_ geometry: PreviewGeometry) {
             var seen = Set<[UInt32]>()
             XCTAssertTrue(geometry.vertices.contains { UInt32($0.texture.w) & RenderPreviewOverlay != 0 })
@@ -116,10 +120,10 @@ import simd
         let moved = await document.snapshot().stateDigest
         let history = await document.history()
         XCTAssertEqual(history.entries.count, 3)
-        let sourceCell = try await document.readSelection(BlockSelection(point, point))
-        let destination = try await document.readSelection(BlockSelection(target, target))
-        XCTAssertEqual(sourceCell.state(.zero), .air)
-        XCTAssertEqual(destination.state(.zero), grass)
+        let sourceCell = AsyncTestCheckpoint(try await document.readSelection(BlockSelection(point, point)))
+        let destination = AsyncTestCheckpoint(try await document.readSelection(BlockSelection(target, target)))
+        XCTAssertEqual(sourceCell.value.state(.zero), .air)
+        XCTAssertEqual(destination.value.state(.zero), grass)
         editing.undo()
         await editing.waitForAction()
         let undone = await document.snapshot().stateDigest
@@ -133,8 +137,8 @@ import simd
         XCTAssertEqual(intact, healthyColumn)
         let finalHealthy = TerrainMesher.build(intact, neighbors: original, materials: materials, merge: false)
         func words(_ quads: [TerrainQuad]) -> [[UInt32]] { quads.map { [$0.position, $0.surface, $0.tint, $0.shape, $0.light] } }
-        XCTAssertEqual(words(finalHealthy.opaque), words(initialHealthy.opaque))
-        XCTAssertEqual(words(finalHealthy.overlays), words(initialHealthy.overlays))
+        XCTAssertEqual(words(finalHealthy.opaque), words(initialHealthy.value.opaque))
+        XCTAssertEqual(words(finalHealthy.overlays), words(initialHealthy.value.overlays))
         await editing.finish()
     }
 

@@ -20,6 +20,8 @@
 
 **AUD11 — к выполнению:** [находки 11.11, ID 01–20](research/2026-10-26-code-readability.md#audit-2026-11-11). 01–06 — целостность данных; 07–13 — читаемость, границы и лишняя работа; [новый проход 14–20](research/2026-10-26-code-readability.md#audit-2026-11-11-other-areas) — Assets, Atlas, Streaming и Stop Jigsaw. Отказы загрузки/отмены и восстановления кэша исправлять до уборки; память проверять отдельным ограниченным сценарием. Каждый ID — отдельный блок CLEAN03/K3/S3; 12 начинается с оценки зависимости, горячие циклы не входят в уборку стиля.
 
+**Результат блока 11.11:** типизированные RegionEdit, снимки NBT, отказы lifetime, зависимости растений и локальные карты прошли целевые Debug/ASan, проверки записи и сервер 1.21.1; [охват и остатки](../measurements/reliability-semantics-maps-final-2026-11-11.json). Замеры AUD11-09/10 и локальное повторное использование AUD11-11 открыты. Новые AUD11-21…25 и UX11 остаются следующими блоками.
+
 **UX11 — к выполнению:** [упрощение инструментов и меню](research/2026-11-11-editor-simplification.md): независимость настроек и границы задач → понятное размещение окон и устойчивые контролы → Replace без формул → кисти и привычки Minecraft → инвентарь/данные → поиск и остальные контексты.
 Вариант: [лёгкое управление у 3D](research/2026-11-11-editor-simplification.md#рекомендуемое-устройство-рабочего-места), компактная форма текущей задачи и действия у объекта. Первый конечный блок — Paint ↔ Replace; затем Select/данные, остальные кисти и вспомогательные контексты.
 Начать после открытых отказов данных/ввода LIVE10; пересекающиеся UI-пункты выполнять вместе, сохраняя подтверждённые результаты. Требования — [0548](decisions/0548-predictable-tool-panels-and-simple-input.md); добавление плана не означает реализацию.
@@ -28,13 +30,13 @@
    [манёвренный код A1–A7](research/2026-11-03-claude-maneuverable-code.md), [оставшиеся K3 и lifetime](research/2026-10-26-code-readability.md#plan-2026-11-07), [условия 0411](decisions/0411-current-rules-and-targeted-checks.md).
    Каталоги геометрии, света/terrain и шаблонов — [0534](decisions/0534-prepared-block-catalog-for-geometry.md), [0535](decisions/0535-prepared-catalog-for-analysis-and-surface.md), [0536](decisions/0536-prepared-catalog-for-individual-templates.md). Далее — конкретные оставшиеся отказы и ожидания, K3/lifetime. Горячий код — отдельный замеренный блок.
    [Стержень 06.11](proposals/2026-11-06-core-strengthening.md): далее — конкретные разрывы двух равноправных маршрутов.
-2. **Запись и игровая семантика:** опоры attached stems/плода, водных растений, cactus/cane, грибов и креплений; темнота/остальной рост и другие серверные версии. Наземные пары/propagule, восемь культур и пять реакций жидкостей — [результат 10.11](decisions/0530-paired-plant-supports-and-native-growth.md), [границы](debt.md#owner-work).
+2. **Запись и игровая семантика — остатки:** другой рост и серверные версии вне установленной 1.21.1. Снятие опор 19 видов и рост восьми культур в темноте проверены после Undo/Redo и Save/reopen — [результат 11.11](../measurements/reliability-semantics-maps-final-2026-11-11.json). Наземные пары/propagule, восемь культур и пять реакций жидкостей — [результат 10.11](decisions/0530-paired-plant-supports-and-native-growth.md), [границы](debt.md#owner-work).
 3. **S2/M3/S3:** [цель/инструмент → lifetime → операция и показ](debt.md#queue-simplification).
    [Move/Restore игрока принят сеансом](decisions/0532-edit-inputs-and-player-operation-owner.md); следующие обязанности переносить после проверки поведения.
    Shutdown дожидается принятого Save игрока при обеих политиках рендера — [0538](decisions/0538-shutdown-waits-for-accepted-player-saves.md); остальные lifetime открыты.
 4. **Качество:** [остатки K3/K5](debt.md#queue-readability), [оставшаяся уборка](debt.md#queue-maintenance).
    Сохранять пересечения внутри одного блока; Claude-1 требует отдельного продуктового решения.
-5. **R7/S4 — остатки:** зависимости вне viewport и цена полных массивов после [передачи локальных тайлов до GPU](decisions/0531-versioned-map-tiles-through-gpu.md).
+5. **R7/S4 — остатки измерений:** live input-to-present, общий пик памяти и энергия. Зависимости вне viewport, повторное использование неизменных массивов и [передача локальных тайлов до GPU](decisions/0531-versioned-map-tiles-through-gpu.md) проверены в [блоке 11.11](../measurements/reliability-semantics-maps-final-2026-11-11.json).
    Depth/known/клик сохранены; live input-to-present, общий пик памяти и энергия остаются отдельными измерениями.
 6. **Работы владельцев:** [UI24/UI25, UX21–23, мир A, данные, ресурсы и прочие admin-пункты](debt.md#owner-work).
    [G6/G9 и остаток G7](research/2026-10-28-claude-followup.md#ownership-findings) — кандидаты, не новая принятая функциональность.

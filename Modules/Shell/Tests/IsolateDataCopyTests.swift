@@ -37,7 +37,7 @@ import XCTest
         let original = try SNBT.decode(editing.objectModel.objectNBT)
         let changed = try InventoryEditing.update(original, slot: 0, item: "minecraft:diamond", count: 1, dataVersion: source.dataVersion)
         editing.objectModel.objectNBT = try SNBT.encode(changed)
-        let draft = try XCTUnwrap(editing.isolationCopyDraft)
+        let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
         let slot = draft.inventory.editor(key: "Items", path: [], dataVersion: source.dataVersion)
         slot.choose(0, entries: [0: try XCTUnwrap(changed["Items"]?.items.first)])
         slot.countText = "7"

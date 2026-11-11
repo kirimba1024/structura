@@ -24,6 +24,22 @@ class IndependentWorldContractTests(unittest.TestCase):
     def test_reference_edit_is_accepted(self):
         contracts.verify(self.source, self.edited)
 
+    def test_a_neighbor_keeps_all_fields_except_explicitly_invalidated_light(self):
+        address = contracts.COLUMNS[1]
+        roots = {value: contracts.chunk(self.edited, "region", value)[0] for value in contracts.COLUMNS}
+        roots[address]["sections"][1][1][0]["example:section"][1]["long"] = (4, 17)
+        contracts.write_regions(self.edited, "region", roots, 2)
+        with self.assertRaisesRegex(AssertionError, r"neighbor.*NBT"):
+            contracts.verify(self.source, self.edited)
+
+    def test_a_neighbor_cannot_keep_stale_light_arrays(self):
+        address = contracts.COLUMNS[1]
+        roots = {value: contracts.chunk(self.edited, "region", value)[0] for value in contracts.COLUMNS}
+        roots[address]["sections"][1][1][0]["SkyLight"] = (7, [-1] * 2048)
+        contracts.write_regions(self.edited, "region", roots, 2)
+        with self.assertRaisesRegex(AssertionError, r"neighbor.*NBT"):
+            contracts.verify(self.source, self.edited)
+
     def test_repacking_and_section_order_without_changed_values_are_accepted(self):
         def mutate(root):
             section = root["sections"][1][1][1]

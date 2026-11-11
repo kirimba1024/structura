@@ -276,7 +276,8 @@ package struct ObjectMesher {
                         surface: .init(alpha: .blend, cutoff: 0.1, emissive: true, fadesToBlack: true)), offset: position)
             }
             if entity.id == "minecraft:enderman", let saved = entity.data["carriedBlockState"] {
-                let state = EndermanPose.block(saved, catalog: try materials.blockCatalog.get())
+                let catalog = try (materials?.blockCatalog ?? BlockCatalog.shared).get()
+                let state = EndermanPose.block(saved, catalog: catalog)
                 if state?.isAir != true {
                     let block = state.flatMap { EntityItems(library: library, materials: materials).block($0) }
                     if block == nil {

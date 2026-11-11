@@ -1,0 +1,1280 @@
+{
+  "date": "2026-11-11",
+  "phase": "CLEAN03, typed edits, plant dependencies and local map updates",
+  "status": "targeted verification passed across the recorded immutable snapshots",
+  "implementation_base_commit": "c11a28fce0eaf5dfbcf149e4a31cb5383963cac3",
+  "final_source_sha256": "40a8901922b110c438fd288ed6e2db1d5a424a0da9e130f0f554e6cc07739d8b",
+  "behavior": [
+    "Typed RegionEdit constructors distinguish block fills, clipboard pastes and entity-only edits; replacement respects the captured shape and cells.",
+    "Selected entity moves preserve passenger storage; entity inspection captures roots, version and dependencies without dense block indices.",
+    "NBT commands and history retain value snapshots and compare exact UTF-8; retired forms reject late operations and errors.",
+    "Dependent plant corrections preserve water and exact affected pages; native support masks come from installed game versions.",
+    "Local map tiles preserve depth, known and unknown intervals through partial GPU updates; unchanged arrays and stored memory estimates are reused.",
+    "Named renderer stages preserve offscreen frames; resource failures, decode budgets, Atlas refresh and Jigsaw Stop stay explicit."
+  ],
+  "verification": {
+    "package": {
+      "selected_cases": 160,
+      "initial_passed": 151,
+      "initial_failed": 7,
+      "skipped": 2,
+      "repair_cases": 46,
+      "repair_passed": 45,
+      "repair_failed": 0,
+      "scope": "All seven initial failures passed in the targeted repair."
+    },
+    "hosted": {
+      "distinct_cases": 134,
+      "latest_results": {
+        "passed": 132,
+        "skipped": 2
+      },
+      "scope": "Initial 119 cases plus 15 newly selected cases; ten initial failures passed in the 25-case repair. The remaining asynchronous test passed separately with assertions and loops retained."
+    },
+    "world_contracts": {
+      "cases": 6,
+      "killed_save_children": 28,
+      "fresh_open_each": true,
+      "status": "passed",
+      "boundary": "External .mcc files and referring .mca files publish independently; inline chunks publish as one region and entity directory exchanges remain atomic."
+    },
+    "native_plants": [
+      {
+        "status": "passed",
+        "case_count": 19,
+        "states_checked": 21,
+        "source_unchanged": true,
+        "growth_checked": false,
+        "darkness_checked": false,
+        "initial_edits": 103,
+        "support_removals": 19,
+        "review": {
+          "errors": [],
+          "unclassified_warnings": []
+        },
+        "oracle_sha256": "77706d7686469a2ef8c909054e67310b9513cba4c5dfbb773d1e4458b1792b80",
+        "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+        "profile": "dependent-supports",
+        "version": "1.21.1",
+        "ticks": {
+          "before": 254,
+          "after": 456,
+          "minimum": 200
+        },
+        "pid": 10544,
+        "command": [
+          "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+          "-jar",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+          "nogui"
+        ],
+        "source_fixture": "fixtures/vanilla-server/1.21.1-plants",
+        "source_inventory_sha256": "220398d0cdf55f16d388e6fd551b37409be3fd493a1349372c2c94dc96fd1006",
+        "cases": [
+          {
+            "block": "small_dripleaf[half=lower,facing=north]",
+            "soil": "clay",
+            "paired": true,
+            "water": false,
+            "attachment": null,
+            "point": [
+              499,
+              112,
+              3
+            ]
+          },
+          {
+            "block": "seagrass",
+            "soil": "dirt",
+            "paired": false,
+            "water": true,
+            "attachment": null,
+            "point": [
+              504,
+              112,
+              3
+            ]
+          },
+          {
+            "block": "kelp[age=25]",
+            "soil": "dirt",
+            "paired": false,
+            "water": true,
+            "attachment": null,
+            "point": [
+              509,
+              112,
+              3
+            ]
+          },
+          {
+            "block": "sugar_cane[age=0]",
+            "soil": "sand",
+            "paired": false,
+            "water": false,
+            "attachment": "water",
+            "point": [
+              514,
+              112,
+              3
+            ]
+          },
+          {
+            "block": "cactus[age=0]",
+            "soil": "sand",
+            "paired": false,
+            "water": false,
+            "attachment": null,
+            "point": [
+              519,
+              112,
+              3
+            ]
+          },
+          {
+            "block": "lily_pad",
+            "soil": "water[level=0]",
+            "paired": false,
+            "water": false,
+            "attachment": null,
+            "point": [
+              524,
+              112,
+              3
+            ]
+          },
+          {
+            "block": "bamboo[age=0,leaves=none,stage=0]",
+            "soil": "dirt",
+            "paired": false,
+            "water": false,
+            "attachment": null,
+            "point": [
+              499,
+              112,
+              7
+            ]
+          },
+          {
+            "block": "red_mushroom",
+            "soil": "mycelium",
+            "paired": false,
+            "water": false,
+            "attachment": null,
+            "point": [
+              504,
+              112,
+              7
+            ]
+          },
+          {
+            "block": "crimson_fungus",
+            "soil": "crimson_nylium",
+            "paired": false,
+            "water": false,
+            "attachment": null,
+            "point": [
+              509,
+              112,
+              7
+            ]
+          },
+          {
+            "block": "warped_fungus",
+            "soil": "warped_nylium",
+            "paired": false,
+            "water": false,
+            "attachment": null,
+            "point": [
+              514,
+              112,
+              7
+            ]
+          },
+          {
+            "block": "vine[east=true]",
+            "soil": "dirt",
+            "paired": false,
+            "water": false,
+            "attachment": "east",
+            "point": [
+              519,
+              112,
+              7
+            ]
+          },
+          {
+            "block": "glow_lichen[up=true]",
+            "soil": "dirt",
+            "paired": false,
+            "water": false,
+            "attachment": "ceiling",
+            "point": [
+              524,
+              112,
+              7
+            ]
+          },
+          {
+            "block": "hanging_roots",
+            "soil": "dirt",
+            "paired": false,
+            "water": false,
+            "attachment": "dirt_ceiling",
+            "point": [
+              499,
+              112,
+              11
+            ]
+          },
+          {
+            "block": "torch",
+            "soil": "stone",
+            "paired": false,
+            "water": false,
+            "attachment": null,
+            "point": [
+              504,
+              112,
+              11
+            ]
+          },
+          {
+            "block": "wall_torch[facing=west]",
+            "soil": "stone",
+            "paired": false,
+            "water": false,
+            "attachment": "east",
+            "point": [
+              509,
+              112,
+              11
+            ]
+          },
+          {
+            "block": "lantern[hanging=true]",
+            "soil": "stone",
+            "paired": false,
+            "water": false,
+            "attachment": "ceiling",
+            "point": [
+              514,
+              112,
+              11
+            ]
+          },
+          {
+            "block": "attached_pumpkin_stem[facing=east]",
+            "soil": "farmland",
+            "paired": false,
+            "water": false,
+            "attachment": "pumpkin",
+            "point": [
+              519,
+              112,
+              11
+            ]
+          },
+          {
+            "block": "attached_melon_stem[facing=east]",
+            "soil": "farmland",
+            "paired": false,
+            "water": false,
+            "attachment": "melon",
+            "point": [
+              524,
+              112,
+              11
+            ]
+          },
+          {
+            "block": "tall_seagrass[half=lower]",
+            "soil": "stone",
+            "paired": true,
+            "water": true,
+            "attachment": null,
+            "point": [
+              499,
+              112,
+              15
+            ]
+          }
+        ],
+        "states": [
+          {
+            "point": [
+              499,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              499,
+              113,
+              3
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              504,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:water",
+              [
+                [
+                  "level",
+                  "0"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              509,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:water",
+              [
+                [
+                  "level",
+                  "0"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              514,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              519,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              524,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              499,
+              112,
+              7
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              504,
+              112,
+              7
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              509,
+              112,
+              7
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              514,
+              112,
+              7
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              519,
+              112,
+              7
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              524,
+              112,
+              7
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              499,
+              112,
+              11
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              504,
+              112,
+              11
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              509,
+              112,
+              11
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              514,
+              112,
+              11
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              519,
+              112,
+              11
+            ],
+            "actual": [
+              "minecraft:pumpkin_stem",
+              [
+                [
+                  "age",
+                  "7"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              524,
+              112,
+              11
+            ],
+            "actual": [
+              "minecraft:melon_stem",
+              [
+                [
+                  "age",
+                  "7"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              499,
+              112,
+              15
+            ],
+            "actual": [
+              "minecraft:water",
+              [
+                [
+                  "level",
+                  "0"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              499,
+              113,
+              15
+            ],
+            "actual": [
+              "minecraft:water",
+              [
+                [
+                  "level",
+                  "0"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "status": "passed",
+        "case_count": 8,
+        "states_checked": 9,
+        "source_unchanged": true,
+        "growth_checked": true,
+        "darkness_checked": true,
+        "initial_edits": 55,
+        "support_removals": 0,
+        "review": {
+          "errors": [],
+          "unclassified_warnings": []
+        },
+        "oracle_sha256": "77706d7686469a2ef8c909054e67310b9513cba4c5dfbb773d1e4458b1792b80",
+        "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb",
+        "profile": "dark-growth",
+        "version": "1.21.1",
+        "ticks": {
+          "before": 270,
+          "after": 1272,
+          "minimum": 1000
+        },
+        "pid": 10574,
+        "command": [
+          "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+          "-jar",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+          "nogui"
+        ],
+        "source_fixture": "fixtures/vanilla-server/1.21.1-plants",
+        "source_inventory_sha256": "220398d0cdf55f16d388e6fd551b37409be3fd493a1349372c2c94dc96fd1006",
+        "cases": [
+          {
+            "point": [
+              499,
+              112,
+              3
+            ],
+            "block": "wheat[age=0]",
+            "paired": false
+          },
+          {
+            "point": [
+              504,
+              112,
+              3
+            ],
+            "block": "carrots[age=0]",
+            "paired": false
+          },
+          {
+            "point": [
+              509,
+              112,
+              3
+            ],
+            "block": "potatoes[age=0]",
+            "paired": false
+          },
+          {
+            "point": [
+              514,
+              112,
+              3
+            ],
+            "block": "beetroots[age=0]",
+            "paired": false
+          },
+          {
+            "point": [
+              519,
+              112,
+              3
+            ],
+            "block": "nether_wart[age=0]",
+            "paired": false
+          },
+          {
+            "point": [
+              524,
+              112,
+              3
+            ],
+            "block": "sweet_berry_bush[age=0]",
+            "paired": false
+          },
+          {
+            "point": [
+              499,
+              112,
+              7
+            ],
+            "block": "torchflower_crop[age=0]",
+            "paired": false
+          },
+          {
+            "point": [
+              504,
+              112,
+              7
+            ],
+            "block": "pitcher_crop[age=0,half=lower]",
+            "paired": false
+          }
+        ],
+        "states": [
+          {
+            "point": [
+              499,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              504,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              509,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              514,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              519,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:nether_wart",
+              [
+                [
+                  "age",
+                  "3"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              524,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:sweet_berry_bush",
+              [
+                [
+                  "age",
+                  "0"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              499,
+              112,
+              7
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              504,
+              112,
+              7
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          },
+          {
+            "point": [
+              504,
+              113,
+              7
+            ],
+            "actual": [
+              "minecraft:air",
+              []
+            ]
+          }
+        ],
+        "initial_states": [
+          {
+            "point": [
+              499,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:wheat",
+              [
+                [
+                  "age",
+                  "0"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              504,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:carrots",
+              [
+                [
+                  "age",
+                  "0"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              509,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:potatoes",
+              [
+                [
+                  "age",
+                  "0"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              514,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:beetroots",
+              [
+                [
+                  "age",
+                  "0"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              519,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:nether_wart",
+              [
+                [
+                  "age",
+                  "0"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              524,
+              112,
+              3
+            ],
+            "actual": [
+              "minecraft:sweet_berry_bush",
+              [
+                [
+                  "age",
+                  "0"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              499,
+              112,
+              7
+            ],
+            "actual": [
+              "minecraft:torchflower_crop",
+              [
+                [
+                  "age",
+                  "0"
+                ]
+              ]
+            ]
+          },
+          {
+            "point": [
+              504,
+              112,
+              7
+            ],
+            "actual": [
+              "minecraft:pitcher_crop",
+              [
+                [
+                  "age",
+                  "0"
+                ],
+                [
+                  "half",
+                  "lower"
+                ]
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "method": "Code preceded the final test set. Only failed or not-yet-executed scopes resumed; successful GPU, resource and package groups were not repeated.",
+    "snapshot_scope": "Combined coverage across the listed unchanged snapshots; the entire suite did not run once on the final global hash. Later changes only migrated tests, corrected native fixture construction and independent Python verifiers."
+  },
+  "final_repairs": [
+    "Seed known map intervals correctly when unknown-depth tracking first appears.",
+    "Compare saved neighbor NBT after intended light invalidation while protecting all other typed fields.",
+    "Exercise anonymous entity moves through supported region replacement.",
+    "Align tests with Paint placement, minimum 8x8x8 Isolate and interaction history.",
+    "Reduce three async test frames with existing value checkpoints and private helpers after ASan reported writes beyond generated suspend/resume frames. ASan remains enabled.",
+    "Use four bounded fills for native water enclosure walls, keeping the existing 128-edit oracle limit."
+  ],
+  "limits": [
+    "AUD11-09/10 scenarios of 1000 history edits and 64-column entity inspection were not measured; no latency or RSS improvement is claimed.",
+    "AUD11-11 local Isolate geometry reuse and its 64-column measurement remain open; CPU preparation ownership moved.",
+    "New AUD11-21..25 and UX11 redesign remain queued; overall CLEAN03 and lifetime work remain open.",
+    "Native server checks cover installed 1.21.1. Other server versions need available inputs; no downloads were performed.",
+    "Live hover/input-to-present, Release performance, full-suite and long GPU runs were not performed."
+  ],
+  "checks": [
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261111T100313.914350Z-ece47e",
+      "command": "test MultiFileSaveFailureTests MapRasterAssemblyTests DependentPlantSupportTests NBTExactDraftTests CurrentEraseTests DataEditorWorkLifetimeTests DataScenarioBoundaryTests IsolateCaptureFreshnessTests MapEditContractTests MapTextureUpdateTests PatternExpansionTests PlayerDraftTests PlayerSupportWorkflowTests PreviewHandoffRenderingTests ReadOnlyToolsContractTests RenderContractCaptureTests RenderingTests SearchCancellationTests SheetDismissalTests UserJourneyTests WorkflowQualityTests contracts --asan",
+      "source_sha256": "3c6a760e1c6cfc1ec3f257f45cb3dd3c12b03293acc637718acbad062c91721b",
+      "sources_unchanged": true,
+      "status": "failed",
+      "seconds": 88.84,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "seconds": 87.14,
+          "pid": 7430,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.LatestProfileContractTests|DataEditingTests\\.NBTExactDraftTests|DocumentTests\\.DependentPlantSupportTests|MapsCoreTests\\.MapRasterAssemblyTests|WorldFilesTests\\.EditSequenceContractTests|WorldFilesTests\\.MultiFileSaveFailureTests|WorldFilesTests\\.PalettePackingContractTests|WorldOracleTests\\.WorldOracleTests",
+            "--sanitize",
+            "address"
+          ],
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 46,
+            "passedTests": 45,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "world-contracts",
+          "status": "failed",
+          "seconds": 1.428,
+          "pid": 7620,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/world_contracts.py",
+            "--oracle",
+            "<PROJECT>/build/dev/derived/swift-debug-asan/debug/structura-world-oracle",
+            "--output",
+            "<PROJECT>/build/dev/runs/20261111T100313.914350Z-ece47e/world-contracts"
+          ],
+          "tests": null
+        }
+      ]
+    },
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261111T100828.167466Z-01fb53",
+      "command": "final remaining checks; package regressions already passed",
+      "source_sha256": "fdb55a1dea7ab663fac8570d016ae23dde5d37674446070b3536dccca9c22ead",
+      "sources_unchanged": true,
+      "status": "failed",
+      "seconds": 8.958,
+      "steps": [
+        {
+          "name": "world-contract-tools",
+          "status": "passed",
+          "seconds": 0.345,
+          "pid": 7705,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_world_contracts.py"
+          ],
+          "tests": null
+        },
+        {
+          "name": "world-contracts",
+          "status": "failed",
+          "seconds": 8.424,
+          "pid": 7708,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/world_contracts.py",
+            "--oracle",
+            "<PROJECT>/build/dev/derived/swift-debug-asan/debug/structura-world-oracle",
+            "--output",
+            "<PROJECT>/build/dev/runs/20261111T100828.167466Z-01fb53/world-contracts"
+          ],
+          "tests": null
+        }
+      ]
+    },
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261111T101610.443029Z-7cfb89",
+      "command": "final remaining checks; external publication model corrected",
+      "source_sha256": "b9225f50a320956965d12be24661ec00ef22f5f7a77064e7dd2316bdcff07f9e",
+      "sources_unchanged": true,
+      "status": "failed",
+      "seconds": 152.126,
+      "steps": [
+        {
+          "name": "world-contract-tools",
+          "status": "passed",
+          "seconds": 4.112,
+          "pid": 7898,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_world*contracts.py"
+          ],
+          "tests": null
+        },
+        {
+          "name": "world-contracts",
+          "status": "passed",
+          "seconds": 24.407,
+          "pid": 7906,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/world_contracts.py",
+            "--oracle",
+            "<PROJECT>/build/dev/derived/swift-debug-asan/debug/structura-world-oracle",
+            "--output",
+            "<PROJECT>/build/dev/runs/20261111T101610.443029Z-7cfb89/world-contracts"
+          ],
+          "tests": null
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 123.344,
+          "pid": 8074,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T101610.443029Z-7cfb89/debug-asan.xcresult",
+            "-only-testing:StructuraTests/CurrentEraseTests",
+            "-only-testing:StructuraTests/DataEditorWorkLifetimeTests",
+            "-only-testing:StructuraTests/DataScenarioBoundaryTests",
+            "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+            "-only-testing:StructuraTests/MapEditContractTests",
+            "-only-testing:StructuraTests/MapTextureUpdateTests",
+            "-only-testing:StructuraTests/PatternExpansionTests",
+            "-only-testing:StructuraTests/PlayerDraftTests",
+            "-only-testing:StructuraTests/PlayerSupportWorkflowTests",
+            "-only-testing:StructuraTests/PreviewHandoffRenderingTests",
+            "-only-testing:StructuraTests/ReadOnlyToolsContractTests",
+            "-only-testing:StructuraTests/RenderContractCaptureTests",
+            "-only-testing:StructuraTests/RenderingTests",
+            "-only-testing:StructuraTests/SearchCancellationTests",
+            "-only-testing:StructuraTests/SheetDismissalTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "-only-testing:StructuraTests/WorkflowQualityTests",
+            "test"
+          ],
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261111T103317.899440Z-f7728c",
+      "command": "final hosted checks and native plant cases",
+      "source_sha256": "0bd569f6a44d3d28fdc4b95f02411f2f10d99fdb434ea386e4433b33ae755b1b",
+      "sources_unchanged": true,
+      "status": "failed",
+      "seconds": 27.653,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 25.991,
+          "pid": 10425,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T103317.899440Z-f7728c/debug-asan.xcresult",
+            "-only-testing:StructuraTests/PreparedPreviewInspectionTests/testFillAndEveryReplaceModeShowThePreparedMaterialAndRestoreOnCancelUndoAndRedo",
+            "test"
+          ],
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "dependent-supports",
+          "status": "failed",
+          "seconds": 1.204,
+          "pid": 10489,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/probe_plant_soils.py",
+            "--profile",
+            "dependent-supports",
+            "--paint-world",
+            "<PROJECT>/fixtures/vanilla-server/1.21.1-plants",
+            "--oracle",
+            "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug/structura-world-oracle",
+            "--server-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "--eula-file",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+            "--java",
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261111T103317.899440Z-f7728c/dependent-supports"
+          ],
+          "tests": null
+        }
+      ]
+    },
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261111T103437.941742Z-838742",
+      "command": "final hosted checks and native plant cases",
+      "source_sha256": "40a8901922b110c438fd288ed6e2db1d5a424a0da9e130f0f554e6cc07739d8b",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 29.733,
+      "steps": [
+        {
+          "name": "dependent-supports",
+          "status": "passed",
+          "seconds": 15.11,
+          "pid": 10526,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/probe_plant_soils.py",
+            "--profile",
+            "dependent-supports",
+            "--paint-world",
+            "<PROJECT>/fixtures/vanilla-server/1.21.1-plants",
+            "--oracle",
+            "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug/structura-world-oracle",
+            "--server-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "--eula-file",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+            "--java",
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261111T103437.941742Z-838742/dependent-supports"
+          ],
+          "tests": null
+        },
+        {
+          "name": "dark-growth",
+          "status": "passed",
+          "seconds": 14.424,
+          "pid": 10561,
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/probe_plant_soils.py",
+            "--profile",
+            "dark-growth",
+            "--paint-world",
+            "<PROJECT>/fixtures/vanilla-server/1.21.1-plants",
+            "--oracle",
+            "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug/structura-world-oracle",
+            "--server-jar",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+            "--eula-file",
+            "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+            "--java",
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261111T103437.941742Z-838742/dark-growth"
+          ],
+          "tests": null
+        }
+      ]
+    }
+  ]
+}

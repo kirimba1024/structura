@@ -81,6 +81,6 @@ extension WorldOracle {
         let value = BlockClipboard(
             dataVersion: clipboard.dataVersion, size: clipboard.size, palette: clipboard.palette, indices: clipboard.indices,
             objects: [BlockEntity(position: object.position, data: data)])
-        _ = try await document.edit([.init(selection: selection, state: .air, clipboard: value)], label: "Oracle inventory", id: UUID())
+        _ = try await document.edit([.init(selection: selection, pasting: value)], label: "Oracle inventory", id: UUID())
     }
 }

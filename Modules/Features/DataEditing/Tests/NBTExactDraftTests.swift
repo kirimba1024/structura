@@ -3,6 +3,7 @@ import DataEditing
 import Document
 import Formats
 import Foundation
+import Synchronization
 import WorldFiles
 import WorldModel
 import XCTest
@@ -87,10 +88,13 @@ import XCTest
         let player = PlayerData(
             id: "player", name: "Player", file: world.appendingPathComponent("player.dat"), world: world, nested: false,
             root: root, player: root, digest: Data([1]), dataVersion: 3955)
+        let stored = Mutex(player)
         let session = PlayerSession(
-            load: { _ in FileCatalog(items: [player]) },
+            load: { _ in FileCatalog(items: [stored.withLock { $0 }]) },
             write: { player, text in
-                player.replacing(try SNBT.decode(text).preservingEmptyListTypes(from: player.player))
+                let updated = player.replacing(try SNBT.decode(text).preservingEmptyListTypes(from: player.player))
+                stored.withLock { $0 = updated }
+                return updated
             })
         session.world = world
         await session.reload()
