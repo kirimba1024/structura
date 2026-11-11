@@ -1,8 +1,8 @@
-import Voxel
-import Minecraft
 import Assets
-import WorldModel
 import Foundation
+import Minecraft
+import Voxel
+import WorldModel
 import simd
 
 package struct BlockRay: Sendable {
@@ -14,7 +14,7 @@ package struct BlockRay: Sendable {
     package var entityShape: (@Sendable (WorldEntity) async throws -> EntityShape?)? = nil
     package var visible: (@Sendable (BlockPosition) -> Bool)? = nil
     package var additionalEntities: [WorldEntity] = []
-    package var entityColumns: (@Sendable (BlockRay,Double) -> [ColumnAddress])?
+    package var entityColumns: (@Sendable (BlockRay, Double) -> [ColumnAddress])?
     package var bounds: BlockSelection?
     package var maximumDistance = 512.0
     package var stopsAtUnavailable = false
@@ -32,7 +32,7 @@ package struct BlockRay: Sendable {
         package let position: BlockPosition
         package let normal: SIMD3<Int>
         package let placement: SurfacePlacement.Surface?
-        package init(position: BlockPosition, normal: SIMD3<Int>,placement: SurfacePlacement.Surface? = nil) {
+        package init(position: BlockPosition, normal: SIMD3<Int>, placement: SurfacePlacement.Surface? = nil) {
             self.position = position
             self.normal = normal
             self.placement = placement
@@ -44,21 +44,28 @@ package struct BlockRay: Sendable {
         case entity(WorldEntity)
     }
 
+    package struct UnavailableColumn: LocalizedError, Sendable {
+        package let column: ColumnAddress
+        package var errorDescription: String? { "The selected ray reaches an unavailable column" }
+    }
+
     package func hit(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> Hit? {
         let traced = try await trace(read: read)
-        guard terrain,let hit = traced.hit,let column = traced.columns[hit.position.column] else { return traced.hit }
-        return try TerrainProfile.ground(in: column,at: hit.position,guide: terrainGuide).map { Hit(position: $0,normal: SIMD3(0,1,0)) }
+        guard terrain, let hit = traced.hit, let column = traced.columns[hit.position.column] else { return traced.hit }
+        return try TerrainProfile.ground(in: column, at: hit.position, guide: terrainGuide).map { Hit(position: $0, normal: SIMD3(0, 1, 0)) }
     }
 
     package func target(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> Target? {
-        let traced = try await trace(read: read,stopAtUnknown: true)
-        var columns = traced.columns,visited = Set(columns.keys)
+        let traced = try await trace(read: read, stopAtUnknown: true)
+        var columns = traced.columns
+        var visited = Set(columns.keys)
         var ownerFailure: WorldError?
         let owners: [ColumnAddress]
-        if let entityColumns { owners = entityColumns(self,traced.distance) }
-        else {
+        if let entityColumns {
+            owners = entityColumns(self, traced.distance)
+        } else {
             owners = traced.columns.keys.sorted().flatMap { address in
-                (-1...1).flatMap { x in (-1...1).map { z in ColumnAddress(x: address.x+x,z: address.z+z) } }
+                (-1...1).flatMap { x in (-1...1).map { z in ColumnAddress(x: address.x + x, z: address.z + z) } }
             }
         }
         for address in owners where visited.insert(address).inserted {
@@ -67,90 +74,116 @@ package struct BlockRay: Sendable {
                 if let column = try await read(address) { columns[address] = column }
             } catch WorldError.notGenerated { ownerFailure = .notGenerated }
         }
-        let candidates = columns.keys.sorted().flatMap { columns[$0]!.entities }+additionalEntities
-        if let intersection = try await entityIntersection(in: candidates,limit: traced.distance),
-           (traced.failure == nil || intersection.distance < traced.distance) { return .entity(intersection.entity) }
+        let candidates = columns.keys.sorted().flatMap { columns[$0]!.entities } + additionalEntities
+        if let intersection = try await entityIntersection(in: candidates, limit: traced.distance),
+            traced.failure == nil || intersection.distance < traced.distance
+        {
+            return .entity(intersection.entity)
+        }
         if let failure = traced.failure ?? ownerFailure { throw failure }
         return traced.hit.map { .block($0) }
     }
 
-    package func distance(to lower: SIMD3<Double>,_ upper: SIMD3<Double>) -> Double? {
+    package func distance(to lower: SIMD3<Double>, _ upper: SIMD3<Double>) -> Double? {
         guard (0..<3).allSatisfy({ origin[$0].isFinite && direction[$0].isFinite && lower[$0].isFinite && upper[$0].isFinite }),
-              simd_length_squared(direction).isFinite,simd_length_squared(direction) > 0 else { return nil }
+            simd_length_squared(direction).isFinite, simd_length_squared(direction) > 0
+        else { return nil }
         let d = simd_normalize(direction)
-        var near = -Double.infinity,far = Double.infinity
+        var near = -Double.infinity
+        var far = Double.infinity
         for axis in 0..<3 {
             if d[axis] == 0 {
-                guard origin[axis] >= lower[axis],origin[axis] <= upper[axis] else { return nil }
+                guard origin[axis] >= lower[axis], origin[axis] <= upper[axis] else { return nil }
                 continue
             }
-            let a = (lower[axis]-origin[axis])/d[axis],b = (upper[axis]-origin[axis])/d[axis]
-            near = max(near,min(a,b)); far = min(far,max(a,b))
+            let a = (lower[axis] - origin[axis]) / d[axis]
+            let b = (upper[axis] - origin[axis]) / d[axis]
+            near = max(near, min(a, b))
+            far = min(far, max(a, b))
         }
-        guard far >= max(0,near) else { return nil }
-        return max(0,near)
+        guard far >= max(0, near) else { return nil }
+        return max(0, near)
     }
 
     private final class Trace: Sendable {
         let hit: Hit?
         let columns: [ColumnAddress: ChunkColumn]
         let distance: Double
-        let failure: WorldError?
-        init(_ hit: Hit?,_ columns: [ColumnAddress: ChunkColumn],_ distance: Double,failure: WorldError? = nil) {
-            self.hit = hit; self.columns = columns; self.distance = distance
+        let failure: (any Error)?
+        init(_ hit: Hit?, _ columns: [ColumnAddress: ChunkColumn], _ distance: Double, failure: (any Error)? = nil) {
+            self.hit = hit
+            self.columns = columns
+            self.distance = distance
             self.failure = failure
         }
     }
 
-    private func trace(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?,stopAtUnknown: Bool = false) async throws -> Trace {
+    private func trace(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?, stopAtUnknown: Bool = false) async throws -> Trace {
         let lengthSquared = simd_length_squared(direction)
-        guard origin.x.isFinite,origin.y.isFinite,origin.z.isFinite,direction.x.isFinite,direction.y.isFinite,direction.z.isFinite,
-              lengthSquared.isFinite,lengthSquared > 0,maximumDistance.isFinite,maximumDistance > 0,maximumDistance <= 4096,
-              abs(origin.x) < WorldLimits.serializedMagnitudeExclusive,abs(origin.z) < WorldLimits.serializedMagnitudeExclusive,abs(origin.y) < 2048 else { return Trace(nil,[:],0) }
-        guard var traversal = VoxelRayTraversal(origin: origin,direction: direction,maximumDistance: maximumDistance) else { return Trace(nil,[:],0) }
+        guard origin.x.isFinite, origin.y.isFinite, origin.z.isFinite, direction.x.isFinite, direction.y.isFinite, direction.z.isFinite,
+            lengthSquared.isFinite, lengthSquared > 0, maximumDistance.isFinite, maximumDistance > 0, maximumDistance <= 4096,
+            abs(origin.x) < WorldLimits.serializedMagnitudeExclusive, abs(origin.z) < WorldLimits.serializedMagnitudeExclusive, abs(origin.y) < 2048
+        else { return Trace(nil, [:], 0) }
+        guard var traversal = VoxelRayTraversal(origin: origin, direction: direction, maximumDistance: maximumDistance) else { return Trace(nil, [:], 0) }
         var fluid: Hit?
         var leavingSolid = false
-        var opaqueVolumes: [BlockState:Bool] = [:]
+        var opaqueVolumes: [BlockState: Bool] = [:]
         var enteredBounds = false
         var columns: [ColumnAddress: ChunkColumn] = [:]
         while let cell = traversal.next() {
             try Task.checkCancellation()
-            let p = cell.position,entered = cell.distance
+            let p = cell.position
+            let entered = cell.distance
             let inside = bounds?.contains(p) ?? true
-            if !inside,enteredBounds { return Trace(fluid,columns,entered) }
+            if !inside, enteredBounds { return Trace(fluid, columns, entered) }
             if inside { enteredBounds = true }
-            if inside,columns[p.column] == nil {
+            if inside, columns[p.column] == nil {
                 do {
                     guard let column = try await read(p.column) else {
-                        if stopAtUnknown || stopsAtUnavailable { return Trace(fluid,columns,entered) }
-                        throw WorldError.invalid("The selected ray reaches an unavailable column")
+                        if stopAtUnknown {
+                            return Trace(fluid, columns, entered, failure: fluid == nil ? UnavailableColumn(column: p.column) : nil)
+                        }
+                        if stopsAtUnavailable { return Trace(fluid, columns, entered) }
+                        throw UnavailableColumn(column: p.column)
                     }
                     columns[p.column] = column
                 } catch WorldError.notGenerated {
                     guard stopAtUnknown else { throw WorldError.notGenerated }
-                    return Trace(fluid,columns,entered,failure: .notGenerated)
+                    return Trace(fluid, columns, entered, failure: WorldError.notGenerated)
                 }
             }
-            if inside,let page = columns[p.column]?.sections[p.section],visible?(p) ?? true {
+            if inside, let page = columns[p.column]?.sections[p.section], visible?(p) ?? true {
                 let state = page.palette[Int(page.indices[p.index])]
                 var solid = !state.isAir && !state.isOmitted && state.name != "minecraft:water" && state.name != "minecraft:lava"
-                if solid,skipsContainingSolid,entered == 0 || leavingSolid,let isOpaqueVolume {
-                    if let known = opaqueVolumes[state] { solid = known }
-                    else { solid = isOpaqueVolume(state); opaqueVolumes[state] = solid }
+                if solid, skipsContainingSolid, entered == 0 || leavingSolid, let isOpaqueVolume {
+                    if let known = opaqueVolumes[state] {
+                        solid = known
+                    } else {
+                        solid = isOpaqueVolume(state)
+                        opaqueVolumes[state] = solid
+                    }
                 }
-                if entered == 0,skipsContainingSolid { leavingSolid = solid }
+                if entered == 0, skipsContainingSolid { leavingSolid = solid }
                 if !solid { leavingSolid = false }
                 if !state.isAir && !state.isOmitted {
-                    let hit = Hit(position: p,normal: cell.normal)
-                    if !includesFluids && ["minecraft:water","minecraft:lava"].contains(state.name) {
+                    let hit = Hit(position: p, normal: cell.normal)
+                    if !includesFluids && ["minecraft:water", "minecraft:lava"].contains(state.name) {
                         if fluid == nil { fluid = hit }
-                    } else if !leavingSolid { return Trace(hit,columns,entered) }
+                    } else if !leavingSolid {
+                        return Trace(hit, columns, entered)
+                    }
                 }
-            } else { leavingSolid = false }
+            } else {
+                leavingSolid = false
+            }
         }
-        return Trace(fluid,columns,maximumDistance)
+        return Trace(fluid, columns, maximumDistance)
     }
-    package init(origin: SIMD3<Double>, direction: SIMD3<Double>, terrain: Bool = false, terrainGuide: ResourceGuide? = nil, includesFluids: Bool = false, entityShape: (@Sendable (WorldEntity) async throws -> EntityShape?)? = nil, visible: (@Sendable (BlockPosition) -> Bool)? = nil, additionalEntities: [WorldEntity] = [], bounds: BlockSelection? = nil) {
+    package init(
+        origin: SIMD3<Double>, direction: SIMD3<Double>, terrain: Bool = false, terrainGuide: ResourceGuide? = nil, includesFluids: Bool = false,
+        entityShape: (@Sendable (WorldEntity) async throws -> EntityShape?)? = nil, visible: (@Sendable (BlockPosition) -> Bool)? = nil,
+        additionalEntities: [WorldEntity] = [], bounds: BlockSelection? = nil
+    ) {
         self.origin = origin
         self.direction = direction
         self.terrain = terrain
