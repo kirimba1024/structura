@@ -21,7 +21,11 @@ package struct FileWrite: Sendable {
 
     package func install() throws {
         try check()
-        if let data { try DurableFile.write(data, to: file) } else { try DurableFile.remove(file) }
+        if let data {
+            try DurableFile.write(data, to: file, publication: expected == nil ? .create : .replace)
+        } else {
+            try DurableFile.remove(file)
+        }
     }
     package func wasInstalled() throws -> Bool {
         try DurableFile.digest(file) == data.map { Data(SHA256.hash(data: $0)) }

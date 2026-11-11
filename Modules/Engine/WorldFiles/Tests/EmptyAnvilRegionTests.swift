@@ -98,7 +98,9 @@ final class EmptyAnvilRegionTests: XCTestCase {
             XCTAssertEqual(try Data(contentsOf: fixture.world.appendingPathComponent("region/r.0.0.mca")), terrain)
         }
         XCTAssertEqual(try fixture.root()["test:foreign"], SaveWorldFixture.typed)
-        XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))), fixture.neighborPayload)
+        XCTAssertEqual(
+            try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))),
+            try NBTWriter.encode(fixture.relitNeighbor()))
         XCTAssertEqual(try Data(contentsOf: fixture.profile), fixture.profileBytes)
         try independentlyCheck(fixture)
     }

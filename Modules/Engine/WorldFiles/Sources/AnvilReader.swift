@@ -1,3 +1,4 @@
+import FileIO
 import Formats
 import Foundation
 import Minecraft
@@ -46,10 +47,8 @@ package struct AnvilReader: Sendable {
         let compressed: Data
         if encoding & 128 != 0 {
             guard size == 1 else { throw WorldError.invalid("Invalid external chunk reference") }
-            let external = try FileHandle(forReadingFrom: regions.appendingPathComponent("c.\(address.x).\(address.z).mcc"))
-            defer { try? external.close() }
-            compressed = try external.read(upToCount: (64 << 20) + 1) ?? Data()
-            guard compressed.count <= 64 << 20 else { throw WorldError.invalid("External chunk exceeds read limit") }
+            compressed = try BoundedFile.read(
+                regions.appendingPathComponent("c.\(address.x).\(address.z).mcc"), limit: 64 << 20, reason: "External chunk exceeds read limit")
         } else {
             compressed = try exact(file, size - 1)
         }

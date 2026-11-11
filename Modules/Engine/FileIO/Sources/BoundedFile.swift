@@ -1,4 +1,3 @@
-import Darwin
 import Foundation
 import WorldModel
 
@@ -12,11 +11,10 @@ package enum BoundedFile {
         check: () throws -> Void = {}
     ) throws -> Data {
         guard limit >= 0, limit < Int.max else { throw WorldError.invalid("Invalid file read limit") }
-        let handle = try FileHandle(forReadingFrom: file)
+        try check()
+        let (handle, size) = try FileInput.open(file)
         defer { try? handle.close() }
-        var info = stat()
-        guard fstat(handle.fileDescriptor, &info) == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
-        guard info.st_size <= Int64(limit) else { throw WorldError.invalid(reason) }
+        guard size <= Int64(limit) else { throw WorldError.invalid(reason) }
         var result = Data()
         while result.count <= limit {
             try check()

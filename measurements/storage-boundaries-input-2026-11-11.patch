@@ -1,0 +1,547 @@
+diff --git a/Modules/Engine/FileIO/AGENTS.md b/Modules/Engine/FileIO/AGENTS.md
+index bd27159e..ffe20cf6 100644
+--- a/Modules/Engine/FileIO/AGENTS.md
++++ b/Modules/Engine/FileIO/AGENTS.md
+@@ -3 +3,5 @@
+-BoundedFile проверяет размер открытого дескриптора и ограничивает само чтение.
++BoundedFile и DurableFile.digest открывают обычный файл через внутренний FileInput.
++Тип и размер проверяются по дескриптору; FIFO не ожидает писателя, оборванная ссылка
++остаётся ошибкой. Отсутствие сохраняет CocoaError и исходную POSIX-причину.
++BoundedFile проверяет размер до чтения и ограничивает само чтение; check вызывается
++до открытия и между порциями. Чтение по ссылке на обычный файл сохраняется.
+@@ -11 +15,2 @@ Publication.create использует RENAME_EXCL: занятый файл, к
+-публикацию на последнем файловом шаге. Replace остаётся политикой обычного Save.
++публикацию на последнем файловом шаге. FileWrite выбирает create для отсутствовавшего
++источника, replace — для существовавшего файла с проверенным digest.
+diff --git a/Modules/Engine/FileIO/Sources/BoundedFile.swift b/Modules/Engine/FileIO/Sources/BoundedFile.swift
+index 805e395b..8681e449 100644
+--- a/Modules/Engine/FileIO/Sources/BoundedFile.swift
++++ b/Modules/Engine/FileIO/Sources/BoundedFile.swift
+@@ -1 +0,0 @@
+-import Darwin
+@@ -15 +14,2 @@ package enum BoundedFile {
+-        let handle = try FileHandle(forReadingFrom: file)
++        try check()
++        let (handle, size) = try FileInput.open(file)
+@@ -17,3 +17 @@ package enum BoundedFile {
+-        var info = stat()
+-        guard fstat(handle.fileDescriptor, &info) == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
+-        guard info.st_size <= Int64(limit) else { throw WorldError.invalid(reason) }
++        guard size <= Int64(limit) else { throw WorldError.invalid(reason) }
+diff --git a/Modules/Engine/FileIO/Sources/DurableFile.swift b/Modules/Engine/FileIO/Sources/DurableFile.swift
+index 508fea0a..1ac1f6c0 100644
+--- a/Modules/Engine/FileIO/Sources/DurableFile.swift
++++ b/Modules/Engine/FileIO/Sources/DurableFile.swift
+@@ -11,2 +11,4 @@ package enum DurableFile {
+-        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+-        let handle = try FileHandle(forReadingFrom: file)
++        let handle: FileHandle
++        do { handle = try FileInput.open(file).handle } catch CocoaError.fileReadNoSuchFile {
++            return nil
++        }
+diff --git a/Modules/Engine/FileIO/Sources/FileInput.swift b/Modules/Engine/FileIO/Sources/FileInput.swift
+new file mode 100644
+index 00000000..c3a51d0d
+--- /dev/null
++++ b/Modules/Engine/FileIO/Sources/FileInput.swift
+@@ -0,0 +1,42 @@
++import Darwin
++import Foundation
++import WorldModel
++
++enum FileInput {
++    static func open(_ file: URL) throws -> (handle: FileHandle, size: Int64) {
++        let descriptor = Darwin.open(file.path, O_RDONLY | O_NONBLOCK | O_CLOEXEC)
++        guard descriptor >= 0 else {
++            let code = errno
++            if code == ENOENT {
++                var info = stat()
++                if lstat(file.path, &info) == 0 { throw WorldError.invalid("File target is unavailable: \(file.lastPathComponent)") }
++            }
++            throw error(file, code: code)
++        }
++        do {
++            var info = stat()
++            guard fstat(descriptor, &info) == 0 else { throw error(file, code: errno) }
++            guard info.st_mode & UInt16(S_IFMT) == UInt16(S_IFREG) else { throw WorldError.invalid("Not a regular file: \(file.lastPathComponent)") }
++            return (FileHandle(fileDescriptor: descriptor, closeOnDealloc: true), info.st_size)
++        } catch {
++            close(descriptor)
++            throw error
++        }
++    }
++
++    private static func error(_ file: URL, code: Int32) -> CocoaError {
++        let kind: CocoaError.Code
++        switch code {
++        case ENOENT: kind = .fileReadNoSuchFile
++        case EACCES, EPERM: kind = .fileReadNoPermission
++        default: kind = .fileReadUnknown
++        }
++        return CocoaError(
++            kind,
++            userInfo: [
++                NSFilePathErrorKey: file.path,
++                NSUnderlyingErrorKey: NSError(domain: NSPOSIXErrorDomain, code: Int(code)),
++                NSLocalizedDescriptionKey: "Unable to read \(file.lastPathComponent): \(String(cString: strerror(code)))",
++            ])
++    }
++}
+diff --git a/Modules/Engine/FileIO/Tests/BoundedFileTests.swift b/Modules/Engine/FileIO/Tests/BoundedFileTests.swift
+index e0a0edff..966182fd 100644
+--- a/Modules/Engine/FileIO/Tests/BoundedFileTests.swift
++++ b/Modules/Engine/FileIO/Tests/BoundedFileTests.swift
+@@ -0,0 +1 @@
++import Darwin
+@@ -26 +27 @@ final class BoundedFileTests: XCTestCase {
+-        var grew = false
++        var checks = 0
+@@ -31,2 +32,2 @@ final class BoundedFileTests: XCTestCase {
+-                    guard !grew else { return }
+-                    grew = true
++                    checks += 1
++                    guard checks == 2 else { return }
+@@ -38,0 +40 @@ final class BoundedFileTests: XCTestCase {
++        XCTAssertEqual(checks, 2)
+@@ -48,0 +51,86 @@ final class BoundedFileTests: XCTestCase {
++
++    func testCancellationPrecedesOpeningAndSizeChecks() throws {
++        let missing = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
++        XCTAssertThrowsError(try BoundedFile.read(missing, limit: 2, reason: "Too large", check: { throw CancellationError() })) {
++            XCTAssertTrue($0 is CancellationError)
++        }
++    }
++
++    func testPathReplacementCannotChangeTheOpenedInput() throws {
++        let file = try temporaryFile(Data([1, 2]))
++        let replacement = try temporaryFile(Data([3, 4, 5]))
++        defer {
++            try? FileManager.default.removeItem(at: file)
++            try? FileManager.default.removeItem(at: replacement)
++        }
++        var checks = 0
++        let bytes = try BoundedFile.read(
++            file, limit: 2, reason: "Too large",
++            check: {
++                checks += 1
++                if checks == 2 { XCTAssertEqual(rename(replacement.path, file.path), 0) }
++            })
++        XCTAssertEqual(bytes, Data([1, 2]))
++        XCTAssertEqual(try Data(contentsOf: file), Data([3, 4, 5]))
++    }
++
++    func testOversizedSparseInputIsRejectedBeforePayloadReading() throws {
++        let file = try temporaryFile(Data())
++        defer { try? FileManager.default.removeItem(at: file) }
++        let writer = try FileHandle(forWritingTo: file)
++        try writer.truncate(atOffset: (64 << 20) + 1)
++        try writer.close()
++        var checks = 0
++        XCTAssertThrowsError(try BoundedFile.read(file, limit: 64 << 20, reason: "Too large", check: { checks += 1 })) {
++            XCTAssertEqual($0.localizedDescription, "Too large")
++        }
++        XCTAssertEqual(checks, 1)
++    }
++
++    func testMissingInputKeepsItsCocoaErrorAndPOSIXCause() throws {
++        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
++        XCTAssertThrowsError(try BoundedFile.read(file, limit: 2, reason: "Too large")) { error in
++            let cocoa = error as? CocoaError
++            XCTAssertEqual(cocoa?.code, .fileReadNoSuchFile)
++            XCTAssertEqual(cocoa?.userInfo[NSFilePathErrorKey] as? String, file.path)
++            let cause = cocoa?.userInfo[NSUnderlyingErrorKey] as? NSError
++            XCTAssertEqual(cause?.domain, NSPOSIXErrorDomain)
++            XCTAssertEqual(cause?.code, Int(ENOENT))
++        }
++    }
++
++    func testLinksToRegularFilesAreReadableAndBrokenLinksRemainErrors() throws {
++        let file = try temporaryFile(Data([1, 2]))
++        let link = file.appendingPathExtension("link")
++        defer {
++            try? FileManager.default.removeItem(at: link)
++            try? FileManager.default.removeItem(at: file)
++        }
++        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: file)
++        XCTAssertEqual(try BoundedFile.read(link, limit: 2, reason: "Too large"), Data([1, 2]))
++        try FileManager.default.removeItem(at: file)
++        XCTAssertThrowsError(try BoundedFile.read(link, limit: 2, reason: "Too large")) {
++            XCTAssertTrue($0.localizedDescription.contains("target is unavailable"))
++        }
++        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: link.path), file.path)
++    }
++
++    func testNonregularInputIsRejected() throws {
++        XCTAssertThrowsError(try BoundedFile.read(FileManager.default.temporaryDirectory, limit: 64 << 20, reason: "Too large")) {
++            XCTAssertTrue($0.localizedDescription.contains("Not a regular file"))
++        }
++    }
++
++    func testNamedPipeIsRejectedAsAFileEvenWhenItHasReadableBytes() throws {
++        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
++        XCTAssertEqual(mkfifo(file.path, 0o600), 0)
++        defer { try? FileManager.default.removeItem(at: file) }
++        let descriptor = open(file.path, O_RDWR | O_NONBLOCK)
++        guard descriptor >= 0 else { return XCTFail("Unable to open fixture pipe") }
++        let writer = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
++        defer { try? writer.close() }
++        try writer.write(contentsOf: Data([1]))
++        XCTAssertThrowsError(try BoundedFile.read(file, limit: 0, reason: "Too large")) {
++            XCTAssertTrue($0.localizedDescription.contains("Not a regular file"))
++        }
++    }
+diff --git a/Modules/Engine/FileIO/Tests/DurableFilePublicationTests.swift b/Modules/Engine/FileIO/Tests/DurableFilePublicationTests.swift
+index 1580faeb..cb706f43 100644
+--- a/Modules/Engine/FileIO/Tests/DurableFilePublicationTests.swift
++++ b/Modules/Engine/FileIO/Tests/DurableFilePublicationTests.swift
+@@ -0,0 +1 @@
++import CryptoKit
+@@ -8,0 +10,17 @@ final class DurableFilePublicationTests: XCTestCase {
++    func testDigestDistinguishesMissingEmptyAndUnreadableInputs() throws {
++        let root = try folder()
++        defer { try? FileManager.default.removeItem(at: root) }
++        let file = root.appendingPathComponent("input")
++        XCTAssertNil(try DurableFile.digest(file))
++        try Data().write(to: file)
++        XCTAssertEqual(try DurableFile.digest(file), Data(SHA256.hash(data: Data())))
++        XCTAssertThrowsError(try DurableFile.digest(file.appendingPathComponent("child")))
++        XCTAssertThrowsError(try DurableFile.digest(root))
++        let link = root.appendingPathComponent("link")
++        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: file)
++        XCTAssertEqual(try DurableFile.digest(link), try DurableFile.digest(file))
++        try FileManager.default.removeItem(at: file)
++        XCTAssertThrowsError(try DurableFile.digest(link))
++        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: link.path), file.path)
++    }
++
+diff --git a/Modules/Engine/WorldFiles/Sources/AnvilReader.swift b/Modules/Engine/WorldFiles/Sources/AnvilReader.swift
+index 8c1721f0..f7ad1534 100644
+--- a/Modules/Engine/WorldFiles/Sources/AnvilReader.swift
++++ b/Modules/Engine/WorldFiles/Sources/AnvilReader.swift
+@@ -0,0 +1 @@
++import FileIO
+@@ -49,4 +50,2 @@ package struct AnvilReader: Sendable {
+-            let external = try FileHandle(forReadingFrom: regions.appendingPathComponent("c.\(address.x).\(address.z).mcc"))
+-            defer { try? external.close() }
+-            compressed = try external.read(upToCount: (64 << 20) + 1) ?? Data()
+-            guard compressed.count <= 64 << 20 else { throw WorldError.invalid("External chunk exceeds read limit") }
++            compressed = try BoundedFile.read(
++                regions.appendingPathComponent("c.\(address.x).\(address.z).mcc"), limit: 64 << 20, reason: "External chunk exceeds read limit")
+diff --git a/Modules/Engine/WorldFiles/Sources/DocumentWrite.swift b/Modules/Engine/WorldFiles/Sources/DocumentWrite.swift
+index a56c6cc7..4d93a321 100644
+--- a/Modules/Engine/WorldFiles/Sources/DocumentWrite.swift
++++ b/Modules/Engine/WorldFiles/Sources/DocumentWrite.swift
+@@ -24 +24,5 @@ package struct FileWrite: Sendable {
+-        if let data { try DurableFile.write(data, to: file) } else { try DurableFile.remove(file) }
++        if let data {
++            try DurableFile.write(data, to: file, publication: expected == nil ? .create : .replace)
++        } else {
++            try DurableFile.remove(file)
++        }
+diff --git a/Modules/Engine/WorldFiles/Sources/LegacyDraftImport.swift b/Modules/Engine/WorldFiles/Sources/LegacyDraftImport.swift
+index 11cef214..4de5362f 100644
+--- a/Modules/Engine/WorldFiles/Sources/LegacyDraftImport.swift
++++ b/Modules/Engine/WorldFiles/Sources/LegacyDraftImport.swift
+@@ -152,2 +152 @@ package enum LegacyDraftImport {
+-        guard try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 <= 128 << 20 else { throw WorldError.invalid("Legacy record exceeds 128 MiB") }
+-        return try Data(contentsOf: file)
++        try BoundedFile.read(file, limit: 128 << 20, reason: "Legacy record exceeds 128 MiB")
+diff --git a/Modules/Engine/WorldFiles/Sources/PlayerStorage.swift b/Modules/Engine/WorldFiles/Sources/PlayerStorage.swift
+index c33894ee..6396c88a 100644
+--- a/Modules/Engine/WorldFiles/Sources/PlayerStorage.swift
++++ b/Modules/Engine/WorldFiles/Sources/PlayerStorage.swift
+@@ -44,2 +44,2 @@ package enum PlayerStorage {
+-            guard let size = try? cache.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 4 << 20,
+-                let bytes = try? Data(contentsOf: cache), let values = try? JSONDecoder().decode([CachedName].self, from: bytes)
++            guard let bytes = try? BoundedFile.read(cache, limit: 4 << 20, reason: "Player name cache exceeds 4 MiB"),
++                let values = try? JSONDecoder().decode([CachedName].self, from: bytes)
+@@ -119 +119 @@ package enum PlayerStorage {
+-        let compressed = try WorldMetadata.bytes(reference.file)
++        let compressed = try WorldMetadata.bytes(reference.file, check: check)
+diff --git a/Modules/Engine/WorldFiles/Sources/WorldHeightReader.swift b/Modules/Engine/WorldFiles/Sources/WorldHeightReader.swift
+index cf2c5ab3..f220f0c9 100644
+--- a/Modules/Engine/WorldFiles/Sources/WorldHeightReader.swift
++++ b/Modules/Engine/WorldFiles/Sources/WorldHeightReader.swift
+@@ -0,0 +1 @@
++import FileIO
+@@ -88,4 +89,4 @@ extension WorldHeight {
+-        let attributes: URLResourceValues
+-        do { attributes = try file.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey]) } catch CocoaError.fileReadNoSuchFile { return nil }
+-        guard attributes.isRegularFile == true, let size = attributes.fileSize, size <= limit else {
+-            throw WorldError.invalid("Dimension type exceeds 1 MiB or is not a regular file")
++        do {
++            return try BoundedFile.read(file, limit: limit, reason: "Dimension type exceeds 1 MiB")
++        } catch CocoaError.fileReadNoSuchFile {
++            return nil
+@@ -93,3 +93,0 @@ extension WorldHeight {
+-        let data = try Data(contentsOf: file)
+-        guard data.count <= limit else { throw WorldError.invalid("Dimension type exceeds 1 MiB") }
+-        return data
+diff --git a/Modules/Engine/WorldFiles/Sources/WorldMetadata.swift b/Modules/Engine/WorldFiles/Sources/WorldMetadata.swift
+index e170c3fb..26d8df79 100644
+--- a/Modules/Engine/WorldFiles/Sources/WorldMetadata.swift
++++ b/Modules/Engine/WorldFiles/Sources/WorldMetadata.swift
+@@ -0,0 +1 @@
++import FileIO
+@@ -8,8 +9,2 @@ package enum WorldMetadata {
+-    package static func bytes(_ file: URL) throws -> Data {
+-        let handle = try FileHandle(forReadingFrom: file)
+-        defer { try? handle.close() }
+-        guard try handle.seekToEnd() <= UInt64(limit) else { throw WorldError.invalid("NBT file exceeds 8 MiB: \(file.lastPathComponent)") }
+-        try handle.seek(toOffset: 0)
+-        let data = try handle.read(upToCount: limit + 1) ?? Data()
+-        guard data.count <= limit else { throw WorldError.invalid("NBT file exceeds 8 MiB: \(file.lastPathComponent)") }
+-        return data
++    package static func bytes(_ file: URL, check: () throws -> Void = {}) throws -> Data {
++        try BoundedFile.read(file, limit: limit, reason: "NBT file exceeds 8 MiB: \(file.lastPathComponent)", check: check)
+diff --git a/Modules/Engine/WorldFiles/Tests/DeepNBTSaveTests.swift b/Modules/Engine/WorldFiles/Tests/DeepNBTSaveTests.swift
+index 2beb607d..f7bcd06e 100644
+--- a/Modules/Engine/WorldFiles/Tests/DeepNBTSaveTests.swift
++++ b/Modules/Engine/WorldFiles/Tests/DeepNBTSaveTests.swift
+@@ -32 +32,3 @@ final class DeepNBTSaveTests: XCTestCase {
+-        XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))), fixture.neighborPayload)
++        XCTAssertEqual(
++            try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))),
++            try NBTWriter.encode(fixture.relitNeighbor()))
+diff --git a/Modules/Engine/WorldFiles/Tests/EmptyAnvilRegionTests.swift b/Modules/Engine/WorldFiles/Tests/EmptyAnvilRegionTests.swift
+index 280afc8b..52fd08fe 100644
+--- a/Modules/Engine/WorldFiles/Tests/EmptyAnvilRegionTests.swift
++++ b/Modules/Engine/WorldFiles/Tests/EmptyAnvilRegionTests.swift
+@@ -101 +101,3 @@ final class EmptyAnvilRegionTests: XCTestCase {
+-        XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))), fixture.neighborPayload)
++        XCTAssertEqual(
++            try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))),
++            try NBTWriter.encode(fixture.relitNeighbor()))
+diff --git a/Modules/Engine/WorldFiles/Tests/FileWriteTests.swift b/Modules/Engine/WorldFiles/Tests/FileWriteTests.swift
+new file mode 100644
+index 00000000..b5a03bc5
+--- /dev/null
++++ b/Modules/Engine/WorldFiles/Tests/FileWriteTests.swift
+@@ -0,0 +1,67 @@
++import FileIO
++import Foundation
++import WorldFiles
++import XCTest
++
++final class FileWriteTests: XCTestCase {
++    func testNewFileThenCheckedReplacementAndRemoval() throws {
++        let folder = try folder()
++        defer { try? FileManager.default.removeItem(at: folder) }
++        let file = folder.appendingPathComponent("output")
++        let first = FileWrite(file: file, data: Data([1]), expected: nil)
++        try first.install()
++        XCTAssertTrue(try first.wasInstalled())
++        let replacement = FileWrite(file: file, data: Data([2]), expected: try DurableFile.digest(file))
++        try replacement.install()
++        XCTAssertTrue(try replacement.wasInstalled())
++        XCTAssertFalse(try first.wasInstalled())
++        let removal = FileWrite(file: file, data: nil, expected: try DurableFile.digest(file))
++        try removal.install()
++        XCTAssertTrue(try removal.wasInstalled())
++        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), [])
++    }
++
++    func testNewWritePreservesEveryOccupiedDestination() throws {
++        for kind in ["file", "directory", "link"] {
++            let folder = try folder()
++            defer { try? FileManager.default.removeItem(at: folder) }
++            let file = folder.appendingPathComponent("output")
++            let missing = folder.appendingPathComponent("missing")
++            let write = FileWrite(file: file, data: Data([9]), expected: nil)
++            try write.check()
++            switch kind {
++            case "file": try Data([1, 2]).write(to: file)
++            case "directory": try FileManager.default.createDirectory(at: file, withIntermediateDirectories: false)
++            default: try FileManager.default.createSymbolicLink(at: file, withDestinationURL: missing)
++            }
++            XCTAssertThrowsError(try write.install())
++            switch kind {
++            case "file": XCTAssertEqual(try Data(contentsOf: file), Data([1, 2]))
++            case "directory": XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: file.path), [])
++            default:
++                XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: file.path), missing.path)
++                XCTAssertFalse(FileManager.default.fileExists(atPath: missing.path))
++            }
++            XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["output"])
++        }
++    }
++
++    func testChangedSourceRefusesReplacementAndRemoval() throws {
++        let folder = try folder()
++        defer { try? FileManager.default.removeItem(at: folder) }
++        let file = folder.appendingPathComponent("output")
++        try Data([1]).write(to: file)
++        let expected = try DurableFile.digest(file)
++        try Data([2]).write(to: file)
++        for data in [Data([3]), nil] as [Data?] {
++            XCTAssertThrowsError(try FileWrite(file: file, data: data, expected: expected).install())
++            XCTAssertEqual(try Data(contentsOf: file), Data([2]))
++        }
++    }
++
++    private func folder() throws -> URL {
++        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
++        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
++        return folder
++    }
++}
+diff --git a/Modules/Engine/WorldFiles/Tests/WorldInputBoundaryTests.swift b/Modules/Engine/WorldFiles/Tests/WorldInputBoundaryTests.swift
+new file mode 100644
+index 00000000..a4c45d70
+--- /dev/null
++++ b/Modules/Engine/WorldFiles/Tests/WorldInputBoundaryTests.swift
+@@ -0,0 +1,93 @@
++import Formats
++import TestSupport
++import Voxel
++import WorldFiles
++import WorldModel
++import XCTest
++
++final class WorldInputBoundaryTests: XCTestCase {
++    func testExternalChunkPayloadKeepsItsBytesAndRejectsOversizeBeforeDecoding() throws {
++        let world = try makeTestWorld()
++        defer { try? FileManager.default.removeItem(at: world) }
++        let region = world.appendingPathComponent("region/r.0.0.mca")
++        let external = world.appendingPathComponent("region/c.0.0.mcc")
++        let reader = AnvilReader(world: world)
++        let address = ColumnAddress(x: 0, z: 0)
++        let original = try AnvilReader.payload(XCTUnwrap(reader.source(address)))
++        var header = Data(repeating: 0, count: 12288)
++        header.replaceSubrange(0..<4, with: [0, 0, 2, 1])
++        header.replaceSubrange(8192..<8197, with: [0, 0, 0, 1, 0x83])
++        try header.write(to: region)
++        try original.write(to: external)
++        XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(reader.source(address))), original)
++        try sparse(external, size: (64 << 20) + 1)
++        XCTAssertThrowsError(try reader.source(address)) {
++            XCTAssertTrue($0.localizedDescription.contains("External chunk exceeds read limit"))
++        }
++        XCTAssertEqual(try external.resourceValues(forKeys: [.fileSizeKey]).fileSize, (64 << 20) + 1)
++        XCTAssertEqual(try Data(contentsOf: region), header)
++        try FileManager.default.removeItem(at: external)
++        try FileManager.default.createDirectory(at: external, withIntermediateDirectories: false)
++        XCTAssertThrowsError(try reader.source(address)) {
++            XCTAssertTrue($0.localizedDescription.contains("Not a regular file"))
++        }
++        XCTAssertEqual(try Data(contentsOf: region), header)
++    }
++
++    func testOptionalPackFilesCanBeAbsentButInvalidActiveInputsCannotFallBack() throws {
++        let world = try makeTestWorld()
++        defer { try? FileManager.default.removeItem(at: world) }
++        let pack = world.appendingPathComponent("datapacks/height")
++        let file = pack.appendingPathComponent("data/minecraft/dimension_type/overworld.json")
++        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
++        let level: NBT = .compound([
++            "Data": .compound([
++                "DataVersion": .int(3955),
++                "DataPacks": .compound(["Enabled": .list(type: 8, [.string("vanilla"), .string("file/height")])]),
++            ])
++        ])
++        try Deflater.encode(NBTWriter.encode(level), gzip: true).write(to: world.appendingPathComponent("level.dat"))
++        let directory = try WorldDirectory(world)
++        XCTAssertEqual(try WorldHeight.read(directory, level: level), .overworld)
++        let valid = Data("{\"min_y\":-128,\"height\":768}".utf8)
++        try valid.write(to: file)
++        XCTAssertEqual(try WorldHeight.read(directory, level: level), WorldHeight(minimum: -128, height: 768))
++        let metadata = pack.appendingPathComponent("pack.mcmeta")
++        try FileManager.default.createSymbolicLink(at: metadata, withDestinationURL: pack.appendingPathComponent("missing.json"))
++        XCTAssertThrowsError(try WorldHeight.read(directory, level: level)) {
++            XCTAssertTrue($0.localizedDescription.contains("file/height"))
++            XCTAssertTrue($0.localizedDescription.contains("target is unavailable"))
++        }
++        try FileManager.default.removeItem(at: metadata)
++        try sparse(file, size: (1 << 20) + 1)
++        XCTAssertThrowsError(try WorldHeight.read(directory, level: level)) {
++            XCTAssertTrue($0.localizedDescription.contains("file/height"))
++            XCTAssertTrue($0.localizedDescription.contains("exceeds 1 MiB"))
++        }
++        try FileManager.default.removeItem(at: file)
++        try FileManager.default.createDirectory(at: file, withIntermediateDirectories: false)
++        XCTAssertThrowsError(try WorldHeight.read(directory, level: level)) {
++            XCTAssertTrue($0.localizedDescription.contains("Not a regular file"))
++        }
++    }
++
++    func testOversizedLegacyRecordRefusesRecoveryWithoutCreatingOutput() throws {
++        let world = try makeTestWorld()
++        defer { try? FileManager.default.removeItem(at: world) }
++        let record = world.appendingPathComponent("record.json")
++        let output = world.appendingPathComponent("recovered.nbt")
++        try sparse(record, size: (128 << 20) + 1)
++        XCTAssertThrowsError(try LegacyDraftImport.recover(world, to: output)) {
++            XCTAssertTrue($0.localizedDescription.contains("Legacy record exceeds 128 MiB"))
++        }
++        XCTAssertFalse(FileManager.default.fileExists(atPath: output.path))
++        XCTAssertEqual(try record.resourceValues(forKeys: [.fileSizeKey]).fileSize, (128 << 20) + 1)
++    }
++
++    private func sparse(_ file: URL, size: UInt64) throws {
++        try Data().write(to: file)
++        let writer = try FileHandle(forWritingTo: file)
++        defer { try? writer.close() }
++        try writer.truncate(atOffset: size)
++    }
++}
+diff --git a/docs/architecture/storage.md b/docs/architecture/storage.md
+index 14c9d6aa..dab9795b 100644
+--- a/docs/architecture/storage.md
++++ b/docs/architecture/storage.md
+@@ -17,0 +18,6 @@ SaveLease сериализует писателей через временны
++Общий BoundedFile читает метаданные, файлы определения измерения, кэш имён игроков,
++внешние чанки и legacy-записи с прежними отдельными пределами 8/1/4/64/128 MiB.
++FileInput проверяет обычный файл по открытому дескриптору; рост во время чтения
++не снимает лимит, замена имени не переключает уже открытый вход. Отмена чтения
++проверяется до открытия и между порциями; её источник задаёт вызывающая операция.
++Отсутствующий необязательный файл и ошибка доступа/типа/оборванной ссылки различаются.
+@@ -48,0 +55,4 @@ DurableFile сохраняет POSIX-причину отказа и имя фа
++Для FileWrite без исходного digest публикация использует create/RENAME_EXCL:
++появившийся после проверки файл, каталог или ссылка не заменяются. Save существующего
++файла с проверенным digest сохраняет replace; общей атомарности проверки и замены
++при конкурентной записи стороннего процесса это не обещает.
+diff --git a/docs/decisions/0555-descriptor-owned-input-and-save-creation.md b/docs/decisions/0555-descriptor-owned-input-and-save-creation.md
+new file mode 100644
+index 00000000..b53ed1fa
+--- /dev/null
++++ b/docs/decisions/0555-descriptor-owned-input-and-save-creation.md
+@@ -0,0 +1,39 @@
++# 0555. Один файловый вход и создание новых файлов Save
++
++Статус: реализовано; итог проверки — в [компактном отчёте](../../measurements/storage-boundaries-2026-11-11.json).
++
++11.11.2026. Поручение глубокой модернизации применено к существующей архитектуре:
++проверены порты Document/WorldFiles, подготовка и частичная установка Save,
++файловые входы, scheduler, доставка WorldStore и владение слотом Metal-кадра.
++Граф локального пакета уже отделяет эти обязанности. Оснований перестраивать
++модули или менять вычислительные циклы без измерения не найдено; это не полный
++аудит всех алгоритмов, форматов и шейдеров.
++
++| Подтверждённый разрыв | Принятое изменение |
++|---|---|
++| Dimension JSON, legacy-записи и usercache проверяли размер по имени, затем читали весь файл; рост после проверки снимал ограничение выделения памяти | Все используют BoundedFile с размером открытого дескриптора и ограничением каждой порции |
++| Внешний чанк до отказа мог прочитать 64 MiB + 1; метаданные повторяли собственную реализацию ограниченного чтения | Общий механизм, прежние отдельные лимиты; слишком большой обычный файл отвергается до payload |
++| fileExists перед digest смешивал отсутствие с некоторыми ошибками разрешения пути; файловый вход мог ожидать FIFO | Внутренний FileInput открывает неблокирующе, проверяет fstat и оставляет только обычные файлы; причины передаются явно |
++| FileWrite всегда использовал replace, даже когда ожидаемый источник отсутствовал | nil expected выбирает create/RENAME_EXCL на последнем шаге публикации |
++
++FileInput не является новым модулем, пулом или кэшем. Он общий только для чтения
++BoundedFile и digest; лимиты, отмена, транзакции и правила форматов остаются у
++прежних владельцев. Рабочие ссылки читаются, оборванная ссылка даёт отказ.
++Ошибки открытия сохраняют CocoaError для существующего каталога структур
++и POSIX-причину с именем файла. Отмена BoundedFile вызывается до открытия,
++затем перед каждой порцией; принятый Save не получает неявной Task-отмены.
++
++Уточняется формулировка 0551 «обычный Save сохраняет replace»: замена остаётся
++для существовавшего источника с digest, новый файл Save требует create.
++Многофайловая установка, receipts, Undo и retry не меняются. Это не файловая
++транзакция с Minecraft; стороннее изменение существующего файла между digest
++и rename по-прежнему исключается остановкой игрового писателя и SaveLease,
++а не новым обещанием атомарного compare-and-swap.
++
++Проверка: рост после fstat, замена имени после открытия, ранняя отмена,
++различение отсутствия/пустого файла/ошибки, сохранность ссылок, коллизии нового
++Save, прежние замена/удаление и конфликт digest. На временных входах проверяются
++external Anvil, активный datapack и oversized legacy recovery; существующие
++сценарии покрывают Save/reopen, частичный отказ, Undo, профили и typed NBT.
++Крупные граничные входы sparse и удаляются после теста. Ускорение FPS, CPU/RSS
++всего приложения и полный мировой маршрут этим блоком не заявляются.

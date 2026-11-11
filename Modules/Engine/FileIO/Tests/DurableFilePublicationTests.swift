@@ -1,3 +1,4 @@
+import CryptoKit
 import Darwin
 import Dispatch
 import FileIO
@@ -6,6 +7,23 @@ import Synchronization
 import XCTest
 
 final class DurableFilePublicationTests: XCTestCase {
+    func testDigestDistinguishesMissingEmptyAndUnreadableInputs() throws {
+        let root = try folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("input")
+        XCTAssertNil(try DurableFile.digest(file))
+        try Data().write(to: file)
+        XCTAssertEqual(try DurableFile.digest(file), Data(SHA256.hash(data: Data())))
+        XCTAssertThrowsError(try DurableFile.digest(file.appendingPathComponent("child")))
+        XCTAssertThrowsError(try DurableFile.digest(root))
+        let link = root.appendingPathComponent("link")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: file)
+        XCTAssertEqual(try DurableFile.digest(link), try DurableFile.digest(file))
+        try FileManager.default.removeItem(at: file)
+        XCTAssertThrowsError(try DurableFile.digest(link))
+        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: link.path), file.path)
+    }
+
     func testCreateRefusesAFileLinkOrDirectoryThatArrivedAfterPreparation() throws {
         for kind in ["file", "link", "directory"] {
             let root = try folder()

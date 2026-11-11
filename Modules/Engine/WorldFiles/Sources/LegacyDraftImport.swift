@@ -149,8 +149,7 @@ package enum LegacyDraftImport {
     }
 
     private static func bounded(_ file: URL) throws -> Data {
-        guard try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 <= 128 << 20 else { throw WorldError.invalid("Legacy record exceeds 128 MiB") }
-        return try Data(contentsOf: file)
+        try BoundedFile.read(file, limit: 128 << 20, reason: "Legacy record exceeds 128 MiB")
     }
     private static func json(_ file: URL) throws -> [String: Any] {
         guard let fields = try JSONSerialization.jsonObject(with: bounded(file)) as? [String: Any] else { throw WorldError.invalid("Invalid legacy record") }

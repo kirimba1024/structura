@@ -8,8 +8,10 @@ package enum DurableFile {
     }
 
     package static func digest(_ file: URL) throws -> Data? {
-        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
-        let handle = try FileHandle(forReadingFrom: file)
+        let handle: FileHandle
+        do { handle = try FileInput.open(file).handle } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        }
         defer { try? handle.close() }
         var hash = SHA256()
         while let bytes = try handle.read(upToCount: 1 << 20), !bytes.isEmpty { hash.update(data: bytes) }

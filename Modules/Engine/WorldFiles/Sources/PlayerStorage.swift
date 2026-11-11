@@ -41,8 +41,8 @@ package enum PlayerStorage {
         var names: [String: String] = [:]
         for cache in caches {
             try check()
-            guard let size = try? cache.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 4 << 20,
-                let bytes = try? Data(contentsOf: cache), let values = try? JSONDecoder().decode([CachedName].self, from: bytes)
+            guard let bytes = try? BoundedFile.read(cache, limit: 4 << 20, reason: "Player name cache exceeds 4 MiB"),
+                let values = try? JSONDecoder().decode([CachedName].self, from: bytes)
             else { continue }
             for value in values where UUID(uuidString: value.uuid) != nil { names[value.uuid.lowercased()] = value.name }
         }
@@ -116,7 +116,7 @@ package enum PlayerStorage {
 
     private static func read(_ reference: PlayerReference, check: () throws -> Void) throws -> PlayerData {
         try check()
-        let compressed = try WorldMetadata.bytes(reference.file)
+        let compressed = try WorldMetadata.bytes(reference.file, check: check)
         var reader = NBTReader(try Inflater.decode(compressed, limit: WorldMetadata.limit))
         let root = try reader.read()
         guard let player = reference.nested ? root["Data"]?["Player"] : root, case .compound = player else {

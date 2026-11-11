@@ -29,7 +29,9 @@ final class DeepNBTSaveTests: XCTestCase {
         _ = try await document.save()
         XCTAssertEqual(try NBTWriter.encode(XCTUnwrap(fixture.root()["test:deep"])), expected)
         XCTAssertEqual(try NBTWriter.encode(fixture.root(folder: "entities")), try NBTWriter.encode(.compound(entities)))
-        XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))), fixture.neighborPayload)
+        XCTAssertEqual(
+            try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))),
+            try NBTWriter.encode(fixture.relitNeighbor()))
     }
 
     func testDeepPlayerNBTCanBeEditedAndSavedWithoutChangingForeignTypesOrNeighbors() async throws {

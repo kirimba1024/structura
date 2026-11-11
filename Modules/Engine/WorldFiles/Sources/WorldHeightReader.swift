@@ -1,3 +1,4 @@
+import FileIO
 import Formats
 import Foundation
 import Voxel
@@ -85,14 +86,11 @@ extension WorldHeight {
     }
 
     private static func fileData(_ file: URL, limit: Int) throws -> Data? {
-        let attributes: URLResourceValues
-        do { attributes = try file.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey]) } catch CocoaError.fileReadNoSuchFile { return nil }
-        guard attributes.isRegularFile == true, let size = attributes.fileSize, size <= limit else {
-            throw WorldError.invalid("Dimension type exceeds 1 MiB or is not a regular file")
+        do {
+            return try BoundedFile.read(file, limit: limit, reason: "Dimension type exceeds 1 MiB")
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
         }
-        let data = try Data(contentsOf: file)
-        guard data.count <= limit else { throw WorldError.invalid("Dimension type exceeds 1 MiB") }
-        return data
     }
 
     private struct HeightFields: Decodable {

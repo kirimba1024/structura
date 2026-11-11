@@ -1,0 +1,217 @@
+{
+  "date": "2026-11-11",
+  "scope": "Descriptor-owned bounded input and exclusive publication of new Save files",
+  "status": "passed: 86 package tests, 26 hosted tests, repository quick checks",
+  "decision": "docs/decisions/0555-descriptor-owned-input-and-save-creation.md",
+  "limits_mib": {
+    "dimension_definition": 1,
+    "player_name_cache": 4,
+    "world_metadata": 8,
+    "external_chunk": 64,
+    "legacy_record": 128
+  },
+  "boundaries": [
+    "No module graph, document history, rendering, shader, cache budget or game schema changes",
+    "No guarantee of atomic compare-and-swap against external writers of existing files",
+    "No FPS, whole-application CPU or RSS improvement claimed",
+    "Existing unrelated working-tree edits preserved"
+  ],
+  "verification": [
+    {
+      "command": "check --quick",
+      "pid": 39523,
+      "status": "passed",
+      "seconds": 30.601,
+      "head": "c10b9a0972e8fe19d138d7cebcdc25d8f559d54d",
+      "source_sha256": "756d351eda165a416f88bbb861fe60e4b51541d1788482c76c80e5bff4e48355",
+      "sources_unchanged": true,
+      "run": "build/dev/runs/20261111T135521.417546Z-40737d/run.json",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 39531,
+          "seconds": 0.037,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261111T135521.417546Z-40737d/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 39533,
+          "seconds": 1.881,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261111T135521.417546Z-40737d/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 39603,
+          "seconds": 6.873,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261111T135521.417546Z-40737d/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 39605,
+          "seconds": 0.142,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261111T135521.417546Z-40737d/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 39607,
+          "seconds": 21.468,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261111T135521.417546Z-40737d/tool-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test FileIO FileWriteTests WorldInputBoundaryTests AnvilWriterTests EmptyAnvilRegionTests MultiFileSaveFailureTests LocalSaveTests PlayerStorageTests ServerWorldTests SaveBoundaryAuditTests WorldSavePreservationTests DeepNBTSaveTests StructureCollectionIndexTests",
+      "pid": 40407,
+      "status": "failed",
+      "seconds": 158.42,
+      "head": "c10b9a0972e8fe19d138d7cebcdc25d8f559d54d",
+      "source_sha256": "756d351eda165a416f88bbb861fe60e4b51541d1788482c76c80e5bff4e48355",
+      "sources_unchanged": false,
+      "run": "build/dev/runs/20261111T135609.812569Z-f5d385/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 40417,
+          "seconds": 158.136,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 86,
+            "passedTests": 83,
+            "failedTests": 3,
+            "skippedTests": 0,
+            "assertionFailures": 3,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[WorldFilesTests.DeepNBTSaveTests testDeepForeignNBTInTerrainAndEntitiesSurvivesEditSaveAndUndo]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[WorldFilesTests.EmptyAnvilRegionTests testEmptyEntityAndPOIRegionsAllowTerrainAndEntityEditsUndoSaveAndReopen]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[WorldFilesTests.WorldInputBoundaryTests testOptionalPackFilesCanBeAbsentButInvalidActiveInputsCannotFallBack]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T135609.812569Z-f5d385/package-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test FileIO FileWriteTests WorldInputBoundaryTests AnvilWriterTests EmptyAnvilRegionTests MultiFileSaveFailureTests LocalSaveTests PlayerStorageTests ServerWorldTests SaveBoundaryAuditTests WorldSavePreservationTests DeepNBTSaveTests StructureCollectionIndexTests",
+      "pid": 42506,
+      "status": "passed",
+      "seconds": 26.764,
+      "head": "c10b9a0972e8fe19d138d7cebcdc25d8f559d54d",
+      "source_sha256": "03778999f80a38476a4f3d4fdd860aa89718bcedc4ef4d60fc82a837c231fa59",
+      "sources_unchanged": true,
+      "run": "build/dev/runs/20261111T140157.865103Z-b327a1/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 42516,
+          "seconds": 26.494,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 86,
+            "passedTests": 86,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T140157.865103Z-b327a1/package-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test WorldHeightTests ModernWorldTests",
+      "pid": 43497,
+      "status": "passed",
+      "seconds": 156.539,
+      "head": "c10b9a0972e8fe19d138d7cebcdc25d8f559d54d",
+      "source_sha256": "9726611b76e0945b9d0717c0f5d5a6fcea8d71bf1c37ff055e01990dc4e0f7af",
+      "sources_unchanged": true,
+      "run": "build/dev/runs/20261111T140359.683843Z-bb49bd/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 43507,
+          "seconds": 156.196,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 26,
+            "passedTests": 26,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T140359.683843Z-bb49bd/tests.log"
+        }
+      ]
+    }
+  ],
+  "snapshot": {
+    "head": "c10b9a0972e8fe19d138d7cebcdc25d8f559d54d",
+    "patch": "measurements/storage-boundaries-input-2026-11-11.patch",
+    "patch_sha256": "d0f3ac0e29e5e318c4091697248769c24a1a6d45516f41de3485bb2e178e17e0",
+    "files": {
+      "Modules/Engine/FileIO/AGENTS.md": "ad9f8d29d69b9bab43259818defc7b7c4a78e1a4c546d9a3e38e404268f2db86",
+      "Modules/Engine/FileIO/Sources/BoundedFile.swift": "975026b09e81a919eb4f8f20df61cf257e1401c94b72eee7c4eb16e7b7efb895",
+      "Modules/Engine/FileIO/Sources/DurableFile.swift": "0f9716a310cb87bb55a9869c5d13c85a91bd9045c24e21f5dcab426a00b0cb96",
+      "Modules/Engine/FileIO/Sources/FileInput.swift": "7d419dfefde866562576896732dbf61f7db85a559d452769a8dd200a5fb9117c",
+      "Modules/Engine/FileIO/Tests/BoundedFileTests.swift": "0530dc1e1a24bdcb0f220c8af5206d238d5853109a2081a2393c1bada9356c09",
+      "Modules/Engine/FileIO/Tests/DurableFilePublicationTests.swift": "795c6eebef78e07d75bf416a1beedb19ec311805eaffe2426d7fe98263e069ba",
+      "Modules/Engine/WorldFiles/Sources/AnvilReader.swift": "8a034e498f46124f00c52717f5b6f0d4cccf78c80216cb2a25deb8927c6fa5bd",
+      "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift": "3377bf67010f455791f1ae143bfdd9bc4052d3daff7786a9a90ed6a499d8796a",
+      "Modules/Engine/WorldFiles/Sources/LegacyDraftImport.swift": "733c23c54e8a54f7603c273e499c6fa100cf79260f6fcb4b961644cc1c28973d",
+      "Modules/Engine/WorldFiles/Sources/PlayerStorage.swift": "a6fc9323f8e46534273f30aff996e38f3cf76fe50520c4441a7d38c9bbc09bab",
+      "Modules/Engine/WorldFiles/Sources/WorldHeightReader.swift": "d90780256928f95675ef41355ba3380136efca2223e97f60e37ccce6e3a80523",
+      "Modules/Engine/WorldFiles/Sources/WorldMetadata.swift": "8966e80167bef53804ea0ea7057bacb1219e9073e74f372fb146faa13123c0c0",
+      "Modules/Engine/WorldFiles/Tests/DeepNBTSaveTests.swift": "7bc4fc6c2e37b93e35622cc695552e6c8bc3e4cd78ec76447ab56065a62e417b",
+      "Modules/Engine/WorldFiles/Tests/EmptyAnvilRegionTests.swift": "ea0f4fd3bfc974b815a0102def2cd508f179cf249749ee4a615384deefa50deb",
+      "Modules/Engine/WorldFiles/Tests/FileWriteTests.swift": "9004bc72c34c84669f434d34e8d19522686202110fa895d7829ba57bdca84385",
+      "Modules/Engine/WorldFiles/Tests/WorldInputBoundaryTests.swift": "5f2496e8ad221fa0bb49b5bbddba821776886ceb71fefe8b969498d4d3afc8c5",
+      "docs/architecture/storage.md": "4a5eddc381e69150c1559c163fb192035a1a62a75fdc4c75472495ca5f684e3a",
+      "docs/decisions/0555-descriptor-owned-input-and-save-creation.md": "bf3c32bfad2a4e8171b85f42e0c584d0073c809e09fda02972f52286155ffac9"
+    },
+    "patch_format": "git diff --unified=0; apply with git apply --unidiff-zero"
+  },
+  "corrections_after_first_run": [
+    "New datapack fixture needed an actual level.dat before WorldDirectory initialization.",
+    "DeepNBTSaveTests and EmptyAnvilRegionTests compared a block-edited neighbor with its original saved light. They now compare the entire encoded neighbor NBT with the existing relitNeighbor expectation required by decision 0495. Metadata-only saves retain the original-byte assertion.",
+    "An unrelated UI test changed during the first package run; its repository-wide snapshot was not stable. The FileIO and WorldFiles production snapshot remained unchanged."
+  ],
+  "log": "measurements/storage-boundaries-2026-11-11.log",
+  "final_tests": {
+    "package_passed": 86,
+    "hosted_passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "each_run_sources_unchanged": true
+  },
+  "resources": {
+    "shared_build_before_kib": 15465340,
+    "shared_build_after_kib": 15691200,
+    "free_after_kib": 218800000,
+    "compiler_jobs": 2,
+    "note": "Shared build figures also include concurrent work by other sessions. No separate checkout, cache, download or persistent test world was created."
+  },
+  "verification_scope": "Current working tree including unrelated changes; production FileIO/WorldFiles hashes match both successful Swift runs. No clean-HEAD, Release, ASan or GPU performance claim for this block.",
+  "log_sha256": "0d5acce272c1ec63dd0ff1e85686099684b58d793fe757d56070d05806187f2c"
+}

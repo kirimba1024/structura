@@ -1,3 +1,4 @@
+import FileIO
 import Formats
 import Foundation
 import WorldModel
@@ -5,14 +6,8 @@ import WorldModel
 package enum WorldMetadata {
     package static let limit = 8 << 20
 
-    package static func bytes(_ file: URL) throws -> Data {
-        let handle = try FileHandle(forReadingFrom: file)
-        defer { try? handle.close() }
-        guard try handle.seekToEnd() <= UInt64(limit) else { throw WorldError.invalid("NBT file exceeds 8 MiB: \(file.lastPathComponent)") }
-        try handle.seek(toOffset: 0)
-        let data = try handle.read(upToCount: limit + 1) ?? Data()
-        guard data.count <= limit else { throw WorldError.invalid("NBT file exceeds 8 MiB: \(file.lastPathComponent)") }
-        return data
+    package static func bytes(_ file: URL, check: () throws -> Void = {}) throws -> Data {
+        try BoundedFile.read(file, limit: limit, reason: "NBT file exceeds 8 MiB: \(file.lastPathComponent)", check: check)
     }
 
     package static func read(_ file: URL) throws -> NBT {
