@@ -1,0 +1,155 @@
+{
+  "date": "2026-11-11",
+  "phase": "LIVE10-05 native window toolbar",
+  "status": "verified in targeted Debug with ASan; Release stopped at user request",
+  "implementation_commit": "f5d1f94d1e3fce6b094c6fe37037cfd7708ec27a",
+  "source_sha256": "fae6569324110bd0a3a108049df1e9af0522b64e9fd85c7161f5c605254c2eb6",
+  "behavior": [
+    "Native NSToolbar and overflow replace the floating scene toolbar and its width/height measurements.",
+    "Shared PixelUI cells remain 28 points; scene loading, Issues, Lighting, document information and FPS stay in the titlebar accessory.",
+    "Save owns its write progress; scene loading no longer doubles as Save status.",
+    "Reused SwiftUI attachments rebind their coordinator to the new DocumentSession. Retired commands are invalidated immediately.",
+    "Installation, refresh and retirement cleanup use one-shot main-run-loop beforeWaiting delivery; late installation is cancelled.",
+    "Toolbar replacement preserves the new toolbar and never mutates the removed AppKit item array."
+  ],
+  "verification": {
+    "distinct_cases": 12,
+    "debug_asan": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    "geometry_states": 32,
+    "contexts": [
+      "World",
+      "Nether",
+      "Structure",
+      "Isolate"
+    ],
+    "widths": [
+      1040,
+      1440
+    ],
+    "apply_modes": [
+      "Immediate",
+      "Preview"
+    ],
+    "save_states": [
+      "ready",
+      "saving"
+    ],
+    "maximum_cell_center_delta_points": 0.0,
+    "full_cell_height_points": 28,
+    "source_snapshot": "All twelve successful cases ran together on the listed unchanged source snapshot.",
+    "interaction": "Overflow commands exercised Undo, Redo, mode and Save; reusing the attachment exercised Undo on the second document while preserving the first.",
+    "release": "Interrupted by explicit user instruction; not counted as passed and will not be resumed automatically.",
+    "not_observed": [
+      "Live mouse/focus/VoiceOver",
+      "User-operated native overflow",
+      "A stack reproducing the reported layout/CA commit warnings"
+    ]
+  },
+  "checks": [
+    {
+      "command": "test NativeWorkspaceToolbarTests NativeWorkspaceToolbarLifetimeTests NativeToolbarGeometryTests WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testSelectionModelSitsBesideTheHUD SelectionPreviewRegressionTests/testSelectionModelKeepsAGapBeforeTheHUD --asan",
+      "status": "failed",
+      "source_sha256": "920a073a2347737c80e22a8aea21a20447ebf9356743d52eb8bcbfbfbbb15845",
+      "seconds": 61.756,
+      "head": "22808f9a07088029da8ded76ea00c18dab88fed4",
+      "run": "20261111T054127.485364Z-c3b5f9",
+      "reason": "Published EditingSession uses preparing and preview; the initial toolbar variant referred to unpublished generation convenience properties. Compilation stopped before tests.",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 61.412,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test NativeWorkspaceToolbarTests NativeWorkspaceToolbarLifetimeTests NativeToolbarGeometryTests WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testSelectionModelSitsBesideTheHUD SelectionPreviewRegressionTests/testSelectionModelKeepsAGapBeforeTheHUD --asan",
+      "status": "failed",
+      "source_sha256": "807d2ca6292044cd15f2d1ba793a29f41f77dcd0e456f7aa02afaf0a5dd09b16",
+      "seconds": 8.881,
+      "head": "dbf1cd13901d3109522ee2535974b325d68eee8c",
+      "run": "20261111T054423.583772Z-6c4a43",
+      "reason": "Published DocumentOpenFailure has message; detailed text remains available through DocumentSession.details. Compilation stopped before tests.",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 8.584,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test NativeWorkspaceToolbarTests NativeWorkspaceToolbarLifetimeTests NativeToolbarGeometryTests WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testSelectionModelSitsBesideTheHUD SelectionPreviewRegressionTests/testSelectionModelKeepsAGapBeforeTheHUD --asan",
+      "status": "passed",
+      "source_sha256": "fae6569324110bd0a3a108049df1e9af0522b64e9fd85c7161f5c605254c2eb6",
+      "seconds": 166.393,
+      "head": "f5d1f94d1e3fce6b094c6fe37037cfd7708ec27a",
+      "run": "20261111T054559.956034Z-53e7be",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 166.094,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test NativeWorkspaceToolbarTests NativeWorkspaceToolbarLifetimeTests NativeToolbarGeometryTests WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testSelectionModelSitsBesideTheHUD SelectionPreviewRegressionTests/testSelectionModelKeepsAGapBeforeTheHUD --configuration Release",
+      "status": "interrupted",
+      "source_sha256": "fae6569324110bd0a3a108049df1e9af0522b64e9fd85c7161f5c605254c2eb6",
+      "seconds": 176.477,
+      "head": "f5d1f94d1e3fce6b094c6fe37037cfd7708ec27a",
+      "run": "20261111T055021.605814Z-eaf3fb",
+      "reason": "Stopped at the user’s explicit request: do not run Release after every block. It is not a successful Release check.",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "interrupted"
+        }
+      ]
+    }
+  ],
+  "capture": {
+    "path": "measurements/native-toolbar-2026-11-11.png",
+    "sha256": "0143b99c2decfc97f33f3e9694ab4da89941750c21d32f8a02513336e65c877a",
+    "bytes": 39824,
+    "review": "Viewed offscreen dark titlebar; controls share a vertical center and have full height."
+  },
+  "published_variant_notes": [
+    "Uses the currently published preparing/preview API and DocumentSession.details.",
+    "Existing editable Jigsaw parts retain their project command route until the separate JIG08 migration.",
+    "Broader worktree frame-profile changes are outside this publication."
+  ],
+  "resources_before": {
+    "free_gib": 211.7,
+    "build_kib": 14250096
+  }
+}
