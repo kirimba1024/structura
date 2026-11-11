@@ -11,6 +11,43 @@ import XCTest
 @testable import Shell
 
 @MainActor final class NativeToolbarGeometryTests: XCTestCase {
+    func testSaveAndApplyModeKeepTheirNativePositionsWhenAcceptanceAndProgressChange() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 1280, height: 320), styleMask: [.titled, .resizable], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: Color.clear)
+        let controller = WorkspaceWindowToolbar(session: session)
+        controller.attach(to: window)
+        defer {
+            controller.detach()
+            window.contentView = nil
+            window.close()
+        }
+        let frame = try XCTUnwrap(window.contentView?.superview)
+        var before: [CGRect]?
+        for state in 0..<4 {
+            editing.setApplyImmediately(state % 2 == 1)
+            editing.statusModel.saveProgress = state >= 2 ? LoadingProgress(name: "Save", step: LoadingStep(title: "Writing", completed: 1, total: 2)) : nil
+            editing.statusModel.saveNotice = state == 3 ? "Retry saving" : nil
+            controller.refresh()
+            await waitForLayout(frame)
+            let hints = controller.toolbar.items.compactMap(\.view).flatMap(targets)
+            let save = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Save structure") == true })
+            let mode = try XCTUnwrap(
+                hints.first { $0.accessibilityHelp()?.hasPrefix(editing.brushModel.applyImmediately ? "Apply immediately\n" : "Preview\n") == true })
+            let rectangles = [mode, save].map { $0.convert($0.bounds, to: frame) }
+            if let before { XCTAssertEqual(rectangles, before) } else { before = rectangles }
+            XCTAssertTrue([mode, save].allSatisfy { $0.visibleRect.height >= Appearance.controlHeight - 0.5 })
+        }
+        editing.statusModel.saveProgress = nil
+        editing.statusModel.saveNotice = nil
+        await session.shutdown()
+    }
+
     func testDocumentHeadersKeepFullCellsOnOneBaselineInAllSaveStates() async throws {
         var records: [[String: Any]] = []
         for kind in ["structure", "world", "nether", "isolate"] {

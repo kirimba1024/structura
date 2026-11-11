@@ -11,7 +11,7 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
 
     package func makeNSView(context: Context) -> PixelPopUpButton {
         let button = PixelPopUpButton(frame: .zero, pullsDown: false)
-        (button.cell as? NSPopUpButtonCell)?.arrowPosition = .noArrow
+        (button.cell as? NSPopUpButtonCell)?.arrowPosition = .arrowAtBottom
         button.target = context.coordinator
         button.action = #selector(Coordinator.choose(_:))
         button.setContentHuggingPriority(.defaultLow, for: .horizontal)
@@ -84,7 +84,7 @@ extension PixelChoiceMenu where Value: RawRepresentable, Value.RawValue == Strin
 }
 
 package final class PixelPopUpButton: NSPopUpButton {
-    private static let titleInsets: CGFloat = 24
+    private static let titleInsets: CGFloat = 32
     package var prominent = false
     package override var intrinsicContentSize: NSSize { NSSize(width: width(fitting: itemTitles), height: Appearance.controlHeight) }
     package func width(fitting titles: [String]) -> CGFloat {

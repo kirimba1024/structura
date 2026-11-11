@@ -136,6 +136,9 @@ import Voxel
         let editing = session.editing
         let ready = { editing != nil && editing?.busy == false && editing?.fileBusy == false }
         command(.save, to: menu, key: "s")
+        if editing?.structure != nil {
+            add("Grow structure to selection…", to: menu, enabled: ready() && editing?.selection != nil && editing?.preview == nil) { editing?.growStructure() }
+        }
         if case .player = session.saveOwner {
             command(.save, to: menu, title: EditorCommand.save.title(in: editing), saving: .document)
         }
@@ -207,6 +210,11 @@ import Voxel
         command(.diagnostics, to: menu)
         command(.players, to: menu)
         command(.findObjects, to: menu)
+        if let editing = session.editing, editing.structure == nil {
+            add(
+                "Create empty columns in selection", to: menu, enabled: !editing.busy && !editing.fileBusy && editing.preview == nil && editing.selection != nil
+            ) { editing.createColumns() }
+        }
         menu.addItem(.separator())
         for world in session.catalog.worldShortcuts {
             add(world.available ? world.name : "Locate \(world.name)…", to: menu) { session.chooseShortcut(world.url, available: world.available) }
@@ -252,6 +260,10 @@ import Voxel
             }
         }
         add("Replace selected blocks…", to: menu, enabled: editing?.selection != nil && editing?.selectedEntity == nil) { session.openTools(.blocks) }
+        add("Selection shape and connectivity…", to: menu, enabled: editing?.selection != nil && editing?.selectedEntity == nil) {
+            session.openTools(.selection)
+        }
+        add("Extrude and nudge…", to: menu, enabled: editing?.selection != nil && editing?.selectedEntity == nil) { session.openTools(.extrusion) }
         add(
             "Apply immediately", to: menu, enabled: editing != nil && session.applyModeDisabledReason == nil,
             checked: editing?.brushModel.applyImmediately ?? false

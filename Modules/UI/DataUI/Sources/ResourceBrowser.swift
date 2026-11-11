@@ -113,7 +113,7 @@ package struct ResourceBrowser: View {
                         enabled: canChoose && browser.search.contains(":")
                     ) { customIdentifier(browser.search) }
                 }
-                if let content = browser.content, content.count > 1 { pageNavigation }
+                if let content = browser.content, content.count > 1 || content.offset > 0 { pageNavigation }
             }
             if let notice = browser.catalogNotice {
                 Text(notice).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
@@ -183,17 +183,30 @@ package struct ResourceBrowser: View {
         HStack(spacing: 2) {
             IconActionButton(
                 "chevron.left", title: "Previous page", detail: "Show the previous page of resources in this catalog and search.",
-                disabledReason: !browser.isCurrent ? "Wait for the current resource query." : browser.page == 0 ? "This is the first page." : nil
+                disabledReason: !browser.isCurrent
+                    ? "Wait for the current resource query." : (browser.content?.offset ?? 0) == 0 ? "This is the first page." : nil
             ) { browser.turnPage(-1) }
-            Text("\((browser.content?.index ?? 0)+1)/\(browser.content?.count ?? 1)")
+            Text(pageLabel)
                 .font(.system(size: 10)).monospacedDigit().lineLimit(1).fixedSize()
-                .accessibilityLabel("Page \((browser.content?.index ?? 0)+1) of \(browser.content?.count ?? 1)")
+                .accessibilityLabel(pageHint).hoverHint(pageHint)
             IconActionButton(
                 "chevron.right", title: "Next page", detail: "Show the next page of resources in this catalog and search.",
                 disabledReason: !browser.isCurrent
-                    ? "Wait for the current resource query." : browser.page + 1 >= (browser.content?.count ?? 1) ? "This is the last page." : nil
+                    ? "Wait for the current resource query."
+                    : (browser.content?.offset ?? 0) + browser.pageSize >= (browser.content?.total ?? 0) ? "This is the last page." : nil
             ) { browser.turnPage(1) }
         }.fixedSize()
+    }
+
+    private var pageLabel: String {
+        guard let content = browser.content else { return "1/1" }
+        if content.offset % content.pageSize != 0 { return "\(content.offset + 1)–\(min(content.total, content.offset + content.pageSize))/\(content.total)" }
+        return "\(content.index + 1)/\(content.count)"
+    }
+
+    private var pageHint: String {
+        guard let content = browser.content else { return "Resources are loading" }
+        return "Items \(min(content.total, content.offset + 1))–\(min(content.total, content.offset + content.pageSize)) of \(content.total)"
     }
 
     private var viewport: some View {

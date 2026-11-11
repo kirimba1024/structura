@@ -1,0 +1,414 @@
+{
+  "phase": "Persistent replacement and structured block input",
+  "date": "2026-11-11",
+  "status": "passed_scoped",
+  "base_commit": "2e4f0471fadea54b9c177b9396c165180593c143",
+  "verified_source_sha256": "896871a1c66f6349667775869c2c9b2686363d60254232d5982831f6d44f8604",
+  "scope": [
+    "Persistent Replace and copy options, with fixed actions and one scrolling body",
+    "Structured conditions and weighted mixtures for Paint, Replace and destination Paste",
+    "Replacement freshness and preview history ownership with exact UTF-8 inputs",
+    "Independent selection/connectivity/extrusion entries and document bounds commands",
+    "Stable first catalog item and catalog origin while configuring Paint",
+    "Apply-mode owner and return, stable Save position, native arrows, Isolate Escape and consistent material sampling"
+  ],
+  "verification": {
+    "configuration": "Debug with AddressSanitizer",
+    "jobs": 2,
+    "release": false,
+    "windows": "offscreen only",
+    "package_unique_passed": 9,
+    "hosted_unique_passed": 68,
+    "initial_run": {
+      "command": "test BlockConditionSetTests BlockExpressionTests ReplacementFormWorkflowTests ReplacementFormInterfaceTests ResourceBrowserWorkflowTests LeafReplacementWorkflowTests UserConvenienceTests/testMaterialReplacePreservesPropertiesInTheExactPreviewAndOneUndo UserConvenienceTests/testAllStatesReplacementKeepsOtherBlockTypesAndTheExistingFilter PaintContentWorkflowTests NavigationRegressionTests NativeWorkspaceToolbarTests ControlContractTests PreparedEditWorkflowTests NativeToolbarGeometryTests/testSaveAndApplyModeKeepTheirNativePositionsWhenAcceptanceAndProgressChange InterfaceTests/testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions PasteWorkflowTests --asan",
+      "pid": 45651,
+      "head": "c10b9a0972e8fe19d138d7cebcdc25d8f559d54d",
+      "status": "failed",
+      "source_sha256": "9726611b76e0945b9d0717c0f5d5a6fcea8d71bf1c37ff055e01990dc4e0f7af",
+      "sources_unchanged": true,
+      "seconds": 135.97,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 45667,
+          "status": "passed",
+          "seconds": 39.335,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "VoxelTests\\.BlockConditionSetTests|VoxelTests\\.BlockExpressionTests",
+            "--sanitize",
+            "address"
+          ],
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T140926.851221Z-69e660/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "pid": 46555,
+          "status": "failed",
+          "seconds": 96.143,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T140926.851221Z-69e660/debug-asan.xcresult",
+            "-only-testing:StructuraTests/ControlContractTests",
+            "-only-testing:StructuraTests/InterfaceTests/testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions",
+            "-only-testing:StructuraTests/LeafReplacementWorkflowTests",
+            "-only-testing:StructuraTests/NativeToolbarGeometryTests/testSaveAndApplyModeKeepTheirNativePositionsWhenAcceptanceAndProgressChange",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+            "-only-testing:StructuraTests/NavigationRegressionTests",
+            "-only-testing:StructuraTests/PaintContentWorkflowTests",
+            "-only-testing:StructuraTests/PasteWorkflowTests",
+            "-only-testing:StructuraTests/PreparedEditWorkflowTests",
+            "-only-testing:StructuraTests/ReplacementFormInterfaceTests",
+            "-only-testing:StructuraTests/ReplacementFormWorkflowTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/UserConvenienceTests/testAllStatesReplacementKeepsOtherBlockTypesAndTheExistingFilter",
+            "-only-testing:StructuraTests/UserConvenienceTests/testMaterialReplacePreservesPropertiesInTheExactPreviewAndOneUndo",
+            "test"
+          ],
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 68,
+            "passedTests": 63,
+            "failedTests": 5,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest. libsystem_c.dylib: abort() called",
+                "targetName": "StructuraTests",
+                "testIdentifier": 50,
+                "testIdentifierString": "ReplacementFormWorkflowTests/testChangedParametersRejectTheOldPreviewAndCommitOneUndoWithoutSavingTheSource()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ReplacementFormWorkflowTests/testChangedParametersRejectTheOldPreviewAndCommitOneUndoWithoutSavingTheSource",
+                "testName": "testChangedParametersRejectTheOldPreviewAndCommitOneUndoWithoutSavingTheSource()"
+              },
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 51,
+                "testIdentifierString": "ReplacementFormWorkflowTests/testImmediateParametersRequireAnotherExplicitCommandAndSourceChoiceKeepsIndependentPaint()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ReplacementFormWorkflowTests/testImmediateParametersRequireAnotherExplicitCommandAndSourceChoiceKeepsIndependentPaint",
+                "testName": "testImmediateParametersRequireAnotherExplicitCommandAndSourceChoiceKeepsIndependentPaint()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional(WorldModel.BlockState(name: \"minecraft:air\", properties: [:]))\") is not equal to (\"Optional(WorldModel.BlockState(name: \"minecraft:gold_block\", properties: [:]))\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 25,
+                "testIdentifierString": "PaintContentWorkflowTests/testIsolateTransfersCurrentContentToParentPaintAndSwitchesMaterialDirectly()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PaintContentWorkflowTests/testIsolateTransfersCurrentContentToParentPaintAndSwitchesMaterialDirectly",
+                "testName": "testIsolateTransfersCurrentContentToParentPaintAndSwitchesMaterialDirectly()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 46,
+                "testIdentifierString": "ReplacementFormInterfaceTests/testRayAndVisibleSampleChooseTheSameSinglePaintMaterialAndCopyOptionsKeepTheBrush()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ReplacementFormInterfaceTests/testRayAndVisibleSampleChooseTheSameSinglePaintMaterialAndCopyOptionsKeepTheBrush",
+                "testName": "testRayAndVisibleSampleChooseTheSameSinglePaintMaterialAndCopyOptionsKeepTheBrush()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"[(696.0, 358.0, 28.0, 28.0), (728.0, 358.0, 120.0, 28.0)]\") is not equal to (\"[(632.0, 358.0, 28.0, 28.0), (664.0, 358.0, 120.0, 28.0)]\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 7,
+                "testIdentifierString": "NativeToolbarGeometryTests/testSaveAndApplyModeKeepTheirNativePositionsWhenAcceptanceAndProgressChange()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeToolbarGeometryTests/testSaveAndApplyModeKeepTheirNativePositionsWhenAcceptanceAndProgressChange",
+                "testName": "testSaveAndApplyModeKeepTheirNativePositionsWhenAcceptanceAndProgressChange()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T140926.851221Z-69e660/tests.log"
+        }
+      ]
+    },
+    "affected_retry": {
+      "command": "test ReplacementFormWorkflowTests ReplacementFormInterfaceTests/testRayAndVisibleSampleChooseTheSameSinglePaintMaterialAndCopyOptionsKeepTheBrush NativeToolbarGeometryTests/testSaveAndApplyModeKeepTheirNativePositionsWhenAcceptanceAndProgressChange PaintContentWorkflowTests NativeWorkspaceToolbarTests --asan",
+      "pid": 51081,
+      "head": "2e4f0471fadea54b9c177b9396c165180593c143",
+      "status": "passed",
+      "source_sha256": "896871a1c66f6349667775869c2c9b2686363d60254232d5982831f6d44f8604",
+      "sources_unchanged": true,
+      "seconds": 51.158,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 51093,
+          "status": "passed",
+          "seconds": 50.665,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261111T142225.981120Z-c27c67/debug-asan.xcresult",
+            "-only-testing:StructuraTests/NativeToolbarGeometryTests/testSaveAndApplyModeKeepTheirNativePositionsWhenAcceptanceAndProgressChange",
+            "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+            "-only-testing:StructuraTests/PaintContentWorkflowTests",
+            "-only-testing:StructuraTests/ReplacementFormInterfaceTests/testRayAndVisibleSampleChooseTheSameSinglePaintMaterialAndCopyOptionsKeepTheBrush",
+            "-only-testing:StructuraTests/ReplacementFormWorkflowTests",
+            "test"
+          ],
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T142225.981120Z-c27c67/tests.log"
+        }
+      ]
+    },
+    "retry_reason": [
+      "Reserve the full native toolbar command-group width; a child-order change alone allowed AppKit to shift the entire group",
+      "Move synchronous fixture construction out of the Swift async test frame; keep ASan and all assertions enabled",
+      "Correct the old 1-cell placement expectation to an ordinary 8×8×8 Isolate with bottom-center anchor",
+      "Check document history rather than the intentionally shared UI history when opening and closing copy settings"
+    ],
+    "reuse": "9 pure tests and 63 hosted successes retained; rerun the five failures and tests affected by the toolbar change. The affected subset passed all 15 tests on an unchanged snapshot."
+  },
+  "supplementary_native_geometry": {
+    "command": "test NativeToolbarGeometryTests/testDocumentHeadersKeepFullCellsOnOneBaselineInAllSaveStates --asan",
+    "pid": 51779,
+    "head": "2e4f0471fadea54b9c177b9396c165180593c143",
+    "status": "changed",
+    "source_sha256": "dea418222b72cb6a0681e730718066d48a124941401817e9b35e069232a29da2",
+    "sources_unchanged": false,
+    "changed_sources": [
+      "Modules/Engine/FileIO/AGENTS.md",
+      "Modules/Engine/Streaming/AGENTS.md",
+      "Modules/Engine/WorldFiles/AGENTS.md"
+    ],
+    "seconds": 115.507,
+    "steps": [
+      {
+        "name": "tests",
+        "pid": 51795,
+        "status": "passed",
+        "seconds": 115.034,
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261111T142920.499797Z-d17b6d/debug-asan.xcresult",
+          "-only-testing:StructuraTests/NativeToolbarGeometryTests/testDocumentHeadersKeepFullCellsOnOneBaselineInAllSaveStates",
+          "test"
+        ],
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261111T142920.499797Z-d17b6d/tests.log"
+      }
+    ],
+    "states": 32,
+    "widths_pt": [
+      1040,
+      1440
+    ],
+    "contexts": [
+      "structure",
+      "world",
+      "Nether",
+      "Isolate"
+    ],
+    "interpretation": "The scenario passed. Runner overall status changed only because three unrelated AGENTS.md owner cards changed; no code changed during that run. This is supplemental geometry evidence, not another unchanged-snapshot acceptance. No app rebuild was repeated for those documentation changes."
+  },
+  "compile_attempts": [
+    {
+      "command": "test BlockConditionSetTests BlockExpressionTests ReplacementFormWorkflowTests ReplacementFormInterfaceTests ResourceBrowserWorkflowTests LeafReplacementWorkflowTests UserConvenienceTests PaintContentWorkflowTests NavigationRegressionTests NativeWorkspaceToolbarTests ControlContractTests PreparedEditWorkflowTests NativeToolbarGeometryTests/testSaveAndApplyModeKeepTheirNativePositionsWhenAcceptanceAndProgressChange InterfaceTests/testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions PasteWorkflowTests --asan",
+      "pid": 31870,
+      "status": "failed",
+      "source_sha256": "60ee9f701b1451636d3df279ea6f633a1f9117eadca114840dea60de91b17c3c",
+      "seconds": 66.872,
+      "directory": "<PROJECT>/build/dev/runs/20261111T133759.650223Z-ed38f7",
+      "reason": "Missing import Document for SelectionRequest",
+      "tests_executed": false
+    },
+    {
+      "command": "test BlockConditionSetTests BlockExpressionTests ReplacementFormWorkflowTests ReplacementFormInterfaceTests ResourceBrowserWorkflowTests LeafReplacementWorkflowTests UserConvenienceTests PaintContentWorkflowTests NavigationRegressionTests NativeWorkspaceToolbarTests ControlContractTests PreparedEditWorkflowTests NativeToolbarGeometryTests/testSaveAndApplyModeKeepTheirNativePositionsWhenAcceptanceAndProgressChange InterfaceTests/testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions PasteWorkflowTests --asan",
+      "pid": 33727,
+      "status": "failed",
+      "source_sha256": "855b1a84d824437c0d2c5526278e6c50f78287997738f9ef7809dc75c7f200af",
+      "seconds": 6.51,
+      "directory": "<PROJECT>/build/dev/runs/20261111T133950.782554Z-096f6d",
+      "reason": "Missing import WorldModel for BlockState",
+      "tests_executed": false
+    },
+    {
+      "command": "test BlockConditionSetTests BlockExpressionTests ReplacementFormWorkflowTests ReplacementFormInterfaceTests ResourceBrowserWorkflowTests LeafReplacementWorkflowTests UserConvenienceTests PaintContentWorkflowTests NavigationRegressionTests NativeWorkspaceToolbarTests ControlContractTests PreparedEditWorkflowTests NativeToolbarGeometryTests/testSaveAndApplyModeKeepTheirNativePositionsWhenAcceptanceAndProgressChange InterfaceTests/testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions PasteWorkflowTests --asan",
+      "pid": 34226,
+      "status": "failed",
+      "source_sha256": "90f52e2ad453842de763ef4523c06ab80a315f40787e1120ca63104abfb66be6",
+      "seconds": 37.711,
+      "directory": "<PROJECT>/build/dev/runs/20261111T134123.974011Z-a8ac3d",
+      "reason": "Initializer captured partially initialized self in Optional.map; replaced with direct conditional assignments",
+      "tests_executed": false
+    },
+    {
+      "command": "test BlockConditionSetTests BlockExpressionTests ReplacementFormWorkflowTests ReplacementFormInterfaceTests ResourceBrowserWorkflowTests LeafReplacementWorkflowTests UserConvenienceTests PaintContentWorkflowTests NavigationRegressionTests NativeWorkspaceToolbarTests ControlContractTests PreparedEditWorkflowTests NativeToolbarGeometryTests/testSaveAndApplyModeKeepTheirNativePositionsWhenAcceptanceAndProgressChange InterfaceTests/testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions PasteWorkflowTests --asan",
+      "pid": 34954,
+      "status": "failed",
+      "source_sha256": "e04c1c1d238fbc5d8981ef53cc98ded2963f8a6eb9877fcff77f0799842ff343",
+      "seconds": 6.844,
+      "directory": "<PROJECT>/build/dev/runs/20261111T134234.183034Z-61ae2b",
+      "reason": "Page label helpers referenced the View content instead of browser.content",
+      "tests_executed": false
+    },
+    {
+      "command": "test BlockConditionSetTests BlockExpressionTests ReplacementFormWorkflowTests ReplacementFormInterfaceTests ResourceBrowserWorkflowTests LeafReplacementWorkflowTests UserConvenienceTests PaintContentWorkflowTests NavigationRegressionTests NativeWorkspaceToolbarTests ControlContractTests PreparedEditWorkflowTests NativeToolbarGeometryTests/testSaveAndApplyModeKeepTheirNativePositionsWhenAcceptanceAndProgressChange InterfaceTests/testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions PasteWorkflowTests --asan",
+      "pid": 35393,
+      "status": "failed",
+      "source_sha256": "66287e4d8b19d7c1de8397b8921fdcca1d32da7c27c4162371dc3fe7213fdd90",
+      "seconds": 75.658,
+      "directory": "<PROJECT>/build/dev/runs/20261111T134433.421944Z-e1940d",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/FileIO/Sources/DurableFile.swift",
+        "Modules/Engine/FileIO/Sources/FileInput.swift",
+        "Modules/Engine/FileIO/Tests/BoundedFileTests.swift",
+        "Modules/Engine/Formats/Sources/BinaryInput.swift",
+        "Modules/Engine/Formats/Sources/NBTReader.swift",
+        "Modules/Engine/Formats/Sources/NBTWriter.swift",
+        "Modules/Engine/Formats/Sources/StructureFormat.swift",
+        "Modules/Engine/WorldFiles/Sources/WorldHeightReader.swift",
+        "Modules/Engine/WorldModel/Sources/WorldData.swift",
+        "Modules/Features/Editing/Sources/EditingOperations.swift",
+        "Modules/Shell/Sources/App/DocumentSession.swift"
+      ],
+      "reason": "Other chats changed WorldError, Formats and file-operation sources while the compiler was using the earlier module snapshot",
+      "tests_executed": false
+    }
+  ],
+  "crash_evidence": {
+    "report": "<LOCAL>/Library/Logs/DiagnosticReports/xctest-2026-11-11-171116.ips",
+    "signal": "SIGABRT",
+    "top_non_sanitizer_frame": "ReplacementFormWorkflowTests.testChangedParametersRejectTheOldPreviewAndCommitOneUndoWithoutSavingTheSource()",
+    "asan_frame": "__asan_report_store8"
+  },
+  "boundaries": [
+    "No live pointer, focus or tooltip timing acceptance",
+    "Remaining UX11 includes Inventory/Search, Terrain size semantics, catalog position across content kinds and other surfaces",
+    "No downloads, on-screen windows, world A writes, separate source copies or routine Release"
+  ],
+  "resources_before": {
+    "free_kib": 219200000,
+    "build_kib": 15445084
+  },
+  "verified_ui_projection_sha256": "896871a1c66f6349667775869c2c9b2686363d60254232d5982831f6d44f8604",
+  "integration_parent_commit": "da8dca61094263a17c9198fee852a434e03c6f59",
+  "source_files": {
+    "Modules/Engine/Voxel/AGENTS.md": "fb524e87dddbef552d9adcecbdcde251c6f4d7619cb3b6ca28022661da348d8c",
+    "Modules/Features/Editing/AGENTS.md": "1afd68ff04d53eee271a3444e2b3222af1a4527fea3eee9b11a1634b5ebd509f",
+    "Modules/Features/Editing/Composition/ActionBar.swift": "9e81023a25f8a895e0ec00231e87cd90e895dd8155aa4a69e2e522a3afea346f",
+    "Modules/Features/Editing/Composition/ApplyModeToggle.swift": "99f722ca30f63a434f73eff6d244d7eb0526bb6a4699e716773ed4a7d8b23a9d",
+    "Modules/Features/Editing/Composition/ClipboardPanel.swift": "8a58cb06c3cf7d14034388bf17c167e2e8c7b2b93c834417c0139592b305bb5f",
+    "Modules/Features/Editing/Composition/EditingPanel.swift": "5dc6cb9c9a4afab1c2229476e055d4e1745e3c74ae3624e77fe9330864cbaa1f",
+    "Modules/Features/Editing/Composition/PlacementSettings.swift": "673c4560165d4b5459ed38c003ee8da84cbde8505a304905ca9162ebe6a4ced9",
+    "Modules/Features/Editing/Composition/PointerTools.swift": "0742df7449efae2053c9e70961fa5e1b99323da8eb02aa205471481b8e3bde9e",
+    "Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift": "99f1c1478c04847d793d0f7fdccb6c417819a762af5f24944dca4fb3f5167864",
+    "Modules/Features/Editing/Composition/SelectionEditor.swift": "4d1510de278c9ed346e1968e1f3fab7539314c47b7743977db7ee5f7b1ca3d6b",
+    "Modules/Features/Editing/Composition/ToolWorkspace.swift": "ef0ef2fc921f69352c25fb9936c420f24c515e5f3f5a5a4292113237b95d8ef8",
+    "Modules/Features/Editing/Sources/EditingMaterialModel.swift": "33f7ce879a81cc2706eee109fa317f2615505114b2be1c66d4262a363183e362",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "69d4ea541efa4312e61571aae6e15e41ab7b0256ef702aeed29203f15b4a5c22",
+    "Modules/Features/Editing/Sources/EditorHistoryState.swift": "2fd9f7df98f056da8dcd03f092acb9adac0ba94563cac821f8c39d4ea4a54bc6",
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "e27060dd3f69ae387ad92253fa20425b49ca1a508de27b7265faee5142d8eb1e",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "d44d96dd5d6cd9f9a00d6fbb5d6f1eb2b3b9e5c190c4e820f326910e620e7b4f",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "724168dc6db07af824324107c86bc7491b9811efabd221050109d7c70fd06b47",
+    "Modules/Shell/Sources/App/EditorInteractionHistory.swift": "5bd16d265b622c3f97240c6c7d497d3fab6fa86500f2242dc5f9de14202e9e99",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "593338525c67fe88ccbb40479d2d49c56b4770491fbfcdfd63fc6958d632dd9b",
+    "Modules/Shell/Sources/App/ScenePalette.swift": "8741e135af52f4f22e275f3de9b19a005aa9a89ab9e78ca3f47d4665f7fae44c",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "e026aa8b7c6344bb840f28248084f738600f3674cfc1899e1bcfe014a7abddb2",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "d22799428a33779985ddc466e1a1cf19d3e9fd454fc134aae8c50ea7c4146972",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "d3ece62536009c8a4618f144a00ced27c980a090cabbf84153f82927deeac086",
+    "Modules/Shell/Sources/App/WorkspaceWindowToolbar.swift": "d86a1ad07511c435b65589aaa40f4f1a4a0707d3ae8fb1276f3942569e566638",
+    "Modules/Shell/Tests/InterfaceTests.swift": "1537967e75d714847b912540e56d3aaf74a3ccf65ffafb51b6c329fa238d97ad",
+    "Modules/Shell/Tests/NativeToolbarGeometryTests.swift": "db4d89c7fbc38fa8e47bbd004277078409b7e8cf6ca2b8e35bff15861aa418e9",
+    "Modules/Shell/Tests/PaintContentWorkflowTests.swift": "488640367ffcdf5faf16615027ec5664ae5cf299522a3340a6b4b84be23e8e65",
+    "Modules/Shell/Tests/ResourceBrowserWorkflowTests.swift": "47e0090db2168efd6bc14f53ca7fd8adc11c9663e0eebfe5b9d836e4fbbc13fb",
+    "Modules/UI/DataUI/AGENTS.md": "6059b54da8b2b850f7742ac58831cd632a754b4d7466c79c19f8be372fb6fb98",
+    "Modules/UI/DataUI/Sources/MaterialChoices.swift": "a33fdbae5bfb3125548be65f13e9ad0b62a8d64974ae5645b8560ff9484a91cf",
+    "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "496d0d25ee7fda683f4f9245762af1d2121b5b5d338438507b6cbadb23926399",
+    "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift": "29a7b1afb60c63ac7bad94911b79b3a01f8d9a7c86ed9bf22eceed0e4d709a2c",
+    "Modules/UI/DataUI/Sources/ResourcePicker.swift": "e3e80ad2b94a2d7bfe8e375375e4b98005f365067884b62416e0ce4ac60e4a86",
+    "Modules/UI/PixelUI/Sources/Appearance.swift": "f7f1e1effe563481fc0ded9779c5f6187b82244ad88e5d99b3b62c5db7347800",
+    "Modules/UI/PixelUI/Sources/PixelChoiceMenu.swift": "e75e7f16900326e38d78571dc5ddcb8fceff2af75198b03b76f68da9778303d4",
+    "Modules/UI/PixelUI/Sources/PixelChoiceToggle.swift": "2d42775f2679d9bc48cefdb1cf76b613312052463125e7b1b056b13ffa4a46d2",
+    "Modules/Engine/Voxel/Sources/BlockConditionSet.swift": "0364e48c716f04db577a07711764225961596e11dc4c0ed574ac8383adc5b41b",
+    "Modules/Engine/Voxel/Sources/BlockMixture.swift": "3aeb08c6f49f00cbb5f8c41a9a32dc68b2f071c856662fb96e8dec815d9cdba5",
+    "Modules/Engine/Voxel/Tests/BlockConditionSetTests.swift": "4e3f19abf74fdaa17336dd1c4e844afd882ababd6a1ab892805925632eed88cc",
+    "Modules/Shell/Tests/ReplacementFormInterfaceTests.swift": "755223897c2bab64dad6ec06db61a1b32505747b09932b0ac8e62599ea770a07",
+    "Modules/Shell/Tests/ReplacementFormWorkflowTests.swift": "7fc92d70cc8cc75d2b1afe26322cf5ce48adb75161d0b9449a5198b349cb136b",
+    "Modules/UI/DataUI/Sources/BlockConditionsPanel.swift": "1a02c879cf796823be7b747cfa1b12e377e62fefd61fa6c0bf58ab46f4a5d97c",
+    "Modules/UI/DataUI/Sources/BlockMixturePanel.swift": "0373efed5e627ff6d0ccca7f41d18c575e04bff861c6046175d9b73ae0ce1067",
+    "Modules/UI/DataUI/Sources/BlockStateFields.swift": "31760247f3b0c674b75eb0ed4e0f9c743e981b273670ff5ca09d39a69a21a0bc"
+  },
+  "integration_note": "The UI patch projected onto its tested parent exactly matches the unchanged ASan snapshot. Four mixed source files were staged by their UI-only hunks. New parallel history work remains with its owner. Supplemental native geometry also ran on the later shared tree; only owner documentation changed during that run."
+}

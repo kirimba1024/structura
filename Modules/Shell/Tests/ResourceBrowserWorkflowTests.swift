@@ -17,15 +17,27 @@ import XCTest
         browser.profiles = (0..<100).map { CatalogProfile(id: "player-\($0)", name: "Player \($0)") }
         await browser.update()
         browser.turnPage(1)
+        await browser.update()
         XCTAssertEqual(browser.page, 1)
+        let first = browser.content?.choices.first?.identifier
         let navigation = browser.navigation
         browser.resizePage(to: 18)
+        await browser.update()
         XCTAssertEqual(browser.page, 2)
         XCTAssertEqual(browser.navigation, navigation)
+        XCTAssertEqual(browser.content?.choices.first?.identifier, first)
         browser.resizePage(to: 40)
         browser.restoreNavigation(navigation)
+        await browser.update()
         XCTAssertEqual(browser.page, 0)
         XCTAssertEqual(browser.navigation, navigation)
+        XCTAssertEqual(browser.content?.choices.first?.identifier, first)
+        browser.turnPage(1)
+        await browser.update()
+        XCTAssertEqual(browser.content?.choices.first?.identifier, "player-76")
+        browser.turnPage(-1)
+        await browser.update()
+        XCTAssertEqual(browser.content?.choices.first?.identifier, first)
     }
 
     func testBlockPickerSearchesOneCompleteCatalogInNativeOrder() throws {

@@ -892,7 +892,7 @@ private struct SceneBackdropState: Equatable {
         guard session.input.canSelect, session.canPickScene || session.paintCatalogShown && session.canBrushScene,
             event.buttonNumber == 2, let ray = ray(at: event.locationInWindow)
         else { return }
-        session.editing?.pickMaterial(ray)
+        session.pickSceneMaterial(ray)
     }
     private var entityAuras: [EntityAura] {
         guard session.canManipulateScene else { return [] }

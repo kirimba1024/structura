@@ -22,7 +22,7 @@ package struct PixelChoiceToggle<Value: Equatable>: View {
     private var explanation: String { detail(selection) + "\nClick for " + title(next) + ". " + detail(next) }
 
     package var body: some View {
-        IconActionButton(symbol(selection), title: title(selection), detail: explanation, selected: selection == values.0) {
+        IconActionButton(symbol(selection), title: title(selection), detail: explanation, selected: true) {
             selection = next
         }
         .accessibilityValue(title(selection))

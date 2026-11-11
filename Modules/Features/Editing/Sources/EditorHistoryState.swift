@@ -21,8 +21,9 @@ package struct EditorPreviewState: Equatable {
     let label: String?
     let transform: BlockTransformSession.HistoryState
     let generation: EditingGenerationModel.Snapshot?
+    let replacement: ReplacementContext?
     package static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.id == rhs.id && lhs.virtual?.id == rhs.virtual?.id
+        lhs.id == rhs.id && lhs.virtual?.id == rhs.virtual?.id && lhs.replacement == rhs.replacement
             && lhs.transform.isActive == rhs.transform.isActive && lhs.transform.isFailed == rhs.transform.isFailed
     }
     @MainActor package var estimatedBytes: Int {
@@ -37,7 +38,7 @@ package struct EditorPreviewState: Equatable {
         default: content = 512
         }
         return content + (virtual.map { editorClipboardBytes($0.value) } ?? 0) + transform.estimatedBytes
-            + (draft.map { ($0.text.utf8.count + $0.baseline.utf8.count) * 2 } ?? 0)
+            + (draft.map { ($0.text.utf8.count + $0.baseline.utf8.count) * 2 } ?? 0) + (replacement?.estimatedBytes ?? 0)
     }
 }
 

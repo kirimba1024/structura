@@ -24,7 +24,7 @@
 
 **UX11 — в работе:** [упрощение инструментов и меню](research/2026-11-11-editor-simplification.md): независимость настроек и границы задач → понятное размещение окон и устойчивые контролы → Replace без формул → кисти и привычки Minecraft → инвентарь/данные → поиск и остальные контексты.
 Вариант: [лёгкое управление у 3D](research/2026-11-11-editor-simplification.md#рекомендуемое-устройство-рабочего-места), компактная форма текущей задачи и действия у объекта. Первый конечный блок — Paint ↔ Replace; затем Select/данные, остальные кисти и вспомогательные контексты.
-В [0552](decisions/0552-shared-validated-inputs-and-independent-tools.md) разделены Paint/Replace/Paste; выбор одного блока снимает смесь Paint. Остальная форма маршрута, фокус и Escape открыты. Требования — [0548](decisions/0548-predictable-tool-panels-and-simple-input.md).
+В [0553](decisions/0553-persistent-replacement-and-structured-block-input.md) приняты формы Paint/Replace/Paste, условия/смеси, свежесть Preview и владелец apply mode: 9 пакетных и 68 hosted Debug/ASan. Остались Select/данные, геометрия кистей и живой фокус. Требования — [0548](decisions/0548-predictable-tool-panels-and-simple-input.md).
 
 1. **CLEAN03 — в работе:** [очистка и надёжность](research/2026-11-03-claude-cleanup-and-strength.md),
    [манёвренный код A1–A7](research/2026-11-03-claude-maneuverable-code.md), [оставшиеся K3 и lifetime](research/2026-10-26-code-readability.md#plan-2026-11-07), [условия 0411](decisions/0411-current-rules-and-targeted-checks.md).

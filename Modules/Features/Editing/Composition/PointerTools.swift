@@ -64,19 +64,7 @@ struct PointerTools: View {
                     if editing.usesTerrainBrush {
                         terrainSettings
                     } else {
-                        HStack(spacing: 4) {
-                            PixelPicker(title: "Brush shape", selection: $editing[dynamicMember: \.brushModel.brushShape], values: BrushShape.allCases)
-                            if editing.brushModel.brushShape == .cylinder || editing.brushModel.brushShape == .disk || editing.brushModel.brushShape == .square
-                            {
-                                PixelPicker(title: "Brush axis", selection: $editing[dynamicMember: \.brushModel.brushAxis], values: BlockAxis.allCases)
-                                if editing.brushModel.brushShape == .cylinder {
-                                    PixelIntegerField(
-                                        "Brush height", value: $editing[dynamicMember: \.brushModel.brushHeight], range: 1...33,
-                                        detail: "Cylinder height in blocks along the selected axis."
-                                    ).frame(width: 56)
-                                }
-                            }
-                        }
+                        brushGeometry
                     }
                 }.disabled(reason: settingsUnavailable)
             }
@@ -85,6 +73,21 @@ struct PointerTools: View {
 
     var terrainSettings: some View {
         TerrainBrushPanel(editing: editing)
+    }
+
+    var brushGeometry: some View {
+        HStack(spacing: Appearance.grid) {
+            PixelPicker(title: "Brush shape", selection: $editing[dynamicMember: \.brushModel.brushShape], values: BrushShape.allCases)
+            if [.cylinder, .disk, .square].contains(editing.brushModel.brushShape) {
+                PixelPicker(title: "Brush axis", selection: $editing[dynamicMember: \.brushModel.brushAxis], values: BlockAxis.allCases)
+                if editing.brushModel.brushShape == .cylinder {
+                    PixelIntegerField(
+                        "Brush height", value: $editing[dynamicMember: \.brushModel.brushHeight], range: 1...33,
+                        detail: "Cylinder height in blocks along the selected axis."
+                    ).frame(width: 56)
+                }
+            }
+        }.frame(height: Appearance.controlHeight).disabled(reason: settingsUnavailable)
     }
 
     private var settingsTool: PointerTool { session?.selectedPointerTool ?? editing.brushModel.pointerTool }

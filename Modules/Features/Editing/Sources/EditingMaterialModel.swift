@@ -1,3 +1,4 @@
+import Document
 import Formats
 import Foundation
 import Observation
@@ -10,6 +11,11 @@ struct MaterialEditInput: Equatable, Sendable {
     let mixture: String
     let seed: Int
     let gradient: String
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.identifier.utf8.elementsEqual(rhs.identifier.utf8) && lhs.filter.utf8.elementsEqual(rhs.filter.utf8)
+            && lhs.mixture.utf8.elementsEqual(rhs.mixture.utf8) && lhs.seed == rhs.seed && lhs.gradient == rhs.gradient
+    }
 
     func edit(
         in selection: BlockSelection, erase: Bool, manual: Bool = false, surface: SurfacePlacement.Surface? = nil
@@ -33,10 +39,34 @@ struct MaterialEditInput: Equatable, Sendable {
     }
 }
 
-package enum ReplaceMatchMode: String, CaseIterable {
+package enum ReplaceMatchMode: String, CaseIterable, Sendable {
     case exactState = "Exact state"
     case allStates = "All states"
     case material = "Material"
+}
+
+package struct ReplacementInput: Equatable, Sendable {
+    let material: MaterialEditInput
+    let source: String
+    let all: Bool
+    let match: ReplaceMatchMode
+
+    package static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.material == rhs.material && lhs.source.utf8.elementsEqual(rhs.source.utf8) && lhs.all == rhs.all && lhs.match == rhs.match
+    }
+}
+
+struct ReplacementContext: Equatable {
+    let input: ReplacementInput
+    let target: SelectionRequest
+    let revision: UInt64
+    let preview: UUID?
+    let updatesPreview: Bool
+
+    var estimatedBytes: Int {
+        [input.source, input.material.identifier, input.material.filter, input.material.mixture, input.material.gradient].reduce(512) { $0 + $1.utf8.count * 2 }
+            + (target.cells?.count ?? 0) * 48
+    }
 }
 
 @Observable @MainActor package final class EditingMaterialModel {

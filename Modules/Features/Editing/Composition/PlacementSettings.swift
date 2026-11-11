@@ -11,11 +11,12 @@ import WorldModel
 struct PlacementSettings: View {
     @Bindable var editing: EditingSession
     @Bindable var placing: PlacementSession
-    @State private var optionsShown = false
+    var session: DocumentSession?
 
-    init(editing: EditingSession) {
+    init(editing: EditingSession, session: DocumentSession? = nil) {
         self.editing = editing
         placing = editing.placement
+        self.session = session
     }
 
     var body: some View {
@@ -28,15 +29,15 @@ struct PlacementSettings: View {
                 IconActionButton(
                     "slider.horizontal.3", title: "Copy placement options",
                     detail: "Adjust this block copy's orientation, spacing and destination filter. Opening these options does not place a copy.",
-                    disabledReason: editing.busy || editing.fileBusy ? "Wait for the current operation to finish" : nil
-                ) { optionsShown = true }
-                .hintPopover(isPresented: $optionsShown) { copyOptions(clipboard) }
+                    disabledReason: editing.busy || editing.fileBusy
+                        ? "Wait for the current operation to finish" : session == nil ? "Open this document's Paint controls to change copy options" : nil
+                ) { session?.openCopyOptions() }
             }
         }.frame(height: Appearance.controlHeight)
             .accessibilityElement(children: .contain).accessibilityLabel("Paint content: " + editing.placementName).accessibilityHint(placementHint)
     }
 
-    private func copyOptions(_ clipboard: BlockClipboard) -> some View {
+    func copyControls(_ clipboard: BlockClipboard) -> some View {
         VStack(alignment: .leading, spacing: Appearance.grid) {
             transforms
             if clipboard.entities?.isEmpty == false {
@@ -61,9 +62,7 @@ struct PlacementSettings: View {
                     Text("blocks").font(Appearance.note)
                 }.padding(.horizontal, Appearance.panelPadding)
             }
-            PasteOptionsEditor(editing: editing) { optionsShown = false }
-        }.padding(.top, Appearance.panelPadding).frame(width: Appearance.panelWidth)
-            .disabled(editing.busy || editing.fileBusy)
+        }.disabled(editing.busy || editing.fileBusy)
     }
 
     private var placementHint: String {
@@ -92,6 +91,38 @@ struct PlacementSettings: View {
         }.fixedSize(horizontal: true, vertical: false).buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
     }
 
+}
+
+extension DocumentSession {
+    func openCopyOptions() {
+        guard canChangeEditorMode, let editing, !editing.brushModel.strokeActive,
+            editing.preview == nil || editing.preview?.isPlacement == true,
+            editing.paintClipboard != nil || editing.clipboard != nil || editing.preview?.placement != nil
+        else { return }
+        if !showsScene || toolWorkspace != nil { showScene(preservingPreview: true) }
+        invalidateSceneInput()
+        replacementShown = false
+        copyOptionsShown = true
+        toolControlsShown = true
+        revealSidePanels()
+    }
+}
+
+struct CopyPlacementOptionsPanel: View {
+    let session: DocumentSession
+    let editing: EditingSession
+    var maximumHeight: CGFloat = 420
+
+    var body: some View {
+        if let clipboard = editing.paintClipboard ?? editing.preview?.placement?.clipboard ?? editing.clipboard {
+            PasteOptionsEditor(
+                editing: editing, maximumHeight: maximumHeight,
+                copyControls: AnyView(PlacementSettings(editing: editing, session: session).copyControls(clipboard))
+            ) {
+                session.copyOptionsShown = false
+            }
+        }
+    }
 }
 
 extension Formatter {

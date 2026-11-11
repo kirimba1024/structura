@@ -99,14 +99,8 @@ struct TerrainRequestGate {
     private(set) var terrainLoading: LoadingProgress?
     var loading: LoadingProgress? { opening?.loading }
     private(set) var destination = WorkspaceDestination.scene
-    var replacementShown = false {
-        didSet {
-            if oldValue, !replacementShown {
-                editing?.selectionModel.shape = .box
-                editing?.selectionModel.thickness = 1
-            }
-        }
-    }
+    var replacementShown = false
+    var copyOptionsShown = false
     let modelPlayback = ModelPlayback()
     let sceneAnimation = SceneEntityAnimation()
     private(set) var lastSceneTool = PointerTool.select
@@ -989,7 +983,10 @@ struct TerrainRequestGate {
         if isLocalWorkspace || workshop.isJigsawRoom, case .atlas = destination { return }
         if case .atlas = destination {} else { atlas.pause() }
         let historyNavigation = destination == .tools(.history) || self.destination == .tools(.history)
-        if !historyNavigation { replacementShown = false }
+        if !historyNavigation {
+            replacementShown = false
+            copyOptionsShown = false
+        }
         cancelDataPreview()
         workspaceRevision &+= 1
         if case .scene = destination {} else { palettePlacement.cancel() }

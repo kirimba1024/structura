@@ -45,6 +45,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     package var cornerB: BlockPosition? { selectionModel.selected.b }
     package var selectedEntity: WorldEntity? { selectionModel.selected.entity }
     private var previewProposal: EditProposal?
+    private var replacementContext: ReplacementContext?
     package var preview: EditProposal? { previewProposal }
     package var virtualStructure: VirtualStructure?
     package var entityShapes: EntityShapeCache?
@@ -59,6 +60,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     package private(set) var previewFailure: String?
     package private(set) var presentedPreview: PreviewPresentation?
     package func replacePreview(_ proposal: EditProposal?, accepting draft: NBTDraftSession.Snapshot?) {
+        replacementContext = nil
         if !cursorPreview, proposal != nil || previewProposal != nil {
             previewHistoryID = UUID()
             previewHistoryLabel = proposal?.label
@@ -476,12 +478,54 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     }
 
     package func proposeReplacement() {
-        guard preview == nil, virtualStructure == nil else { return }
+        guard !busy, !fileBusy, virtualStructure == nil, let target = selectionRequest, preview == nil || isReplacementPreview else { return }
+        let input = replacementInput
+        let revision = documentRevision
+        if preview != nil { replacePreview(nil, accepting: nil) }
         propose(
             erase: false, replace: !materialModel.replaceAll,
             label: materialModel.replaceAll ? "Replace All → " + materialModel.replacement.blockIdentifier : nil,
             material: materialModel.replacement.editInput)
-        if brushModel.applyImmediately { apply() }
+        replacementContext = ReplacementContext(
+            input: input, target: target, revision: revision, preview: preview == nil ? nil : previewHistoryID, updatesPreview: !brushModel.applyImmediately)
+    }
+
+    package var replacementInput: ReplacementInput {
+        ReplacementInput(
+            material: materialModel.replacement.editInput, source: materialModel.replaceIdentifier, all: materialModel.replaceAll,
+            match: materialModel.replaceMatch)
+    }
+
+    package var isReplacementPreview: Bool { preview != nil && replacementContext?.preview == previewHistoryID }
+
+    package var replacementFailure: String? { replacementContext == nil ? nil : statusModel.actionError }
+
+    package func refreshReplacement() {
+        guard let context = replacementContext else { return }
+        guard context.target == selectionRequest, context.revision == documentRevision else {
+            if isReplacementPreview { replacePreview(nil, accepting: nil) }
+            replacementContext = nil
+            return
+        }
+        guard context.updatesPreview, context.input != replacementInput else { return }
+        proposeReplacement()
+    }
+
+    package func chooseReplacementSource(_ identifier: String) {
+        if materialModel.replaceAll { materialModel.replaceMatch = .exactState }
+        materialModel.replaceIdentifier = identifier
+        materialModel.replaceAll = false
+    }
+
+    package func sampleReplacementSource() {
+        guard !busy, preview == nil || isReplacementPreview, let p = cornerA else { return }
+        let target = selectionRequest
+        prepareAction("Sample replacement source") { document, id in
+            try await Self.material(at: p, document: document, id: id)
+        } receive: { state in
+            guard self.selectionRequest == target else { return }
+            self.chooseReplacementSource(state.identifier)
+        }
     }
 
     package func propose(erase: Bool, replace: Bool = false, label suppliedLabel: String? = nil) {
@@ -550,7 +594,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     }
 
     @discardableResult package func submitPreview(immediately: Bool) -> Bool {
-        guard let preview else { return false }
+        guard replacementIsCurrent, let preview else { return false }
         if placement.pendingCursor != nil, preview.isPlacement {
             guard canApplyPreview, !busy, !placement.confirming else { return false }
             confirmPlacement(immediately: immediately)
@@ -643,7 +687,13 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         }
         return presentedPreview?.edit
     }
+    private var replacementIsCurrent: Bool {
+        guard let context = replacementContext, context.preview == previewHistoryID else { return true }
+        return context.input == replacementInput && context.target == selectionRequest && context.revision == documentRevision
+    }
+
     package var canApplyPreview: Bool {
+        guard replacementIsCurrent else { return false }
         if hasGenerationPreview {
             guard generationModel.isCurrent, preparedEdit(generation: previewGeneration) != nil else { return false }
         }
@@ -1051,14 +1101,14 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         }
     }
 
-    package func pickMaterial(_ ray: BlockRay) {
+    package func pickMaterial(_ ray: BlockRay, chosen: (@MainActor (BlockState) -> Void)? = nil) {
         prepareAction("Pick material") { document, id in
             guard let point = try await ray.pick(read: { try await document.column($0) }) else {
                 throw WorldError.invalid("No block within 512 blocks; move closer")
             }
             return try await Self.material(at: point, document: document, id: id)
         } receive: { state in
-            self.adoptMaterial(state)
+            if let chosen { chosen(state) } else { self.adoptMaterial(state) }
         }
     }
 
@@ -1400,7 +1450,7 @@ extension EditingSession {
     package var previewHistoryState: EditorPreviewState {
         EditorPreviewState(
             id: previewHistoryID, proposal: preview, virtual: virtualStructure, draft: pendingNBTDraft, label: previewHistoryLabel,
-            transform: blockTransform.historyState, generation: hasGenerationPreview ? generationModel.snapshot : nil)
+            transform: blockTransform.historyState, generation: hasGenerationPreview ? generationModel.snapshot : nil, replacement: replacementContext)
     }
 
     package func restorePreviewHistory(_ state: EditorPreviewState) {
@@ -1413,6 +1463,7 @@ extension EditingSession {
         previewHistoryLabel = state.label
         if let generation = state.generation { generationModel.restore(generation) }
         blockTransform.restoreHistory(state.transform, in: self)
+        replacementContext = state.replacement
         if let virtualStructure, preview == nil { projections.showVirtual(virtualStructure.value) }
     }
 }

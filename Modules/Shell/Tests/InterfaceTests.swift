@@ -46,7 +46,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testReplaceIsACompactSelectionActionWithFromToAndNoRawIdentifierFields() async throws {
+    func testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -57,13 +57,14 @@ import XCTest
         session.openReplacement()
         let revision = await editing.document.revision
         _ = try await loadedLayout(
-            ReplaceSelectionPanel(session: session, editing: editing).hoverHints(), size: CGSize(width: 304, height: 240), name: "replace-selection-simple",
+            ReplaceSelectionPanel(session: session, editing: editing, maximumHeight: 360).hoverHints(), size: CGSize(width: 320, height: 360),
+            name: "replace-selection-simple",
             inspect: { host in
                 let hints = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp() }
-                XCTAssertTrue(hints.contains { $0.hasPrefix("Advanced replacement settings\n") })
+                XCTAssertTrue(hints.contains { $0.hasPrefix("Block expressions\n") })
                 XCTAssertTrue(hints.contains { $0.hasPrefix("All blocks\n") })
                 XCTAssertTrue(hints.contains { $0.hasPrefix("Air\n") })
-                XCTAssertTrue(hints.contains { $0.hasPrefix("Replace selected blocks\n") })
+                XCTAssertTrue(hints.contains { $0.hasPrefix(editing.brushModel.applyImmediately ? "Replace selected blocks\n" : "Preview replacement\n") })
                 XCTAssertFalse(hints.contains { $0.hasPrefix("Preview fill\n") })
                 XCTAssertFalse(hints.contains { $0.hasPrefix("Mixture seed\n") })
                 XCTAssertFalse(hints.contains { $0.hasPrefix("Extrude\n") })

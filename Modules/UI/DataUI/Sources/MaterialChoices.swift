@@ -10,10 +10,12 @@ package struct MaterialChoices: View {
     package let symbol: String
     @Binding package var expression: String
     package let materials: MaterialLibrary?
+    private var selection: Binding<[String]>?
     @State private var choice = "minecraft:stone"
 
     private var selected: [String] {
-        expression.split(separator: "|").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        if let selection { return selection.wrappedValue }
+        return expression.split(separator: "|").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
     }
 
     package var body: some View {
@@ -28,7 +30,7 @@ package struct MaterialChoices: View {
                         IconActionButton(
                             "minus", title: "Remove from " + title.lowercased(),
                             detail: identifier + " leaves this condition. Existing blocks stay unchanged until an edit is accepted."
-                        ) { expression = selected.filter { $0 != identifier }.joined(separator: " | ") }
+                        ) { update(selected.filter { $0 != identifier }) }
                     }
                 }
             }
@@ -41,7 +43,7 @@ package struct MaterialChoices: View {
                     detail: "Add the chosen material to this condition. Existing blocks stay unchanged until an edit is accepted."
                 ) {
                     guard let state = try? BlockCatalog.resolve(choice), !selected.contains(state.name) else { return }
-                    expression = (selected + [state.name]).joined(separator: " | ")
+                    update(selected + [state.name])
                 }
             }
         }
@@ -51,5 +53,17 @@ package struct MaterialChoices: View {
         self.symbol = symbol
         self._expression = expression
         self.materials = materials
+    }
+
+    package init(title: String, symbol: String = "line.3.horizontal.decrease", selection: Binding<[String]>, materials: MaterialLibrary?) {
+        self.title = title
+        self.symbol = symbol
+        self._expression = .constant("")
+        self.selection = selection
+        self.materials = materials
+    }
+
+    private func update(_ values: [String]) {
+        if let selection { selection.wrappedValue = values } else { expression = values.joined(separator: " | ") }
     }
 }

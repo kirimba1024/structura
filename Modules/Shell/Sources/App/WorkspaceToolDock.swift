@@ -45,6 +45,8 @@ extension View {
 
 extension DocumentSession {
     var activeToolControlsContext: String {
+        if replacementShown { return "Replace" }
+        if copyOptionsShown { return "Copy options" }
         if let context = dataEditor { return "data.\(context.id)" }
         if commandContext == .jigsaw { return "Jigsaw" }
         if let section = toolWorkspace { return section.rawValue }
@@ -60,7 +62,17 @@ extension DocumentSession {
     func toggleToolControls() { toolControlsShown.toggle() }
 
     func closeToolControls() {
-        if dataEditor != nil { closeDataEditor() } else if toolWorkspace != nil { closeTools() } else { toolControlsShown = false }
+        if replacementShown {
+            replacementShown = false
+        } else if copyOptionsShown {
+            copyOptionsShown = false
+        } else if dataEditor != nil {
+            closeDataEditor()
+        } else if toolWorkspace != nil {
+            closeTools()
+        } else {
+            toolControlsShown = false
+        }
     }
 }
 
@@ -109,16 +121,11 @@ struct WorkspaceToolDock: View {
     @State private var frames: [String: CGRect] = [:]
 
     private var jigsaw: Bool { session.commandContext == .jigsaw }
-    private var sceneTool: Bool { session.toolWorkspace == nil && session.dataEditor == nil && !jigsaw && !session.isFlying }
+    private var sceneTool: Bool {
+        !session.replacementShown && !session.copyOptionsShown && session.toolWorkspace == nil && session.dataEditor == nil && !jigsaw && !session.isFlying
+    }
     private var compactTool: Bool { sceneTool && (session.selectedPointerTool == .erase || editing.usesTerrainBrush) }
     private var key: String { session.activeToolControlsContext }
-    private var anchor: String {
-        if session.dataEditor != nil { return "Select" }
-        if let section = session.toolWorkspace {
-            return section.rawValue
-        }
-        return key
-    }
     private var title: String {
         if session.dataEditor != nil { return "Data" }
         return key == "Select" ? "Selection" : key
@@ -130,12 +137,8 @@ struct WorkspaceToolDock: View {
     var body: some View {
         GeometryReader { geometry in
             let available = max(80, geometry.size.height - top - 8)
-            let anchorY = jigsaw || session.toolWorkspace == .history ? top : (frames["anchor." + anchor]?.minY ?? top)
             let contextX = 8 + Self.railWidth + Self.gap
-            let obstruction = selectionArea.flatMap {
-                $0.intersects(CGRect(x: contextX, y: 0, width: Appearance.panelWidth, height: geometry.size.height)) ? $0 : nil
-            }
-            let panelY = max(anchorY, obstruction.map { $0.maxY + Self.gap } ?? anchorY)
+            let panelY = top
             let panelAvailable = max(80, geometry.size.height - panelY - 8)
             let fillsHeight = session.toolWorkspace == .history || session.dataEditor?.tab.fitsContent == false
             let panelHeight = fillsHeight ? panelAvailable : min(440, sceneTool && session.selectedPointerTool == .select ? panelAvailable : available)
@@ -151,9 +154,7 @@ struct WorkspaceToolDock: View {
                         .workspaceToolFrame(sceneTool ? "layout.context" : nil)
                         .offset(
                             x: contextX,
-                            y: fitted(
-                                panelY, height: min(panelHeight, frames["overlay.context"]?.height ?? panelHeight),
-                                available: geometry.size.height))
+                            y: panelY)
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
@@ -161,10 +162,6 @@ struct WorkspaceToolDock: View {
         .environment(\.pixelOverlayControls, true).environment(\.workspaceToolRailActive, true)
         .onWorkspaceToolFramesChange { if frames != $0 { frames = $0 } }
         .onChange(of: key, initial: true) { _, value in session.prepareToolControls(context: value) }
-    }
-
-    private func fitted(_ requested: CGFloat, height: CGFloat, available: CGFloat) -> CGFloat {
-        max(top, min(requested, available - height - 8))
     }
 
     private var rail: some View {
@@ -211,10 +208,25 @@ struct WorkspaceToolDock: View {
         if session.canOrbitScene, !externalModel {
             HStack(spacing: Appearance.grid) {
                 if session.paintCatalogShown, session.paletteTab == .blocks, !editing.isStamping, editing.preview?.isPlacement != true {
-                    let identifier = editing.materialModel.blockIdentifier
-                    ResourceIcon(identifier, kind: "block", materials: editing.exportMaterials, side: Appearance.controlHeight)
-                    Text(ObjectNames.display(identifier.components(separatedBy: "[")[0])).font(Appearance.note).lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading).hoverHint("Paint material\n" + identifier)
+                    if editing.materialModel.mixture.isEmpty {
+                        let identifier = editing.materialModel.blockIdentifier
+                        ResourceIcon(identifier, kind: "block", materials: editing.exportMaterials, side: Appearance.controlHeight)
+                        Text(ObjectNames.display(identifier.components(separatedBy: "[")[0])).font(Appearance.note).lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading).hoverHint("Paint material\n" + identifier)
+                    } else {
+                        ActionIcon("square.grid.3x3.fill").frame(width: Appearance.controlHeight, height: Appearance.controlHeight)
+                        Text("Material mixture").font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                            .hoverHint("Paint material mixture\n" + editing.materialModel.mixture)
+                    }
+                }
+                if session.paintCatalogShown, session.paletteTab == .blocks, !editing.isStamping, editing.preview?.isPlacement != true,
+                    !editing.materialModel.filterExpression.isEmpty
+                {
+                    IconActionButton(
+                        "line.3.horizontal.decrease", title: "Clear Paint conditions",
+                        detail: "Current condition: " + editing.materialModel.filterExpression + "\nClick to allow every destination block.", selected: true,
+                        disabledReason: editing.busy || editing.preview != nil || editing.brushModel.strokeActive ? "Finish the current edit first" : nil
+                    ) { editing.materialModel.filterExpression = "" }
                 }
                 PixelActionLayout { WorkspaceSceneNavigation(session: session) }.fixedSize()
             }
@@ -253,7 +265,11 @@ struct WorkspaceToolDock: View {
     }
 
     @ViewBuilder private func panelContents(height: CGFloat) -> some View {
-        if let context = session.dataEditor {
+        if session.replacementShown {
+            ReplaceSelectionPanel(session: session, editing: editing, maximumHeight: height)
+        } else if session.copyOptionsShown {
+            CopyPlacementOptionsPanel(session: session, editing: editing, maximumHeight: height)
+        } else if let context = session.dataEditor {
             DataWorkspace(session: session, editing: editing, players: session.players, context: context, maximumHeight: height)
                 .id(context.id).frame(maxHeight: height)
         } else if jigsaw {

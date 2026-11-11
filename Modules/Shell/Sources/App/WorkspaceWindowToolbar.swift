@@ -308,10 +308,13 @@ final class WorkspaceToolbarAnchor: NSView {
                 "Apply immediately", to: menu, enabled: session.applyModeDisabledReason == nil, disabledReason: session.applyModeDisabledReason,
                 checked: editing.brushModel.applyImmediately
             ) { session.setApplyImmediately(!editing.brushModel.applyImmediately) }
+            menus.command(.save, to: menu)
             if !editing.brushModel.applyImmediately || editing.hasGenerationPreview || editing.preparingGeneration {
                 for command in [EditorCommand.apply, .cancel] { menus.command(command, to: menu) }
             }
-            menus.command(.save, to: menu)
+            if let owner = session.applyModeBlockingDocument, owner !== session {
+                menus.add("Return to unfinished work in “" + owner.title + "”", to: menu) { session.returnToApplyModeBlocker() }
+            }
         case .dimension:
             for dimension in session.dimensions {
                 menus.add(dimension.name, to: menu, enabled: session.canChangeEditorMode, checked: dimension.id == session.dimensionID) {

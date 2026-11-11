@@ -5,6 +5,8 @@ import SwiftUI
 
 enum ToolSection: String, CaseIterable {
     case blocks = "Blocks"
+    case selection = "Selection"
+    case extrusion = "Extrude"
     case objects = "Objects"
     case search = "Search"
     case wiki = "Wiki"
@@ -54,7 +56,7 @@ struct ToolWorkspace: View {
 
     var body: some View {
         if section == .blocks {
-            ReplaceSelectionPanel(session: session, editing: editing)
+            ReplaceSelectionPanel(session: session, editing: editing, maximumHeight: maximumHeight)
         } else if section == .wiki {
             WikiWorkspace(session: session, editing: editing, height: maximumHeight)
         } else {

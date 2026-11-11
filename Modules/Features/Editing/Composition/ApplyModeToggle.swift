@@ -31,7 +31,7 @@ struct ApplyModeToggle: View {
             hint: editing.brushModel.applyImmediately
                 ? "Apply immediately\nOne mode for the editor. Completed actions are accepted in memory. Click for Preview. Save writes the file."
                 : "Preview\nOne mode for the editor. Supported actions prepare a preview; Apply accepts it and Cancel discards it. Other actions apply immediately. Save writes accepted changes to the file.",
-            selected: editing.brushModel.applyImmediately,
+            selected: true,
             disabledReason: session?.applyModeDisabledReason ?? (editing.canChangeApplyMode ? nil : "Finish the current gesture or operation first")
         ) {
             guard acceptsAction() else { return }
@@ -46,15 +46,24 @@ struct ApplyModeToggle: View {
 }
 
 extension DocumentSession {
+    var applyModeBlockingDocument: DocumentSession? {
+        let sessions = [self] + application.documentSessions.filter { $0 !== self }
+        return sessions.first { $0.editing?.preview != nil || $0.entityTransform.hasPlayerPreview }
+            ?? sessions.first { $0.editing?.canChangeApplyMode == false }
+    }
+
     var applyModeDisabledReason: String? {
-        let sessions = application.documentSessions
-        if sessions.contains(where: { $0.editing?.preview != nil || $0.entityTransform.hasPlayerPreview }) {
-            return "Apply or cancel the pending preview before changing the editor's apply mode."
-        }
-        if sessions.contains(where: { $0.editing?.canChangeApplyMode == false }) {
-            return "Finish the current gesture or operation before changing the editor's apply mode."
-        }
-        return nil
+        guard let owner = applyModeBlockingDocument else { return nil }
+        let action =
+            owner.editing?.preview != nil || owner.entityTransform.hasPlayerPreview
+            ? "Apply or cancel the pending preview" : "Finish the current gesture or operation"
+        return action + " in “" + owner.title + "” before changing the editor's apply mode."
+    }
+
+    func returnToApplyModeBlocker() {
+        guard let owner = applyModeBlockingDocument, owner !== self else { return }
+        releaseInput(preservingPreview: true)
+        application.workshop.resume(owner, preservingWorkspace: true)
     }
 
     func setApplyImmediately(_ immediate: Bool) {

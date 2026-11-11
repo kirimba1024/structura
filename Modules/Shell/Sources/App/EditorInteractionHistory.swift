@@ -329,6 +329,7 @@ import WorldModel
         watch(session, \.clipMode, "session.clipMode", "Clipping mode")
         watch(session, \.paletteTab, "session.paletteTab", "Palette tab")
         watch(session, \.replacementShown, "session.replacementShown", "Replacement settings")
+        watch(session, \.copyOptionsShown, "session.copyOptionsShown", "Copy placement settings")
         watch(session, \.lightingShown, "session.lightingShown", "Lighting controls")
         watch(session, \.toolControlsShown, "session.toolControlsShown", "Tool controls")
         watch(session, \.toolControlsContext, "session.toolControlsContext", "Tool context")

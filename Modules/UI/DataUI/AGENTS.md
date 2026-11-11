@@ -7,6 +7,7 @@ InventoryWorkspace/InventoryGridPanel — формы; состояние вво�
 Слоты доступны после InventoryGridData; InventoryImages выдаёт по две иконки через прежний worker, между порциями доступен ввод. Смена материалов не перечитывает NBT и не сбрасывает готовность слотов; кэш не больше 256 ID.
 WikiArticleCard/WikiRecipeView получают проверенные Assets-значения и действия; адрес/история принадлежат Shell, чтение — Assets.
 Каноны: [UI](../../../docs/ui.md).
+BlockConditionsPanel и BlockMixturePanel получают независимые Binding операции; простая форма использует прежние выражения Voxel, непредставимый или неверный текст сохраняется. BlockStateFields меняет только явно выбранное свойство. ResourceBrowser удерживает точный offset первой карточки при смене размера страницы.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map DataUI`; тесты — `./dev test ResourceBrowserWorkflowTests ResourceSearchTests DataEditing InterfaceTests`.

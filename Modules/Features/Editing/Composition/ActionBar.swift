@@ -3,7 +3,7 @@ import PixelUI
 import SwiftUI
 
 struct ActionBar: View {
-    static let width = Appearance.controlHeight * 5 + Appearance.grid * 7 + EditorSaveButton.width
+    static let width = Appearance.controlHeight * 6 + Appearance.grid * 8 + EditorSaveButton.width
     @Bindable var session: DocumentSession
     var acceptsAction: () -> Bool = { true }
     var perform: ((EditorCommand) -> Void)?
@@ -13,13 +13,13 @@ struct ActionBar: View {
             PixelActionGroup {
                 buttons
             }.buttonStyle(PixelButtonStyle(expands: true)).font(Appearance.note)
-                .fixedSize()
+                .fixedSize().frame(width: Self.width, alignment: .leading)
         }
     }
 
     var unframed: some View {
         PlayerActionBar(players: session.players) {
-            HStack(spacing: Appearance.grid) { buttons }.fixedSize().font(Appearance.note)
+            HStack(spacing: Appearance.grid) { buttons }.fixedSize().font(Appearance.note).frame(width: Self.width, alignment: .leading)
         }
     }
 
@@ -29,12 +29,23 @@ struct ActionBar: View {
         if let editing = session.editing {
             ApplyModeToggle(editing: editing, session: session, includesApply: false, acceptsAction: acceptsAction)
                 .workspaceToolFrame("control.apply-mode")
+            commandButton(.save).workspaceToolFrame("control.save")
             if !editing.brushModel.applyImmediately || editing.hasGenerationPreview || editing.preparingGeneration {
                 commandButton(.apply).workspaceToolFrame("control.apply")
                 commandButton(.cancel).workspaceToolFrame("control.cancel")
             }
+            if let owner = session.applyModeBlockingDocument, owner !== session {
+                IconActionButton(
+                    "arrow.uturn.backward", title: "Return to unfinished work",
+                    detail: "Open “" + owner.title + "” to finish its pending work. This does not apply, cancel or save anything."
+                ) {
+                    guard acceptsAction() else { return }
+                    session.returnToApplyModeBlocker()
+                }.workspaceToolFrame("control.apply-mode-owner")
+            }
+        } else {
+            commandButton(.save)
         }
-        commandButton(.save)
     }
 
     private func run(_ command: EditorCommand) {

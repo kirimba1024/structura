@@ -76,12 +76,14 @@ package struct ResourceBrowserRequest: Equatable, Sendable {
     package let search: String
     package let page: Int
     package let pageSize: Int
+    package let offset: Int?
     package let models: Bool
     package let sourceVersion: Int
-    package init(search: String, page: Int, models: Bool = false, sourceVersion: Int = 0, pageSize: Int = ResourceCatalogPage.size) {
+    package init(search: String, page: Int, models: Bool = false, sourceVersion: Int = 0, pageSize: Int = ResourceCatalogPage.size, offset: Int? = nil) {
         self.search = search
         self.page = page
         self.pageSize = ResourceCatalogPage.limitedSize(pageSize)
+        self.offset = offset
         self.models = models
         self.sourceVersion = sourceVersion
     }
@@ -96,6 +98,7 @@ package struct ResourceCatalogPage: Sendable {
     package let kind: String?
     package let total: Int
     package let index: Int
+    package let offset: Int
     package let pageSize: Int
     package var count: Int { max(1, (total + pageSize - 1) / pageSize) }
 
@@ -105,15 +108,16 @@ package struct ResourceCatalogPage: Sendable {
         accepts: @Sendable (ResourceGuide.Entry) -> Bool = { _ in true }
     ) {
         let catalog = ResourceCatalogIndex(guide: guide, kind: kind, catalog: catalog, accepts: accepts)
-        self.init(results: catalog.search(request.search), page: request.page, size: request.pageSize)
+        self.init(results: catalog.search(request.search), page: request.page, size: request.pageSize, offset: request.offset)
     }
 
-    package init(results: ResourceCatalogIndex.Results, page: Int, size: Int = ResourceCatalogPage.size) {
+    package init(results: ResourceCatalogIndex.Results, page: Int, size: Int = ResourceCatalogPage.size, offset: Int? = nil) {
         let matches = results.entries
         pageSize = Self.limitedSize(size)
         total = matches.count
         index = min(max(0, page), max(0, (total - 1) / pageSize))
-        entries = Array(matches.dropFirst(index * pageSize).prefix(pageSize))
+        if let offset { self.offset = min(max(0, offset), max(0, total - 1)) } else { self.offset = index * pageSize }
+        entries = Array(matches.dropFirst(self.offset).prefix(pageSize))
         let resolvedKind = results.kind
         self.kind = resolvedKind
         choices = entries.map { entry in
@@ -134,9 +138,10 @@ package struct ResourceCatalogPage: Sendable {
         pageSize = request.pageSize
         total = matches.count
         index = min(max(0, request.page), max(0, (total - 1) / pageSize))
+        if let requested = request.offset { offset = min(max(0, requested), max(0, total - 1)) } else { offset = index * pageSize }
         entries = []
         kind = "player"
-        choices = matches.dropFirst(index * pageSize).prefix(pageSize).map(CatalogChoice.player)
+        choices = matches.dropFirst(offset).prefix(pageSize).map(CatalogChoice.player)
     }
 }
 
@@ -192,7 +197,7 @@ package struct ResourceCatalogPage: Sendable {
     private var searchInput = ResourceSearchInput()
     private var updateID = UUID()
     package var request: ResourceBrowserRequest {
-        .init(search: search, page: page, models: models, sourceVersion: sourceVersion, pageSize: pageSize)
+        .init(search: search, page: page, models: models, sourceVersion: sourceVersion, pageSize: pageSize, offset: navigationOffset)
     }
     package var isCurrent: Bool { shownRequest == request && !loading }
     package var catalogNotice: String? {
@@ -234,8 +239,10 @@ package struct ResourceCatalogPage: Sendable {
 
     package func turnPage(_ delta: Int) {
         guard isCurrent, let content else { return }
-        page = min(max(0, page + delta), content.count - 1)
-        navigationOffset = page * pageSize
+        guard delta < 0 ? content.offset > 0 : delta > 0 && content.offset + pageSize < content.total else { return }
+        let movement = min(content.count, max(-content.count, delta)) * pageSize
+        navigationOffset = min(max(0, content.offset + movement), max(0, (content.total - 1) / pageSize * pageSize))
+        page = navigationOffset / pageSize
     }
 
     package func resizePage(to size: Int) {
@@ -279,7 +286,7 @@ package struct ResourceCatalogPage: Sendable {
                 }
                 let matches = results?.search == requested.search ? results : prepared?.search(requested.search)
                 let content =
-                    matches.map { ResourceCatalogPage(results: $0, page: requested.page, size: requested.pageSize) }
+                    matches.map { ResourceCatalogPage(results: $0, page: requested.page, size: requested.pageSize, offset: requested.offset) }
                     ?? ResourceCatalogPage(profiles: profiles, request: requested)
                 var pixels: [String: RasterImage] = [:]
                 for choice in content.choices where choice.kind != "player" {

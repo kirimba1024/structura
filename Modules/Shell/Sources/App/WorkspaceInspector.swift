@@ -113,7 +113,7 @@ struct WorkspaceInspector: View {
                 if showsTransforms { SelectionTransformHeader(editing: editing, session: session) }
             }
             if freshPlacement || editing.isStamping {
-                PlacementSettings(editing: editing)
+                PlacementSettings(editing: editing, session: session)
             } else if session.selectedPointerTool == .erase {
                 PointerTools(editing: editing, session: session)
             } else if session.scenePlayer.selected != nil {
@@ -311,16 +311,15 @@ struct WorkspaceInspector: View {
                                     ? "Add blocks against the pointed face, building outward from the existing surface."
                                     : "Change the blocks under the pointer without adding a layer in front of the surface."
                             })
-                        Stepper("Size \(editing.brushModel.brushSize)", value: $editing[dynamicMember: \.brushModel.brushSize], in: 1...17).font(
-                            Appearance.note
-                        )
-                        .background(Appearance.paper)
-                        .workspaceToolControl()
-                        .hoverHint("Brush size\n1 changes one block. Larger values extend the brush around the pointed block.")
+                        Text("Size").font(Appearance.note)
+                        PixelIntegerStepper(
+                            "Brush size", value: $editing[dynamicMember: \.brushModel.brushSize], range: 1...17,
+                            detail: "Size in blocks. 1 changes one block. Larger values extend the brush around the pointed block."
+                        ).frame(width: 96)
                     }
                     IconActionButton(
-                        "slider.horizontal.3", title: "Placement settings",
-                        detail: "Show or hide the brush shape, material and build plane inside this panel.",
+                        "slider.horizontal.3", title: "Paint material and conditions",
+                        detail: "Show or hide the mixture, block properties, build plane and destination conditions below the catalog.",
                         selected: session.inspectorBrushSettingsShown
                     ) {
                         session.inspectorBrushSettingsShown.toggle()
@@ -329,17 +328,48 @@ struct WorkspaceInspector: View {
                 }.frame(maxWidth: .infinity, alignment: .leading).frame(height: Appearance.controlHeight).padding(.horizontal, Appearance.panelPadding)
                     .padding(.top, toolRailActive ? 0 : Appearance.panelPadding)
                     .disabled(editing.busy || editing.preview != nil || editing.brushModel.strokeActive)
-                if session.inspectorBrushSettingsShown, session.paletteTab == .blocks {
-                    PointerTools(editing: editing, session: session).padding(.horizontal, Appearance.panelPadding)
+                if session.paletteTab == .blocks {
+                    PointerTools(editing: editing, session: session).brushGeometry.padding(.horizontal, Appearance.panelPadding)
                 }
             }
             ScenePalette(session: session, embedded: true).frame(maxWidth: .infinity, maxHeight: .infinity)
                 .workspaceToolFrame(overlayControls ? "overlay.context.catalog" : nil).environment(\.workspaceToolFrameScope, nil)
+            if session.inspectorBrushSettingsShown, session.paletteTab == .blocks, !freshPlacement, !editing.isStamping {
+                Rectangle().fill(Appearance.muted).frame(height: 1)
+                ContentSizedScrollView(maximumHeight: min(240, max(Appearance.controlHeight * 2, height * 0.4))) {
+                    paintSettings.padding(Appearance.panelPadding)
+                }
+            }
         }
     }
 
+    private var paintSettings: some View {
+        VStack(alignment: .leading, spacing: Appearance.grid * 2) {
+            BlockMixturePanel(
+                identifier: $editing[dynamicMember: \.materialModel.blockIdentifier], expression: $editing[dynamicMember: \.materialModel.mixture],
+                seed: $editing[dynamicMember: \.materialModel.mixtureSeed], gradient: $editing[dynamicMember: \.materialModel.gradient],
+                materials: editing.exportMaterials)
+            HStack(spacing: Appearance.grid) {
+                Text("Build plane Y").font(Appearance.note)
+                PixelIntegerField(
+                    "Build plane Y",
+                    value: Binding(get: { editing.buildPlaneY ?? editing.editingBounds?.lower.y ?? 0 }, set: { editing.brushModel.planeY = $0 }),
+                    range: editing.height.minimum...editing.height.maximum - 1, detail: "Placement height in empty space. This guide is not saved as blocks."
+                ).frame(width: 64)
+            }
+            BlockConditionsPanel(
+                expression: $editing[dynamicMember: \.materialModel.filterExpression], materials: editing.exportMaterials,
+                height: editing.height.minimum...editing.height.maximum - 1, reference: editing.materialModel.blockIdentifier, title: "Paint destination blocks"
+            )
+        }.disabled(
+            reason: editing.busy || editing.fileBusy
+                ? "Wait for the current operation to finish"
+                : editing.preview != nil
+                    ? "Apply or cancel the current preview first" : editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil)
+    }
+
     private var placementPanel: some View {
-        PlacementSettings(editing: editing)
+        PlacementSettings(editing: editing, session: session)
             .padding(.horizontal, Appearance.panelPadding)
             .environment(\.workspaceToolFrameScope, overlayControls ? "overlay.context.scroll." : nil)
     }
@@ -382,7 +412,7 @@ struct SelectionActions: View {
     var columns = 7
     var contextual = false
     private enum Action: CaseIterable, Hashable {
-        case move, copy, copyTrimmed, sample, isolate, inventory, fill, duplicate, paste, frame, nbt, exportStructure, exportModel, delete
+        case move, copy, copyTrimmed, sample, isolate, inventory, fill, selection, extrude, duplicate, paste, frame, nbt, exportStructure, exportModel, delete
     }
 
     var body: some View {
@@ -396,7 +426,7 @@ struct SelectionActions: View {
     private var contextActions: [Action] {
         var result: [Action] = [.move, .copy, .duplicate, .isolate, .frame]
         if editing.selectedEntity == nil, editing.virtualStructure == nil {
-            result.append(contentsOf: editing.selection?.volume == 1 ? [.sample, .fill] : [.fill, .copyTrimmed])
+            result.append(contentsOf: editing.selection?.volume == 1 ? [.sample, .fill, .selection, .extrude] : [.fill, .selection, .extrude, .copyTrimmed])
             if editing.selectionHasInventory { result.append(.inventory) }
         }
         return result + [.exportStructure, .exportModel, .nbt, .delete]
@@ -404,16 +434,25 @@ struct SelectionActions: View {
 
     @ViewBuilder private func action(_ action: Action) -> some View {
         switch action {
+        case .selection:
+            button(
+                "selection.pin.in.out", title: "Selection shape and connectivity",
+                detail: "Choose which blocks inside this region are affected. Selection options do not change document contents.",
+                reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : nil
+            ) { session.openTools(.selection) }
+        case .extrude:
+            button(
+                "square.3.layers.3d", title: "Extrude and nudge",
+                detail: "Repeat a thin block selection or move its contents by one block. Each accepted edit can be undone.",
+                reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : nil
+            ) { session.openTools(.extrusion) }
         case .fill:
             button(
                 "paintbrush.pointed", title: "Replace blocks",
                 detail:
-                    "Choose From and To for this selection. From All replaces every block; To Air clears matching blocks. Opening the menu keeps Select and the camera available.",
+                    "Choose From and To for this selection. From All replaces every block; To Air clears matching blocks. The form stays open beside the scene during Preview.",
                 reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : nil
             ) { session.openReplacement() }
-            .hintPopover(isPresented: $session.replacementShown, arrowEdge: .leading) {
-                ReplaceSelectionPanel(session: session, editing: editing)
-            }
         case .frame:
             button(
                 "camera.viewfinder", title: "Frame selection · F", detail: "Find a clear camera view of this object without changing its position.",

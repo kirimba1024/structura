@@ -9,7 +9,7 @@ import WorldModel
 
 package struct ResourcePicker: View {
     private struct Query: Equatable {
-        let identifier: String
+        let identifier: NBTString
         let kind: String?
         let materials: Data?
     }
@@ -26,6 +26,7 @@ package struct ResourcePicker: View {
     @State private var images: [String: CGImage] = [:]
     @State private var selectedName: (identifier: String, name: String)?
     @State private var browser: ResourceBrowserSession?
+    @State private var returnToField = false
     @State private var searchInput = ResourceSearchInput()
     private static let worker = WorkPool(name: "Resource identifier resolution", count: 1, priority: .maintenance)
 
@@ -44,11 +45,12 @@ package struct ResourcePicker: View {
                     searchField
                 }
             }
-        }.font(Appearance.note).task(id: Query(identifier: identifier, kind: kind, materials: materials?.fingerprint)) { await update() }
+        }.font(Appearance.note).task(id: Query(identifier: NBTString(identifier), kind: kind, materials: materials?.fingerprint)) { await update() }
             .onChange(of: browsing, initial: true) { _, shown in
-                if shown { openBrowser() } else { browser = nil }
+                if shown { openBrowser() } else { closeBrowser() }
             }
             .onChange(of: kind) { _, _ in
+                returnToField = false
                 browser = nil
                 browsing = false
             }
@@ -83,8 +85,7 @@ package struct ResourcePicker: View {
                 get: { browser != nil },
                 set: {
                     if !$0 {
-                        browser = nil
-                        browsing = false
+                        closeBrowser()
                     }
                 }), arrowEdge: .leading
         ) {
@@ -95,16 +96,29 @@ package struct ResourcePicker: View {
     }
 
     private var searchField: some View {
-        TextField("Name or ID", text: $identifier).modifier(PixelTextFieldAppearance())
-            .focused($focused).onSubmit {
-                if kind == "block", identifier.contains("[") { focused = false } else if let first = suggestions.submit(identifier) { choose(first) }
-            }
+        TextField("Name or ID", text: $identifier).modifier(
+            PixelTextFieldAppearance(
+                title: "Resource name or ID",
+                detail: "Enter a resource name or complete identifier. Use the icon to browse the catalog; choosing a resource updates this field.")
+        )
+        .focused($focused).onSubmit {
+            if kind == "block", identifier.contains("[") { focused = false } else if let first = suggestions.submit(identifier) { choose(first) }
+        }
     }
 
     private func openBrowser() {
+        if browser == nil { returnToField = focused }
         focused = false
         if browser == nil { browser = ResourceBrowserSession(materials: materials, kind: kind) }
         browsing = true
+    }
+
+    private func closeBrowser() {
+        let restore = returnToField
+        returnToField = false
+        browser = nil
+        browsing = false
+        if restore { focused = true }
     }
 
     private func icon(_ id: String) -> some View {
@@ -123,9 +137,7 @@ package struct ResourcePicker: View {
 
     private func choose(_ entry: ResourceGuide.Entry) {
         identifier = entry.id
-        focused = false
-        browser = nil
-        browsing = false
+        if browser == nil { focused = false } else { closeBrowser() }
     }
 
     private func update() async {
@@ -147,7 +159,7 @@ package struct ResourcePicker: View {
                 }
                 return (entries, pixels, guide.entry(term)?.name)
             }
-            guard !Task.isCancelled, identifier == query, self.kind == kind else { return }
+            guard !Task.isCancelled, identifier.utf8.elementsEqual(query.utf8), self.kind == kind else { return }
             if let first = suggestions.receive(ready.0, for: query, current: identifier) { choose(first) }
             images = ready.1.compactMapValues { PixelImage.rgba(Data($0.pixels), width: $0.width, height: $0.height) }
             selectedName = ready.2.map { (query, $0) }

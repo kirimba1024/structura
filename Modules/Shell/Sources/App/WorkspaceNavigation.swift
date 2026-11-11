@@ -3,6 +3,7 @@ import Foundation
 import MapsCore
 import Meshing
 import Voxel
+import WorldModel
 
 enum WorkspaceCommand: CaseIterable, Hashable {
     case findObjects, players, diagnostics, editData, editEntities, studySelection, individual, structure, selectionActions
@@ -239,6 +240,14 @@ extension DocumentSession {
             closeSelectionActions()
             return
         }
+        if replacementShown {
+            replacementShown = false
+            return
+        }
+        if copyOptionsShown {
+            copyOptionsShown = false
+            return
+        }
         if editing?.closeHistoryInspection() == true { return }
         if selectionInspectorPage != .model {
             closeSelectionInspector()
@@ -298,6 +307,11 @@ extension DocumentSession {
                 if isIsolatedWorkspace { chooseIsolateTool(.select) } else { choosePointerTool(.select) }
                 return
             }
+            if editing?.focusRegion() == true { return }
+            if hasSelection {
+                clearSelection()
+                return
+            }
             if isLocalWorkspace, workshop.activeEditor === self {
                 workshop.returnToDocument()
                 return
@@ -308,11 +322,6 @@ extension DocumentSession {
             }
             if isWorkshop || editing?.isolation != nil {
                 showWorld()
-                return
-            }
-            if editing?.focusRegion() == true { return }
-            if hasSelection {
-                clearSelection()
                 return
             }
             entityDrag.cancel()
@@ -365,6 +374,24 @@ extension DocumentSession {
         guard canChangeEditorMode, let editing, editing.selectedEntity == nil, editing.selection?.volume == 1,
             editing.preview == nil, let state = editing.selectionModel.selectionState
         else { return }
+        useMaterialForPainting(state)
+    }
+
+    func pickSceneMaterial(_ ray: BlockRay) {
+        guard canChangeEditorMode, let editing, editing.preview == nil else { return }
+        let navigation = workspaceRevision
+        let revision = editing.documentRevision
+        let target = editing.selectionModel.targetVersion
+        editing.pickMaterial(ray) { [weak self, weak editing] state in
+            guard let self, let editing, self.editing === editing, workspaceRevision == navigation,
+                editing.documentRevision == revision, editing.selectionModel.targetVersion == target
+            else { return }
+            useMaterialForPainting(state)
+        }
+    }
+
+    private func useMaterialForPainting(_ state: BlockState) {
+        guard canChangeEditorMode, let editing, editing.preview == nil else { return }
         choosePaletteTab(.blocks)
         editing.chooseMaterial(state.identifier)
         editing.brushModel.placeBlocks = true

@@ -137,6 +137,8 @@ package struct PixelTextFieldAppearance: ViewModifier {
         if let axis {
             field.accessibilityLabel(title + " " + AxisPresentation.names[axis])
                 .hoverHint(title + " · " + AxisPresentation.names[axis] + "\n" + AxisPresentation.directions[axis] + (detail.isEmpty ? "" : "\n" + detail))
+        } else if title != "Coordinate" || !detail.isEmpty {
+            field.accessibilityLabel(title).hoverHint(title + (detail.isEmpty ? "" : "\n" + detail))
         } else {
             field
         }

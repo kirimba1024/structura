@@ -341,14 +341,14 @@ import WorldModel
         resume(room)
     }
 
-    func resume(_ document: DocumentSession? = nil) {
+    func resume(_ document: DocumentSession? = nil, preservingWorkspace: Bool = false) {
         guard let parent, let editor = document ?? editor, editor === parent || documents.contains(where: { $0 === editor }), editor.canNavigateWorkspace, !busy
         else { return }
         jigsawActive = editor === parent.jigsawAssemblyDocument
         application?.jigsaw.shown = jigsawActive
         isolatedActive = editor === parent.isolatedDocument
         active = editor !== parent
-        editor.showScene(preservingPreview: true)
+        if preservingWorkspace { collectionShown = false } else { editor.showScene(preservingPreview: true) }
         editor.focusScene?()
     }
 
