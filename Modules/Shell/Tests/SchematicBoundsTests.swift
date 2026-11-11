@@ -200,6 +200,12 @@ import simd
                     editing.undo()
                     await editing.waitForAction()
                     XCTAssertEqual(editing.documentBounds, before)
+                    if editing.preview != nil {
+                        XCTAssertEqual(editing.schematicExpansion, expected)
+                        editing.cancel()
+                        await editing.previewWork.wait()
+                        XCTAssertNil(editing.preview)
+                    }
                 }
             }
             await fixture.session.shutdown()

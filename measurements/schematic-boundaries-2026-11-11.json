@@ -1,7 +1,7 @@
 {
   "date_local": "2026-11-11",
   "block": "LIVE10-14: visible schematic voxel bounds and prospective growth",
-  "status": "verified",
+  "status": "published",
   "commits": [
     "135c227b58c19eecbe168901021c96a73ecb776b Verify schematic growth on every face and mixed contents",
     "764148553a5395e22170f772e048a6e859fdda79 Improve schematic boundary contrast",
@@ -133,5 +133,81 @@
   "goal_turn": {
     "status": "progress",
     "objective_complete": false
+  },
+  "publication": {
+    "head": "5face159874a02ab816049e3003d0d4c53886bcb",
+    "remote_head_confirmed": "5face159874a02ab816049e3003d0d4c53886bcb",
+    "prepush": {
+      "command": "verify-head 5face159874a02ab816049e3003d0d4c53886bcb --quick",
+      "status": "passed",
+      "pid": 34752,
+      "source_sha256": "785c863278c58a09bb0a11b2209d413508e217d1c7c26af375c3134a562d3b23",
+      "seconds": 15.862,
+      "head": "5face159874a02ab816049e3003d0d4c53886bcb"
+    }
+  },
+  "restoration": {
+    "original_paths": 3677,
+    "original_source_sha256": "7306609c36fab307dca0d41c8715629a7d427d764c01f4684f46ab3a0e9f930a",
+    "original_restored_exactly_before_carry": true,
+    "carried_paths": [
+      "Modules/Engine/RenderStyle/include/RenderStyle.h",
+      "Modules/Engine/Rendering/Sources/GuideLines.swift",
+      "Modules/Engine/Rendering/Sources/Terrain.metal",
+      "Modules/Shell/Tests/IsolatedEntityTransformTests.swift",
+      "Modules/Shell/Tests/SchematicBoundsTests.swift",
+      "docs/decisions/0545-schematic-bounds-and-growth-preview.md",
+      "docs/decisions/README.md",
+      "docs/research/2026-11-10-live-editor-fixes.md"
+    ],
+    "final_worktree_source_sha256": "19d594688d04cfaba53d4b13eb728612b71ea268f8edb27c467ed022cc4fa224",
+    "index_empty": true,
+    "conflicts": 0
+  },
+  "worktree_verification": {
+    "initial": {
+      "command": "test SchematicBoundsTests",
+      "status": "failed",
+      "pid": 35959,
+      "source_sha256": "e6651f3bd57c0781f35a5baf4effa30f104ba26d871872a161c83bbe33ee2b1e",
+      "seconds": 152.129,
+      "head": "5face159874a02ab816049e3003d0d4c53886bcb"
+    },
+    "initial_run": "20261111T034506.454417Z-69e39e",
+    "initial_tests": {
+      "result": "Failed",
+      "totalTestCount": 7,
+      "passedTests": 6,
+      "failedTests": 1,
+      "skippedTests": 0,
+      "testFailures": [
+        {
+          "failureText": "XCTAssertEqual failed: (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: -2, y: 0, z: 0), upper: WorldModel.BlockPosition(x: 15, y: 15, z: 15)))\") is not equal to (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 0, y: 0, z: 0), upper: WorldModel.BlockPosition(x: 17, y: 15, z: 15)))\")",
+          "targetName": "StructuraTests",
+          "testIdentifier": 2,
+          "testIdentifierString": "SchematicBoundsTests/testBrushGrowthThroughAllSixFacesInBothModes()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SchematicBoundsTests/testBrushGrowthThroughAllSixFacesInBothModes",
+          "testName": "testBrushGrowthThroughAllSixFacesInBothModes()"
+        }
+      ]
+    },
+    "corrected_case": {
+      "command": "test SchematicBoundsTests/testBrushGrowthThroughAllSixFacesInBothModes",
+      "status": "passed",
+      "pid": 37193,
+      "source_sha256": "19d594688d04cfaba53d4b13eb728612b71ea268f8edb27c467ed022cc4fa224",
+      "seconds": 14.363,
+      "head": "5face159874a02ab816049e3003d0d4c53886bcb"
+    },
+    "corrected_run": "20261111T035059.226633Z-42c140",
+    "corrected_tests": {
+      "result": "Passed",
+      "totalTestCount": 1,
+      "passedTests": 1,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "coverage": "Six cases passed on the initial restored source; the six-face case passed after explicitly cancelling the Preview restored by Undo Apply under contract 0446. Seven distinct cases passed across these runs; no history behavior changed."
   }
 }
