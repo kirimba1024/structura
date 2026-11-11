@@ -1,0 +1,330 @@
+{
+  "date": "2026-11-11",
+  "base_head": "da8dca61094263a17c9198fee852a434e03c6f59",
+  "status": "passed: 22 targeted Debug/ASan tests on the final unchanged source snapshot",
+  "source_sha256": {
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": "ad21f4ee7af4cf7331a34c16a21317e93f037df0f97129d2924cce75b049753b",
+    "Modules/Shell/Tests/PlayerLifetimeTests.swift": "52efaf4f65cb363b5bc44ef2354ac25c18587aafcdb77db2f43f3607acc32b83"
+  },
+  "own_patch_sha256": "b89ae42c991d3cfcb1449843511e9b0afd5e6f4e24e89c102180707e1a7504c8",
+  "command": [
+    "./dev",
+    "test",
+    "PlayerLifetimeTests",
+    "PlayerDraftTests",
+    "PlayerSaveRecoveryTests",
+    "ApplicationExitTests/testQuitFinishesAnAcceptedPlayerSaveAfterChangingWorlds",
+    "PlayerCloseTests/testSaveAndQuitIncludesTheLocalPlayerAndWorldEdits",
+    "--asan"
+  ],
+  "resource_check": {
+    "free_gib": 197,
+    "build_gib": 15,
+    "parallel_build_jobs": 2
+  },
+  "scope": [
+    "One immutable SaveOperation holds task, operation ID and player ID.",
+    "acceptedSaves continues to hold writes across world changes, separately from the current operation.",
+    "The same player ID in two worlds: late old success or failure must not clear the current write or its duplicate waiter.",
+    "Existing Save all error propagation, profile coalescing, partial receipts and exit waiting."
+  ],
+  "limits": [
+    "No Release or performance benchmark. Actual file writing, NBT processing, hot loops and GPU paths unchanged.",
+    "No new reference object, task, queue, cache or data traversal in production.",
+    "Other chats have unrelated changes in the shared worktree and index; only the two listed sources belong to this block."
+  ],
+  "checks": [
+    {
+      "directory": "build/dev/runs/20261111T145554.235814Z-0544ed",
+      "result": {
+        "owner": "Structura dev runner",
+        "command": "test PlayerLifetimeTests PlayerDraftTests PlayerSaveRecoveryTests ApplicationExitTests/testQuitFinishesAnAcceptedPlayerSaveAfterChangingWorlds PlayerCloseTests/testSaveAndQuitIncludesTheLocalPlayerAndWorldEdits --asan",
+        "status": "failed",
+        "pid": 60730,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug-asan",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-enableAddressSanitizer",
+              "YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261111T145554.235814Z-0544ed/debug-asan.xcresult",
+              "-only-testing:StructuraTests/ApplicationExitTests/testQuitFinishesAnAcceptedPlayerSaveAfterChangingWorlds",
+              "-only-testing:StructuraTests/PlayerCloseTests/testSaveAndQuitIncludesTheLocalPlayerAndWorldEdits",
+              "-only-testing:StructuraTests/PlayerDraftTests",
+              "-only-testing:StructuraTests/PlayerLifetimeTests",
+              "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261111T145554.235814Z-0544ed/tests.log",
+            "storage": {
+              "free_bytes": 211092946944,
+              "build_bytes": 16191602688,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 60756,
+            "seconds": 44.763,
+            "exit_code": 65,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ],
+        "started_utc": "20261111T145554.235814Z",
+        "source_sha256": "e945917a9eccb2e72da70927d46ed1543c54582239c764c22bb3f0b59bd2160f",
+        "directory": "<PROJECT>/build/dev/runs/20261111T145554.235814Z-0544ed",
+        "head": "da8dca61094263a17c9198fee852a434e03c6f59",
+        "sources_unchanged": true,
+        "seconds": 45.117,
+        "exit_code": 65
+      },
+      "source_sha256": {
+        "Modules/Features/DataEditing/Sources/PlayerSession.swift": "ad21f4ee7af4cf7331a34c16a21317e93f037df0f97129d2924cce75b049753b",
+        "Modules/Shell/Tests/PlayerLifetimeTests.swift": "2b706ec9e36ee22e1d1653ca4775ea0ff6c2b63763430202e7d318bae601a10e"
+      },
+      "failure": "New PlayerLifetimeTests reference to SavedFileChange lacked its Document import; hosted compilation failed before tests ran."
+    },
+    {
+      "directory": "build/dev/runs/20261111T145745.373757Z-5d77cd",
+      "result": {
+        "owner": "Structura dev runner",
+        "command": "test PlayerLifetimeTests PlayerDraftTests PlayerSaveRecoveryTests ApplicationExitTests/testQuitFinishesAnAcceptedPlayerSaveAfterChangingWorlds PlayerCloseTests/testSaveAndQuitIncludesTheLocalPlayerAndWorldEdits --asan",
+        "status": "failed",
+        "pid": 62380,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug-asan",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-enableAddressSanitizer",
+              "YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261111T145745.373757Z-5d77cd/debug-asan.xcresult",
+              "-only-testing:StructuraTests/ApplicationExitTests/testQuitFinishesAnAcceptedPlayerSaveAfterChangingWorlds",
+              "-only-testing:StructuraTests/PlayerCloseTests/testSaveAndQuitIncludesTheLocalPlayerAndWorldEdits",
+              "-only-testing:StructuraTests/PlayerDraftTests",
+              "-only-testing:StructuraTests/PlayerLifetimeTests",
+              "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261111T145745.373757Z-5d77cd/tests.log",
+            "storage": {
+              "free_bytes": 210089148416,
+              "build_bytes": 16191954944,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 62408,
+            "seconds": 10.729,
+            "exit_code": 65,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ],
+        "started_utc": "20261111T145745.373757Z",
+        "source_sha256": "81876cf44dd3efa70ce111f401347f24d2c8bfc7f2be541f90067b15259449e0",
+        "directory": "<PROJECT>/build/dev/runs/20261111T145745.373757Z-5d77cd",
+        "head": "da8dca61094263a17c9198fee852a434e03c6f59",
+        "sources_unchanged": true,
+        "seconds": 11.078,
+        "exit_code": 65
+      },
+      "source_sha256": {
+        "Modules/Features/DataEditing/Sources/PlayerSession.swift": "ad21f4ee7af4cf7331a34c16a21317e93f037df0f97129d2924cce75b049753b",
+        "Modules/Shell/Tests/PlayerLifetimeTests.swift": "be7a04fe475657f6fd1d5d5c5b7afdb99d7bd29662cc29b68900642d9429940b"
+      },
+      "failure": "The first import correction selected FileIO incorrectly. Declaration lookup located SavedFileChange in Document/DocumentBacking.swift; hosted compilation still failed before tests ran."
+    },
+    {
+      "directory": "build/dev/runs/20261111T150046.755721Z-3553e4",
+      "result": {
+        "owner": "Structura dev runner",
+        "command": "test PlayerLifetimeTests PlayerDraftTests PlayerSaveRecoveryTests ApplicationExitTests/testQuitFinishesAnAcceptedPlayerSaveAfterChangingWorlds PlayerCloseTests/testSaveAndQuitIncludesTheLocalPlayerAndWorldEdits --asan",
+        "status": "failed",
+        "pid": 64737,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug-asan",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-enableAddressSanitizer",
+              "YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261111T150046.755721Z-3553e4/debug-asan.xcresult",
+              "-only-testing:StructuraTests/ApplicationExitTests/testQuitFinishesAnAcceptedPlayerSaveAfterChangingWorlds",
+              "-only-testing:StructuraTests/PlayerCloseTests/testSaveAndQuitIncludesTheLocalPlayerAndWorldEdits",
+              "-only-testing:StructuraTests/PlayerDraftTests",
+              "-only-testing:StructuraTests/PlayerLifetimeTests",
+              "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261111T150046.755721Z-3553e4/tests.log",
+            "storage": {
+              "free_bytes": 208441671680,
+              "build_bytes": 16115695616,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 64763,
+            "seconds": 11.996,
+            "exit_code": 65,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ],
+        "started_utc": "20261111T150046.755721Z",
+        "source_sha256": "8265bb8a501a5c8aabe75f45ab1765de9add802e67fa1e5ebdee8266e4aa8654",
+        "directory": "<PROJECT>/build/dev/runs/20261111T150046.755721Z-3553e4",
+        "head": "da8dca61094263a17c9198fee852a434e03c6f59",
+        "sources_unchanged": true,
+        "seconds": 12.448,
+        "exit_code": 65
+      },
+      "source_sha256": {
+        "Modules/Features/DataEditing/Sources/PlayerSession.swift": "ad21f4ee7af4cf7331a34c16a21317e93f037df0f97129d2924cce75b049753b",
+        "Modules/Shell/Tests/PlayerLifetimeTests.swift": "12a53a48c6e95640c3a6c8d35871ee33656c74b1962b3b0cb615d7938da6c8fa"
+      },
+      "failure": "Strict concurrency rejected mutation of the new test local released flag after capture by a sendable Task closure; no tests ran."
+    },
+    {
+      "directory": "build/dev/runs/20261111T150325.601265Z-a2c081",
+      "result": {
+        "owner": "Structura dev runner",
+        "command": "test PlayerLifetimeTests PlayerDraftTests PlayerSaveRecoveryTests ApplicationExitTests/testQuitFinishesAnAcceptedPlayerSaveAfterChangingWorlds PlayerCloseTests/testSaveAndQuitIncludesTheLocalPlayerAndWorldEdits --asan",
+        "status": "passed",
+        "pid": 67708,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug-asan",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-enableAddressSanitizer",
+              "YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261111T150325.601265Z-a2c081/debug-asan.xcresult",
+              "-only-testing:StructuraTests/ApplicationExitTests/testQuitFinishesAnAcceptedPlayerSaveAfterChangingWorlds",
+              "-only-testing:StructuraTests/PlayerCloseTests/testSaveAndQuitIncludesTheLocalPlayerAndWorldEdits",
+              "-only-testing:StructuraTests/PlayerDraftTests",
+              "-only-testing:StructuraTests/PlayerLifetimeTests",
+              "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+              "test"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261111T150325.601265Z-a2c081/tests.log",
+            "storage": {
+              "free_bytes": 206859755520,
+              "build_bytes": 16116817920,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 67729,
+            "seconds": 48.422,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 22,
+              "passedTests": 22,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "result_bundle_removed": "<PROJECT>/build/dev/runs/20261111T150325.601265Z-a2c081/debug-asan.xcresult"
+          }
+        ],
+        "started_utc": "20261111T150325.601265Z",
+        "source_sha256": "b095d16d9b17eea4598d35b82304efc85ea2e0add97a9de52b4ac5be8cebe04d",
+        "directory": "<PROJECT>/build/dev/runs/20261111T150325.601265Z-a2c081",
+        "head": "976b2fcf718b31fe07b359031df226d04d13091d",
+        "sources_unchanged": true,
+        "seconds": 48.967,
+        "exit_code": 0
+      },
+      "source_sha256": {
+        "Modules/Features/DataEditing/Sources/PlayerSession.swift": "ad21f4ee7af4cf7331a34c16a21317e93f037df0f97129d2924cce75b049753b",
+        "Modules/Shell/Tests/PlayerLifetimeTests.swift": "52efaf4f65cb363b5bc44ef2354ac25c18587aafcdb77db2f43f3607acc32b83"
+      },
+      "own_source_snapshot_unchanged": true
+    }
+  ],
+  "repeat_reason": "Protect the new test release flag with Mutex to satisfy strict concurrency. The three earlier attempts stopped during hosted compilation; no tests ran. Production code remains unchanged.",
+  "unique_tests_passed": 22,
+  "quick_verification": "The repository pre-commit hook runs ./dev check --quick for this commit; the shared runner retains its compact result."
+}

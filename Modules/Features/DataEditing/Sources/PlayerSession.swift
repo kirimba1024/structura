@@ -8,6 +8,12 @@ import WorldFiles
 import WorldModel
 
 @MainActor package final class PlayerSession: ObservableObject {
+    private struct SaveOperation {
+        let id: UUID
+        let playerID: String
+        let task: Task<Void, Error>
+    }
+
     @Published package private(set) var players: [PlayerData] = []
     @Published package private(set) var profiles: [PlayerReference] = []
     @Published package private(set) var readIssues: [FileReadIssue] = []
@@ -44,10 +50,8 @@ import WorldModel
     private var reading: Task<PlayerCatalog, Error>?
     private var profileReading: Task<PlayerDraft, Error>?
     private var recentProfiles: [String] = []
-    private var saving: Task<Void, Error>?
+    private var saving: SaveOperation?
     private var acceptedSaves: [UUID: Task<Void, Error>] = [:]
-    private var savingPlayerID: String?
-    private var saveID = UUID()
     private var acceptsSaves = true
     private let issues: (any IssueSink)?
     private let load: @Sendable (URL, [String]) async throws -> PlayerCatalog
@@ -270,8 +274,6 @@ import WorldModel
         profileReading = nil
         recentProfiles = []
         saving = nil
-        savingPlayerID = nil
-        saveID = UUID()
         acceptsSaves = true
         busy = false
         drafts = [:]
@@ -481,12 +483,8 @@ import WorldModel
     package func saveAll() async throws {
         let scope = lifetime
         if let saving {
-            let id = saveID
-            _ = await saving.result
-            if saveID == id {
-                self.saving = nil
-                savingPlayerID = nil
-            }
+            _ = await saving.task.result
+            if self.saving?.id == saving.id { self.saving = nil }
         }
         guard scope == lifetime, !Task.isCancelled else { throw CancellationError() }
         guard !busy else { throw WorldError.invalid("Player data is busy; wait for it to finish") }
@@ -519,32 +517,22 @@ import WorldModel
         guard acceptsSaves else { throw CancellationError() }
         let scope = lifetime
         while let saving {
-            let id = saveID
-            let samePlayer = savingPlayerID == playerID
-            let result = await saving.result
-            if saveID == id {
-                self.saving = nil
-                savingPlayerID = nil
-            }
+            let result = await saving.task.result
+            if self.saving?.id == saving.id { self.saving = nil }
             guard lifetime == scope, !Task.isCancelled else { throw CancellationError() }
-            if samePlayer { return try result.get() }
+            if saving.playerID == playerID { return try result.get() }
         }
         guard acceptsSaves, lifetime == scope, !Task.isCancelled else { throw CancellationError() }
         let id = UUID()
-        saveID = id
-        savingPlayerID = playerID
         let task = Task {
             guard lifetime == scope else { throw CancellationError() }
             try await saveDraft(for: playerID)
         }
-        saving = task
+        saving = SaveOperation(id: id, playerID: playerID, task: task)
         acceptedSaves[id] = task
         defer {
             acceptedSaves[id] = nil
-            if saveID == id {
-                saving = nil
-                savingPlayerID = nil
-            }
+            if saving?.id == id { saving = nil }
         }
         try await task.value
     }
