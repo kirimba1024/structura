@@ -1,0 +1,381 @@
+{
+  "schema": 1,
+  "date": "2026-11-12",
+  "scope": "AUD11-41: one typed root for individual Quantity, Preview and Place",
+  "status": "baseline accepted; implementation pending",
+  "baseline": {
+    "run": "build/dev/runs/20261111T223027.619094Z-a120b3/run.json",
+    "command": "test IndividualPreparationMeasurementTests --configuration Release",
+    "pid": 48858,
+    "seconds": 52.35,
+    "verified_source_sha256": "c2c957ea65a0e13527f3c38c9f283a817b8a66b9c073c0b45a0977800088a796",
+    "sources": {
+      "Modules/Features/DataEditing/Tests/IndividualPreparationMeasurementTests.swift": "a94e5707313bc85eeb652db75d1418f91d21dc354ca433f2355e16872bd92098",
+      "Modules/Features/DataEditing/Sources/IndividualCountInput.swift": "e50165477c1af0793b5b1b08679b4dd25474db57362c4290d6a836871998d6b6",
+      "Modules/Features/DataEditing/Composition/IndividualSession.swift": "cdb570042ecaf63bb2eeba4b7ddd8f505aea01d00e63e113deac30816317119d",
+      "Modules/Features/DataEditing/Composition/IndividualQuantityField.swift": "666ef4623c49a8a6944610a5c0be3889e1d6576341637f10f408e84a0698f7d6",
+      "Modules/Engine/Document/Sources/IndividualTemplate.swift": "c4515d31c082613268deb35c2c2da95c2b7cb07edfc26b9802b86a72a7c8e007",
+      "Modules/Features/DataEditing/Sources/NBTRootSession.swift": "65bbe8003ba954fa6c62d25e745fe06961c1c92c5417b52610b069e9e0f98834"
+    },
+    "sources_unchanged": true,
+    "environment_overrides": {
+      "STRUCTURA_INDIVIDUAL_PREPARATION": "1"
+    },
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "DataEditingTests\\.IndividualPreparationMeasurementTests"
+        ],
+        "pid": 48885,
+        "status": "passed",
+        "seconds": 52.081,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261111T223027.619094Z-a120b3/package-tests.log"
+      }
+    ],
+    "samples": [
+      {
+        "clipboard_calls": 2,
+        "decode_calls_from_existing_call_graph": 4,
+        "encode_calls_from_existing_call_graph": 0,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26755072,
+          "physical_footprint_bytes": 5784176,
+          "rss_bytes": 26755072,
+          "virtual_bytes": 500624982016
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26361856,
+          "physical_footprint_bytes": 5702256,
+          "rss_bytes": 26361856,
+          "virtual_bytes": 500624982016
+        },
+        "milliseconds": 0.1545,
+        "payload_bytes": 0,
+        "pid": 49036,
+        "quantity_changed": false,
+        "text_utf8_bytes": 256,
+        "warm_root": false
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls_from_existing_call_graph": 6,
+        "encode_calls_from_existing_call_graph": 1,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26738688,
+          "physical_footprint_bytes": 5751408,
+          "rss_bytes": 26738688,
+          "virtual_bytes": 500625424384
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26329088,
+          "physical_footprint_bytes": 5669488,
+          "rss_bytes": 26329088,
+          "virtual_bytes": 500625424384
+        },
+        "milliseconds": 0.222583,
+        "payload_bytes": 0,
+        "pid": 49037,
+        "quantity_changed": true,
+        "text_utf8_bytes": 256,
+        "warm_root": false
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls_from_existing_call_graph": 4,
+        "encode_calls_from_existing_call_graph": 0,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27017216,
+          "physical_footprint_bytes": 5833304,
+          "rss_bytes": 27017216,
+          "virtual_bytes": 500625358848
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26722304,
+          "physical_footprint_bytes": 5751384,
+          "rss_bytes": 26722304,
+          "virtual_bytes": 500625358848
+        },
+        "milliseconds": 0.138166,
+        "payload_bytes": 0,
+        "pid": 49038,
+        "quantity_changed": false,
+        "text_utf8_bytes": 256,
+        "warm_root": true
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls_from_existing_call_graph": 6,
+        "encode_calls_from_existing_call_graph": 1,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26968064,
+          "physical_footprint_bytes": 5800560,
+          "rss_bytes": 26968064,
+          "virtual_bytes": 500625752064
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26673152,
+          "physical_footprint_bytes": 5735024,
+          "rss_bytes": 26673152,
+          "virtual_bytes": 500625752064
+        },
+        "milliseconds": 0.218458,
+        "payload_bytes": 0,
+        "pid": 49039,
+        "quantity_changed": true,
+        "text_utf8_bytes": 256,
+        "warm_root": true
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls_from_existing_call_graph": 4,
+        "encode_calls_from_existing_call_graph": 0,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27541504,
+          "physical_footprint_bytes": 6586992,
+          "rss_bytes": 27541504,
+          "virtual_bytes": 500625735680
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26738688,
+          "physical_footprint_bytes": 6095472,
+          "rss_bytes": 26738688,
+          "virtual_bytes": 500625735680
+        },
+        "milliseconds": 3.859041,
+        "payload_bytes": 65536,
+        "pid": 49040,
+        "quantity_changed": false,
+        "text_utf8_bytes": 67064,
+        "warm_root": false
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls_from_existing_call_graph": 6,
+        "encode_calls_from_existing_call_graph": 1,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27901952,
+          "physical_footprint_bytes": 6931056,
+          "rss_bytes": 27901952,
+          "virtual_bytes": 500625293312
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 26738688,
+          "physical_footprint_bytes": 6095472,
+          "rss_bytes": 26738688,
+          "virtual_bytes": 500625293312
+        },
+        "milliseconds": 7.233625,
+        "payload_bytes": 65536,
+        "pid": 49041,
+        "quantity_changed": true,
+        "text_utf8_bytes": 67064,
+        "warm_root": false
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls_from_existing_call_graph": 4,
+        "encode_calls_from_existing_call_graph": 0,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27852800,
+          "physical_footprint_bytes": 6718064,
+          "rss_bytes": 27852800,
+          "virtual_bytes": 500624932864
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27426816,
+          "physical_footprint_bytes": 6505072,
+          "rss_bytes": 27426816,
+          "virtual_bytes": 500624932864
+        },
+        "milliseconds": 3.881917,
+        "payload_bytes": 65536,
+        "pid": 49042,
+        "quantity_changed": false,
+        "text_utf8_bytes": 67064,
+        "warm_root": true
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls_from_existing_call_graph": 6,
+        "encode_calls_from_existing_call_graph": 1,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 28213248,
+          "physical_footprint_bytes": 7062128,
+          "rss_bytes": 28213248,
+          "virtual_bytes": 500625768448
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 27459584,
+          "physical_footprint_bytes": 6537840,
+          "rss_bytes": 27459584,
+          "virtual_bytes": 500625768448
+        },
+        "milliseconds": 7.7525,
+        "payload_bytes": 65536,
+        "pid": 49043,
+        "quantity_changed": true,
+        "text_utf8_bytes": 67064,
+        "warm_root": true
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls_from_existing_call_graph": 4,
+        "encode_calls_from_existing_call_graph": 0,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 38731776,
+          "physical_footprint_bytes": 17760880,
+          "rss_bytes": 38731776,
+          "virtual_bytes": 500629913600
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32227328,
+          "physical_footprint_bytes": 11567728,
+          "rss_bytes": 32227328,
+          "virtual_bytes": 500625604608
+        },
+        "milliseconds": 63.489791,
+        "payload_bytes": 1048576,
+        "pid": 49044,
+        "quantity_changed": false,
+        "text_utf8_bytes": 1070252,
+        "warm_root": false
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls_from_existing_call_graph": 6,
+        "encode_calls_from_existing_call_graph": 1,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 41041920,
+          "physical_footprint_bytes": 20054616,
+          "rss_bytes": 41041920,
+          "virtual_bytes": 500629471232
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 32194560,
+          "physical_footprint_bytes": 11534936,
+          "rss_bytes": 32194560,
+          "virtual_bytes": 500625162240
+        },
+        "milliseconds": 108.2995,
+        "payload_bytes": 1048576,
+        "pid": 49045,
+        "quantity_changed": true,
+        "text_utf8_bytes": 1070252,
+        "warm_root": false
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls_from_existing_call_graph": 4,
+        "encode_calls_from_existing_call_graph": 0,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 40648704,
+          "physical_footprint_bytes": 19513968,
+          "rss_bytes": 40648704,
+          "virtual_bytes": 500630028288
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 38584320,
+          "physical_footprint_bytes": 17662576,
+          "rss_bytes": 38584320,
+          "virtual_bytes": 500630028288
+        },
+        "milliseconds": 59.897083,
+        "payload_bytes": 1048576,
+        "pid": 49046,
+        "quantity_changed": false,
+        "text_utf8_bytes": 1070252,
+        "warm_root": true
+      },
+      {
+        "clipboard_calls": 2,
+        "decode_calls_from_existing_call_graph": 6,
+        "encode_calls_from_existing_call_graph": 1,
+        "memory_after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 43008000,
+          "physical_footprint_bytes": 21856880,
+          "rss_bytes": 43008000,
+          "virtual_bytes": 500629684224
+        },
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 38567936,
+          "physical_footprint_bytes": 17646192,
+          "rss_bytes": 38567936,
+          "virtual_bytes": 500629684224
+        },
+        "milliseconds": 108.672334,
+        "payload_bytes": 1048576,
+        "pid": 49047,
+        "quantity_changed": true,
+        "text_utf8_bytes": 1070252,
+        "warm_root": true
+      }
+    ]
+  },
+  "acceptance": {
+    "cold_decode_calls": 1,
+    "warm_additional_decode_calls": 0,
+    "encode_calls_for_actual_count_change": 1,
+    "encode_calls_for_unchanged_count": 0,
+    "clipboard_preparations_per_action": 1,
+    "retain": [
+      "exact UTF-8 identity",
+      "Quantity revision and focus guards",
+      "Raw Count conflict",
+      "schema, number types and empty-list tags",
+      "late-result rejection",
+      "source preservation and destination Undo"
+    ]
+  },
+  "limits": [
+    "Twelve bounded fresh-process baseline cases, one sample per size/count/cache combination; descriptive times and peak process RSS, not a latency comparison.",
+    "Version 3955 baseline; old/new schemas and alternate Item/item and Count/count are functional acceptance cases.",
+    "The baseline profiles the existing value preparation twice (Preview then Place), after pending fields are accepted; it excludes GUI delay and document placement.",
+    "Baseline decode/encode counts are explicitly derived from the existing call graph, not claimed as dynamic codec instrumentation.",
+    "No new cache or saved clipboard; reuse the current draft NBTRootSession."
+  ]
+}
