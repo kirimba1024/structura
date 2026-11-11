@@ -1,3 +1,4 @@
+import FileIO
 import Foundation
 import WorldModel
 
@@ -6,15 +7,7 @@ package struct AnvilRegion: Sendable {
     package let address: ColumnAddress
 
     package func columns(check: () throws -> Void = {}) throws -> [ColumnAddress] {
-        try check()
-        let handle = try FileHandle(forReadingFrom: file)
-        defer { try? handle.close() }
-        let size = try handle.seekToEnd()
-        if size == 0 { return [] }
-        guard size >= 8192 else { throw WorldError.invalid("Truncated region header") }
-        try handle.seek(toOffset: 0)
-        let header = try handle.read(upToCount: 4096) ?? Data()
-        guard header.count == 4096 else { throw WorldError.invalid("Truncated region header") }
+        guard let header = try header(check: check)?.data else { return [] }
         var result: [ColumnAddress] = []
         for index in 0..<1024 {
             if index & 255 == 0 { try check() }
@@ -23,6 +16,18 @@ package struct AnvilRegion: Sendable {
             }
         }
         return result
+    }
+
+    func header(check: () throws -> Void) throws -> (data: Data, size: Int64, modified: TimeInterval)? {
+        try check()
+        let (handle, size, modified) = try FileInput.open(file)
+        defer { try? handle.close() }
+        if size == 0 { return nil }
+        guard size >= 8192 else { throw WorldError.invalid("Truncated region header: \(file.lastPathComponent)") }
+        try check()
+        let data = try handle.read(upToCount: 8192) ?? Data()
+        guard data.count == 8192 else { throw WorldError.invalid("Truncated region header: \(file.lastPathComponent)") }
+        return (data, size, modified)
     }
 }
 

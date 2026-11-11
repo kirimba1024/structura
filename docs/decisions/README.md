@@ -553,3 +553,4 @@
 | 0555 | [Один файловый вход и создание новых файлов Save](0555-descriptor-owned-input-and-save-creation.md) | реализовано; итог проверки — в \[компактном отчёте\](../../measurements/storage-boundaries-2026-11-11.json). |
 | 0556 | [Причины отказа Open и состояние файловой операции](0556-typed-open-failures-and-file-operation-state.md) | — |
 | 0557 | [Состояние принадлежит запросу открытия](0557-opening-request-owns-its-state.md) | — |
+| 0558 | [Повреждённый регион не становится отсутствующим](0558-anvil-region-input-and-catalog-failures.md) | реализовано; проверка — в \[отчёте\](../../measurements/anvil-region-boundaries-2026-11-11.json). |

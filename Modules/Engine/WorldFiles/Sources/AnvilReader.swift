@@ -24,10 +24,11 @@ package struct AnvilReader: Sendable {
         let rx = floorDiv(address.x, 32)
         let rz = floorDiv(address.z, 32)
         let path = regions.appendingPathComponent(Self.regionFileName(address))
-        guard FileManager.default.fileExists(atPath: path.path) else { return nil }
-        let file = try FileHandle(forReadingFrom: path)
+        let input: (handle: FileHandle, size: Int64, modified: TimeInterval)
+        do { input = try FileInput.open(path) } catch CocoaError.fileReadNoSuchFile { return nil }
+        let file = input.handle
         defer { try? file.close() }
-        let fileSize = try file.seekToEnd()
+        let fileSize = input.size
         if fileSize == 0 { return nil }
         guard fileSize >= 8192 else { throw WorldError.invalid("Truncated region: \(path.lastPathComponent)") }
         let index = (address.x - rx * 32) + 32 * (address.z - rz * 32)
@@ -38,12 +39,12 @@ package struct AnvilReader: Sendable {
         if location == 0 { return nil }
         let sector = Int(location >> 8)
         let count = Int(location & 255)
-        guard sector >= 2, count > 0, UInt64(sector * 4096 + 5) <= fileSize else { throw WorldError.invalid("Invalid region sector") }
+        guard sector >= 2, count > 0, Int64(sector * 4096 + 5) <= fileSize else { throw WorldError.invalid("Invalid region sector") }
         try file.seek(toOffset: UInt64(sector * 4096))
         var length = BinaryInput(try exact(file, 5))
         let size = Int(try length.u32())
         let encoding = try length.u8()
-        guard size >= 1, size <= count * 4096 - 4, UInt64(sector * 4096 + 4 + size) <= fileSize else { throw WorldError.invalid("Invalid chunk length") }
+        guard size >= 1, size <= count * 4096 - 4, Int64(sector * 4096 + 4 + size) <= fileSize else { throw WorldError.invalid("Invalid chunk length") }
         let compressed: Data
         if encoding & 128 != 0 {
             guard size == 1 else { throw WorldError.invalid("Invalid external chunk reference") }

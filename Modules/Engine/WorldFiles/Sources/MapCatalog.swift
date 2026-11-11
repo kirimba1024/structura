@@ -1,31 +1,17 @@
 import Foundation
-import Voxel
 import WorldModel
 
 extension AnvilReader {
-    package func mapCatalog() throws -> [ColumnAddress: Data] {
-        let files = try FileManager.default.contentsOfDirectory(at: regions, includingPropertiesForKeys: [.fileSizeKey, .contentModificationDateKey])
+    package func mapCatalog(check: () throws -> Void = {}) throws -> [ColumnAddress: Data] {
         var result: [ColumnAddress: Data] = [:]
-        for url in files where url.pathExtension == "mca" {
-            let parts = url.deletingPathExtension().lastPathComponent.split(separator: ".")
-            guard parts.count == 3, parts[0] == "r", let rx = Int(parts[1]), let rz = Int(parts[2]),
-                (-59_999...59_999).contains(rx), (-59_999...59_999).contains(rz)
-            else { continue }
-            let attributes = try url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
-            let stamp = Data("\(attributes.fileSize ?? 0):\(attributes.contentModificationDate?.timeIntervalSince1970 ?? 0)".utf8)
-            let file = try FileHandle(forReadingFrom: url)
-            let header: Data
-            do {
-                header = try file.read(upToCount: 8192) ?? Data()
-                try file.close()
-            } catch {
-                try? file.close()
-                throw error
-            }
-            guard header.count == 8192 else { continue }
-            for i in 0..<1024 where header[i * 4..<i * 4 + 4].contains(where: { $0 != 0 }) {
-                result[ColumnAddress(x: rx * 32 + i % 32, z: rz * 32 + i / 32)] =
-                    stamp + header.subdata(in: i * 4..<i * 4 + 4) + header.subdata(in: 4096 + i * 4..<4100 + i * 4)
+        for region in try regionFiles(check: check) {
+            guard let header = try region.header(check: check) else { continue }
+            let stamp = Data("\(header.size):\(header.modified)".utf8)
+            for i in 0..<1024 {
+                if i & 255 == 0 { try check() }
+                guard header.data[i * 4..<i * 4 + 4].contains(where: { $0 != 0 }) else { continue }
+                result[ColumnAddress(x: region.address.x * 32 + i % 32, z: region.address.z * 32 + i / 32)] =
+                    stamp + header.data.subdata(in: i * 4..<i * 4 + 4) + header.data.subdata(in: 4096 + i * 4..<4100 + i * 4)
             }
         }
         return result

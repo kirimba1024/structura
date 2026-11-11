@@ -1,0 +1,148 @@
+{
+  "date": "2026-11-11",
+  "scope": "Regular Anvil region input, complete catalog headers and cancellable catalog reads",
+  "status": "passed: 80 selected package tests in Debug with ASan, unchanged final source snapshot",
+  "decision": "docs/decisions/0558-anvil-region-input-and-catalog-failures.md",
+  "boundaries": [
+    "Zero-length regions and genuinely missing input remain empty",
+    "Catalogs read 8 KiB headers only; no chunk payload scan was added",
+    "No atomic world snapshot under external Minecraft writes is promised",
+    "No renderer, game schema, dependency graph or cache budget changes",
+    "No performance improvement claimed without a benchmark"
+  ],
+  "verification": [
+    {
+      "command": "test FileIO AnvilRegionTests RegionInputTests EmptyAnvilRegionTests AnvilWriterTests FileWriteTests MultiFileSaveFailureTests WorldInputBoundaryTests WorldStoreInvalidationTests WorldStoreReuseTests MalformedWorldDataTests AtlasCoreTests/testCatalogQuarantinesBadRegionAndAcceptsEmptyRegion AtlasCoreTests/testOutputCannotEnterWorldThroughSymlinkAndCancellationIsPropagated --asan",
+      "pid": 53707,
+      "status": "failed",
+      "seconds": 85.569,
+      "head": "2e4f0471fadea54b9c177b9396c165180593c143",
+      "source_sha256": "128031f8e480f6ce3b932b9e9829fa08fa038bffc394c46d1bf3209fca38a078",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Features/Editing/Sources/EditingHistory.swift",
+        "Modules/Shell/Sources/App/ApplicationMenu.swift",
+        "Modules/Shell/Sources/App/EditorInteractionHistory.swift",
+        "Modules/Shell/Sources/App/SceneLightingControls.swift"
+      ],
+      "run": "build/dev/runs/20261111T143539.506099Z-1181fd/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 53721,
+          "seconds": 85.158,
+          "tests": null,
+          "summary_error": "Swift XCTest summary is missing.",
+          "log": "<PROJECT>/build/dev/runs/20261111T143539.506099Z-1181fd/package-tests.log"
+        }
+      ],
+      "block_sources_unchanged": true,
+      "reason": "Compilation stopped before tests: concurrent SceneLightingControls edit accessed internal EditingSession.operations. No change to this block."
+    },
+    {
+      "command": "test FileIO AnvilRegionTests RegionInputTests EmptyAnvilRegionTests AnvilWriterTests FileWriteTests MultiFileSaveFailureTests WorldInputBoundaryTests WorldStoreInvalidationTests WorldStoreReuseTests MalformedWorldDataTests AtlasCoreTests/testCatalogQuarantinesBadRegionAndAcceptsEmptyRegion AtlasCoreTests/testOutputCannotEnterWorldThroughSymlinkAndCancellationIsPropagated --asan",
+      "pid": 55235,
+      "status": "changed",
+      "seconds": 72.275,
+      "head": "2e4f0471fadea54b9c177b9396c165180593c143",
+      "source_sha256": "995d137241ce68b4ed71ab9f45abe72934c205fc438a7cead2f0b96b2696777f",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Features/Editing/Sources/EditingSession.swift",
+        "Modules/Shell/Tests/EditingHistoryRetentionTests.swift"
+      ],
+      "run": "build/dev/runs/20261111T143839.918405Z-354b9e/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 55249,
+          "seconds": 71.852,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 80,
+            "passedTests": 80,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T143839.918405Z-354b9e/package-tests.log"
+        }
+      ],
+      "block_sources_unchanged": true,
+      "reason": "All selected tests passed; concurrent source changes invalidate the repository-wide snapshot."
+    },
+    {
+      "command": "test FileIO AnvilRegionTests RegionInputTests EmptyAnvilRegionTests AnvilWriterTests FileWriteTests MultiFileSaveFailureTests WorldInputBoundaryTests WorldStoreInvalidationTests WorldStoreReuseTests MalformedWorldDataTests AtlasCoreTests/testCatalogQuarantinesBadRegionAndAcceptsEmptyRegion AtlasCoreTests/testOutputCannotEnterWorldThroughSymlinkAndCancellationIsPropagated --asan",
+      "pid": 56941,
+      "status": "passed",
+      "seconds": 44.092,
+      "head": "bc4add110db83794980d25174c93a0601dc9fd7a",
+      "source_sha256": "a4901045718fd9f1da9b90ec29812c5aee2058b2438dabacec0206768a410f3e",
+      "sources_unchanged": true,
+      "run": "build/dev/runs/20261111T144118.531667Z-97f8f9/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 56951,
+          "seconds": 43.649,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 80,
+            "passedTests": 80,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261111T144118.531667Z-97f8f9/package-tests.log"
+        }
+      ],
+      "block_sources_unchanged": true
+    }
+  ],
+  "snapshot": {
+    "head": "2e4f0471fadea54b9c177b9396c165180593c143",
+    "patch": "measurements/anvil-region-boundaries-input-2026-11-11.patch",
+    "patch_sha256": "d69cd2150d338a95c48f2e20327cadc775f32869ea293ae233bb99ce48b1c540",
+    "patch_format": "git diff --unified=0; apply with git apply --unidiff-zero",
+    "files": {
+      "Modules/Engine/FileIO/AGENTS.md": "b4bea965a91afbd3a6fbe978b930a54dab483fde9a140ffc34ac4a3fb3568567",
+      "Modules/Engine/FileIO/Sources/BoundedFile.swift": "f959b6f44736b705ce8f72a3c781b6cfad360a50e457073b7c351665221a8e17",
+      "Modules/Engine/FileIO/Sources/FileInput.swift": "d2eef6ed4d3b937ddbad39da5c6c265dab51cdb94ace383a0d906299af7af38c",
+      "Modules/Engine/WorldFiles/AGENTS.md": "4769bca46f6998f5d55db75db6c91f7cb77ede466644a05e5002803fbd0f5620",
+      "Modules/Engine/WorldFiles/Sources/AnvilReader.swift": "7fb6159e877c884ac05ab4a8bad40c1f51189d45aa72ecac95986274c1533fd1",
+      "Modules/Engine/WorldFiles/Sources/AnvilRegion.swift": "5c076e3baeb8f6d80c1938c20cddff79c90e1025154e592827e8f1590098b71a",
+      "Modules/Engine/WorldFiles/Sources/AnvilWriter.swift": "e7ba256c7d2e567263757dc4f1ba5c4ab335c30b2dbd1be9e0e53d5c66554949",
+      "Modules/Engine/WorldFiles/Sources/MapCatalog.swift": "04d4cf63576521884685719a98e85eca87bea204c66866f560486ea192f624fd",
+      "Modules/Engine/WorldFiles/Tests/RegionInputTests.swift": "9590a7595115f1f61c8b3a64d2b85f5003ff53815043b8d262ed0e5d7174e339",
+      "Modules/Engine/Streaming/AGENTS.md": "b2259905b2c09ed691b9e160a3df33c4e8e3073ef568c269b6e3a700769f3d80",
+      "Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift": "622a7ab737b99a949e6f5fa6833e35385095c60b72072d632ba97a5d7a896252",
+      "Modules/Engine/Streaming/Tests/MalformedWorldDataTests.swift": "012dbb98f28167ee8a69e5135c69fb66cf41da87d0e0b4dec15f2fb00dcdfb09",
+      "docs/architecture/storage.md": "1c178a3ce312af9ec930fe8d7a71f973de3e8e4a22a06b66ad6bdaee864a389b",
+      "docs/decisions/0558-anvil-region-input-and-catalog-failures.md": "6f6fcd2ebe7d4473749804f6a0409713706a2a5894d7e8d61967033f2097c340"
+    }
+  },
+  "resources": {
+    "shared_build_before_kib": 15696104,
+    "free_before_kib": 218400000,
+    "compiler_jobs": 2,
+    "shared_build_after_kib": 15731912,
+    "free_after_kib": 213600000,
+    "note": "One shared runner and existing Debug/ASan cache. No separate checkout, cache, download or persistent test world."
+  },
+  "final_tests": {
+    "passed": 80,
+    "failed": 0,
+    "skipped": 0,
+    "address_sanitizer": true,
+    "sources_unchanged": true
+  },
+  "verification_scope": "Current working tree; unrelated edits were preserved. No clean-HEAD, Release, hosted-UI or GPU performance claim.",
+  "required_commit_check": "Repository pre-commit hook runs ./dev check --quick; the commit must be accepted by the hook.",
+  "log": "measurements/anvil-region-boundaries-2026-11-11.log",
+  "log_sha256": "f0e6bf2e96be590f8d8175ee7459e3660a84af8017242988403b42af1b13dba9"
+}

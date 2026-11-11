@@ -1,0 +1,428 @@
+diff --git a/Modules/Engine/FileIO/AGENTS.md b/Modules/Engine/FileIO/AGENTS.md
+index ffe20cf6..b80a7dc7 100644
+--- a/Modules/Engine/FileIO/AGENTS.md
++++ b/Modules/Engine/FileIO/AGENTS.md
+@@ -3 +3,3 @@
+-BoundedFile и DurableFile.digest открывают обычный файл через внутренний FileInput.
++BoundedFile, DurableFile.digest и выборочное чтение Anvil открывают обычный файл
++через общий FileInput. Он возвращает handle, размер и время изменения одного
++открытого дескриптора; закрытие принадлежит вызывающему владельцу.
+diff --git a/Modules/Engine/FileIO/Sources/BoundedFile.swift b/Modules/Engine/FileIO/Sources/BoundedFile.swift
+index 8681e449..78c5d284 100644
+--- a/Modules/Engine/FileIO/Sources/BoundedFile.swift
++++ b/Modules/Engine/FileIO/Sources/BoundedFile.swift
+@@ -15 +15 @@ package enum BoundedFile {
+-        let (handle, size) = try FileInput.open(file)
++        let (handle, size, _) = try FileInput.open(file)
+diff --git a/Modules/Engine/FileIO/Sources/FileInput.swift b/Modules/Engine/FileIO/Sources/FileInput.swift
+index c3a51d0d..d887e965 100644
+--- a/Modules/Engine/FileIO/Sources/FileInput.swift
++++ b/Modules/Engine/FileIO/Sources/FileInput.swift
+@@ -5,2 +5,2 @@ import WorldModel
+-enum FileInput {
+-    static func open(_ file: URL) throws -> (handle: FileHandle, size: Int64) {
++package enum FileInput {
++    package static func open(_ file: URL) throws -> (handle: FileHandle, size: Int64, modified: TimeInterval) {
+@@ -20 +20,2 @@ enum FileInput {
+-            return (FileHandle(fileDescriptor: descriptor, closeOnDealloc: true), info.st_size)
++            let modified = TimeInterval(info.st_mtimespec.tv_sec) + TimeInterval(info.st_mtimespec.tv_nsec) / 1_000_000_000
++            return (FileHandle(fileDescriptor: descriptor, closeOnDealloc: true), info.st_size, modified)
+diff --git a/Modules/Engine/Streaming/AGENTS.md b/Modules/Engine/Streaming/AGENTS.md
+index 658a892d..b4c574ef 100644
+--- a/Modules/Engine/Streaming/AGENTS.md
++++ b/Modules/Engine/Streaming/AGENTS.md
+@@ -6,0 +7,3 @@ MapRasterCache и MapHistoryCache хранят и инвалидируют та
++Отказ чтения региона не кэшируется как отсутствующая колонка или готовый mapCatalog;
++после исправления источника тот же WorldStore допускает повтор. Отмена задачи каталога
++передаётся в файловый обход через runCancellable, поколения по-прежнему защищают публикацию.
+diff --git a/Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift b/Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift
+index fd6f7db5..6319009c 100644
+--- a/Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift
++++ b/Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift
+@@ -509 +509 @@ extension WorldStore {
+-            task = Task { try await io.run { try reader.mapCatalog() } }
++            task = Task { try await io.runCancellable { check in try reader.mapCatalog(check: check) } }
+diff --git a/Modules/Engine/Streaming/Tests/MalformedWorldDataTests.swift b/Modules/Engine/Streaming/Tests/MalformedWorldDataTests.swift
+index c66a0361..28c0acf3 100644
+--- a/Modules/Engine/Streaming/Tests/MalformedWorldDataTests.swift
++++ b/Modules/Engine/Streaming/Tests/MalformedWorldDataTests.swift
+@@ -8,0 +9,35 @@ final class MalformedWorldDataTests: XCTestCase {
++    func testRegionFailuresRemainRetryableWithoutCachingMissingColumnsOrAnIncompleteCatalog() async throws {
++        for brokenLink in [true, false] {
++            let fixture = try SaveWorldFixture()
++            defer { fixture.remove() }
++            let file = fixture.world.appendingPathComponent("region/r.0.0.mca")
++            let original = try Data(contentsOf: file)
++            if brokenLink {
++                try FileManager.default.removeItem(at: file)
++                try FileManager.default.createSymbolicLink(at: file, withDestinationURL: fixture.world.appendingPathComponent("missing"))
++            } else {
++                try Data(repeating: 7, count: 4096).write(to: file)
++            }
++            let store = WorldStore(world: fixture.world)
++            for _ in 0..<2 {
++                do {
++                    _ = try await store.documentSource(SaveWorldFixture.first)
++                    XCTFail("Unreadable region became missing terrain")
++                } catch { XCTAssertTrue(error.localizedDescription.contains("r.0.0.mca")) }
++                do {
++                    _ = try await store.mapCatalog()
++                    XCTFail("Unreadable region became a completed catalog")
++                } catch { XCTAssertTrue(error.localizedDescription.contains("r.0.0.mca")) }
++                let healthy = try await store.read(SaveWorldFixture.second)
++                XCTAssertEqual(healthy?.sections[0]?.state(1, 1, 1).name, "minecraft:stone")
++            }
++            try FileManager.default.removeItem(at: file)
++            try original.write(to: file)
++            let repaired = try await store.documentSource(SaveWorldFixture.first)
++            XCTAssertEqual(repaired?.column.sections[0]?.state(1, 1, 1).name, "minecraft:stone")
++            let catalog = try await store.mapCatalog()
++            XCTAssertEqual(Set(catalog.keys), [SaveWorldFixture.first, SaveWorldFixture.second, SaveWorldFixture.neighbor])
++            XCTAssertEqual(try Data(contentsOf: file), original)
++        }
++    }
++
+diff --git a/Modules/Engine/WorldFiles/AGENTS.md b/Modules/Engine/WorldFiles/AGENTS.md
+index 9ee811df..0ac03a84 100644
+--- a/Modules/Engine/WorldFiles/AGENTS.md
++++ b/Modules/Engine/WorldFiles/AGENTS.md
+@@ -5,0 +6,5 @@ AnvilReader.documentDigest(terrain:entities:) задаёт одну версию
++AnvilReader и подготовка AnvilWriter отличают отсутствие региона от ошибки открытия;
++оборванная ссылка и отказ доступа не создают пустой исходник. AnvilRegion читает
++общий заголовок 8 KiB для columns и mapCatalog; ненулевой усечённый файл даёт ошибку,
++нулевой остаётся пустым. Версия локального каталога использует размер/mtime того же
++открытого файла; check прерывает обход регионов и записей без чтения chunk payload.
+diff --git a/Modules/Engine/WorldFiles/Sources/AnvilReader.swift b/Modules/Engine/WorldFiles/Sources/AnvilReader.swift
+index f7ad1534..7baeb621 100644
+--- a/Modules/Engine/WorldFiles/Sources/AnvilReader.swift
++++ b/Modules/Engine/WorldFiles/Sources/AnvilReader.swift
+@@ -27,2 +27,3 @@ package struct AnvilReader: Sendable {
+-        guard FileManager.default.fileExists(atPath: path.path) else { return nil }
+-        let file = try FileHandle(forReadingFrom: path)
++        let input: (handle: FileHandle, size: Int64, modified: TimeInterval)
++        do { input = try FileInput.open(path) } catch CocoaError.fileReadNoSuchFile { return nil }
++        let file = input.handle
+@@ -30 +31 @@ package struct AnvilReader: Sendable {
+-        let fileSize = try file.seekToEnd()
++        let fileSize = input.size
+@@ -41 +42 @@ package struct AnvilReader: Sendable {
+-        guard sector >= 2, count > 0, UInt64(sector * 4096 + 5) <= fileSize else { throw WorldError.invalid("Invalid region sector") }
++        guard sector >= 2, count > 0, Int64(sector * 4096 + 5) <= fileSize else { throw WorldError.invalid("Invalid region sector") }
+@@ -46 +47 @@ package struct AnvilReader: Sendable {
+-        guard size >= 1, size <= count * 4096 - 4, UInt64(sector * 4096 + 4 + size) <= fileSize else { throw WorldError.invalid("Invalid chunk length") }
++        guard size >= 1, size <= count * 4096 - 4, Int64(sector * 4096 + 4 + size) <= fileSize else { throw WorldError.invalid("Invalid chunk length") }
+diff --git a/Modules/Engine/WorldFiles/Sources/AnvilRegion.swift b/Modules/Engine/WorldFiles/Sources/AnvilRegion.swift
+index 7465ccc8..1c7df04a 100644
+--- a/Modules/Engine/WorldFiles/Sources/AnvilRegion.swift
++++ b/Modules/Engine/WorldFiles/Sources/AnvilRegion.swift
+@@ -0,0 +1 @@
++import FileIO
+@@ -9,9 +10 @@ package struct AnvilRegion: Sendable {
+-        try check()
+-        let handle = try FileHandle(forReadingFrom: file)
+-        defer { try? handle.close() }
+-        let size = try handle.seekToEnd()
+-        if size == 0 { return [] }
+-        guard size >= 8192 else { throw WorldError.invalid("Truncated region header") }
+-        try handle.seek(toOffset: 0)
+-        let header = try handle.read(upToCount: 4096) ?? Data()
+-        guard header.count == 4096 else { throw WorldError.invalid("Truncated region header") }
++        guard let header = try header(check: check)?.data else { return [] }
+@@ -26,0 +20,12 @@ package struct AnvilRegion: Sendable {
++
++    func header(check: () throws -> Void) throws -> (data: Data, size: Int64, modified: TimeInterval)? {
++        try check()
++        let (handle, size, modified) = try FileInput.open(file)
++        defer { try? handle.close() }
++        if size == 0 { return nil }
++        guard size >= 8192 else { throw WorldError.invalid("Truncated region header: \(file.lastPathComponent)") }
++        try check()
++        let data = try handle.read(upToCount: 8192) ?? Data()
++        guard data.count == 8192 else { throw WorldError.invalid("Truncated region header: \(file.lastPathComponent)") }
++        return (data, size, modified)
++    }
+diff --git a/Modules/Engine/WorldFiles/Sources/AnvilWriter.swift b/Modules/Engine/WorldFiles/Sources/AnvilWriter.swift
+index 13eae516..01113453 100644
+--- a/Modules/Engine/WorldFiles/Sources/AnvilWriter.swift
++++ b/Modules/Engine/WorldFiles/Sources/AnvilWriter.swift
+@@ -111,3 +111,9 @@ package enum AnvilWriter {
+-            let exists = FileManager.default.fileExists(atPath: file.path)
+-            var data = try exists ? BoundedFile.read(file, limit: 512 << 20, reason: "Invalid region export size") : Data(repeating: 0, count: 8192)
+-            let expected = exists ? Data(SHA256.hash(data: data)) : nil
++            var data: Data
++            let expected: Data?
++            do {
++                data = try BoundedFile.read(file, limit: 512 << 20, reason: "Invalid region export size")
++                expected = Data(SHA256.hash(data: data))
++            } catch CocoaError.fileReadNoSuchFile {
++                data = Data()
++                expected = nil
++            }
+diff --git a/Modules/Engine/WorldFiles/Sources/MapCatalog.swift b/Modules/Engine/WorldFiles/Sources/MapCatalog.swift
+index e9084e6b..b2bab311 100644
+--- a/Modules/Engine/WorldFiles/Sources/MapCatalog.swift
++++ b/Modules/Engine/WorldFiles/Sources/MapCatalog.swift
+@@ -2 +1,0 @@ import Foundation
+-import Voxel
+@@ -6,2 +5 @@ extension AnvilReader {
+-    package func mapCatalog() throws -> [ColumnAddress: Data] {
+-        let files = try FileManager.default.contentsOfDirectory(at: regions, includingPropertiesForKeys: [.fileSizeKey, .contentModificationDateKey])
++    package func mapCatalog(check: () throws -> Void = {}) throws -> [ColumnAddress: Data] {
+@@ -9,20 +7,8 @@ extension AnvilReader {
+-        for url in files where url.pathExtension == "mca" {
+-            let parts = url.deletingPathExtension().lastPathComponent.split(separator: ".")
+-            guard parts.count == 3, parts[0] == "r", let rx = Int(parts[1]), let rz = Int(parts[2]),
+-                (-59_999...59_999).contains(rx), (-59_999...59_999).contains(rz)
+-            else { continue }
+-            let attributes = try url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+-            let stamp = Data("\(attributes.fileSize ?? 0):\(attributes.contentModificationDate?.timeIntervalSince1970 ?? 0)".utf8)
+-            let file = try FileHandle(forReadingFrom: url)
+-            let header: Data
+-            do {
+-                header = try file.read(upToCount: 8192) ?? Data()
+-                try file.close()
+-            } catch {
+-                try? file.close()
+-                throw error
+-            }
+-            guard header.count == 8192 else { continue }
+-            for i in 0..<1024 where header[i * 4..<i * 4 + 4].contains(where: { $0 != 0 }) {
+-                result[ColumnAddress(x: rx * 32 + i % 32, z: rz * 32 + i / 32)] =
+-                    stamp + header.subdata(in: i * 4..<i * 4 + 4) + header.subdata(in: 4096 + i * 4..<4100 + i * 4)
++        for region in try regionFiles(check: check) {
++            guard let header = try region.header(check: check) else { continue }
++            let stamp = Data("\(header.size):\(header.modified)".utf8)
++            for i in 0..<1024 {
++                if i & 255 == 0 { try check() }
++                guard header.data[i * 4..<i * 4 + 4].contains(where: { $0 != 0 }) else { continue }
++                result[ColumnAddress(x: region.address.x * 32 + i % 32, z: region.address.z * 32 + i / 32)] =
++                    stamp + header.data.subdata(in: i * 4..<i * 4 + 4) + header.data.subdata(in: 4096 + i * 4..<4100 + i * 4)
+diff --git a/docs/architecture/storage.md b/docs/architecture/storage.md
+index dab9795b..42721cdc 100644
+--- a/docs/architecture/storage.md
++++ b/docs/architecture/storage.md
+@@ -23,0 +24,7 @@ FileInput проверяет обычный файл по открытому д
++Выборочное чтение Anvil и подготовка Save также открывают `.mca` через FileInput;
++ошибка не подменяется отсутствием по fileExists. AnvilRegion владеет чтением
++заголовка 8 KiB для перечисления колонок и локального каталога карты. Нулевой файл
++остаётся пустым, ненулевой усечённый заголовок даёт отказ с именем региона.
++Размер, mtime и байты версии каталога относятся к одному открытому файлу;
++последующая замена имени не переключает этот вход. Отмена WorkPool прерывает
++обход регионов/записей, ошибка не сохраняет частичный каталог как готовый.
+diff --git a/Modules/Engine/WorldFiles/Tests/RegionInputTests.swift b/Modules/Engine/WorldFiles/Tests/RegionInputTests.swift
+new file mode 100644
+index 00000000..62e3dfee
+--- /dev/null
++++ b/Modules/Engine/WorldFiles/Tests/RegionInputTests.swift
+@@ -0,0 +1,169 @@
++import Darwin
++import Foundation
++import TestSupport
++import WorldModel
++import XCTest
++
++@testable import WorldFiles
++
++final class RegionInputTests: XCTestCase {
++    func testMissingAndZeroLengthRegionsRemainEmptyAcrossReaders() throws {
++        let world = try folder()
++        defer { try? FileManager.default.removeItem(at: world) }
++        let reader = AnvilReader(world: world)
++        let address = ColumnAddress(x: 0, z: 0)
++        XCTAssertTrue(try reader.mapCatalog().isEmpty)
++        for name in ["region", "entities", "poi"] {
++            XCTAssertNil(try reader.source(address, folder: name))
++            let directory = world.appendingPathComponent(name)
++            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
++            let file = directory.appendingPathComponent("r.0.0.mca")
++            try Data().write(to: file)
++            XCTAssertNil(try reader.source(address, folder: name))
++            XCTAssertEqual(try Data(contentsOf: file), Data())
++        }
++        XCTAssertTrue(try reader.mapCatalog().isEmpty)
++        XCTAssertTrue(try XCTUnwrap(reader.regionFiles().first).columns().isEmpty)
++        XCTAssertThrowsError(try reader.mapCatalog(check: { throw CancellationError() })) { XCTAssertTrue($0 is CancellationError) }
++    }
++
++    func testBrokenRegionLinksRefuseReadingCatalogsAndSavePreparation() throws {
++        let world = try folder()
++        defer { try? FileManager.default.removeItem(at: world) }
++        let reader = AnvilReader(world: world)
++        let address = ColumnAddress(x: 0, z: 0)
++        for name in ["region", "entities", "poi"] {
++            let directory = world.appendingPathComponent(name)
++            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
++            let file = directory.appendingPathComponent("r.0.0.mca")
++            let missing = directory.appendingPathComponent("missing")
++            try FileManager.default.createSymbolicLink(at: file, withDestinationURL: missing)
++            XCTAssertThrowsError(try reader.source(address, folder: name)) { XCTAssertTrue($0.localizedDescription.contains("r.0.0.mca")) }
++            XCTAssertThrowsError(try AnvilWriter.prepare([address: Data([10, 0, 0, 0])], to: directory))
++            XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: file.path), missing.path)
++            XCTAssertFalse(FileManager.default.fileExists(atPath: missing.path))
++            XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path), ["r.0.0.mca"])
++        }
++        XCTAssertThrowsError(try reader.mapCatalog()) { XCTAssertTrue($0.localizedDescription.contains("r.0.0.mca")) }
++        XCTAssertThrowsError(try XCTUnwrap(reader.regionFiles().first).columns())
++    }
++
++    func testUnreadableRegionDirectoryDoesNotBecomeMissingInput() throws {
++        if geteuid() == 0 { throw XCTSkip("Root bypasses the fixture's directory permissions") }
++        let world = try makeTestWorld()
++        defer { try? FileManager.default.removeItem(at: world) }
++        let directory = world.appendingPathComponent("region")
++        let file = directory.appendingPathComponent("r.0.0.mca")
++        let original = try Data(contentsOf: file)
++        let reader = AnvilReader(world: world)
++        let region = try XCTUnwrap(reader.regionFiles().first)
++        let address = ColumnAddress(x: 0, z: 0)
++        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: directory.path)
++        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory.path) }
++        XCTAssertThrowsError(try reader.source(address)) { XCTAssertEqual(($0 as? CocoaError)?.code, .fileReadNoPermission) }
++        XCTAssertThrowsError(try reader.mapCatalog()) { XCTAssertEqual(($0 as? CocoaError)?.code, .fileReadNoPermission) }
++        XCTAssertThrowsError(try region.columns()) { XCTAssertEqual(($0 as? CocoaError)?.code, .fileReadNoPermission) }
++        XCTAssertThrowsError(try AnvilWriter.prepare([address: Data([10, 0, 0, 0])], to: directory)) {
++            XCTAssertEqual(($0 as? CocoaError)?.code, .fileReadNoPermission)
++        }
++        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory.path)
++        XCTAssertEqual(try Data(contentsOf: file), original)
++    }
++
++    func testTruncatedRegionsRefuseCatalogsAndSaveWithoutChangingBytes() throws {
++        let world = try makeTestWorld()
++        defer { try? FileManager.default.removeItem(at: world) }
++        let reader = AnvilReader(world: world)
++        let region = try XCTUnwrap(reader.regionFiles().first)
++        let directory = world.appendingPathComponent("region")
++        for size in [1, 4096, 8191] {
++            let bytes = Data(repeating: 7, count: size)
++            try bytes.write(to: region.file)
++            XCTAssertThrowsError(try reader.source(.init(x: 0, z: 0)))
++            XCTAssertThrowsError(try reader.mapCatalog()) {
++                XCTAssertTrue($0.localizedDescription.contains("Truncated region header"))
++                XCTAssertTrue($0.localizedDescription.contains("r.0.0.mca"))
++            }
++            XCTAssertThrowsError(try region.columns())
++            XCTAssertThrowsError(try AnvilWriter.prepare([.init(x: 0, z: 0): Data([10, 0, 0, 0])], to: directory))
++            XCTAssertEqual(try Data(contentsOf: region.file), bytes)
++        }
++    }
++
++    func testDirectoriesAndPipesCannotBecomeEmptyRegions() throws {
++        for kind in ["directory", "pipe"] {
++            let world = try folder()
++            defer { try? FileManager.default.removeItem(at: world) }
++            let directory = world.appendingPathComponent("region")
++            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
++            let file = directory.appendingPathComponent("r.0.0.mca")
++            let writer: FileHandle?
++            if kind == "directory" {
++                try FileManager.default.createDirectory(at: file, withIntermediateDirectories: false)
++                writer = nil
++            } else {
++                XCTAssertEqual(mkfifo(file.path, 0o600), 0)
++                let descriptor = open(file.path, O_RDWR | O_NONBLOCK)
++                guard descriptor >= 0 else { return XCTFail("Unable to open fixture pipe") }
++                writer = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
++                try writer?.write(contentsOf: Data(repeating: 0, count: 8192))
++            }
++            defer { try? writer?.close() }
++            let reader = AnvilReader(world: world)
++            XCTAssertThrowsError(try reader.source(.init(x: 0, z: 0))) { XCTAssertTrue($0.localizedDescription.contains("Not a regular file")) }
++            XCTAssertThrowsError(try reader.mapCatalog()) { XCTAssertTrue($0.localizedDescription.contains("Not a regular file")) }
++            XCTAssertThrowsError(try XCTUnwrap(reader.regionFiles().first).columns()) {
++                XCTAssertTrue($0.localizedDescription.contains("Not a regular file"))
++            }
++            XCTAssertThrowsError(try AnvilWriter.prepare([.init(x: 0, z: 0): Data([10, 0, 0, 0])], to: directory)) {
++                XCTAssertTrue($0.localizedDescription.contains("Not a regular file"))
++            }
++        }
++    }
++
++    func testWorkingRegionLinkKeepsPayloadAndCatalogVersion() throws {
++        let world = try makeTestWorld()
++        defer { try? FileManager.default.removeItem(at: world) }
++        let reader = AnvilReader(world: world)
++        let file = world.appendingPathComponent("region/r.0.0.mca")
++        let target = world.appendingPathComponent("original-region")
++        let bytes = try Data(contentsOf: file)
++        let source = try XCTUnwrap(reader.source(.init(x: 0, z: 0)))
++        let catalog = try reader.mapCatalog()
++        try FileManager.default.moveItem(at: file, to: target)
++        try FileManager.default.createSymbolicLink(at: file, withDestinationURL: target)
++        XCTAssertEqual(try reader.source(.init(x: 0, z: 0))?.digest, source.digest)
++        XCTAssertEqual(try reader.mapCatalog(), catalog)
++        XCTAssertEqual(try Data(contentsOf: target), bytes)
++        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: file.path), target.path)
++    }
++
++    func testHeaderBytesAndVersionBelongToTheOpenedFileAfterPathReplacement() throws {
++        let world = try makeTestWorld()
++        defer { try? FileManager.default.removeItem(at: world) }
++        let region = try XCTUnwrap(AnvilReader(world: world).regionFiles().first)
++        let original = try Data(contentsOf: region.file)
++        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSince1970: 1234)], ofItemAtPath: region.file.path)
++        let replacement = world.appendingPathComponent("replacement")
++        let bytes = Data(repeating: 0, count: 16384)
++        try bytes.write(to: replacement)
++        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSince1970: 5678)], ofItemAtPath: replacement.path)
++        var checks = 0
++        let header = try XCTUnwrap(
++            region.header {
++                checks += 1
++                if checks == 2 { XCTAssertEqual(rename(replacement.path, region.file.path), 0) }
++            })
++        XCTAssertEqual(header.data, original.prefix(8192))
++        XCTAssertEqual(header.size, Int64(original.count))
++        XCTAssertEqual(header.modified, 1234)
++        XCTAssertEqual(try Data(contentsOf: region.file), bytes)
++        XCTAssertEqual(checks, 2)
++    }
++
++    private func folder() throws -> URL {
++        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
++        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
++        return folder
++    }
++}
+diff --git a/docs/decisions/0558-anvil-region-input-and-catalog-failures.md b/docs/decisions/0558-anvil-region-input-and-catalog-failures.md
+new file mode 100644
+index 00000000..471fa3ed
+--- /dev/null
++++ b/docs/decisions/0558-anvil-region-input-and-catalog-failures.md
+@@ -0,0 +1,36 @@
++# 0558. Повреждённый регион не становится отсутствующим
++
++Статус: реализовано; проверка — в [отчёте](../../measurements/anvil-region-boundaries-2026-11-11.json).
++
++11.11.2026. Продолжение модернизации 0555 выявило оставшийся отдельный путь `.mca`.
++AnvilReader проверял fileExists перед открытием: оборванная ссылка или недоступный
++родитель могли стать отсутствующей колонкой. AnvilWriter по такой же проверке
++начинал готовить новый регион. mapCatalog молча пропускал заголовок короче 8 KiB
++и мог сохранить неполный индекс как готовый. Размер/mtime читались отдельно по
++имени, а адреса регионов проверялись повторно.
++
++FileInput теперь доступен владельцам локального пакета и возвращает handle,
++размер и mtime одного открытого обычного файла. Это расширяет внутреннюю область
++0555 без нового модуля, кэша или файлового исполнителя. Читатель и подготовка
++writer обрабатывают только подтверждённое отсутствие; остальные причины видны.
++Закрытие дескриптора остаётся явным у вызывающего кода.
++
++AnvilRegion читает единый заголовок для columns и mapCatalog. Нулевой `.mca`
++остаётся пустым по прежнему контракту; ненулевой усечённый заголовок отклоняется.
++Каталог использует существующий regionFiles для имён/координат и данные открытого
++дескриптора для версии. Отсутствующая папка region даёт пустой каталог, как при
++перечислении регионов; сломанный файл внутри неё не скрывается.
++Общий заголовок занимает 8 KiB; payload для каталога не читается. Ранее columns
++читал только таблицу locations 4 KiB, проверяя наличие полного заголовка по размеру.
++
++WorldStore передаёт check из runCancellable в обход каталога. Отмена прекращает
++дальнейшее чтение, а прежнее поколение по-прежнему отклоняет запоздалую публикацию.
++Ошибка не кэширует nil-колонку или частичный каталог; исправленный источник можно
++прочитать повторно в том же store. Исправный другой регион остаётся доступным.
++
++Проверки охватывают три папки region/entities/poi, отсутствие и нулевой файл,
++1/4096/8191 байт заголовка, рабочие/оборванные ссылки, права родительского каталога,
++каталог/FIFO вместо файла, замену имени после открытия и отмену. Сохранность байтов,
++ранний отказ подготовки Save и восстановление WorldStore проверяются отдельно.
++Порядок Save, receipts, игровые схемы и renderer не меняются. Это не атомарный
++снимок мира при записи Minecraft и не измерение FPS или общего RSS.

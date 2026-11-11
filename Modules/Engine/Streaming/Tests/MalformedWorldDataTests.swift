@@ -6,6 +6,41 @@ import WorldModel
 import XCTest
 
 final class MalformedWorldDataTests: XCTestCase {
+    func testRegionFailuresRemainRetryableWithoutCachingMissingColumnsOrAnIncompleteCatalog() async throws {
+        for brokenLink in [true, false] {
+            let fixture = try SaveWorldFixture()
+            defer { fixture.remove() }
+            let file = fixture.world.appendingPathComponent("region/r.0.0.mca")
+            let original = try Data(contentsOf: file)
+            if brokenLink {
+                try FileManager.default.removeItem(at: file)
+                try FileManager.default.createSymbolicLink(at: file, withDestinationURL: fixture.world.appendingPathComponent("missing"))
+            } else {
+                try Data(repeating: 7, count: 4096).write(to: file)
+            }
+            let store = WorldStore(world: fixture.world)
+            for _ in 0..<2 {
+                do {
+                    _ = try await store.documentSource(SaveWorldFixture.first)
+                    XCTFail("Unreadable region became missing terrain")
+                } catch { XCTAssertTrue(error.localizedDescription.contains("r.0.0.mca")) }
+                do {
+                    _ = try await store.mapCatalog()
+                    XCTFail("Unreadable region became a completed catalog")
+                } catch { XCTAssertTrue(error.localizedDescription.contains("r.0.0.mca")) }
+                let healthy = try await store.read(SaveWorldFixture.second)
+                XCTAssertEqual(healthy?.sections[0]?.state(1, 1, 1).name, "minecraft:stone")
+            }
+            try FileManager.default.removeItem(at: file)
+            try original.write(to: file)
+            let repaired = try await store.documentSource(SaveWorldFixture.first)
+            XCTAssertEqual(repaired?.column.sections[0]?.state(1, 1, 1).name, "minecraft:stone")
+            let catalog = try await store.mapCatalog()
+            XCTAssertEqual(Set(catalog.keys), [SaveWorldFixture.first, SaveWorldFixture.second, SaveWorldFixture.neighbor])
+            XCTAssertEqual(try Data(contentsOf: file), original)
+        }
+    }
+
     private enum Fault: CaseIterable {
         case nonFinitePosition, missingEntityID, tooManyEntities, deepPassengers, duplicateBlockEntity, foreignBlockEntity, fractionalBlockEntity
         case mismatchedEntityChunk, unknownCompression, truncatedChunk, incompleteStatus

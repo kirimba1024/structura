@@ -12,7 +12,7 @@ package enum BoundedFile {
     ) throws -> Data {
         guard limit >= 0, limit < Int.max else { throw WorldError.invalid("Invalid file read limit") }
         try check()
-        let (handle, size) = try FileInput.open(file)
+        let (handle, size, _) = try FileInput.open(file)
         defer { try? handle.close() }
         guard size <= Int64(limit) else { throw WorldError.invalid(reason) }
         var result = Data()

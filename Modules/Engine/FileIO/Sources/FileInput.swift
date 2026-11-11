@@ -2,8 +2,8 @@ import Darwin
 import Foundation
 import WorldModel
 
-enum FileInput {
-    static func open(_ file: URL) throws -> (handle: FileHandle, size: Int64) {
+package enum FileInput {
+    package static func open(_ file: URL) throws -> (handle: FileHandle, size: Int64, modified: TimeInterval) {
         let descriptor = Darwin.open(file.path, O_RDONLY | O_NONBLOCK | O_CLOEXEC)
         guard descriptor >= 0 else {
             let code = errno
@@ -17,7 +17,8 @@ enum FileInput {
             var info = stat()
             guard fstat(descriptor, &info) == 0 else { throw error(file, code: errno) }
             guard info.st_mode & UInt16(S_IFMT) == UInt16(S_IFREG) else { throw WorldError.invalid("Not a regular file: \(file.lastPathComponent)") }
-            return (FileHandle(fileDescriptor: descriptor, closeOnDealloc: true), info.st_size)
+            let modified = TimeInterval(info.st_mtimespec.tv_sec) + TimeInterval(info.st_mtimespec.tv_nsec) / 1_000_000_000
+            return (FileHandle(fileDescriptor: descriptor, closeOnDealloc: true), info.st_size, modified)
         } catch {
             close(descriptor)
             throw error

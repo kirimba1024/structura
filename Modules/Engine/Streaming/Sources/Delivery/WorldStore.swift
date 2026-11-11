@@ -506,7 +506,7 @@ extension WorldStore {
         } else {
             let reader = reader
             let io = io
-            task = Task { try await io.run { try reader.mapCatalog() } }
+            task = Task { try await io.runCancellable { check in try reader.mapCatalog(check: check) } }
             catalogTask = task
         }
         defer { if generation == catalogGeneration { catalogTask = nil } }
