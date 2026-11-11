@@ -1103,7 +1103,8 @@ SHA-256 манифеста 18 исходников, связанных ссыл�
 
 11.11.2026, по просьбе сохранить советы об упрощении и строгости проекта в плане.
 Два конечных блока внутри CLEAN03/maint:M1/M3; AUD11-33 выполнен по
-[0556](../decisions/0556-typed-open-failures-and-file-operation-state.md), AUD11-34 открыт.
+[0556](../decisions/0556-typed-open-failures-and-file-operation-state.md), AUD11-34 — по
+[0557](../decisions/0557-opening-request-owns-its-state.md).
 Порядок: открытые отказы данных и ввода → 33 → 34. Размер файлов и число типов
 не являются критериями готовности; горячие циклы и Metal в эти блоки не входят.
 
@@ -1129,7 +1130,7 @@ SHA-256 манифеста 18 исходников, связанных ссыл�
 файловой операции; [снимки и границы](../../measurements/maintainable-errors-file-operations-2026-11-11.json).
 Ниже — исходное наблюдение и условия блока; состояние Open/Retry/Cancel остаётся в AUD11-34.
 
-[DocumentOpenFailure](../../Modules/Shell/Sources/App/DocumentSession.swift)
+[DocumentOpenFailure](../../Modules/Shell/Sources/App/DocumentOpenRequest.swift)
 выбирает пояснение по точному тексту WorldError.invalid и префиксу
 `Truncated binary data`. Эти причины создаются в
 [NBTReader](../../Modules/Engine/Formats/Sources/NBTReader.swift),
@@ -1153,6 +1154,12 @@ UserConvenienceTests и OpeningTests по затронутым случаям; �
 исходной причины в Issues. UI остаётся английским, новая поддержка форматов не добавляется.
 
 ### AUD11-34 — согласованное состояние Open/Retry/Cancel / Shell
+
+Закрыто 11.11 по [0557](../decisions/0557-opening-request-owns-its-state.md):
+DocumentOpenRequest хранит состояние и задачи своего открытия; общий generation
+остаётся у сеанса. 27 целевых Debug/ASan-проверок прошли, 9 повторены после финального
+уточнения времени жизни. [Охват и границы](../../measurements/opening-request-state-2026-11-11.json).
+Ниже — исходное наблюдение и условия блока.
 
 В [DocumentSession](../../Modules/Shell/Sources/App/DocumentSession.swift)
 openingStage, openingName, openingFailure, opening/retryingOpening и поколение

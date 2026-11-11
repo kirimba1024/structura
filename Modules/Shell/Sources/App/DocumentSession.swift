@@ -56,45 +56,6 @@ struct TerrainRequestGate {
     }
 }
 
-struct DocumentOpenFailure {
-    let id = UUID()
-    let name: String
-    let message: String
-    let details: String
-    let retry: @MainActor () -> Void
-
-    init(name: String, error: Error, retry: @escaping @MainActor () -> Void) {
-        self.name = name
-        self.details = error.localizedDescription
-        self.retry = retry
-        if let error = error as? CocoaError {
-            switch error.code {
-            case .fileNoSuchFile, .fileReadNoSuchFile:
-                message = "This file or folder is no longer available. Choose its current location."
-            case .fileReadNoPermission:
-                message = "Structura cannot read this file or folder. Check its permissions, then choose it again."
-            case .fileReadCorruptFile:
-                message = "This file is incomplete or damaged. Try another copy."
-            default: message = details
-            }
-        } else if let error = error as? WorldError {
-            switch error {
-            case .notGenerated:
-                message = "The starting area has not finished generating. Open it in Minecraft, let it finish, then try again."
-            case .invalidNBTRoot:
-                message = "This file does not contain readable Minecraft data. Check its format or choose another copy."
-            case .unsupportedStructureFormat:
-                message = "This file is not a supported Minecraft structure. Check its format or choose another file."
-            case .truncatedBinaryData, .trailingNBTBytes:
-                message = "The Minecraft data in this file is incomplete or damaged. Try another copy."
-            case .invalid(let reason): message = reason
-            }
-        } else {
-            message = details
-        }
-    }
-}
-
 @Observable @MainActor final class DocumentSession {
     private(set) var editing: EditingSession? {
         didSet {
@@ -131,11 +92,12 @@ struct DocumentOpenFailure {
     var title: String { documentName.map { $0 + " — Structura" } ?? "Structura" }
     var status = "Open a world or structure"
     let dataWork = DataEditorWork()
-    private(set) var openingStage: String?
-    private(set) var openingName = ""
-    private(set) var openingFailure: DocumentOpenFailure?
+    private var opening: DocumentOpenRequest?
+    var openingStage: String? { opening?.stage }
+    var openingName: String { opening?.name ?? "" }
+    var openingFailure: DocumentOpenFailure? { opening?.failure }
     private(set) var terrainLoading: LoadingProgress?
-    private(set) var loading: LoadingProgress?
+    var loading: LoadingProgress? { opening?.loading }
     private(set) var destination = WorkspaceDestination.scene
     var replacementShown = false {
         didSet {
@@ -258,12 +220,10 @@ struct DocumentOpenFailure {
     var jigsawAssemblyDocument: DocumentSession?
     var isolationCamera: FlightCamera?
     private let cache: TerrainCache?
-    private let setup = WorkPool(name: "World setup", count: 1)
+    private let setup: WorkPool
     private let diagnostics: PerformanceDiagnostics
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var documentGeneration: Int?
-    @ObservationIgnored private var opening: Task<Void, Never>?
-    @ObservationIgnored private var retryingOpening: Task<Void, Never>?
     @ObservationIgnored private var retirement: Task<Void, Never>?
     @ObservationIgnored private var openedAt = 0.0
     @ObservationIgnored private var lastHUD = 0.0
@@ -274,13 +234,15 @@ struct DocumentOpenFailure {
 
     init(
         options: LaunchOptions, preferences: WorkspacePreferences = WorkspacePreferences(), issues: IssueLog? = nil,
-        dialogs: WindowDialogs = WindowDialogs(), players: PlayerSession? = nil, application: AppSession? = nil, role: DocumentRole = .document
+        dialogs: WindowDialogs = WindowDialogs(), players: PlayerSession? = nil, application: AppSession? = nil, role: DocumentRole = .document,
+        setup: WorkPool = WorkPool(name: "World setup", count: 1)
     ) {
         let application = application ?? AppSession(options: options, preferences: preferences, issues: issues)
         self.application = application
         self.role = role
         self.preferences = application.preferences
         self.dialogs = dialogs
+        self.setup = setup
         maps = application.preferences.makeMapSession()
         self.players = players ?? PlayerSession(issues: application.issues)
         diagnostics = PerformanceDiagnostics(issues: application.issues)
@@ -299,14 +261,13 @@ struct DocumentOpenFailure {
     }
 
     func retryOpening() {
-        guard let failure = openingFailure else { return }
-        retryingOpening = Task {
-            guard await confirmClose(), openingFailure?.id == failure.id else { return }
-            failure.retry()
+        opening?.retry { [weak self] in
+            guard let self else { return false }
+            return await confirmClose()
         }
     }
 
-    func dismissOpeningFailure() { openingFailure = nil }
+    func dismissOpeningFailure() { opening?.dismissFailure() }
 
     func toggleSidePanels() {
         guard canNavigateWorkspace, !maps.shown else { return }
@@ -342,22 +303,19 @@ struct DocumentOpenFailure {
         let activity = issues.beginActivity(command: "Open", screen: "Open", revision: editing?.documentRevision)
         let world = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
         clipboard = editing?.clipboard ?? clipboard
-        let previousOpening = opening
-        previousOpening?.cancel()
+        let previousOpening = opening?.cancel()
         if let loading, loading.finish(.cancelled) { issues.loading(loading) }
         generation += 1
         workspaceRevision &+= 1
         let ticket = generation
         let retirement = retirement
-        openingFailure = nil
         terrainLoading = nil
         status = "Reading world and textures…"
         details = ""
         progress = 0
-        openingName = world.lastPathComponent
-        openingStage = "Reading world…"
-        let loading = LoadingProgress(name: openingName, step: LoadingStep(title: "Reading world"))
-        self.loading = loading
+        let request = DocumentOpenRequest(name: world.lastPathComponent)
+        opening = request
+        let loading = request.loading
         terrainErrors = 0
         terrainMessages.removeAll()
         terrainIssues.removeAll()
@@ -369,13 +327,10 @@ struct DocumentOpenFailure {
         let device = device
         let timestamp = openedAt
 
-        opening = Task { [self] in
+        request.start { [self] in
             defer {
                 issues.endActivity(activity)
-                if generation == ticket {
-                    if openingStage != nil { interactionHistory?.rebase() }
-                    openingStage = nil
-                }
+                if generation == ticket, request.stage != nil { interactionHistory?.rebase() }
             }
             var prepared: DocumentWorkspace?
             await previousOpening?.value
@@ -400,8 +355,7 @@ struct DocumentOpenFailure {
                     setup: setup, cache: cache, maps: maps, preferences: preferences, issues: issues, dialogs: dialogs, isolatedWorkspace: isLocalWorkspace,
                     progress: { step in
                         guard self.generation == ticket, !self.closing else { return }
-                        self.openingStage = step.title + "…"
-                        loading.update(step)
+                        request.update(step)
                     },
                     publish: { [weak self] update in
                         guard let self, self.documentGeneration == ticket, !self.closing else { return }
@@ -496,7 +450,7 @@ struct DocumentOpenFailure {
                 }
                 environment.connect(document, colors: materials.biomes)
                 interactionHistory?.rebase()
-                openingStage = nil
+                request.finishPreparation()
                 focusScene?()
                 guard ticket == generation, !Task.isCancelled else { return }
                 for issue in source.openingIssues {
@@ -551,7 +505,7 @@ struct DocumentOpenFailure {
                             input, region: region, paletteIndex: paletteIndex, preparedMaterials: preparedMaterials, newStructure: newStructure,
                             preparedStructure: preparedStructure)
                     })
-                openingFailure = failure
+                request.fail(failure)
                 details = failure.message
                 issues.report("Unable to open \(world.lastPathComponent): \(error.localizedDescription)")
                 if let editing {
@@ -569,7 +523,6 @@ struct DocumentOpenFailure {
         guard openingStage != nil else { return }
         opening?.cancel()
         generation += 1
-        openingStage = nil
         if let loading, loading.finish(.cancelled) { issues.loading(loading) }
         status = "Opening cancelled"
         details = ""
@@ -577,8 +530,8 @@ struct DocumentOpenFailure {
     }
 
     func waitForOpening() async {
-        await retryingOpening?.value
-        await opening?.value
+        await opening?.waitForRetry()
+        await opening?.wait()
     }
 
     private func retireDocument() -> Task<Void, Never> {
@@ -1357,7 +1310,7 @@ struct DocumentOpenFailure {
                 guard await confirmClose(), self.editing === request.editing, !closing else { return }
                 open(request.storage, preparedMaterials: request.editing?.exportMaterials)
                 let ticket = generation
-                await opening?.value
+                await opening?.wait()
                 guard generation == ticket, dimensionID == request.location.dimension, !closing else { return }
                 if let player = request.player {
                     showPlayer(player)
@@ -1520,7 +1473,6 @@ struct DocumentOpenFailure {
         opening?.cancel()
         terrainLoading?.finish(.cancelled)
         if let loading, loading.finish(.cancelled) { issues.loading(loading) }
-        retryingOpening?.cancel()
         workspace?.stopAcceptingChanges()
         scenePlayer.cancelPreparation()
         playerData.cancel()
@@ -1598,7 +1550,7 @@ struct DocumentOpenFailure {
         let current = workspace?.retire(drainRendering: drainRendering)
         if current == nil { await maps.retire().value }
         if !drainRendering { await cache?.stop() }
-        await opening?.value
+        await opening?.wait()
         await retirement?.value
         await current?.value
         await players.waitForSaving()
