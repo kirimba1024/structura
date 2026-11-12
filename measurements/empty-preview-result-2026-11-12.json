@@ -1,0 +1,98 @@
+{
+  "status": "passed",
+  "date": "2026-11-12",
+  "base_head": "a94eef67981aad1997870e2ed1d35d75194c55b1",
+  "source_sha256": "3467f4cd27a8236dc229479f47aa3ebb95e968c458499366040cfa7346533f76",
+  "source_files": {
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "1bfb534d45b5977b90c364d94e5764c1b60d084e133f64d941b20601e6ba2a08",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "63b7e0669f9ce1388b69b6f1bf86776f733526ebf151a9130e5d13f11d7f8b51",
+    "Modules/Shell/Sources/App/EditorCommand.swift": "c3fc34083a47b4f9b3a32a1de3c5217b2b7824bc4b0a0642ca932df1911db972",
+    "Modules/Shell/Tests/ReplacementFormWorkflowTests.swift": "4d40be13efdbed136a2bf7482f49a3c2e0a4292ff2b57582971f609396043f9d",
+    "Modules/Shell/Tests/PreviewCommandFailureTests.swift": "b983b03128cdd1cf00e52c09afc5bad7e5846898d0cee760ecd31c9373bc0b56"
+  },
+  "summary": {
+    "passed_tests": 28,
+    "asan": true,
+    "release": false,
+    "full_matrix": false,
+    "repeated_runs": 0
+  },
+  "scope": [
+    "Prepared no-change previews have a typed previewHasNoChanges state, without previewFailure",
+    "No matching source blocks and same-material replacement stay neutral, preserve preview/settings and block UI/core Apply",
+    "Changing parameters produces a current applicable result and one document action; source file remains unchanged",
+    "Unchanged generic Fill behaves the same with or without texture materials; Cancel clears the state",
+    "A real GPU clear failure remains a failure even when its prepared command contains no changes",
+    "Generation, replacement context, moving-group and cursor placement guard the no-change state",
+    "Prepared preview readiness, cancellation, latest/coalesced inputs and normal command availability remain covered"
+  ],
+  "limits": [
+    "Partial UX11-00; not acceptance of every remaining UI state",
+    "The pre-existing 0572 empty Replace wording and Properties wording remain unstaged; no broad Terrain/clipboard/layout acceptance",
+    "No visible window or tooltip/layout screenshot acceptance"
+  ],
+  "run": {
+    "owner": "Structura dev runner",
+    "command": "test ReplacementFormWorkflowTests PreparedEditWorkflowTests PreviewCommandFailureTests CommandAvailabilityTests --asan",
+    "status": "passed",
+    "pid": 23741,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T144009.992403Z-18a855/debug-asan.xcresult",
+          "-only-testing:StructuraTests/CommandAvailabilityTests",
+          "-only-testing:StructuraTests/PreparedEditWorkflowTests",
+          "-only-testing:StructuraTests/PreviewCommandFailureTests",
+          "-only-testing:StructuraTests/ReplacementFormWorkflowTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261112T144009.992403Z-18a855/tests.log",
+        "storage": {
+          "free_bytes": 211764424704,
+          "build_bytes": 17967640576,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 23751,
+        "seconds": 79.378,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 28,
+          "passedTests": 28,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261112T144009.992403Z-18a855/debug-asan.xcresult"
+      }
+    ],
+    "started_utc": "20261112T144009.992403Z",
+    "source_sha256": "3467f4cd27a8236dc229479f47aa3ebb95e968c458499366040cfa7346533f76",
+    "directory": "<PROJECT>/build/dev/runs/20261112T144009.992403Z-18a855",
+    "head": "a94eef67981aad1997870e2ed1d35d75194c55b1",
+    "sources_unchanged": true,
+    "seconds": 79.903,
+    "exit_code": 0
+  }
+}

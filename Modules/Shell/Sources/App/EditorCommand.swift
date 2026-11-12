@@ -171,6 +171,9 @@ enum EditorCommand: CaseIterable, Hashable {
             return self == .undo ? "There is nothing to undo" : "There is nothing to redo"
         case .apply:
             if editing.replacingPresentedPreview { return "Updating preview. Wait for the current result before applying" }
+            if editing.previewHasNoChanges, !editing.brushModel.strokeActive {
+                return editing.previewDetail.isEmpty ? "No changes to apply" : editing.previewDetail
+            }
             if editing.canApplyPreview && !editing.brushModel.strokeActive { return nil }
             if let reason = editing.previewFailure { return reason }
             if case .quarantineRemoval? = editing.preview { return editing.previewDetail }

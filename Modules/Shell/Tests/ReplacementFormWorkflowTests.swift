@@ -12,6 +12,82 @@ import XCTest
 @MainActor final class ReplacementFormWorkflowTests: XCTestCase {
     private let area = BlockSelection(.init(x: 1, y: 1, z: 1), .init(x: 3, y: 1, z: 1))
 
+    func testNoMatchAndSameMaterialStayNeutralUntilParametersProduceAChange() async throws {
+        for noMatch in [true, false] {
+            try await verifyEmptyReplacement(noMatch: noMatch)
+        }
+    }
+
+    private func verifyEmptyReplacement(noMatch: Bool) async throws {
+        let fixture = try ReplacementTestFixture()
+        defer { fixture.remove() }
+        let original = try Data(contentsOf: fixture.file)
+        let document = try await fixture.document()
+        let editing = configured(document)
+        editing.materialModel.replaceAll = !noMatch
+        editing.materialModel.replaceIdentifier = "minecraft:glass"
+        editing.materialModel.replacement.blockIdentifier = noMatch ? "minecraft:dirt" : "minecraft:stone"
+        editing.proposeReplacement()
+        await editing.previewWork.wait()
+        XCTAssertTrue(editing.isReplacementPreview)
+        XCTAssertTrue(editing.previewHasNoChanges, editing.previewDetail)
+        XCTAssertNil(editing.previewFailure)
+        XCTAssertNil(editing.replacementFailure)
+        XCTAssertNil(editing.projections.failure)
+        XCTAssertFalse(editing.canApplyPreview)
+        XCTAssertTrue(EditorCommand.cancel.enabled(in: editing))
+        XCTAssertEqual(EditorCommand.apply.disabledReason(in: editing), editing.previewDetail)
+        let empty = editing.previewHistoryState
+        EditorCommand.apply.perform(in: editing)
+        editing.apply()
+        await editing.waitForAction()
+        XCTAssertEqual(editing.previewHistoryState, empty)
+        var status = await document.status()
+        XCTAssertFalse(status.isDirty)
+        XCTAssertFalse(status.canUndo)
+        editing.materialModel.replaceAll = true
+        editing.materialModel.replacement.blockIdentifier = "minecraft:dirt"
+        editing.refreshReplacement()
+        XCTAssertFalse(editing.previewHasNoChanges)
+        await editing.previewWork.wait()
+        XCTAssertFalse(editing.previewHasNoChanges)
+        XCTAssertNil(editing.previewFailure)
+        XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
+        XCTAssertTrue(EditorCommand.apply.enabled(in: editing))
+        EditorCommand.apply.perform(in: editing)
+        await editing.waitForAction()
+        status = await document.status()
+        XCTAssertTrue(status.isDirty)
+        let history = await document.history()
+        XCTAssertEqual(history.entries.count, 1)
+        assertBlocks(try await document.readSelection(area), material: "minecraft:dirt")
+        XCTAssertEqual(try Data(contentsOf: fixture.file), original)
+        await editing.finish()
+    }
+
+    func testUnchangedFillHasNoResultWithAndWithoutTextures() async throws {
+        for textures in [true, false] {
+            try await verifyUnchangedFill(textures: textures)
+        }
+    }
+
+    private func verifyUnchangedFill(textures: Bool) async throws {
+        let fixture = try ReplacementTestFixture()
+        defer { fixture.remove() }
+        let document = try await fixture.document()
+        let editing = configured(document)
+        if !textures { editing.exportMaterials = nil }
+        editing.replacePreview(.edit(RegionEdit(selection: area, state: .init(name: "minecraft:stone", properties: [:]))), accepting: nil)
+        await editing.previewWork.wait()
+        XCTAssertTrue(editing.previewHasNoChanges)
+        XCTAssertNil(editing.previewFailure)
+        XCTAssertFalse(EditorCommand.apply.enabled(in: editing))
+        XCTAssertEqual(EditorCommand.apply.disabledReason(in: editing), editing.previewDetail)
+        editing.cancel()
+        XCTAssertFalse(editing.previewHasNoChanges)
+        await editing.finish()
+    }
+
     func testChangedParametersRejectTheOldPreviewAndCommitOneUndoWithoutSavingTheSource() async throws {
         let fixture = try ReplacementTestFixture()
         defer { fixture.remove() }

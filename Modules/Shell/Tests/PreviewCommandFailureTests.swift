@@ -6,7 +6,28 @@ import Voxel
 import WorldModel
 import XCTest
 
+@testable import Shell
+
 @MainActor final class PreviewCommandFailureTests: XCTestCase {
+    func testClearingAnEmptyPreviewCanStillReportAnActualDisplayFailure() async throws {
+        let fixture = try ScenarioFixture(size: SIMD3(repeating: 16))
+        defer { fixture.remove() }
+        let document = try await fixture.document()
+        let editing = EditingSession(document: document, showPreview: { _ in throw WorldError.invalid("GPU clear failed") }) { _ in }
+        editing.exportMaterials = ScenarioFixture.materials
+        let point = BlockPosition(x: 1, y: 1, z: 1)
+        editing.replacePreview(
+            .edit(RegionEdit(selection: BlockSelection(point, point), state: .init(name: "minecraft:stone", properties: [:]))), accepting: nil)
+        await editing.previewWork.wait()
+        let command = try XCTUnwrap(editing.presentedPreview?.edit)
+        XCTAssertFalse(command.hasChanges)
+        XCTAssertFalse(editing.previewHasNoChanges)
+        XCTAssertEqual(editing.previewFailure, "GPU clear failed")
+        XCTAssertEqual(EditorCommand.apply.disabledReason(in: editing), "GPU clear failed")
+        XCTAssertFalse(editing.canApplyPreview)
+        await editing.finish()
+    }
+
     func testDisplayFailureKeepsThePreparedCommandWithoutAllowingAnUnshownApply() async throws {
         let fixture = try ScenarioFixture(size: SIMD3(repeating: 16))
         defer { fixture.remove() }
@@ -47,6 +68,7 @@ import XCTest
         XCTAssertTrue(command.hasChanges)
         XCTAssertNil(editing.presentedPreview?.render)
         XCTAssertEqual(editing.previewFailure, message)
+        XCTAssertFalse(editing.previewHasNoChanges)
         XCTAssertFalse(editing.canApplyPreview)
         editing.apply()
         await editing.waitForAction()

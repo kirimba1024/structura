@@ -705,6 +705,15 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         return context.input == replacementInput && context.target == selectionRequest && context.revision == documentRevision
     }
 
+    package var previewHasNoChanges: Bool {
+        _ = previewDetail
+        guard let preview, previewFailure == nil, replacementIsCurrent, !preparingGroupMove, !blockTransform.isRunning,
+            placement.pendingCursor == nil || !preview.isPlacement, !hasGenerationPreview || generationModel.isCurrent,
+            let edit = preparedEdit(generation: previewGeneration)
+        else { return false }
+        return !edit.hasChanges
+    }
+
     package var canApplyPreview: Bool {
         guard replacementIsCurrent else { return false }
         if hasGenerationPreview {
@@ -720,7 +729,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         if presentedPreview?.awaitingSurface == true { return false }
         guard previewFailure == nil else { return false }
         if case .quarantineRemoval = preview { return preparedEdit(generation: previewGeneration) != nil }
-        return true
+        return !previewHasNoChanges
     }
     package var playerPreview = false { didSet { if playerPreview { closeHistoryInspection() } } }
     package var canNavigateHistory: Bool {

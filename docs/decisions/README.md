@@ -587,3 +587,4 @@
 | 0590 | [Костная мука: остальные растения и деревья](0590-native-bone-meal-plant-and-tree-families.md) | принято; 35 новых случаев vanilla 1.21.1 через диспенсеры, 12.11.2026. |
 | 0591 | [Подсказки нативных меню сохраняются при валидации](0591-native-menu-hints-survive-validation.md) | принято для main menu и меню Select; 27 целевых ASan-сценариев, 12.11.2026. |
 | 0592 | [Отказ трансформации принадлежит текущему вводу](0592-transform-failures-keep-current-input-owner.md) | принято для Drag/Turn/Look at/Apply player; 12.11.2026. |
+| 0593 | [Пустой Preview — результат, а не ошибка](0593-empty-preview-is-a-result-not-a-failure.md) | принято для подготовленного Preview; 28 ASan-сценариев, 12.11.2026. |

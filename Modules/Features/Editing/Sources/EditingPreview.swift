@@ -151,7 +151,7 @@ extension EditingSession {
                     guard await document.matches(prepared.edit),
                         publishPreview(
                             PreviewPresentation(proposal: proposal, shape: nil, render: nil, pivot: pivot, edit: prepared.edit, generation: generation),
-                            detail: message, failure: message, request: request)
+                            detail: message, request: request)
                     else { return }
                     projections.preparePreview(message)
                     return
