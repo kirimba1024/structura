@@ -572,3 +572,4 @@
 | 0575 | [Локальная геометрия Isolate и замеры подготовки](0575-local-isolation-reuse-and-preparation-measurements.md) | принято; AUD11-09–11 закрыты в указанных сценариях. \[Результаты\](../../measurements/local-preparation-2026-11-12.json), 12.11.2026. |
 | 0576 | [Объём Isolate готов до шести изображений](0576-independent-isolate-volume-publication.md) | принято; 18 целевых ASan-сценариев, 12.11.2026. |
 | 0577 | [Подготовка сцены и отправка кадра имеют явные этапы](0577-named-scene-preparation-and-submission.md) | принято; read:K5 закрыт, 18 ASan и 8 целевых Release-проверок, 12.11.2026. |
+| 0578 | [Уточнения источника RegionEdit проверяются до публикации](0578-checked-region-refinements.md) | принято; 94 ASan-проверки и 12 запретов компилятора, 12.11.2026. |

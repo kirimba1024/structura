@@ -69,11 +69,9 @@ extension SurfacePlacement {
         guard !pairs.isEmpty else { return input }
         try edit.selection.validateEdit()
         edit.cells = Set(states.keys)
-        edit.pairedPlacement = pairs
         var pattern = input.pattern ?? BlockPattern(entries: [.init(state: input.state, weight: 1)], seed: 0)
         pattern.overrides = states
-        edit.pattern = pattern
-        return edit
+        return try edit.placingPairs(pairs, pattern: pattern)
     }
 
     package static func validatePairs(

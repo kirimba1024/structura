@@ -43,17 +43,16 @@ package struct BrushEditInput: Equatable, Sendable {
             return RegionEdit(selection: bounds, removingEntities: false, cells: cells, removeCreatures: eraseCreatures, removeItems: eraseItems)
         }
         var edit = try material.edit(
-            in: bounds, erase: erase, manual: true, surface: place && material.mixture.isEmpty ? surface : nil)
+            in: bounds, erase: erase, manual: true, surface: place && material.mixture.isEmpty ? surface : nil,
+            removeCreatures: erase && eraseCreatures, removeItems: erase && eraseItems)
         if !overrides.isEmpty {
             var pattern = edit.pattern ?? BlockPattern(entries: [.init(state: edit.state, weight: 1)], seed: 0)
             let retainsWater = pattern.entries.first?.retainsWater ?? false
             let fixedConnections = pattern.entries.first?.fixedConnections ?? []
             pattern.overrides = overrides.mapValues { .init(state: $0, weight: 1, retainsWater: retainsWater, fixedConnections: fixedConnections) }
-            edit.pattern = pattern
+            edit = try edit.settingPattern(pattern)
         }
         edit.cells = cells
-        edit.removeCreatures = erase && eraseCreatures
-        edit.removeItems = erase && eraseItems
         edit.expandsStructure = !erase && place
         return erase ? edit : try SurfacePlacement.addingPairs(to: edit, allowed: allowed, check: check)
     }

@@ -100,7 +100,7 @@ final class PairedPlacementDocumentTests: XCTestCase {
         for identifier in ["oak_door", "sunflower", "pitcher_plant"] {
             let document = document([point.column: first])
             var filtered = try edit(identifier)
-            filtered.predicate = .height(15...15)
+            filtered = try filtered.filtered(predicate: .height(15...15))
             do {
                 _ = try await document.edit([filtered], label: "Paint pair", id: UUID())
                 XCTFail("Applied a pair whose upper half was excluded")

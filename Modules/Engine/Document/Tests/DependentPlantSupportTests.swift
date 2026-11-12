@@ -62,7 +62,7 @@ final class DependentPlantSupportTests: XCTestCase {
         ])
         let document = document(sources)
         var edit = RegionEdit(selection: BlockSelection(soil, side), state: .air, cells: [soil, side])
-        edit.updatesConnections = true
+        edit = try edit.updatingConnections(true)
         let prepared = try await document.prepareEdit([edit], label: "Remove support", context: Set(sources.keys))
         XCTAssertTrue(state(root, in: prepared.after)?.isAir == true)
         XCTAssertTrue(state(upper, in: prepared.after)?.isAir == true)
@@ -177,9 +177,7 @@ final class DependentPlantSupportTests: XCTestCase {
     }
 
     private func stroke(_ point: BlockPosition, _ target: BlockState) -> RegionEdit {
-        var edit = RegionEdit(selection: BlockSelection(point, point), state: target, cells: [point])
-        edit.updatesConnections = true
-        return edit
+        RegionEdit(selection: BlockSelection(point, point), state: target, cells: [point], updatesConnections: true)
     }
 
     private func columns(_ values: [BlockPosition: BlockState], version: Int = 3955) throws -> [ColumnAddress: ChunkColumn] {

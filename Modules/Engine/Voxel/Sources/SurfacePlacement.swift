@@ -117,9 +117,8 @@ package enum SurfacePlacement {
         for point in cells where overrides[point] == nil { overrides[point] = pattern.entry(at: point, in: input.selection) }
         overrides.merge(extra) { original, _ in original }
         pattern.overrides = overrides
-        edit.pattern = pattern
         edit.cells = cells.union(extra.keys)
-        return edit
+        return try edit.settingPattern(pattern)
     }
 
     package struct Surface: Equatable, Sendable {

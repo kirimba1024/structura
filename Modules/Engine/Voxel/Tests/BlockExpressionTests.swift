@@ -21,7 +21,7 @@ final class BlockExpressionTests: XCTestCase {
         let address = point.column
         let pattern = try XCTUnwrap(BlockExpression.pattern("2*oak_fence[north=true]", seed: 0, gradient: nil, manual: true))
         var edit = RegionEdit(selection: BlockSelection(point, point), state: pattern.entries[0].state, pattern: pattern, cells: [point])
-        edit.updatesConnections = true
+        edit = try edit.updatingConnections(true)
         let before = ChunkColumn(
             address: address, dataVersion: 3955, sections: [0: SectionPage(y: 0, palette: [.air], indices: Array(repeating: 0, count: 4096))],
             sourceBytes: 0, fingerprint: 0)

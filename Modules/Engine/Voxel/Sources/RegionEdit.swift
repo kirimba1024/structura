@@ -14,21 +14,21 @@ package struct RegionEntityReplacement: Sendable {
 package struct RegionEdit: Sendable {
     package var selection: BlockSelection
     package let state: BlockState
-    package var matching: BlockState? = nil
+    package private(set) var matching: BlockState? = nil
     package private(set) var materialReplacement: BlockState? = nil
-    package var pairedPlacement: [BlockPosition: BlockPosition] = [:]
+    package private(set) var pairedPlacement: [BlockPosition: BlockPosition] = [:]
     package var shape: SelectionShape = .box
     package let clipboard: BlockClipboard?
-    package var predicate: BlockPredicate = .any
-    package var pattern: BlockPattern? = nil
-    package var includeAir = true
+    package private(set) var predicate: BlockPredicate = .any
+    package private(set) var pattern: BlockPattern? = nil
+    package private(set) var includeAir = true
     package var cells: Set<BlockPosition>? = nil
-    package var removeEntities = false
-    package var removeCreatures = false
-    package var removeItems = false
-    package var preserveEntityIDs = false
+    package private(set) var removeEntities = false
+    package private(set) var removeCreatures = false
+    package private(set) var removeItems = false
+    package private(set) var preserveEntityIDs = false
     package var entityScope: ObjectAnchors.Scope { clipboard?.anchorScope ?? .structure }
-    package var updatesConnections = false
+    package private(set) var updatesConnections = false
     package let changesBlocks: Bool
     package var expandsStructure = false
     package var previewsRemovals = false
@@ -40,7 +40,7 @@ package struct RegionEdit: Sendable {
         selection: BlockSelection, state: BlockState, matching: BlockState? = nil, shape: SelectionShape = .box,
         predicate: BlockPredicate = .any, pattern: BlockPattern? = nil, includeAir: Bool = true, cells: Set<BlockPosition>? = nil, removeEntities: Bool = false,
         removeCreatures: Bool = false, removeItems: Bool = false, preserveEntityIDs: Bool = false, expandsStructure: Bool = false,
-        thickness: Int = 1
+        thickness: Int = 1, updatesConnections: Bool = false
     ) {
         self.selection = selection
         self.state = state
@@ -58,6 +58,7 @@ package struct RegionEdit: Sendable {
         self.changesBlocks = true
         self.expandsStructure = expandsStructure
         self.thickness = thickness
+        self.updatesConnections = updatesConnections
         self.entityPatch = nil
         self.entityPatches = [:]
         self.entityReplacement = nil
@@ -163,6 +164,41 @@ package struct RegionEdit: Sendable {
         return result
     }
 
+    package func filtered(matching: BlockState?, predicate: BlockPredicate) throws -> Self {
+        var result = self
+        result.matching = matching
+        result.predicate = predicate
+        try result.validateInput()
+        return result
+    }
+
+    package func filtered(predicate: BlockPredicate) throws -> Self {
+        try filtered(matching: matching, predicate: predicate)
+    }
+
+    package func settingPattern(_ pattern: BlockPattern?) throws -> Self {
+        var result = self
+        result.pattern = pattern
+        try result.validateInput()
+        return result
+    }
+
+    package func placingPairs(_ pairs: [BlockPosition: BlockPosition], pattern: BlockPattern) throws -> Self {
+        var result = self
+        result.pairedPlacement = pairs
+        result.pattern = pattern
+        try result.validateInput()
+        return result
+    }
+
+    package func updatingConnections(_ value: Bool) throws -> Self {
+        guard value != updatesConnections else { return self }
+        var result = self
+        result.updatesConnections = value
+        try result.validateInput()
+        return result
+    }
+
     func validateInput() throws {
         if entityReplacement != nil {
             guard case .any = predicate, matching == nil, pattern == nil,
@@ -176,6 +212,9 @@ package struct RegionEdit: Sendable {
             guard matching == nil, case .any = predicate else {
                 throw WorldError.invalid("Entity-only edits cannot use block-state filters")
             }
+        }
+        if updatesConnections, clipboard != nil || materialReplacement != nil {
+            throw WorldError.invalid("Automatic block connections need one plain Paint or Erase stroke")
         }
         if !entityPatches.isEmpty {
             let lower = selection.lower.column

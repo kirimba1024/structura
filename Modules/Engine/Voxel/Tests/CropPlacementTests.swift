@@ -32,7 +32,7 @@ final class CropPlacementTests: XCTestCase {
                     let source = try column([below: BlockCatalog.resolve(soil)], version: version)
                     XCTAssertThrowsError(try BlockFill.changes(in: source, edit: edit), "\(plant), \(soil), \(version)")
                     var exact = edit
-                    exact.updatesConnections = false
+                    exact = try exact.updatingConnections(false)
                     XCTAssertEqual(try BlockFill.changes(in: source, edit: exact).reduce(0) { $0 + $1.changedCells.count }, cells)
                 }
             }
@@ -54,9 +54,9 @@ final class CropPlacementTests: XCTestCase {
                     for soil in ["dirt", "grass_block", "sand", "soul_sand", "soul_soil", "stone"] {
                         let invalid = try column([below: BlockCatalog.resolve(soil)], version: version)
                         XCTAssertThrowsError(try BlockFill.changes(in: invalid, edit: edit), "\(name), age \(age), \(soil), \(version)")
-                        edit.updatesConnections = false
+                        edit = try edit.updatingConnections(false)
                         XCTAssertEqual(try BlockFill.changes(in: invalid, edit: edit).reduce(0) { $0 + $1.changedCells.count }, 1)
-                        edit.updatesConnections = true
+                        edit = try edit.updatingConnections(true)
                     }
                 }
             }
@@ -85,7 +85,7 @@ final class CropPlacementTests: XCTestCase {
                         XCTAssertEqual(try BlockFill.changes(in: source, edit: edit).reduce(0) { $0 + $1.changedCells.count }, 1)
                     } else {
                         XCTAssertThrowsError(try BlockFill.changes(in: source, edit: edit), "\(plant), \(soil), \(version)")
-                        edit.updatesConnections = false
+                        edit = try edit.updatingConnections(false)
                         XCTAssertEqual(try BlockFill.changes(in: source, edit: edit).reduce(0) { $0 + $1.changedCells.count }, 1)
                     }
                 }
@@ -102,7 +102,7 @@ final class CropPlacementTests: XCTestCase {
         for name in ["wheat", "carrots", "potatoes", "beetroots", "pitcher_crop[age=0]"] {
             var edit = try paint(name)
             XCTAssertThrowsError(try BlockFill.changes(in: source, edit: edit), name)
-            edit.updatesConnections = false
+            edit = try edit.updatingConnections(false)
             XCTAssertEqual(try BlockFill.changes(in: source, edit: edit).reduce(0) { $0 + $1.changedCells.count }, 1)
         }
     }
@@ -130,7 +130,7 @@ final class CropPlacementTests: XCTestCase {
                     let invalid = try column([soil: BlockCatalog.resolve(name)], version: version)
                     XCTAssertThrowsError(try BlockFill.changes(in: invalid, edit: request), "\(name), age \(age), version \(version)")
                     var exact = request
-                    exact.updatesConnections = false
+                    exact = try exact.updatingConnections(false)
                     XCTAssertEqual(try BlockFill.changes(in: invalid, edit: exact).reduce(0) { $0 + $1.changedCells.count }, 1)
                 }
             }
@@ -166,7 +166,7 @@ final class CropPlacementTests: XCTestCase {
             var pattern = BlockPattern(entries: [.init(state: ground, weight: 1)], seed: 0)
             pattern.overrides = [below: .init(state: ground, weight: 1), point: .init(state: crop, weight: 1)]
             var edit = RegionEdit(selection: BlockSelection(below, point), state: ground, pattern: pattern, cells: [below, point])
-            edit.updatesConnections = true
+            edit = try edit.updatingConnections(true)
             let source = try column([below: BlockCatalog.resolve("stone")])
             let changes = try BlockFill.changes(in: source, edit: edit)
             XCTAssertEqual(changes.reduce(0) { $0 + $1.changedCells.count }, 2)
@@ -179,7 +179,7 @@ final class CropPlacementTests: XCTestCase {
         let source = try column([point: wheat, point + SIMD3(0, -1, 0): BlockCatalog.resolve("stone")])
         XCTAssertTrue(try BlockFill.changes(in: source, edit: paint("wheat")).isEmpty)
         var edit = try paint("carrots")
-        edit.matching = try BlockCatalog.resolve("air")
+        edit = try edit.filtered(matching: try BlockCatalog.resolve("air"), predicate: edit.predicate)
         XCTAssertTrue(try BlockFill.changes(in: source, edit: edit).isEmpty)
     }
 
@@ -194,7 +194,7 @@ final class CropPlacementTests: XCTestCase {
                 sections: [0: SectionPage(y: 0, palette: [farmland], indices: Array(repeating: 0, count: 4096))], sourceBytes: 0, fingerprint: 0)
             var edit = RegionEdit(
                 selection: BlockSelection(.init(x: 0, y: 16, z: 0), .init(x: 15, y: 31, z: 15)), state: try BlockCatalog.resolve(name))
-            edit.updatesConnections = true
+            edit = try edit.updatingConnections(true)
             XCTAssertThrowsError(try BlockFill.changes(in: source, edit: edit))
             edit.selection = BlockSelection(.init(x: 0, y: 16, z: 0), .init(x: 15, y: 16, z: 15))
             XCTAssertEqual(try BlockFill.changes(in: source, edit: edit).reduce(0) { $0 + $1.changedCells.count }, 256)
@@ -221,7 +221,7 @@ final class CropPlacementTests: XCTestCase {
 
     private func paint(_ identifier: String) throws -> RegionEdit {
         var edit = RegionEdit(selection: BlockSelection(point, point), state: try BlockCatalog.resolve(identifier), cells: [point])
-        edit.updatesConnections = true
+        edit = try edit.updatingConnections(true)
         return try SurfacePlacement.addingPairs(to: edit)
     }
 

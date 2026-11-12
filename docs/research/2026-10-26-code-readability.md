@@ -281,6 +281,13 @@ entity replacement/entity-only и неполные pairedPlacement до I/O, с�
 проверку clipboard и независимую подготовку сущностей/масок перед I/O; размер
 проверяется также у предложения, без полного сканирования payload на GUI.
 
+12.11: [0578](../decisions/0578-checked-region-refinements.md) закрывает десять
+setters источника, фильтров, pattern, пар, удалений и автосвязей. Проверяемые
+уточнения сохраняют исходное значение при отказе, predicate сохраняет matching,
+пары и pattern принимаются вместе. 94 ASan-случая и 12 запретов компилятора —
+[результат](../../measurements/region-refinements-2026-11-12.json). Открытая часть
+K3 — геометрия selection/shape/cells/thickness и контекст роста; весь K3 не закрыт.
+
 [RegionEdit](../../Modules/Engine/Voxel/Sources/RegionEdit.swift) допускает сочетания
 clipboard, pattern, materialReplacement, pairedPlacement, changesBlocks и операций
 над сущностями. Полная замена отделена конструктором; [DocumentEditing](../../Modules/Engine/Document/Sources/DocumentEditing.swift)

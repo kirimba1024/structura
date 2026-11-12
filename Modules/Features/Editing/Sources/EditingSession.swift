@@ -564,7 +564,11 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
             var label = suppliedLabel
             if replace {
                 let match = try BlockCatalog.resolve(materialModel.replaceIdentifier)
-                if materialModel.replaceMatch == .exactState { edit.matching = match } else { edit.predicate = .all([edit.predicate, .name(match.name)]) }
+                if materialModel.replaceMatch == .exactState {
+                    edit = try edit.filtered(matching: match, predicate: edit.predicate)
+                } else {
+                    edit = try edit.filtered(predicate: .all([edit.predicate, .name(match.name)]))
+                }
                 if materialModel.replaceMatch == .material {
                     edit = try edit.replacingMaterial(with: BlockState(identifier: material.identifier))
                 }

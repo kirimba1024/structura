@@ -91,7 +91,7 @@ extension WorldDocument {
         let columns = try EditLimits.validate(edits)
         let updatesConnections = edits.contains(where: \.updatesConnections)
         if updatesConnections {
-            guard edits.count == 1, edits[0].clipboard == nil, edits[0].materialReplacement == nil else {
+            guard edits.count == 1 else {
                 throw WorldError.invalid("Automatic block connections need one plain Paint or Erase stroke")
             }
         }

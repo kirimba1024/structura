@@ -19,7 +19,7 @@ final class PlantSupportDocumentTests: XCTestCase {
                 let source = try column(point, soil: soil, plant: plant)
                 let document = document([point.column: source])
                 var request = try edit([point + SIMD3(0, -1, 0)], target: target)
-                request.matching = try BlockCatalog.resolve(soil)
+                request = try request.filtered(matching: try BlockCatalog.resolve(soil), predicate: request.predicate)
                 let prepared = try await document.prepareEdit([request], label: "Change soil", context: [point.column])
                 XCTAssertEqual(prepared.edit.command.changedBlocks, 2, "\(plant), \(target)")
                 XCTAssertEqual(prepared.after[point.column]?.sections[point.section]?.state(15, 0, 1), .air, plant)
@@ -53,7 +53,7 @@ final class PlantSupportDocumentTests: XCTestCase {
         for (target, automatic) in [("stone", true), ("air", false)] {
             let document = document([point.column: source])
             var request = try edit([point + SIMD3(0, -1, 0)], target: target)
-            request.updatesConnections = automatic
+            request = try request.updatingConnections(automatic)
             _ = try await document.edit([request], label: "Exact or no-op", id: UUID())
             let unchangedPlant = try await document.column(point.column)
             XCTAssertEqual(unchangedPlant?.sections[point.section]?.state(15, 0, 1), try BlockCatalog.resolve("wheat"))
@@ -103,7 +103,7 @@ final class PlantSupportDocumentTests: XCTestCase {
         let first = try XCTUnwrap(points.first)
         let selection = points.reduce(BlockSelection(first, first)) { $0.union(BlockSelection($1, $1)) }
         var result = RegionEdit(selection: selection, state: try BlockCatalog.resolve(target), cells: points)
-        result.updatesConnections = true
+        result = try result.updatingConnections(true)
         return result
     }
 

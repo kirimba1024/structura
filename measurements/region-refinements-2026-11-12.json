@@ -1,0 +1,449 @@
+{
+  "date": "2026-11-12",
+  "status": "accepted in the stated scope",
+  "base_commit": "03151721525d162dde65babe4686f06bd585bae0",
+  "source_sha256": "b18c2df2d16af36d996f1d69cb374a6b093142e65ed6ecf3f5aa1fde6d775c80",
+  "owned_source_sha256": {
+    "Modules/Engine/Document/AGENTS.md": "8710e8f681f011740332cb382e8bb00ac60892571564100967fe6c644ddcd97c",
+    "Modules/Engine/Document/Sources/DocumentEditing.swift": "2114c6ff01e300736d8d2e44f6284fa8a956e959895f6fdd273b6b5271135db7",
+    "Modules/Engine/Document/Sources/EditProposal.swift": "ca8028ecd5ce371d9bb1fa25cd8381fd8e5895781690e4f617ccdcb69dc3f767",
+    "Modules/Engine/Document/Tests/DependentPlantSupportTests.swift": "22150a2f8865fb21ee50af0e1070b6b7c8793d3c27c6d0bfa75f579272b2a85f",
+    "Modules/Engine/Document/Tests/PairedPlacementDocumentTests.swift": "b36aeec9ae1e3d9e915dd251abe8374355c0f4fe96841cfb8cc2403bb544be9a",
+    "Modules/Engine/Document/Tests/PairedPlantSupportTests.swift": "d82fe8df94a7dad74b2e10ea766205e537cfa52729fb175c0e5ca7d8076069d2",
+    "Modules/Engine/Document/Tests/PlantSupportDocumentTests.swift": "d153a09855322c9ec7e6e439af0f73519e19b90e11a18e0a68a3b34083213565",
+    "Modules/Engine/Document/Tests/RegionEditInputTests.swift": "6f3ca140fb5a7f6367314ba7a549423edfd98c379eed85b7cfd454c8207312ba",
+    "Modules/Engine/Voxel/AGENTS.md": "b55cb1a94bf570d6b1c548e192478766d47d5de801d84beddaea51f3dc223a6a",
+    "Modules/Engine/Voxel/Sources/RegionEdit.swift": "73b78f22d714229ef9038ebb624d885b5f01fb4a9c22687ee71bda0aaa412228",
+    "Modules/Engine/Voxel/Sources/SurfacePlacement.swift": "92911617f590673b203b8341e1bcdc199883f576974c3285d2f14c653b99d611",
+    "Modules/Engine/Voxel/Sources/SurfacePlacementPairs.swift": "9d2fb90e65b62e43207b8e357ce550f09534284c22aadadf7c7f86c7beddb4f4",
+    "Modules/Engine/Voxel/Tests/BlockExpressionTests.swift": "2716fb41675fde769825fdf2e4a95a7b3179ec455e236c7bba2dcd521c2c4d87",
+    "Modules/Engine/Voxel/Tests/CropPlacementTests.swift": "1b447b02119a18bb6025035f40b19ccbf0d54679420b18bc547ec3b35aa74717",
+    "Modules/Engine/Voxel/Tests/DefaultBlockEntityFillTests.swift": "1bdabc449d388a007dc3798495a930a34967359b15fe5c16f3ca26c796e188f6",
+    "Modules/Engine/Voxel/Tests/MaterialFillTests.swift": "5fac89ae9d99f24bec38ca9c74ca9a9a4400c89085c97adfacfba8c2cdd3c813",
+    "Modules/Engine/Voxel/Tests/PairedPlacementTests.swift": "d4f9640449bea5058774bfef455832ac94a3f102071cbe73468adaf1a3d67d54",
+    "Modules/Engine/Voxel/Tests/PlantSupportTests.swift": "11f95f41116092639512236c32db26239252512fbb696aabdf4c60e8a02bbc7f",
+    "Modules/Features/Editing/AGENTS.md": "af299f4da348ddfed43f91d70d02bb41ba9a8289abd90e8b21a0743a47dbf186",
+    "Modules/Features/Editing/Sources/BrushHover.swift": "050cc1dab33d2eb3f81952d8660e27d61b527af8c1833cd09c533a8a2546ce9c",
+    "Modules/Features/Editing/Sources/EditingMaterialModel.swift": "b4fc50f58aadc2787905abb76b923518fc668e3b87abd4fa300aeb3dd900a710",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "e2ff3b62172912b73220bf856df43c00710bdee19a92afb1d784e33e4ae52c79",
+    "Modules/Shell/Tests/WaterPlacementWorkflowTests.swift": "64edee2c7d8ddd2b4dccdc10c96fa25927813321ccf74802857ad0fbe16c5aba"
+  },
+  "implementation": [
+    "Ten RegionEdit source/refinement setters are closed.",
+    "filtered, settingPattern, placingPairs and updatingConnections validate before returning a copy.",
+    "Predicate-only refinement preserves exact matching; explicit matching:nil clears it.",
+    "Pair metadata and pattern are applied together.",
+    "Removal categories are constructor inputs for BrushEditInput/MaterialEditInput.",
+    "Per-edit automatic-connection source compatibility belongs to Voxel; Document retains one-stroke validation."
+  ],
+  "limits": [
+    "K3 geometry refinement and contextual growth remain open.",
+    "No timing/speed or whole-process peak-memory claim.",
+    "Existing 0572 controls work is excluded from acceptance."
+  ],
+  "resources_before": {
+    "free_bytes": 215604948992,
+    "build_bytes": 17785876480,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "compiler_probe_helper_sha256": "724171edaefb948c1d5c315ee80e83ef97dbad36f7c53ee9b74425091a05d485",
+  "compiler_retry": {
+    "command": "region-refinements final ASan and compiler contract",
+    "pid": 69983,
+    "status": "failed",
+    "seconds": 33.406,
+    "source_sha256": "39228cb1fd9518f5931d02b42df876286cda1c5b5cb6276e969e5152c889e7e4",
+    "sources_unchanged": true,
+    "reason": "Two nested optional pattern.overrides writes in an old pair-conflict fixture still used writeback. The fixture now modifies a local pattern and submits the checked copy. Only this test file changed; no tests were reached."
+  },
+  "package_verification": {
+    "command": "region-refinements final ASan and compiler contract after fixture migration",
+    "pid": 70638,
+    "source_sha256": "ddfdd86e015c79196f7d676d7eccc4f06374cf881951d5d85ca351c58b55dd10",
+    "sources_unchanged": true,
+    "seconds": 93.422,
+    "report": "build/dev/runs/20261112T032923.775104Z-160067/run.json",
+    "step": {
+      "name": "package-tests",
+      "command": [
+        "swift",
+        "test",
+        "--jobs",
+        "2",
+        "--package-path",
+        "<PROJECT>/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/derived/swift-debug-asan",
+        "--configuration",
+        "debug",
+        "--filter",
+        "DocumentTests\\.DependentPlantSupportTests|DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.PairedPlacementDocumentTests|DocumentTests\\.PairedPlantSupportTests|DocumentTests\\.PlantSupportDocumentTests|DocumentTests\\.RegionEditInputTests|VoxelTests\\.BlockExpressionTests|VoxelTests\\.CropPlacementTests|VoxelTests\\.DefaultBlockEntityFillTests|VoxelTests\\.MaterialFillTests|VoxelTests\\.PairedPlacementTests|VoxelTests\\.PlantSupportTests",
+        "--sanitize",
+        "address"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261112T032923.775104Z-160067/package-tests.log",
+      "storage": {
+        "free_bytes": 215522201600,
+        "build_bytes": 17863573504,
+        "minimum_free_bytes": 32212254720,
+        "maximum_build_bytes": 21474836480
+      },
+      "pid": 70646,
+      "seconds": 82.716,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 83,
+        "passedTests": 83,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    }
+  },
+  "probe_sdk_retry": {
+    "reason": "The default xcrun SDK is 27.2 while the shared package modules were built with 27.0. Select the installed macosx27.0 SDK explicitly; sources stay unchanged and successful package tests are not repeated.",
+    "failed_probe": {
+      "status": "failed",
+      "private_field_count": 10,
+      "negative_assignments": 12,
+      "helper_sha256": "e88cd32b9a6c6cf69daff9008ee08c65ed6e5698fd4f1c08595129a7ac759ac0",
+      "cases": [
+        {
+          "case": "allowed",
+          "source": "import Voxel\nimport WorldModel\nfunc allowed(selection: BlockSelection, clipboard: BlockClipboard, patch: EntityPatch, replacement: RegionEntityReplacement, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) throws {\n    var edit = RegionEdit(selection: selection, state: .air, matching: .air, predicate: .any, includeAir: false, removeEntities: true, removeCreatures: true, removeItems: true, preserveEntityIDs: true, updatesConnections: true)\n    _ = try edit.filtered(matching: nil, predicate: .any)\n    _ = try edit.filtered(predicate: .any)\n    _ = try edit.settingPattern(pattern)\n    _ = try edit.placingPairs(pairs, pattern: pattern)\n    _ = try edit.updatingConnections(false)\n    edit.selection = selection\n    edit.shape = .box\n    edit.cells = nil\n    edit.thickness = 1\n    _ = RegionEdit(selection: selection, removingEntities: true, removeCreatures: true, removeItems: true)\n    _ = RegionEdit(selection: selection, pasting: clipboard, predicate: .any, includeAir: false, removeEntities: true, preserveEntityIDs: true, patchingEntities: [selection.lower.column: patch])\n    _ = RegionEdit(selection: selection, clearingBlocks: true, removingEntities: true)\n    _ = RegionEdit(selection: selection, patchingEntities: patch)\n    _ = RegionEdit(selection: selection, patchingEntities: patch, in: selection.lower.column)\n    _ = RegionEdit(selection: selection, patchingEntities: [selection.lower.column: patch])\n    _ = RegionEdit(selection: selection, replacingEntities: replacement)\n}\n",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+            "-typecheck",
+            "-swift-version",
+            "6",
+            "-warnings-as-errors",
+            "-module-name",
+            "RegionEditRefinementProbe",
+            "-package-name",
+            "modules",
+            "-target",
+            "arm64-apple-macosx15.0",
+            "-sdk",
+            "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+            "-I",
+            "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+            "-I",
+            "<PROJECT>/Modules/Engine/RenderStyle/include",
+            "-module-cache-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan/out/ModuleCache.noindex",
+            "/tmp/structura-region-refinement-probes/allowed.swift"
+          ],
+          "pid": 71246,
+          "exit_code": 1,
+          "seconds": 9.969139458999999,
+          "expected_result": false,
+          "diagnostics": "/tmp/structura-region-refinement-probes/allowed.swift:1:8: error: cannot load module 'Voxel' built with SDK 'macosx27.0' when using SDK 'macosx27.2': <PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug/Voxel.swiftmodule/arm64-apple-macos.swiftmodule\n 1 | import Voxel\n   |        `- error: cannot load module 'Voxel' built with SDK 'macosx27.0' when using SDK 'macosx27.2': <PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug/Voxel.swiftmodule/arm64-apple-macos.swiftmodule\n 2 | import WorldModel\n 3 | func allowed(selection: BlockSelection, clipboard: BlockClipboard, patch: EntityPatch, replacement: RegionEntityReplacement, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) throws {\n"
+        }
+      ]
+    },
+    "step": {
+      "name": "region-api",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/tmp/structura-region-refinement-probes.py"
+      ],
+      "status": "failed",
+      "log": "<PROJECT>/build/dev/runs/20261112T032923.775104Z-160067/region-api.log",
+      "pid": 71239,
+      "seconds": 10.439,
+      "exit_code": 1,
+      "tests": null
+    }
+  },
+  "hosted_initial": {
+    "command": "region-refinements compiler contract and hosted ASan on unchanged package snapshot",
+    "pid": 71280,
+    "status": "failed",
+    "seconds": 95.107,
+    "source_sha256": "ddfdd86e015c79196f7d676d7eccc4f06374cf881951d5d85ca351c58b55dd10",
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "region-api",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "/tmp/structura-region-refinement-probes.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261112T033243.521145Z-3a7fc1/region-api.log",
+        "pid": 71284,
+        "seconds": 2.488,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T033243.521145Z-3a7fc1/debug-asan.xcresult",
+          "-only-testing:StructuraTests/CurrentEraseTests",
+          "-only-testing:StructuraTests/EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData",
+          "-only-testing:StructuraTests/EntityGroupWorkflowTests/testSearchAcrossPagesMovesOnlyMarkedEntitiesWithOneUndoAndSaveReopen",
+          "-only-testing:StructuraTests/LeafReplacementWorkflowTests",
+          "-only-testing:StructuraTests/ReplaceSelectionTests/testAllAndAirUseTheSharedPreviewImmediateAndSingleUndoWithoutWritingTheSource",
+          "-only-testing:StructuraTests/ReplaceSelectionTests/testConcreteSourceReplacesOnlyMatchingBlocksAndInvalidTargetIsAtomic",
+          "-only-testing:StructuraTests/ReplaceSelectionTests/testReplacementConditionsAndMixturesDoNotLeakIntoPaintAndBothToolsKeepTheirSettings",
+          "-only-testing:StructuraTests/TerrainMovingTests/testRepeatedTerrainClicksMoveTreeAndPassengersAndUndoAndSaveRoundTrip",
+          "-only-testing:StructuraTests/TerrainMovingTests/testStoneBuildingCustomBlocksContainersAndRoofEntitiesMoveAcrossChunksInPreviewAndApply",
+          "-only-testing:StructuraTests/WaterPlacementWorkflowTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261112T033243.521145Z-3a7fc1/tests.log",
+        "storage": {
+          "free_bytes": 215448641536,
+          "build_bytes": 17930186752,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 71305,
+        "seconds": 92.271,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 11,
+          "passedTests": 10,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTUnwrap failed: expected non-nil value of type \"PreparedDocumentEdit\" - Preparing exact preview…",
+              "targetName": "StructuraTests",
+              "testIdentifier": 11,
+              "testIdentifierString": "WaterPlacementWorkflowTests/testUnderwaterPaintMixtureAndEraseUseTheExactPreviewAndOneUndo()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WaterPlacementWorkflowTests/testUnderwaterPaintMixtureAndEraseUseTheExactPreviewAndOneUndo",
+              "testName": "testUnderwaterPaintMixtureAndEraseUseTheExactPreviewAndOneUndo()"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "compiler_contract": {
+    "status": "passed",
+    "private_field_count": 10,
+    "negative_assignments": 12,
+    "helper_sha256": "724171edaefb948c1d5c315ee80e83ef97dbad36f7c53ee9b74425091a05d485",
+    "cases": [
+      {
+        "case": "allowed",
+        "source": "import Voxel\nimport WorldModel\nfunc allowed(selection: BlockSelection, clipboard: BlockClipboard, patch: EntityPatch, replacement: RegionEntityReplacement, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) throws {\n    var edit = RegionEdit(selection: selection, state: .air, matching: .air, predicate: .any, includeAir: false, removeEntities: true, removeCreatures: true, removeItems: true, preserveEntityIDs: true, updatesConnections: true)\n    _ = try edit.filtered(matching: nil, predicate: .any)\n    _ = try edit.filtered(predicate: .any)\n    _ = try edit.settingPattern(pattern)\n    _ = try edit.placingPairs(pairs, pattern: pattern)\n    _ = try edit.updatingConnections(false)\n    edit.selection = selection\n    edit.shape = .box\n    edit.cells = nil\n    edit.thickness = 1\n    _ = RegionEdit(selection: selection, removingEntities: true, removeCreatures: true, removeItems: true)\n    _ = RegionEdit(selection: selection, pasting: clipboard, predicate: .any, includeAir: false, removeEntities: true, preserveEntityIDs: true, patchingEntities: [selection.lower.column: patch])\n    _ = RegionEdit(selection: selection, clearingBlocks: true, removingEntities: true)\n    _ = RegionEdit(selection: selection, patchingEntities: patch)\n    _ = RegionEdit(selection: selection, patchingEntities: patch, in: selection.lower.column)\n    _ = RegionEdit(selection: selection, patchingEntities: [selection.lower.column: patch])\n    _ = RegionEdit(selection: selection, replacingEntities: replacement)\n}\n",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "RegionEditRefinementProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan/out/ModuleCache.noindex",
+          "/tmp/structura-region-refinement-probes/allowed.swift"
+        ],
+        "pid": 71293,
+        "exit_code": 0,
+        "seconds": 1.569696042,
+        "expected_result": true,
+        "diagnostics": ""
+      },
+      {
+        "case": "private_setters",
+        "source": "import Voxel\nimport WorldModel\nfunc reject_matching(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n    var edit = RegionEdit(selection: selection, state: .air)\n    edit.matching = .air\n}\nfunc reject_predicate(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n    var edit = RegionEdit(selection: selection, state: .air)\n    edit.predicate = .any\n}\nfunc reject_pattern(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n    var edit = RegionEdit(selection: selection, state: .air)\n    edit.pattern = pattern\n}\nfunc reject_pairedPlacement(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n    var edit = RegionEdit(selection: selection, state: .air)\n    edit.pairedPlacement = pairs\n}\nfunc reject_includeAir(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n    var edit = RegionEdit(selection: selection, state: .air)\n    edit.includeAir = false\n}\nfunc reject_removeEntities(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n    var edit = RegionEdit(selection: selection, state: .air)\n    edit.removeEntities = true\n}\nfunc reject_removeCreatures(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n    var edit = RegionEdit(selection: selection, state: .air)\n    edit.removeCreatures = true\n}\nfunc reject_removeItems(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n    var edit = RegionEdit(selection: selection, state: .air)\n    edit.removeItems = true\n}\nfunc reject_preserveEntityIDs(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n    var edit = RegionEdit(selection: selection, state: .air)\n    edit.preserveEntityIDs = true\n}\nfunc reject_updatesConnections(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n    var edit = RegionEdit(selection: selection, state: .air)\n    edit.updatesConnections = true\n}\nfunc reject_nested_pattern(selection: BlockSelection) {\n    var edit = RegionEdit(selection: selection, state: .air)\n    edit.pattern?.overrides = nil\n}\nfunc reject_pair_subscript(selection: BlockSelection) {\n    var edit = RegionEdit(selection: selection, state: .air)\n    edit.pairedPlacement[selection.lower] = selection.upper\n}\n",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "RegionEditRefinementProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan/out/ModuleCache.noindex",
+          "/tmp/structura-region-refinement-probes/private_setters.swift"
+        ],
+        "pid": 71301,
+        "exit_code": 1,
+        "seconds": 0.11862358399999984,
+        "expected_result": true,
+        "diagnostics": "/tmp/structura-region-refinement-probes/private_setters.swift:5:10: error: cannot assign to property: 'matching' setter is inaccessible\n 3 | func reject_matching(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n 4 |     var edit = RegionEdit(selection: selection, state: .air)\n 5 |     edit.matching = .air\n   |          `- error: cannot assign to property: 'matching' setter is inaccessible\n 6 | }\n 7 | func reject_predicate(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n\n/tmp/structura-region-refinement-probes/private_setters.swift:9:10: error: cannot assign to property: 'predicate' setter is inaccessible\n 7 | func reject_predicate(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n 8 |     var edit = RegionEdit(selection: selection, state: .air)\n 9 |     edit.predicate = .any\n   |          `- error: cannot assign to property: 'predicate' setter is inaccessible\n10 | }\n11 | func reject_pattern(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n\n/tmp/structura-region-refinement-probes/private_setters.swift:13:10: error: cannot assign to property: 'pattern' setter is inaccessible\n11 | func reject_pattern(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n12 |     var edit = RegionEdit(selection: selection, state: .air)\n13 |     edit.pattern = pattern\n   |          `- error: cannot assign to property: 'pattern' setter is inaccessible\n14 | }\n15 | func reject_pairedPlacement(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n\n/tmp/structura-region-refinement-probes/private_setters.swift:17:10: error: cannot assign to property: 'pairedPlacement' setter is inaccessible\n15 | func reject_pairedPlacement(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n16 |     var edit = RegionEdit(selection: selection, state: .air)\n17 |     edit.pairedPlacement = pairs\n   |          `- error: cannot assign to property: 'pairedPlacement' setter is inaccessible\n18 | }\n19 | func reject_includeAir(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n\n/tmp/structura-region-refinement-probes/private_setters.swift:21:10: error: cannot assign to property: 'includeAir' setter is inaccessible\n19 | func reject_includeAir(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n20 |     var edit = RegionEdit(selection: selection, state: .air)\n21 |     edit.includeAir = false\n   |          `- error: cannot assign to property: 'includeAir' setter is inaccessible\n22 | }\n23 | func reject_removeEntities(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n\n/tmp/structura-region-refinement-probes/private_setters.swift:25:10: error: cannot assign to property: 'removeEntities' setter is inaccessible\n23 | func reject_removeEntities(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n24 |     var edit = RegionEdit(selection: selection, state: .air)\n25 |     edit.removeEntities = true\n   |          `- error: cannot assign to property: 'removeEntities' setter is inaccessible\n26 | }\n27 | func reject_removeCreatures(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n\n/tmp/structura-region-refinement-probes/private_setters.swift:29:10: error: cannot assign to property: 'removeCreatures' setter is inaccessible\n27 | func reject_removeCreatures(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n28 |     var edit = RegionEdit(selection: selection, state: .air)\n29 |     edit.removeCreatures = true\n   |          `- error: cannot assign to property: 'removeCreatures' setter is inaccessible\n30 | }\n31 | func reject_removeItems(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n\n/tmp/structura-region-refinement-probes/private_setters.swift:33:10: error: cannot assign to property: 'removeItems' setter is inaccessible\n31 | func reject_removeItems(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n32 |     var edit = RegionEdit(selection: selection, state: .air)\n33 |     edit.removeItems = true\n   |          `- error: cannot assign to property: 'removeItems' setter is inaccessible\n34 | }\n35 | func reject_preserveEntityIDs(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n\n/tmp/structura-region-refinement-probes/private_setters.swift:37:10: error: cannot assign to property: 'preserveEntityIDs' setter is inaccessible\n35 | func reject_preserveEntityIDs(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n36 |     var edit = RegionEdit(selection: selection, state: .air)\n37 |     edit.preserveEntityIDs = true\n   |          `- error: cannot assign to property: 'preserveEntityIDs' setter is inaccessible\n38 | }\n39 | func reject_updatesConnections(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n\n/tmp/structura-region-refinement-probes/private_setters.swift:41:10: error: cannot assign to property: 'updatesConnections' setter is inaccessible\n39 | func reject_updatesConnections(selection: BlockSelection, pattern: BlockPattern, pairs: [BlockPosition: BlockPosition]) {\n40 |     var edit = RegionEdit(selection: selection, state: .air)\n41 |     edit.updatesConnections = true\n   |          `- error: cannot assign to property: 'updatesConnections' setter is inaccessible\n42 | }\n43 | func reject_nested_pattern(selection: BlockSelection) {\n\n/tmp/structura-region-refinement-probes/private_setters.swift:45:19: error: cannot assign to property: 'pattern' setter is inaccessible\n43 | func reject_nested_pattern(selection: BlockSelection) {\n44 |     var edit = RegionEdit(selection: selection, state: .air)\n45 |     edit.pattern?.overrides = nil\n   |                   `- error: cannot assign to property: 'pattern' setter is inaccessible\n46 | }\n47 | func reject_pair_subscript(selection: BlockSelection) {\n\n/tmp/structura-region-refinement-probes/private_setters.swift:49:25: error: cannot assign through subscript: 'pairedPlacement' setter is inaccessible\n47 | func reject_pair_subscript(selection: BlockSelection) {\n48 |     var edit = RegionEdit(selection: selection, state: .air)\n49 |     edit.pairedPlacement[selection.lower] = selection.upper\n   |                         `- error: cannot assign through subscript: 'pairedPlacement' setter is inaccessible\n50 | }\n51 | \n"
+      }
+    ]
+  },
+  "workflow_retry": {
+    "reason": "Only the failed water workflow fixture changes: cancel the preview restored by Undo before the separate erase case, then assert Erase is selected. No production-source change and no repeat of passed package/API/hosted cases.",
+    "changed_files": [
+      "Modules/Shell/Tests/WaterPlacementWorkflowTests.swift"
+    ],
+    "failed_line": 111
+  },
+  "workflow_wait_attempt": {
+    "run": "build/dev/runs/20261112T033959.505869Z-11d9fe/run.json",
+    "status": "failed",
+    "same_checkpoint": "erase hover after the waterlogged fence update",
+    "interpretation": "An idle-task wait did not resolve the failure. The unproven wait changes were reverted; collect state at the checkpoint.",
+    "verification": {
+      "command": "test WaterPlacementWorkflowTests/testUnderwaterPaintMixtureAndEraseUseTheExactPreviewAndOneUndo --asan",
+      "pid": 71791,
+      "status": "failed",
+      "seconds": 31.903,
+      "source_sha256": "bd6b9ec7f591fee23b820beda18d1cc2d0d3f6a5dc59b38044d9f0191412b896",
+      "sources_unchanged": true
+    }
+  },
+  "workflow_diagnosis": {
+    "run": "build/dev/runs/20261112T034314.385266Z-fce6d8/run.json",
+    "observed_state": {
+      "preview_running": false,
+      "hover_running": false,
+      "document_revisions": [
+        14,
+        14
+      ],
+      "tool": "paint",
+      "preview": "Paint stroke",
+      "hint": null,
+      "preview_failure": null
+    },
+    "cause": "Undo restored an unapplied Paint-stroke preview. choosePointerTool correctly refuses a tool switch with an active preview. The fixture now explicitly cancels the restored preview before its independent erase case and asserts the chosen tool. The idle-wait experiment and temporary diagnostic were removed.",
+    "verification": {
+      "command": "test WaterPlacementWorkflowTests/testUnderwaterPaintMixtureAndEraseUseTheExactPreviewAndOneUndo --asan",
+      "pid": 71891,
+      "status": "failed",
+      "seconds": 30.088,
+      "source_sha256": "ddb41dce5ab8c2c280eb2e528c3c4af1ca8509cab9183bb0c30ff2f0c9339249",
+      "sources_unchanged": true
+    }
+  },
+  "workflow_final": {
+    "command": "test WaterPlacementWorkflowTests/testUnderwaterPaintMixtureAndEraseUseTheExactPreviewAndOneUndo --asan",
+    "pid": 71996,
+    "status": "passed",
+    "seconds": 20.461,
+    "source_sha256": "b18c2df2d16af36d996f1d69cb374a6b093142e65ed6ecf3f5aa1fde6d775c80",
+    "sources_unchanged": true,
+    "report": "build/dev/runs/20261112T034704.225418Z-05eb85/run.json",
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T034704.225418Z-05eb85/debug-asan.xcresult",
+          "-only-testing:StructuraTests/WaterPlacementWorkflowTests/testUnderwaterPaintMixtureAndEraseUseTheExactPreviewAndOneUndo",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261112T034704.225418Z-05eb85/tests.log",
+        "storage": {
+          "free_bytes": 214684356608,
+          "build_bytes": 18157740032,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 72008,
+        "seconds": 20.141,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261112T034704.225418Z-05eb85/debug-asan.xcresult"
+      }
+    ]
+  },
+  "source_transition": {
+    "changed_since_package_and_initial_hosted": [
+      "Modules/Shell/Tests/WaterPlacementWorkflowTests.swift"
+    ],
+    "production_sources_unchanged": true,
+    "passed_first_water_case_unchanged": true
+  },
+  "accepted_counts": {
+    "asan_package": 83,
+    "asan_hosted": 11,
+    "distinct_functional_cases": 94,
+    "compiler_positive_units": 1,
+    "rejected_assignments": 12,
+    "closed_source_fields": 10
+  },
+  "resources_after": {
+    "free_bytes": 214678650880,
+    "build_bytes": 18157424640,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "cleanup": {
+    "compiler_probe_directory_removed": true,
+    "temporary_helper_removed": true,
+    "temporary_probe_bytes": 23922,
+    "kept": "Compiler sources, diagnostics, commands, PIDs, outcomes and source SHA in this report."
+  }
+}

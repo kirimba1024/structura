@@ -103,9 +103,8 @@ package enum EditProposal: Sendable {
     package func validatedEdits() throws -> [RegionEdit] {
         let edits: [RegionEdit]
         switch self {
-        case .edit(var edit, _, let brush):
-            edit.updatesConnections = edit.updatesConnections || (brush && edit.changesBlocks && edit.clipboard == nil)
-            edits = [edit]
+        case .edit(let edit, _, let brush):
+            edits = [try edit.updatingConnections(edit.updatesConnections || (brush && edit.changesBlocks && edit.clipboard == nil))]
         case .placement(let plan):
             edits = try plan.edits().map { edit in
                 var edit = edit

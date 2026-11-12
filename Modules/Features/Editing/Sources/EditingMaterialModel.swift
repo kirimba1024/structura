@@ -18,7 +18,8 @@ struct MaterialEditInput: Equatable, Sendable {
     }
 
     func edit(
-        in selection: BlockSelection, erase: Bool, manual: Bool = false, surface: SurfacePlacement.Surface? = nil
+        in selection: BlockSelection, erase: Bool, manual: Bool = false, surface: SurfacePlacement.Surface? = nil,
+        removeCreatures: Bool = false, removeItems: Bool = false
     ) throws -> RegionEdit {
         let choice: BlockPattern.Entry
         if erase {
@@ -34,7 +35,8 @@ struct MaterialEditInput: Equatable, Sendable {
             selection: selection,
             state: choice.state,
             predicate: erase ? .any : BlockExpression.predicate(filter),
-            pattern: pattern ?? (manual ? BlockPattern(entries: [choice], seed: 0) : nil)
+            pattern: pattern ?? (manual ? BlockPattern(entries: [choice], seed: 0) : nil),
+            removeCreatures: removeCreatures, removeItems: removeItems
         )
     }
 }

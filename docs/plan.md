@@ -29,7 +29,7 @@
 
 1. **CLEAN03 — в работе:** [очистка и надёжность](research/2026-11-03-claude-cleanup-and-strength.md),
    [манёвренный код A1–A7](research/2026-11-03-claude-maneuverable-code.md), [оставшиеся K3 и lifetime](research/2026-10-26-code-readability.md#plan-2026-11-07), [условия 0411](decisions/0411-current-rules-and-targeted-checks.md).
-   Каталоги геометрии, света/terrain и шаблонов — [0534](decisions/0534-prepared-block-catalog-for-geometry.md), [0535](decisions/0535-prepared-catalog-for-analysis-and-surface.md), [0536](decisions/0536-prepared-catalog-for-individual-templates.md). Далее — конкретные оставшиеся отказы и ожидания, K3/lifetime. Горячий код — отдельный замеренный блок.
+   Каталоги геометрии, света/terrain и шаблонов — [0534](decisions/0534-prepared-block-catalog-for-geometry.md), [0535](decisions/0535-prepared-catalog-for-analysis-and-surface.md), [0536](decisions/0536-prepared-catalog-for-individual-templates.md). Далее — [геометрия K3](decisions/0578-checked-region-refinements.md), lifetime и конкретные отказы; горячий код — по отдельному замеру.
    [Стержень 06.11](proposals/2026-11-06-core-strengthening.md): далее — конкретные разрывы двух равноправных маршрутов.
 2. **Запись и игровая семантика — остатки:** другой рост и серверные версии вне установленной 1.21.1. Снятие опор 19 видов и рост восьми культур в темноте проверены после Undo/Redo и Save/reopen — [результат 11.11](../measurements/reliability-semantics-maps-final-2026-11-11.json). Наземные пары/propagule, восемь культур и пять реакций жидкостей — [результат 10.11](decisions/0530-paired-plant-supports-and-native-growth.md), [границы](debt.md#owner-work).
 3. **S2/M3/S3:** [цель/инструмент → lifetime → операция и показ](debt.md#queue-simplification).

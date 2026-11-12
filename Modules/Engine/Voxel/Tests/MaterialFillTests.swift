@@ -41,8 +41,9 @@ final class MaterialFillTests: XCTestCase {
             }
             XCTAssertNil(edit.materialReplacement)
         }
-        var paired = RegionEdit(selection: bounds, state: target)
-        paired.pairedPlacement = [bounds.lower: bounds.lower + SIMD3(0, 1, 0)]
+        let other = bounds.lower + SIMD3(0, 1, 0)
+        let paired = try RegionEdit(selection: bounds, state: target, cells: [bounds.lower, other])
+            .placingPairs([bounds.lower: other], pattern: pattern)
         XCTAssertThrowsError(try paired.replacingMaterial(with: target)) { error in
             XCTAssertTrue(error.localizedDescription.contains("Paired placement needs a plain Paint stroke"))
         }

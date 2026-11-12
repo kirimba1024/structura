@@ -112,7 +112,7 @@ final class PlantSupportTests: XCTestCase {
         var mask = Data(repeating: 0, count: 512)
         mask[floor.index >> 3] |= 1 << (floor.index & 7)
         var request = RegionEdit(selection: BlockSelection(floor, floor), state: .air, cells: [floor])
-        request.updatesConnections = true
+        request = try request.updatingConnections(true)
         return try HorizontalConnections.corrections(
             in: [point.column: source], before: [:], changed: [point.column: [floor.section: mask]], edits: [request], bounds: bounds, check: check)
     }

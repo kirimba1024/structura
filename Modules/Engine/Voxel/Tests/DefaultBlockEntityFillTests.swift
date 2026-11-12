@@ -60,9 +60,9 @@ final class DefaultBlockEntityFillTests: XCTestCase {
                 XCTAssertEqual(data["y"], .int(Int32(point.y)))
                 XCTAssertEqual(data["z"], .int(Int32(point.z)))
             }
-            palette.matching = try BlockCatalog.resolve("stone")
+            palette = try palette.filtered(matching: try BlockCatalog.resolve("stone"), predicate: palette.predicate)
             XCTAssertTrue(try BlockFill.changes(in: source, edit: palette).isEmpty)
-            palette.matching = nil
+            palette = try palette.filtered(matching: nil, predicate: palette.predicate)
         }
     }
 

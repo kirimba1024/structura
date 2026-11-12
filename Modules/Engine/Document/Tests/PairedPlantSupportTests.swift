@@ -114,9 +114,7 @@ final class PairedPlantSupportTests: XCTestCase {
     }
 
     private func stroke(_ point: BlockPosition, _ target: BlockState) -> RegionEdit {
-        var edit = RegionEdit(selection: BlockSelection(point, point), state: target, cells: [point])
-        edit.updatesConnections = true
-        return edit
+        RegionEdit(selection: BlockSelection(point, point), state: target, cells: [point], updatesConnections: true)
     }
 
     private func state(_ point: BlockPosition, in column: ChunkColumn?) -> BlockState? {

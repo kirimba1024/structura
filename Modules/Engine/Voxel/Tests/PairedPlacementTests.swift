@@ -234,10 +234,12 @@ final class PairedPlacementTests: XCTestCase {
         var overlapping = original
         overlapping.selection = BlockSelection(point, other)
         overlapping.cells = [point, other]
-        overlapping.pattern = BlockPattern(entries: [.init(state: original.state, weight: 1)], seed: 0)
-        overlapping.pattern?.overrides = [other: .init(state: try BlockCatalog.resolve("stone"), weight: 1)]
+        var conflictingPattern = BlockPattern(entries: [.init(state: original.state, weight: 1)], seed: 0)
+        conflictingPattern.overrides = [other: .init(state: try BlockCatalog.resolve("stone"), weight: 1)]
+        overlapping = try overlapping.settingPattern(conflictingPattern)
         XCTAssertThrowsError(try SurfacePlacement.addingPairs(to: overlapping))
-        overlapping.pattern?.overrides = [other: .init(state: try BlockCatalog.resolve("oak_door[facing=east]"), weight: 1)]
+        conflictingPattern.overrides = [other: .init(state: try BlockCatalog.resolve("oak_door[facing=east]"), weight: 1)]
+        overlapping = try overlapping.settingPattern(conflictingPattern)
         XCTAssertThrowsError(try SurfacePlacement.addingPairs(to: overlapping))
         XCTAssertThrowsError(try SurfacePlacement.addingPairs(to: original, check: { throw CancellationError() }))
         let edge = try paint("oak_door", at: BlockPosition(x: 0, y: 2047, z: 0))
@@ -260,7 +262,7 @@ final class PairedPlacementTests: XCTestCase {
             sections: [0: SectionPage(y: 0, palette: [.air, try BlockCatalog.resolve("stone")], indices: indices)], sourceBytes: 0, fingerprint: 0)
         XCTAssertThrowsError(try BlockFill.changes(in: occupied, edit: edit))
         var filtered = edit
-        filtered.predicate = .height(1...1)
+        filtered = try filtered.filtered(predicate: .height(1...1))
         XCTAssertThrowsError(try BlockFill.changes(in: empty, edit: filtered))
         for position in [nil, point.vector, other.vector] {
             var quarantined = empty

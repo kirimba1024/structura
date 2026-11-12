@@ -100,11 +100,15 @@ import XCTest
             editing.undo()
             await editing.waitForAction()
         }
+        editing.cancel()
+        await editing.previewWork.wait()
+        XCTAssertNil(editing.preview)
         let fence = try BlockCatalog.resolve("oak_fence[waterlogged=true]")
         _ = try await editing.document.fill(BlockSelection(first, first), with: fence, id: UUID())
         await editing.refreshStatus()
         editing.materialModel.mixture = ""
         editing.choosePointerTool(.erase)
+        XCTAssertEqual(editing.brushModel.pointerTool, .erase)
         editing.hoverBrush(at: first)
         await editing.brushHoverWork.wait()
         await editing.previewWork.wait()

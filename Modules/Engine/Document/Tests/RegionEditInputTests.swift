@@ -8,28 +8,60 @@ import XCTest
 final class RegionEditInputTests: XCTestCase {
     private let point = BlockPosition(x: 2, y: 1, z: 1)
 
-    func testRefinedEntityReplacementAndIncompletePairsFailBeforeSourceReads() async throws {
+    func testPredicateRefinementKeepsExactMatchingUntilExplicitlyCleared() throws {
+        let stone = try BlockCatalog.resolve("stone")
+        let dirt = try BlockCatalog.resolve("dirt")
+        let glass = try BlockCatalog.resolve("glass")
+        let other = point + SIMD3(1, 0, 0)
+        var indices = [UInt16](repeating: 0, count: 4096)
+        indices[other.x + other.z * 16 + other.y * 256] = 1
+        let source = ChunkColumn(
+            address: point.column, dataVersion: 3955, sections: [0: SectionPage(y: 0, palette: [stone, dirt], indices: indices)],
+            sourceBytes: 0, fingerprint: 0)
+        let original = RegionEdit(selection: BlockSelection(point, other), state: glass, matching: stone)
+        let filtered = try original.filtered(predicate: .height(point.y...point.y))
+        let exact = try XCTUnwrap(BlockFill.changes(in: source, edit: filtered).first)
+        XCTAssertEqual(exact.changedCells.count, 1)
+        XCTAssertEqual(exact.page.state(point.x, point.y, point.z), glass)
+        XCTAssertEqual(exact.page.state(other.x, other.y, other.z), dirt)
+        let cleared = try filtered.filtered(matching: nil, predicate: .any)
+        let all = try XCTUnwrap(BlockFill.changes(in: source, edit: cleared).first)
+        XCTAssertEqual(all.changedCells.count, 2)
+        XCTAssertEqual(all.page.state(other.x, other.y, other.z), glass)
+        XCTAssertEqual(original.matching, stone)
+        XCTAssertEqual(filtered.matching, stone)
+    }
+
+    func testCheckedEntityRefinementsRejectConflictingInputsWithoutChangingTheSource() throws {
         let selection = BlockSelection(point, point)
         let replacement = RegionEdit(selection: selection, replacingEntities: RegionEntityReplacement(dataVersion: 3955, roots: []))
-        var filtered = replacement
-        filtered.predicate = .name("minecraft:stone")
-        var shaped = replacement
-        shaped.updatesConnections = true
-        var removal = replacement
-        removal.removeCreatures = true
+        XCTAssertThrowsError(try replacement.filtered(predicate: .name("minecraft:stone")))
+        XCTAssertThrowsError(try replacement.updatingConnections(true))
+        XCTAssertThrowsError(try replacement.settingPattern(pattern()))
+        let entityOnly = RegionEdit(selection: selection, patchingEntities: EntityPatch(before: [], after: [], scoped: false))
+        XCTAssertThrowsError(try entityOnly.settingPattern(pattern()))
+        XCTAssertThrowsError(try entityOnly.filtered(matching: .air, predicate: .any))
+        let removal = RegionEdit(selection: selection, removingEntities: true)
+        XCTAssertThrowsError(try removal.filtered(predicate: .name("minecraft:stone")))
+        XCTAssertNil(replacement.pattern)
+        XCTAssertFalse(replacement.updatesConnections)
+        XCTAssertFalse(replacement.removeCreatures)
+        XCTAssertNil(entityOnly.matching)
+        XCTAssertNil(entityOnly.pattern)
+        XCTAssertNoThrow(try EditProposal.edit(replacement).validatedEdits())
+        XCTAssertNoThrow(try EditProposal.edit(entityOnly).validatedEdits())
+        XCTAssertNoThrow(try EditProposal.edit(removal).validatedEdits())
+    }
+
+    func testRefinedGeometryAndIncompletePairsFailBeforeSourceReads() async throws {
+        let selection = BlockSelection(point, point)
         var paired = try SurfacePlacement.addingPairs(
             to: RegionEdit(selection: selection, state: BlockCatalog.resolve("red_bed"), cells: [point]))
         paired.cells = [point]
         var outside = paired
         outside.selection = selection
-        var entityOnly = RegionEdit(selection: selection, patchingEntities: EntityPatch(before: [], after: [], scoped: false))
-        entityOnly.pattern = try pattern()
-        var entityFilter = RegionEdit(selection: selection, removingEntities: true)
-        entityFilter.predicate = .name("minecraft:stone")
-        var entityMatch = RegionEdit(selection: selection, patchingEntities: EntityPatch(before: [], after: [], scoped: false))
-        entityMatch.matching = .air
         let source = try column()
-        for invalid in [filtered, shaped, removal, paired, outside, entityOnly, entityFilter, entityMatch] {
+        for invalid in [paired, outside] {
             XCTAssertThrowsError(try EditProposal.edit(invalid).validatedEdits())
             for prepareOnly in [true, false] {
                 let reads = Mutex(0)
@@ -104,16 +136,17 @@ final class RegionEditInputTests: XCTestCase {
 
     func testAutomaticConnectionsRejectConflictingRequestsBeforeReadingTheWorld() async throws {
         let selection = BlockSelection(point, point)
-        var stroke = RegionEdit(selection: selection, state: try BlockCatalog.resolve("dirt"))
-        stroke.updatesConnections = true
-        var pasted = RegionEdit(selection: selection, pasting: try clipboard())
-        pasted.updatesConnections = true
-        var material = try RegionEdit(selection: selection, state: BlockCatalog.resolve("glass"))
+        let stroke = RegionEdit(selection: selection, state: try BlockCatalog.resolve("dirt"), updatesConnections: true)
+        let pasted = RegionEdit(selection: selection, pasting: try clipboard())
+        XCTAssertThrowsError(try pasted.updatingConnections(true))
+        let material = try RegionEdit(selection: selection, state: BlockCatalog.resolve("glass"))
             .replacingMaterial(with: BlockState(identifier: "glass"))
-        material.updatesConnections = true
+        XCTAssertThrowsError(try material.updatingConnections(true))
+        XCTAssertFalse(pasted.updatesConnections)
+        XCTAssertFalse(material.updatesConnections)
         let plain = RegionEdit(selection: selection, state: .air)
         let source = try column()
-        for edits in [[stroke, plain], [plain, stroke], [pasted], [material]] {
+        for edits in [[stroke, plain], [plain, stroke]] {
             for prepareOnly in [true, false] {
                 let reads = Mutex(0)
                 let document = WorldDocument(world: URL(fileURLWithPath: "/conflicting-connections/" + UUID().uuidString)) { _ in
@@ -176,19 +209,17 @@ final class RegionEditInputTests: XCTestCase {
         let clipboard = try clipboard()
         let pattern = try pattern()
         let original = RegionEdit(selection: clipboard.selection(at: point), pasting: clipboard)
-        var refined = original
-        refined.pattern = pattern
-        XCTAssertThrowsError(try EditProposal.edit(refined).validatedEdits())
-        XCTAssertThrowsError(try BlockFill.changes(in: column(), edit: refined))
+        XCTAssertThrowsError(try original.settingPattern(pattern))
+        XCTAssertNoThrow(try EditProposal.edit(original).validatedEdits())
         XCTAssertNil(original.pattern)
     }
 
     func testInvalidLaterPartIsRejectedBeforeAnyColumnReadOrHistoryChange() async throws {
         var pasted = RegionEdit(selection: BlockSelection(point, point), pasting: try clipboard())
-        pasted.pattern = try pattern()
+        pasted.selection = BlockSelection(point, point + SIMD3(1, 0, 0))
         var material = try RegionEdit(selection: pasted.selection, state: BlockCatalog.resolve("glass"))
             .replacingMaterial(with: BlockState(identifier: "glass"))
-        material.pattern = try pattern()
+        material.shape = .hollow
         var paired = try SurfacePlacement.addingPairs(
             to: RegionEdit(selection: pasted.selection, state: BlockCatalog.resolve("red_bed"), cells: [point]))
         paired.shape = .hollow
