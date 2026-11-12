@@ -15,6 +15,7 @@ from server_sequence import roots
 from server_growth_client import GrowthClient
 from server_growth_cases import growth_cases, growth_edits, inspect_growth
 from server_ecosystem_growth import ecosystem_cases, ecosystem_edits, inspect_ecosystem
+from server_bone_meal import bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal
 
 
 def plants(profile):
@@ -94,6 +95,11 @@ def planting_soil(block):
     return "farmland[moisture=7]" if block.split("[", 1)[0] in crops else "dirt"
 
 
+def paint_batches(scenario):
+    return [{**scenario, "edits": scenario["edits"][offset:offset + 128]}
+            for offset in range(0, len(scenario["edits"]), 128)]
+
+
 def paint(args):
     directory = args.run_directory.resolve()
     source = args.paint_world.resolve()
@@ -120,6 +126,10 @@ def paint(args):
             edits.append({"lower": lower, "upper": upper, "block": "minecraft:stone", "paint": False})
     extended = growth_cases() if args.profile == "other-growth" else None
     ecosystem = ecosystem_cases() if args.profile == "ecosystem-growth" else None
+    bone_meal = bone_meal_cases() if args.profile == "bone-meal" else None
+    if bone_meal:
+        cases = bone_meal
+        edits += [edit for case in cases for edit in bone_meal_edits(case)]
     if ecosystem:
         cases = ecosystem
         edits += [edit for case in cases for edit in ecosystem_edits(case)]
@@ -127,7 +137,7 @@ def paint(args):
         cases = extended
         edits += [edit for case in cases for edit in growth_edits(case)]
     dependent = dependent_cases() if args.profile == "dependent-supports" else None
-    for index, (block, paired) in enumerate([] if extended or ecosystem else plants(args.profile)):
+    for index, (block, paired) in enumerate([] if extended or ecosystem or bone_meal else plants(args.profile)):
         x, y, z = point = [499 + 5 * (index % 6), 112, 3 + 4 * (index // 6)]
         detail = dependent[index] if dependent else {}
         soil = detail.get("soil", planting_soil(block))
@@ -153,12 +163,21 @@ def paint(args):
     scenario = {"columns": columns, "block": cases[0]["point"], "parentTag": "unused", "offset": [0, 0, 0], "edits": edits}
     scenario_path = directory / "scenario.json"
     write_json(scenario_path, scenario)
-    subprocess.run([str(args.oracle.resolve()), "edit-blocks", str(world), str(scenario_path), str(directory / "paint-snapshot.json")], check=True)
+    batches = paint_batches(scenario)
+    for index, batch in enumerate(batches):
+        suffix = "" if len(batches) == 1 else "-" + str(index + 1)
+        batch_path = scenario_path if len(batches) == 1 else directory / ("scenario" + suffix + ".json")
+        if len(batches) > 1:
+            write_json(batch_path, batch)
+        subprocess.run([str(args.oracle.resolve()), "edit-blocks", str(world), str(batch_path),
+                        str(directory / ("paint-snapshot" + suffix + ".json"))], check=True)
 
-    defaults = json.loads((ROOT / "Modules/Engine/Formats/Sources/BlockStates.json").read_text())["blocks"] if dependent or extended or ecosystem else None
+    defaults = json.loads((ROOT / "Modules/Engine/Formats/Sources/BlockStates.json").read_text())["blocks"] if dependent or extended or ecosystem or bone_meal else None
 
     def inspect(removed=False, grown=False):
         terrain, cache, states = roots(world, "region", columns), {}, []
+        if bone_meal:
+            return inspect_bone_meal(cases, lambda point: block_state(terrain, point, cache), defaults, terrain, grown=grown)
         if ecosystem:
             return inspect_ecosystem(cases, lambda point: block_state(terrain, point, cache), defaults, grown=grown)
         if extended:
@@ -205,11 +224,16 @@ def paint(args):
     if growth:
         load += ["setworldspawn 510 112 16", "say StructuraGrowthReady"]
     pulse = ["gamerule randomTickSpeed 4096"] if growth else []
-    for case in [] if extended or ecosystem else cases:
+    bone_ready = []
+    if bone_meal:
+        setup, bone_ready, pulse = bone_meal_commands(cases)
+        load = ["tick freeze", *load, *setup]
+    for case in [] if extended or ecosystem or bone_meal else cases:
         x, y, z = case["point"]
         pulse += [f"setblock {x - 1} {y} {z} minecraft:structure_void", f"setblock {x - 1} {y} {z} minecraft:air"]
     client = GrowthClient(work / "logs/latest.log") if growth else None
     ready = [f"execute if loaded {x * 16} 112 {z * 16}" for x, z in columns]
+    ready += bone_ready
     if ecosystem:
         ready += [f"execute positioned {x} {y + 1} {z} if predicate " +
                   '{condition:"minecraft:location_check",predicate:{light:{light:{min:9}}}}'
@@ -227,17 +251,18 @@ def paint(args):
     finally:
         if client:
             client.finish()
-    after = inspect(removed=args.profile.endswith("supports"), grown=growth)
+    after = inspect(removed=args.profile.endswith("supports"), grown=growth or bool(bone_meal))
     retained_after = verify_before_ticks(world) if not growth else None
     review = review_log(directory / "server.log")
-    if (not growth and (before != after or retained_before != retained_after)
+    if (not growth and ((not bone_meal and before != after) or retained_before != retained_after)
             or review["errors"] or review["unclassified_warnings"] or inventory(source, 2 << 20) != original):
         raise ValueError("Plant Paint regression changed data, the source fixture, or produced unclassified server diagnostics")
     write_json(directory / "plant-paint.json", {"status": "passed", "profile": args.profile, "cases": cases, "states": after,
                "case_count": len(cases), "states_checked": len(after), "retained_original": retained_after, "source_inventory": original,
                "cells_checked": sum(value.get("cells_checked", 1) for value in after),
-               "initial_edits": len(edits), "support_removals": len(cases) if args.profile.endswith("supports") else 0,
-               "growth_checked": growth, "darkness_checked": dark, "initial_states": before,
+               "initial_edits": len(edits), "edit_batches": [len(batch["edits"]) for batch in batches],
+               "support_removals": len(cases) if args.profile.endswith("supports") else 0,
+               "growth_checked": growth or bool(bone_meal), "bone_meal_checked": bool(bone_meal), "darkness_checked": dark, "initial_states": before,
                "stopped_growth_cases": sum(bool(case.get("stopped")) for case in cases),
                "source_unchanged": True, "review": review, "oracle_sha256": digest(args.oracle), "server_sha256": digest(args.server_jar)})
     print(f"Plant Paint passed: {len(cases)} cases, {len(after)} states, Undo/Redo, Save/reopen and " +
@@ -251,7 +276,7 @@ def main():
     parser.add_argument("--eula-file", type=Path, required=True)
     parser.add_argument("--java", required=True)
     parser.add_argument("--version", choices=["1.21.1"], default="1.21.1")
-    parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports", "growth", "dark-growth", "other-growth", "ecosystem-growth"], default="berry")
+    parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports", "growth", "dark-growth", "other-growth", "ecosystem-growth", "bone-meal"], default="berry")
     parser.add_argument("--paint-world", type=Path)
     parser.add_argument("--oracle", type=Path)
     parser.add_argument("--inspect-existing", action="store_true")
@@ -261,7 +286,7 @@ def main():
     validate_server(args.server_jar, args.version)
     if bool(args.paint_world) != bool(args.oracle) or args.paint_world and args.inspect_existing:
         raise ValueError("Paint verification requires both --paint-world and --oracle, without --inspect-existing")
-    if args.profile in ["growth", "dark-growth", "other-growth", "ecosystem-growth"] and not args.paint_world:
+    if args.profile in ["growth", "dark-growth", "other-growth", "ecosystem-growth", "bone-meal"] and not args.paint_world:
         raise ValueError("Growth verification requires the saved application result")
     if args.profile == "dependent-supports" and not args.paint_world:
         raise ValueError("Dependent support verification requires the saved application result")

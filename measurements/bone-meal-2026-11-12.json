@@ -1,0 +1,2084 @@
+{
+  "date": "2026-11-12",
+  "status": "passed within recorded scope",
+  "base_commit": "40676cb958d23b1ee56cc9131dd13e3a27c043a3",
+  "source_sha256": "98f84c9e76dffe8042c4087e770ceea03a515aa1d4c9a51033294bd404869bee",
+  "runs": [
+    {
+      "command": "bone-meal: saved editor inputs, frozen random ticks and native dispenser clocks",
+      "pid": 10030,
+      "source_sha256": "4b0cc29fa21a42a8be265ae1e8c7f8f5eac9c820aafa3bf959ce4d384764ff1b",
+      "status": "failed",
+      "seconds": 0.938,
+      "sources_unchanged": true,
+      "exit_code": 1,
+      "directory": "<PROJECT>/build/dev/runs/20261112T115927.454094Z-72f514",
+      "steps": [
+        {
+          "name": "bone-meal-unit-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_server_bone_meal.py"
+          ],
+          "pid": 10034,
+          "status": "passed",
+          "seconds": 0.219,
+          "log": "<PROJECT>/build/dev/runs/20261112T115927.454094Z-72f514/bone-meal-unit-tests.log",
+          "exit_code": 0
+        },
+        {
+          "name": "native-bone-meal",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "tools/probe_plant_soils.py",
+            "--profile",
+            "bone-meal",
+            "--paint-world",
+            "fixtures/vanilla-server/1.21.1-plants",
+            "--oracle",
+            "build/dev/derived/swift-debug-asan/out/Products/Debug/structura-world-oracle",
+            "--server-jar",
+            "build/minecraft-runtime/1.21.1/server.jar",
+            "--eula-file",
+            "build/minecraft-runtime/1.21.1/eula.txt",
+            "--java",
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261112T115927.454094Z-72f514/bone-meal"
+          ],
+          "pid": 10038,
+          "status": "failed",
+          "seconds": 0.509,
+          "log": "<PROJECT>/build/dev/runs/20261112T115927.454094Z-72f514/native-bone-meal.log",
+          "exit_code": 1
+        }
+      ],
+      "unit_tests": 7
+    },
+    {
+      "command": "bone-meal: bounded oracle batches, saved inputs and native clocks",
+      "pid": 10082,
+      "source_sha256": "d9b750a978f9fbc5794819573f9cf66968b448cd063763229fa8b0f48767aa2b",
+      "status": "failed",
+      "seconds": 31.572,
+      "sources_unchanged": true,
+      "exit_code": 1,
+      "directory": "<PROJECT>/build/dev/runs/20261112T120117.399564Z-00010c",
+      "steps": [
+        {
+          "name": "bone-meal-unit-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_server_bone_meal.py"
+          ],
+          "pid": 10086,
+          "status": "passed",
+          "seconds": 0.228,
+          "log": "<PROJECT>/build/dev/runs/20261112T120117.399564Z-00010c/bone-meal-unit-tests.log",
+          "exit_code": 0
+        },
+        {
+          "name": "native-bone-meal",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "tools/probe_plant_soils.py",
+            "--profile",
+            "bone-meal",
+            "--paint-world",
+            "fixtures/vanilla-server/1.21.1-plants",
+            "--oracle",
+            "build/dev/derived/swift-debug-asan/out/Products/Debug/structura-world-oracle",
+            "--server-jar",
+            "build/minecraft-runtime/1.21.1/server.jar",
+            "--eula-file",
+            "build/minecraft-runtime/1.21.1/eula.txt",
+            "--java",
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261112T120117.399564Z-00010c/bone-meal"
+          ],
+          "pid": 10090,
+          "status": "failed",
+          "seconds": 31.144,
+          "log": "<PROJECT>/build/dev/runs/20261112T120117.399564Z-00010c/native-bone-meal.log",
+          "exit_code": 1
+        }
+      ],
+      "unit_tests": 8,
+      "server": {
+        "command": [
+          "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+          "-jar",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+          "nogui"
+        ],
+        "pid": 10107,
+        "status": "passed",
+        "ticks": {
+          "before": 246,
+          "after": 447,
+          "minimum": 200
+        },
+        "exit_code": 0,
+        "version": "1.21.1",
+        "preparation_conditions": [
+          {
+            "condition": "execute if loaded 496 112 0",
+            "attempts": 4,
+            "seconds": 0.353211
+          },
+          {
+            "condition": "execute if loaded 512 112 0",
+            "attempts": 1,
+            "seconds": 0.000443
+          },
+          {
+            "condition": "execute if loaded 496 112 16",
+            "attempts": 1,
+            "seconds": 0.047887
+          },
+          {
+            "condition": "execute if loaded 512 112 16",
+            "attempts": 1,
+            "seconds": 0.042147
+          },
+          {
+            "condition": "execute if data block 510 112 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049487
+          },
+          {
+            "condition": "execute if block 511 112 16 minecraft:wheat[age=0]",
+            "attempts": 1,
+            "seconds": 0.049707
+          },
+          {
+            "condition": "execute positioned 511 112 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.05208
+          },
+          {
+            "condition": "execute if data block 510 118 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.047634
+          },
+          {
+            "condition": "execute if block 511 118 16 minecraft:carrots[age=0]",
+            "attempts": 1,
+            "seconds": 0.049745
+          },
+          {
+            "condition": "execute positioned 511 118 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050167
+          },
+          {
+            "condition": "execute if data block 510 124 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049927
+          },
+          {
+            "condition": "execute if block 511 124 16 minecraft:potatoes[age=0]",
+            "attempts": 1,
+            "seconds": 0.049935
+          },
+          {
+            "condition": "execute positioned 511 124 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050019
+          },
+          {
+            "condition": "execute if data block 510 130 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.050315
+          },
+          {
+            "condition": "execute if block 511 130 16 minecraft:beetroots[age=0]",
+            "attempts": 1,
+            "seconds": 0.049611
+          },
+          {
+            "condition": "execute positioned 511 130 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050167
+          },
+          {
+            "condition": "execute if data block 510 136 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049847
+          },
+          {
+            "condition": "execute if block 511 136 16 minecraft:sweet_berry_bush[age=0]",
+            "attempts": 1,
+            "seconds": 0.050023
+          },
+          {
+            "condition": "execute if data block 510 142 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049886
+          },
+          {
+            "condition": "execute if block 511 142 16 minecraft:torchflower_crop[age=0]",
+            "attempts": 1,
+            "seconds": 0.050017
+          },
+          {
+            "condition": "execute positioned 511 142 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049949
+          },
+          {
+            "condition": "execute if data block 510 148 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.050104
+          },
+          {
+            "condition": "execute if block 511 148 16 minecraft:pitcher_crop[age=0,half=lower]",
+            "attempts": 1,
+            "seconds": 0.050086
+          },
+          {
+            "condition": "execute positioned 511 148 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049937
+          },
+          {
+            "condition": "execute if data block 510 154 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049893
+          },
+          {
+            "condition": "execute if block 511 154 16 minecraft:cocoa[age=0,facing=east]",
+            "attempts": 1,
+            "seconds": 0.050048
+          },
+          {
+            "condition": "execute if data block 510 160 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049852
+          },
+          {
+            "condition": "execute if block 511 160 16 minecraft:short_grass",
+            "attempts": 1,
+            "seconds": 0.050065
+          },
+          {
+            "condition": "execute if data block 510 166 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049908
+          },
+          {
+            "condition": "execute if block 511 166 16 minecraft:fern",
+            "attempts": 1,
+            "seconds": 0.049971
+          },
+          {
+            "condition": "execute if data block 510 172 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049928
+          },
+          {
+            "condition": "execute if block 511 172 16 minecraft:cave_vines[age=0,berries=false]",
+            "attempts": 1,
+            "seconds": 0.04998
+          },
+          {
+            "condition": "execute if data block 510 178 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.050058
+          },
+          {
+            "condition": "execute if block 511 178 16 minecraft:nether_wart[age=0]",
+            "attempts": 1,
+            "seconds": 0.050062
+          },
+          {
+            "condition": "execute if data block 510 184 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049937
+          },
+          {
+            "condition": "execute if block 511 184 16 minecraft:sugar_cane[age=0]",
+            "attempts": 1,
+            "seconds": 0.050022
+          },
+          {
+            "condition": "execute if data block 510 190 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.050051
+          },
+          {
+            "condition": "execute if block 511 190 16 minecraft:wheat[age=7]",
+            "attempts": 1,
+            "seconds": 0.049866
+          },
+          {
+            "condition": "execute positioned 511 190 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050068
+          },
+          {
+            "condition": "execute if data block 510 -48 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049921
+          },
+          {
+            "condition": "execute if block 511 -48 16 minecraft:oak_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049943
+          },
+          {
+            "condition": "execute positioned 511 -48 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050057
+          },
+          {
+            "condition": "execute if data block 510 -16 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.05003
+          },
+          {
+            "condition": "execute if block 511 -16 16 minecraft:dark_oak_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049886
+          },
+          {
+            "condition": "execute if block 511 -16 17 minecraft:dark_oak_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.050068
+          },
+          {
+            "condition": "execute if block 512 -16 16 minecraft:dark_oak_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.050001
+          },
+          {
+            "condition": "execute if block 512 -16 17 minecraft:dark_oak_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049861
+          },
+          {
+            "condition": "execute positioned 511 -16 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050141
+          },
+          {
+            "condition": "execute positioned 511 -16 17 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.04988
+          },
+          {
+            "condition": "execute positioned 512 -16 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.000349
+          },
+          {
+            "condition": "execute positioned 512 -16 17 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049644
+          },
+          {
+            "condition": "execute if data block 510 16 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.050082
+          },
+          {
+            "condition": "execute if block 511 16 16 minecraft:red_mushroom",
+            "attempts": 1,
+            "seconds": 0.049893
+          },
+          {
+            "condition": "execute if data block 510 208 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.050133
+          },
+          {
+            "condition": "execute if block 511 208 16 minecraft:crimson_fungus",
+            "attempts": 1,
+            "seconds": 0.049944
+          },
+          {
+            "condition": "execute if data block 510 256 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049947
+          },
+          {
+            "condition": "execute if block 511 256 16 minecraft:warped_fungus",
+            "attempts": 1,
+            "seconds": 0.04993
+          }
+        ]
+      }
+    },
+    {
+      "command": "bone-meal: supported gravity soil, bounded saves and native clocks",
+      "pid": 10192,
+      "source_sha256": "98f84c9e76dffe8042c4087e770ceea03a515aa1d4c9a51033294bd404869bee",
+      "status": "passed",
+      "seconds": 31.401,
+      "sources_unchanged": true,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261112T120419.973994Z-81ffbb",
+      "steps": [
+        {
+          "name": "bone-meal-unit-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_server_bone_meal.py"
+          ],
+          "pid": 10196,
+          "status": "passed",
+          "seconds": 0.226,
+          "log": "<PROJECT>/build/dev/runs/20261112T120419.973994Z-81ffbb/bone-meal-unit-tests.log",
+          "exit_code": 0
+        },
+        {
+          "name": "native-bone-meal",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "tools/probe_plant_soils.py",
+            "--profile",
+            "bone-meal",
+            "--paint-world",
+            "fixtures/vanilla-server/1.21.1-plants",
+            "--oracle",
+            "build/dev/derived/swift-debug-asan/out/Products/Debug/structura-world-oracle",
+            "--server-jar",
+            "build/minecraft-runtime/1.21.1/server.jar",
+            "--eula-file",
+            "build/minecraft-runtime/1.21.1/eula.txt",
+            "--java",
+            "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261112T120419.973994Z-81ffbb/bone-meal"
+          ],
+          "pid": 10198,
+          "status": "passed",
+          "seconds": 30.978,
+          "log": "<PROJECT>/build/dev/runs/20261112T120419.973994Z-81ffbb/native-bone-meal.log",
+          "exit_code": 0
+        }
+      ],
+      "unit_tests": 9,
+      "server": {
+        "command": [
+          "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-DbundlerRepoDir=<PROJECT>/build/minecraft-runtime/1.21.1",
+          "-jar",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/server.jar",
+          "nogui"
+        ],
+        "pid": 10217,
+        "status": "passed",
+        "ticks": {
+          "before": 246,
+          "after": 447,
+          "minimum": 200
+        },
+        "exit_code": 0,
+        "version": "1.21.1",
+        "preparation_conditions": [
+          {
+            "condition": "execute if loaded 496 112 0",
+            "attempts": 4,
+            "seconds": 0.405617
+          },
+          {
+            "condition": "execute if loaded 512 112 0",
+            "attempts": 1,
+            "seconds": 0.00038
+          },
+          {
+            "condition": "execute if loaded 496 112 16",
+            "attempts": 1,
+            "seconds": 0.038509
+          },
+          {
+            "condition": "execute if loaded 512 112 16",
+            "attempts": 1,
+            "seconds": 0.04814
+          },
+          {
+            "condition": "execute if data block 510 112 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.050429
+          },
+          {
+            "condition": "execute if block 511 112 16 minecraft:wheat[age=0]",
+            "attempts": 1,
+            "seconds": 0.050318
+          },
+          {
+            "condition": "execute positioned 511 112 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.051377
+          },
+          {
+            "condition": "execute if data block 510 118 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.047753
+          },
+          {
+            "condition": "execute if block 511 118 16 minecraft:carrots[age=0]",
+            "attempts": 1,
+            "seconds": 0.049734
+          },
+          {
+            "condition": "execute positioned 511 118 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050097
+          },
+          {
+            "condition": "execute if data block 510 124 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.04998
+          },
+          {
+            "condition": "execute if block 511 124 16 minecraft:potatoes[age=0]",
+            "attempts": 1,
+            "seconds": 0.049837
+          },
+          {
+            "condition": "execute positioned 511 124 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050322
+          },
+          {
+            "condition": "execute if data block 510 130 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049777
+          },
+          {
+            "condition": "execute if block 511 130 16 minecraft:beetroots[age=0]",
+            "attempts": 1,
+            "seconds": 0.049967
+          },
+          {
+            "condition": "execute positioned 511 130 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050031
+          },
+          {
+            "condition": "execute if data block 510 136 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.05006
+          },
+          {
+            "condition": "execute if block 511 136 16 minecraft:sweet_berry_bush[age=0]",
+            "attempts": 1,
+            "seconds": 0.049896
+          },
+          {
+            "condition": "execute if data block 510 142 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.05001
+          },
+          {
+            "condition": "execute if block 511 142 16 minecraft:torchflower_crop[age=0]",
+            "attempts": 1,
+            "seconds": 0.049959
+          },
+          {
+            "condition": "execute positioned 511 142 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050086
+          },
+          {
+            "condition": "execute if data block 510 148 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.050006
+          },
+          {
+            "condition": "execute if block 511 148 16 minecraft:pitcher_crop[age=0,half=lower]",
+            "attempts": 1,
+            "seconds": 0.049909
+          },
+          {
+            "condition": "execute positioned 511 148 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049987
+          },
+          {
+            "condition": "execute if data block 510 154 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049972
+          },
+          {
+            "condition": "execute if block 511 154 16 minecraft:cocoa[age=0,facing=east]",
+            "attempts": 1,
+            "seconds": 0.049954
+          },
+          {
+            "condition": "execute if data block 510 160 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.050162
+          },
+          {
+            "condition": "execute if block 511 160 16 minecraft:short_grass",
+            "attempts": 1,
+            "seconds": 0.049858
+          },
+          {
+            "condition": "execute if data block 510 166 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049952
+          },
+          {
+            "condition": "execute if block 511 166 16 minecraft:fern",
+            "attempts": 1,
+            "seconds": 0.049903
+          },
+          {
+            "condition": "execute if data block 510 172 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.050039
+          },
+          {
+            "condition": "execute if block 511 172 16 minecraft:cave_vines[age=0,berries=false]",
+            "attempts": 1,
+            "seconds": 0.049972
+          },
+          {
+            "condition": "execute if data block 510 178 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.050009
+          },
+          {
+            "condition": "execute if block 511 178 16 minecraft:nether_wart[age=0]",
+            "attempts": 1,
+            "seconds": 0.049958
+          },
+          {
+            "condition": "execute if data block 510 184 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.050001
+          },
+          {
+            "condition": "execute if block 511 184 16 minecraft:sugar_cane[age=0]",
+            "attempts": 1,
+            "seconds": 0.049942
+          },
+          {
+            "condition": "execute if data block 510 190 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049995
+          },
+          {
+            "condition": "execute if block 511 190 16 minecraft:wheat[age=7]",
+            "attempts": 1,
+            "seconds": 0.050108
+          },
+          {
+            "condition": "execute positioned 511 190 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050046
+          },
+          {
+            "condition": "execute if data block 510 -48 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.04983
+          },
+          {
+            "condition": "execute if block 511 -48 16 minecraft:oak_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.050043
+          },
+          {
+            "condition": "execute positioned 511 -48 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050055
+          },
+          {
+            "condition": "execute if data block 510 -16 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.050009
+          },
+          {
+            "condition": "execute if block 511 -16 16 minecraft:dark_oak_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049893
+          },
+          {
+            "condition": "execute if block 511 -16 17 minecraft:dark_oak_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.050062
+          },
+          {
+            "condition": "execute if block 512 -16 16 minecraft:dark_oak_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049892
+          },
+          {
+            "condition": "execute if block 512 -16 17 minecraft:dark_oak_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049934
+          },
+          {
+            "condition": "execute positioned 511 -16 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050097
+          },
+          {
+            "condition": "execute positioned 511 -16 17 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049891
+          },
+          {
+            "condition": "execute positioned 512 -16 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050108
+          },
+          {
+            "condition": "execute positioned 512 -16 17 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049967
+          },
+          {
+            "condition": "execute if data block 510 16 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.050045
+          },
+          {
+            "condition": "execute if block 511 16 16 minecraft:red_mushroom",
+            "attempts": 1,
+            "seconds": 0.049906
+          },
+          {
+            "condition": "execute if data block 510 208 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.050078
+          },
+          {
+            "condition": "execute if block 511 208 16 minecraft:crimson_fungus",
+            "attempts": 1,
+            "seconds": 0.049968
+          },
+          {
+            "condition": "execute if data block 510 256 16 {Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:64}]}",
+            "attempts": 1,
+            "seconds": 0.049949
+          },
+          {
+            "condition": "execute if block 511 256 16 minecraft:warped_fungus",
+            "attempts": 1,
+            "seconds": 0.050003
+          }
+        ]
+      }
+    }
+  ],
+  "result": {
+    "status": "passed",
+    "profile": "bone-meal",
+    "cases": [
+      {
+        "id": "wheat",
+        "point": [
+          511,
+          112,
+          16
+        ],
+        "block": "wheat[age=0]",
+        "soil": "farmland[moisture=7]",
+        "result": [
+          "wheat[age=7]"
+        ],
+        "stopped": false,
+        "seeds": [
+          [
+            511,
+            112,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "carrots",
+        "point": [
+          511,
+          118,
+          16
+        ],
+        "block": "carrots[age=0]",
+        "soil": "farmland[moisture=7]",
+        "result": [
+          "carrots[age=7]"
+        ],
+        "stopped": false,
+        "seeds": [
+          [
+            511,
+            118,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "potatoes",
+        "point": [
+          511,
+          124,
+          16
+        ],
+        "block": "potatoes[age=0]",
+        "soil": "farmland[moisture=7]",
+        "result": [
+          "potatoes[age=7]"
+        ],
+        "stopped": false,
+        "seeds": [
+          [
+            511,
+            124,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "beetroots",
+        "point": [
+          511,
+          130,
+          16
+        ],
+        "block": "beetroots[age=0]",
+        "soil": "farmland[moisture=7]",
+        "result": [
+          "beetroots[age=3]"
+        ],
+        "stopped": false,
+        "seeds": [
+          [
+            511,
+            130,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "sweet_berry_bush",
+        "point": [
+          511,
+          136,
+          16
+        ],
+        "block": "sweet_berry_bush[age=0]",
+        "soil": "dirt",
+        "result": [
+          "sweet_berry_bush[age=3]"
+        ],
+        "stopped": false,
+        "seeds": [
+          [
+            511,
+            136,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "torchflower",
+        "point": [
+          511,
+          142,
+          16
+        ],
+        "block": "torchflower_crop[age=0]",
+        "soil": "farmland[moisture=7]",
+        "result": [
+          "torchflower"
+        ],
+        "stopped": false,
+        "seeds": [
+          [
+            511,
+            142,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "pitcher",
+        "point": [
+          511,
+          148,
+          16
+        ],
+        "block": "pitcher_crop[age=0,half=lower]",
+        "soil": "farmland[moisture=7]",
+        "result": [
+          "pitcher_crop[age=4,half=lower]",
+          "pitcher_crop[age=4,half=upper]"
+        ],
+        "stopped": false,
+        "seeds": [
+          [
+            511,
+            148,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "cocoa",
+        "point": [
+          511,
+          154,
+          16
+        ],
+        "block": "cocoa[age=0,facing=east]",
+        "soil": "dirt",
+        "result": [
+          "cocoa[age=2,facing=east]"
+        ],
+        "stopped": false,
+        "seeds": [
+          [
+            511,
+            154,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "grass",
+        "point": [
+          511,
+          160,
+          16
+        ],
+        "block": "short_grass",
+        "soil": "dirt",
+        "result": [
+          "tall_grass[half=lower]",
+          "tall_grass[half=upper]"
+        ],
+        "stopped": false,
+        "seeds": [
+          [
+            511,
+            160,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "fern",
+        "point": [
+          511,
+          166,
+          16
+        ],
+        "block": "fern",
+        "soil": "dirt",
+        "result": [
+          "large_fern[half=lower]",
+          "large_fern[half=upper]"
+        ],
+        "stopped": false,
+        "seeds": [
+          [
+            511,
+            166,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "cave_vines",
+        "point": [
+          511,
+          172,
+          16
+        ],
+        "block": "cave_vines[age=0,berries=false]",
+        "soil": "dirt",
+        "result": [
+          "cave_vines[age=0,berries=true]"
+        ],
+        "stopped": false,
+        "seeds": [
+          [
+            511,
+            172,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "nether_wart",
+        "point": [
+          511,
+          178,
+          16
+        ],
+        "block": "nether_wart[age=0]",
+        "soil": "soul_sand",
+        "result": [
+          "nether_wart[age=0]"
+        ],
+        "stopped": true,
+        "seeds": [
+          [
+            511,
+            178,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "sugar_cane",
+        "point": [
+          511,
+          184,
+          16
+        ],
+        "block": "sugar_cane[age=0]",
+        "soil": "sand",
+        "result": [
+          "sugar_cane[age=0]"
+        ],
+        "stopped": true,
+        "seeds": [
+          [
+            511,
+            184,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "mature_wheat",
+        "point": [
+          511,
+          190,
+          16
+        ],
+        "block": "wheat[age=7]",
+        "soil": "farmland[moisture=7]",
+        "result": [
+          "wheat[age=7]"
+        ],
+        "stopped": true,
+        "seeds": [
+          [
+            511,
+            190,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "oak",
+        "point": [
+          511,
+          -48,
+          16
+        ],
+        "block": "oak_sapling[stage=0]",
+        "soil": "dirt",
+        "seeds": [
+          [
+            511,
+            -48,
+            16
+          ]
+        ],
+        "stem": "minecraft:oak_log",
+        "crown": "minecraft:oak_leaves",
+        "bounds": [
+          504,
+          -48,
+          9,
+          519,
+          -24,
+          24
+        ],
+        "stopped": false
+      },
+      {
+        "id": "dark_oak",
+        "point": [
+          511,
+          -16,
+          16
+        ],
+        "block": "dark_oak_sapling[stage=0]",
+        "soil": "dirt",
+        "seeds": [
+          [
+            511,
+            -16,
+            16
+          ],
+          [
+            511,
+            -16,
+            17
+          ],
+          [
+            512,
+            -16,
+            16
+          ],
+          [
+            512,
+            -16,
+            17
+          ]
+        ],
+        "stem": "minecraft:dark_oak_log",
+        "crown": "minecraft:dark_oak_leaves",
+        "bounds": [
+          504,
+          -16,
+          9,
+          519,
+          12,
+          24
+        ],
+        "stopped": false
+      },
+      {
+        "id": "red_mushroom",
+        "point": [
+          511,
+          16,
+          16
+        ],
+        "block": "red_mushroom",
+        "soil": "mycelium",
+        "seeds": [
+          [
+            511,
+            16,
+            16
+          ]
+        ],
+        "stem": "minecraft:mushroom_stem",
+        "crown": "minecraft:red_mushroom_block",
+        "bounds": [
+          504,
+          16,
+          9,
+          519,
+          48,
+          24
+        ],
+        "stopped": false
+      },
+      {
+        "id": "crimson_fungus",
+        "point": [
+          511,
+          208,
+          16
+        ],
+        "block": "crimson_fungus",
+        "soil": "crimson_nylium",
+        "seeds": [
+          [
+            511,
+            208,
+            16
+          ]
+        ],
+        "stem": "minecraft:crimson_stem",
+        "crown": "minecraft:nether_wart_block",
+        "bounds": [
+          504,
+          208,
+          9,
+          519,
+          246,
+          24
+        ],
+        "stopped": false
+      },
+      {
+        "id": "warped_fungus",
+        "point": [
+          511,
+          256,
+          16
+        ],
+        "block": "warped_fungus",
+        "soil": "warped_nylium",
+        "seeds": [
+          [
+            511,
+            256,
+            16
+          ]
+        ],
+        "stem": "minecraft:warped_stem",
+        "crown": "minecraft:warped_wart_block",
+        "bounds": [
+          504,
+          256,
+          9,
+          519,
+          309,
+          24
+        ],
+        "stopped": false
+      }
+    ],
+    "states": [
+      {
+        "id": "wheat",
+        "point": [
+          511,
+          112,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:wheat": 1
+        },
+        "states_sha256": "cf63684c70eb9b3a2736fa68bc0a3158c4dd413ff7b300447747b0425f3c1424",
+        "bone_meal_remaining": 61,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "carrots",
+        "point": [
+          511,
+          118,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:carrots": 1,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "fb315fa1d2fcb65abf6de63e1bac9891ec63467cd6ff61eddde0b0910277e400",
+        "bone_meal_remaining": 61,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "potatoes",
+        "point": [
+          511,
+          124,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:potatoes": 1
+        },
+        "states_sha256": "a215023a826d2c7d7c2dc7c9976dc762e5f5e8ba71ec5b709ef114b955a2674b",
+        "bone_meal_remaining": 61,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "beetroots",
+        "point": [
+          511,
+          130,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:beetroots": 1,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "0392501e5247ddee3af6a43a63bad3bfa3a6e48c7ea5042066cff765f6af1421",
+        "bone_meal_remaining": 60,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "sweet_berry_bush",
+        "point": [
+          511,
+          136,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:sweet_berry_bush": 1
+        },
+        "states_sha256": "adb52ecfb88fbe7880664d9df7fb9cc94696e209779729aca4de61abb18eb9a0",
+        "bone_meal_remaining": 61,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "torchflower",
+        "point": [
+          511,
+          142,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:torchflower": 1
+        },
+        "states_sha256": "9bfa29dc5520880ad1f95b4a285f65c0e2565312b922eac4afe91dda8015f7ed",
+        "bone_meal_remaining": 62,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "pitcher",
+        "point": [
+          511,
+          148,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 5,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:pitcher_crop": 2
+        },
+        "states_sha256": "78c4a8b5bf47eced99324f1929fb21af16b50215fe7137e1280cfb6ba25858f7",
+        "bone_meal_remaining": 60,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "cocoa",
+        "point": [
+          511,
+          154,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:cocoa": 1,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "33980bb0be3627b66bfbab657592248a84639a5f47c320d629a47c6cb307887d",
+        "bone_meal_remaining": 62,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "grass",
+        "point": [
+          511,
+          160,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 5,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:tall_grass": 2
+        },
+        "states_sha256": "65238e84f7fb60ea7387b2606a21fbc787688cbdea869649d54745ed6e4cbe07",
+        "bone_meal_remaining": 63,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "fern",
+        "point": [
+          511,
+          166,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 5,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:large_fern": 2,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "db0fe3c52b34d85ef5b82116d71051da7d0afeb0ec15d25f76be860b83d082ec",
+        "bone_meal_remaining": 63,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "cave_vines",
+        "point": [
+          511,
+          172,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:cave_vines": 1,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "aa4373681f36440f1c5d34961830a5459c171092128b8c2b6d10f2f05f44e61c",
+        "bone_meal_remaining": 63,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "nether_wart",
+        "point": [
+          511,
+          178,
+          16
+        ],
+        "stopped": true,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:nether_wart": 1,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "1b9583c0a4fc6cb58412a5688e10eecbc3bd954a01c42a12311f9f06cbb621c7",
+        "bone_meal_remaining": 64,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "sugar_cane",
+        "point": [
+          511,
+          184,
+          16
+        ],
+        "stopped": true,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:sugar_cane": 1
+        },
+        "states_sha256": "392f6a4b5bd0f010eba791cb8958c60755ecdc7c479b5b090fde25a4af12c0ac",
+        "bone_meal_remaining": 64,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "mature_wheat",
+        "point": [
+          511,
+          190,
+          16
+        ],
+        "stopped": true,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:wheat": 1
+        },
+        "states_sha256": "620339769876063c166556526d00d5688253c34112b69ca88006f02d2d0916c2",
+        "bone_meal_remaining": 64,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "oak",
+        "point": [
+          511,
+          -48,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 6400,
+        "counts": {
+          "minecraft:air": 6336,
+          "minecraft:dispenser": 1,
+          "minecraft:oak_leaves": 55,
+          "minecraft:oak_log": 6,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "f7f3d0fb4eabdb1fe27be63269716182d16e7a9e8e9843b7a85e738c32603570",
+        "bone_meal_remaining": 62,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "dark_oak",
+        "point": [
+          511,
+          -16,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 7424,
+        "counts": {
+          "minecraft:air": 7268,
+          "minecraft:dark_oak_leaves": 114,
+          "minecraft:dark_oak_log": 39,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "3305c5e1cea1d9ad48af55176673db9d242d5f8c600549e1167b82656f032cff",
+        "bone_meal_remaining": 57,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "red_mushroom",
+        "point": [
+          511,
+          16,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 8448,
+        "counts": {
+          "minecraft:air": 8396,
+          "minecraft:dispenser": 1,
+          "minecraft:mushroom_stem": 4,
+          "minecraft:observer": 2,
+          "minecraft:red_mushroom_block": 45
+        },
+        "states_sha256": "b55e4a4799ddf359cc08477fefef6e4395e28315a3045acaef1dfe6e1e495de2",
+        "bone_meal_remaining": 60,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "crimson_fungus",
+        "point": [
+          511,
+          208,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 9984,
+        "counts": {
+          "minecraft:air": 9908,
+          "minecraft:crimson_stem": 12,
+          "minecraft:dispenser": 1,
+          "minecraft:nether_wart_block": 61,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "df45d5636569c4b657d8445fec449ee7670d6c12239b4a05b233ff94b75ac37c",
+        "bone_meal_remaining": 62,
+        "clock_ticks": [
+          1
+        ]
+      },
+      {
+        "id": "warped_fungus",
+        "point": [
+          511,
+          256,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 13824,
+        "counts": {
+          "minecraft:air": 13751,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:shroomlight": 3,
+          "minecraft:warped_stem": 7,
+          "minecraft:warped_wart_block": 60
+        },
+        "states_sha256": "2e67ff928d6934e941677f2e3ff31ec547095326f549d01bb78c05e6adaf4c81",
+        "bone_meal_remaining": 61,
+        "clock_ticks": [
+          1
+        ]
+      }
+    ],
+    "case_count": 19,
+    "states_checked": 19,
+    "retained_original": {
+      "plant_states_checked": 42,
+      "cases": 32,
+      "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+      "reader": "independent Python Anvil/NBT"
+    },
+    "source_inventory": {
+      "provenance.json": "78cb93a7f8aa9685373ef62505ea7ca539da744d7f8e1c28f9ed8930ca6b1073",
+      "level.dat": "e0e68973328c630b03287ecfcc6015b35b4664352ebd06a2a96418d2f7a7dd75",
+      "region/r.0.0.mca": "3aa21ea0fb9be8da62077faeaebaaf413e140a58fce02685582146abeca31662",
+      "region/r.1.0.mca": "891b025d96ab528bf9c97a01d7252709a67bbc413f5431ae8fcc584232b6ef34"
+    },
+    "cells_checked": 46139,
+    "initial_edits": 171,
+    "edit_batches": [
+      128,
+      43
+    ],
+    "support_removals": 0,
+    "growth_checked": true,
+    "bone_meal_checked": true,
+    "darkness_checked": false,
+    "initial_states": [
+      {
+        "id": "wheat",
+        "point": [
+          511,
+          112,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:wheat": 1
+        },
+        "states_sha256": "7ac9b70a3bb201aac5429b24189e8c9632dca8818d8d3389fa26c1e99234f275",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "carrots",
+        "point": [
+          511,
+          118,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:carrots": 1,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "bddbea860efa0f2aa5bde30716cf7a9b844f11577b82946ee78a48d67affbcc3",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "potatoes",
+        "point": [
+          511,
+          124,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:potatoes": 1
+        },
+        "states_sha256": "a2a57e66d674a787fbeb99df01127bd7e73c41f865903688bfd77cc363d83e2a",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "beetroots",
+        "point": [
+          511,
+          130,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:beetroots": 1,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "4666cb554a198cb770e5e050960d67512f1d31984060842377dbf8a9fa9e2970",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "sweet_berry_bush",
+        "point": [
+          511,
+          136,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:sweet_berry_bush": 1
+        },
+        "states_sha256": "d07ad79e08d1fa5e8e712fd7b9f86f781cf8a263abf7c3548c01fab49bd83cb8",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "torchflower",
+        "point": [
+          511,
+          142,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:torchflower_crop": 1
+        },
+        "states_sha256": "aff44113875146526862efd1072f24a2a475e697f6e4e3a6ab857d4c9afc7683",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "pitcher",
+        "point": [
+          511,
+          148,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 5,
+        "counts": {
+          "minecraft:air": 1,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:pitcher_crop": 1
+        },
+        "states_sha256": "96a3e845263191d36eaf10bbc22057bb0de82e35deaf5004aecd8772b98a785e",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "cocoa",
+        "point": [
+          511,
+          154,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:cocoa": 1,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "ce75ce21c70cb662df1e61e4369a6d8cc341a592431aa97cd41ba83b67f120fe",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "grass",
+        "point": [
+          511,
+          160,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 5,
+        "counts": {
+          "minecraft:air": 1,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:short_grass": 1
+        },
+        "states_sha256": "f8dcc2c66f518187698fe94d6cefd281ec30d6fbc58dff6fd5c2e7fbabd76a3a",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "fern",
+        "point": [
+          511,
+          166,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 5,
+        "counts": {
+          "minecraft:air": 1,
+          "minecraft:dispenser": 1,
+          "minecraft:fern": 1,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "56c380fd92d5bcb290cd6b2505ed1f8d369ff0f8abed238b63487bb6cbb88eeb",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "cave_vines",
+        "point": [
+          511,
+          172,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:cave_vines": 1,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "d2d83618edd04687033c098c8bfe43592e1347c5bc6358eec9e8c2ac087f94f3",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "nether_wart",
+        "point": [
+          511,
+          178,
+          16
+        ],
+        "stopped": true,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:nether_wart": 1,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "7147c768d404bbd691eba4061f05a45ac40985147e8eee0811f810eef954676c",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "sugar_cane",
+        "point": [
+          511,
+          184,
+          16
+        ],
+        "stopped": true,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:sugar_cane": 1
+        },
+        "states_sha256": "f61460ef56cb86cd725e8af6a12f1a1e1f7d4be8b4eb5cd36fdc52ea19e6d60b",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "mature_wheat",
+        "point": [
+          511,
+          190,
+          16
+        ],
+        "stopped": true,
+        "cells_checked": 4,
+        "counts": {
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:wheat": 1
+        },
+        "states_sha256": "96666e4a494d165faa496de59e94f43d6d60ec42fcb868bd27e70ea71e5b21e4",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "oak",
+        "point": [
+          511,
+          -48,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 6400,
+        "counts": {
+          "minecraft:air": 6396,
+          "minecraft:dispenser": 1,
+          "minecraft:oak_sapling": 1,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "d0271af58899defe8d889e3743363008a619237744a5077c0b67fe70e8a1ac63",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "dark_oak",
+        "point": [
+          511,
+          -16,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 7424,
+        "counts": {
+          "minecraft:air": 7417,
+          "minecraft:dark_oak_sapling": 4,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "5f54c7177e615efbd3dc9634f2ee4a752698a1e05f2aa5865aef6c359165ad7d",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "red_mushroom",
+        "point": [
+          511,
+          16,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 8448,
+        "counts": {
+          "minecraft:air": 8444,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:red_mushroom": 1
+        },
+        "states_sha256": "e0cf36483a856b03577016f8435a67fcb658e80f9e016aabf7ad86c93cdb14b5",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "crimson_fungus",
+        "point": [
+          511,
+          208,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 9984,
+        "counts": {
+          "minecraft:air": 9980,
+          "minecraft:crimson_fungus": 1,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2
+        },
+        "states_sha256": "65a8a9ed2bb7fdac3f0ba8707a4032ac1c8715e34da3c3ba5c388b7759970017",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      },
+      {
+        "id": "warped_fungus",
+        "point": [
+          511,
+          256,
+          16
+        ],
+        "stopped": false,
+        "cells_checked": 13824,
+        "counts": {
+          "minecraft:air": 13820,
+          "minecraft:dispenser": 1,
+          "minecraft:observer": 2,
+          "minecraft:warped_fungus": 1
+        },
+        "states_sha256": "bbe60211df87c496c5f76e013bfa38b6debb119057ef32ca7b63d4847e671a7d",
+        "bone_meal_remaining": null,
+        "clock_ticks": []
+      }
+    ],
+    "stopped_growth_cases": 3,
+    "source_unchanged": true,
+    "review": {
+      "errors": [],
+      "unclassified_warnings": []
+    },
+    "oracle_sha256": "2c86efb33a31ce466e935a6500b49bb1ba2725ac99c000bd22a26d388d08695a",
+    "server_sha256": "e3bc55693e93cda0188f2e60aea28113fc647c5e85a15fa3d1b347349231b4bb"
+  },
+  "oracle": {
+    "sha256": "2c86efb33a31ce466e935a6500b49bb1ba2725ac99c000bd22a26d388d08695a",
+    "asan_dependency_verified": true,
+    "reused_binary": true,
+    "engine_oracle_and_batch_sources_unchanged_since": "abf944b852de953f79f230316ce948654738e238"
+  },
+  "scope": [
+    "Nineteen saved vanilla 1.21.1 inputs receive bone meal through native dispensers; sixteen positive and three stopped cases.",
+    "171 accepted edits pass Undo/Redo and Save/reopen in bounded groups of 128 and 43.",
+    "Native preparation freezes ticking, checks the saved inputs, light and full stacks; randomTickSpeed remains zero.",
+    "Independent Anvil/NBT checks mature states, both halves, fresh stems/crowns, active clock ticks and typed item consumption.",
+    "All 42 original plant states and the source fixture hashes remain unchanged."
+  ],
+  "repeat_reasons": [
+    "The first run exceeded the existing 128-edit oracle request limit before starting Java. The driver now preserves the limit and every edit in sequential saved groups.",
+    "The next run passed seventeen cases. Unsupported sand fell and released water into the two lower test inputs. A solid foundation now supports the same sand and water; inputs and expected bone meal results remain unchanged."
+  ],
+  "limits": [
+    "This is the dispenser route for the listed families; player interaction and remaining bone meal families are open.",
+    "Only the installed vanilla 1.21.1 server, existing accepted EULA, Java runtime and previously built ASan oracle are used.",
+    "No app build, Release, downloads, new dependencies, code copies, GUI or edits to user worlds."
+  ],
+  "resources_before": {
+    "free_bytes": 212519469056,
+    "build_bytes": 17964982272,
+    "temporary_world_estimate_bytes": 16777216,
+    "temporary_world_limit_bytes": 33554432
+  },
+  "resources_after": {
+    "free_bytes": 212172800000,
+    "build_bytes": 17965461504,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "removed_worlds": [
+    {
+      "path": "<PROJECT>/build/dev/runs/20261112T115927.454094Z-72f514/bone-meal/server/world",
+      "bytes": 43525
+    },
+    {
+      "path": "<PROJECT>/build/dev/runs/20261112T120117.399564Z-00010c/bone-meal/server/world",
+      "bytes": 6762876
+    },
+    {
+      "path": "<PROJECT>/build/dev/runs/20261112T120419.973994Z-81ffbb/bone-meal/server/world",
+      "bytes": 6721912
+    }
+  ]
+}
