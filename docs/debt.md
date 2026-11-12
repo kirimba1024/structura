@@ -91,6 +91,9 @@ Quick и шесть Release-контрактов, Create/Check и негатив
 [0536](decisions/0536-prepared-catalog-for-individual-templates.md) также передаёт
 каталог в Create/Validate/Place шаблона блока: custom ID сохранён, актуальные
 отказы видны, смена владельца ресурсов отклоняет запоздалую работу.
+[0584](decisions/0584-optional-world-point-to-cell-conversion.md) закрывает ещё
+один остаток ST4: 12 проверок точки используют containingIfValid с прежними
+границами/fallback; checked-ввод сохраняет ошибку. 30 Debug/ASan-сценариев.
 
 <a id="queue-simplification"></a>
 

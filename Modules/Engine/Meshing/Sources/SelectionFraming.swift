@@ -122,7 +122,7 @@ package enum SelectionFraming {
         let half = SIMD3<Double>(bounds.dimensions) * 0.42
         let probes = [center] + (0..<8).map { index in center + half * SIMD3(index & 1 == 0 ? -1 : 1, index & 2 == 0 ? -1 : 1, index & 4 == 0 ? -1 : 1) }
         func occupied(_ point: SIMD3<Double>) -> Bool? {
-            guard let cell = try? BlockPosition.containing(point) else { return nil }
+            guard let cell = BlockPosition.containingIfValid(point) else { return nil }
             if visibility?(cell) == false { return false }
             guard let column = columns[cell.column] else { return nil }
             let state = column.sections[cell.section]?.state(cell.x & 15, cell.y & 15, cell.z & 15) ?? .air
@@ -143,7 +143,7 @@ package enum SelectionFraming {
                 var blocked = false
                 for step in 0..<steps {
                     let point = candidate.position + delta * (Double(step) / Double(steps))
-                    guard let cell = try? BlockPosition.containing(point) else {
+                    guard let cell = BlockPosition.containingIfValid(point) else {
                         blocked = true
                         break
                     }

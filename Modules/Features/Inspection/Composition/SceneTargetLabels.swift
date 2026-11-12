@@ -122,7 +122,7 @@ extension DocumentSession {
         let prepared = entity == inspection.entity && inspection.name == name ? inspection.entityStatus : nil
         let status = prepared ?? EntityStatus(entity: entity, name: name, guide: editing?.exportMaterials?.guide)
         let depth: Int?
-        if !isLocalWorkspace, let position = try? BlockPosition.containing(entity.position) {
+        if !isLocalWorkspace, let position = BlockPosition.containingIfValid(entity.position) {
             let marker = MapEntity(name: status.name, position: position, entity: entity)
             depth =
                 surface.flatMap { MapMarkerLayout.heightBelowSurface(marker, frame: $0) }

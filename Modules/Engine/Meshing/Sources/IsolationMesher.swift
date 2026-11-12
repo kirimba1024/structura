@@ -130,7 +130,7 @@ package enum IsolationMesher {
         }
         for entity in now?.entities ?? [] where before?.entities.contains(entity) != true {
             try check()
-            if let point = try? BlockPosition.containing(entity.position), !bounds.contains(point) { insert(point) }
+            if let point = BlockPosition.containingIfValid(entity.position), !bounds.contains(point) { insert(point) }
         }
     }
 

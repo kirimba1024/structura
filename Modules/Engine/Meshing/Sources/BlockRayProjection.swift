@@ -20,7 +20,7 @@ extension BlockRay {
         let distance = (plane - origin[axis]) / direction[axis]
         guard distance.isFinite, distance >= 0, distance * length <= maximumDistance else { return nil }
         let point = origin + direction * distance - SIMD3<Double>(surface.normal) * 1e-7
-        guard let cell = try? BlockPosition.containing(point), CoordinateLimits.contains(cell), CoordinateLimits.contains(cell + surface.normal),
+        guard let cell = BlockPosition.containingIfValid(point), CoordinateLimits.contains(cell), CoordinateLimits.contains(cell + surface.normal),
             bounds.map({ $0.contains(cell) || $0.contains(cell + surface.normal) }) ?? true,
             visible?(cell) ?? true
         else { return nil }

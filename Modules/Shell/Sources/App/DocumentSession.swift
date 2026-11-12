@@ -1272,13 +1272,13 @@ struct TerrainRequestGate {
     }
 
     @discardableResult func goToObject(_ point: SIMD3<Double>, entity: WorldEntity? = nil, playerID: String? = nil) -> Task<Void, Never>? {
-        guard let cell = try? BlockPosition.containing(point), editing != nil else { return nil }
+        guard let cell = BlockPosition.containingIfValid(point), editing != nil else { return nil }
         sheet = nil
         freezePointerInput()
         startSelecting()
         var bounds = BlockSelection(cell, cell)
-        if let box = entity.flatMap(EntityBounds.box), let lower = try? BlockPosition.containing(box.lower),
-            let upper = try? BlockPosition.containing(box.upper - SIMD3(repeating: 0.001))
+        if let box = entity.flatMap(EntityBounds.box), let lower = BlockPosition.containingIfValid(box.lower),
+            let upper = BlockPosition.containingIfValid(box.upper - SIMD3(repeating: 0.001))
         {
             bounds = BlockSelection(lower, upper)
         }

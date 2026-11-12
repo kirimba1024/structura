@@ -21,7 +21,7 @@ package struct IsolationMask: Sendable {
             if let identity = EntityIdentity(value.data), !identities.isEmpty { return identities.contains(identity) }
             return entity == value
         }
-        return (try? BlockPosition.containing(value.position)).map(contains) == true
+        return BlockPosition.containingIfValid(value.position).map(contains) == true
     }
 
     package func column(_ column: ChunkColumn, check: @Sendable () throws -> Void = {}) throws -> ChunkColumn {

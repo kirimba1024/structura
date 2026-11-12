@@ -147,7 +147,7 @@ struct MapCanvas: View {
 
     func cursorCoordinates(at point: CGPoint, size: CGSize, region: MapViewRegion) -> BlockPosition? {
         guard MapInteraction.contains(point, size: size), let frame = presentedFrame, compatible(frame),
-            let position = try? BlockPosition.containing(region.position(SIMD2(point.x / size.width, point.y / size.height)))
+            let position = BlockPosition.containingIfValid(region.position(SIMD2(point.x / size.width, point.y / size.height)))
         else { return nil }
         let unit = frame.coordinates(position)
         guard frame.containsTerrain(x: unit.x, z: unit.y) else { return nil }
@@ -204,7 +204,7 @@ struct MapCanvas: View {
             return
         }
         let world = region.position(SIMD2(point.x / size.width, point.y / size.height))
-        guard var position = try? BlockPosition.containing(world) else { return }
+        guard var position = BlockPosition.containingIfValid(world) else { return }
         guard let frame, compatible(frame) else { return }
         let unit = frame.coordinates(position)
         guard frame.containsTerrain(x: unit.x, z: unit.y) else { return }

@@ -9,6 +9,7 @@ memberwise-конструкторы и их defaults; алгоритмы и Coda
 Подробности — Sources/WorldData.swift, WorldObjects.swift, NBT.swift,
 CoordinateLimits.swift, SectionIndices.swift. История/Save принадлежат Document/WorldFiles.
 EntityPose.snappingPosition центрирует X/Z внутри клетки без изменения высоты и углов; разрешение привязки остаётся у вызывающего владельца жеста.
+BlockPosition.containingIfValid возвращает клетку либо nil для проверки геометрии; containing сохраняет явную ошибку пользовательского ввода. Обе формы используют прежние границы мира и floor.
 WorldEntity.containerColumn сохраняет владельца пассажира от корня дерева; координаты пассажира не определяют файл хранения. Это метаданные значения, в NBT они не записываются.
 NBTCompound хранит точные имена полей; NBT-строки и NBTPath используют точное UTF-8-равенство, без канонического объединения Unicode. Причина и Codable — [0437](../../../docs/decisions/0437-exact-nbt-text.md).
 

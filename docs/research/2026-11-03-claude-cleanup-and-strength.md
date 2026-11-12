@@ -61,6 +61,10 @@ defaults закрыты; остальные конкретные потреби�
 [0536](../decisions/0536-prepared-catalog-for-individual-templates.md) закрывает
 ещё два перехвата в IndividualTemplate: Create/Validate/Place получают каталог
 выбранных материалов, сохраняя custom ID и причины актуальных отказов.
+12.11: [0584](../decisions/0584-optional-world-point-to-cell-conversion.md) закрывает
+небросающую проверку точки: все 12 потребителей используют containingIfValid,
+проверяемый ввод сохраняет прежнюю ошибку. Приняты 30 Debug/ASan-сценариев;
+остальные конкретные потребители и ожидания ST4 остаются открытыми.
 
 ## 3. Красивее — код
 

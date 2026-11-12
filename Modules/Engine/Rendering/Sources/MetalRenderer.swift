@@ -1291,7 +1291,7 @@ package actor MetalRenderer: TerrainDestination {
     ) -> GeometryDrawing {
         let camera = submission.camera
         let mask = preview?.mask
-        let maskOrigin = preview?.sourceMaskOrigin != nil ? (try? BlockPosition.containing(camera.position)) ?? mask?.origin ?? .zero : mask?.origin ?? .zero
+        let maskOrigin = preview?.sourceMaskOrigin != nil ? BlockPosition.containingIfValid(camera.position) ?? mask?.origin ?? .zero : mask?.origin ?? .zero
         let referenceTerrain = submission.referenceTerrain
         let hasClip = submission.clip != .zero
         let hasSecondClip = submission.clip2 != .zero

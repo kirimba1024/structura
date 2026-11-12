@@ -75,12 +75,15 @@ package struct BlockPosition: Hashable, Codable, Sendable {
     package static let zero = Self(x: 0, y: 0, z: 0)
 
     package static func containing(_ point: SIMD3<Double>) throws -> Self {
-        guard CoordinateLimits.contains(point) else {
+        guard let position = containingIfValid(point) else {
             throw WorldError.invalid("Keep coordinates inside the supported world range")
         }
-        let position = Self(x: Int(floor(point.x)), y: Int(floor(point.y)), z: Int(floor(point.z)))
-        try BlockSelection(position, position).validateRange()
         return position
+    }
+
+    package static func containingIfValid(_ point: SIMD3<Double>) -> Self? {
+        guard CoordinateLimits.contains(point) else { return nil }
+        return Self(x: Int(floor(point.x)), y: Int(floor(point.y)), z: Int(floor(point.z)))
     }
 
     package subscript(axis: BlockAxis) -> Int {
