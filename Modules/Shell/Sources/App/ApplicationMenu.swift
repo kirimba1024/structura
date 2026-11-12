@@ -25,7 +25,7 @@ import Voxel
             menu.addItem(withTitle: "Quit Structura", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         }
         section("File") { [weak self] in self?.file($0) }
-        section("Edit") { [weak self] in self?.edit($0) }
+        section("Edit") { [weak self] in self?.edit($0, textEditor: NSApp?.keyWindow?.firstResponder as? NSTextView) }
         section("Tools") { [weak self] in self?.tools($0) }
         section("Selection") { [weak self] in self?.selection($0) }
         section("World") { [weak self] in self?.world($0) }
@@ -162,11 +162,11 @@ import Voxel
 
     }
 
-    private func edit(_ menu: NSMenu) {
-        if NSApp?.keyWindow?.firstResponder is NSTextView {
+    func edit(_ menu: NSMenu, textEditor: NSTextView?) {
+        if let textEditor {
+            menu.addItem(NativeTextUndo.undo.menuItem(in: textEditor))
+            menu.addItem(NativeTextUndo.redo.menuItem(in: textEditor))
             for (title, selector, key, hint) in [
-                ("Undo", "undo:", "z", "Undo text · ⌘Z\nUndo the last change in the focused text field."),
-                ("Redo", "redo:", "Z", "Redo text · ⇧⌘Z\nRestore the last text change you undid in this field."),
                 ("Cut", "cut:", "x", "Cut text · ⌘X\nCopy the selected text to the clipboard and remove it from this field."),
                 ("Copy", "copy:", "c", "Copy text · ⌘C\nCopy the selected text to the clipboard."),
                 ("Paste", "paste:", "v", "Paste text · ⌘V\nInsert text from the clipboard in the focused field."),

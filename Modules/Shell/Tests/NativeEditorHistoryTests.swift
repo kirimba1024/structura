@@ -14,6 +14,51 @@ import simd
 
 @MainActor final class NativeEditorHistoryTests: XCTestCase {
     func testNativeUndoAndRedoKeepOneUnfinishedTextGroupAndDoNotCancelTheScenePreview() async throws {
+        for redo in [false, true] { try await verifyNativeTextHistory(redo: redo, menu: false) }
+    }
+
+    func testNativeMenuUndoAndRedoSynchronizeTheFieldAndRejectItsPreviousFocus() async throws {
+        for redo in [false, true] { try await verifyNativeTextHistory(redo: redo, menu: true) }
+    }
+
+    func testNativeUndoDoesNotRepeatAnExistingTextChangeNotification() throws {
+        try verifyNativeUndoNotification(from: "changed", to: "original", notifying: true)
+    }
+
+    func testNativeUndoNotifiesForCanonicallyEquivalentTextWithDifferentBytes() throws {
+        try verifyNativeUndoNotification(from: "caf\u{00e9}", to: "cafe\u{0301}", notifying: false)
+    }
+
+    private func verifyNativeUndoNotification(from before: String, to after: String, notifying: Bool) throws {
+        _ = NSApplication.shared
+        let window = HeadlessHistoryWindow(contentRect: .init(x: 0, y: 0, width: 300, height: 100), styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer {
+            XCTAssertFalse(window.isVisible)
+            window.contentView = nil
+            window.close()
+        }
+        let text = NSTextView(frame: .init(x: 0, y: 0, width: 300, height: 100))
+        text.allowsUndo = true
+        text.string = before
+        window.contentView = text
+        XCTAssertTrue(window.makeFirstResponder(text))
+        let manager = try XCTUnwrap(text.undoManager)
+        manager.registerUndo(withTarget: text) { target in
+            MainActor.assumeIsolated {
+                target.string = after
+                if notifying { target.didChangeText() }
+            }
+        }
+        let change = expectation(forNotification: NSText.didChangeNotification, object: text)
+        change.assertForOverFulfill = true
+        XCTAssertTrue(NativeTextUndo.undo.perform(in: text))
+        XCTAssertEqual(Array(text.string.utf8), Array(after.utf8))
+        XCTAssertEqual(XCTWaiter.wait(for: [change], timeout: 1), .completed)
+        XCTAssertFalse(NativeTextUndo.undo.perform(in: text))
+    }
+
+    private func verifyNativeTextHistory(redo restoresTypedValue: Bool, menu usesMenu: Bool) async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -48,21 +93,43 @@ import simd
         let historyInput = try XCTUnwrap(input.descendants(input.historyHost).compactMap { $0 as? EditorHistoryInput.InputView }.first)
         let coordinator = EditorHistoryInput.Coordinator()
         defer { coordinator.finish() }
-        for redo in [false, true] {
+        let controller = ApplicationMenu(session: session, includesSections: false)
+        for redo in restoresTypedValue ? [false, true] : [false] {
             let event = try XCTUnwrap(
                 NSEvent.keyEvent(
                     with: .keyDown, location: .zero, modifierFlags: redo ? [.command, .shift] : .command, timestamp: 1,
-                    windowNumber: input.window.windowNumber, context: nil, characters: redo ? "Z" : "z", charactersIgnoringModifiers: "z",
+                    windowNumber: input.window.windowNumber, context: nil, characters: redo ? "Я" : "я", charactersIgnoringModifiers: "я",
                     isARepeat: false, keyCode: ViewportKey.z))
             XCTAssertFalse(input.viewport.handleWorkspaceKey(with: event, editingText: true))
-            coordinator.receive(event, in: historyInput)
-            XCTAssertTrue(editor.tryToPerform(NSSelectorFromString(redo ? "redo:" : "undo:"), with: nil))
+            if usesMenu {
+                let menu = NSMenu(title: "Edit")
+                controller.edit(menu, textEditor: editor)
+                let verb = redo ? "Redo" : "Undo"
+                let name = redo ? undo.redoActionName : undo.undoActionName
+                let title = name.isEmpty ? verb : "\(verb) \(name)"
+                let item = try XCTUnwrap(menu.item(withTitle: title) as? CommandMenuItem)
+                XCTAssertTrue(item.validateMenuItem(item))
+                XCTAssertTrue(item.toolTip?.contains(title) == true)
+                XCTAssertEqual(item.keyEquivalent, redo ? "Z" : "z")
+                XCTAssertTrue(NSApplication.shared.sendAction(try XCTUnwrap(item.action), to: item.target, from: item))
+            } else {
+                XCTAssertTrue(coordinator.receive(event, in: historyInput))
+            }
             await input.settle()
             let expected = redo ? "a" : original
             XCTAssertEqual(editor.string, expected)
+            XCTAssertEqual(editing.materialModel.blockIdentifier, expected)
             XCTAssertEqual(editing.editHistory.cursor, cursor)
             XCTAssertEqual(editing.previewHistoryState, preview)
+            if !(redo ? undo.canRedo : undo.canUndo) {
+                XCTAssertTrue(coordinator.receive(event, in: historyInput))
+                XCTAssertEqual(editing.materialModel.blockIdentifier, expected)
+                XCTAssertEqual(editing.editHistory.cursor, cursor)
+                XCTAssertEqual(editing.previewHistoryState, preview)
+            }
         }
+        let stale = try XCTUnwrap((restoresTypedValue ? NativeTextUndo.undo : .redo).menuItem(in: editor) as? CommandMenuItem)
+        XCTAssertTrue(stale.validateMenuItem(stale))
         let commit = try XCTUnwrap(
             NSEvent.keyEvent(
                 with: .keyDown, location: .zero, modifierFlags: [], timestamp: 2,
@@ -70,9 +137,19 @@ import simd
                 isARepeat: false, keyCode: ViewportKey.enter))
         coordinator.receive(commit, in: historyInput)
         try input.key("\r", code: ViewportKey.enter)
-        await input.settle(until: { editing.editHistory.cursor == cursor + 1 })
-        XCTAssertEqual(editing.materialModel.blockIdentifier, "a")
-        XCTAssertEqual(editing.editHistory.cursor, cursor + 1)
+        let expected = restoresTypedValue ? "a" : original
+        let committedCursor = cursor + (restoresTypedValue ? 1 : 0)
+        await input.settle(until: { editing.editHistory.cursor == committedCursor })
+        XCTAssertEqual(editing.materialModel.blockIdentifier, expected)
+        XCTAssertEqual(editing.editHistory.cursor, committedCursor)
+        XCTAssertTrue(input.window.makeFirstResponder(input.viewport))
+        await input.settle()
+        XCTAssertFalse(stale.validateMenuItem(stale))
+        XCTAssertEqual(stale.toolTip, "Focus this text field again")
+        XCTAssertTrue(NSApplication.shared.sendAction(try XCTUnwrap(stale.action), to: stale.target, from: stale))
+        await input.settle()
+        XCTAssertEqual(editing.materialModel.blockIdentifier, expected)
+        XCTAssertEqual(editing.editHistory.cursor, committedCursor)
         XCTAssertEqual(editing.previewHistoryState, preview)
         XCTAssertFalse(editing.statusModel.isDirty)
         XCTAssertFalse(input.window.isVisible)

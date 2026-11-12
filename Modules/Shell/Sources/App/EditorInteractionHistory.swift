@@ -443,10 +443,10 @@ struct EditorHistoryInput: NSViewRepresentable {
             history?.finishInput()
         }
 
-        func receive(_ event: NSEvent, in view: InputView) {
-            guard let window = view.window, event.window === window else { return }
+        @discardableResult func receive(_ event: NSEvent, in view: InputView) -> Bool {
+            guard let window = view.window, event.window === window else { return false }
             bind(view.history)
-            guard let history else { return }
+            guard let history else { return false }
             switch event.type {
             case .leftMouseDown:
                 endMouse()
@@ -467,8 +467,10 @@ struct EditorHistoryInput: NSViewRepresentable {
                 let nativeUndo =
                     event.modifierFlags.intersection([.command, .control, .option]) == .command
                     && (event.keyCode == ViewportKey.z || event.charactersIgnoringModifiers?.lowercased() == "z")
-                if nativeUndo, window.firstResponder is NSTextView {
+                if nativeUndo, let text = window.firstResponder as? NSTextView {
                     history.beginText()
+                    (event.modifierFlags.contains(.shift) ? NativeTextUndo.redo : .undo).perform(in: text)
+                    return true
                 } else if event.modifierFlags.contains(.command) {
                     finish()
                     history.flush()
@@ -481,6 +483,7 @@ struct EditorHistoryInput: NSViewRepresentable {
                 if pressedKeys.remove(event.keyCode) != nil { history.endGesture() }
             default: break
             }
+            return false
         }
 
         private func endMouse() {
@@ -525,10 +528,11 @@ struct EditorHistoryInput: NSViewRepresentable {
         coordinator.bind(view.history)
         coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp, .keyDown, .keyUp]) {
             [weak view, weak coordinator] event in
-            MainActor.assumeIsolated {
-                if let view { coordinator?.receive(event, in: view) }
+            let consumed = MainActor.assumeIsolated {
+                guard let view else { return false }
+                return coordinator?.receive(event, in: view) == true
             }
-            return event
+            return consumed ? nil : event
         }
         for name in [
             NSText.didEndEditingNotification, NSMenu.didEndTrackingNotification, NSWindow.didResignKeyNotification, NSApplication.didResignActiveNotification,

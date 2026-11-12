@@ -1,0 +1,367 @@
+{
+  "status": "passed",
+  "date": "2026-11-12",
+  "base_head": "0a56cda8169e20614915df0dba340d7cc82d0837",
+  "source_sha256": "4010bbbeda825c9e9a73621608d61684f926cea7e71a2998f911d04339f36340",
+  "source_files": {
+    "Modules/Shell/AGENTS.md": "ef1d0cfff9f9c77964bdf6ab0d14f373ab05c140c84df6520bc5e95a6ff3910d",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "3727ef76e3c1740ae58482c20851cde4007aa5e7473babe5526eebd1f19b7c59",
+    "Modules/Shell/Sources/App/EditorInteractionHistory.swift": "9811a73ce2438c7c5ef282aac5701e0b983c035eb3f7242054ecfe1ff3d67328",
+    "Modules/Shell/Sources/App/NativeTextUndo.swift": "9cf608b3d393ec96b5d6be3dd7efd1bfcf080ca22625ffc45892381fd30f7509",
+    "Modules/Shell/Tests/NativeEditorHistoryTests.swift": "963c1840f67104f41a83de0ce0f0d36db940a1f60b39895f4b116ab6cdbbd86d"
+  },
+  "summary": {
+    "accepted_tests": 34,
+    "initial_passed_tests": 32,
+    "retry_passed_tests": 2,
+    "asan": true,
+    "release": false,
+    "full_matrix": false,
+    "production_changed_for_retry": false
+  },
+  "scope": [
+    "Native keyboard and menu Undo-only restore both field-editor text and bound material value; Undo/Redo restore both together",
+    "Return after Undo-only creates no common History step; after Undo/Redo it creates one final step",
+    "Native Undo/Redo and unavailable text undo leave scene Preview and document dirty-state unchanged",
+    "Native menu titles and hints follow the native action name and validation preserves them; stale focus rejects an old item",
+    "Notification is added only when text bytes change without a native didChangeNotification; an existing notification is not duplicated",
+    "Canonical-equivalent strings with distinct UTF-8 still notify",
+    "Existing selection, drag, Escape, Return/Tab, common History, data, command feedback and Save-owner scenarios remain accepted"
+  ],
+  "source_reuse": {
+    "changed_files": [
+      "Modules/Shell/Tests/NativeEditorHistoryTests.swift"
+    ],
+    "proof": "Compared complete source manifests. Only NativeEditorHistoryTests.swift changed for retry: removed a synthetic setActionName group and read the existing native action name. The other 32 scenarios and production code were unchanged."
+  },
+  "probe_observations": [
+    "A minimal invisible SwiftUI field changed editor text but not binding when direct native Undo emitted no didChangeNotification; didChangeText synchronized the binding",
+    "Calling setActionName after typing and run-loop completion created a separate empty undo group in this stand; Undo then changed neither text nor binding. Removing it restored the real typing undo target."
+  ],
+  "limits": [
+    "No physical/live key-window, global menu or hover acceptance; headless tests deliver events to the common monitor and invoke the actual menu target explicitly",
+    "Deferred 0572 and broad layout tests not run",
+    "No source files or world A written by scenarios; no Release, full matrix or external dependencies"
+  ],
+  "compile_failure": {
+    "command": "test NativeEditorHistoryTests EditorInteractionHistoryTests DocumentHistoryTests WorkspaceCommandFeedbackTests --asan",
+    "pid": 29677,
+    "source_sha256": "711d9a152f3c41091c551ac149c593725faf72b817a10ff7de1cd61c95d1a837",
+    "seconds": 7.676,
+    "reason": "NSEvent cannot cross assumeIsolated as a Sendable return value; corrected to return only the consumed Bool. No tests executed."
+  },
+  "initial_run": {
+    "owner": "Structura dev runner",
+    "command": "test NativeEditorHistoryTests EditorInteractionHistoryTests DocumentHistoryTests WorkspaceCommandFeedbackTests --asan",
+    "status": "failed",
+    "pid": 29774,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T160516.171265Z-b10480/debug-asan.xcresult",
+          "-only-testing:StructuraTests/DocumentHistoryTests",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests",
+          "-only-testing:StructuraTests/NativeEditorHistoryTests",
+          "-only-testing:StructuraTests/WorkspaceCommandFeedbackTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261112T160516.171265Z-b10480/tests.log",
+        "storage": {
+          "free_bytes": 210614247424,
+          "build_bytes": 18039918592,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 29786,
+        "seconds": 100.928,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 34,
+          "passedTests": 32,
+          "failedTests": 2,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertEqual failed: (\"a\") is not equal to (\"minecraft:stone\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 25,
+              "testIdentifierString": "NativeEditorHistoryTests/testNativeMenuUndoAndRedoSynchronizeTheFieldAndRejectItsPreviousFocus()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeEditorHistoryTests/testNativeMenuUndoAndRedoSynchronizeTheFieldAndRejectItsPreviousFocus",
+              "testName": "testNativeMenuUndoAndRedoSynchronizeTheFieldAndRejectItsPreviousFocus()"
+            },
+            {
+              "failureText": "XCTAssertEqual failed: (\"a\") is not equal to (\"minecraft:stone\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 28,
+              "testIdentifierString": "NativeEditorHistoryTests/testNativeUndoAndRedoKeepOneUnfinishedTextGroupAndDoNotCancelTheScenePreview()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeEditorHistoryTests/testNativeUndoAndRedoKeepOneUnfinishedTextGroupAndDoNotCancelTheScenePreview",
+              "testName": "testNativeUndoAndRedoKeepOneUnfinishedTextGroupAndDoNotCancelTheScenePreview()"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261112T160516.171265Z",
+    "source_sha256": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+    "directory": "<PROJECT>/build/dev/runs/20261112T160516.171265Z-b10480",
+    "head": "0a56cda8169e20614915df0dba340d7cc82d0837",
+    "sources_unchanged": true,
+    "seconds": 101.456,
+    "exit_code": 65
+  },
+  "retry_run": {
+    "owner": "Structura dev runner",
+    "command": "test NativeEditorHistoryTests/testNativeUndoAndRedoKeepOneUnfinishedTextGroupAndDoNotCancelTheScenePreview NativeEditorHistoryTests/testNativeMenuUndoAndRedoSynchronizeTheFieldAndRejectItsPreviousFocus --asan",
+    "status": "passed",
+    "pid": 30042,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T162825.973591Z-b9bfca/debug-asan.xcresult",
+          "-only-testing:StructuraTests/NativeEditorHistoryTests/testNativeMenuUndoAndRedoSynchronizeTheFieldAndRejectItsPreviousFocus",
+          "-only-testing:StructuraTests/NativeEditorHistoryTests/testNativeUndoAndRedoKeepOneUnfinishedTextGroupAndDoNotCancelTheScenePreview",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261112T162825.973591Z-b9bfca/tests.log",
+        "storage": {
+          "free_bytes": 210343718912,
+          "build_bytes": 18118426624,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 30054,
+        "seconds": 35.597,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 2,
+          "passedTests": 2,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261112T162825.973591Z-b9bfca/debug-asan.xcresult"
+      }
+    ],
+    "started_utc": "20261112T162825.973591Z",
+    "source_sha256": "4010bbbeda825c9e9a73621608d61684f926cea7e71a2998f911d04339f36340",
+    "directory": "<PROJECT>/build/dev/runs/20261112T162825.973591Z-b9bfca",
+    "head": "0a56cda8169e20614915df0dba340d7cc82d0837",
+    "sources_unchanged": true,
+    "seconds": 36.084,
+    "exit_code": 0
+  },
+  "accepted_cases": [
+    {
+      "test": "DocumentHistoryTests/testClearAfterSaveRemovesRedoAndKeepsTheSavedMarkerOnTheNewStart()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "DocumentHistoryTests/testClearRetainsUnsavedBlocksAndCanSaveThemWithoutTheirUndoCommands()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "DocumentHistoryTests/testSavedMarkerFollowsSaveAndLeavesWithDroppedRedoBranch()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "DocumentHistoryTests/testSelectiveUndoKeepsLaterCellsThroughSaveReopenAndUndoRedo()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "DocumentHistoryTests/testTravelToAnyStateIsOneSessionAction()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "EditorInteractionHistoryTests/testCancellingUndoAndClearKeepsHistoryAndAllowsUndoRedo()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "EditorInteractionHistoryTests/testDataTabsRawNBTAndUnacceptedInventoryInputUseTheSameUndo()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "EditorInteractionHistoryTests/testEditorAndWorldActionsInterleaveAndSavedMarkerFollowsWorldState()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "EditorInteractionHistoryTests/testFollowingTheCursorAfterATransformDoesNotLogEveryPose()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "EditorInteractionHistoryTests/testGestureAndFieldCommitCoalesceButCameraAndScrollingNeverCreateHistory()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "EditorInteractionHistoryTests/testHistoryBudgetAndPlayerDraftProjectionKeepTravelAtomic()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "EditorInteractionHistoryTests/testHistoryNavigationKeepsRedoAndInterruptedInputStillCommitsOneStep()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "EditorInteractionHistoryTests/testInspectorSearchWikiAndPlaybackAreDiscreteAndUndoable()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "EditorInteractionHistoryTests/testRealPlayerInputAndPendingSlotInterleaveWithPlayerActionsWithoutWriting()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "EditorInteractionHistoryTests/testReplacingTheDocumentReleasesTheRecorderAndRejectsLateOldChanges()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "EditorInteractionHistoryTests/testSelectCornersEntitiesAndClearAreSeparateUndoStepsWithoutDirtyingTheSource()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "EditorInteractionHistoryTests/testToolSettingsTabsCatalogAndViewOptionsRestoreAndBranchTogether()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "EditorInteractionHistoryTests/testTransformPreviewUsesTheSameHistoryAndSurvivesUndoApply()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "EditorInteractionHistoryTests/testUndoApplyRestoresAnApplicableNBTPreviewWithItsInput()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "EditorInteractionHistoryTests/testUndoOnlySettingsKeepsIndependentLaterChangesAndClearRebasesRecording()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "NativeEditorHistoryTests/testControlTrackingFinishesWithoutADispatchedMouseUp()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "NativeEditorHistoryTests/testEscapeBeforeReleaseRestoresTheSelectionAndCreatesNoExtraStep()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "NativeEditorHistoryTests/testFocusMenuAndUnmountFinishInputAndLateReleaseCannotAffectANewDocument()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "NativeEditorHistoryTests/testNativeCoordinateFieldCommitsOnReturnAndDiscardsTabAndEscape()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "NativeEditorHistoryTests/testNativeMenuUndoAndRedoSynchronizeTheFieldAndRejectItsPreviousFocus()",
+      "passed_at_source": "4010bbbeda825c9e9a73621608d61684f926cea7e71a2998f911d04339f36340",
+      "initial_result": "Failed"
+    },
+    {
+      "test": "NativeEditorHistoryTests/testNativeSelectionResizeTransformApplyAndHistoryKeepOneStepPerAction()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "NativeEditorHistoryTests/testNativeTildeAndReturnDoNotFlyOrApplyTheScenePreview()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "NativeEditorHistoryTests/testNativeUndoAndRedoKeepOneUnfinishedTextGroupAndDoNotCancelTheScenePreview()",
+      "passed_at_source": "4010bbbeda825c9e9a73621608d61684f926cea7e71a2998f911d04339f36340",
+      "initial_result": "Failed"
+    },
+    {
+      "test": "NativeEditorHistoryTests/testNativeUndoDoesNotRepeatAnExistingTextChangeNotification()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "NativeEditorHistoryTests/testNativeUndoNotifiesForCanonicallyEquivalentTextWithDifferentBytes()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "NativeEditorHistoryTests/testReturnAndTabCommitNativeTextWithoutOtherWindowsSplittingItsHistory()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "WorkspaceCommandFeedbackTests/testSaveNamesAndWritesOnlyTheVisibleOwnerWhileReviewKeepsAllDrafts()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "WorkspaceCommandFeedbackTests/testTabAndBackTabKeepFormInputAndSceneNavigationSeparate()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "WorkspaceCommandFeedbackTests/testUndoRedoNamesFollowHistoryAndDoNotMoveTheCamera()",
+      "passed_at_source": "281a48bfb1121e148addd0e604aa46c82617e0ef246e491552c1a0378adcb07a",
+      "initial_result": "Passed"
+    }
+  ]
+}

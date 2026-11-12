@@ -6,6 +6,7 @@ WorkspaceCommandContext различает документ и read-only Jigsaw;
 DocumentRole задаётся при создании DocumentSession и неизменен: document, isolate или jigsaw с полными метаданными сцены; признаки вычисляются из него.
 WorkspaceDestination хранит экран; PointerTool принадлежит EditingBrushModel. Shell и History используют choosePointerTool/restorePointerTool у EditingSession; навигация помнит возврат. Другой инструмент из Fly отменяет Preview, тот же сохраняет; поколения отклоняют поздний ввод.
 MetalViewport.handleWorkspaceKey допускает только keyDown вне native text, без Command/Control/Option; Shift+grave включает Fly лишь при доступном вводе сцены. Монитор и прямой ввод используют одно правило.
+NativeTextUndo связывает клавиатуру и меню с undo manager текущего текстового редактора; недостающее уведомление синхронизирует binding без дубля. Монитор поглощает локальный Undo/Redo даже при пустой текстовой истории; устаревший пункт меню не меняет прежнее поле.
 WorkspaceFiles владеет выбором пути Import/Export и возвращает URL; файловые операции остаются в Editing.
 Paint-каталог проверяет шаблон по выбранным материалам; смена редактора, навигации или владельца ресурсов отклоняет запоздалый результат и ошибку.
 Compass использует toggle у FlightCamera.align: повтор по уже выровненной оси меняет сторону по текущему forward; обычный align остаётся идемпотентным.
