@@ -14,6 +14,7 @@ from server_semantics import block_state
 from server_sequence import roots
 from server_growth_client import GrowthClient
 from server_growth_cases import growth_cases, growth_edits, inspect_growth
+from server_ecosystem_growth import ecosystem_cases, ecosystem_edits, inspect_ecosystem
 
 
 def plants(profile):
@@ -101,7 +102,7 @@ def paint(args):
     work.mkdir()
     shutil.copy2(args.eula_file, work / "eula.txt")
     properties = server_properties("overworld")
-    growth = args.profile in ["growth", "dark-growth", "other-growth"]
+    growth = args.profile in ["growth", "dark-growth", "other-growth", "ecosystem-growth"]
     dark = args.profile == "dark-growth"
     if growth:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
@@ -118,11 +119,15 @@ def paint(args):
                              ([497, 111, 0], [526, 114, 0]), ([497, 111, 31], [526, 114, 31])]:
             edits.append({"lower": lower, "upper": upper, "block": "minecraft:stone", "paint": False})
     extended = growth_cases() if args.profile == "other-growth" else None
+    ecosystem = ecosystem_cases() if args.profile == "ecosystem-growth" else None
+    if ecosystem:
+        cases = ecosystem
+        edits += [edit for case in cases for edit in ecosystem_edits(case)]
     if extended:
         cases = extended
         edits += [edit for case in cases for edit in growth_edits(case)]
     dependent = dependent_cases() if args.profile == "dependent-supports" else None
-    for index, (block, paired) in enumerate([] if extended else plants(args.profile)):
+    for index, (block, paired) in enumerate([] if extended or ecosystem else plants(args.profile)):
         x, y, z = point = [499 + 5 * (index % 6), 112, 3 + 4 * (index // 6)]
         detail = dependent[index] if dependent else {}
         soil = detail.get("soil", planting_soil(block))
@@ -150,10 +155,12 @@ def paint(args):
     write_json(scenario_path, scenario)
     subprocess.run([str(args.oracle.resolve()), "edit-blocks", str(world), str(scenario_path), str(directory / "paint-snapshot.json")], check=True)
 
-    defaults = json.loads((ROOT / "Modules/Engine/Formats/Sources/BlockStates.json").read_text())["blocks"] if dependent or extended else None
+    defaults = json.loads((ROOT / "Modules/Engine/Formats/Sources/BlockStates.json").read_text())["blocks"] if dependent or extended or ecosystem else None
 
     def inspect(removed=False, grown=False):
         terrain, cache, states = roots(world, "region", columns), {}, []
+        if ecosystem:
+            return inspect_ecosystem(cases, lambda point: block_state(terrain, point, cache), defaults, grown=grown)
         if extended:
             return inspect_growth(cases, lambda point: block_state(terrain, point, cache), defaults, grown=grown)
         for case in cases:
@@ -198,11 +205,15 @@ def paint(args):
     if growth:
         load += ["setworldspawn 510 112 16", "say StructuraGrowthReady"]
     pulse = ["gamerule randomTickSpeed 4096"] if growth else []
-    for case in [] if extended else cases:
+    for case in [] if extended or ecosystem else cases:
         x, y, z = case["point"]
         pulse += [f"setblock {x - 1} {y} {z} minecraft:structure_void", f"setblock {x - 1} {y} {z} minecraft:air"]
     client = GrowthClient(work / "logs/latest.log") if growth else None
     ready = [f"execute if loaded {x * 16} 112 {z * 16}" for x, z in columns]
+    if ecosystem:
+        ready += [f"execute positioned {x} {y + 1} {z} if predicate " +
+                  '{condition:"minecraft:location_check",predicate:{light:{light:{min:9}}}}'
+                  for case in cases if case["kind"] == "tree" for x, y, z in case["seeds"]]
     if dark:
         ready += [f"execute positioned {x} {y} {z} if predicate " +
                   '{condition:"minecraft:location_check",predicate:{light:{light:{max:0}}}}'
@@ -224,6 +235,7 @@ def paint(args):
         raise ValueError("Plant Paint regression changed data, the source fixture, or produced unclassified server diagnostics")
     write_json(directory / "plant-paint.json", {"status": "passed", "profile": args.profile, "cases": cases, "states": after,
                "case_count": len(cases), "states_checked": len(after), "retained_original": retained_after, "source_inventory": original,
+               "cells_checked": sum(value.get("cells_checked", 1) for value in after),
                "initial_edits": len(edits), "support_removals": len(cases) if args.profile.endswith("supports") else 0,
                "growth_checked": growth, "darkness_checked": dark, "initial_states": before,
                "stopped_growth_cases": sum(bool(case.get("stopped")) for case in cases),
@@ -239,7 +251,7 @@ def main():
     parser.add_argument("--eula-file", type=Path, required=True)
     parser.add_argument("--java", required=True)
     parser.add_argument("--version", choices=["1.21.1"], default="1.21.1")
-    parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports", "growth", "dark-growth", "other-growth"], default="berry")
+    parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports", "growth", "dark-growth", "other-growth", "ecosystem-growth"], default="berry")
     parser.add_argument("--paint-world", type=Path)
     parser.add_argument("--oracle", type=Path)
     parser.add_argument("--inspect-existing", action="store_true")
@@ -249,7 +261,7 @@ def main():
     validate_server(args.server_jar, args.version)
     if bool(args.paint_world) != bool(args.oracle) or args.paint_world and args.inspect_existing:
         raise ValueError("Paint verification requires both --paint-world and --oracle, without --inspect-existing")
-    if args.profile in ["growth", "dark-growth", "other-growth"] and not args.paint_world:
+    if args.profile in ["growth", "dark-growth", "other-growth", "ecosystem-growth"] and not args.paint_world:
         raise ValueError("Growth verification requires the saved application result")
     if args.profile == "dependent-supports" and not args.paint_world:
         raise ValueError("Dependent support verification requires the saved application result")
