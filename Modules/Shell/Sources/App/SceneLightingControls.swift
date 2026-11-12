@@ -16,6 +16,7 @@ struct SceneLightingControls: View {
     private var hasWeather: Bool { dimension.sky != .nether && dimension.sky != .end }
     private var hasClouds: Bool { dimension.cloudHeight != nil }
     private var incompleteLight: Bool { isWorld && session.missingLightColumns > 0 && session.sceneViewOptions.savedLighting == true }
+    private var brightnessPercent: Int { Int(((session.viewOptions.brightness ?? 0.5) * 100).rounded()) }
     private var savedLightInfo: String {
         incompleteLight
             ? "Saved light is incomplete in \(session.missingLightColumns) visible columns. Only unavailable blocks use working light; other chunks keep their saved lighting."
@@ -57,6 +58,7 @@ struct SceneLightingControls: View {
                     }
                     Slider(value: Binding(get: { Double(time) }, set: { setTime(Int($0.rounded())) }), in: 0...23999)
                         .tint(Appearance.accent).accessibilityLabel("Time of day").accessibilityValue(DaylightPreview(time: time).clock)
+                        .hoverHint("Time of day\nPreview the sky and sunlight at the shown time. World files stay unchanged.")
                         .disabled(isEditor)
                     PixelActionGroup {
                         preset("Dawn", "sunrise", 0)
@@ -70,7 +72,7 @@ struct SceneLightingControls: View {
                             isOn: Binding(get: { session.sceneViewOptions.savedLighting == true }, set: { session.viewOptions.savedLighting = $0 })
                         ).frame(width: Appearance.controlHeight).disabled(isEditor)
                         Spacer(minLength: 4)
-                        Text("Brightness \(Int((session.viewOptions.brightness ?? 0.5)*100))%").monospacedDigit()
+                        Text("Brightness \(brightnessPercent)%").monospacedDigit()
                     }.font(Appearance.note)
                     Slider(
                         value: Binding(
@@ -78,6 +80,10 @@ struct SceneLightingControls: View {
                         in: 0...1
                     )
                     .tint(Appearance.accent).accessibilityLabel("World light brightness").disabled(session.sceneViewOptions.savedLighting != true)
+                    .accessibilityValue("\(brightnessPercent) percent")
+                    .hoverHint(
+                        "Brightness · \(brightnessPercent)%\nAdjust the shown percentage of working brightness for saved world light. World files stay unchanged."
+                    )
                     if hasWeather {
                         PixelPicker(
                             title: "Weather", selection: Binding(get: { session.viewOptions.effectiveWeather }, set: { session.viewOptions.weatherMode = $0 }),

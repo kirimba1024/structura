@@ -589,3 +589,4 @@
 | 0592 | [Отказ трансформации принадлежит текущему вводу](0592-transform-failures-keep-current-input-owner.md) | принято для Drag/Turn/Look at/Apply player; 12.11.2026. |
 | 0593 | [Пустой Preview — результат, а не ошибка](0593-empty-preview-is-a-result-not-a-failure.md) | принято для подготовленного Preview; 28 ASan-сценариев, 12.11.2026. |
 | 0594 | [Локальный Undo сохраняет текущую группу ввода](0594-native-text-undo-keeps-the-current-history-group.md) | принято для общей History и native Undo/Redo; 34 ASan-сценария, 12.11.2026. |
+| 0595 | [Точная граница среза и числа у параметров вида](0595-exact-cutaway-and-view-parameter-readouts.md) | принято для точного Cutaway и readout вида; 15 ASan-тестов, 12.11.2026. |

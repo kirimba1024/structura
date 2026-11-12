@@ -137,6 +137,25 @@ package enum ProjectionScope: Equatable, Sendable {
     private var captured: (request: Request, content: CapturedSelection)?
     private var sheets: [SheetEntry] = []
     package var requestedBounds: BlockSelection? { request?.selection }
+    package var sectionAxes: [Int] { (0..<3).filter { sectionRange(axis: $0) != nil } }
+
+    package func sectionRange(axis: Int) -> ClosedRange<Int>? {
+        guard let bounds = requestedBounds, (0..<3).contains(axis), bounds.dimensions[axis] > 1 else { return nil }
+        return ([bounds.lower.x, bounds.lower.y, bounds.lower.z][axis] + 1)...[bounds.upper.x, bounds.upper.y, bounds.upper.z][axis]
+    }
+
+    package func centeredSection(axis: Int) -> VolumeSection? {
+        guard let bounds = requestedBounds, sectionRange(axis: axis) != nil else { return nil }
+        let lower = [bounds.lower.x, bounds.lower.y, bounds.lower.z][axis]
+        return VolumeSection(axis: axis, position: lower + bounds.dimensions[axis] / 2, reversed: section?.reversed ?? false)
+    }
+
+    private var normalizedSection: VolumeSection? {
+        guard let section else { return nil }
+        guard let range = sectionRange(axis: section.axis) else { return sectionAxes.first.flatMap { centeredSection(axis: $0) } }
+        return VolumeSection(axis: section.axis, position: min(range.upperBound, max(range.lowerBound, section.position)), reversed: section.reversed)
+    }
+
     package var isEntity: Bool { request?.entity != nil || virtualValue.map(\.isEntityOnly) == true }
 
     package init(
@@ -267,6 +286,11 @@ package enum ProjectionScope: Equatable, Sendable {
     }
 
     private func refresh() {
+        let normalized = normalizedSection
+        if normalized != section {
+            section = normalized
+            return
+        }
         work.cancel()
         failure = nil
         guard let request else {

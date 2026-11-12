@@ -51,12 +51,18 @@ struct ModelPlaybackControls: View {
                     IconActionButton("backward.frame", title: "Previous tick", detail: "Pause and move back one Minecraft tick.", enabled: enabled) {
                         session.modelPlayback.step(-1)
                     }
-                    Slider(
-                        value: Binding(get: { session.modelPlayback.position }, set: { session.modelPlayback.seek($0) }),
-                        in: 0...session.modelPlayback.duration
-                    )
-                    .workspaceToolControl().disabled(!enabled).accessibilityLabel("Animation position")
-                    .hoverHint("Animation position\nDrag to inspect a paused frame.")
+                    HStack(spacing: Appearance.grid) {
+                        Slider(
+                            value: Binding(get: { session.modelPlayback.position }, set: { session.modelPlayback.seek($0) }),
+                            in: 0...session.modelPlayback.duration
+                        )
+                        .workspaceToolControl().disabled(!enabled).accessibilityLabel("Animation position")
+                        .accessibilityValue(positionText).frame(width: 96)
+                        .hoverHint("Animation position\nDrag to inspect a paused frame.")
+                        Text(positionText).font(Appearance.note).monospacedDigit().fixedSize()
+                            .hoverHint(
+                                "Animation position · \(positionText)\nCurrent preview time and clip duration in seconds. Saved entity data stays unchanged.")
+                    }
                     IconActionButton("forward.frame", title: "Next tick", detail: "Pause and advance one Minecraft tick.", enabled: enabled) {
                         session.modelPlayback.step(1)
                     }
@@ -68,6 +74,7 @@ struct ModelPlaybackControls: View {
         if scene { session.selectSceneEntityClip(clip) } else { session.selectModelClip(clip, modelRevision: modelRevision) }
     }
     private var enabled: Bool { !reduceMotion && session.modelPlayback.clip != .still }
+    private var positionText: String { String(format: "%.2f / %.2f s", session.modelPlayback.position, session.modelPlayback.duration) }
     private var available: [ModelPlayback.Clip] {
         ModelPlayback.clips(entity: editing.selectedEntity, idleAvailable: idleAvailable, reduceMotion: reduceMotion, models: editing.exportMaterials?.objects)
     }

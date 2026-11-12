@@ -1,0 +1,296 @@
+{
+  "status": "passed",
+  "date": "2026-11-12",
+  "base_head": "ebd3a8306552695594e1dea1865e0d88b3c59e13",
+  "source_sha256": "12651804225fa180aece3553843a4c0ef55745153fcbc8ebf68c5f894c960686",
+  "source_files": {
+    "Modules/Features/Analysis/AGENTS.md": "a766bf3f7e4a516e6606b68ee50b8386482ea8ee45716d47ab00271a6a4625ce",
+    "Modules/Features/Analysis/Composition/IsolateProjectionPanel.swift": "ffa8f76e1b5a6e560b22a41f78bacefefe1eff6b36f0586d65cc138c9a8684c7",
+    "Modules/Features/Analysis/Sources/ProjectionSession.swift": "7450c6b61fac59d40d2844e2c7773e66abd20502241646fd52fc8429bbac7c01",
+    "Modules/Features/Analysis/Tests/ProjectionSectionTests.swift": "15bb5387de401e3863da9189d136ff3fe11ff44657f7546dab06705813f69d66",
+    "Modules/UI/PixelUI/AGENTS.md": "5cdb7c9b8d7d50b1a93d05f0e92e391820f357e920dbe762da37fb0a9c496920",
+    "Modules/UI/PixelUI/Sources/PixelIntegerField.swift": "5e9cbdf660536e169ff9645992d29448762c068ed7da0733d615f858e1e28747",
+    "Modules/UI/PixelUI/Sources/PixelIntegerStepper.swift": "fdc5e07e1be0c820a0e5aebbf184ac7c35f8a65bd815410dd2e1714e89f6c187",
+    "Modules/Shell/Sources/App/SceneLightingControls.swift": "ee4cfe94a9a22c7e8ab5563621c027d6c7f6debe6d0ce8fba7181c2b97796087",
+    "Modules/Shell/Sources/App/ModelPlaybackControls.swift": "e85167142368ba69f5e847fed8860bdd5954ab6b8b4879553b6e92aa49b361ad",
+    "Modules/Shell/Tests/ModelPlaybackControlsTests.swift": "881ab7201287550de52cf6f328a03e7f57f38bca6fe11f5efb2f610b003798f6",
+    "Modules/Shell/Tests/ViewParameterControlTests.swift": "a7b22a6631a6d1666cb75065dc49b8d9a6c68d02b7b47afb035b96d35f037aaf"
+  },
+  "summary": {
+    "accepted_tests": 15,
+    "initial_passed_tests": 13,
+    "retry_passed_tests": 2,
+    "asan": true,
+    "release": false,
+    "full_matrix": false,
+    "production_changed_for_retry": false
+  },
+  "scope": [
+    "Cutaway uses an integer field and stepper with axis color, range and block units instead of a slider",
+    "Keep below/above and lower/higher coordinates are direct native segmented choices; selected side and coordinate are preserved",
+    "ProjectionSession reconciles the section with changed bounds without a mounted panel, clamps invalid coordinates, chooses available axes and clears a cutaway when none remain",
+    "Views keep independent cutaway, density and coloring; existing volume masks and side images remain reused",
+    "Panel controls fit at 480 and 900 pt; one internal boundary is shown exactly and a single layer has no cutaway",
+    "Brightness 29/53/57 percent is rounded identically for readout and hint; Time of day has an explicit hint",
+    "Animation position shows current time and duration in seconds in the original compact row; clip controls and Reduce Motion remain supported",
+    "View controls preserve document contents, file and dirty-state"
+  ],
+  "source_reuse": {
+    "changed_files": [
+      "Modules/Shell/Tests/ViewParameterControlTests.swift"
+    ],
+    "proof": "Compared complete source manifests. Only ViewParameterControlTests.swift changed: removed unsupported NSSlider subclass counts and hosted the lighting controls in an observed View body. The other 13 passing tests and all production files were unchanged."
+  },
+  "limits": [
+    "Closes the slider-versus-exact-input checkbox of UX11-03; other ownership, number forms and general layout requirements remain open",
+    "The new local control tests do not accept the deferred 0572 changes or broad WorkspaceToolDock tests",
+    "No physical click/hover or live key-window acceptance; no Release, full matrix, external installation or download",
+    "Projection and lighting controls affect view state; world A and user source files are untouched"
+  ],
+  "initial_run": {
+    "owner": "Structura dev runner",
+    "command": "test ProjectionSectionTests ProjectionVolumeTests ViewParameterControlTests ModelPlaybackControlsTests --asan",
+    "status": "failed",
+    "pid": 32673,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "AnalysisTests\\.ProjectionSectionTests|AnalysisTests\\.ProjectionVolumeTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261112T165556.617434Z-1ed1e4/package-tests.log",
+        "storage": {
+          "free_bytes": 210233892864,
+          "build_bytes": 18040897536,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 32685,
+        "seconds": 47.749,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 10,
+          "passedTests": 10,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T165556.617434Z-1ed1e4/debug-asan.xcresult",
+          "-only-testing:StructuraTests/ModelPlaybackControlsTests",
+          "-only-testing:StructuraTests/ViewParameterControlTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261112T165556.617434Z-1ed1e4/tests.log",
+        "storage": {
+          "free_bytes": 210224377856,
+          "build_bytes": 18045837312,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 33050,
+        "seconds": 86.41,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 5,
+          "passedTests": 3,
+          "failedTests": 2,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertEqual failed: (\"0\") is not equal to (\"1\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 3,
+              "testIdentifierString": "ViewParameterControlTests/testCutawayUsesAnExactBoundaryAndDirectSideChoiceAtBothPanelHeights()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ViewParameterControlTests/testCutawayUsesAnExactBoundaryAndDirectSideChoiceAtBothPanelHeights",
+              "testName": "testCutawayUsesAnExactBoundaryAndDirectSideChoiceAtBothPanelHeights()"
+            },
+            {
+              "failureText": "failed - The rendered view did not reach the expected state",
+              "targetName": "StructuraTests",
+              "testIdentifier": 4,
+              "testIdentifierString": "ViewParameterControlTests/testLightingSlidersExposeTheirPurposeAndRoundedPercentWithoutChangingTheDocument()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ViewParameterControlTests/testLightingSlidersExposeTheirPurposeAndRoundedPercentWithoutChangingTheDocument",
+              "testName": "testLightingSlidersExposeTheirPurposeAndRoundedPercentWithoutChangingTheDocument()"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261112T165556.617434Z",
+    "source_sha256": "1502877bfe0e539c0579b4ccdd324dfc48774cbe79bd50b3e9bba95334e6d236",
+    "directory": "<PROJECT>/build/dev/runs/20261112T165556.617434Z-1ed1e4",
+    "head": "ebd3a8306552695594e1dea1865e0d88b3c59e13",
+    "sources_unchanged": true,
+    "seconds": 134.705,
+    "exit_code": 65
+  },
+  "retry_run": {
+    "owner": "Structura dev runner",
+    "command": "test ViewParameterControlTests/testCutawayUsesAnExactBoundaryAndDirectSideChoiceAtBothPanelHeights ViewParameterControlTests/testLightingSlidersExposeTheirPurposeAndRoundedPercentWithoutChangingTheDocument --asan",
+    "status": "passed",
+    "pid": 33361,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T170051.597468Z-149939/debug-asan.xcresult",
+          "-only-testing:StructuraTests/ViewParameterControlTests/testCutawayUsesAnExactBoundaryAndDirectSideChoiceAtBothPanelHeights",
+          "-only-testing:StructuraTests/ViewParameterControlTests/testLightingSlidersExposeTheirPurposeAndRoundedPercentWithoutChangingTheDocument",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261112T170051.597468Z-149939/tests.log",
+        "storage": {
+          "free_bytes": 209974927360,
+          "build_bytes": 18123538432,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 33371,
+        "seconds": 32.568,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 2,
+          "passedTests": 2,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261112T170051.597468Z-149939/debug-asan.xcresult"
+      }
+    ],
+    "started_utc": "20261112T170051.597468Z",
+    "source_sha256": "12651804225fa180aece3553843a4c0ef55745153fcbc8ebf68c5f894c960686",
+    "directory": "<PROJECT>/build/dev/runs/20261112T170051.597468Z-149939",
+    "head": "ebd3a8306552695594e1dea1865e0d88b3c59e13",
+    "sources_unchanged": true,
+    "seconds": 32.89,
+    "exit_code": 0
+  },
+  "accepted_cases": [
+    {
+      "test": "ProjectionSectionTests/testInternalBoundariesUseWholeCoordinatesAndKeepBothSidesNonempty()",
+      "passed_at_source": "1502877bfe0e539c0579b4ccdd324dfc48774cbe79bd50b3e9bba95334e6d236"
+    },
+    {
+      "test": "ProjectionSectionTests/testBoundsChangesReconcileTheCutawayWithoutMountingAPanel()",
+      "passed_at_source": "1502877bfe0e539c0579b4ccdd324dfc48774cbe79bd50b3e9bba95334e6d236"
+    },
+    {
+      "test": "ProjectionSectionTests/testIndependentViewsKeepTheirOwnCutawayDensityAndColoring()",
+      "passed_at_source": "1502877bfe0e539c0579b4ccdd324dfc48774cbe79bd50b3e9bba95334e6d236"
+    },
+    {
+      "test": "ProjectionVolumeTests/testProtectedAirRemainsDistinctFromBuildingBlocks()",
+      "passed_at_source": "1502877bfe0e539c0579b4ccdd324dfc48774cbe79bd50b3e9bba95334e6d236"
+    },
+    {
+      "test": "ProjectionVolumeTests/testLayerSwitchesAndSectionReuseMasksAndPreserveTheSixWholeViews()",
+      "passed_at_source": "1502877bfe0e539c0579b4ccdd324dfc48774cbe79bd50b3e9bba95334e6d236"
+    },
+    {
+      "test": "ProjectionVolumeTests/testFogIsReadyEvenWhenSixSidesCannotLoadEntityTextures()",
+      "passed_at_source": "1502877bfe0e539c0579b4ccdd324dfc48774cbe79bd50b3e9bba95334e6d236"
+    },
+    {
+      "test": "ProjectionVolumeTests/testDensityAndColoringKeepThePreparedVolumeIdentity()",
+      "passed_at_source": "1502877bfe0e539c0579b4ccdd324dfc48774cbe79bd50b3e9bba95334e6d236"
+    },
+    {
+      "test": "ProjectionVolumeTests/testInvalidClipboardCannotPublishAPartialVolume()",
+      "passed_at_source": "1502877bfe0e539c0579b4ccdd324dfc48774cbe79bd50b3e9bba95334e6d236"
+    },
+    {
+      "test": "ProjectionVolumeTests/testFreshCaptureCannotReuseMasksFromAnOlderDocumentView()",
+      "passed_at_source": "1502877bfe0e539c0579b4ccdd324dfc48774cbe79bd50b3e9bba95334e6d236"
+    },
+    {
+      "test": "ProjectionVolumeTests/testGroundReferenceDoesNotGrowWhenOuterLayersAreShown()",
+      "passed_at_source": "1502877bfe0e539c0579b4ccdd324dfc48774cbe79bd50b3e9bba95334e6d236"
+    },
+    {
+      "test": "ModelPlaybackControlsTests/testCompactMenuSliderAndReducedMotionKeepTheSelectedEntityUnchanged()",
+      "passed_at_source": "1502877bfe0e539c0579b4ccdd324dfc48774cbe79bd50b3e9bba95334e6d236",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "ModelPlaybackControlsTests/testSelectedEntityUsesTheCommonSceneControlsInsideASchematic()",
+      "passed_at_source": "1502877bfe0e539c0579b4ccdd324dfc48774cbe79bd50b3e9bba95334e6d236",
+      "initial_result": "Passed"
+    },
+    {
+      "test": "ViewParameterControlTests/testCutawayUsesAnExactBoundaryAndDirectSideChoiceAtBothPanelHeights()",
+      "passed_at_source": "12651804225fa180aece3553843a4c0ef55745153fcbc8ebf68c5f894c960686",
+      "initial_result": "Failed"
+    },
+    {
+      "test": "ViewParameterControlTests/testLightingSlidersExposeTheirPurposeAndRoundedPercentWithoutChangingTheDocument()",
+      "passed_at_source": "12651804225fa180aece3553843a4c0ef55745153fcbc8ebf68c5f894c960686",
+      "initial_result": "Failed"
+    },
+    {
+      "test": "ViewParameterControlTests/testTwoLayerAxisHasOneExactInternalBoundaryAndOneLayerHasNone()",
+      "passed_at_source": "1502877bfe0e539c0579b4ccdd324dfc48774cbe79bd50b3e9bba95334e6d236",
+      "initial_result": "Passed"
+    }
+  ]
+}

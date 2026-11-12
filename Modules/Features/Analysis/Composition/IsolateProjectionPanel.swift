@@ -59,16 +59,6 @@ struct IsolateProjectionPanel: View {
         .onDisappear {
             projections.shown = false
         }
-        .onChange(of: bounds) { _, _ in
-            guard let section = projections.section else { return }
-            guard let range = sectionRange(axis: section.axis) else {
-                projections.section = sectionAxes.first.flatMap { centeredSection(axis: $0) }
-                return
-            }
-            var value = section
-            value.position = min(range.upperBound, max(range.lowerBound, value.position))
-            projections.section = value
-        }
     }
 
     private var densityControl: some View {
@@ -94,7 +84,10 @@ struct IsolateProjectionPanel: View {
                     "Cutaway",
                     isOn: Binding(
                         get: { projections.section != nil },
-                        set: { projections.section = $0 ? centeredSection(axis: sectionAxes.contains(1) ? 1 : sectionAxes.first ?? 1) : nil })
+                        set: {
+                            projections.section =
+                                $0 ? projections.centeredSection(axis: projections.sectionAxes.contains(1) ? 1 : projections.sectionAxes.first ?? 1) : nil
+                        })
                 )
                 .accessibilityIdentifier("volumeCutaway")
                 .hoverHint(
@@ -108,56 +101,43 @@ struct IsolateProjectionPanel: View {
                         reason: projections.volumeContours
                             ? nil : layersUnavailable ?? (projections.layers.isDisjoint(with: .volumes) ? "Enable Envelope, Aura or Cavern first." : nil))
             }
-            if let section = projections.section, let range = sectionRange(axis: section.axis) {
+            if let section = projections.section, let range = projections.sectionRange(axis: section.axis) {
                 HStack(spacing: Appearance.grid) {
-                    PixelChoiceMenu(
-                        selection: Binding(get: { section.axis }, set: { projections.section = centeredSection(axis: $0) }),
-                        values: sectionAxes, label: { ["X", "Y", "Z"][$0] }
-                    ).accessibilityLabel("Cutaway axis")
+                    Text("Boundary").font(Appearance.note)
+                    PixelPicker(
+                        title: "Cutaway axis", selection: Binding(get: { section.axis }, set: { projections.section = projections.centeredSection(axis: $0) }),
+                        values: projections.sectionAxes, label: { ["X", "Y", "Z"][$0] }
+                    ).frame(width: 56)
                         .hoverHint("Cutaway axis\nChoose an axis with at least two block layers. The cut stays between blocks.")
-                    if range.lowerBound < range.upperBound {
-                        Slider(
-                            value: Binding(
-                                get: { Double(min(range.upperBound, max(range.lowerBound, section.position))) },
-                                set: { projections.section = VolumeSection(axis: section.axis, position: Int($0.rounded()), reversed: section.reversed) }),
-                            in: Double(range.lowerBound)...Double(range.upperBound), step: 1
-                        )
-                        .accessibilityLabel("Cutaway boundary").accessibilityValue(sectionDescription(section))
-                        .hoverHint("Cutaway boundary · blocks\n" + sectionDescription(section) + ". Move the plane between whole block layers.")
-                    } else {
-                        Spacer(minLength: 0)
-                    }
-                    Text(sectionDescription(section)).monospacedDigit().fixedSize()
-                        .hoverHint("Visible side of the 3D cutaway\n" + sectionDescription(section) + ". Coordinates are local block boundaries.")
-                    IconActionButton(
-                        "arrow.left.arrow.right", title: "Flip section", detail: "Keep the other side of the section plane. The document stays unchanged."
-                    ) {
-                        var value = section
-                        value.reversed.toggle()
-                        projections.section = value
-                    }
+                    PixelIntegerStepper(
+                        "Cutaway boundary",
+                        value: Binding(
+                            get: { section.position },
+                            set: { projections.section = VolumeSection(axis: section.axis, position: $0, reversed: section.reversed) }),
+                        range: range, axis: section.axis,
+                        detail: "Local block boundary. \(sectionDescription(section)). Move between whole block layers; document contents stay unchanged.")
+                    Text("blocks").font(Appearance.note)
                 }.frame(height: Appearance.controlHeight)
+                PixelSegmentedPicker(
+                    title: "Keep side",
+                    selection: Binding(
+                        get: { section.reversed },
+                        set: { projections.section = VolumeSection(axis: section.axis, position: section.position, reversed: $0) }),
+                    values: [false, true],
+                    label: { reversed in
+                        if section.axis == 1 { return reversed ? "Keep above" : "Keep below" }
+                        return "Keep \(reversed ? "higher" : "lower") \(["X", "Y", "Z"][section.axis])"
+                    }
+                )
+                .accessibilityValue(sectionDescription(section))
+                .hoverHint(
+                    "Visible side of the 3D cutaway\n\(sectionDescription(section)). Choose which half stays visible. Blocks and entities are not changed.")
             }
         }
     }
 
-    private func centeredSection(axis: Int) -> VolumeSection? {
-        guard let bounds, sectionRange(axis: axis) != nil else { return nil }
-        let lower = [bounds.lower.x, bounds.lower.y, bounds.lower.z][axis]
-        return VolumeSection(axis: axis, position: lower + bounds.dimensions[axis] / 2, reversed: projections.section?.reversed ?? false)
-    }
-
-    private var sectionAxes: [Int] {
-        (0..<3).filter { sectionRange(axis: $0) != nil }
-    }
-
-    private func sectionRange(axis: Int) -> ClosedRange<Int>? {
-        guard let bounds, (0..<3).contains(axis), bounds.dimensions[axis] > 1 else { return nil }
-        return ([bounds.lower.x, bounds.lower.y, bounds.lower.z][axis] + 1)...[bounds.upper.x, bounds.upper.y, bounds.upper.z][axis]
-    }
-
     private var sectionUnavailable: String? {
-        layersUnavailable ?? (sectionAxes.isEmpty ? "A cutaway needs at least two block layers along one axis." : nil)
+        layersUnavailable ?? (projections.sectionAxes.isEmpty ? "A cutaway needs at least two block layers along one axis." : nil)
     }
 
     private func sectionDescription(_ section: VolumeSection) -> String {

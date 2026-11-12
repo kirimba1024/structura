@@ -48,6 +48,7 @@ import XCTest
             session.modelPlayback.seek(0.25)
             try await settle(host)
             XCTAssertEqual(hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Animation position\n") == true }.count, 1)
+            XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Animation position · 0.25 / ") == true })
             let middle = try pixels(host)
             session.modelPlayback.seek(0.4)
             try await settle(host)
