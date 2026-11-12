@@ -17,8 +17,8 @@ VoxelSupport задаёт обоим отчётам опору по 26 сосе�
 Контракты: [значения и вычисления](../../../docs/architecture/values.md).
 Material Replace в обоих путях BlockFill сохраняет совместимые свойства и поддержанный NBT; неизвестная схема/содержимое/карантин дают отказ.
 RegionEdit.replacingMaterial(with:) проверяет совместимость входов; materialReplacement имеет закрытый setter, BlockFill повторяет ту же проверку после уточнений.
-Фильтры, pattern, пары, воздух, UUID, удаления и автосвязи имеют закрытые setters. filtered/settingPattern/placingPairs/updatingConnections возвращают проверенную копию; пара и её pattern принимаются вместе. Геометрия повторно проверяется до I/O.
-EditLimits проверяет соответствие размера clipboard области, включая позднее сужение selection; полная проверка payload остаётся в подготовке Document до I/O.
+Источники и геометрия имеют закрытые setters. filtered/settingPattern/placingPairs/updatingConnections/selecting/expandingStructure возвращают проверенную копию; пара и её pattern, границы/форма/маска/толщина принимаются вместе. previewsRemovals относится только к показу.
+RegionEdit проверяет границы и размер clipboard при уточнении и до I/O; EditLimits добавляет суммарные лимиты команды. Маска обрезается областью, прежняя семантика thickness сохранена; полная проверка payload остаётся в Document.
 SurfacePlacement задаёт новым листьям Paint persistent=true до defaults, сохраняя явные значения; Fill/Replace/Paste не меняются.
 SurfacePlacementPairs расширяет Paint дверей/кроватей и наземных double_plant/tall_flower; BlockFill проверяет обе клетки до атомарного принятия Document; новые данные всех подтверждённых BE берёт у Formats.JavaBlockEntityDefaults в общей ветке секции.
 BlockPattern.Entry сохраняет выбор автоматической воды до defaults; SurfacePlacementWater применяет его к исходной клетке для Paint/Erase и очистки foliage, точные операции не заливает.

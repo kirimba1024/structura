@@ -33,11 +33,7 @@ package struct EntityTransformPlan: Sendable {
                 RegionEdit(selection: BlockSelection(target, target), patchingEntities: added),
             ]
         }
-        return edits.map {
-            var edit = $0
-            edit.expandsStructure = true
-            return edit
-        }
+        return try edits.map { try $0.expandingStructure() }
     }
     package init(before: WorldEntity, after: WorldEntity, label: String) {
         self.before = before

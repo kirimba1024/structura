@@ -53,37 +53,51 @@ final class RegionEditInputTests: XCTestCase {
         XCTAssertNoThrow(try EditProposal.edit(removal).validatedEdits())
     }
 
-    func testRefinedGeometryAndIncompletePairsFailBeforeSourceReads() async throws {
+    func testRefinedGeometryRejectsIncompletePairsWithoutChangingTheSource() throws {
         let selection = BlockSelection(point, point)
-        var paired = try SurfacePlacement.addingPairs(
+        let paired = try SurfacePlacement.addingPairs(
             to: RegionEdit(selection: selection, state: BlockCatalog.resolve("red_bed"), cells: [point]))
-        paired.cells = [point]
-        var outside = paired
-        outside.selection = selection
+        XCTAssertThrowsError(try paired.selecting(paired.selection, shape: paired.shape, cells: [point], thickness: paired.thickness))
+        XCTAssertThrowsError(try paired.selecting(selection, shape: paired.shape, cells: paired.cells, thickness: paired.thickness))
+        XCTAssertThrowsError(try paired.selecting(paired.selection, shape: .hollow, cells: paired.cells, thickness: paired.thickness))
+        XCTAssertEqual(paired.cells?.count, 2)
+        XCTAssertEqual(paired.shape, .box)
+        XCTAssertEqual(paired.pairedPlacement.count, 1)
+        XCTAssertNoThrow(try EditProposal.edit(paired).validatedEdits())
+    }
+
+    func testGeometryRefinementKeepsMaskClippingThicknessAndBlockInputs() throws {
         let source = try column()
-        for invalid in [paired, outside] {
-            XCTAssertThrowsError(try EditProposal.edit(invalid).validatedEdits())
-            for prepareOnly in [true, false] {
-                let reads = Mutex(0)
-                let document = WorldDocument(world: URL(fileURLWithPath: "/invalid-refined-edit/" + UUID().uuidString)) { _ in
-                    reads.withLock { $0 += 1 }
-                    return DocumentSource(column: source, digest: Data([1]))
-                }
-                do {
-                    if prepareOnly {
-                        _ = try await document.prepareEdit([invalid], label: "Invalid refined edit")
-                    } else {
-                        _ = try await document.edit([invalid], label: "Invalid refined edit", id: UUID())
-                    }
-                    XCTFail("Accepted conflicting refinements")
-                } catch { XCTAssertTrue(error is WorldError) }
-                XCTAssertEqual(reads.withLock { $0 }, 0)
-                let status = await document.status()
-                XCTAssertEqual(status.revision, 0)
-                XCTAssertFalse(status.isDirty)
-                XCTAssertFalse(status.canUndo)
-                XCTAssertFalse(status.busy)
-            }
+        let stone = try BlockCatalog.resolve("stone")
+        let glass = try BlockCatalog.resolve("glass")
+        let selection = BlockSelection(point, point + SIMD3(2, 3, 2))
+        let above = point + SIMD3(0, 1, 0)
+        let higher = point + SIMD3(0, 2, 0)
+        let outside = point + SIMD3(3, 0, 0)
+        let original = RegionEdit(
+            selection: BlockSelection(point, point), state: glass, matching: stone, includeAir: false,
+            removeCreatures: true, removeItems: true)
+        for thickness in [0, 2] {
+            let refined = try original.selecting(selection, shape: .floor, cells: [point, above, higher, outside], thickness: thickness)
+                .expandingStructure()
+            let changes = try XCTUnwrap(BlockFill.changes(in: source, edit: refined).first)
+            let expected = Set((thickness == 0 ? [point] : [point, above]).map(\.index))
+            XCTAssertEqual(changes.changedCells, expected)
+            XCTAssertEqual(changes.page.state(point.x, point.y, point.z), glass)
+            XCTAssertEqual(changes.page.state(higher.x, higher.y, higher.z), stone)
+            XCTAssertEqual(changes.page.state(outside.x, outside.y, outside.z), stone)
+            XCTAssertEqual(refined.thickness, thickness)
+            XCTAssertEqual(refined.matching, stone)
+            XCTAssertFalse(refined.includeAir)
+            XCTAssertTrue(refined.removeCreatures)
+            XCTAssertTrue(refined.removeItems)
+            XCTAssertTrue(refined.expandsStructure)
+            XCTAssertFalse(try refined.expandingStructure(false).expandsStructure)
+            XCTAssertEqual(original.selection, BlockSelection(point, point))
+            XCTAssertEqual(original.shape, .box)
+            XCTAssertNil(original.cells)
+            XCTAssertEqual(original.thickness, 1)
+            XCTAssertFalse(original.expandsStructure)
         }
     }
 
@@ -94,9 +108,10 @@ final class RegionEditInputTests: XCTestCase {
         for address in [ColumnAddress(x: -1, z: 0), .init(x: 1, z: 0), .init(x: 0, z: -1), .init(x: 0, z: 1)] {
             let foreign = BlockPosition(x: address.x * 16, y: point.y, z: address.z * 16)
             let constructed = RegionEdit(selection: selection, patchingEntities: [address: patch])
-            var refined = RegionEdit(selection: selection.union(BlockSelection(foreign, foreign)), patchingEntities: [address: patch])
-            refined.selection = selection
-            for edit in [constructed, refined] {
+            let refined = RegionEdit(selection: selection.union(BlockSelection(foreign, foreign)), patchingEntities: [address: patch])
+            XCTAssertThrowsError(try refined.selecting(selection, shape: refined.shape, cells: refined.cells, thickness: refined.thickness))
+            XCTAssertNoThrow(try EditProposal.edit(refined).validatedEdits())
+            for edit in [constructed, RegionEdit(selection: selection, patchingEntities: patch, in: address)] {
                 XCTAssertThrowsError(try EditProposal.edit(edit).validatedEdits())
                 for prepareOnly in [true, false] {
                     let reads = Mutex(0)
@@ -215,18 +230,21 @@ final class RegionEditInputTests: XCTestCase {
     }
 
     func testInvalidLaterPartIsRejectedBeforeAnyColumnReadOrHistoryChange() async throws {
-        var pasted = RegionEdit(selection: BlockSelection(point, point), pasting: try clipboard())
-        pasted.selection = BlockSelection(point, point + SIMD3(1, 0, 0))
-        var material = try RegionEdit(selection: pasted.selection, state: BlockCatalog.resolve("glass"))
-            .replacingMaterial(with: BlockState(identifier: "glass"))
-        material.shape = .hollow
-        var paired = try SurfacePlacement.addingPairs(
-            to: RegionEdit(selection: pasted.selection, state: BlockCatalog.resolve("red_bed"), cells: [point]))
-        paired.shape = .hollow
+        let pasted = RegionEdit(selection: BlockSelection(point, point + SIMD3(1, 0, 0)), pasting: try clipboard())
+        let oversized = RegionEdit(selection: BlockSelection(.zero, .init(x: 127, y: 256, z: 127)), state: .air)
+        let tooManyColumns = RegionEdit(selection: BlockSelection(.zero, .init(x: 16 * 64, y: 0, z: 0)), state: .air)
+        let outsideRange = RegionEdit(selection: BlockSelection(point, .init(x: point.x, y: 2048, z: point.z)), state: .air)
         let first = point + SIMD3(-1, 0, 0)
         let erase = RegionEdit(selection: BlockSelection(first, first), state: .air)
         let source = try column()
-        for (invalid, reason) in [(pasted, "clipboard"), (material, "Material replacement"), (paired, "Paired placement")] {
+        for (invalid, reason) in [
+            (pasted, "clipboard"), (oversized, "editing selection"), (tooManyColumns, "editing selection"), (outsideRange, "Select blocks within"),
+        ] {
+            XCTAssertThrowsError(try EditProposal.edit(invalid).validatedEdits())
+            XCTAssertThrowsError(try invalid.selecting(invalid.selection, shape: invalid.shape, cells: invalid.cells, thickness: invalid.thickness))
+            XCTAssertThrowsError(try invalid.updatingConnections(false))
+            XCTAssertThrowsError(try invalid.expandingStructure())
+            XCTAssertThrowsError(try BlockFill.changes(in: source, edit: invalid))
             for prepareOnly in [true, false] {
                 let reads = Mutex(0)
                 let document = WorldDocument(world: URL(fileURLWithPath: "/invalid-region-input/" + UUID().uuidString)) { _ in

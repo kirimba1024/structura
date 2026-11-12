@@ -44,8 +44,9 @@ final class DefaultBlockEntityFillTests: XCTestCase {
     func testPaletteAndCellPathsCreateExactlyOneObjectPerChangedCellAndHonorFilters() throws {
         let chest = try BlockCatalog.resolve("chest")
         var palette = RegionEdit(selection: bounds, state: chest)
-        var cells = palette
-        cells.cells = Set((0..<4096).map { BlockPosition(x: -16 + $0 % 16, y: -16 + $0 / 256, z: -16 + ($0 / 16) % 16) })
+        let cells = try palette.selecting(
+            bounds, shape: palette.shape,
+            cells: Set((0..<4096).map { BlockPosition(x: -16 + $0 % 16, y: -16 + $0 / 256, z: -16 + ($0 / 16) % 16) }), thickness: palette.thickness)
         for version in [3700, 3837, 3955] {
             let source = column(version: version)
             let fast = try BlockFill.changes(in: source, edit: palette)

@@ -9,19 +9,17 @@ final class ClipboardPreflightTests: XCTestCase {
     private let origin = BlockPosition(x: 16, y: 0, z: 0)
     private let stone = BlockState(name: "minecraft:stone", properties: [:])
 
-    func testRefinedClipboardDimensionsAreRejectedAtTheProposalBoundary() throws {
+    func testRefinedClipboardDimensionsAreRejectedAtRefinementAndProposalBoundaries() throws {
         let clipboard = BlockClipboard(dataVersion: 3955, size: .init(2, 1, 1), palette: [stone], indices: [0, 0], objects: [])
         let valid = RegionEdit(selection: clipboard.selection(at: origin), pasting: clipboard)
         XCTAssertEqual(try EditProposal.edit(valid).validatedEdits().count, 1)
-        var refined = valid
-        refined.selection = BlockSelection(origin, origin)
-        let constructed = RegionEdit(selection: refined.selection, pasting: clipboard)
-        for edit in [refined, constructed] {
-            XCTAssertThrowsError(try EditProposal.edit(edit).validatedEdits()) { error in
-                XCTAssertTrue(error.localizedDescription.contains("Clipboard dimensions"))
-            }
-            XCTAssertThrowsError(try EditLimits.validate([edit]))
+        XCTAssertThrowsError(try valid.selecting(BlockSelection(origin, origin), shape: valid.shape, cells: valid.cells, thickness: valid.thickness))
+        XCTAssertEqual(valid.selection.dimensions, clipboard.size)
+        let constructed = RegionEdit(selection: BlockSelection(origin, origin), pasting: clipboard)
+        XCTAssertThrowsError(try EditProposal.edit(constructed).validatedEdits()) { error in
+            XCTAssertTrue(error.localizedDescription.contains("Clipboard dimensions"))
         }
+        XCTAssertThrowsError(try EditLimits.validate([constructed]))
     }
 
     func testRefusalPreservesRedoAndValidGrowingClipboardKeepsTypedDataThroughUndo() async throws {
@@ -119,9 +117,10 @@ final class ClipboardPreflightTests: XCTestCase {
                 entities: [.compound(["id": .string("minecraft:pig"), "Pos": .list(type: 6, [.double(2.5), .double(0), .double(0.5)])])]),
         ]
         var edits = invalid.map { RegionEdit(selection: selection, pasting: $0, expandsStructure: true) }
-        var replacement = RegionEdit(
-            selection: selection, replacingEntities: RegionEntityReplacement(dataVersion: 3955, roots: [.string("Invalid entity replacement")]))
-        replacement.expandsStructure = true
+        let replacement = try RegionEdit(
+            selection: selection, replacingEntities: RegionEntityReplacement(dataVersion: 3955, roots: [.string("Invalid entity replacement")])
+        )
+        .expandingStructure()
         edits.append(replacement)
         for (index, edit) in edits.enumerated() {
             for isWorld in [false, true] {

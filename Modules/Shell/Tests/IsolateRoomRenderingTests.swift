@@ -79,8 +79,8 @@ import XCTest
         await projections.waitUntilIdle()
         let saved = try await editing.document.readSelection(try XCTUnwrap(editing.documentBounds))
         for point in [BlockPosition(x: 1, y: 0, z: 0), .init(x: 3, y: 0, z: 3)] {
-            var edit = RegionEdit(selection: .init(point, point), state: .init(name: "minecraft:oak_log", properties: ["axis": "y"]))
-            edit.expandsStructure = true
+            let edit = try RegionEdit(selection: .init(point, point), state: .init(name: "minecraft:oak_log", properties: ["axis": "y"]))
+                .expandingStructure()
             let change = try await editing.document.edit([edit], label: "Build", id: UUID())
             await editing.changed(change)
             await projections.waitUntilIdle()

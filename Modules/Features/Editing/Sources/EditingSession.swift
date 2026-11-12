@@ -553,9 +553,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
             try selection.validateEdit()
             selectionModel.picking.cancel()
             var edit = try material.edit(in: selection, erase: erase, manual: erase)
-            edit.shape = selectionModel.shape
-            edit.cells = selectedCells
-            edit.thickness = selectionModel.thickness
+                .selecting(selection, shape: selectionModel.shape, cells: selectedCells, thickness: selectionModel.thickness)
             if !erase {
                 materialModel.recentMaterials = Array(
                     ([edit.state.identifier] + materialModel.recentMaterials.filter { $0 != edit.state.identifier }).prefix(12))

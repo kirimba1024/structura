@@ -80,7 +80,7 @@ package enum SurfacePlacement {
         allowed: @Sendable (BlockPosition) -> Bool, check: @Sendable () throws -> Void = {}
     ) throws -> RegionEdit {
         guard let cells = input.cells else { return input }
-        var edit = input
+        var selection = input.selection
         var extra: [BlockPosition: BlockPattern.Entry] = [:]
         for point in cells {
             try check()
@@ -108,16 +108,15 @@ package enum SurfacePlacement {
                 throw WorldError.invalid("The replaced plant's other half contains block data. Review it before painting")
             }
             extra[other] = .init(state: FluidKind.of(partner) == 1 ? BlockState(name: "minecraft:water", properties: ["level": "0"]) : .air, weight: 1)
-            edit.selection = edit.selection.union(BlockSelection(other, other))
+            selection = selection.union(BlockSelection(other, other))
         }
         guard !extra.isEmpty else { return input }
-        try edit.selection.validateEdit()
+        let edit = try input.selecting(selection, shape: input.shape, cells: cells.union(extra.keys), thickness: input.thickness)
         var pattern = input.pattern ?? BlockPattern(entries: [.init(state: input.state, weight: 1)], seed: 0)
         var overrides = pattern.overrides ?? [:]
         for point in cells where overrides[point] == nil { overrides[point] = pattern.entry(at: point, in: input.selection) }
         overrides.merge(extra) { original, _ in original }
         pattern.overrides = overrides
-        edit.cells = cells.union(extra.keys)
         return try edit.settingPattern(pattern)
     }
 

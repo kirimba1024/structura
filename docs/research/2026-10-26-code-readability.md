@@ -285,8 +285,19 @@ entity replacement/entity-only и неполные pairedPlacement до I/O, с�
 setters источника, фильтров, pattern, пар, удалений и автосвязей. Проверяемые
 уточнения сохраняют исходное значение при отказе, predicate сохраняет matching,
 пары и pattern принимаются вместе. 94 ASan-случая и 12 запретов компилятора —
-[результат](../../measurements/region-refinements-2026-11-12.json). Открытая часть
-K3 — геометрия selection/shape/cells/thickness и контекст роста; весь K3 не закрыт.
+[результат](../../measurements/region-refinements-2026-11-12.json). Остаток этого
+блока — геометрия selection/shape/cells/thickness и контекст роста — принят ниже.
+
+12.11: [0579](../decisions/0579-checked-region-geometry.md) закрывает этот остаток
+K3 для действующих конструкторов и маршрутов. selecting принимает геометрию вместе,
+expandingStructure проверяет запрос роста; локальные диапазоны, бюджет и размер
+clipboard принадлежат RegionEdit, суммарные лимиты — EditLimits, контекст — Document.
+Маска обрезается областью, thickness сохраняет прежнее значение одного слоя снизу;
+пары накапливают границы до единственного уточнения. 87 уникальных Debug/ASan-случаев
+и шесть запретов компилятора — [результат](../../measurements/region-geometry-2026-11-12.json).
+Сохранены смешанный Terrain, рост обычной структуры, ограничения мира, Preview,
+Undo/Redo и Save/reopen. Только три исправленных fixture повторены; рабочий код
+не менялся между проверками. Lifetime и разделение операции/показа остаются открыты.
 
 [RegionEdit](../../Modules/Engine/Voxel/Sources/RegionEdit.swift) допускает сочетания
 clipboard, pattern, materialReplacement, pairedPlacement, changesBlocks и операций

@@ -52,8 +52,7 @@ package struct BrushEditInput: Equatable, Sendable {
             pattern.overrides = overrides.mapValues { .init(state: $0, weight: 1, retainsWater: retainsWater, fixedConnections: fixedConnections) }
             edit = try edit.settingPattern(pattern)
         }
-        edit.cells = cells
-        edit.expandsStructure = !erase && place
+        edit = try edit.selecting(bounds, shape: edit.shape, cells: cells, thickness: edit.thickness).expandingStructure(!erase && place)
         return erase ? edit : try SurfacePlacement.addingPairs(to: edit, allowed: allowed, check: check)
     }
 }

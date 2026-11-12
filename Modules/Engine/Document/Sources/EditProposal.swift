@@ -106,11 +106,7 @@ package enum EditProposal: Sendable {
         case .edit(let edit, _, let brush):
             edits = [try edit.updatingConnections(edit.updatesConnections || (brush && edit.changesBlocks && edit.clipboard == nil))]
         case .placement(let plan):
-            edits = try plan.edits().map { edit in
-                var edit = edit
-                edit.expandsStructure = true
-                return edit
-            }
+            edits = try plan.edits().map { try $0.expandingStructure() }
         case .stamps(let plan): edits = plan.edits
         case .entity(let plan): edits = try plan.edits()
         case .entityGroup(let plan): edits = try plan.edits()

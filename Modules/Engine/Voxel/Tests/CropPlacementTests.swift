@@ -196,7 +196,8 @@ final class CropPlacementTests: XCTestCase {
                 selection: BlockSelection(.init(x: 0, y: 16, z: 0), .init(x: 15, y: 31, z: 15)), state: try BlockCatalog.resolve(name))
             edit = try edit.updatingConnections(true)
             XCTAssertThrowsError(try BlockFill.changes(in: source, edit: edit))
-            edit.selection = BlockSelection(.init(x: 0, y: 16, z: 0), .init(x: 15, y: 16, z: 15))
+            edit = try edit.selecting(
+                BlockSelection(.init(x: 0, y: 16, z: 0), .init(x: 15, y: 16, z: 15)), shape: edit.shape, cells: edit.cells, thickness: edit.thickness)
             XCTAssertEqual(try BlockFill.changes(in: source, edit: edit).reduce(0) { $0 + $1.changedCells.count }, 256)
             let unknown = try column([point + SIMD3(0, -1, 0): farmland], version: 3465)
             XCTAssertThrowsError(try BlockFill.changes(in: unknown, edit: paint(name)))

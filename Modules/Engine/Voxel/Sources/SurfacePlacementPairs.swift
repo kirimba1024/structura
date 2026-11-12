@@ -25,7 +25,7 @@ extension SurfacePlacement {
             input.pairedPlacement.isEmpty
         else { throw WorldError.invalid("Paired placement needs a plain Paint stroke") }
         try input.selection.validateEdit()
-        var edit = input
+        var selection = input.selection
         var states: [BlockPosition: BlockPattern.Entry] = [:]
         var pairs: [BlockPosition: BlockPosition] = [:]
         let requests = try anchors.map { point in
@@ -64,11 +64,10 @@ extension SurfacePlacement {
             guard states[other] == nil else { throw overlap }
             pairs[point] = other
             states[other] = .init(state: partner, weight: 1, retainsWater: choice.retainsWater)
-            edit.selection = edit.selection.union(BlockSelection(other, other))
+            selection = selection.union(BlockSelection(other, other))
         }
         guard !pairs.isEmpty else { return input }
-        try edit.selection.validateEdit()
-        edit.cells = Set(states.keys)
+        let edit = try input.selecting(selection, shape: input.shape, cells: Set(states.keys), thickness: input.thickness)
         var pattern = input.pattern ?? BlockPattern(entries: [.init(state: input.state, weight: 1)], seed: 0)
         pattern.overrides = states
         return try edit.placingPairs(pairs, pattern: pattern)

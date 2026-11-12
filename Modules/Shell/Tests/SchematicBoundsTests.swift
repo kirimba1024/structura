@@ -63,7 +63,7 @@ import simd
         let outside = BlockSelection(.init(x: -5, y: 2, z: 8), .init(x: -4, y: 2, z: 9))
         var edit = RegionEdit(selection: outside, state: .init(name: "minecraft:stone", properties: [:]))
         XCTAssertNil(EditProposal.edit(edit).structureGrowth)
-        edit.expandsStructure = true
+        edit = try edit.expandingStructure()
         XCTAssertEqual(EditProposal.edit(edit).structureGrowth, outside)
         let unchanged = RegionEdit(selection: .init(.zero, .zero), state: .air)
         let plan = try StampStrokePlan([unchanged, edit])

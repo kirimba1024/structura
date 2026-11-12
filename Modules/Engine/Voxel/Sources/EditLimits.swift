@@ -16,10 +16,6 @@ package enum EditLimits {
         var count = 0
         for edit in edits {
             try edit.validateInput()
-            try edit.selection.validateEdit()
-            if let clipboard = edit.clipboard, edit.selection.dimensions != clipboard.size {
-                throw WorldError.invalid("Clipboard dimensions do not match the destination")
-            }
             guard edit.selection.volume <= cells - count else {
                 throw WorldError.invalid("One action supports up to \(cells.formatted()) blocks")
             }

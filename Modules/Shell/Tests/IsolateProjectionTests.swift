@@ -56,8 +56,8 @@ import XCTest
         await editing.waitForAction()
         await projections.waitUntilIdle()
         XCTAssertEqual(projections.sheet?.views.map(\.pixels), applied)
-        var edit = RegionEdit(selection: .init(.init(x: 17, y: 0, z: 2), .init(x: 17, y: 0, z: 2)), state: try BlockCatalog.resolve("stone"))
-        edit.expandsStructure = true
+        let edit = try RegionEdit(selection: .init(.init(x: 17, y: 0, z: 2), .init(x: 17, y: 0, z: 2)), state: BlockCatalog.resolve("stone"))
+            .expandingStructure()
         let expansion = AsyncTestCheckpoint(edit)
         editing.perform { document, id in try await document.edit([expansion.value], label: "Expand room", id: id) }
         await editing.waitForAction()

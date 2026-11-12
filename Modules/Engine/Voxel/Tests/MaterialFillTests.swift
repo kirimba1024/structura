@@ -16,7 +16,7 @@ final class MaterialFillTests: XCTestCase {
     private func edit(_ target: String, source: String, masked: Bool = false) throws -> RegionEdit {
         var edit = RegionEdit(selection: bounds, state: try BlockCatalog.resolve(target), predicate: .name(try BlockState(identifier: source).name))
         edit = try edit.replacingMaterial(with: BlockState(identifier: target))
-        if masked { edit.cells = Set((0..<4096).map { position($0) }) }
+        if masked { edit = try edit.selecting(bounds, shape: edit.shape, cells: Set((0..<4096).map { position($0) }), thickness: edit.thickness) }
         return edit
     }
 
@@ -61,9 +61,7 @@ final class MaterialFillTests: XCTestCase {
         XCTAssertEqual(replaced.properties["distance"], "4")
         XCTAssertEqual(replaced.properties["persistent"], "true")
         XCTAssertEqual(replaced.properties["waterlogged"], "true")
-        var refined = request
-        refined.shape = .hollow
-        XCTAssertThrowsError(try BlockFill.changes(in: column([old]), edit: refined))
+        XCTAssertThrowsError(try request.selecting(bounds, shape: .hollow, cells: request.cells, thickness: request.thickness))
         XCTAssertEqual(request.shape, .box)
     }
 

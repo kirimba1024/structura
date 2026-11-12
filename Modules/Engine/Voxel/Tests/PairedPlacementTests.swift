@@ -208,8 +208,7 @@ final class PairedPlacementTests: XCTestCase {
             for count in [2, 3, 4] {
                 let points = (0..<count).map { point + offset &* $0 }
                 var input = try paint(identifier, at: point)
-                input.selection = BlockSelection(points.first!, points.last!)
-                input.cells = Set(points)
+                input = try input.selecting(BlockSelection(points.first!, points.last!), shape: input.shape, cells: Set(points), thickness: input.thickness)
                 let edit = try SurfacePlacement.addingPairs(to: input)
                 let covered = Set((0..<(count + count % 2)).map { point + offset &* $0 })
                 XCTAssertEqual(edit.cells, covered, identifier)
@@ -218,7 +217,7 @@ final class PairedPlacementTests: XCTestCase {
                     XCTAssertEqual(other, anchor + offset)
                     XCTAssertEqual(edit.pattern?.state(at: anchor, in: edit.selection), input.state)
                 }
-                input.cells = Set(points.reversed())
+                input = try input.selecting(input.selection, shape: input.shape, cells: Set(points.reversed()), thickness: input.thickness)
                 let reversed = try SurfacePlacement.addingPairs(to: input)
                 XCTAssertEqual(reversed.pairedPlacement, edit.pairedPlacement)
                 XCTAssertEqual(reversed.cells, edit.cells)
@@ -231,9 +230,7 @@ final class PairedPlacementTests: XCTestCase {
         let other = BlockPosition(x: 1, y: 2, z: 1)
         let original = try paint("oak_door", at: point)
         XCTAssertThrowsError(try SurfacePlacement.addingPairs(to: original, allowed: { $0 != other }))
-        var overlapping = original
-        overlapping.selection = BlockSelection(point, other)
-        overlapping.cells = [point, other]
+        var overlapping = try original.selecting(BlockSelection(point, other), shape: original.shape, cells: [point, other], thickness: original.thickness)
         var conflictingPattern = BlockPattern(entries: [.init(state: original.state, weight: 1)], seed: 0)
         conflictingPattern.overrides = [other: .init(state: try BlockCatalog.resolve("stone"), weight: 1)]
         overlapping = try overlapping.settingPattern(conflictingPattern)
@@ -278,8 +275,6 @@ final class PairedPlacementTests: XCTestCase {
         var withData = empty
         withData.blockEntities = [BlockEntity(position: point, data: .compound(["id": .string("test:unknown"), "keep": .long(7)]))]
         XCTAssertThrowsError(try BlockFill.changes(in: withData, edit: edit))
-        var missing = edit
-        missing.cells = [point]
-        XCTAssertThrowsError(try BlockFill.changes(in: empty, edit: missing))
+        XCTAssertThrowsError(try edit.selecting(edit.selection, shape: edit.shape, cells: [point], thickness: edit.thickness))
     }
 }

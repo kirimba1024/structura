@@ -1,0 +1,447 @@
+{
+  "date": "2026-11-12",
+  "status": "accepted in the stated scope",
+  "base_commit": "870bc2aa5653e783896e7b42a09afa5ca5973eb0",
+  "source_sha256": "6939dd77f9ac7c4e4ffb466319351e71a751cc238c64d6998dedcd471f4bb1e9",
+  "initial_source_sha256": "2a233bfde1418a29ebc2706511c7f01ebe4c8fe38124dbdfe3743d6537e37e22",
+  "owned_source_sha256": {
+    "Modules/Engine/Voxel/AGENTS.md": "d4854ebddb82bf5e4e92ac627b71094fa901a6b663c7c0b192f80a5771eec37e",
+    "Modules/Engine/Document/AGENTS.md": "dfccdb8ca5a153ae114acb22531266c9f5136b33a46bf694d2fc74a6882e328d",
+    "Modules/Features/Editing/AGENTS.md": "004dfbc14bafdf58e9188b16b4c6c5c4cb6d5a160163828723e18f993c7d9df6",
+    "Modules/Engine/Voxel/Sources/RegionEdit.swift": "58eb3dcd05127971ef158b33cf314bcd59a09392452e19a08e62d4684e243b0e",
+    "Modules/Engine/Voxel/Sources/EditLimits.swift": "91c8a60539dfd15b258c23049cf72f629112d6c4dd9dbacd5876317b28b5f6fc",
+    "Modules/Engine/Voxel/Sources/SurfacePlacement.swift": "fa74cbd13eae10feb2d2285aed2a87a07c897060ee83958a49bf3698828e6300",
+    "Modules/Engine/Voxel/Sources/SurfacePlacementPairs.swift": "c71641a062428761d2ecd909a1700f4ac5cf17f3de53c9f9601597ed9ffc816e",
+    "Modules/Engine/Document/Sources/EditProposal.swift": "11fc580de6e5e0d815e0e18b36e007e098b2bcc5db68c19b2a9c4c253f621efa",
+    "Modules/Engine/Document/Sources/EntityTransformPlan.swift": "74cff877b9c3b2c36946d26cd4bfa034c4d1f3f53f3b87b17dbeb389cf5bd233",
+    "Modules/Features/Editing/Sources/BrushHover.swift": "34186acad06c19497494f5f9663d8e9b4f64fd05dd35aa1c1a60535a525cd253",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "6831213acf49c22ed2bc02a3659d12fcf89d68f5f662afa1d79a3298cb2c0a6f",
+    "Modules/Engine/Document/Tests/RegionEditInputTests.swift": "c5c1a4a1bde83bd4b130e177310b380048eb3986f9c73e266b9bda9ed0be06f3",
+    "Modules/Engine/Document/Tests/ClipboardPreflightTests.swift": "e14712dc550158ca2a2bd0d03eff23630a71d1ece68b79dfa2096597dcf48feb",
+    "Modules/Engine/Voxel/Tests/MaterialFillTests.swift": "b881e570ac093625545a1df6b5ce4205f7ea3209b16e8e00001fb8b73cfd4706",
+    "Modules/Engine/Voxel/Tests/DefaultBlockEntityFillTests.swift": "4c4975b0513f6563bfc055c6276795fe69c61601213ac08994dcfebe2f4016e6",
+    "Modules/Engine/Voxel/Tests/CropPlacementTests.swift": "5cdf887a738022b128e9aa12694fd1b1ba3f9b43108194166223a3c9baa9874c",
+    "Modules/Engine/Voxel/Tests/PairedPlacementTests.swift": "4e47ee2bf5fac2c5e6833f4f50621b5cfaba6be1466143866c5a763c1d496927",
+    "Modules/Shell/Tests/SchematicBoundsTests.swift": "825e3f622dd7a6b8cbc2053c7f5555d7316871348184790c375e3ffb4607a6df",
+    "Modules/Shell/Tests/IsolateProjectionTests.swift": "8bb2eb495d673d504294f01cbc2849ff0dab89d194dee5be16a3705b9ac61cca",
+    "Modules/Shell/Tests/IsolateRoomRenderingTests.swift": "0adda2f5e2c943edf83c415e64d60cd89527f6f5f9e80db87ac9a93cf410b9f9",
+    "Modules/Shell/Tests/SurfacePlacementWorkflowTests.swift": "085d1c52cb3f4afad98c9037183d4b6fb3358b13da268581bead478db2f4be41",
+    "Modules/Shell/Tests/FillScopeTests.swift": "0a7f5daccf0ef4493dd01fa5733922e5325c69b4b661a6cc2f12ff57112c6cd9"
+  },
+  "implementation": [
+    "Closed selection, shape, cells, thickness and expandsStructure setters.",
+    "selecting accepts geometry atomically; expandingStructure validates growth intent.",
+    "RegionEdit owns range, local budget and clipboard dimensions; EditLimits owns aggregate command budget.",
+    "updatingConnections validates even when its flag does not change.",
+    "Pairs and replaced plants accumulate bounds once before checked refinement.",
+    "Existing mask clipping, thickness clamping, palette paths, typed NBT and mixed Terrain patches are preserved.",
+    "DocumentContext keeps structure growth, world height and unavailable-column rules."
+  ],
+  "acceptance": {
+    "unique_debug_asan_cases": 87,
+    "package_cases": 71,
+    "hosted_cases": 16,
+    "constructors_in_positive_compiler_unit": 7,
+    "closed_geometry_setters": 5,
+    "rejected_direct_and_nested_assignments": 6,
+    "k3": "closed for existing constructor and workflow combinations"
+  },
+  "limits": [
+    "No Release or live window.",
+    "No numerical speed or whole-process peak-memory claim.",
+    "Lifetime and operation/presentation ownership remain separate open blocks.",
+    "Existing 0572 UI edits and the foreign status hint in EditingSession are excluded; actual working-source hashes include them."
+  ],
+  "resources_before": {
+    "free_bytes": 214713974784,
+    "build_bytes": 18081366016,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "resources_after": {
+    "free_bytes": 214630400000,
+    "build_bytes": 17934004224,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "verification": [
+    {
+      "command": "RegionEdit geometry and context: final Debug/ASan with compiler contract",
+      "pid": 74696,
+      "head": "870bc2aa5653e783896e7b42a09afa5ca5973eb0",
+      "status": "failed",
+      "source_sha256": "2a233bfde1418a29ebc2706511c7f01ebe4c8fe38124dbdfe3743d6537e37e22",
+      "sources_unchanged": true,
+      "seconds": 89.344,
+      "directory": "<PROJECT>/build/dev/runs/20261112T042713.014594Z-30501b",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ClipboardPreflightTests|DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.EntityRemovalShapeTests|DocumentTests\\.EntityStructureGrowthTests|DocumentTests\\.PairedPlacementDocumentTests|DocumentTests\\.RegionEditInputTests|VoxelTests\\.CropPlacementTests|VoxelTests\\.DefaultBlockEntityFillTests|VoxelTests\\.MaterialFillTests|VoxelTests\\.PairedPlacementTests|VoxelTests\\.WaterPlacementTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 74704,
+          "status": "passed",
+          "exit_code": 0,
+          "seconds": 88.723,
+          "log": "<PROJECT>/build/dev/runs/20261112T042713.014594Z-30501b/package-tests.log",
+          "storage": {
+            "free_bytes": 214713974784,
+            "build_bytes": 18081366016,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 71,
+            "passedTests": 71,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "geometry-api",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "/private/tmp/structura-region-geometry-check.py",
+            "probe",
+            "<PROJECT>/build/dev/runs/20261112T042713.014594Z-30501b/geometry-api.json"
+          ],
+          "pid": 75521,
+          "status": "failed",
+          "exit_code": 1,
+          "seconds": 0.336,
+          "log": "<PROJECT>/build/dev/runs/20261112T042713.014594Z-30501b/geometry-api.log",
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "RegionEdit geometry and context: final Debug/ASan with compiler contract; remaining checks after diagnostic-count helper correction, package not repeated",
+      "pid": 75537,
+      "head": "870bc2aa5653e783896e7b42a09afa5ca5973eb0",
+      "status": "failed",
+      "source_sha256": "2a233bfde1418a29ebc2706511c7f01ebe4c8fe38124dbdfe3743d6537e37e22",
+      "sources_unchanged": true,
+      "seconds": 90.127,
+      "directory": "<PROJECT>/build/dev/runs/20261112T042922.263483Z-701041",
+      "steps": [
+        {
+          "name": "geometry-api",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "/private/tmp/structura-region-geometry-check.py",
+            "probe",
+            "<PROJECT>/build/dev/runs/20261112T042922.263483Z-701041/geometry-api.json"
+          ],
+          "pid": 75541,
+          "status": "passed",
+          "exit_code": 0,
+          "seconds": 0.275,
+          "log": "<PROJECT>/build/dev/runs/20261112T042922.263483Z-701041/geometry-api.log",
+          "tests": null
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T042922.263483Z-701041/debug-asan.xcresult",
+            "-only-testing:StructuraTests/CurrentEraseTests",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests/testSearchAcrossPagesMovesOnlyMarkedEntitiesWithOneUndoAndSaveReopen",
+            "-only-testing:StructuraTests/FillScopeTests",
+            "-only-testing:StructuraTests/IsolateProjectionTests/testWholeRoomFollowsApplyUndoRedoAndBoundsWithoutFollowingSelection",
+            "-only-testing:StructuraTests/IsolatedEntityTransformTests",
+            "-only-testing:StructuraTests/ReplaceSelectionTests/testConcreteSourceReplacesOnlyMatchingBlocksAndInvalidTargetIsAtomic",
+            "-only-testing:StructuraTests/SchematicBoundsTests/testBrushGrowthThroughAllSixFacesInBothModes",
+            "-only-testing:StructuraTests/SchematicBoundsTests/testGrowthMetadataExcludesNonGrowingEditsAndRemovals",
+            "-only-testing:StructuraTests/SchematicBoundsTests/testPaintHoverCancelApplyUndoRedoAndSaveKeepTheBoundaryWithTheDocument",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests/testOccupiedUpperHalfRefusesImmediatePaintWithoutAddingHistory",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests/testPairedBrushCanPassOverItsCompanionCellWithoutRejectingTheStroke",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests/testPairedPaintShowsBothCellsAndAcceptsTheExactCommandWithOneUndo",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests/testReplacingEitherHalfOfTallGrassClearsThePartnerAndUndoRestoresBoth",
+            "-only-testing:StructuraTests/TerrainMovingTests/testRepeatedTerrainClicksMoveTreeAndPassengersAndUndoAndSaveRoundTrip",
+            "-only-testing:StructuraTests/TerrainMovingTests/testStoneBuildingCustomBlocksContainersAndRoofEntitiesMoveAcrossChunksInPreviewAndApply",
+            "test"
+          ],
+          "pid": 75551,
+          "status": "failed",
+          "exit_code": 65,
+          "seconds": 89.527,
+          "log": "<PROJECT>/build/dev/runs/20261112T042922.263483Z-701041/tests.log",
+          "storage": {
+            "free_bytes": 214759034880,
+            "build_bytes": 18007957504,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 16,
+            "passedTests": 13,
+            "failedTests": 3,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"floor\") is not equal to (\"box\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 3,
+                "testIdentifierString": "FillScopeTests/testLeavingAdvancedFillCannotSilentlyCropCopyAnalysisOrIsolation()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/FillScopeTests/testLeavingAdvancedFillCannotSilentlyCropCopyAnalysisOrIsolation",
+                "testName": "testLeavingAdvancedFillCannotSilentlyCropCopyAnalysisOrIsolation()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"2\") is not equal to (\"3\") - Paint stroke · Apply to accept, Cancel to keep the original",
+                "targetName": "StructuraTests",
+                "testIdentifier": 12,
+                "testIdentifierString": "SurfacePlacementWorkflowTests/testPairedBrushCanPassOverItsCompanionCellWithoutRejectingTheStroke()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SurfacePlacementWorkflowTests/testPairedBrushCanPassOverItsCompanionCellWithoutRejectingTheStroke",
+                "testName": "testPairedBrushCanPassOverItsCompanionCellWithoutRejectingTheStroke()"
+              },
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"PreparedDocumentEdit\" - This plant needs known dirt or farmland; no blocks were changed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 13,
+                "testIdentifierString": "SurfacePlacementWorkflowTests/testPairedPaintShowsBothCellsAndAcceptsTheExactCommandWithOneUndo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SurfacePlacementWorkflowTests/testPairedPaintShowsBothCellsAndAcceptsTheExactCommandWithOneUndo",
+                "testName": "testPairedPaintShowsBothCellsAndAcceptsTheExactCommandWithOneUndo()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "RegionEdit geometry: only three corrected fixture scenarios; production unchanged",
+      "pid": 75957,
+      "head": "870bc2aa5653e783896e7b42a09afa5ca5973eb0",
+      "status": "passed",
+      "source_sha256": "6939dd77f9ac7c4e4ffb466319351e71a751cc238c64d6998dedcd471f4bb1e9",
+      "sources_unchanged": true,
+      "seconds": 22.039,
+      "directory": "<PROJECT>/build/dev/runs/20261112T043506.069198Z-66c345",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T043506.069198Z-66c345/debug-asan.xcresult",
+            "-only-testing:StructuraTests/FillScopeTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests/testPairedBrushCanPassOverItsCompanionCellWithoutRejectingTheStroke",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests/testPairedPaintShowsBothCellsAndAcceptsTheExactCommandWithOneUndo",
+            "test"
+          ],
+          "pid": 75965,
+          "status": "passed",
+          "exit_code": 0,
+          "seconds": 21.715,
+          "log": "<PROJECT>/build/dev/runs/20261112T043506.069198Z-66c345/tests.log",
+          "storage": {
+            "free_bytes": 214579634176,
+            "build_bytes": 18010374144,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261112T043506.069198Z-66c345/debug-asan.xcresult"
+        }
+      ]
+    }
+  ],
+  "compiler_api": {
+    "status": "passed",
+    "sdk": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "reports": [
+      {
+        "name": "positive",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "RegionGeometryProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan/out/ModuleCache.noindex",
+          "/private/tmp/structura-region-geometry-7dox_pbv/positive.swift"
+        ],
+        "pid": 75546,
+        "exit_code": 0,
+        "seconds": 0.122,
+        "source": "import Voxel\nimport WorldModel\n\nfunc refine(_ clipboard: BlockClipboard, _ patch: EntityPatch) throws {\n    let point = BlockPosition(x: 0, y: 0, z: 0)\n    let selection = BlockSelection(point, point)\n    let variants = [\n        RegionEdit(selection: selection, state: .air),\n        RegionEdit(selection: selection, removingEntities: true),\n        RegionEdit(selection: clipboard.selection(at: point), pasting: clipboard, patchingEntities: [point.column: patch]),\n        RegionEdit(selection: selection, patchingEntities: patch),\n        RegionEdit(selection: selection, patchingEntities: [point.column: patch]),\n        RegionEdit(selection: selection, clearingBlocks: true, removingEntities: true),\n        RegionEdit(selection: selection, replacingEntities: RegionEntityReplacement(dataVersion: 3955, roots: [])),\n    ]\n    for edit in variants {\n        _ = try edit.selecting(edit.selection, shape: edit.shape, cells: edit.cells, thickness: edit.thickness).expandingStructure(false)\n    }\n}\n",
+        "diagnostics": ""
+      },
+      {
+        "name": "negative",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "RegionGeometryProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan/out/ModuleCache.noindex",
+          "/private/tmp/structura-region-geometry-7dox_pbv/negative.swift"
+        ],
+        "pid": 75548,
+        "exit_code": 1,
+        "seconds": 0.118,
+        "source": "import Voxel\nimport WorldModel\n\nfunc invalid(_ source: RegionEdit, _ point: BlockPosition) {\n    var edit = source\n    edit.selection = BlockSelection(point, point)\n    edit.shape = .hollow\n    edit.cells = [point]\n    edit.thickness = 2\n    edit.expandsStructure = true\n    edit.cells?.insert(point)\n}\n",
+        "diagnostics": "/private/tmp/structura-region-geometry-7dox_pbv/negative.swift:6:10: error: cannot assign to property: 'selection' setter is inaccessible\n 4 | func invalid(_ source: RegionEdit, _ point: BlockPosition) {\n 5 |     var edit = source\n 6 |     edit.selection = BlockSelection(point, point)\n   |          `- error: cannot assign to property: 'selection' setter is inaccessible\n 7 |     edit.shape = .hollow\n 8 |     edit.cells = [point]\n\n/private/tmp/structura-region-geometry-7dox_pbv/negative.swift:7:10: error: cannot assign to property: 'shape' setter is inaccessible\n 5 |     var edit = source\n 6 |     edit.selection = BlockSelection(point, point)\n 7 |     edit.shape = .hollow\n   |          `- error: cannot assign to property: 'shape' setter is inaccessible\n 8 |     edit.cells = [point]\n 9 |     edit.thickness = 2\n\n/private/tmp/structura-region-geometry-7dox_pbv/negative.swift:8:10: error: cannot assign to property: 'cells' setter is inaccessible\n 6 |     edit.selection = BlockSelection(point, point)\n 7 |     edit.shape = .hollow\n 8 |     edit.cells = [point]\n   |          `- error: cannot assign to property: 'cells' setter is inaccessible\n 9 |     edit.thickness = 2\n10 |     edit.expandsStructure = true\n\n/private/tmp/structura-region-geometry-7dox_pbv/negative.swift:9:10: error: cannot assign to property: 'thickness' setter is inaccessible\n 7 |     edit.shape = .hollow\n 8 |     edit.cells = [point]\n 9 |     edit.thickness = 2\n   |          `- error: cannot assign to property: 'thickness' setter is inaccessible\n10 |     edit.expandsStructure = true\n11 |     edit.cells?.insert(point)\n\n/private/tmp/structura-region-geometry-7dox_pbv/negative.swift:10:10: error: cannot assign to property: 'expandsStructure' setter is inaccessible\n 8 |     edit.cells = [point]\n 9 |     edit.thickness = 2\n10 |     edit.expandsStructure = true\n   |          `- error: cannot assign to property: 'expandsStructure' setter is inaccessible\n11 |     edit.cells?.insert(point)\n12 | }\n\n/private/tmp/structura-region-geometry-7dox_pbv/negative.swift:11:17: error: cannot use mutating member on immutable value: 'cells' setter is inaccessible\n 9 |     edit.thickness = 2\n10 |     edit.expandsStructure = true\n11 |     edit.cells?.insert(point)\n   |                 `- error: cannot use mutating member on immutable value: 'cells' setter is inaccessible\n12 | }\n13 | \n"
+      }
+    ],
+    "failures": []
+  },
+  "helper_correction": {
+    "reason": "Swift repeats errors in source annotations. The temporary helper initially counted both copies and rejected the expected two cells diagnostics. It now counts diagnostic header lines; no project sources changed and package tests were not repeated.",
+    "initial_result": [
+      "Missing nested mask mutation rejection"
+    ],
+    "helper_sha256": "f49ffd507e6c9cdf255c23a001f9172ac35f4f7d085bff0d34c7c04a95f3c47a"
+  },
+  "fixture_corrections": {
+    "changed_files_only": [
+      "Modules/Shell/Tests/FillScopeTests.swift",
+      "Modules/Shell/Tests/SurfacePlacementWorkflowTests.swift"
+    ],
+    "production_and_package_tests_unchanged": true,
+    "repeated_cases_only": 3,
+    "reasons": [
+      "0553 preserves explicit selection shape/thickness when closing Replace; Copy and Analysis retain the chosen 18 cells.",
+      "0546 requires at least 8x8x8 Isolate volume; the selected 18 cells remain intact.",
+      "Paired plant fixtures need known dirt instead of the stone floor. The fixture setup is accounted for separately from one paint history step."
+    ],
+    "initial_assertions": [
+      {
+        "test": "FillScopeTests.testLeavingAdvancedFillCannotSilentlyCropCopyAnalysisOrIsolation()",
+        "message": "XCTAssertEqual failed: (\"floor\") is not equal to (\"box\")",
+        "location": "file://<PROJECT>/Modules/Shell/Tests/FillScopeTests.swift#EndingLineNumber=24&StartingLineNumber=24"
+      },
+      {
+        "test": "FillScopeTests.testLeavingAdvancedFillCannotSilentlyCropCopyAnalysisOrIsolation()",
+        "message": "XCTAssertEqual failed: (\"2\") is not equal to (\"1\")",
+        "location": "file://<PROJECT>/Modules/Shell/Tests/FillScopeTests.swift#EndingLineNumber=25&StartingLineNumber=25"
+      },
+      {
+        "test": "FillScopeTests.testLeavingAdvancedFillCannotSilentlyCropCopyAnalysisOrIsolation()",
+        "message": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"minecraft:gold_block\")\")",
+        "location": "file://<PROJECT>/Modules/Shell/Tests/FillScopeTests.swift#EndingLineNumber=32&StartingLineNumber=32"
+      },
+      {
+        "test": "FillScopeTests.testLeavingAdvancedFillCannotSilentlyCropCopyAnalysisOrIsolation()",
+        "message": "XCTAssertEqual failed: (\"Optional(18)\") is not equal to (\"Optional(27)\")",
+        "location": "file://<PROJECT>/Modules/Shell/Tests/FillScopeTests.swift#EndingLineNumber=38&StartingLineNumber=38"
+      },
+      {
+        "test": "FillScopeTests.testLeavingAdvancedFillCannotSilentlyCropCopyAnalysisOrIsolation()",
+        "message": "XCTAssertEqual failed: (\"SIMD3<Int>(8, 8, 8)\") is not equal to (\"SIMD3<Int>(3, 3, 3)\")",
+        "location": "file://<PROJECT>/Modules/Shell/Tests/FillScopeTests.swift#EndingLineNumber=46&StartingLineNumber=46"
+      },
+      {
+        "test": "FillScopeTests.testLeavingAdvancedFillCannotSilentlyCropCopyAnalysisOrIsolation()",
+        "message": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"minecraft:gold_block\")\")",
+        "location": "file://<PROJECT>/Modules/Shell/Tests/FillScopeTests.swift#EndingLineNumber=50&StartingLineNumber=50"
+      },
+      {
+        "test": "SurfacePlacementWorkflowTests.testPairedBrushCanPassOverItsCompanionCellWithoutRejectingTheStroke()",
+        "message": "XCTAssertEqual failed: (\"2\") is not equal to (\"3\") - Paint stroke · Apply to accept, Cancel to keep the original",
+        "location": "file://<PROJECT>/Modules/Shell/Tests/SurfacePlacementWorkflowTests.swift#EndingLineNumber=181&StartingLineNumber=181"
+      },
+      {
+        "test": "SurfacePlacementWorkflowTests.testPairedBrushCanPassOverItsCompanionCellWithoutRejectingTheStroke()",
+        "message": "XCTAssertEqual failed: (\"Optional(\"minecraft:air\")\") is not equal to (\"Optional(\"minecraft:sunflower\")\")",
+        "location": "file://<PROJECT>/Modules/Shell/Tests/SurfacePlacementWorkflowTests.swift#EndingLineNumber=183&StartingLineNumber=183"
+      },
+      {
+        "test": "SurfacePlacementWorkflowTests.testPairedPaintShowsBothCellsAndAcceptsTheExactCommandWithOneUndo()",
+        "message": "XCTUnwrap failed: expected non-nil value of type \"PreparedDocumentEdit\" - This plant needs known dirt or farmland; no blocks were changed",
+        "location": "file://<PROJECT>/Modules/Shell/Tests/SurfacePlacementWorkflowTests.swift#EndingLineNumber=117&StartingLineNumber=117"
+      }
+    ]
+  },
+  "retention": {
+    "triaged_result_bundle_removed": "<PROJECT>/build/dev/runs/20261112T042922.263483Z-701041/debug-asan.xcresult",
+    "removed_bytes": 68742996,
+    "compact_assertions_preserved": true
+  }
+}

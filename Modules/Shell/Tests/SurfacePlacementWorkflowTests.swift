@@ -61,9 +61,8 @@ import XCTest
         let lower = BlockPosition(x: 9, y: 15, z: 2)
         let upper = lower + SIMD3(0, 1, 0)
         let plantEdits = try [(lower, "lower"), (upper, "upper")].map { point, half in
-            var edit = RegionEdit(selection: BlockSelection(point, point), state: try BlockCatalog.resolve("tall_grass[half=\(half)]"))
-            edit.expandsStructure = true
-            return edit
+            try RegionEdit(selection: BlockSelection(point, point), state: BlockCatalog.resolve("tall_grass[half=\(half)]"))
+                .expandingStructure()
         }
         for target in [lower, upper] {
             for index in plantEdits.indices {
@@ -104,6 +103,10 @@ import XCTest
         editing.brushModel.placeBlocks = true
         editing.brushModel.applyImmediately = false
         let point = BlockPosition(x: 9, y: 1, z: 2)
+        let soil = point + SIMD3(0, -1, 0)
+        _ = try await editing.document.fill(BlockSelection(soil, soil), with: BlockCatalog.resolve("dirt"), id: UUID())
+        await editing.refreshStatus()
+        let initialHistory = await editing.document.history()
         let ray = fixture.ray(9.5)
         for (identifier, other) in [
             ("oak_door", point + SIMD3(0, 1, 0)), ("red_bed[facing=east]", point + SIMD3(1, 0, 0)),
@@ -133,8 +136,8 @@ import XCTest
             }
             XCTAssertEqual(column?.blockEntities.filter { $0.data["id"]?.text == "minecraft:bed" }.count, identifier.contains("_bed") ? 2 : 0)
             let history = await editing.document.history()
-            XCTAssertEqual(history.entries.count, 1)
-            XCTAssertEqual(history.entries.first?.commandID, prepared.command.identifier)
+            XCTAssertEqual(history.entries.count, initialHistory.entries.count + 1)
+            XCTAssertEqual(history.entries.last?.commandID, prepared.command.identifier)
             editing.undo()
             await editing.waitForAction()
             let undone = try await editing.document.column(point.column)
@@ -157,6 +160,8 @@ import XCTest
         let point = BlockPosition(x: 9, y: 1, z: 2)
         let wall = BlockPosition(x: 8, y: 2, z: 2)
         _ = try await editing.document.fill(BlockSelection(wall, wall), with: try BlockCatalog.resolve("stone"), id: UUID())
+        let soil = point + SIMD3(0, -1, 0)
+        _ = try await editing.document.fill(BlockSelection(soil, soil), with: BlockCatalog.resolve("dirt"), id: UUID())
         await editing.refreshStatus()
         editing.choosePointerTool(.paint)
         editing.brushModel.placeBlocks = true

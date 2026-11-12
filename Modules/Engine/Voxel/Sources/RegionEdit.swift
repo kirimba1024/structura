@@ -12,17 +12,17 @@ package struct RegionEntityReplacement: Sendable {
 }
 
 package struct RegionEdit: Sendable {
-    package var selection: BlockSelection
+    package private(set) var selection: BlockSelection
     package let state: BlockState
     package private(set) var matching: BlockState? = nil
     package private(set) var materialReplacement: BlockState? = nil
     package private(set) var pairedPlacement: [BlockPosition: BlockPosition] = [:]
-    package var shape: SelectionShape = .box
+    package private(set) var shape: SelectionShape = .box
     package let clipboard: BlockClipboard?
     package private(set) var predicate: BlockPredicate = .any
     package private(set) var pattern: BlockPattern? = nil
     package private(set) var includeAir = true
-    package var cells: Set<BlockPosition>? = nil
+    package private(set) var cells: Set<BlockPosition>? = nil
     package private(set) var removeEntities = false
     package private(set) var removeCreatures = false
     package private(set) var removeItems = false
@@ -30,9 +30,9 @@ package struct RegionEdit: Sendable {
     package var entityScope: ObjectAnchors.Scope { clipboard?.anchorScope ?? .structure }
     package private(set) var updatesConnections = false
     package let changesBlocks: Bool
-    package var expandsStructure = false
+    package private(set) var expandsStructure = false
     package var previewsRemovals = false
-    package var thickness = 1
+    package private(set) var thickness = 1
     package let entityPatch: EntityPatch?
     package let entityPatches: [ColumnAddress: EntityPatch]
     package let entityReplacement: RegionEntityReplacement?
@@ -192,9 +192,25 @@ package struct RegionEdit: Sendable {
     }
 
     package func updatingConnections(_ value: Bool) throws -> Self {
-        guard value != updatesConnections else { return self }
         var result = self
         result.updatesConnections = value
+        try result.validateInput()
+        return result
+    }
+
+    package func selecting(_ selection: BlockSelection, shape: SelectionShape, cells: Set<BlockPosition>?, thickness: Int) throws -> Self {
+        var result = self
+        result.selection = selection
+        result.shape = shape
+        result.cells = cells
+        result.thickness = thickness
+        try result.validateInput()
+        return result
+    }
+
+    package func expandingStructure(_ value: Bool = true) throws -> Self {
+        var result = self
+        result.expandsStructure = value
         try result.validateInput()
         return result
     }
@@ -242,6 +258,10 @@ package struct RegionEdit: Sendable {
             guard target.name == state.name, clipboard == nil, pattern == nil, shape != .hollow, changesBlocks else {
                 throw WorldError.invalid("Material replacement uses one target block without a mixture, clipboard or hollow fill")
             }
+        }
+        try selection.validateEdit()
+        if let clipboard, selection.dimensions != clipboard.size {
+            throw WorldError.invalid("Clipboard dimensions do not match the destination")
         }
     }
 }
