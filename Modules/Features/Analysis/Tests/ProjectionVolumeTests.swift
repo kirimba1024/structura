@@ -1,5 +1,6 @@
 import Analysis
 import Document
+import Formats
 import Meshing
 import WorldModel
 import XCTest
@@ -33,12 +34,20 @@ import XCTest
         await session.waitUntilIdle()
         XCTAssertNil(session.failure, session.status)
         let identity = try XCTUnwrap(session.volumeOverlay?.field?.id)
+        let originalOverlay = try XCTUnwrap(session.volumeOverlay?.id)
         for layer: ProjectionLayers in [.aura, .cavern, [.envelope, .aura, .cavern, .ground]] {
             session.layers = layer
             await session.waitUntilIdle()
             XCTAssertNil(session.failure, session.status)
             XCTAssertEqual(session.volumeOverlay?.field?.id, identity)
         }
+        let combinedOverlay = try XCTUnwrap(session.volumeOverlay?.id)
+        session.layers = [.envelope]
+        XCTAssertFalse(session.running)
+        XCTAssertEqual(session.volumeOverlay?.id, originalOverlay)
+        session.layers = [.envelope, .aura, .cavern, .ground]
+        XCTAssertFalse(session.running)
+        XCTAssertEqual(session.volumeOverlay?.id, combinedOverlay)
         let before = try XCTUnwrap(session.sheet).views.map(\.pixels)
         session.section = .init(axis: 1, position: 3)
         await session.waitUntilIdle()
@@ -52,6 +61,120 @@ import XCTest
         session.update(nil)
         XCTAssertNil(session.volumeOverlay)
         XCTAssertNil(session.sheet)
+    }
+
+    func testFogIsReadyEvenWhenSixSidesCannotLoadEntityTextures() async throws {
+        let source = courtyard()
+        let value = BlockClipboard(
+            dataVersion: source.dataVersion, size: source.size, palette: source.palette, indices: source.indices, objects: source.objects,
+            entities: [
+                .compound([
+                    "id": .string("minecraft:pig"), "UUID": .ints([1, 2, 3, 4]),
+                    "Pos": .list(type: 6, [.double(4.5), .double(1), .double(4.5)]),
+                ])
+            ])
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/volume-before-images")) { _ in nil }
+        let session = ProjectionSession(document: document, settings: PreviewSettings(coloring: .blocks), scope: .structure)
+        session.mode = .sides
+        session.layers = [.envelope]
+        session.showVirtual(value)
+        await session.waitUntilIdle()
+        XCTAssertEqual(session.failure, "Entity textures are still loading")
+        XCTAssertNil(session.sheet)
+        let overlay = try XCTUnwrap(session.volumeOverlay)
+        XCTAssertNotNil(overlay.field)
+        XCTAssertEqual(overlay.parts.map(\.kind), [1])
+        session.coloring = .families
+        XCTAssertEqual(session.volumeOverlay?.id, overlay.id)
+        await session.waitUntilIdle()
+        XCTAssertEqual(session.volumeOverlay?.id, overlay.id)
+        session.layers = []
+        XCTAssertNil(session.volumeOverlay)
+        await session.waitUntilIdle()
+        session.layers = [.aura]
+        await session.waitUntilIdle()
+        XCTAssertEqual(session.volumeOverlay?.field?.id, overlay.field?.id)
+        XCTAssertEqual(session.volumeOverlay?.parts.map(\.kind), [2])
+        session.showVirtual(source, at: .init(x: 16, y: 32, z: -16))
+        XCTAssertNil(session.volumeOverlay)
+        await session.waitUntilIdle()
+        XCTAssertNil(session.failure, session.status)
+        XCTAssertEqual(session.images.count, 6)
+        XCTAssertNotEqual(session.volumeOverlay?.field?.id, overlay.field?.id)
+        session.update(nil)
+        XCTAssertNil(session.volumeOverlay)
+    }
+
+    func testDensityAndColoringKeepThePreparedVolumeIdentity() async throws {
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/volume-settings")) { _ in nil }
+        let session = ProjectionSession(document: document, settings: PreviewSettings(coloring: .blocks), scope: .structure)
+        session.mode = .sides
+        session.layers = [.envelope]
+        session.showVirtual(courtyard())
+        await session.waitUntilIdle()
+        let overlay = try XCTUnwrap(session.volumeOverlay)
+        let sheet = try XCTUnwrap(session.sheet)
+        for density in [0, VolumeOverlay.defaultDensity, VolumeOverlay.densityRange.upperBound] {
+            session.volumeDensity = density
+            XCTAssertFalse(session.running)
+            XCTAssertEqual(session.volumeOverlay?.id, overlay.id)
+            XCTAssertEqual(session.sheet?.id, sheet.id)
+        }
+        session.coloring = .families
+        XCTAssertEqual(session.volumeOverlay?.id, overlay.id)
+        await session.waitUntilIdle()
+        XCTAssertNil(session.failure, session.status)
+        XCTAssertEqual(session.volumeOverlay?.id, overlay.id)
+        XCTAssertNotEqual(session.sheet?.id, sheet.id)
+    }
+
+    func testInvalidClipboardCannotPublishAPartialVolume() async throws {
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/invalid-volume")) { _ in nil }
+        let session = ProjectionSession(document: document, scope: .structure)
+        session.mode = .sides
+        session.layers = [.ground]
+        session.showVirtual(
+            BlockClipboard(
+                dataVersion: 3955, size: SIMD3(2, 1, 2), palette: [.init(name: "minecraft:stone", properties: [:])], indices: [0], objects: []))
+        await session.waitUntilIdle()
+        XCTAssertEqual(session.failure, "Invalid or oversized block clipboard")
+        XCTAssertNil(session.volumeOverlay)
+        XCTAssertNil(session.sheet)
+    }
+
+    func testFreshCaptureCannotReuseMasksFromAnOlderDocumentView() async throws {
+        let source = DocumentSource(
+            column: ChunkColumn(
+                address: .init(x: 0, z: 0), dataVersion: 3955,
+                sections: [0: SectionPage(y: 0, palette: [.init(name: "minecraft:stone", properties: [:])], indices: .init(repeating: 0, count: 4096))],
+                sourceBytes: 0, fingerprint: 0),
+            digest: Data([1]))
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/fresh-volume")) { _ in source }
+        let session = ProjectionSession(document: document, settings: PreviewSettings(coloring: .blocks), scope: .structure)
+        session.mode = .sides
+        session.layers = [.envelope]
+        session.documentChanged(await document.snapshot())
+        session.update(.init(selection: .init(.zero, .init(x: 8, y: 5, z: 8))))
+        session.shown = true
+        await session.waitUntilIdle()
+        let before = try XCTUnwrap(session.volumeOverlay)
+        let point = BlockPosition(x: 4, y: 2, z: 4)
+        func occupied(_ overlay: VolumeOverlay) throws -> Bool {
+            let field = try XCTUnwrap(overlay.field)
+            let p = SIMD3(point.x - overlay.origin.x, point.y - overlay.origin.y, point.z - overlay.origin.z)
+            return field.cells[p.x + p.z * field.size.x + p.y * field.size.x * field.size.z] & 16 != 0
+        }
+        XCTAssertTrue(try occupied(before))
+        _ = try await document.fill(.init(point, point), with: .air, id: UUID())
+        session.coloring = .families
+        await session.waitUntilIdle()
+        session.documentChanged(await document.snapshot())
+        await session.waitUntilIdle()
+        XCTAssertNil(session.failure, session.status)
+        let after = try XCTUnwrap(session.volumeOverlay)
+        XCTAssertNotEqual(after.field?.id, before.field?.id)
+        XCTAssertFalse(try occupied(after))
+        XCTAssertTrue(try occupied(before))
     }
 
     func testGroundReferenceDoesNotGrowWhenOuterLayersAreShown() throws {

@@ -17,6 +17,7 @@
 ## Очередь — уточнено 11.11
 
 Сначала открытые отказы данных и ввода из [замечаний живого редактора 10.11](research/2026-11-10-live-editor-fixes.md); остальные UI-замечания входят в связанные этапы UX11.
+Общий объём Isolate до шести изображений — [0576](decisions/0576-independent-isolate-volume-publication.md); задержка живого клика не воспроизведена.
 
 **AUD11 — результаты:** [09–11](decisions/0575-local-isolation-reuse-and-preparation-measurements.md), [41](decisions/0574-shared-item-preparation.md), [45](decisions/0573-compact-java-structure-writing.md), [46–48](decisions/0568-atlas-key-and-collection-boundaries.md), [49–51](decisions/0567-world-copy-lock-and-usdz-budget.md), [52](decisions/0570-jigsaw-import-resource-references.md), 05/40/42, 43/44, 21–34 и 36–39 закрыты в своих сценариях; 35 — в headless-охвате. Результаты и ссылки на решения — в аудите. Горячие циклы — по конкретному сценарию.
 

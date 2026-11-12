@@ -1,0 +1,192 @@
+{
+  "status": "accepted in the stated headless scope",
+  "date": "2026-11-12",
+  "base_commit": "225725bba1ccecef676c52dc2c4ec7af52e83046",
+  "source_sha256": "a2377670588722254a80ebc64577825d5376d182d805e3e68e19d354cb430f32",
+  "owned_source_sha256": {
+    "Modules/Features/Analysis/AGENTS.md": "9b69a1d54fbed3e6f780b005d2736ce442a6925da00ea00c41180fbb9ce07cbd",
+    "Modules/Features/Analysis/Sources/ProjectionSession.swift": "394490085695b5510f846d81fe0428096a2ef34ebe979194d7229210e357f39f",
+    "Modules/Features/Analysis/Sources/ProjectionVolumes.swift": "9abb200ae9d251c01b114b3bc3de1edec0ddec8b6daf72004fcb902554a71ce9",
+    "Modules/Features/Analysis/Sources/SelectionProjections.swift": "6171b3deb70a965668f821a1c6f0866938c58eff56d2076e0000c28212f19376",
+    "Modules/Features/Analysis/Tests/ProjectionVolumeTests.swift": "82faeb1ddc6f559349a98d2522b5e6db2eb915eb39380de8f131bbb0275d26f7"
+  },
+  "resources_before": {
+    "free_bytes": 215918665728,
+    "build_bytes": 17694875648,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "active_build_processes": [],
+  "scope": "Independent common volume publication before six-side rasterization; source freshness, layer/cache and view-only density behavior.",
+  "limits": [
+    "No live click or input-to-present claim.",
+    "Foreign 0572 tool-controls changes are excluded from acceptance.",
+    "No new GPU pass, queue, dependency or release build."
+  ],
+  "verification_command": "./dev test ProjectionVolumeTests IsolateProjectionTests ProjectionTests/testSixSidesFollowTheMapOrientation ProjectionTests/testOverlaysBlendLikeTheLegacyDiagnosticSheet ProjectionTests/testGroundWithoutVolumesMatchesTheEnvelopeGroundLevel VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable --asan",
+  "verification": [
+    {
+      "command": "test ProjectionVolumeTests IsolateProjectionTests ProjectionTests/testSixSidesFollowTheMapOrientation ProjectionTests/testOverlaysBlendLikeTheLegacyDiagnosticSheet ProjectionTests/testGroundWithoutVolumesMatchesTheEnvelopeGroundLevel VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable --asan",
+      "status": "failed",
+      "pid": 62969,
+      "started_utc": "20261112T011648.040595Z",
+      "seconds": 33.928,
+      "source_sha256": "6bc9147db42fbfb393202bc90c92f1c948d11e921168a419661ac20d4128bcad",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261112T011648.040595Z-ae59e3/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.ProjectionVolumeTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "failed",
+          "pid": 62981,
+          "seconds": 33.658,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 7,
+            "passedTests": 6,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 1,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[AnalysisTests.ProjectionVolumeTests testDensityAndColoringKeepThePreparedVolumeIdentity]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test ProjectionVolumeTests/testDensityAndColoringKeepThePreparedVolumeIdentity ProjectionVolumeTests/testFogIsReadyEvenWhenSixSidesCannotLoadEntityTextures ProjectionVolumeTests/testFreshCaptureCannotReuseMasksFromAnOlderDocumentView IsolateProjectionTests ProjectionTests/testSixSidesFollowTheMapOrientation ProjectionTests/testOverlaysBlendLikeTheLegacyDiagnosticSheet ProjectionTests/testGroundWithoutVolumesMatchesTheEnvelopeGroundLevel VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable --asan",
+      "status": "passed",
+      "pid": 63286,
+      "started_utc": "20261112T011826.602421Z",
+      "seconds": 82.883,
+      "source_sha256": "a2377670588722254a80ebc64577825d5376d182d805e3e68e19d354cb430f32",
+      "sources_unchanged": true,
+      "report": "build/dev/runs/20261112T011826.602421Z-040b7f/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.ProjectionVolumeTests/testDensityAndColoringKeepThePreparedVolumeIdentity|AnalysisTests\\.ProjectionVolumeTests/testFogIsReadyEvenWhenSixSidesCannotLoadEntityTextures|AnalysisTests\\.ProjectionVolumeTests/testFreshCaptureCannotReuseMasksFromAnOlderDocumentView",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "pid": 63298,
+          "seconds": 9.414,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T011826.602421Z-040b7f/debug-asan.xcresult",
+            "-only-testing:StructuraTests/IsolateProjectionTests",
+            "-only-testing:StructuraTests/ProjectionTests/testGroundWithoutVolumesMatchesTheEnvelopeGroundLevel",
+            "-only-testing:StructuraTests/ProjectionTests/testOverlaysBlendLikeTheLegacyDiagnosticSheet",
+            "-only-testing:StructuraTests/ProjectionTests/testSixSidesFollowTheMapOrientation",
+            "-only-testing:StructuraTests/VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 63420,
+          "seconds": 72.983,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "retry": {
+    "reason": "The fixture already used Families, so assigning Families did not change coloring. Three scenarios now explicitly start with Blocks.",
+    "changed_files": [
+      "Modules/Features/Analysis/Tests/ProjectionVolumeTests.swift"
+    ],
+    "production_sources_unchanged": true,
+    "scope": "Repeat only the three changed package scenarios, then run the eleven hosted scenarios not reached in the first run."
+  },
+  "accepted_cases": {
+    "distinct_count": 18,
+    "package": 7,
+    "hosted": 11,
+    "scope": [
+      "Fog is ready despite six-side entity texture failure.",
+      "Layer and section changes share masks; cached sheets restore the matching overlay.",
+      "Density keeps the sheet and volume identity; image coloring preserves the volume identity.",
+      "A fresh capture cannot reuse masks keyed to an older document view.",
+      "Invalid and unavailable input is refused.",
+      "Room edit, Undo/Redo, bounds growth, source independence and retirement.",
+      "Six-side orientation, diagnostic colors, local ground and offscreen fog/density/section/contours."
+    ]
+  },
+  "resources_after": {
+    "free_bytes": 215945891840,
+    "build_bytes": 17622917120,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  }
+}

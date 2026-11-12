@@ -3,6 +3,11 @@ import RenderStyle
 import Voxel
 import WorldModel
 
+package struct ProjectionVolumes: Sendable {
+    let data: ProjectionVolumeData
+    let overlay: VolumeOverlay?
+}
+
 package struct ProjectionVolumeData: Sendable {
     let envelope: StructureEnvelope?
     let field: VolumeOverlay.Field?
@@ -63,6 +68,18 @@ package struct ProjectionVolumeData: Sendable {
 }
 
 extension SelectionProjections {
+    static func prepareVolumes(
+        _ value: BlockClipboard, origin: BlockPosition, layers: ProjectionLayers, scope: ProjectionScope,
+        cached: ProjectionVolumeData? = nil, section: VolumeSection? = nil, check: @Sendable () throws -> Void
+    ) throws -> ProjectionVolumes? {
+        try check()
+        guard !layers.isEmpty else { return nil }
+        try value.validate()
+        let data = try cached.flatMap { $0.supports(layers) ? $0 : nil } ?? ProjectionVolumeData(value, origin: origin, layers: layers, check: check)
+        let overlay = scope == .structure ? try volumeOverlay(data, layers: layers, section: section, check: check) : nil
+        return ProjectionVolumes(data: data, overlay: overlay)
+    }
+
     static func volumeOverlay(
         _ data: ProjectionVolumeData, layers: ProjectionLayers, section: VolumeSection? = nil,
         check: @Sendable () throws -> Void

@@ -90,7 +90,7 @@ package enum SelectionProjections {
 
     package static func render(
         _ value: BlockClipboard, origin: BlockPosition, materials: MaterialLibrary?, coloring: ProjectionColoring, layers: ProjectionLayers,
-        scope: ProjectionScope = .selection, volumes: ProjectionVolumeData? = nil, section: VolumeSection? = nil,
+        scope: ProjectionScope = .selection, volumes: ProjectionVolumes? = nil, section: VolumeSection? = nil,
         check: @Sendable () throws -> Void = {}
     ) throws -> ProjectionSheet {
         try check()
@@ -116,11 +116,8 @@ package enum SelectionProjections {
         } else {
             mesh = nil
         }
-        let volumeData =
-            try layers.isEmpty
-            ? nil
-            : volumes.flatMap { $0.supports(layers) ? $0 : nil }
-                ?? ProjectionVolumeData(value, origin: origin, layers: layers, check: check)
+        let volumes = try volumes ?? prepareVolumes(value, origin: origin, layers: layers, scope: scope, section: section, check: check)
+        let volumeData = volumes?.data
         let padded = layers.isDisjoint(with: .volumes) ? nil : volumeData?.envelope
         try check()
         let offset = padded?.offset ?? .zero
@@ -234,10 +231,9 @@ package enum SelectionProjections {
             }
             return ProjectionView(geometry: geometry, pixels: pixels, depths: depths, pixelsPerBlock: density)
         }
-        let overlay = scope == .structure ? try volumeData.flatMap { try volumeOverlay($0, layers: layers, section: section, check: check) } : nil
         return ProjectionSheet(
             views: views, groundY: ground, cavernRadius: padded?.cavernRadius, limitations: mesh?.limitations ?? [],
-            volumeOverlay: overlay, volumeData: volumeData)
+            volumeOverlay: volumes?.overlay, volumeData: volumeData)
     }
 
     private static func blockTextures(

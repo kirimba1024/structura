@@ -80,13 +80,14 @@ package enum ProjectionScope: Equatable, Sendable {
     package var volumeContours = false
     package var volumeDensity = VolumeOverlay.defaultDensity
     private var ready: SheetEntry?
-    private var preparedVolumes: (key: ContentKey, value: ProjectionVolumeData)?
+    private var preparedVolumes: (key: ContentKey, value: ProjectionVolumes)?
     package var sheet: ProjectionSheet? { ready?.sheet }
     package var volumeOverlay: VolumeOverlay? {
-        guard mode == .sides, failure == nil, let ready, ready.key.request == request, ready.key.layers == layers,
-            ready.key.virtualRevision == virtualRevision, ready.key.dependencies == view.dependencies(in: ready.key.request.selection)
+        guard mode == .sides, let preparedVolumes, preparedVolumes.key.request == request, preparedVolumes.key.layers == layers,
+            preparedVolumes.key.section == section, preparedVolumes.key.virtualRevision == virtualRevision,
+            virtualValue != nil || preparedVolumes.key.dependencies == view.dependencies(in: preparedVolumes.key.request.dependencyBounds)
         else { return nil }
-        return ready.sheet.volumeOverlay
+        return preparedVolumes.value.overlay
     }
     package var images: [CGImage] { ready?.images ?? [] }
     package private(set) var model: SelectionModel?
@@ -301,6 +302,7 @@ package enum ProjectionScope: Equatable, Sendable {
             let ready = sheets.remove(at: index)
             sheets.append(ready)
             self.ready = ready
+            rememberVolumes(ready.sheet, key: key)
             running = false
             status = Self.summary(ready.sheet)
             return
@@ -355,9 +357,6 @@ package enum ProjectionScope: Equatable, Sendable {
         let mode = mode
         let scope = scope
         let section = section
-        let volumes = preparedVolumes.flatMap {
-            $0.key.request == key.request && $0.key.dependencies == key.dependencies && $0.key.virtualRevision == key.virtualRevision ? $0.value : nil
-        }
         let virtualContent = virtualValue.map { CapturedSelection(revision: 0, value: $0, dependencies: dependencies) }
         let entityOnly = isEntity
         let standaloneEntity = standaloneEntity
@@ -438,6 +437,24 @@ package enum ProjectionScope: Equatable, Sendable {
                     status = Self.summary(built)
                     return
                 }
+                let reusableVolumes = preparedVolumes.flatMap {
+                    $0.key.request == readyKey.request && $0.key.dependencies == readyKey.dependencies && $0.key.virtualRevision == readyKey.virtualRevision
+                        ? $0 : nil
+                }
+                let volumeData = reusableVolumes?.value.data
+                let volumePresentation = reusableVolumes.flatMap {
+                    $0.key.layers == readyKey.layers && $0.key.section == readyKey.section ? $0.value : nil
+                }
+                let effectiveLayers: ProjectionLayers = entityOnly && scope != .structure || scope == .structure && composition.blocks == 0 ? [] : layers
+                let volumes = try await pool.runCancellable { check in
+                    try volumePresentation
+                        ?? SelectionProjections.prepareVolumes(
+                            preview.value, origin: request.selection.lower, layers: effectiveLayers, scope: scope,
+                            cached: volumeData, section: section, check: check)
+                }
+                let volumeCurrent = virtualContent != nil ? true : await document.matches(content.dependencies, in: request.dependencyBounds)
+                guard volumeCurrent, work.accepts(ticket) else { return }
+                if let volumes { preparedVolumes = (readyKey, volumes) }
                 let sheet = try await pool.runCancellable { check in
                     if entityOnly, scope != .structure {
                         guard let materials else { throw WorldError.invalid("Entity textures are still loading") }
@@ -453,7 +470,7 @@ package enum ProjectionScope: Equatable, Sendable {
                     }
                     return try SelectionProjections.render(
                         preview.value, origin: request.selection.lower, materials: materials, coloring: coloring,
-                        layers: scope == .structure && composition.blocks == 0 ? [] : layers, scope: scope,
+                        layers: effectiveLayers, scope: scope,
                         volumes: volumes, section: section, check: check)
                 }
                 let current = virtualContent != nil ? true : await document.matches(content.dependencies, in: request.dependencyBounds)
@@ -493,7 +510,7 @@ package enum ProjectionScope: Equatable, Sendable {
     }
 
     private func remember(_ sheet: ProjectionSheet, key: ContentKey, images: [CGImage]? = nil) {
-        if let data = sheet.volumeData { preparedVolumes = (key, data) }
+        rememberVolumes(sheet, key: key)
         let entry = SheetEntry(key: key, sheet: sheet, images: images ?? sheet.views.compactMap(Self.image))
         ready = entry
         guard entry.bytes <= 32 << 20 else {
@@ -502,6 +519,10 @@ package enum ProjectionScope: Equatable, Sendable {
         }
         sheets.append(entry)
         while sheets.count > 4 || sheets.reduce(0, { $0 + $1.bytes }) > 32 << 20 { sheets.removeFirst() }
+    }
+
+    private func rememberVolumes(_ sheet: ProjectionSheet, key: ContentKey) {
+        if let data = sheet.volumeData { preparedVolumes = (key, ProjectionVolumes(data: data, overlay: sheet.volumeOverlay)) }
     }
 
     private static func summary(_ sheet: ProjectionSheet) -> String {
