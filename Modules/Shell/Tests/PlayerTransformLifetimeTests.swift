@@ -14,6 +14,33 @@ import XCTest
 @testable import WorldModel
 
 @MainActor final class PlayerTransformLifetimeTests: XCTestCase {
+    func testInvalidPlayerTransformInputKeepsTheDraftAndReportsItsCauseWithoutSaving() async throws {
+        let fixture = try PlayerTransformFixture()
+        defer { fixture.remove() }
+        try await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let loading = Task { await session.players.loadIfNeeded() }
+        await fixture.gate.waitUntilStarted()
+        await fixture.gate.release()
+        await loading.value
+        let chosen = await session.players.choose(fixture.scenario.player.id)
+        XCTAssertTrue(chosen)
+        session.players.text = "[]"
+        let issues = IssueLog(directory: nil, mode: .off)
+        editing.issues = issues
+        await session.entityTransform.applyPlayer(in: session)
+        XCTAssertEqual(session.players.text, "[]")
+        XCTAssertTrue(session.entityTransform.hasPlayerPreview)
+        let expected = "Unable to move player: SNBT must contain one root compound"
+        XCTAssertEqual(editing.statusModel.actionError, expected)
+        XCTAssertEqual(issues.issues.map(\.text), [expected])
+        let writes = await fixture.gate.writes
+        XCTAssertEqual(writes, 0)
+        XCTAssertEqual(try Data(contentsOf: fixture.scenario.file), fixture.scenario.original)
+        await session.shutdown()
+    }
+
     func testSelectingTheDisplayedPlayerAfterACreatureImmediatelyRebindsEveryPoseControl() async throws {
         for fromMap in [false, true] {
             let fixture = try PlayerTransformFixture()

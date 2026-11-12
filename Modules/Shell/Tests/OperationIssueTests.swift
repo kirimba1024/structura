@@ -1,6 +1,7 @@
 import Document
 import Editing
 import Foundation
+import Meshing
 import WorldModel
 import XCTest
 
@@ -82,5 +83,40 @@ import XCTest
         XCTAssertNil(editing.statusModel.actionError)
         XCTAssertEqual(editing.statusModel.message, "Copy cancelled")
         await editing.finish()
+    }
+
+    func testMoveReadFailuresAreVisibleButCancelledAndAbandonedInputStayQuiet() async {
+        for mode in 0..<3 {
+            let gate = ExecutionGate()
+            let started = expectation(description: "Move ray started")
+            let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/move-read-\(mode)")) { _ in
+                started.fulfill()
+                await gate.wait()
+                if mode == 1 { throw CancellationError() }
+                throw WorldError.invalid("Unreadable move column")
+            }
+            let editing = EditingSession(document: document) { _ in XCTFail("Rejected move changed the document") }
+            let issues = IssueLog(directory: nil, mode: .off)
+            editing.issues = issues
+            let drag = EntityDragSession()
+            drag.begin(BlockRay(origin: SIMD3(1.5, 5, 1.5), direction: SIMD3(0, -1, 0)), editing: editing)
+            await fulfillment(of: [started], timeout: 5)
+            if mode == 2 { editing.restorePointerTool(.paint) }
+            await gate.release()
+            await drag.waitUntilIdle()
+            if mode == 0 {
+                let expected = "Unable to start moving selection: Unreadable move column"
+                XCTAssertEqual(editing.statusModel.actionError, expected)
+                XCTAssertEqual(issues.issues.map(\.text), [expected])
+            } else {
+                XCTAssertNil(editing.statusModel.actionError)
+                XCTAssertTrue(issues.issues.isEmpty)
+            }
+            let state = await document.presentation()
+            XCTAssertFalse(state.status.isDirty)
+            XCTAssertTrue(state.history.entries.isEmpty)
+            drag.cancel()
+            await editing.finish()
+        }
     }
 }

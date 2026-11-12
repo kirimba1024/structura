@@ -1,0 +1,485 @@
+{
+  "status": "passed",
+  "date": "2026-11-12",
+  "base_head": "eab6b9f80006d1959d4413b045dc79fd451eeaf9",
+  "source_sha256": "342e29df65a20b7f1a39a75689efe4d7f99cb7159e66dc7e17d98703051d1b78",
+  "source_files": {
+    "Modules/Features/Editing/Composition/EntityDragSession.swift": "b7c3dcae36c500e4de590a4a9b7f55675cccd53801c2dba3b8b74e3b7d67f0d6",
+    "Modules/Features/Editing/Composition/EntityTransformSession.swift": "f77c511aa86053874d8214ef651cb0112773c5b2b0f510bab92d188241844b02",
+    "Modules/Shell/Tests/InteractionRegressionTests.swift": "18ec15beb1ae17238831b2537fe368cfa6afe1fb16bf0171b1337f6a3bfcc6a7",
+    "Modules/Shell/Tests/OperationIssueTests.swift": "581b589dc54ebbb0aad0d8cbb247bb7ad193c06c3c702aa65d655450d0c7cb17",
+    "Modules/Shell/Tests/PlayerTransformLifetimeTests.swift": "1f27c43738e5250875bca1a623c2c15683f79ae714532e1840f3d9a1f12b5be2"
+  },
+  "summary": {
+    "distinct_passed_tests": 28,
+    "initial_passed": 25,
+    "corrected_expectations_passed": 2,
+    "bounded_async_test_passed": 1,
+    "asan": true,
+    "release": false,
+    "full_matrix": false
+  },
+  "scope": [
+    "Move start and drag failures use EditingSession.fail and Issues",
+    "Look failures and successes keep ticket, selection and document ownership; waiting includes pending look work",
+    "Attached entity turns and player apply use contextual failures; cancellation stays quiet",
+    "Late player errors retain generation, document, profile and exact source input checks",
+    "Read failure, cancellation and a changed tool; unavailable move rays; look selection changes; invalid player input",
+    "No accepted block edits or source file writes in the rejected scenarios; pending player draft and preview stay available"
+  ],
+  "limits": [
+    "No acceptance of deferred 0572 UI layout or broad WorkspaceToolDockTests",
+    "UI state phase UX11-00 remains open beyond these transform error routes"
+  ],
+  "corrections": [
+    {
+      "test": "testDraggingAnotherEntityStartsItsOwnTransformAfterTheDragThreshold",
+      "reason": "General History includes Preview per 0446; assert the document history and dirty state instead"
+    },
+    {
+      "test": "testInvalidPlayerTransformInputKeepsTheDraftAndReportsItsCauseWithoutSaving",
+      "reason": "Preserve the actual SNBT parser cause: SNBT must contain one root compound"
+    },
+    {
+      "test": "testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose",
+      "reason": "Two ASan crashes in the test suspend/resume frame; 8-byte write immediately past its 3680-byte allocation",
+      "symbolicated_source": "InteractionRegressionTests.swift:116",
+      "change": "Split each press/selection and final content preservation into separate async helpers; all original assertions and sanitizer remain",
+      "diagnostic_export_bytes_removed": 206358730
+    }
+  ],
+  "initial_and_corrected_test_cases": [
+    [
+      {
+        "name": "testContinuousEntityAndItemTransformPreservesTypesAndUndoAcrossColumns()",
+        "nodeIdentifier": "InteractionRegressionTests/testContinuousEntityAndItemTransformPreservesTypesAndUndoAcrossColumns()",
+        "result": "Passed",
+        "duration": "11s"
+      },
+      {
+        "name": "testDraggingAnotherEntityStartsItsOwnTransformAfterTheDragThreshold()",
+        "nodeIdentifier": "InteractionRegressionTests/testDraggingAnotherEntityStartsItsOwnTransformAfterTheDragThreshold()",
+        "result": "Failed",
+        "duration": "6s"
+      },
+      {
+        "name": "testDroppedStackDragCommitsFractionalPositionAndPreservesContents()",
+        "nodeIdentifier": "InteractionRegressionTests/testDroppedStackDragCommitsFractionalPositionAndPreservesContents()",
+        "result": "Passed",
+        "duration": "0.66s"
+      },
+      {
+        "name": "testFieldRulesRejectInvalidSlotsModesPitchAndNonFiniteValuesWithoutChangingTypes()",
+        "nodeIdentifier": "InteractionRegressionTests/testFieldRulesRejectInvalidSlotsModesPitchAndNonFiniteValuesWithoutChangingTypes()",
+        "result": "Passed",
+        "duration": "0.0011s"
+      },
+      {
+        "name": "testHorseModelsDrawOnlyOneSetOfLegsAndNBTControlledEquipment()",
+        "nodeIdentifier": "InteractionRegressionTests/testHorseModelsDrawOnlyOneSetOfLegsAndNBTControlledEquipment()",
+        "result": "Passed",
+        "duration": "0.014s"
+      },
+      {
+        "name": "testLookReadFailureBelongsToTheSelectionThatStartedIt()",
+        "nodeIdentifier": "InteractionRegressionTests/testLookReadFailureBelongsToTheSelectionThatStartedIt()",
+        "result": "Passed",
+        "duration": "1s"
+      },
+      {
+        "name": "testMapLabelsAvoidOverlayControlsAtEveryEdge()",
+        "nodeIdentifier": "InteractionRegressionTests/testMapLabelsAvoidOverlayControlsAtEveryEdge()",
+        "result": "Passed",
+        "duration": "0.00096s"
+      },
+      {
+        "name": "testMapMarkerDepthIsAvailableOnlyForKnownSurfaceFrames()",
+        "nodeIdentifier": "InteractionRegressionTests/testMapMarkerDepthIsAvailableOnlyForKnownSurfaceFrames()",
+        "result": "Passed",
+        "duration": "0.00082s"
+      },
+      {
+        "name": "testPlayerMoveCancelApplyAndSavePreserveInventoryAndUnknownNBT()",
+        "nodeIdentifier": "InteractionRegressionTests/testPlayerMoveCancelApplyAndSavePreserveInventoryAndUnknownNBT()",
+        "result": "Passed",
+        "duration": "12s"
+      },
+      {
+        "name": "testPlayerPreviewSidesPauseAndChangedSelectionNeverShowThePreviousWall()",
+        "nodeIdentifier": "InteractionRegressionTests/testPlayerPreviewSidesPauseAndChangedSelectionNeverShowThePreviousWall()",
+        "result": "Passed",
+        "duration": "0.16s"
+      },
+      {
+        "name": "testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose()",
+        "nodeIdentifier": "InteractionRegressionTests/testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose()",
+        "result": "Failed"
+      },
+      {
+        "name": "testRotationRingInterpolatesBetweenVerticesAndLabelsAvoidTheEdgePointer()",
+        "nodeIdentifier": "InteractionRegressionTests/testRotationRingInterpolatesBetweenVerticesAndLabelsAvoidTheEdgePointer()",
+        "result": "Passed",
+        "duration": "0.0099s"
+      },
+      {
+        "name": "testSelectedMarkerWinsDensityCellAndKeepsItsIdentity()",
+        "nodeIdentifier": "InteractionRegressionTests/testSelectedMarkerWinsDensityCellAndKeepsItsIdentity()",
+        "result": "Passed",
+        "duration": "0.0012s"
+      },
+      {
+        "name": "testUnavailableMoveRaysReportTheFailedGestureWithoutChangingTheStructure()",
+        "nodeIdentifier": "InteractionRegressionTests/testUnavailableMoveRaysReportTheFailedGestureWithoutChangingTheStructure()",
+        "result": "Passed",
+        "duration": "9m 54s"
+      },
+      {
+        "name": "testViewportDragUsesFractionalSurfacePointAndKeepsPreviewUntilApply()",
+        "nodeIdentifier": "InteractionRegressionTests/testViewportDragUsesFractionalSurfacePointAndKeepsPreviewUntilApply()",
+        "result": "Passed",
+        "duration": "0.62s"
+      },
+      {
+        "name": "testCancelledPreparationDoesNotBecomeAnIssue()",
+        "nodeIdentifier": "OperationIssueTests/testCancelledPreparationDoesNotBecomeAnIssue()",
+        "result": "Passed",
+        "duration": "0.0021s"
+      },
+      {
+        "name": "testMoveReadFailuresAreVisibleButCancelledAndAbandonedInputStayQuiet()",
+        "nodeIdentifier": "OperationIssueTests/testMoveReadFailuresAreVisibleButCancelledAndAbandonedInputStayQuiet()",
+        "result": "Passed",
+        "duration": "0.0037s"
+      },
+      {
+        "name": "testRejectedEditKeepsItsOriginalActionAndSelectionInIssuesAndJournal()",
+        "nodeIdentifier": "OperationIssueTests/testRejectedEditKeepsItsOriginalActionAndSelectionInIssuesAndJournal()",
+        "result": "Passed",
+        "duration": "0.0041s"
+      },
+      {
+        "name": "testRejectedPreparationUsesItsExplicitRegionAndKeepsTheOperationID()",
+        "nodeIdentifier": "OperationIssueTests/testRejectedPreparationUsesItsExplicitRegionAndKeepsTheOperationID()",
+        "result": "Passed",
+        "duration": "0.0028s"
+      },
+      {
+        "name": "testCancelDuringReloadCannotApplyTheOldPlayerPose()",
+        "nodeIdentifier": "PlayerTransformLifetimeTests/testCancelDuringReloadCannotApplyTheOldPlayerPose()",
+        "result": "Passed",
+        "duration": "0.6s"
+      },
+      {
+        "name": "testFocusLossKeepsThePlayerPreviewWithoutApplyingUntilExplicitApply()",
+        "nodeIdentifier": "PlayerTransformLifetimeTests/testFocusLossKeepsThePlayerPreviewWithoutApplyingUntilExplicitApply()",
+        "result": "Passed",
+        "duration": "0.63s"
+      },
+      {
+        "name": "testInvalidPlayerTransformInputKeepsTheDraftAndReportsItsCauseWithoutSaving()",
+        "nodeIdentifier": "PlayerTransformLifetimeTests/testInvalidPlayerTransformInputKeepsTheDraftAndReportsItsCauseWithoutSaving()",
+        "result": "Failed",
+        "duration": "0.96s"
+      },
+      {
+        "name": "testPanelApplySurvivesRepeatedInactiveViewportUpdates()",
+        "nodeIdentifier": "PlayerTransformLifetimeTests/testPanelApplySurvivesRepeatedInactiveViewportUpdates()",
+        "result": "Passed",
+        "duration": "0.68s"
+      },
+      {
+        "name": "testRapidPlayerMovesFinishAtTheLatestPoseAndCancelRestoresTheSavedProfile()",
+        "nodeIdentifier": "PlayerTransformLifetimeTests/testRapidPlayerMovesFinishAtTheLatestPoseAndCancelRestoresTheSavedProfile()",
+        "result": "Passed",
+        "duration": "0.64s"
+      },
+      {
+        "name": "testReopeningTheSameWorldRejectsTheOldApplyAndKeepsTheNewDraft()",
+        "nodeIdentifier": "PlayerTransformLifetimeTests/testReopeningTheSameWorldRejectsTheOldApplyAndKeepsTheNewDraft()",
+        "result": "Passed",
+        "duration": "0.73s"
+      },
+      {
+        "name": "testSavePlayerCannotWriteANewDraftAfterReopeningDuringReload()",
+        "nodeIdentifier": "PlayerTransformLifetimeTests/testSavePlayerCannotWriteANewDraftAfterReopeningDuringReload()",
+        "result": "Passed",
+        "duration": "0.74s"
+      },
+      {
+        "name": "testSelectingTheDisplayedPlayerAfterACreatureImmediatelyRebindsEveryPoseControl()",
+        "nodeIdentifier": "PlayerTransformLifetimeTests/testSelectingTheDisplayedPlayerAfterACreatureImmediatelyRebindsEveryPoseControl()",
+        "result": "Passed",
+        "duration": "1s"
+      },
+      {
+        "name": "testEscapeAndRightClickCancelTheGestureBeforeClosingLightingAndIgnoreLateRelease()",
+        "nodeIdentifier": "TransientInteractionTests/testEscapeAndRightClickCancelTheGestureBeforeClosingLightingAndIgnoreLateRelease()",
+        "result": "Passed",
+        "duration": "0.68s"
+      }
+    ],
+    [
+      {
+        "name": "testDraggingAnotherEntityStartsItsOwnTransformAfterTheDragThreshold()",
+        "nodeIdentifier": "InteractionRegressionTests/testDraggingAnotherEntityStartsItsOwnTransformAfterTheDragThreshold()",
+        "result": "Passed",
+        "duration": "11s"
+      },
+      {
+        "name": "testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose()",
+        "nodeIdentifier": "InteractionRegressionTests/testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose()",
+        "result": "Failed"
+      },
+      {
+        "name": "testInvalidPlayerTransformInputKeepsTheDraftAndReportsItsCauseWithoutSaving()",
+        "nodeIdentifier": "PlayerTransformLifetimeTests/testInvalidPlayerTransformInputKeepsTheDraftAndReportsItsCauseWithoutSaving()",
+        "result": "Passed",
+        "duration": "12s"
+      }
+    ]
+  ],
+  "asan_stderr": "Test Suite 'Selected tests' started at 2026-11-12 16:52:52.431.\nTest Suite 'StructuraTests.xctest' started at 2026-11-12 16:52:52.432.\nTest Suite 'InteractionRegressionTests' started at 2026-11-12 16:52:52.432.\nTest Case '-[StructuraTests.InteractionRegressionTests testDraggingAnotherEntityStartsItsOwnTransformAfterTheDragThreshold]' started.\nTest Case '-[StructuraTests.InteractionRegressionTests testDraggingAnotherEntityStartsItsOwnTransformAfterTheDragThreshold]' passed (11.348 seconds).\nTest Case '-[StructuraTests.InteractionRegressionTests testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose]' started.\n=================================================================\n==18288==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x620000059ee0 at pc 0x00012198e1c4 bp 0x00016d71eb90 sp 0x00016d71eb88\nWRITE of size 8 at 0x620000059ee0 thread T6\n    #0 0x00012198e1c0 in (10) suspend resume partial function for StructuraTests.InteractionRegressionTests.testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose() async throws -> ()+0x304 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1b5e1c0)\n    #1 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x620000059ee0 is located 0 bytes after 3680-byte region [0x620000059080,0x620000059ee0)\nallocated by thread T0 here:\n    #0 0x000103a15274 in malloc+0x78 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001944d3ed4 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1eed4)\n    #2 0x000196c8dda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x0001219902f0 in (1) suspend resume partial function for @objc closure #1 () async -> () in StructuraTests.InteractionRegressionTests.testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose() async throws -> ()+0x174 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1b602f0)\n    #4 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nThread T6 created by T0 here:\n    <empty stack>\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1b5e1c0) in (10) suspend resume partial function for StructuraTests.InteractionRegressionTests.testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose() async throws -> ()+0x304\nShadow bytes around the buggy address:\n  0x620000059c00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x620000059c80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x620000059d00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x620000059d80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x620000059e00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>0x620000059e80: 00 00 00 00 00 00 00 00 00 00 00 00[fa]fa fa fa\n  0x620000059f00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x620000059f80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x62000005a000: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x62000005a080: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd\n  0x62000005a100: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n2026-11-12 16:53:04.425761+0300 xctest[18288:20577903] Address Sanitizer reported a failure.\n2026-11-12 16:53:04.425778+0300 xctest[18288:20577903] Consult syslog for more information.\n==18288==ABORTING\n\nRestarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.\n\nTest Suite 'Selected tests' started at 2026-11-12 16:53:13.345.\nTest Suite 'StructuraTests.xctest' started at 2026-11-12 16:53:13.346.\nTest Suite 'PlayerTransformLifetimeTests' started at 2026-11-12 16:53:13.346.\nTest Case '-[StructuraTests.PlayerTransformLifetimeTests testInvalidPlayerTransformInputKeepsTheDraftAndReportsItsCauseWithoutSaving]' started.\nTest Case '-[StructuraTests.PlayerTransformLifetimeTests testInvalidPlayerTransformInputKeepsTheDraftAndReportsItsCauseWithoutSaving]' passed (12.244 seconds).\nTest Suite 'PlayerTransformLifetimeTests' passed at 2026-11-12 16:53:25.590.\n\t Executed 1 test, with 0 failures (0 unexpected) in 12.244 (12.245) seconds\nTest Suite 'StructuraTests.xctest' passed at 2026-11-12 16:53:25.591.\n\t Executed 1 test, with 0 failures (0 unexpected) in 12.244 (12.245) seconds\nTest Suite 'Selected tests' passed at 2026-11-12 16:53:25.591.\n\t Executed 1 test, with 0 failures (0 unexpected) in 12.244 (12.246) seconds\n",
+  "source_changes_between_runs": [
+    [
+      "Modules/Shell/Tests/InteractionRegressionTests.swift",
+      "Modules/Shell/Tests/PlayerTransformLifetimeTests.swift"
+    ],
+    [
+      "Modules/Shell/Tests/InteractionRegressionTests.swift"
+    ]
+  ],
+  "runs": [
+    {
+      "owner": "Structura dev runner",
+      "command": "test OperationIssueTests InteractionRegressionTests PlayerTransformLifetimeTests TransientInteractionTests --asan",
+      "status": "failed",
+      "pid": 18016,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T133753.688426Z-0195d4/debug-asan.xcresult",
+            "-only-testing:StructuraTests/InteractionRegressionTests",
+            "-only-testing:StructuraTests/OperationIssueTests",
+            "-only-testing:StructuraTests/PlayerTransformLifetimeTests",
+            "-only-testing:StructuraTests/TransientInteractionTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261112T133753.688426Z-0195d4/tests.log",
+          "storage": {
+            "free_bytes": 212202082304,
+            "build_bytes": 17966120960,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 18028,
+          "seconds": 75.266,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 28,
+            "passedTests": 25,
+            "failedTests": 3,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "InteractionRegressionTests/testDraggingAnotherEntityStartsItsOwnTransformAfterTheDragThreshold()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InteractionRegressionTests/testDraggingAnotherEntityStartsItsOwnTransformAfterTheDragThreshold",
+                "testName": "testDraggingAnotherEntityStartsItsOwnTransformAfterTheDragThreshold()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional(\"Unable to move player: SNBT must contain one root compound\")\") is not equal to (\"Optional(\"Unable to move player: Invalid player data\")\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 22,
+                "testIdentifierString": "PlayerTransformLifetimeTests/testInvalidPlayerTransformInputKeepsTheDraftAndReportsItsCauseWithoutSaving()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PlayerTransformLifetimeTests/testInvalidPlayerTransformInputKeepsTheDraftAndReportsItsCauseWithoutSaving",
+                "testName": "testInvalidPlayerTransformInputKeepsTheDraftAndReportsItsCauseWithoutSaving()"
+              },
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 11,
+                "testIdentifierString": "InteractionRegressionTests/testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InteractionRegressionTests/testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose",
+                "testName": "testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose()"
+              }
+            ]
+          }
+        }
+      ],
+      "started_utc": "20261112T133753.688426Z",
+      "source_sha256": "9cc4388e04dd0950f02a3c8877b18a84447b954c4631422cb56dc956384033de",
+      "directory": "<PROJECT>/build/dev/runs/20261112T133753.688426Z-0195d4",
+      "head": "eab6b9f80006d1959d4413b045dc79fd451eeaf9",
+      "sources_unchanged": true,
+      "seconds": 75.814,
+      "exit_code": 65
+    },
+    {
+      "owner": "Structura dev runner",
+      "command": "test InteractionRegressionTests/testDraggingAnotherEntityStartsItsOwnTransformAfterTheDragThreshold InteractionRegressionTests/testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose PlayerTransformLifetimeTests/testInvalidPlayerTransformInputKeepsTheDraftAndReportsItsCauseWithoutSaving --asan",
+      "status": "failed",
+      "pid": 18232,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T135243.798417Z-34129b/debug-asan.xcresult",
+            "-only-testing:StructuraTests/InteractionRegressionTests/testDraggingAnotherEntityStartsItsOwnTransformAfterTheDragThreshold",
+            "-only-testing:StructuraTests/InteractionRegressionTests/testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose",
+            "-only-testing:StructuraTests/PlayerTransformLifetimeTests/testInvalidPlayerTransformInputKeepsTheDraftAndReportsItsCauseWithoutSaving",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261112T135243.798417Z-34129b/tests.log",
+          "storage": {
+            "free_bytes": 211951292416,
+            "build_bytes": 18045939712,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 18247,
+          "seconds": 48.998,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 3,
+            "passedTests": 2,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "InteractionRegressionTests/testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InteractionRegressionTests/testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose",
+                "testName": "testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose()"
+              }
+            ]
+          }
+        }
+      ],
+      "started_utc": "20261112T135243.798417Z",
+      "source_sha256": "cb130fe8a0484d5b751a8c92ce9c282347907c07fdc2cf3b570f78296056ea73",
+      "directory": "<PROJECT>/build/dev/runs/20261112T135243.798417Z-34129b",
+      "head": "eab6b9f80006d1959d4413b045dc79fd451eeaf9",
+      "sources_unchanged": true,
+      "seconds": 49.482,
+      "exit_code": 65
+    },
+    {
+      "owner": "Structura dev runner",
+      "command": "test InteractionRegressionTests/testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose --asan",
+      "status": "passed",
+      "pid": 18355,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T135525.311960Z-48409f/debug-asan.xcresult",
+            "-only-testing:StructuraTests/InteractionRegressionTests/testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261112T135525.311960Z-48409f/tests.log",
+          "storage": {
+            "free_bytes": 211618852864,
+            "build_bytes": 18120790016,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 18366,
+          "seconds": 19.884,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261112T135525.311960Z-48409f/debug-asan.xcresult"
+        }
+      ],
+      "started_utc": "20261112T135525.311960Z",
+      "source_sha256": "342e29df65a20b7f1a39a75689efe4d7f99cb7159e66dc7e17d98703051d1b78",
+      "directory": "<PROJECT>/build/dev/runs/20261112T135525.311960Z-48409f",
+      "head": "eab6b9f80006d1959d4413b045dc79fd451eeaf9",
+      "sources_unchanged": true,
+      "seconds": 20.211,
+      "exit_code": 0
+    }
+  ],
+  "cleanup": [
+    {
+      "path": "<PROJECT>/build/dev/runs/20261112T133753.688426Z-0195d4/debug-asan.xcresult",
+      "bytes": 70861756,
+      "removed": true
+    },
+    {
+      "path": "<PROJECT>/build/dev/runs/20261112T135243.798417Z-34129b/debug-asan.xcresult",
+      "bytes": 67547004,
+      "removed": true
+    }
+  ]
+}

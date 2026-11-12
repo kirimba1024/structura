@@ -178,7 +178,9 @@ enum EntityTransformMode: String, CaseIterable {
                         entity, attachmentPixels: paintingPixels(entity, in: session), vector: BlockTransform(axis: axis, mirror: false).vector)
                 }
                 try editing.updateEntityPlacement(entity)
-            } catch { editing.fail(error) }
+            } catch {
+                if !(error is CancellationError) { editing.fail(error, "Unable to turn attached entity") }
+            }
             return
         }
         if !enabled || !matchesSelection(in: session) || pose(in: session) == nil { activate(.rotate, in: session) }
@@ -196,7 +198,9 @@ enum EntityTransformMode: String, CaseIterable {
                 changed == original ? nil : .entity(EntityTransformPlan(before: original, after: changed, label: "Turn attached entity")),
                 accepting: editing.pendingNBTDraft)
             finishGesture(in: session)
-        } catch { editing.statusModel.message = error.localizedDescription }
+        } catch {
+            if !(error is CancellationError) { editing.fail(error, "Unable to turn attached entity") }
+        }
     }
 
     func finishGesture(in session: DocumentSession, immediately: Bool? = nil) {
@@ -268,7 +272,7 @@ enum EntityTransformMode: String, CaseIterable {
     }
 
     func pickLookTarget(_ ray: BlockRay, in session: DocumentSession) -> Bool {
-        guard pickingLookTarget, let editing = session.editing else { return false }
+        guard pickingLookTarget, let editing = session.editing, !session.closing, !editing.retired else { return false }
         pickingLookTarget = false
         let selection = editing.selectionModel.targetVersion
         lookTask?.cancel()
@@ -279,13 +283,20 @@ enum EntityTransformMode: String, CaseIterable {
             defer { if ticket == lookTicket { lookTask = nil } }
             do {
                 let target = try await ray.target { try await editing.document.column($0) }
-                guard !Task.isCancelled, ticket == lookTicket, session.editing === editing, editing.selectionModel.targetVersion == selection else { return }
+                guard !Task.isCancelled, ticket == lookTicket, session.editing === editing, !session.closing, !editing.retired,
+                    editing.selectionModel.targetVersion == selection
+                else { return }
                 switch target {
                 case .block(let hit): look(at: hit.position.vector + 0.5, in: session)
                 case .entity(let entity): look(at: entity.position + SIMD3(0, 0.5, 0), in: session)
                 case nil: editing.statusModel.message = "No target within 512 blocks; move closer"
                 }
-            } catch { if !Task.isCancelled { editing.statusModel.message = error.localizedDescription } }
+            } catch {
+                guard !Task.isCancelled, !(error is CancellationError), ticket == lookTicket, session.editing === editing,
+                    !session.closing, !editing.retired, editing.selectionModel.targetVersion == selection
+                else { return }
+                editing.fail(error, "Unable to inspect look target")
+            }
         }
         return true
     }
@@ -337,8 +348,8 @@ enum EntityTransformMode: String, CaseIterable {
             session.players.world == player.world, !session.closing,
             loaded, session.players.selected?.id == player.id
         else { return }
+        let source = session.players.text
         do {
-            let source = session.players.text
             let (updated, text) = try await session.players.worker.runCancellable { check in
                 guard case .compound(var fields) = try SNBT.decode(source, check: check) else { throw WorldError.invalid("Invalid player data") }
                 fields["Pos"] = candidate.data["Pos"]
@@ -360,7 +371,13 @@ enum EntityTransformMode: String, CaseIterable {
             await session.waitForPlayerGeometry()
             guard generation == ticket, !Task.isCancelled, session.editing === editing, !session.closing else { return }
             editing.statusModel.message = "Player position updated · Save player writes the profile"
-        } catch { editing.statusModel.message = error.localizedDescription }
+        } catch {
+            guard generation == ticket, !Task.isCancelled, !(error is CancellationError), session.editing === editing,
+                !session.closing, !editing.retired, session.players.chosen == player.id, session.players.text == source,
+                session.scenePlayer.selected?.id == player.id, session.scenePlayer.selected?.world == player.world
+            else { return }
+            editing.fail(error, "Unable to move player")
+        }
     }
 
     func cancel(in session: DocumentSession) {
@@ -388,6 +405,7 @@ enum EntityTransformMode: String, CaseIterable {
     }
 
     func waitUntilIdle() async {
+        await lookTask?.value
         let session = previewSession
         await session?.waitForPlayerGeometry()
         await finishing?.value

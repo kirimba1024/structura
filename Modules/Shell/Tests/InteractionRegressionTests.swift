@@ -17,6 +17,76 @@ import simd
 @testable import WorldModel
 
 @MainActor final class InteractionRegressionTests: XCTestCase {
+    func testUnavailableMoveRaysReportTheFailedGestureWithoutChangingTheStructure() async throws {
+        for starting in [true, false] {
+            let fixture = try EditorFeedbackFixture()
+            defer { fixture.remove() }
+            await fixture.open()
+            let session = fixture.session
+            let editing = try XCTUnwrap(session.editing)
+            let source = try Data(contentsOf: fixture.file)
+            let revision = await editing.document.revision
+            session.startSelecting()
+            let issues = IssueLog(directory: nil, mode: .off)
+            editing.issues = issues
+            let unavailable = fixture.ray(1024.5)
+            if starting {
+                session.entityDrag.begin(unavailable, editing: editing, session: session)
+            } else {
+                let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
+                session.entityDrag.begin(fixture.ray(entity.position.x), editing: editing, session: session)
+                await session.entityDrag.waitUntilIdle()
+                XCTAssertTrue(issues.issues.isEmpty)
+                session.entityDrag.move(unavailable)
+            }
+            await session.entityDrag.waitUntilIdle()
+            let error = try XCTUnwrap(editing.statusModel.actionError)
+            XCTAssertTrue(error.hasPrefix(starting ? "Unable to start moving selection:" : "Unable to move selection:"), error)
+            XCTAssertTrue(error.contains("unavailable column"), error)
+            XCTAssertEqual(issues.issues.map(\.text), [error])
+            XCTAssertNil(editing.preview)
+            let finalRevision = await editing.document.revision
+            XCTAssertEqual(finalRevision, revision)
+            XCTAssertEqual(try Data(contentsOf: fixture.file), source)
+            session.entityDrag.cancel()
+            await session.shutdown()
+        }
+    }
+
+    func testLookReadFailureBelongsToTheSelectionThatStartedIt() async throws {
+        for changed in [false, true] {
+            let fixture = try EditorFeedbackFixture()
+            defer { fixture.remove() }
+            await fixture.open()
+            let session = fixture.session
+            let editing = try XCTUnwrap(session.editing)
+            session.startSelecting()
+            let source = try Data(contentsOf: fixture.file)
+            let issues = IssueLog(directory: nil, mode: .off)
+            editing.issues = issues
+            session.entityTransform.pickingLookTarget = true
+            XCTAssertTrue(session.entityTransform.pickLookTarget(fixture.ray(1024.5), in: session))
+            let version = editing.selectionModel.targetVersion
+            if changed {
+                editing.select(BlockSelection(.zero, .zero))
+                XCTAssertNotEqual(editing.selectionModel.targetVersion, version)
+            }
+            await session.entityTransform.waitUntilIdle()
+            if changed {
+                XCTAssertNil(editing.statusModel.actionError)
+                XCTAssertTrue(issues.issues.isEmpty)
+                XCTAssertEqual(editing.selection, BlockSelection(.zero, .zero))
+            } else {
+                let error = try XCTUnwrap(editing.statusModel.actionError)
+                XCTAssertTrue(error.hasPrefix("Unable to inspect look target:"), error)
+                XCTAssertTrue(error.contains("unavailable column"), error)
+                XCTAssertEqual(issues.issues.map(\.text), [error])
+            }
+            XCTAssertEqual(try Data(contentsOf: fixture.file), source)
+            await session.shutdown()
+        }
+    }
+
     func testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose() async throws {
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:pig")
         defer { fixture.remove() }
@@ -28,26 +98,37 @@ import simd
         editing.choose(.init(x: 5, y: 1, z: 5), extending: false)
         session.startSelecting()
         for pig in [pigs[0], pigs[0], pigs[1], pigs[0], pigs[1]] {
-            let selected = editing.selectionModel.selected
-            let ray = fixture.ray(pig.position.x)
-            session.entityDrag.begin(ray, editing: editing, session: session)
-            await session.entityDrag.waitUntilIdle()
-            XCTAssertEqual(editing.selectionModel.selected, selected)
-            XCTAssertFalse(session.entityTransform.enabled)
-            XCTAssertNil(editing.preview)
-            session.pickTarget(ray, extending: false)
-            session.entityDrag.release(ray)
-            await editing.waitForSelection()
-            XCTAssertEqual(editing.selectedEntity, pig)
-            XCTAssertEqual(editing.sceneEntity?.position, pig.position)
-            XCTAssertNil(editing.preview)
+            try await verifyPigPress(pig, in: fixture)
         }
+        try await verifyUnchangedEntities(in: fixture, bytes: bytes)
+        await session.shutdown()
+    }
+
+    private func verifyPigPress(_ pig: WorldEntity, in fixture: EditorFeedbackFixture) async throws {
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let selected = editing.selectionModel.selected
+        let ray = fixture.ray(pig.position.x)
+        session.entityDrag.begin(ray, editing: editing, session: session)
+        await session.entityDrag.waitUntilIdle()
+        XCTAssertEqual(editing.selectionModel.selected, selected)
+        XCTAssertFalse(session.entityTransform.enabled)
+        XCTAssertNil(editing.preview)
+        session.pickTarget(ray, extending: false)
+        session.entityDrag.release(ray)
+        await editing.waitForSelection()
+        XCTAssertEqual(editing.selectedEntity, pig)
+        XCTAssertEqual(editing.sceneEntity?.position, pig.position)
+        XCTAssertNil(editing.preview)
+    }
+
+    private func verifyUnchangedEntities(in fixture: EditorFeedbackFixture, bytes: Data) async throws {
+        let editing = try XCTUnwrap(fixture.session.editing)
         let contents = try await editing.document.readSelection(try XCTUnwrap(editing.documentBounds))
         let history = await editing.document.history()
         XCTAssertEqual(contents.entities, fixture.value.entities)
         XCTAssertTrue(history.entries.isEmpty)
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
-        await session.shutdown()
     }
 
     func testDraggingAnotherEntityStartsItsOwnTransformAfterTheDragThreshold() async throws {
@@ -69,7 +150,9 @@ import simd
         XCTAssertEqual(session.entityTransform.candidate?.position.x ?? 0, 12.375, accuracy: 0.000001)
         XCTAssertEqual(session.entityTransform.candidate?.data["UUID"], entities[1].data["UUID"])
         XCTAssertNotNil(editing.preview)
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        XCTAssertFalse(editing.statusModel.isDirty)
         session.cancelGhost()
         await session.shutdown()
     }

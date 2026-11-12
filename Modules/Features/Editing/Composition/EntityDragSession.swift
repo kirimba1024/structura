@@ -92,7 +92,13 @@ import simd
                 let captured = try await editing.document.readSelection(request)
                 guard work.accepts(ticket), editing.brushModel.pointerTool == .select, !editing.busy else { return }
                 plan = PlacementPlan(clipboard: captured.value, origin: point, source: request, blocks: false, creatures: true)
-            } catch { if work.accepts(ticket), !(error is CancellationError) { editing.statusModel.message = error.localizedDescription } }
+            } catch {
+                guard work.accepts(ticket), self.editing === editing, !editing.retired, !editing.busy,
+                    editing.brushModel.pointerTool == .select, !(error is CancellationError)
+                else { return }
+                if let session, session.editing !== editing || session.closing { return }
+                editing.fail(error, "Unable to start moving selection")
+            }
         }
     }
 
@@ -174,7 +180,13 @@ import simd
             editing.placement.freezePlacement()
             editing.replacePreview(proposal, accepting: editing.pendingNBTDraft)
             editing.statusModel.message = "Move entity · Release to place · Esc to cancel"
-        } catch { if input.accepts(ticket), !(error is CancellationError) { editing.statusModel.message = error.localizedDescription } }
+        } catch {
+            guard input.accepts(ticket), self.editing === editing, !editing.retired, !editing.busy,
+                editing.brushModel.pointerTool == .select, !(error is CancellationError)
+            else { return }
+            if let session, session.editing !== editing || session.closing { return }
+            editing.fail(error, "Unable to move selection")
+        }
     }
 
     private func finish() {
