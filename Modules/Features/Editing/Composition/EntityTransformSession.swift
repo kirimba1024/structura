@@ -358,7 +358,7 @@ enum EntityTransformMode: String, CaseIterable {
                 return (updated, try SNBT.encode(updated))
             }
             guard generation == ticket, !Task.isCancelled, session.editing === editing, !session.closing,
-                session.players.chosen == player.id, session.players.text == source, session.scenePlayer.selected?.id == player.id
+                session.players.chosen == player.id, session.players.text.utf8.elementsEqual(source.utf8), session.scenePlayer.selected?.id == player.id
             else { return }
             session.players.text = text
             await session.recordPlayerChange(player: player, before: source, after: text, editing: editing)
@@ -373,7 +373,7 @@ enum EntityTransformMode: String, CaseIterable {
             editing.statusModel.message = "Player position updated · Save player writes the profile"
         } catch {
             guard generation == ticket, !Task.isCancelled, !(error is CancellationError), session.editing === editing,
-                !session.closing, !editing.retired, session.players.chosen == player.id, session.players.text == source,
+                !session.closing, !editing.retired, session.players.chosen == player.id, session.players.text.utf8.elementsEqual(source.utf8),
                 session.scenePlayer.selected?.id == player.id, session.scenePlayer.selected?.world == player.world
             else { return }
             editing.fail(error, "Unable to move player")

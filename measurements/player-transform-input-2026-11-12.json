@@ -1,0 +1,93 @@
+{
+  "status": "passed",
+  "date": "2026-11-12",
+  "base_head": "d13aecf6ed2d117f320b10765a78437141673970",
+  "source_sha256": "2c6cb02104ed1f04daa694ffb483bcbf1b4586cb0c6376fa79c91487088bd9ed",
+  "source_files": {
+    "Modules/Features/Editing/Composition/EntityTransformSession.swift": "225e570cd43d96e921d565cc54854ec4b2ec7f7d8a74985dca335ebce7b655fe",
+    "Modules/Shell/Tests/PlayerTransformLifetimeTests.swift": "8d696c0aa0e39767ca544322e2f8affe79d2aab2bdc3c3098544dd3c736a59d0"
+  },
+  "scope": [
+    "Apply player success and failure use exact UTF-8 source identity, matching PlayerDraft and the current data contract",
+    "Canonically equivalent strings are explicitly checked equal by Swift and different in UTF-8",
+    "One occupied worker holds Apply after source capture; outstanding work is awaited by predicate, then text changes before release",
+    "Both valid source with a stale success and invalid source with a stale failure retain the newer input and pending pose",
+    "No failure appears for old input, no accepted write and no profile file change",
+    "Existing successful apply, cancel, focus and document replacement scenarios remain covered"
+  ],
+  "summary": {
+    "passed_tests": 9,
+    "asan": true,
+    "release": false,
+    "full_matrix": false,
+    "new_test_branches": [
+      "queued_success",
+      "queued_failure"
+    ],
+    "bare_sleeps_added": 0
+  },
+  "limits": [
+    "Does not close all UX11 states or deferred 0572 layout acceptance"
+  ],
+  "run": {
+    "owner": "Structura dev runner",
+    "command": "test PlayerTransformLifetimeTests --asan",
+    "status": "passed",
+    "pid": 21079,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T141059.633773Z-f3f115/debug-asan.xcresult",
+          "-only-testing:StructuraTests/PlayerTransformLifetimeTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261112T141059.633773Z-f3f115/tests.log",
+        "storage": {
+          "free_bytes": 211788873728,
+          "build_bytes": 17967288320,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 21089,
+        "seconds": 34.429,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 9,
+          "passedTests": 9,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261112T141059.633773Z-f3f115/debug-asan.xcresult"
+      }
+    ],
+    "started_utc": "20261112T141059.633773Z",
+    "source_sha256": "2c6cb02104ed1f04daa694ffb483bcbf1b4586cb0c6376fa79c91487088bd9ed",
+    "directory": "<PROJECT>/build/dev/runs/20261112T141059.633773Z-f3f115",
+    "head": "d13aecf6ed2d117f320b10765a78437141673970",
+    "sources_unchanged": true,
+    "seconds": 34.918,
+    "exit_code": 0
+  }
+}

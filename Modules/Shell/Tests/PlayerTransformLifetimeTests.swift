@@ -1,5 +1,6 @@
 import AppKit
 import Assets
+import Concurrency
 import DataEditing
 import Formats
 import MapsCore
@@ -14,6 +15,70 @@ import XCTest
 @testable import WorldModel
 
 @MainActor final class PlayerTransformLifetimeTests: XCTestCase {
+    func testCanonicallyEqualNewPlayerInputRejectsQueuedSuccessAndFailure() async throws {
+        for valid in [true, false] {
+            try await verifyPlayerSourceChangesWhileApplying(valid: valid)
+        }
+    }
+
+    private func verifyPlayerSourceChangesWhileApplying(valid: Bool) async throws {
+        let fixture = try PlayerTransformFixture()
+        defer { fixture.remove() }
+        try await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let loading = Task { await session.players.loadIfNeeded() }
+        await fixture.gate.waitUntilStarted()
+        await fixture.gate.release()
+        await loading.value
+        let chosen = await session.players.choose(fixture.scenario.player.id)
+        XCTAssertTrue(chosen)
+        guard case .compound(var fields) = fixture.scenario.player.player else {
+            XCTFail("The player fixture must have a compound root")
+            return
+        }
+        fields["CustomString"] = .string("\u{e9}")
+        let source = valid ? try SNBT.encode(.compound(fields)) : "{CustomString:\"\u{e9}\""
+        let changed = source.replacingOccurrences(of: "\u{e9}", with: "e\u{301}")
+        XCTAssertEqual(source, changed)
+        XCTAssertNotEqual(Array(source.utf8), Array(changed.utf8))
+        session.players.text = source
+        let issues = IssueLog(directory: nil, mode: .off)
+        editing.issues = issues
+        try await applyPlayerAfterInputChanges(in: fixture, changed: changed)
+        XCTAssertEqual(Array(session.players.text.utf8), Array(changed.utf8))
+        XCTAssertTrue(session.entityTransform.hasPlayerPreview)
+        XCTAssertNil(editing.statusModel.actionError)
+        XCTAssertTrue(issues.issues.isEmpty)
+        let writes = await fixture.gate.writes
+        XCTAssertEqual(writes, 0)
+        XCTAssertEqual(try Data(contentsOf: fixture.scenario.file), fixture.scenario.original)
+        await session.shutdown()
+    }
+
+    private func applyPlayerAfterInputChanges(in fixture: PlayerTransformFixture, changed: String) async throws {
+        let session = fixture.session
+        let worker = session.players.worker
+        let began = expectation(description: "Player worker occupied")
+        let gate = DispatchSemaphore(value: 0)
+        defer { gate.signal() }
+        let holding = Task {
+            try await worker.run {
+                began.fulfill()
+                gate.wait()
+                return true
+            }
+        }
+        await fulfillment(of: [began], timeout: 5)
+        let queued = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in worker.outstanding >= 2 }, object: nil)
+        let applying = Task { await session.entityTransform.applyPlayer(in: session) }
+        await fulfillment(of: [queued], timeout: 5)
+        session.players.text = changed
+        gate.signal()
+        _ = try await holding.value
+        await applying.value
+    }
+
     func testInvalidPlayerTransformInputKeepsTheDraftAndReportsItsCauseWithoutSaving() async throws {
         let fixture = try PlayerTransformFixture()
         defer { fixture.remove() }
