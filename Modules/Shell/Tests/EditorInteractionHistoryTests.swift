@@ -105,7 +105,7 @@ import XCTest
         await settle(session)
         session.choosePointerTool(.erase)
         await settle(session)
-        editing.brushModel.brushSize = 7
+        editing.brushModel.brushWidth = 13
         editing.brushModel.eraseCreatures = true
         await settle(session)
         let erase = editing.statusModel.history.cursor
@@ -125,7 +125,7 @@ import XCTest
         await editing.waitForAction()
         await settle(session)
         XCTAssertEqual(editing.brushModel.pointerTool, .erase)
-        XCTAssertEqual(editing.brushModel.brushSize, 7)
+        XCTAssertEqual(editing.brushModel.brushWidth, 13)
         XCTAssertTrue(editing.brushModel.eraseCreatures)
         XCTAssertFalse(session.viewOptions.surfaceGrid)
         XCTAssertEqual(browser.search, "")
@@ -159,13 +159,13 @@ import XCTest
         _ = try await editing.document.fill(BlockSelection(point, point), with: .init(name: "minecraft:gold_block", properties: [:]), id: UUID())
         await editing.refreshStatus()
         await settle(session)
-        editing.brushModel.brushSize = 5
+        editing.brushModel.brushWidth = 9
         await settle(session)
         XCTAssertEqual(editing.statusModel.history.entries.count, 3)
         XCTAssertEqual(editing.statusModel.history.savedCursor, 0)
         editing.undo()
         await editing.waitForAction()
-        XCTAssertEqual(editing.brushModel.brushSize, 1)
+        XCTAssertEqual(editing.brushModel.brushWidth, 1)
         XCTAssertTrue(editing.statusModel.isDirty)
         editing.undo()
         await editing.waitForAction()
@@ -180,7 +180,7 @@ import XCTest
         await editing.waitForAction()
         await settle(session)
         XCTAssertTrue(editing.statusModel.isDirty)
-        XCTAssertEqual(editing.brushModel.brushSize, 5)
+        XCTAssertEqual(editing.brushModel.brushWidth, 9)
         XCTAssertEqual(editing.statusModel.history.cursor, 3)
         await session.shutdown()
     }
@@ -241,7 +241,7 @@ import XCTest
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         await settle(session)
-        editing.brushModel.brushSize = 4
+        editing.brushModel.brushWidth = 7
         await settle(session)
         let entry = try XCTUnwrap(editing.statusModel.history.entries.last)
         session.viewOptions.sectionGrid = true
@@ -249,7 +249,7 @@ import XCTest
         editing.undoOnlyHistory(entry)
         await editing.waitForAction()
         await settle(session)
-        XCTAssertEqual(editing.brushModel.brushSize, 1)
+        XCTAssertEqual(editing.brushModel.brushWidth, 1)
         XCTAssertTrue(session.viewOptions.sectionGrid)
         XCTAssertEqual(editing.statusModel.history.entries.count, 3)
         editing.clearHistory(editing.statusModel.history)
@@ -257,12 +257,12 @@ import XCTest
         await settle(session)
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty, editing.statusModel.history.entries.map(\.label).joined(separator: " | "))
         XCTAssertTrue(session.viewOptions.sectionGrid)
-        editing.brushModel.brushSize = 9
+        editing.brushModel.brushWidth = 17
         await settle(session)
         XCTAssertEqual(editing.statusModel.history.entries.count, 1)
         editing.undo()
         await editing.waitForAction()
-        XCTAssertEqual(editing.brushModel.brushSize, 1)
+        XCTAssertEqual(editing.brushModel.brushWidth, 1)
         await session.shutdown()
     }
 
@@ -528,7 +528,7 @@ import XCTest
         let session = fixture.session
         let previous = try XCTUnwrap(session.editing)
         weak let recorder = session.interactionHistory
-        previous.brushModel.brushSize = 5
+        previous.brushModel.brushWidth = 9
         await settle(session)
         session.open(fixture.file, preparedMaterials: previous.exportMaterials)
         await session.waitForOpening()
@@ -539,10 +539,10 @@ import XCTest
         XCTAssertTrue(previous.retired)
         previous.undo()
         await previous.waitForAction()
-        previous.brushModel.brushSize = 12
+        previous.brushModel.brushWidth = 23
         await settle(session)
         XCTAssertTrue(current.statusModel.history.entries.isEmpty, current.statusModel.history.entries.map(\.label).joined(separator: " | "))
-        XCTAssertEqual(current.brushModel.brushSize, 1)
+        XCTAssertEqual(current.brushModel.brushWidth, 1)
         await session.shutdown()
     }
 
@@ -671,7 +671,7 @@ import XCTest
         XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
         let recorder = try XCTUnwrap(session.interactionHistory)
         recorder.beginSourceRead()
-        editing.brushModel.brushSize = 5
+        editing.brushModel.brushWidth = 9
         _ = await players.reload(discardingDrafts: true)
         editing.editHistory.discardPlayerActions()
         editing.updateHistoryStatus()
@@ -682,7 +682,7 @@ import XCTest
         XCTAssertEqual(editing.statusModel.history.entries.map(\.label), ["Brush size"])
         editing.undo()
         await editing.waitForAction()
-        XCTAssertEqual(editing.brushModel.brushSize, 1)
+        XCTAssertEqual(editing.brushModel.brushWidth, 1)
         await session.shutdown()
     }
 

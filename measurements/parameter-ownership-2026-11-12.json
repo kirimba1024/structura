@@ -1,0 +1,133 @@
+{
+  "status": "passed",
+  "date": "2026-11-12",
+  "base_head": "ca1c7d5c0415c3ab11540cc8950ab478b26948b2",
+  "source_sha256": "2c9c5be825610b6f489d1fc1ebbcc1d54824aba40b46d0f66bcc26bc55bd094d",
+  "source_files": {
+    "Modules/Features/Editing/AGENTS.md": "3fc2dadfa4dc2073545c2f9bb81f4e8dfaefb045a35dfc4f1a4ecb77afe46f0f",
+    "Modules/Features/Editing/Sources/EditingBrushModel.swift": "25893084cbdf4091fd5d0c4baaf74a36fcb0896049dff9a96f8ee0a89868ee79",
+    "Modules/Shell/Tests/EditorParameterOwnershipTests.swift": "e426966846a2d01dfa09fc746ee31b7302acd888de107fb9c099073a7b361d3a",
+    "Modules/Shell/Tests/EditorInteractionHistoryTests.swift": "8a9a26850dfc31bb265a654b503abec5ea72c430c5784424edd6002155abca97",
+    "Modules/Shell/Tests/BrushFootprintTests.swift": "77e3650ba5be0a482664021562a1a301cdfaeac05d38627662a0952530a693b1",
+    "Modules/Shell/Tests/PasteWorkflowTests.swift": "18a824d46852dceff3c43d2d4f4445ccd7038f7ddff5459408516a500c2c83c6",
+    "Modules/Shell/Tests/EditingRefinementTests.swift": "9e6f7b80477a2064bc602e668bae99aa84922ce7b717451eeb4589491fee44d2",
+    "Modules/Shell/Tests/InterfaceTests.swift": "05982a5b763bb2ed94ff956c7d909b8aa2166d75141c377d026049234acd2913"
+  },
+  "summary": {
+    "passed_tests": 28,
+    "asan": true,
+    "release": false,
+    "full_matrix": false,
+    "repeated_runs": 0
+  },
+  "scope": [
+    "Document targets, NBT drafts, History, material conditions and brush parameters remain independent with shared WorkspacePreferences",
+    "Preview/Immediate uses one shared EditingApplyMode and retains the existing other-document Preview guard",
+    "Camera, maps and lighting remain local to each DocumentSession; later views copy defaults without changing existing views",
+    "Projection defaults are copied for a new editor while the already open editor keeps its original layers",
+    "Paint, Erase and Terrain use one visible physical width; the legacy radius-plus-one brushSize alias has no production caller and is removed",
+    "Five test files migrate old sizes to 2*oldSize-1, preserving their physical radii and expected Undo/Redo behavior",
+    "Actual document edit remains local, NBT input survives tool switches, and Preview/Immediate, explicit Save and source preservation remain covered"
+  ],
+  "limits": [
+    "Closes only the parameter ownership checkbox of UX11-00; operation states and general UI forms remain open",
+    "InterfaceTests migration is compiled but its layout method is not executed; 0572 and the two broad WorkspaceToolDock tests stay deferred",
+    "No visible window, physical input, Release, full matrix, downloads or external installation; world A is untouched"
+  ],
+  "accepted_cases": [
+    "EditorParameterOwnershipTests/testEditingParametersShareApplyModeAndKeepDocumentTargetsDraftsHistoryAndConditions()",
+    "EditorParameterOwnershipTests/testSharedViewDefaultsDoNotMoveExistingCamerasOrChangeTheirViewOptions()",
+    "GlobalApplyModeTests/testModePersistsAcrossToolsDocumentsAndReopeningStructures()",
+    "GlobalApplyModeTests/testPendingPreviewInAnotherRoomCannotBeHiddenByGlobalMode()",
+    "GlobalApplyModeTests/testPreviewApplyAndImmediateRemainInMemoryUntilExplicitSave()",
+    "GlobalApplyModeTests/testFillAndObjectDataRespectTheSameGlobalMode()",
+    "BrushFootprintTests/testTerrainHoverReachesTheFrameAsAGroundFootprintAndNeverAPaintEdit()",
+    "BrushFootprintTests/testVisibleSizeOnePaintsExactlyOneCellForEveryShape()",
+    "BrushFootprintTests/testVisibleWidthMatchesTheFootprintAcrossPaintEraseAndTerrainShapes()",
+    "BrushFootprintTests/testBrushStrokeAndCursorShareDiscreteSphereBoxCylinderAndDiskFootprints()",
+    "BrushFootprintTests/testSurfaceSamplesStayWithinBudgetAcrossR32WaterColumnsAndRejectCorruption()",
+    "EditorInteractionHistoryTests/testSelectCornersEntitiesAndClearAreSeparateUndoStepsWithoutDirtyingTheSource()",
+    "EditorInteractionHistoryTests/testGestureAndFieldCommitCoalesceButCameraAndScrollingNeverCreateHistory()",
+    "EditorInteractionHistoryTests/testToolSettingsTabsCatalogAndViewOptionsRestoreAndBranchTogether()",
+    "EditorInteractionHistoryTests/testEditorAndWorldActionsInterleaveAndSavedMarkerFollowsWorldState()",
+    "EditorInteractionHistoryTests/testTransformPreviewUsesTheSameHistoryAndSurvivesUndoApply()",
+    "EditorInteractionHistoryTests/testUndoOnlySettingsKeepsIndependentLaterChangesAndClearRebasesRecording()",
+    "EditorInteractionHistoryTests/testCancellingUndoAndClearKeepsHistoryAndAllowsUndoRedo()",
+    "EditorInteractionHistoryTests/testDataTabsRawNBTAndUnacceptedInventoryInputUseTheSameUndo()",
+    "EditorInteractionHistoryTests/testHistoryBudgetAndPlayerDraftProjectionKeepTravelAtomic()",
+    "EditorInteractionHistoryTests/testFollowingTheCursorAfterATransformDoesNotLogEveryPose()",
+    "EditorInteractionHistoryTests/testInspectorSearchWikiAndPlaybackAreDiscreteAndUndoable()",
+    "EditorInteractionHistoryTests/testReplacingTheDocumentReleasesTheRecorderAndRejectsLateOldChanges()",
+    "EditorInteractionHistoryTests/testHistoryNavigationKeepsRedoAndInterruptedInputStillCommitsOneStep()",
+    "EditorInteractionHistoryTests/testUndoApplyRestoresAnApplicableNBTPreviewWithItsInput()",
+    "EditorInteractionHistoryTests/testRealPlayerInputAndPendingSlotInterleaveWithPlayerActionsWithoutWriting()",
+    "PasteWorkflowTests/testPasteKeepsTheClipboardActiveForTheNextClickInsteadOfThePreviousBrush()",
+    "EditingRefinementTests/testBrushSizeOnePaintsOneCellForEveryShapeAndAxis()"
+  ],
+  "run": {
+    "owner": "Structura dev runner",
+    "command": "test EditorParameterOwnershipTests GlobalApplyModeTests BrushFootprintTests EditorInteractionHistoryTests PasteWorkflowTests/testPasteKeepsTheClipboardActiveForTheNextClickInsteadOfThePreviousBrush EditingRefinementTests/testBrushSizeOnePaintsOneCellForEveryShapeAndAxis --asan",
+    "status": "passed",
+    "pid": 35874,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T174852.481766Z-85bbe9/debug-asan.xcresult",
+          "-only-testing:StructuraTests/BrushFootprintTests",
+          "-only-testing:StructuraTests/EditingRefinementTests/testBrushSizeOnePaintsOneCellForEveryShapeAndAxis",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests",
+          "-only-testing:StructuraTests/EditorParameterOwnershipTests",
+          "-only-testing:StructuraTests/GlobalApplyModeTests",
+          "-only-testing:StructuraTests/PasteWorkflowTests/testPasteKeepsTheClipboardActiveForTheNextClickInsteadOfThePreviousBrush",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261112T174852.481766Z-85bbe9/tests.log",
+        "storage": {
+          "free_bytes": 209882521600,
+          "build_bytes": 18047754240,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 35886,
+        "seconds": 62.266,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 28,
+          "passedTests": 28,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261112T174852.481766Z-85bbe9/debug-asan.xcresult"
+      }
+    ],
+    "started_utc": "20261112T174852.481766Z",
+    "source_sha256": "2c9c5be825610b6f489d1fc1ebbcc1d54824aba40b46d0f66bcc26bc55bd094d",
+    "directory": "<PROJECT>/build/dev/runs/20261112T174852.481766Z-85bbe9",
+    "head": "ca1c7d5c0415c3ab11540cc8950ab478b26948b2",
+    "sources_unchanged": true,
+    "seconds": 62.732,
+    "exit_code": 0
+  }
+}

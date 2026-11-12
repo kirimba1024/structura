@@ -61,7 +61,7 @@ import XCTest
             let editing = try XCTUnwrap(session.editing)
             let grass = try BlockCatalog.resolve("grass_block")
             editing.chooseMaterial("stone")
-            editing.brushModel.brushSize = 3
+            editing.brushModel.brushWidth = 5
             editing.setApplyImmediately(immediate)
             editing.retainClipboard(BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [grass], indices: [0], objects: []))
             session.pasteClipboard()
@@ -92,7 +92,7 @@ import XCTest
             let undone = try await editing.document.column(.init(x: 0, z: 0))
             XCTAssertEqual(undone?.sections[0]?.state(10, 1, 2), grass)
             XCTAssertEqual(undone?.sections[0]?.state(13, 1, 2), .air)
-            XCTAssertEqual(editing.brushModel.brushSize, 3)
+            XCTAssertEqual(editing.brushModel.brushWidth, 5)
             await session.shutdown()
         }
     }

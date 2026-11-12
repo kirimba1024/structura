@@ -114,10 +114,10 @@ import XCTest
     func testBrushSizeOnePaintsOneCellForEveryShapeAndAxis() throws {
         let model = EditingBrushModel()
         let point = BlockPosition(x: 8, y: 64, z: 8)
-        XCTAssertEqual(model.brushSize, 1)
+        XCTAssertEqual(model.brushWidth, 1)
         for shape in BrushShape.allCases {
             for axis in BlockAxis.allCases {
-                model.brushSize = 1
+                model.brushWidth = 1
                 let settings = BrushSettings(radius: model.brushRadius, shape: shape, axis: axis, height: model.brushHeight)
                 XCTAssertEqual(settings.offsets, [.zero])
                 var stroke = BrushStroke(settings: settings)
@@ -125,7 +125,7 @@ import XCTest
                 XCTAssertEqual(stroke.cells, [point])
                 XCTAssertEqual(stroke.bounds, BlockSelection(point, point))
                 XCTAssertEqual(BrushFootprint.lines(settings).count, 24)
-                model.brushSize = 2
+                model.brushWidth = 3
                 let larger = BrushSettings(radius: model.brushRadius, shape: shape, axis: axis, height: model.brushHeight)
                 XCTAssertGreaterThan(larger.offsets.count, 1)
             }

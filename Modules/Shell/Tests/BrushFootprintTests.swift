@@ -60,9 +60,9 @@ final class BrushFootprintTests: XCTestCase {
     @MainActor func testVisibleSizeOnePaintsExactlyOneCellForEveryShape() throws {
         let model = EditingBrushModel()
         model.brushRadius = 8
-        model.brushSize = 1
+        model.brushWidth = 1
         XCTAssertEqual(model.brushRadius, 0)
-        XCTAssertEqual(model.brushSize, 1)
+        XCTAssertEqual(model.brushWidth, 1)
         let center = BlockPosition(x: -17, y: 31, z: 8)
         for shape in [BrushShape.sphere, .box, .cylinder, .disk] {
             var stroke = BrushStroke(settings: BrushSettings(radius: model.brushRadius, shape: shape, axis: model.brushAxis, height: model.brushHeight))

@@ -10,10 +10,6 @@ import WorldModel
 
     package internal(set) var pointerTool: PointerTool = .select
     package var brushRadius = 0
-    package var brushSize: Int {
-        get { brushRadius + 1 }
-        set { brushRadius = min(16, max(0, newValue - 1)) }
-    }
     package var brushWidth: Int {
         get { brushRadius * 2 + 1 }
         set { brushRadius = min(16, max(0, newValue / 2)) }

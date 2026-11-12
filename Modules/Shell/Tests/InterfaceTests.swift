@@ -2351,7 +2351,7 @@ import XCTest
         let size = CGSize(width: 1040, height: 480)
         session.choosePointerTool(.paint)
         editing.setApplyImmediately(false)
-        editing.brushModel.brushSize = 3
+        editing.brushModel.brushWidth = 5
         editing.brushModel.terrainTargetY = 2
         var actionFrames: [[CGRect]] = []
         @MainActor func numberControls(_ view: NSView) -> [NSControl] {
