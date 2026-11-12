@@ -420,34 +420,46 @@ struct SearchScopeActions: View {
     @ObservedObject var search: ObjectSearchSession
     @Bindable var editing: EditingSession
 
+    private enum Area: String {
+        case nearby = "Nearby"
+        case dimension = "This dimension"
+        case structure = "This structure"
+        case selection = "In selection"
+    }
+
+    private var area: Area {
+        if search.inSelection { return .selection }
+        if editing.structure != nil { return .structure }
+        return search.scope == .nearby ? .nearby : .dimension
+    }
+
     var body: some View {
-        PixelActionGroup {
-            if editing.structure == nil {
-                ForEach(ObjectSearchScope.allCases, id: \.self) { scope in
-                    IconActionButton(
-                        scope == .nearby ? "location.circle" : "globe", title: scope.rawValue,
-                        detail: scope == .nearby
-                            ? "Search within 8 chunks of the camera." : "Search saved chunks in this dimension. Stop keeps the results found so far.",
-                        selected: !search.inSelection && search.scope == scope
-                    ) {
-                        search.inSelection = false
-                        search.scope = scope
-                    }
-                }
-            } else {
-                PixelChoiceToggle(
-                    selection: $search.inSelection, values: (false, true), symbol: { $0 ? "selection.pin.in.out" : "cube" },
-                    title: { $0 ? "In selection" : "This structure" },
-                    detail: { $0 ? "Search only inside the selected shape." : "Search throughout this structure." }
-                ).disabled(reason: editing.selection == nil && !search.inSelection ? "Select a block or region first." : nil)
-            }
-            if editing.structure == nil {
-                IconActionButton(
-                    "selection.pin.in.out", title: "In selection",
-                    detail: "Search only inside the selected shape. Turn off to use the current world or structure scope.", selected: search.inSelection,
-                    disabledReason: editing.selection == nil && !search.inSelection ? "Select a block or region first." : nil
-                ) { search.inSelection = true }
-            }
+        let choices: [Area] = (editing.structure == nil ? [.nearby, .dimension] : [.structure]) + (editing.selection == nil ? [] : [.selection])
+        PixelPicker(
+            title: "Search area", selection: Binding(get: { area }, set: choose), values: choices, label: { $0.rawValue }
+        ).fixedSize()
+            .hoverHint("Search area · " + area.rawValue + "\n" + detail)
+    }
+
+    private func choose(_ value: Area) {
+        guard value != .selection || editing.selection != nil else { return }
+        search.inSelection = value == .selection
+        switch value {
+        case .nearby: search.scope = .nearby
+        case .dimension: search.scope = .wholeWorld
+        case .selection, .structure: break
+        }
+    }
+
+    private var detail: String {
+        switch area {
+        case .nearby: "Search within 8 chunks of the camera."
+        case .dimension: "Search saved chunks in this dimension. Stop keeps the results found so far."
+        case .structure: "Search throughout this structure. Select a block or region to make In selection available."
+        case .selection:
+            editing.selection == nil
+                ? "Select a block or region, or choose another search area."
+                : "Search only inside the selected shape."
         }
     }
 }

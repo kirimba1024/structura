@@ -593,3 +593,4 @@
 | 0596 | [Владельцы параметров и одна ширина кисти](0596-document-parameters-and-one-brush-width.md) | принято для владельцев параметров UX11-00; 28 ASan-тестов, 12.11.2026. |
 | 0597 | [Несохранённое видно у текущего адресата Save](0597-visible-unsaved-state-follows-save-owner.md) | — |
 | 0598 | [Immediate Replace показывает результат текущего запроса](0598-immediate-replacement-keeps-current-result.md) | — |
+| 0599 | [Режимы подписаны, native-выбор имеет имя и значение](0599-named-modes-and-native-choice-semantics.md) | — |

@@ -4,6 +4,7 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
     @Binding package var selection: Value
     package let values: [Value]
     package let label: (Value) -> String
+    package let title: String?
     package let prominent: Bool
     package let expands: Bool
     @Environment(\.isEnabled) private var enabled
@@ -57,7 +58,7 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
         button.bezelStyle = .rounded
         button.controlSize = .regular
         button.isBordered = true
-        button.setAccessibilityLabel(label(selection))
+        button.setAccessibilityLabel(title ?? label(selection))
         button.needsDisplay = true
     }
 
@@ -74,10 +75,13 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
             sender.updateCheckmark()
         }
     }
-    package init(selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String, prominent: Bool = false, expands: Bool = false) {
+    package init(
+        selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String, title: String? = nil, prominent: Bool = false, expands: Bool = false
+    ) {
         self._selection = selection
         self.values = values
         self.label = label
+        self.title = title
         self.prominent = prominent
         self.expands = expands
     }

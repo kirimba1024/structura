@@ -1,0 +1,248 @@
+{
+  "status": "passed",
+  "date": "2026-11-12",
+  "base_head": "0fb0213e75f29871f65be2c28ca3c08a8af855e4",
+  "source_sha256": "3ebc2d582cd23cd41772ab847c75ec5025548ae01c66e32d130cf217e5a5907b",
+  "source_files": {
+    "Modules/UI/PixelUI/AGENTS.md": "7969833aac870cfe4f1c729245fd60f0f10303793f3519992526ef849b888d11",
+    "Modules/Features/Inspection/AGENTS.md": "f1ee65947797d78126532190774baa10303284be0ad97278fe43c6105f7ee813",
+    "Modules/UI/PixelUI/Sources/Appearance.swift": "976b02d6e25bd1a4187423e750c4a4ef115f035d37a5caac04ef8ea78334e530",
+    "Modules/UI/PixelUI/Sources/PixelChoiceMenu.swift": "795b1777f1b8ab265a6f58eebb5677786bf9466da2263ca7cf058d59d7540194",
+    "Modules/UI/PixelUI/Sources/PixelChoiceToggle.swift": "30cfb18aba5a6e25b82e27f1034f04cfcc0fdb1a7febb381eb68e644eadcecf4",
+    "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "050393a4f2b86a61f45b138f7f4d89cde7d5f868f7d830c206a1d9fd8accb204",
+    "Modules/Shell/Sources/App/ModelPlaybackControls.swift": "20f5f3ad2fb7b9b07f6186cb8e44fec661dacbd3b25660d5982c165fe1304d2a",
+    "Modules/UI/DataUI/Sources/WikiArticleCard.swift": "757aedfe8df47f7722eab36744cd63d27cccbf4e2ca7480b9405565f9d98bfca",
+    "Modules/Shell/Tests/PixelChoiceMenuTests.swift": "a30ff98bf4c1db95138580568913ac302dd54c73d68e0dc9da9b3e1de3434474",
+    "Modules/Shell/Tests/NamedModeControlTests.swift": "ba75baf91f54ece0b51a14524ac01af257d9126f4ec1660498a0965c84cded2b"
+  },
+  "summary": {
+    "passed_tests": 22,
+    "asan": false,
+    "release": false,
+    "full_matrix": false,
+    "initial_passed": 19,
+    "initial_failed": 3,
+    "retried_tests": 3,
+    "retry_passed": 3
+  },
+  "scope": [
+    "Two-mode controls draw their current names, preserve width across both states and unavailability, and retain selected styling; rendered caption pixels and current hints are checked",
+    "Native popups preserve disclosure, current labels and semantic field names; segmented controls expose named direct alternatives",
+    "Native disabled selection actions cannot write to Binding; unknown values and passenger identities remain preserved",
+    "Search area uses named direct choices; a cleared selection stays displayed without normalization, can be left, and changing scope starts neither a search nor a document edit",
+    "Existing DisclosureGroup, checkbox, item-copy, Search and playback scenarios remain covered"
+  ],
+  "verification_composition": {
+    "initial_run_status": "failed",
+    "reason_for_retry": "Old popup width 64 conflicts with the restored disclosure plus readable native title; the feasible constrained width is 96. Offscreen AppKit exposes neither popup AX value nor SwiftUI AX children without an active accessibility client, confirmed with a tiny invisible-window probe. Tests now verify selected native items, rendered captions, stable geometry and native actions. Production sources did not change.",
+    "changed_files_between_runs": [
+      "Modules/Shell/Tests/NamedModeControlTests.swift",
+      "Modules/Shell/Tests/PixelChoiceMenuTests.swift"
+    ],
+    "production_sources_changed_between_runs": false,
+    "retained_passed_tests": 19,
+    "retried_cases": [
+      "NamedModeControlTests/testTwoModeChoiceDrawsBothNamesAndKeepsItsWidthWhenUnavailable()",
+      "NamedModeControlTests/testNativeListsAndSegmentsExposeTheirPurposeAndDirectNamedChoices()",
+      "PixelChoiceMenuTests/testMenusFitTheirLongestChoiceStayStableAndRespectAvailableWidth()"
+    ]
+  },
+  "runs": [
+    {
+      "status": "failed",
+      "command": "test NamedModeControlTests PixelChoiceMenuTests ControlContractTests SearchWorkspaceTests ModelPlaybackControlsTests",
+      "pid": 45379,
+      "head": "0fb0213e75f29871f65be2c28ca3c08a8af855e4",
+      "seconds": 138.784,
+      "source_sha256": "4c379159d40df476858d033bd9d3888a2798fe15918dbd2dbf09e5ed59c76716",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261112T194507.652579Z-110fc3",
+      "tests": {
+        "result": "Failed",
+        "totalTestCount": 22,
+        "passedTests": 19,
+        "failedTests": 3,
+        "skippedTests": 0,
+        "testFailures": [
+          {
+            "failureText": "XCTAssertLessThanOrEqual failed: (\"82.0\") is greater than (\"64.0\")",
+            "targetName": "StructuraTests",
+            "testIdentifier": 14,
+            "testIdentifierString": "PixelChoiceMenuTests/testMenusFitTheirLongestChoiceStayStableAndRespectAvailableWidth()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PixelChoiceMenuTests/testMenusFitTheirLongestChoiceStayStableAndRespectAvailableWidth",
+            "testName": "testMenusFitTheirLongestChoiceStayStableAndRespectAvailableWidth()"
+          },
+          {
+            "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"Low\")\")",
+            "targetName": "StructuraTests",
+            "testIdentifier": 7,
+            "testIdentifierString": "NamedModeControlTests/testNativeListsAndSegmentsExposeTheirPurposeAndDirectNamedChoices()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NamedModeControlTests/testNativeListsAndSegmentsExposeTheirPurposeAndDirectNamedChoices",
+            "testName": "testNativeListsAndSegmentsExposeTheirPurposeAndDirectNamedChoices()"
+          },
+          {
+            "failureText": "XCTUnwrap failed: expected non-nil value of type \"NSAccessibilityElement\"",
+            "targetName": "StructuraTests",
+            "testIdentifier": 8,
+            "testIdentifierString": "NamedModeControlTests/testTwoModeChoiceShowsItsNameKeepsItsWidthAndRespectsUnavailability()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NamedModeControlTests/testTwoModeChoiceShowsItsNameKeepsItsWidthAndRespectsUnavailability",
+            "testName": "testTwoModeChoiceShowsItsNameKeepsItsWidthAndRespectsUnavailability()"
+          }
+        ]
+      },
+      "cases": [
+        {
+          "name": "ControlContractTests/testGroupUnavailabilityReachesHintsAndClearsWithoutMovingControls()",
+          "result": "Passed"
+        },
+        {
+          "name": "ControlContractTests/testItemCopyKeepsItsActionsAndVisibleRefusalInTheCompactForm()",
+          "result": "Passed"
+        },
+        {
+          "name": "ControlContractTests/testNativeDisclosureHonorsItsBindingWhileSectionsRemainVisible()",
+          "result": "Passed"
+        },
+        {
+          "name": "ControlContractTests/testNativeToggleStatesKeepTheirSizeAndVisibleLabels()",
+          "result": "Passed"
+        },
+        {
+          "name": "ModelPlaybackControlsTests/testCompactMenuSliderAndReducedMotionKeepTheSelectedEntityUnchanged()",
+          "result": "Passed"
+        },
+        {
+          "name": "ModelPlaybackControlsTests/testSelectedEntityUsesTheCommonSceneControlsInsideASchematic()",
+          "result": "Passed"
+        },
+        {
+          "name": "NamedModeControlTests/testNativeListsAndSegmentsExposeTheirPurposeAndDirectNamedChoices()",
+          "result": "Failed"
+        },
+        {
+          "name": "NamedModeControlTests/testTwoModeChoiceShowsItsNameKeepsItsWidthAndRespectsUnavailability()",
+          "result": "Failed"
+        },
+        {
+          "name": "NamedModeControlTests/testWorldSearchAreaNamesRemainDirectAndCanLeaveAClearedSelectionWithoutStartingSearch()",
+          "result": "Passed"
+        },
+        {
+          "name": "PixelChoiceMenuTests/testAnEmptyChoiceListDisplaysTheCurrentValueWithoutAllowingAWrite()",
+          "result": "Passed"
+        },
+        {
+          "name": "PixelChoiceMenuTests/testEqualTitlesKeepBothValuesAndSelectionAfterReordering()",
+          "result": "Passed"
+        },
+        {
+          "name": "PixelChoiceMenuTests/testIdenticallyNamedPassengersSelectAndEditOnlyTheirOwnEquipment()",
+          "result": "Passed"
+        },
+        {
+          "name": "PixelChoiceMenuTests/testMenuCheckmarkFollowsNativeAndExternalWeatherChoices()",
+          "result": "Passed"
+        },
+        {
+          "name": "PixelChoiceMenuTests/testMenusFitTheirLongestChoiceStayStableAndRespectAvailableWidth()",
+          "result": "Failed"
+        },
+        {
+          "name": "PixelChoiceMenuTests/testMenusShowDisclosureAndNeverCutTheChosenLabel()",
+          "result": "Passed"
+        },
+        {
+          "name": "PixelChoiceMenuTests/testUnknownSelectionStaysVisibleWithoutNormalizingIt()",
+          "result": "Passed"
+        },
+        {
+          "name": "SearchWorkspaceTests/testMissingSelectionCannotBroadenSearchAndMissingProfilesExplainTheirSource()",
+          "result": "Passed"
+        },
+        {
+          "name": "SearchWorkspaceTests/testPlayersAreFoundByNameAndUUIDAcrossDimensionsWithoutChangingFiles()",
+          "result": "Passed"
+        },
+        {
+          "name": "SearchWorkspaceTests/testSearchNavigationRejectsAnOldResultBeforeMovingTheCamera()",
+          "result": "Passed"
+        },
+        {
+          "name": "SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults()",
+          "result": "Passed"
+        },
+        {
+          "name": "SearchWorkspaceTests/testUnfinishedChunksAreCountedAsSkippedAndCorruptionStillAppearsInIssues()",
+          "result": "Passed"
+        },
+        {
+          "name": "SearchWorkspaceTests/testVisualChoiceKeepsExactKindQueryAndExistingResultsWithoutStartingAnEditOrSearch()",
+          "result": "Passed"
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test NamedModeControlTests/testTwoModeChoiceDrawsBothNamesAndKeepsItsWidthWhenUnavailable NamedModeControlTests/testNativeListsAndSegmentsExposeTheirPurposeAndDirectNamedChoices PixelChoiceMenuTests/testMenusFitTheirLongestChoiceStayStableAndRespectAvailableWidth",
+      "pid": 46632,
+      "head": "0fb0213e75f29871f65be2c28ca3c08a8af855e4",
+      "seconds": 10.053,
+      "source_sha256": "3ebc2d582cd23cd41772ab847c75ec5025548ae01c66e32d130cf217e5a5907b",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261112T195616.202893Z-822322",
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 3,
+        "passedTests": 3,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "cases": [
+        {
+          "name": "NamedModeControlTests/testTwoModeChoiceDrawsBothNamesAndKeepsItsWidthWhenUnavailable()",
+          "result": "Passed"
+        },
+        {
+          "name": "NamedModeControlTests/testNativeListsAndSegmentsExposeTheirPurposeAndDirectNamedChoices()",
+          "result": "Passed"
+        },
+        {
+          "name": "PixelChoiceMenuTests/testMenusFitTheirLongestChoiceStayStableAndRespectAvailableWidth()",
+          "result": "Passed"
+        }
+      ]
+    }
+  ],
+  "accepted_cases": [
+    "ControlContractTests/testGroupUnavailabilityReachesHintsAndClearsWithoutMovingControls()",
+    "ControlContractTests/testItemCopyKeepsItsActionsAndVisibleRefusalInTheCompactForm()",
+    "ControlContractTests/testNativeDisclosureHonorsItsBindingWhileSectionsRemainVisible()",
+    "ControlContractTests/testNativeToggleStatesKeepTheirSizeAndVisibleLabels()",
+    "ModelPlaybackControlsTests/testCompactMenuSliderAndReducedMotionKeepTheSelectedEntityUnchanged()",
+    "ModelPlaybackControlsTests/testSelectedEntityUsesTheCommonSceneControlsInsideASchematic()",
+    "NamedModeControlTests/testNativeListsAndSegmentsExposeTheirPurposeAndDirectNamedChoices()",
+    "NamedModeControlTests/testTwoModeChoiceDrawsBothNamesAndKeepsItsWidthWhenUnavailable()",
+    "NamedModeControlTests/testWorldSearchAreaNamesRemainDirectAndCanLeaveAClearedSelectionWithoutStartingSearch()",
+    "PixelChoiceMenuTests/testAnEmptyChoiceListDisplaysTheCurrentValueWithoutAllowingAWrite()",
+    "PixelChoiceMenuTests/testEqualTitlesKeepBothValuesAndSelectionAfterReordering()",
+    "PixelChoiceMenuTests/testIdenticallyNamedPassengersSelectAndEditOnlyTheirOwnEquipment()",
+    "PixelChoiceMenuTests/testMenuCheckmarkFollowsNativeAndExternalWeatherChoices()",
+    "PixelChoiceMenuTests/testMenusFitTheirLongestChoiceStayStableAndRespectAvailableWidth()",
+    "PixelChoiceMenuTests/testMenusShowDisclosureAndNeverCutTheChosenLabel()",
+    "PixelChoiceMenuTests/testUnknownSelectionStaysVisibleWithoutNormalizingIt()",
+    "SearchWorkspaceTests/testMissingSelectionCannotBroadenSearchAndMissingProfilesExplainTheirSource()",
+    "SearchWorkspaceTests/testPlayersAreFoundByNameAndUUIDAcrossDimensionsWithoutChangingFiles()",
+    "SearchWorkspaceTests/testSearchNavigationRejectsAnOldResultBeforeMovingTheCamera()",
+    "SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults()",
+    "SearchWorkspaceTests/testUnfinishedChunksAreCountedAsSkippedAndCorruptionStillAppearsInIssues()",
+    "SearchWorkspaceTests/testVisualChoiceKeepsExactKindQueryAndExistingResultsWithoutStartingAnEditOrSearch()"
+  ],
+  "limits": [
+    "Closes only the first two UX11-03 control-affordance/mode-choice checkboxes; numeric forms, Selection menu grouping and general layout remain open",
+    "Native accessibility field labels are observed and SwiftUI value configuration is reviewed; actual VoiceOver speech, accessibility-client button presses and physical input are not verified",
+    "0572 and broad WorkspaceToolDock/Terrain layout checks remain user-deferred",
+    "Ordinary Debug only; no ASan, Release, full matrix, visible window, downloads or installation; world A is untouched",
+    "Probe source and its newly created 69 MB module cache were removed; the runner's shared cache is preserved"
+  ]
+}

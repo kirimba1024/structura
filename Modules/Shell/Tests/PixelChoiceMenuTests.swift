@@ -25,12 +25,12 @@ import XCTest
         try await settle(host)
         XCTAssertGreaterThan(button.bounds.width, width)
         XCTAssertLessThanOrEqual(button.bounds.width, 304)
-        host.frame.size.width = 64
+        host.frame.size.width = 96
         try await settle(host)
-        XCTAssertLessThanOrEqual(button.bounds.width, 64)
+        XCTAssertLessThanOrEqual(button.bounds.width, 96)
     }
 
-    func testMenusShowNoArrowsAndNeverCutTheChosenLabel() async throws {
+    func testMenusShowDisclosureAndNeverCutTheChosenLabel() async throws {
         let values = ChoiceValues(selection: "Icons", options: ["Auto", "Icons", "Names", "Hidden"])
         var widths: [CGFloat] = []
         var labels: [Int] = []
@@ -38,7 +38,8 @@ import XCTest
             let host = NSHostingView(rootView: ChoiceView(values: values, label: { $0 }).frame(width: room))
             host.appearance = NSAppearance(named: .aqua)
             let button = try await popup(host)
-            XCTAssertEqual((button.cell as? NSPopUpButtonCell)?.arrowPosition, .noArrow)
+            XCTAssertNotEqual((button.cell as? NSPopUpButtonCell)?.arrowPosition, .noArrow)
+            XCTAssertEqual(button.accessibilityLabel(), "Choice")
             widths.append(button.bounds.width)
             labels.append(try labelColumns(host))
         }

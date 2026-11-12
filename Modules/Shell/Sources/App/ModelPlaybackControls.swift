@@ -27,7 +27,7 @@ struct ModelPlaybackControls: View {
             PixelActionGroup {
                 PixelChoiceMenu(
                     selection: Binding(get: { session.modelPlayback.clip }, set: { select($0) }),
-                    values: available, label: { $0.title }
+                    values: available, label: { $0.title }, title: "Animation"
                 )
                 .workspaceToolControl().frame(maxWidth: .infinity)
                 .disabled(reduceMotion).accessibilityLabel("Animation").hoverHint(availabilityHint)
@@ -37,7 +37,7 @@ struct ModelPlaybackControls: View {
                 ) { session.modelPlayback.toggle() }
                 PixelChoiceMenu(
                     selection: Binding(get: { session.modelPlayback.speed }, set: { session.modelPlayback.setSpeed($0) }),
-                    values: [0.25, 0.5, 1, 2], label: { "×" + String(format: "%g", $0) }
+                    values: [0.25, 0.5, 1, 2], label: { "×" + String(format: "%g", $0) }, title: "Animation speed"
                 )
                 .workspaceToolControl().disabled(!enabled).accessibilityLabel("Animation speed")
                 .hoverHint("Animation speed\nChange playback speed without changing the camera or textures.")

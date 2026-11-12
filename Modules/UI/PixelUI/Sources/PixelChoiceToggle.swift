@@ -6,6 +6,7 @@ package struct PixelChoiceToggle<Value: Equatable>: View {
     private let symbol: (Value) -> String
     private let title: (Value) -> String
     private let detail: (Value) -> String
+    @Environment(\.isEnabled) private var enabled
 
     package init(
         selection: Binding<Value>, values: (Value, Value), symbol: @escaping (Value) -> String,
@@ -22,9 +23,26 @@ package struct PixelChoiceToggle<Value: Equatable>: View {
     private var explanation: String { detail(selection) + "\nClick for " + title(next) + ". " + detail(next) }
 
     package var body: some View {
-        IconActionButton(symbol(selection), title: title(selection), detail: explanation, selected: true) {
+        Button {
+            guard enabled else { return }
             selection = next
+        } label: {
+            ZStack(alignment: .leading) {
+                label(values.0).hidden().accessibilityHidden(true)
+                label(values.1).hidden().accessibilityHidden(true)
+                label(selection)
+            }.fixedSize()
         }
-        .accessibilityValue(title(selection))
+        .buttonStyle(PixelButtonStyle(selected: true, horizontalPadding: Appearance.grid, bordered: false))
+        .hoverHint(title(selection) + "\n" + explanation)
+        .accessibilityLabel(title(selection)).accessibilityValue(title(selection)).accessibilityHint(explanation)
+        .accessibilityAddTraits(.isSelected)
+    }
+
+    private func label(_ value: Value) -> some View {
+        HStack(spacing: Appearance.grid) {
+            ActionIcon(symbol(value)).font(.system(size: 16, weight: .medium)).frame(width: 20, height: 20)
+            Text(title(value)).lineLimit(1)
+        }
     }
 }

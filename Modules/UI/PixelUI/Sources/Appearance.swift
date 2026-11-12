@@ -217,10 +217,12 @@ package struct PixelPicker<Value: Hashable>: View {
     package let expands: Bool
 
     package var body: some View {
-        PixelChoiceMenu(selection: $selection, values: values, label: label, prominent: prominent, expands: expands).frame(height: Appearance.controlHeight)
+        PixelChoiceMenu(selection: $selection, values: values, label: label, title: title.isEmpty ? nil : title, prominent: prominent, expands: expands)
+            .frame(height: Appearance.controlHeight)
             .background(Appearance.paper, in: RoundedRectangle(cornerRadius: Appearance.cornerRadius))
             .modifier(WorkspaceToolControlFrame())
             .accessibilityLabel(title.isEmpty ? label(selection) : title)
+            .accessibilityValue(label(selection))
             .hoverHint((title.isEmpty ? "" : title + " · ") + label(selection))
     }
     package init(title: String, selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String, prominent: Bool = false, expands: Bool = false)
@@ -254,10 +256,10 @@ package struct PixelSegmentedPicker<Value: Hashable>: View {
     }
 
     package var body: some View {
-        PixelSegmentedControl(selection: $selection, values: values, label: label)
+        PixelSegmentedControl(selection: $selection, values: values, label: label, title: title)
             .frame(height: Appearance.controlHeight)
             .background(Appearance.paper, in: RoundedRectangle(cornerRadius: Appearance.cornerRadius))
-            .modifier(WorkspaceToolControlFrame()).accessibilityLabel(title)
+            .modifier(WorkspaceToolControlFrame()).accessibilityLabel(title).accessibilityValue(label(selection))
             .hoverHint(title + "\n" + values.map(label).joined(separator: " · "))
     }
 }
@@ -266,6 +268,7 @@ private struct PixelSegmentedControl<Value: Hashable>: NSViewRepresentable {
     @Binding var selection: Value
     let values: [Value]
     let label: (Value) -> String
+    let title: String
     @Environment(\.isEnabled) private var enabled
 
     func makeCoordinator() -> Coordinator { Coordinator(selection: $selection, values: values) }
@@ -294,6 +297,7 @@ private struct PixelSegmentedControl<Value: Hashable>: NSViewRepresentable {
         }
         control.selectedSegment = values.firstIndex(of: selection) ?? -1
         control.isEnabled = enabled && !values.isEmpty
+        control.setAccessibilityLabel(title)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSSegmentedControl, context: Context) -> CGSize? {

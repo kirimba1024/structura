@@ -41,7 +41,7 @@ package struct WikiArticleCard: View {
                         selection: Binding(get: { preview }, set: { openResource($0) }), values: variants,
                         label: {
                             library.manifest.record($0)?.name ?? $0.resourceID
-                        }
+                        }, title: "Resource variant"
                     ).hoverHint("Choose variant\nOpen the exact material, facts and recipe for this variant.")
                 }
                 if !page.facts.isEmpty {
