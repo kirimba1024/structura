@@ -18,9 +18,12 @@ import Voxel
                 && session.openingStage == nil && session.sheet == nil && !session.exit.busy
         }
 
-        func add(_ id: String, _ title: String, reason: @escaping () -> String? = { nil }, closes: Bool = true, action: @escaping () -> Void) {
+        func add(
+            _ id: String, _ title: String, hint: String? = nil, reason: @escaping () -> String? = { nil }, closes: Bool = true,
+            action: @escaping () -> Void
+        ) {
             let item = CommandMenuItem(
-                title: title, key: "",
+                title: title, key: "", hint: hint ?? title,
                 availability: {
                     guard available() else { return (false, "The selected object changed; reopen the menu") }
                     let reason = reason()
@@ -32,8 +35,7 @@ import Voxel
                     action()
                 })
             item.identifier = .init(id)
-            item.isEnabled = available() && reason() == nil
-            item.toolTip = reason()
+            item.isEnabled = item.validateMenuItem(item)
             menu.addItem(item)
         }
 
@@ -41,32 +43,57 @@ import Voxel
             let command = commands.command(action)
             let title = command.title.components(separatedBy: " · ").first ?? command.title
             let opens = [SelectionActions.Action.selection, .extrude, .fill, .inventory, .nbt, .exportStructure, .exportModel].contains(action)
-            add(String(describing: action), title + (opens ? "…" : ""), reason: { commands.command(action).disabledReason }) {
+            add(
+                String(describing: action), title + (opens ? "…" : ""), hint: command.title + "\n" + command.detail,
+                reason: { commands.command(action).disabledReason }
+            ) {
                 commands.command(action).perform()
             }
         }
 
         if editing.selectedEntity != nil || editing.selectedGroup != nil || session.scenePlayer.selected != nil {
-            add("position", editing.selectedGroup == nil ? "Position and rotation…" : "Group position…", closes: false) {
+            let group = editing.selectedGroup != nil
+            add(
+                "position", group ? "Group position…" : "Position and rotation…",
+                hint: group
+                    ? "Group position\nMove the selected entities together. Apply accepts the preview as one undoable edit."
+                    : "Position and rotation\nEdit the selected object's coordinates and supported angles. Apply accepts the preview as one undoable edit.",
+                closes: false
+            ) {
                 var controls = context
                 controls.showsTransform = true
                 session.selectionActions = controls
             }
         }
         if editing.selectedGroup != nil {
-            add("frame", "Frame entity group") { session.frameSelection() }
+            add("frame", "Frame entity group", hint: commands.command(.frame).detail) { session.frameSelection() }
             menu.addItem(.separator())
-            add("delete", "Delete selected entities", reason: { EditorCommand.delete.disabledReason(in: session) }) {
+            add(
+                "delete", "Delete selected entities", hint: EditorCommand.delete.hint(in: session), reason: { EditorCommand.delete.disabledReason(in: session) }
+            ) {
                 EditorCommand.delete.perform(in: session)
             }
-            add("deselect", "Deselect entity group", reason: { editing.preview == nil ? nil : "Apply or cancel the current preview first" }) {
+            add(
+                "deselect", "Deselect entity group", hint: "Deselect entity group\nClear this group selection without deleting its entities.",
+                reason: { editing.preview == nil ? nil : "Apply or cancel the current preview first" }
+            ) {
                 session.clearSelection()
             }
         } else if session.scenePlayer.selected != nil {
-            add("frame", "Frame player") { session.frameSelection() }
+            add("frame", "Frame player", hint: commands.command(.frame).detail) { session.frameSelection() }
             menu.addItem(.separator())
-            add("properties", "Player properties…") { session.editSelectedPlayer() }
-            add("inventory", "Player inventory…") { session.editSelectedPlayer(tab: .inventory) }
+            add(
+                "properties", "Player properties…",
+                hint: "Player properties\nEdit the selected player's saved profile and position. Save player writes the profile."
+            ) {
+                session.editSelectedPlayer()
+            }
+            add(
+                "inventory", "Player inventory…",
+                hint: "Player inventory\nEdit the selected player's saved inventory and equipment. Save player writes the profile."
+            ) {
+                session.editSelectedPlayer(tab: .inventory)
+            }
         } else {
             for action in [SelectionActions.Action.move, .duplicate, .copy, .copyTrimmed, .sample, .isolate, .frame] where commands.actions.contains(action) {
                 add(action)
@@ -75,7 +102,7 @@ import Voxel
             for action in [SelectionActions.Action.fill, .selection, .extrude, .inventory] where commands.actions.contains(action) { add(action) }
             for page in InspectorPage.available(in: session, editing: editing).filter(\.isOperation) {
                 add(
-                    "inspector." + page.title, page.title + "…",
+                    "inspector." + page.title, page.title + "…", hint: "Open " + page.title + " for the current selection.",
                     reason: {
                         session.canChangeEditorMode ? nil : "Finish the current operation first"
                     }
@@ -83,18 +110,24 @@ import Voxel
             }
             let region = editing.selectedEntity == nil && (editing.selection?.volume ?? 0) > 1
             add(
-                "properties", region ? "Properties of block at A…" : "Properties and data…",
+                "properties", region ? "Properties of block at A…" : "Properties and data…", hint: WorkspaceCommand.editData.hint,
                 reason: {
                     WorkspaceCommand.editData.disabledReason(in: session)
                 }
             ) { WorkspaceCommand.editData.perform(in: session) }
             if let entity = editing.selectedEntity, EntityEquipmentEditing.supports(entity.data) {
-                add("equipment", "Equipment…", reason: { WorkspaceCommand.editEntities.disabledReason(in: session) }) {
+                add(
+                    "equipment", "Equipment…", hint: "Equipment\nEdit the selected creature's armor and held items.",
+                    reason: { WorkspaceCommand.editEntities.disabledReason(in: session) }
+                ) {
                     session.openDataEditor(entities: true, tab: .inventory)
                 }
             }
             if region {
-                add("entities", "Entities in selection…", reason: { WorkspaceCommand.editEntities.disabledReason(in: session) }) {
+                add(
+                    "entities", "Entities in selection…", hint: WorkspaceCommand.editEntities.hint,
+                    reason: { WorkspaceCommand.editEntities.disabledReason(in: session) }
+                ) {
                     WorkspaceCommand.editEntities.perform(in: session)
                 }
             }

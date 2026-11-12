@@ -169,6 +169,15 @@ import XCTest
                 XCTAssertFalse(titles.contains("More"))
                 XCTAssertTrue(items.allSatisfy { !$0.title.isEmpty && $0.identifier != nil })
                 XCTAssertEqual(Set(items.compactMap(\.identifier)).count, items.count)
+                for item in items {
+                    let command = try XCTUnwrap(item as? CommandMenuItem)
+                    let hint = try XCTUnwrap(command.toolTip)
+                    XCTAssertFalse(hint.isEmpty)
+                    for _ in 0..<2 {
+                        _ = command.validateMenuItem(command)
+                        XCTAssertEqual(command.toolTip, hint)
+                    }
+                }
                 if kind == "entity" { XCTAssertTrue(titles.contains("Equipment…")) }
                 if kind == "container" { XCTAssertTrue(titles.contains("Inventory…")) }
                 if kind == "region" { XCTAssertTrue(titles.contains("Properties of block at A…")) }
@@ -237,9 +246,12 @@ import XCTest
         let item = try XCTUnwrap(menu.items.first { $0.identifier?.rawValue == "delete" })
         let validator = try XCTUnwrap(item as? NSMenuItemValidation)
         XCTAssertTrue(validator.validateMenuItem(item))
+        let help = try XCTUnwrap(item.toolTip)
+        XCTAssertTrue(help.contains("Remove"))
         session.closeSelectionActions()
         session.toggleSelectionActions()
         XCTAssertFalse(validator.validateMenuItem(item), "An old menu must not act after reopening for the same target")
+        XCTAssertEqual(item.toolTip, "The selected object changed; reopen the menu")
         editing.select(BlockSelection(.init(x: 2, y: 0, z: 0), .init(x: 2, y: 0, z: 0)))
         await editing.waitForSelection()
         let selected = editing.selection

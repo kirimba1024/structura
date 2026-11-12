@@ -68,14 +68,15 @@ import Voxel
     }
 
     @discardableResult func add(
-        _ title: String, to menu: NSMenu, key: String = "", allowInCollection: Bool = false, enabled: @autoclosure @escaping () -> Bool = true,
+        _ title: String, to menu: NSMenu, key: String = "", hint: String? = nil, allowInCollection: Bool = false,
+        enabled: @autoclosure @escaping () -> Bool = true,
         disabledReason: @autoclosure @escaping () -> String? = nil, checked: Bool? = nil, action: @escaping () -> Void
     ) -> NSMenuItem {
         let origin = session
         let editing = origin.editing
         let jigsawRoom = origin.workshop.isJigsawRoom
         let item = CommandMenuItem(
-            title: title, key: key,
+            title: title, key: key, hint: hint ?? title,
             availability: { [weak self, weak origin, weak editing] in
                 guard let self, let origin else { return (false, "Reopen the menu for the active document") }
                 guard !origin.closing else { return (false, "This document is closing") }
@@ -96,7 +97,10 @@ import Voxel
 
     private func command(_ command: WorkspaceCommand, to menu: NSMenu, title: String? = nil) {
         let session = session
-        add(title ?? command.title, to: menu, enabled: command.enabled(in: session)) { command.perform(in: session) }
+        add(
+            title ?? command.title, to: menu, hint: command.hint,
+            enabled: command.enabled(in: session), disabledReason: command.disabledReason(in: session)
+        ) { command.perform(in: session) }
     }
 
     @discardableResult func command(
@@ -104,8 +108,9 @@ import Voxel
     ) -> NSMenuItem {
         let origin = session
         let owner = requestedOwner ?? origin.saveOwner
+        let hint = command == .save && owner == .document ? command.hint(in: origin.editing) : command.hint(in: origin)
         return add(
-            title ?? command.title(in: origin), to: menu, key: key,
+            title ?? command.title(in: origin), to: menu, key: key, hint: hint,
             enabled: (command != .save || requestedOwner != nil || origin.saveOwner == owner) && command.disabledReason(in: origin, saving: owner) == nil,
             disabledReason: command == .save && requestedOwner == nil && origin.saveOwner != owner
                 ? "The save target changed; reopen this menu" : command.disabledReason(in: origin, saving: owner)
@@ -159,11 +164,16 @@ import Voxel
 
     private func edit(_ menu: NSMenu) {
         if NSApp?.keyWindow?.firstResponder is NSTextView {
-            for (title, selector, key) in [
-                ("Undo", "undo:", "z"), ("Redo", "redo:", "Z"), ("Cut", "cut:", "x"), ("Copy", "copy:", "c"), ("Paste", "paste:", "v"),
-                ("Select all", "selectAll:", "a"),
+            for (title, selector, key, hint) in [
+                ("Undo", "undo:", "z", "Undo text · ⌘Z\nUndo the last change in the focused text field."),
+                ("Redo", "redo:", "Z", "Redo text · ⇧⌘Z\nRestore the last text change you undid in this field."),
+                ("Cut", "cut:", "x", "Cut text · ⌘X\nCopy the selected text to the clipboard and remove it from this field."),
+                ("Copy", "copy:", "c", "Copy text · ⌘C\nCopy the selected text to the clipboard."),
+                ("Paste", "paste:", "v", "Paste text · ⌘V\nInsert text from the clipboard in the focused field."),
+                ("Select all", "selectAll:", "a", "Select all text · ⌘A\nSelect all text in the focused field."),
             ] {
-                menu.addItem(withTitle: title, action: NSSelectorFromString(selector), keyEquivalent: key)
+                let item = menu.addItem(withTitle: title, action: NSSelectorFromString(selector), keyEquivalent: key)
+                item.toolTip = hint
             }
         } else {
             let editing = session.editing
@@ -361,21 +371,24 @@ import Voxel
 }
 
 @MainActor final class CommandMenuItem: NSMenuItem, NSMenuItemValidation {
+    private let hint: String
     private let availability: () -> (enabled: Bool, reason: String?)
     private let perform: () -> Void
 
-    init(title: String, key: String, availability: @escaping () -> (enabled: Bool, reason: String?), action: @escaping () -> Void) {
+    init(title: String, key: String, hint: String, availability: @escaping () -> (enabled: Bool, reason: String?), action: @escaping () -> Void) {
+        self.hint = hint
         self.availability = availability
         perform = action
         super.init(title: title, action: #selector(invoke), keyEquivalent: key)
         target = self
+        toolTip = hint
     }
 
     required init(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
     @objc private func invoke() { if availability().enabled { perform() } }
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         let value = availability()
-        toolTip = value.reason
+        toolTip = value.reason ?? hint
         return value.enabled
     }
 }

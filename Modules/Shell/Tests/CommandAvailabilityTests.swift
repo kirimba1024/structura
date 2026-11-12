@@ -124,6 +124,31 @@ import XCTest
         await session.shutdown()
     }
 
+    func testNativeMenuKeepsItsHintAndRestoresItAfterADisabledReason() throws {
+        let application = NSApplication.shared
+        var allowed = true
+        var performed = 0
+        let hint = "Undo Fill · ⌘Z\nReverse the accepted block edit."
+        let item = CommandMenuItem(
+            title: "Undo Fill", key: "z", hint: hint,
+            availability: { (allowed, allowed ? nil : "Wait for the edit to finish") }, action: { performed += 1 })
+        XCTAssertEqual(item.toolTip, hint)
+        for _ in 0..<3 {
+            XCTAssertTrue(item.validateMenuItem(item))
+            XCTAssertEqual(item.toolTip, hint)
+        }
+        allowed = false
+        XCTAssertFalse(item.validateMenuItem(item))
+        XCTAssertEqual(item.toolTip, "Wait for the edit to finish")
+        XCTAssertTrue(application.sendAction(try XCTUnwrap(item.action), to: item.target, from: item))
+        XCTAssertEqual(performed, 0)
+        allowed = true
+        XCTAssertTrue(item.validateMenuItem(item))
+        XCTAssertEqual(item.toolTip, hint)
+        XCTAssertTrue(application.sendAction(try XCTUnwrap(item.action), to: item.target, from: item))
+        XCTAssertEqual(performed, 1)
+    }
+
     func testNativeSaveReasonTracksAFileOperationAndClearsWhenItBecomesAvailable() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -198,7 +223,7 @@ import XCTest
         let item = items[0]
         let validator = try XCTUnwrap(item.target as? NSMenuItemValidation)
         XCTAssertTrue(validator.validateMenuItem(item))
-        XCTAssertNil(item.toolTip)
+        XCTAssertEqual(item.toolTip, "Controls and keys…")
         let target = try XCTUnwrap(item.target as? NSObject)
         let action = try XCTUnwrap(item.action)
         _ = target.perform(action, with: item)

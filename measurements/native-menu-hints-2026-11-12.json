@@ -1,0 +1,347 @@
+{
+  "status": "passed",
+  "date": "2026-11-12",
+  "base_head": "31e8a1d7e9e3e0aae8d716f5ae9ffe5929129e91",
+  "source_sha256": "695fa009279ee5ebc1d3edb95ca921e4c03af4b994e559e14c92085eb7649a0c",
+  "source_files": {
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "7922dd1481a217e9a14a4b538ec464789c80517ca133f69740502d6ab5b829b7",
+    "Modules/Shell/Sources/App/SelectionMenuPresenter.swift": "98a7a12fb7c218e54b258da30117ec98419e8ffb9f37d454c4c8b71dfa20dc9d",
+    "Modules/Shell/Tests/CommandAvailabilityTests.swift": "091bd35f27b4d49b65acb8e0f4f728bd8ab8d5ed32c08e6c0802ecf6f2cce796",
+    "Modules/Shell/Tests/SelectionActionsTests.swift": "c1aabc282de5eb95b586ccbae0e8750e29f5aaf2ea0aaca4f0020f3c1dba6414",
+    "Modules/Shell/Tests/WorkspaceCommandFeedbackTests.swift": "b31603b87ca80915ac371927b52ba028a8dbf3e93c222579275ef9f01d26c08b"
+  },
+  "summary": {
+    "distinct_passed_tests": 27,
+    "shared_run_passed": 26,
+    "targeted_repeat_passed": 1,
+    "asan": true,
+    "release": false,
+    "full_matrix": false
+  },
+  "scope": [
+    "NSMenuItem.toolTip receives shared EditorCommand/WorkspaceCommand/SelectionActionCommand help",
+    "disabled reasons replace help temporarily; repeated validation and re-enabling preserve the base help",
+    "named Undo/Redo and world/player Save keep their actual owner",
+    "five selection target kinds at two window sizes; stale menu actions remain rejected",
+    "native text selectors and keyboard routing stay separate from scene commands",
+    "menu lifetime, preview/history and native tracking remain covered"
+  ],
+  "limits": [
+    "Offscreen/native property and dispatch acceptance; no claim of visible system tooltip appearance",
+    "No acceptance of deferred 0572 Terrain/clipboard/layout work or broad WorkspaceToolDockTests"
+  ],
+  "test_harness_correction": {
+    "failure": "The new standalone menu test crashed while sending actions through NSApp",
+    "change": "Explicitly obtain NSApplication.shared and send through that initialized instance",
+    "diagnostics": "CrashReporter rate-limited the detailed crash log; the exported attachment contained only that notice",
+    "repeat_reason": "Only the new test file changed; production files and 26 other accepted scenarios are unchanged",
+    "changed_files": [
+      "Modules/Shell/Tests/CommandAvailabilityTests.swift"
+    ]
+  },
+  "runs": [
+    {
+      "owner": "Structura dev runner",
+      "command": "test CommandAvailabilityTests WorkspaceCommandFeedbackTests SelectionActionsTests NativeEditorHistoryTests MainMenuTests/testMenusReleaseTheirSessionsAfterRebuildingEverySection --asan",
+      "status": "failed",
+      "pid": 15320,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T131622.687416Z-9b363f/debug-asan.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/MainMenuTests/testMenusReleaseTheirSessionsAfterRebuildingEverySection",
+            "-only-testing:StructuraTests/NativeEditorHistoryTests",
+            "-only-testing:StructuraTests/SelectionActionsTests",
+            "-only-testing:StructuraTests/WorkspaceCommandFeedbackTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261112T131622.687416Z-9b363f/tests.log",
+          "storage": {
+            "free_bytes": 212497444864,
+            "build_bytes": 17965969408,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 15332,
+          "seconds": 86.972,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 27,
+            "passedTests": 26,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 6,
+                "testIdentifierString": "CommandAvailabilityTests/testNativeMenuKeepsItsHintAndRestoresItAfterADisabledReason()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/CommandAvailabilityTests/testNativeMenuKeepsItsHintAndRestoresItAfterADisabledReason",
+                "testName": "testNativeMenuKeepsItsHintAndRestoresItAfterADisabledReason()"
+              }
+            ]
+          }
+        }
+      ],
+      "started_utc": "20261112T131622.687416Z",
+      "source_sha256": "a92b12592af5fbd8a7d094c994688a70f7c57ccae1902f333d14be73975e318e",
+      "directory": "<PROJECT>/build/dev/runs/20261112T131622.687416Z-9b363f",
+      "head": "31e8a1d7e9e3e0aae8d716f5ae9ffe5929129e91",
+      "sources_unchanged": true,
+      "seconds": 87.295,
+      "exit_code": 65
+    },
+    {
+      "owner": "Structura dev runner",
+      "command": "test CommandAvailabilityTests/testNativeMenuKeepsItsHintAndRestoresItAfterADisabledReason --asan",
+      "status": "passed",
+      "pid": 15547,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T131947.956082Z-524b68/debug-asan.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests/testNativeMenuKeepsItsHintAndRestoresItAfterADisabledReason",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261112T131947.956082Z-524b68/tests.log",
+          "storage": {
+            "free_bytes": 212166078464,
+            "build_bytes": 18043105280,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 15560,
+          "seconds": 8.173,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261112T131947.956082Z-524b68/debug-asan.xcresult"
+        }
+      ],
+      "started_utc": "20261112T131947.956082Z",
+      "source_sha256": "695fa009279ee5ebc1d3edb95ca921e4c03af4b994e559e14c92085eb7649a0c",
+      "directory": "<PROJECT>/build/dev/runs/20261112T131947.956082Z-524b68",
+      "head": "31e8a1d7e9e3e0aae8d716f5ae9ffe5929129e91",
+      "sources_unchanged": true,
+      "seconds": 8.5,
+      "exit_code": 0
+    }
+  ],
+  "initial_test_cases": [
+    {
+      "name": "testAFileOperationOnlyBlocksSaveAndKeepsThePreparedApplyAvailable()",
+      "nodeIdentifier": "CommandAvailabilityTests/testAFileOperationOnlyBlocksSaveAndKeepsThePreparedApplyAvailable()",
+      "result": "Passed",
+      "duration": "0.039s"
+    },
+    {
+      "name": "testBusyEditExplainsSaveAndKeepsCancelAvailable()",
+      "nodeIdentifier": "CommandAvailabilityTests/testBusyEditExplainsSaveAndKeepsCancelAvailable()",
+      "result": "Passed",
+      "duration": "0.0019s"
+    },
+    {
+      "name": "testInitialDisabledCommandsExplainTheMissingPrerequisite()",
+      "nodeIdentifier": "CommandAvailabilityTests/testInitialDisabledCommandsExplainTheMissingPrerequisite()",
+      "result": "Passed",
+      "duration": "0.0015s"
+    },
+    {
+      "name": "testNativeCommandsCannotEditWhileTheExitDecisionIsOpen()",
+      "nodeIdentifier": "CommandAvailabilityTests/testNativeCommandsCannotEditWhileTheExitDecisionIsOpen()",
+      "result": "Passed",
+      "duration": "11s"
+    },
+    {
+      "name": "testNativeMainCommandsExplainTheirMissingDocument()",
+      "nodeIdentifier": "CommandAvailabilityTests/testNativeMainCommandsExplainTheirMissingDocument()",
+      "result": "Passed",
+      "duration": "0.0035s"
+    },
+    {
+      "name": "testNativeMenuKeepsItsHintAndRestoresItAfterADisabledReason()",
+      "nodeIdentifier": "CommandAvailabilityTests/testNativeMenuKeepsItsHintAndRestoresItAfterADisabledReason()",
+      "result": "Failed"
+    },
+    {
+      "name": "testNativeMenusCannotReplaceAnOpenDialog()",
+      "nodeIdentifier": "CommandAvailabilityTests/testNativeMenusCannotReplaceAnOpenDialog()",
+      "result": "Passed",
+      "duration": "11s"
+    },
+    {
+      "name": "testNativeSaveReasonTracksAFileOperationAndClearsWhenItBecomesAvailable()",
+      "nodeIdentifier": "CommandAvailabilityTests/testNativeSaveReasonTracksAFileOperationAndClearsWhenItBecomesAvailable()",
+      "result": "Passed",
+      "duration": "13s"
+    },
+    {
+      "name": "testObjectFieldsMustBeAppliedBeforeSavingTheDocument()",
+      "nodeIdentifier": "CommandAvailabilityTests/testObjectFieldsMustBeAppliedBeforeSavingTheDocument()",
+      "result": "Passed",
+      "duration": "0.8s"
+    },
+    {
+      "name": "testRetainedActionsCannotChangeAPreviewAfterTheEditorRetires()",
+      "nodeIdentifier": "CommandAvailabilityTests/testRetainedActionsCannotChangeAPreviewAfterTheEditorRetires()",
+      "result": "Passed",
+      "duration": "0.0028s"
+    },
+    {
+      "name": "testMenusReleaseTheirSessionsAfterRebuildingEverySection()",
+      "nodeIdentifier": "MainMenuTests/testMenusReleaseTheirSessionsAfterRebuildingEverySection()",
+      "result": "Passed",
+      "duration": "0.0068s"
+    },
+    {
+      "name": "testControlTrackingFinishesWithoutADispatchedMouseUp()",
+      "nodeIdentifier": "NativeEditorHistoryTests/testControlTrackingFinishesWithoutADispatchedMouseUp()",
+      "result": "Passed",
+      "duration": "1s"
+    },
+    {
+      "name": "testEscapeBeforeReleaseRestoresTheSelectionAndCreatesNoExtraStep()",
+      "nodeIdentifier": "NativeEditorHistoryTests/testEscapeBeforeReleaseRestoresTheSelectionAndCreatesNoExtraStep()",
+      "result": "Passed",
+      "duration": "0.98s"
+    },
+    {
+      "name": "testFocusMenuAndUnmountFinishInputAndLateReleaseCannotAffectANewDocument()",
+      "nodeIdentifier": "NativeEditorHistoryTests/testFocusMenuAndUnmountFinishInputAndLateReleaseCannotAffectANewDocument()",
+      "result": "Passed",
+      "duration": "0.84s"
+    },
+    {
+      "name": "testNativeCoordinateFieldCommitsOnReturnAndDiscardsTabAndEscape()",
+      "nodeIdentifier": "NativeEditorHistoryTests/testNativeCoordinateFieldCommitsOnReturnAndDiscardsTabAndEscape()",
+      "result": "Passed",
+      "duration": "0.89s"
+    },
+    {
+      "name": "testNativeSelectionResizeTransformApplyAndHistoryKeepOneStepPerAction()",
+      "nodeIdentifier": "NativeEditorHistoryTests/testNativeSelectionResizeTransformApplyAndHistoryKeepOneStepPerAction()",
+      "result": "Passed",
+      "duration": "1s"
+    },
+    {
+      "name": "testNativeTildeAndReturnDoNotFlyOrApplyTheScenePreview()",
+      "nodeIdentifier": "NativeEditorHistoryTests/testNativeTildeAndReturnDoNotFlyOrApplyTheScenePreview()",
+      "result": "Passed",
+      "duration": "0.77s"
+    },
+    {
+      "name": "testReturnAndTabCommitNativeTextWithoutOtherWindowsSplittingItsHistory()",
+      "nodeIdentifier": "NativeEditorHistoryTests/testReturnAndTabCommitNativeTextWithoutOtherWindowsSplittingItsHistory()",
+      "result": "Passed",
+      "duration": "0.73s"
+    },
+    {
+      "name": "testAccessKeepsTheSelectedTargetAndRejectsTextModifiersRepeatsAndStaleClicks()",
+      "nodeIdentifier": "SelectionActionsTests/testAccessKeepsTheSelectedTargetAndRejectsTextModifiersRepeatsAndStaleClicks()",
+      "result": "Passed",
+      "duration": "0.68s"
+    },
+    {
+      "name": "testEachTargetUsesOneContextWithoutASidebarAndDoesNotChangeTheFixture()",
+      "nodeIdentifier": "SelectionActionsTests/testEachTargetUsesOneContextWithoutASidebarAndDoesNotChangeTheFixture()",
+      "result": "Passed",
+      "duration": "3s"
+    },
+    {
+      "name": "testEntityReturnCreatesOneMoveAndStaleInputCannotMoveAnotherEntity()",
+      "nodeIdentifier": "SelectionActionsTests/testEntityReturnCreatesOneMoveAndStaleInputCannotMoveAnotherEntity()",
+      "result": "Passed",
+      "duration": "1s"
+    },
+    {
+      "name": "testLayoutKeepsTheMenuAndButtonAccessibleAtEdgesAndAwayFromAvailableTargets()",
+      "nodeIdentifier": "SelectionActionsTests/testLayoutKeepsTheMenuAndButtonAccessibleAtEdgesAndAwayFromAvailableTargets()",
+      "result": "Passed",
+      "duration": "0.0013s"
+    },
+    {
+      "name": "testMenuStaysFixedAndClosingKeepsPreviewAndDocumentHistory()",
+      "nodeIdentifier": "SelectionActionsTests/testMenuStaysFixedAndClosingKeepsPreviewAndDocumentHistory()",
+      "result": "Passed",
+      "duration": "0.67s"
+    },
+    {
+      "name": "testNativeMenuRejectsClosedAndChangedTargetsBeforeInvokingCommands()",
+      "nodeIdentifier": "SelectionActionsTests/testNativeMenuRejectsClosedAndChangedTargetsBeforeInvokingCommands()",
+      "result": "Passed",
+      "duration": "0.66s"
+    },
+    {
+      "name": "testSaveNamesAndWritesOnlyTheVisibleOwnerWhileReviewKeepsAllDrafts()",
+      "nodeIdentifier": "WorkspaceCommandFeedbackTests/testSaveNamesAndWritesOnlyTheVisibleOwnerWhileReviewKeepsAllDrafts()",
+      "result": "Passed",
+      "duration": "0.72s"
+    },
+    {
+      "name": "testTabAndBackTabKeepFormInputAndSceneNavigationSeparate()",
+      "nodeIdentifier": "WorkspaceCommandFeedbackTests/testTabAndBackTabKeepFormInputAndSceneNavigationSeparate()",
+      "result": "Passed",
+      "duration": "0.68s"
+    },
+    {
+      "name": "testUndoRedoNamesFollowHistoryAndDoNotMoveTheCamera()",
+      "nodeIdentifier": "WorkspaceCommandFeedbackTests/testUndoRedoNamesFollowHistoryAndDoNotMoveTheCamera()",
+      "result": "Passed",
+      "duration": "1s"
+    }
+  ],
+  "cleanup": {
+    "failed_xcresult": "<PROJECT>/build/dev/runs/20261112T131622.687416Z-9b363f/debug-asan.xcresult",
+    "bytes": 69011447,
+    "compact_cases_extracted": true,
+    "removed": true
+  }
+}
