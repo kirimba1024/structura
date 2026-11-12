@@ -278,7 +278,6 @@ private struct SceneBackdropState: Equatable {
                 self.updateInput()
                 return event
             }
-            guard !event.modifierFlags.contains(.command) else { return event }
             let editingText = event.window?.firstResponder is NSTextView
             return self.handleWorkspaceKey(with: event, editingText: editingText) ? nil : event
         }
@@ -1050,10 +1049,12 @@ private struct SceneBackdropState: Equatable {
     }
 
     func handleWorkspaceKey(with event: NSEvent, editingText: Bool = false) -> Bool {
-        guard session.sheet == nil, !menuActive else { return false }
+        guard event.type == .keyDown, !editingText, session.sheet == nil, !menuActive,
+            event.modifierFlags.intersection([.command, .control, .option]).isEmpty
+        else { return false }
         switch event.keyCode {
         case ViewportKey.tab:
-            guard !editingText, session.acceptsSceneInput, event.modifierFlags.intersection([.shift, .control, .option, .command]).isEmpty else { return false }
+            guard session.acceptsSceneInput, !event.modifierFlags.contains(.shift) else { return false }
             if let responder = event.window?.firstResponder, responder !== self { return false }
             if !event.isARepeat {
                 session.toggleLook()
@@ -1062,28 +1063,25 @@ private struct SceneBackdropState: Equatable {
             return true
         case ViewportKey.escape:
             guard !event.isARepeat else { return true }
-            if editingText { return false }
             if cancelTransientInteraction() { return true }
             session.escapeWorkspace()
         case ViewportKey.map:
-            guard !editingText, session.editing != nil else { return false }
+            guard session.editing != nil else { return false }
             if !event.isARepeat { session.toggleMap() }
         case ViewportKey.palette:
-            guard !editingText, session.canChangeEditorMode else { return false }
+            guard session.canChangeEditorMode else { return false }
             if !event.isARepeat { session.openPalette() }
         case ViewportKey.individual:
-            guard !editingText, session.acceptsSceneInput,
-                event.modifierFlags.intersection([.shift, .control, .option, .command]).isEmpty
-            else { return false }
+            guard session.acceptsSceneInput, !event.modifierFlags.contains(.shift) else { return false }
             if !event.isARepeat { session.toggleSelectionActions() }
         case ViewportKey.structure:
-            guard !editingText, session.editing != nil else { return false }
+            guard session.editing != nil else { return false }
             if !event.isARepeat { WorkspaceCommand.structure.perform(in: session) }
         case ViewportKey.f:
-            guard session.maps.shown, !editingText else { return false }
+            guard session.maps.shown else { return false }
             if !event.isARepeat { session.maps.centerOnCamera() }
         case ViewportKey.console:
-            guard !session.maps.shown, event.modifierFlags.contains(.shift) else { return false }
+            guard session.acceptsSceneInput, event.modifierFlags.contains(.shift) else { return false }
             if !event.isARepeat { session.startLooking() }
         default: return false
         }

@@ -105,6 +105,7 @@ import XCTest
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
+        let initialSelection = editing.selectionModel.snapshot
         for (x, label) in [(1, "Fill near"), (1001, "Fill far")] {
             let area = BlockSelection(.init(x: x, y: 0, z: 0), .init(x: x, y: 0, z: 0))
             editing.select(area)
@@ -129,7 +130,16 @@ import XCTest
         EditorCommand.undo.perform(in: session)
         await editing.waitForAction()
         XCTAssertEqual(editing.selection?.lower.x, 1)
+        XCTAssertEqual(EditorCommand.undo.title(in: session), "Undo Select Selection")
+        XCTAssertEqual(EditorCommand.redo.title(in: session), "Redo Fill near")
+        EditorCommand.undo.perform(in: session)
+        await editing.waitForAction()
+        XCTAssertEqual(editing.selectionModel.snapshot, initialSelection)
         XCTAssertEqual(EditorCommand.undo.title(in: session), "Undo")
+        XCTAssertEqual(EditorCommand.redo.title(in: session), "Redo Select Selection")
+        EditorCommand.redo.perform(in: session)
+        await editing.waitForAction()
+        XCTAssertEqual(editing.selection?.lower.x, 1)
         XCTAssertEqual(EditorCommand.redo.title(in: session), "Redo Fill near")
         EditorCommand.redo.perform(in: session)
         await editing.waitForAction()

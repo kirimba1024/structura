@@ -1,0 +1,187 @@
+{
+  "date": "2026-11-12",
+  "status": "passed within recorded scope",
+  "base_commit": "2f5a739f36548b61de3b4936e7aedffd44088ecf",
+  "source_sha256": "f7b2b8223d7db74e4a06c2823e3d8cc18d000be15d9108b26fc7aed6f638918c",
+  "resources_before": {
+    "free_bytes": 214140846080,
+    "build_bytes": 18027352064,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "scope": [
+    "One workspace shortcut gate for keyDown, native text, modifiers, sheet and menu.",
+    "Shift+grave yields to native text and only enables Fly in an available scene.",
+    "The resource catalog leaves marked text keyboard input with the field editor."
+  ],
+  "limits": [
+    "Headless/offscreen native AppKit event delivery and marked text; no visible windows or hardware IME claimed.",
+    "Broad layout acceptance and the user-deferred 0572 UI block are not resumed."
+  ],
+  "initial_run": {
+    "command": "test WorkspaceKeyOwnershipTests NativeEditorHistoryTests ResourceBrowserKeyboardTests NavigationRegressionTests WorkspaceCommandFeedbackTests ToolNavigationOwnershipTests InteractionCorrectionsTests/testEscapeLeavesTheFieldThenPaintThenSelectionAndTabDoesNotLeaveAForm ToolGestureCancellationTests --asan",
+    "pid": 89057,
+    "status": "failed",
+    "source_sha256": "58ef6c7ddf631c7e32fea1a1e07b54ca06cbdedca8e4ecb2bf4c4536fef03b79",
+    "sources_unchanged": true,
+    "seconds": 62.002,
+    "directory": "<PROJECT>/build/dev/runs/20261112T075543.747059Z-e82b03",
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T075543.747059Z-e82b03/debug-asan.xcresult",
+          "-only-testing:StructuraTests/InteractionCorrectionsTests/testEscapeLeavesTheFieldThenPaintThenSelectionAndTabDoesNotLeaveAForm",
+          "-only-testing:StructuraTests/NativeEditorHistoryTests",
+          "-only-testing:StructuraTests/NavigationRegressionTests",
+          "-only-testing:StructuraTests/ResourceBrowserKeyboardTests",
+          "-only-testing:StructuraTests/ToolGestureCancellationTests",
+          "-only-testing:StructuraTests/ToolNavigationOwnershipTests",
+          "-only-testing:StructuraTests/WorkspaceCommandFeedbackTests",
+          "-only-testing:StructuraTests/WorkspaceKeyOwnershipTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261112T075543.747059Z-e82b03/tests.log",
+        "storage": {
+          "free_bytes": 214140510208,
+          "build_bytes": 18027614208,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 89072,
+        "seconds": 61.424,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 37,
+          "passedTests": 36,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertEqual failed: (\"Undo Select Selection\") is not equal to (\"Undo\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 34,
+              "testIdentifierString": "WorkspaceCommandFeedbackTests/testUndoRedoNamesFollowHistoryAndDoNotMoveTheCamera()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceCommandFeedbackTests/testUndoRedoNamesFollowHistoryAndDoNotMoveTheCamera",
+              "testName": "testUndoRedoNamesFollowHistoryAndDoNotMoveTheCamera()"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "test_only_refinement": {
+    "reason": "Decision 0446 explicitly includes selection in the common history. After both data edits are undone, the test must still name and undo/redo the remaining selection step. Production behavior is unchanged. The native text regression also now asserts that its Move preview is prepared and applicable before typing.",
+    "changed_files_only": [
+      "Modules/Shell/Tests/WorkspaceCommandFeedbackTests.swift",
+      "Modules/Shell/Tests/NativeEditorHistoryTests.swift"
+    ],
+    "repeat_only": [
+      "WorkspaceCommandFeedbackTests/testUndoRedoNamesFollowHistoryAndDoNotMoveTheCamera",
+      "NativeEditorHistoryTests/testNativeTildeAndReturnDoNotFlyOrApplyTheScenePreview"
+    ],
+    "source_difference_verified": [
+      "Modules/Shell/Tests/NativeEditorHistoryTests.swift",
+      "Modules/Shell/Tests/WorkspaceCommandFeedbackTests.swift"
+    ]
+  },
+  "resources_before_refinement": {
+    "free_bytes": 213880201216,
+    "build_bytes": 18105425920,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "final_refined_tests": {
+    "command": "test WorkspaceCommandFeedbackTests/testUndoRedoNamesFollowHistoryAndDoNotMoveTheCamera NativeEditorHistoryTests/testNativeTildeAndReturnDoNotFlyOrApplyTheScenePreview --asan",
+    "pid": 89308,
+    "status": "passed",
+    "source_sha256": "f7b2b8223d7db74e4a06c2823e3d8cc18d000be15d9108b26fc7aed6f638918c",
+    "sources_unchanged": true,
+    "seconds": 27.92,
+    "directory": "<PROJECT>/build/dev/runs/20261112T080155.729493Z-e0fd22",
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T080155.729493Z-e0fd22/debug-asan.xcresult",
+          "-only-testing:StructuraTests/NativeEditorHistoryTests/testNativeTildeAndReturnDoNotFlyOrApplyTheScenePreview",
+          "-only-testing:StructuraTests/WorkspaceCommandFeedbackTests/testUndoRedoNamesFollowHistoryAndDoNotMoveTheCamera",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261112T080155.729493Z-e0fd22/tests.log",
+        "storage": {
+          "free_bytes": 213879906304,
+          "build_bytes": 18105688064,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 89323,
+        "seconds": 27.6,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 2,
+          "passedTests": 2,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261112T080155.729493Z-e0fd22/debug-asan.xcresult"
+      }
+    ]
+  },
+  "unique_passed_tests": 37,
+  "unchanged_cases_not_repeated": 35,
+  "unrelated_ui_overlay_sha256": {
+    "Modules/Features/Editing/Composition/ClipboardPanel.swift": "56c2d609ae1b0157deca9625879908c8b3d24dec85638d11366ddc6c8c646de5",
+    "Modules/Features/Editing/Composition/PlacementSettings.swift": "ff4a9133b6a25b6e9225140ed1163b5aea17cb1d6a95e392e79b6c53971e1dd0",
+    "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "168fcc7ca9f1b76fef18d75ad3fb2c13cc58be3b89c4d24b6c429db28621a768",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "26f2c9650223d240f2884538701eeb83358a072a604b9fe2cb3d46627a1ad060",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "6831213acf49c22ed2bc02a3659d12fcf89d68f5f662afa1d79a3298cb2c0a6f"
+  },
+  "resources_after": {
+    "free_bytes": 213811200000,
+    "build_bytes": 18029113344,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  }
+}

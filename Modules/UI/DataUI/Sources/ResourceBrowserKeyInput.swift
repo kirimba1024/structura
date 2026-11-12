@@ -37,7 +37,10 @@ struct ResourceBrowserKeyInput: NSViewRepresentable {
             return handle?(event) == true
         }
         guard event.type == .keyDown, var target = window.firstResponder as? NSView else { return false }
-        if let editor = target as? NSTextView, let field = editor.delegate as? NSView { target = field }
+        if let editor = target as? NSTextView {
+            guard !editor.hasMarkedText() else { return false }
+            if let field = editor.delegate as? NSView { target = field }
+        }
         guard target.window === window else { return false }
         let rect = convert(target.bounds, from: target)
         guard bounds.contains(CGPoint(x: rect.midX, y: rect.midY)) else { return false }

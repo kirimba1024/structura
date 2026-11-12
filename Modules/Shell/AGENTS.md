@@ -5,6 +5,7 @@ EditorCommand владеет разрешением и причиной отка
 WorkspaceCommandContext различает документ и read-only Jigsaw; общий EditorCommand и WorkspaceCommand отвергают правки просмотра, включая старые меню. Jigsaw не имеет адресата Save.
 DocumentRole задаётся при создании DocumentSession и неизменен: document, isolate или jigsaw с полными метаданными сцены; признаки вычисляются из него.
 WorkspaceDestination хранит экран; PointerTool принадлежит EditingBrushModel. Shell и History используют choosePointerTool/restorePointerTool у EditingSession; навигация помнит возврат. Другой инструмент из Fly отменяет Preview, тот же сохраняет; поколения отклоняют поздний ввод.
+MetalViewport.handleWorkspaceKey допускает только keyDown вне native text, без Command/Control/Option; Shift+grave включает Fly лишь при доступном вводе сцены. Монитор и прямой ввод используют одно правило.
 WorkspaceFiles владеет выбором пути Import/Export и возвращает URL; файловые операции остаются в Editing.
 Paint-каталог проверяет шаблон по выбранным материалам; смена редактора, навигации или владельца ресурсов отклоняет запоздалый результат и ошибку.
 Compass использует toggle у FlightCamera.align: повтор по уже выровненной оси меняет сторону по текущему forward; обычный align остаётся идемпотентным.

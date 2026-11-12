@@ -6,6 +6,36 @@ import XCTest
 @testable import DataUI
 
 @MainActor final class ResourceBrowserKeyboardTests: XCTestCase {
+    func testMarkedNativeSearchTextKeepsReturnEscapeSpaceAndArrowsUntilCompositionFinishes() async throws {
+        let browser = makeBrowser()
+        browser.search = "Player"
+        await browser.update()
+        var chosen: [String] = []
+        var closes = 0
+        let host = CatalogKeyboardHost(ResourceBrowser(browser: browser, selected: "", onClose: { closes += 1 }) { chosen.append($0.identifier) })
+        defer { host.close() }
+        try await host.focusSearch()
+        let editor = try XCTUnwrap(try host.searchField().currentEditor() as? NSTextView)
+        editor.setMarkedText("ぷ", selectedRange: .init(location: 1, length: 0), replacementRange: .init(location: 6, length: 0))
+        XCTAssertTrue(editor.hasMarkedText())
+        let input = try host.keyInput()
+        let keys: [(String, UInt16)] = [
+            ("\r", 36), ("\u{3}", 76), ("\u{1b}", 53), (" ", 49),
+            ("\u{f702}", 123), ("\u{f703}", 124), ("\u{f701}", 125), ("\u{f700}", 126),
+        ]
+        for (text, code) in keys {
+            XCTAssertFalse(input.route(try host.event(text, code: code)))
+            XCTAssertTrue(editor.hasMarkedText())
+        }
+        XCTAssertTrue(chosen.isEmpty)
+        XCTAssertEqual(closes, 0)
+        editor.unmarkText()
+        XCTAssertFalse(editor.hasMarkedText())
+        XCTAssertTrue(input.route(try host.event("\u{1b}", code: 53)))
+        XCTAssertEqual(closes, 1)
+        XCTAssertFalse(host.window.isVisible)
+    }
+
     func testSearchKeepsTextArrowsAndReturnChoosesTheFocusedResource() async throws {
         let browser = makeBrowser()
         browser.search = "Player"

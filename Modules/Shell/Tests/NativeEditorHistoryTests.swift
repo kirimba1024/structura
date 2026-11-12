@@ -13,6 +13,40 @@ import simd
 @testable import Shell
 
 @MainActor final class NativeEditorHistoryTests: XCTestCase {
+    func testNativeTildeAndReturnDoNotFlyOrApplyTheScenePreview() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let input = HeadlessHistoryInput(session: session)
+        defer { input.close() }
+        await input.settle()
+        editing.choose(.init(x: 5, y: 1, z: 5), extending: false)
+        editing.blockTransform.move(.init(x: 8, y: 1, z: 5), in: editing)
+        await editing.blockTransform.waitUntilIdle()
+        await editing.previewWork.wait()
+        XCTAssertNotNil(editing.preview)
+        XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
+        let preview = editing.previewHistoryState
+        let original = await editing.document.snapshot().stateDigest
+        let text = NSTextView(frame: .init(x: 20, y: 20, width: 200, height: 80))
+        text.isRichText = false
+        input.root.addSubview(text)
+        XCTAssertTrue(input.window.makeFirstResponder(text))
+        try input.key("~", code: ViewportKey.console, modifiers: .shift)
+        try input.key("\r", code: ViewportKey.enter)
+        XCTAssertEqual(text.string, "~\n")
+        XCTAssertTrue(input.window.firstResponder === text)
+        XCTAssertFalse(session.input.prefersLook)
+        XCTAssertEqual(editing.previewHistoryState, preview)
+        let unchanged = await editing.document.snapshot().stateDigest
+        XCTAssertEqual(unchanged, original)
+        XCTAssertFalse(editing.statusModel.isDirty)
+        XCTAssertFalse(input.window.isVisible)
+        await session.shutdown()
+    }
+
     func testNativeSelectionResizeTransformApplyAndHistoryKeepOneStepPerAction() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -434,15 +468,15 @@ import simd
                 context: nil, eventNumber: eventNumber, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1))
     }
 
-    func key(_ text: String, code: UInt16) throws {
-        try keyEvent(.keyDown, text: text, code: code)
-        try keyEvent(.keyUp, text: text, code: code)
+    func key(_ text: String, code: UInt16, modifiers: NSEvent.ModifierFlags = []) throws {
+        try keyEvent(.keyDown, text: text, code: code, modifiers: modifiers)
+        try keyEvent(.keyUp, text: text, code: code, modifiers: modifiers)
     }
 
-    func keyEvent(_ type: NSEvent.EventType, text: String, code: UInt16) throws {
+    func keyEvent(_ type: NSEvent.EventType, text: String, code: UInt16, modifiers: NSEvent.ModifierFlags = []) throws {
         let event = try XCTUnwrap(
             NSEvent.keyEvent(
-                with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                with: type, location: .zero, modifierFlags: modifiers, timestamp: ProcessInfo.processInfo.systemUptime,
                 windowNumber: window.windowNumber, context: nil, characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: code))
         send(event)
     }
