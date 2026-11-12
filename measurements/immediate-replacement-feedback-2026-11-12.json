@@ -1,0 +1,299 @@
+{
+  "status": "passed",
+  "date": "2026-11-12",
+  "base_head": "e5720aaabcd9ced11be13cded818da683b783d86",
+  "source_sha256": "8a923efa051597fb9e05f7c42d9285b406968de55e52447382a0de04ffa4e3bf",
+  "source_files": {
+    "Modules/Features/Editing/AGENTS.md": "dad3502332450ac3b6af8f23edc4e9fdb823269939ce23ee4afab7fae05c60a3",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "4301dd07111cf3a45fa8013ad7cba7794690ab148849d51b12f9f553750f37f1",
+    "Modules/Features/Editing/Sources/EditingMaterialModel.swift": "7ff390f3179b7c835b29c109650cb8f98a00118ca5a6cd21a2ccf493374697da",
+    "Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift": "60352efaa41d26150969df42d84fc3fd35474efd7d5ef2a81392f5818f90e00d",
+    "Modules/Shell/Tests/ImmediateReplacementFeedbackTests.swift": "aa735ca2d05ad27be9823b169834beadddc1ac4870cdb675d3f0ce652301fda4"
+  },
+  "summary": {
+    "passed_tests": 21,
+    "asan": true,
+    "release": false,
+    "full_matrix": false,
+    "initial_passed": 19,
+    "initial_failed": 2,
+    "retried_tests": 2,
+    "retry_passed": 2
+  },
+  "scope": [
+    "Immediate Replace displays preparation, accepted in-memory result, neutral no-change, cancellation and failure in the current form",
+    "No-match and same-material cases make no content history entry; parameter changes do not automatically repeat Immediate Replace",
+    "Exact inputs, selection and revision own the result; changing parameters or target hides old feedback and rejects late publication",
+    "An already accepted edit keeps its history after input changes; the next explicit command creates its own content edit",
+    "Cancelled work remains neutral and adds no Issue; current refusal remains visible and unrelated edit failures do not become Replace feedback",
+    "Offscreen form keeps Replace fixed across preparation, cancellation and acceptance; source file stays unchanged and delayed acceptance never requests scene focus",
+    "Preview freshness, replacement history, common apply mode, Save ownership and explicit disk write remain covered by the selected existing tests"
+  ],
+  "verification_composition": {
+    "initial_run_status": "failed",
+    "reason_for_retry": "Two new scenarios incorrectly counted the combined editor History (including Select and settings) as content edits. Assertions now read WorldDocument.history; only the new test file changed.",
+    "changed_files_between_runs": [
+      "Modules/Shell/Tests/ImmediateReplacementFeedbackTests.swift"
+    ],
+    "production_sources_changed_between_runs": false,
+    "retained_passed_tests": 19,
+    "retried_cases": [
+      "ImmediateReplacementFeedbackTests/testDelayedAcceptanceCannotPublishAResultForNewParametersOrTakeSceneFocus()",
+      "ImmediateReplacementFeedbackTests/testEmptyResultsAreNeutralAndChangingParametersRequiresAnotherReplace()"
+    ]
+  },
+  "runs": [
+    {
+      "status": "failed",
+      "command": "test ImmediateReplacementFeedbackTests ReplacementFormWorkflowTests ReplaceSelectionTests GlobalApplyModeTests EditorSaveFeedbackTests --asan",
+      "pid": 41680,
+      "head": "e5720aaabcd9ced11be13cded818da683b783d86",
+      "seconds": 103.718,
+      "source_sha256": "3c79d844eea0c33d63ef78f33265cd7a5ae6eadbfad52c75f46558679c6b0bd7",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261112T192132.079999Z-1202ee",
+      "tests": {
+        "result": "Failed",
+        "totalTestCount": 21,
+        "passedTests": 19,
+        "failedTests": 2,
+        "skippedTests": 0,
+        "testFailures": [
+          {
+            "failureText": "XCTAssertEqual failed: (\"2\") is not equal to (\"1\")",
+            "targetName": "StructuraTests",
+            "testIdentifier": 8,
+            "testIdentifierString": "ImmediateReplacementFeedbackTests/testDelayedAcceptanceCannotPublishAResultForNewParametersOrTakeSceneFocus()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ImmediateReplacementFeedbackTests/testDelayedAcceptanceCannotPublishAResultForNewParametersOrTakeSceneFocus",
+            "testName": "testDelayedAcceptanceCannotPublishAResultForNewParametersOrTakeSceneFocus()"
+          },
+          {
+            "failureText": "XCTAssertTrue failed",
+            "targetName": "StructuraTests",
+            "testIdentifier": 9,
+            "testIdentifierString": "ImmediateReplacementFeedbackTests/testEmptyResultsAreNeutralAndChangingParametersRequiresAnotherReplace()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ImmediateReplacementFeedbackTests/testEmptyResultsAreNeutralAndChangingParametersRequiresAnotherReplace",
+            "testName": "testEmptyResultsAreNeutralAndChangingParametersRequiresAnotherReplace()"
+          }
+        ]
+      },
+      "cases": [
+        {
+          "name": "EditorSaveFeedbackTests/testNewIsolateAndUnappliedObjectInputAreVisibleWithoutChangingTheSource()",
+          "result": "Passed"
+        },
+        {
+          "name": "EditorSaveFeedbackTests/testPlayerFeedbackDoesNotBorrowDocumentSaveProgressOrWarning()",
+          "result": "Passed"
+        },
+        {
+          "name": "EditorSaveFeedbackTests/testPreviewAndAcceptedChangesKeepDistinctFeedbackUntilSaveAndHistory()",
+          "result": "Passed"
+        },
+        {
+          "name": "GlobalApplyModeTests/testFillAndObjectDataRespectTheSameGlobalMode()",
+          "result": "Passed"
+        },
+        {
+          "name": "GlobalApplyModeTests/testModePersistsAcrossToolsDocumentsAndReopeningStructures()",
+          "result": "Passed"
+        },
+        {
+          "name": "GlobalApplyModeTests/testPendingPreviewInAnotherRoomCannotBeHiddenByGlobalMode()",
+          "result": "Passed"
+        },
+        {
+          "name": "GlobalApplyModeTests/testPreviewApplyAndImmediateRemainInMemoryUntilExplicitSave()",
+          "result": "Passed"
+        },
+        {
+          "name": "ImmediateReplacementFeedbackTests/testDelayedAcceptanceCannotPublishAResultForNewParametersOrTakeSceneFocus()",
+          "result": "Failed"
+        },
+        {
+          "name": "ImmediateReplacementFeedbackTests/testEmptyResultsAreNeutralAndChangingParametersRequiresAnotherReplace()",
+          "result": "Failed"
+        },
+        {
+          "name": "ImmediateReplacementFeedbackTests/testFormShowsPreparationCancellationAndAcceptanceWithoutMovingReplaceOrWritingTheSource()",
+          "result": "Passed"
+        },
+        {
+          "name": "ImmediateReplacementFeedbackTests/testInvalidInputKeepsItsFailureOnlyUntilCorrectedAndUnrelatedErrorsDoNotBecomeReplacementResults()",
+          "result": "Passed"
+        },
+        {
+          "name": "ReplaceSelectionTests/testAllAndAirUseTheSharedPreviewImmediateAndSingleUndoWithoutWritingTheSource()",
+          "result": "Passed"
+        },
+        {
+          "name": "ReplaceSelectionTests/testConcreteSourceReplacesOnlyMatchingBlocksAndInvalidTargetIsAtomic()",
+          "result": "Passed"
+        },
+        {
+          "name": "ReplaceSelectionTests/testReplacementConditionsAndMixturesDoNotLeakIntoPaintAndBothToolsKeepTheirSettings()",
+          "result": "Passed"
+        },
+        {
+          "name": "ReplaceSelectionTests/testReplacementKeepsViewportSelectionTabAndFormFocusInTheSameSelectRoute()",
+          "result": "Passed"
+        },
+        {
+          "name": "ReplacementFormWorkflowTests/testChangedParametersRejectTheOldPreviewAndCommitOneUndoWithoutSavingTheSource()",
+          "result": "Passed"
+        },
+        {
+          "name": "ReplacementFormWorkflowTests/testImmediateParametersRequireAnotherExplicitCommandAndSourceChoiceKeepsIndependentPaint()",
+          "result": "Passed"
+        },
+        {
+          "name": "ReplacementFormWorkflowTests/testInvalidConditionsCanBeCorrectedAndCancelKeepsSettingsWithoutRestarting()",
+          "result": "Passed"
+        },
+        {
+          "name": "ReplacementFormWorkflowTests/testNoMatchAndSameMaterialStayNeutralUntilParametersProduceAChange()",
+          "result": "Passed"
+        },
+        {
+          "name": "ReplacementFormWorkflowTests/testPreviewHistoryRestoresReplacementOwnershipButCannotApplyDifferentInputs()",
+          "result": "Passed"
+        },
+        {
+          "name": "ReplacementFormWorkflowTests/testUnchangedFillHasNoResultWithAndWithoutTextures()",
+          "result": "Passed"
+        }
+      ],
+      "failure_locations": [
+        {
+          "case": "testDelayedAcceptanceCannotPublishAResultForNewParametersOrTakeSceneFocus",
+          "text": "XCTAssertEqual failed: (\"2\") is not equal to (\"1\")",
+          "location": {
+            "filePath": "<PROJECT>/Modules/Shell/Tests/ImmediateReplacementFeedbackTests.swift",
+            "lineNumber": 94
+          }
+        },
+        {
+          "case": "testDelayedAcceptanceCannotPublishAResultForNewParametersOrTakeSceneFocus",
+          "text": "XCTAssertEqual failed: (\"3\") is not equal to (\"2\")",
+          "location": {
+            "filePath": "<PROJECT>/Modules/Shell/Tests/ImmediateReplacementFeedbackTests.swift",
+            "lineNumber": 100
+          }
+        },
+        {
+          "case": "testEmptyResultsAreNeutralAndChangingParametersRequiresAnotherReplace",
+          "text": "XCTAssertTrue failed",
+          "location": {
+            "filePath": "<PROJECT>/Modules/Shell/Tests/ImmediateReplacementFeedbackTests.swift",
+            "lineNumber": 33
+          }
+        },
+        {
+          "case": "testEmptyResultsAreNeutralAndChangingParametersRequiresAnotherReplace",
+          "text": "XCTAssertTrue failed",
+          "location": {
+            "filePath": "<PROJECT>/Modules/Shell/Tests/ImmediateReplacementFeedbackTests.swift",
+            "lineNumber": 39
+          }
+        },
+        {
+          "case": "testEmptyResultsAreNeutralAndChangingParametersRequiresAnotherReplace",
+          "text": "XCTAssertEqual failed: (\"3\") is not equal to (\"1\")",
+          "location": {
+            "filePath": "<PROJECT>/Modules/Shell/Tests/ImmediateReplacementFeedbackTests.swift",
+            "lineNumber": 44
+          }
+        },
+        {
+          "case": "testEmptyResultsAreNeutralAndChangingParametersRequiresAnotherReplace",
+          "text": "XCTAssertTrue failed",
+          "location": {
+            "filePath": "<PROJECT>/Modules/Shell/Tests/ImmediateReplacementFeedbackTests.swift",
+            "lineNumber": 33
+          }
+        },
+        {
+          "case": "testEmptyResultsAreNeutralAndChangingParametersRequiresAnotherReplace",
+          "text": "XCTAssertTrue failed",
+          "location": {
+            "filePath": "<PROJECT>/Modules/Shell/Tests/ImmediateReplacementFeedbackTests.swift",
+            "lineNumber": 39
+          }
+        },
+        {
+          "case": "testEmptyResultsAreNeutralAndChangingParametersRequiresAnotherReplace",
+          "text": "XCTAssertEqual failed: (\"3\") is not equal to (\"1\")",
+          "location": {
+            "filePath": "<PROJECT>/Modules/Shell/Tests/ImmediateReplacementFeedbackTests.swift",
+            "lineNumber": 44
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test ImmediateReplacementFeedbackTests/testDelayedAcceptanceCannotPublishAResultForNewParametersOrTakeSceneFocus ImmediateReplacementFeedbackTests/testEmptyResultsAreNeutralAndChangingParametersRequiresAnotherReplace --asan",
+      "pid": 42171,
+      "head": "e5720aaabcd9ced11be13cded818da683b783d86",
+      "seconds": 22.38,
+      "source_sha256": "8a923efa051597fb9e05f7c42d9285b406968de55e52447382a0de04ffa4e3bf",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261112T192411.612896Z-9de48b",
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 2,
+        "passedTests": 2,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "cases": [
+        {
+          "name": "ImmediateReplacementFeedbackTests/testDelayedAcceptanceCannotPublishAResultForNewParametersOrTakeSceneFocus()",
+          "result": "Passed"
+        },
+        {
+          "name": "ImmediateReplacementFeedbackTests/testEmptyResultsAreNeutralAndChangingParametersRequiresAnotherReplace()",
+          "result": "Passed"
+        }
+      ]
+    }
+  ],
+  "accepted_cases": [
+    "EditorSaveFeedbackTests/testNewIsolateAndUnappliedObjectInputAreVisibleWithoutChangingTheSource()",
+    "EditorSaveFeedbackTests/testPlayerFeedbackDoesNotBorrowDocumentSaveProgressOrWarning()",
+    "EditorSaveFeedbackTests/testPreviewAndAcceptedChangesKeepDistinctFeedbackUntilSaveAndHistory()",
+    "GlobalApplyModeTests/testFillAndObjectDataRespectTheSameGlobalMode()",
+    "GlobalApplyModeTests/testModePersistsAcrossToolsDocumentsAndReopeningStructures()",
+    "GlobalApplyModeTests/testPendingPreviewInAnotherRoomCannotBeHiddenByGlobalMode()",
+    "GlobalApplyModeTests/testPreviewApplyAndImmediateRemainInMemoryUntilExplicitSave()",
+    "ImmediateReplacementFeedbackTests/testDelayedAcceptanceCannotPublishAResultForNewParametersOrTakeSceneFocus()",
+    "ImmediateReplacementFeedbackTests/testEmptyResultsAreNeutralAndChangingParametersRequiresAnotherReplace()",
+    "ImmediateReplacementFeedbackTests/testFormShowsPreparationCancellationAndAcceptanceWithoutMovingReplaceOrWritingTheSource()",
+    "ImmediateReplacementFeedbackTests/testInvalidInputKeepsItsFailureOnlyUntilCorrectedAndUnrelatedErrorsDoNotBecomeReplacementResults()",
+    "ReplaceSelectionTests/testAllAndAirUseTheSharedPreviewImmediateAndSingleUndoWithoutWritingTheSource()",
+    "ReplaceSelectionTests/testConcreteSourceReplacesOnlyMatchingBlocksAndInvalidTargetIsAtomic()",
+    "ReplaceSelectionTests/testReplacementConditionsAndMixturesDoNotLeakIntoPaintAndBothToolsKeepTheirSettings()",
+    "ReplaceSelectionTests/testReplacementKeepsViewportSelectionTabAndFormFocusInTheSameSelectRoute()",
+    "ReplacementFormWorkflowTests/testChangedParametersRejectTheOldPreviewAndCommitOneUndoWithoutSavingTheSource()",
+    "ReplacementFormWorkflowTests/testImmediateParametersRequireAnotherExplicitCommandAndSourceChoiceKeepsIndependentPaint()",
+    "ReplacementFormWorkflowTests/testInvalidConditionsCanBeCorrectedAndCancelKeepsSettingsWithoutRestarting()",
+    "ReplacementFormWorkflowTests/testNoMatchAndSameMaterialStayNeutralUntilParametersProduceAChange()",
+    "ReplacementFormWorkflowTests/testPreviewHistoryRestoresReplacementOwnershipButCannotApplyDifferentInputs()",
+    "ReplacementFormWorkflowTests/testUnchangedFillHasNoResultWithAndWithoutTextures()"
+  ],
+  "ux11_00_state_acceptance": {
+    "ready_for_gesture": "Enabled explicit Replace and preserved parameters after empty/cancelled result; Immediate parameter changes do not submit work",
+    "preparing": "Current Immediate feedback and existing Preview preparation/updating presentation",
+    "preview": "Existing Preview/Apply ownership and empty preview tests; 0588 and 0593",
+    "accepted_in_memory": "Current accepted feedback plus common Preview/Immediate tests",
+    "unsaved": "0597 Save-owner feedback and EditorSaveFeedbackTests in this run",
+    "empty_or_refused": "Neutral no-change/cancellation, current failure, explicit correction and Issues",
+    "background_completion": "Held computation rejects feedback for newer parameters and does not call scene focus"
+  },
+  "limits": [
+    "Closes the operation-state checkbox of UX11-00 together with previously accepted 0588/0592/0593/0597; remaining UI layout work stays open",
+    "0572 and the broad WorkspaceToolDock/Terrain layout tests remain deferred by the user",
+    "No visible window, physical input, Release, full matrix, downloads or installation; world A is untouched"
+  ]
+}

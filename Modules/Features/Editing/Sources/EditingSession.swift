@@ -46,6 +46,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     package var selectedEntity: WorldEntity? { selectionModel.selected.entity }
     private var previewProposal: EditProposal?
     private var replacementContext: ReplacementContext?
+    private var replacementFeedback: ReplacementFeedback?
     package var preview: EditProposal? { previewProposal }
     package var virtualStructure: VirtualStructure?
     package var entityShapes: EntityShapeCache?
@@ -489,9 +490,13 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     }
 
     package func proposeReplacement() {
-        guard !busy, !fileBusy, virtualStructure == nil, let target = selectionRequest, preview == nil || isReplacementPreview else { return }
+        guard !retired, !busy, !fileBusy, !brushModel.strokeActive, selectedEntity == nil, virtualStructure == nil, let target = selectionRequest,
+            preview == nil || isReplacementPreview
+        else { return }
         let input = replacementInput
         let revision = documentRevision
+        replacementFeedback =
+            brushModel.applyImmediately ? ReplacementFeedback(input: input, target: target, revision: revision, state: .preparing) : nil
         if preview != nil { replacePreview(nil, accepting: nil) }
         propose(
             erase: false, replace: !materialModel.replaceAll,
@@ -499,6 +504,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
             material: materialModel.replacement.editInput)
         replacementContext = ReplacementContext(
             input: input, target: target, revision: revision, preview: preview == nil ? nil : previewHistoryID, updatesPreview: !brushModel.applyImmediately)
+        if !busy, let error = statusModel.actionError { replacementFeedback?.state = .failure(error) }
     }
 
     package var replacementInput: ReplacementInput {
@@ -509,9 +515,23 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
 
     package var isReplacementPreview: Bool { preview != nil && replacementContext?.preview == previewHistoryID }
 
-    package var replacementFailure: String? { replacementContext == nil ? nil : statusModel.actionError }
+    package var replacementFailure: String? {
+        guard let context = replacementContext, context.updatesPreview, context.input == replacementInput,
+            context.target == selectionRequest, context.revision == documentRevision
+        else { return nil }
+        return statusModel.actionError
+    }
+
+    package var replacementResult: ReplacementFeedback? {
+        guard !retired, brushModel.applyImmediately, let result = replacementFeedback,
+            result.input == replacementInput, result.target == selectionRequest,
+            result.state == .preparing || result.revision == documentRevision
+        else { return nil }
+        return result
+    }
 
     package func refreshReplacement() {
+        if replacementFeedback != nil, replacementResult == nil { replacementFeedback = nil }
         guard let context = replacementContext else { return }
         guard context.target == selectionRequest, context.revision == documentRevision else {
             if isReplacementPreview { replacePreview(nil, accepting: nil) }
@@ -520,6 +540,18 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         }
         guard context.updatesPreview, context.input != replacementInput else { return }
         proposeReplacement()
+    }
+
+    private func finishReplacement(_ request: ReplacementFeedback?, state: ReplacementFeedback.State) {
+        guard let request, replacementFeedback?.id == request.id else { return }
+        guard request.input == replacementInput, request.target == selectionRequest else {
+            replacementFeedback = nil
+            return
+        }
+        var result = request
+        result.revision = documentRevision
+        result.state = state
+        replacementFeedback = result
     }
 
     package func chooseReplacementSource(_ identifier: String) {
@@ -1253,6 +1285,8 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         _ work: @escaping @Sendable (WorldDocument, UUID) async throws -> DocumentChange
     ) {
         guard !busy else { return }
+        let replacement = replacementFeedback?.state == .preparing ? replacementFeedback : nil
+        if replacement == nil { replacementFeedback = nil }
         interactionHistory?.flush()
         let clipboardGeneration = clipboardTicket
         let paintContent = placement.contentID
@@ -1311,6 +1345,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
                     clipboardTicket == clipboardGeneration && placement.contentID == paintContent && paintClipboard != nil
                         && brushModel.pointerTool == .paint && !usesTerrainBrush ? retained : nil
                 replacePreview(followup, accepting: pendingNBTDraft)
+                finishReplacement(replacement, state: change.affected.isEmpty ? .unchanged : .accepted(entry?.summary ?? change.label))
                 if change.changedBlocks > 0 {
                     let retained = editHistory.recordSelection(before: selectionBefore, after: selectionModel.snapshot) { [weak self] snapshot in
                         self?.selectionModel.restore(snapshot)
@@ -1342,6 +1377,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
                         details: ["operation_id": operations.diagnosticID ?? "", "error": error.localizedDescription, "selection": region])
                 }
                 await refreshStatus()
+                finishReplacement(replacement, state: error is CancellationError ? .cancelled : .failure(error.localizedDescription))
             }
         }
         if gestureQueue.pending { drainBrushGestures() }

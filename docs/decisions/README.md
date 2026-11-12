@@ -592,3 +592,4 @@
 | 0595 | [Точная граница среза и числа у параметров вида](0595-exact-cutaway-and-view-parameter-readouts.md) | принято для точного Cutaway и readout вида; 15 ASan-тестов, 12.11.2026. |
 | 0596 | [Владельцы параметров и одна ширина кисти](0596-document-parameters-and-one-brush-width.md) | принято для владельцев параметров UX11-00; 28 ASan-тестов, 12.11.2026. |
 | 0597 | [Несохранённое видно у текущего адресата Save](0597-visible-unsaved-state-follows-save-owner.md) | — |
+| 0598 | [Immediate Replace показывает результат текущего запроса](0598-immediate-replacement-keeps-current-result.md) | — |

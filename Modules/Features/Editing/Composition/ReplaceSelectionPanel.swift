@@ -90,10 +90,13 @@ struct ReplaceSelectionPanel: View {
                                     title: "Destination block expression",
                                     detail: "Exact block ID and optional properties. A material mixture uses its own rows."))
                     }
-                    if editing.isReplacementPreview {
+                    if let result = editing.replacementResult {
+                        PanelNote(result.message).foregroundStyle(result.isFailure ? .red : Appearance.ink)
+                            .hoverHint("Replacement result\n" + result.message)
+                    } else if editing.isReplacementPreview {
                         PanelNote(editing.previewDetail).foregroundStyle(editing.previewFailure == nil ? Appearance.ink : .red)
                     }
-                    if let failure = editing.replacementFailure {
+                    if editing.replacementResult == nil, let failure = editing.replacementFailure {
                         PanelNote(failure).foregroundStyle(.red)
                     }
                 }.padding(Appearance.panelPadding)
@@ -168,6 +171,7 @@ struct ReplaceSelectionPanel: View {
 
     private var unavailable: String? {
         if editing.busy || editing.fileBusy { return "Wait for the current operation to finish" }
+        if editing.brushModel.strokeActive { return "Finish or cancel the brush stroke first" }
         if editing.preview != nil && !editing.isReplacementPreview { return "Apply or cancel the current preview first" }
         if editing.selection == nil || editing.selectedEntity != nil { return "Select blocks or a region first" }
         return nil

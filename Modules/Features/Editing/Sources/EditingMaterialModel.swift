@@ -71,6 +71,36 @@ struct ReplacementContext: Equatable {
     }
 }
 
+package struct ReplacementFeedback {
+    package enum State: Equatable {
+        case preparing
+        case accepted(String)
+        case unchanged, cancelled
+        case failure(String)
+    }
+
+    let id = UUID()
+    let input: ReplacementInput
+    let target: SelectionRequest
+    var revision: UInt64
+    package var state: State
+
+    package var message: String {
+        switch state {
+        case .preparing: "Replacing selected blocks…"
+        case .accepted(let summary): summary + " · Accepted in memory. Save writes the file."
+        case .unchanged: "No blocks changed. Adjust From, To, conditions or the selected area, then Replace again."
+        case .cancelled: "Replacement cancelled. No change was accepted."
+        case .failure(let message): message
+        }
+    }
+
+    package var isFailure: Bool {
+        if case .failure = state { return true }
+        return false
+    }
+}
+
 @Observable @MainActor package final class EditingMaterialModel {
     package init() {}
 
