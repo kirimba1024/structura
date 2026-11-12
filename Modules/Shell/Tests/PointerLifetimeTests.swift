@@ -4,6 +4,7 @@ import Voxel
 import WorldModel
 import XCTest
 
+@testable import Editing
 @testable import Shell
 @testable import WorldModel
 

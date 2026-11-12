@@ -1,5 +1,4 @@
 import Document
-import Editing
 import MapsCore
 import Meshing
 import Streaming
@@ -8,6 +7,7 @@ import Voxel
 import WorldModel
 import XCTest
 
+@testable import Editing
 @testable import Shell
 @testable import WorldModel
 

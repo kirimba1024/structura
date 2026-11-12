@@ -8,7 +8,7 @@ import WorldModel
     package let applyMode: EditingApplyMode
     package init(applyMode: EditingApplyMode = EditingApplyMode()) { self.applyMode = applyMode }
 
-    package var pointerTool: PointerTool = .select
+    package internal(set) var pointerTool: PointerTool = .select
     package var brushRadius = 0
     package var brushSize: Int {
         get { brushRadius + 1 }

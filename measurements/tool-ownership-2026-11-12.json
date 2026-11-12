@@ -1,0 +1,559 @@
+{
+  "date": "2026-11-12",
+  "status": "passed within recorded scope",
+  "base_commit": "6fbc184bab3ea9a3835c802e4a9a2ae799f604f2",
+  "source_sha256": "401e865257c6f7b2948da3c4e41829415ba1802a85ed8e55904e84178235d64a",
+  "resources_before": {
+    "free_bytes": 214554947584,
+    "build_bytes": 18022617088,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "fixture_imports_only": {
+    "Modules/Shell/Tests/ApplyGestureQueueTests.swift": "edbb149b036a9673ca83cb92e7b009a71a01d1c5ab6456927ee1b19132b467be",
+    "Modules/Shell/Tests/BrushPathTests.swift": "4ac93ffa980454f25ba7f300c221a6149bf9552e748f50f17b9b8b21817035b2",
+    "Modules/Shell/Tests/EditingPerformanceTests.swift": "336361e9c6c766065f21708c0f17a1ed2008be1d909ca8945e283f79c5ed3d89",
+    "Modules/Shell/Tests/EditorFeedbackTests.swift": "665d633e9484fb8c5d4e1006f0f2206e812ce40772fee13c2131990f323cdcb6",
+    "Modules/Shell/Tests/GestureCompletionTests.swift": "373ca7c40c6f1bb432ae150428ca9dd414b8db9ec310689610da3d0707e042d3",
+    "Modules/Shell/Tests/InterfaceTests.swift": "d3fdd26a8f5aa678b79d796139df9fad71ace82a0ca79dbd3885cf72304b8eb1",
+    "Modules/Shell/Tests/PointerLifetimeTests.swift": "5c9a4ae5e46c4881a253b9da4b6421191fd0fcf5e94f8985670821ce26fd1dc4",
+    "Modules/Shell/Tests/StampPlacementTests.swift": "9d6f349d43e25d3c4864f24bb3bbb5459ecbc799b7f53ccce94d85bd8bfc7d8c"
+  },
+  "api_helper_sha256": "704b1fbb8e5e90063e43ba8b92f37f8d390e3518f55c621659ea876522fe427c",
+  "initial_source_sha256": "fdf079bb3391460f88cb70847a95517e5c28faca158564320ae66542226f4630",
+  "initial_compilation": {
+    "command": "S2 owned tool restoration and explicit Fly transitions: final ASan and API contract",
+    "pid": 82561,
+    "status": "failed",
+    "source_sha256": "fdf079bb3391460f88cb70847a95517e5c28faca158564320ae66542226f4630",
+    "sources_unchanged": true,
+    "seconds": 10.482,
+    "directory": "<PROJECT>/build/dev/runs/20261112T054407.953964Z-684fa2",
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "EditingTests\\.PointerToolOwnershipTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261112T054407.953964Z-684fa2/package-tests.log",
+        "storage": {
+          "free_bytes": 214557184000,
+          "build_bytes": 18022875136,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 82569,
+        "seconds": 10.194,
+        "exit_code": 1,
+        "summary_error": "Swift XCTest summary is missing."
+      }
+    ],
+    "reason": "PreparedDocumentEdit.command is internal to Document. Both new identity assertions require testable import Document; production API is unchanged. No tests had started.",
+    "changed_files_only": [
+      "Modules/Features/Editing/Tests/PointerToolOwnershipTests.swift",
+      "Modules/Shell/Tests/ToolNavigationOwnershipTests.swift"
+    ]
+  },
+  "package_source_sha256": "eecbfc80e2e53bc6e6b8b1ccd7a886ff1937645a9d8e46661f9fc86464482f2a",
+  "package_api_and_initial_hosted": {
+    "command": "S2 final ASan and API contract after test-only Document imports",
+    "pid": 82716,
+    "status": "failed",
+    "source_sha256": "eecbfc80e2e53bc6e6b8b1ccd7a886ff1937645a9d8e46661f9fc86464482f2a",
+    "sources_unchanged": true,
+    "seconds": 110.814,
+    "directory": "<PROJECT>/build/dev/runs/20261112T054649.772484Z-2f0d82",
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "EditingTests\\.PointerToolOwnershipTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261112T054649.772484Z-2f0d82/package-tests.log",
+        "storage": {
+          "free_bytes": 214561296384,
+          "build_bytes": 18023493632,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 82725,
+        "seconds": 19.801,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 2,
+          "passedTests": 2,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tool-owner-api",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "/private/tmp/structura-tool-api-probe.py",
+          "<PROJECT>/build/dev/runs/20261112T054649.772484Z-2f0d82/tool-owner-api.json"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261112T054649.772484Z-2f0d82/tool-owner-api.log",
+        "pid": 82924,
+        "seconds": 0.508,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T054649.772484Z-2f0d82/debug-asan.xcresult",
+          "-only-testing:StructuraTests/EditingTargetTests/testCalculationRejectsChangedSelectionOrSourceButAllowsUnrelatedEdit",
+          "-only-testing:StructuraTests/EditingTargetTests/testChangedVirtualIdentityAndRetirementRejectDelayedResults",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testDataTabsRawNBTAndUnacceptedInventoryInputUseTheSameUndo",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testGestureAndFieldCommitCoalesceButCameraAndScrollingNeverCreateHistory",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testHistoryNavigationKeepsRedoAndInterruptedInputStillCommitsOneStep",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testReplacingTheDocumentReleasesTheRecorderAndRejectsLateOldChanges",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testSelectCornersEntitiesAndClearAreSeparateUndoStepsWithoutDirtyingTheSource",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testToolSettingsTabsCatalogAndViewOptionsRestoreAndBranchTogether",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testTransformPreviewUsesTheSameHistoryAndSurvivesUndoApply",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testDiscardedTemplateCannotReplaceTheCurrentObjectThroughAnOldReference",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testIndividualMovesBetweenParentAndWorkshopWithoutLosingTheTemplate",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testLateTemplateCannotReplaceAnotherWorkspaceOrReopenedDocument",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testLateTemplatePreviewMutationAndPlacementPreserveNewerEdits",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testSavedPlayerUsesSelectDataAndItsOwnSaveWithoutBecomingAPlaceableEntity",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testWorldIndividualEntersANewStructureWithoutAFileDialogAndReturnsWithACopy",
+          "-only-testing:StructuraTests/PointerLifetimeTests/testBrushTargetsAndExpressionsInvalidateAStationaryViewportHover",
+          "-only-testing:StructuraTests/PointerLifetimeTests/testReplacementRejectsThePendingWorldPick",
+          "-only-testing:StructuraTests/PointerLifetimeTests/testToolsRejectsThePendingPlayerAwarePick",
+          "-only-testing:StructuraTests/ToolNavigationOwnershipTests",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testClipboardIntentChoosesPaintAndMoveChoosesSelectBeforeTheResultArrives",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testEveryWorldToolTransitionHasOneActiveToolAndOneInputRoute",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testExplicitToolSearchAndFlightTransitionsKeepExactlyOneMode",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testIsolatedLateMouseUpCannotSelectAfterSwitchingAwayAndBack",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testMountingTheWorkspaceAndReceivingAPlacementCannotNavigateOutOfTheMap",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testPaintKeysAndLateHandlesCannotEditTheHiddenSelection",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testSwitchingToolsDiscardsOnlyTheUnfinishedPreviewOrStroke",
+          "-only-testing:StructuraTests/WorkspaceNavigationTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261112T054649.772484Z-2f0d82/tests.log",
+        "storage": {
+          "free_bytes": 214555545600,
+          "build_bytes": 18026127360,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 82937,
+        "seconds": 89.971,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 36,
+          "passedTests": 34,
+          "failedTests": 2,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertNotNil failed",
+              "targetName": "StructuraTests",
+              "testIdentifier": 20,
+              "testIdentifierString": "ToolNavigationOwnershipTests/testChoosingAnotherToolFromFlyDiscardsOnlyTheUnfinishedPaintPreview()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ToolNavigationOwnershipTests/testChoosingAnotherToolFromFlyDiscardsOnlyTheUnfinishedPaintPreview",
+              "testName": "testChoosingAnotherToolFromFlyDiscardsOnlyTheUnfinishedPaintPreview()"
+            },
+            {
+              "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(local-id-9beb70f0e2bf)\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 21,
+              "testIdentifierString": "ToolNavigationOwnershipTests/testReturningToTheSameToolFromFlyKeepsTheExactPreparedPreview()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ToolNavigationOwnershipTests/testReturningToTheSameToolFromFlyKeepsTheExactPreparedPreview",
+              "testName": "testReturningToTheSameToolFromFlyKeepsTheExactPreparedPreview()"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "api_probe": {
+    "status": "passed",
+    "sdk": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "reports": [
+      {
+        "name": "positive",
+        "source": "import Editing\nimport Voxel\n@MainActor func restore(_ editing: EditingSession) {\n    editing.choosePointerTool(.paint)\n    editing.restorePointerTool(.select)\n    _ = editing.brushModel.pointerTool\n}\n",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "ToolOwnershipProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan/out/ModuleCache.noindex",
+          "/private/tmp/structura-tool-api-hyr2jf_q/positive.swift"
+        ],
+        "pid": 82930,
+        "exit_code": 0,
+        "seconds": 0.229,
+        "diagnostics": ""
+      },
+      {
+        "name": "assignment",
+        "source": "import Editing\nimport Voxel\n@MainActor func change(_ model: EditingBrushModel) {\n    model.pointerTool = .paint\n}\n",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "ToolOwnershipProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan/out/ModuleCache.noindex",
+          "/private/tmp/structura-tool-api-hyr2jf_q/assignment.swift"
+        ],
+        "pid": 82932,
+        "exit_code": 1,
+        "seconds": 0.118,
+        "diagnostics": "/private/tmp/structura-tool-api-hyr2jf_q/assignment.swift:4:11: error: cannot assign to property: 'pointerTool' setter is inaccessible\n2 | import Voxel\n3 | @MainActor func change(_ model: EditingBrushModel) {\n4 |     model.pointerTool = .paint\n  |           `- error: cannot assign to property: 'pointerTool' setter is inaccessible\n5 | }\n6 | \n"
+      },
+      {
+        "name": "keypath",
+        "source": "import Editing\nimport Voxel\n@MainActor func writable() {\n    let _: ReferenceWritableKeyPath<EditingBrushModel, PointerTool> = \\EditingBrushModel.pointerTool\n}\n",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+          "-typecheck",
+          "-swift-version",
+          "6",
+          "-warnings-as-errors",
+          "-module-name",
+          "ToolOwnershipProbe",
+          "-package-name",
+          "modules",
+          "-target",
+          "arm64-apple-macosx15.0",
+          "-sdk",
+          "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+          "-I",
+          "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "-I",
+          "<PROJECT>/Modules/Engine/RenderStyle/include",
+          "-module-cache-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan/out/ModuleCache.noindex",
+          "/private/tmp/structura-tool-api-hyr2jf_q/keypath.swift"
+        ],
+        "pid": 82934,
+        "exit_code": 1,
+        "seconds": 0.123,
+        "diagnostics": "/private/tmp/structura-tool-api-hyr2jf_q/keypath.swift:4:71: error: cannot convert key path type 'KeyPath<EditingBrushModel, PointerTool>' to contextual type 'ReferenceWritableKeyPath<EditingBrushModel, PointerTool>'\n2 | import Voxel\n3 | @MainActor func writable() {\n4 |     let _: ReferenceWritableKeyPath<EditingBrushModel, PointerTool> = \\EditingBrushModel.pointerTool\n  |                                                                       `- error: cannot convert key path type 'KeyPath<EditingBrushModel, PointerTool>' to contextual type 'ReferenceWritableKeyPath<EditingBrushModel, PointerTool>'\n5 | }\n6 | \n"
+      }
+    ]
+  },
+  "navigation_refinement": {
+    "changed_files_only": [
+      "Modules/Shell/Sources/App/DocumentSession.swift",
+      "Modules/Shell/Tests/ToolNavigationOwnershipTests.swift"
+    ],
+    "reason": "Regression showed unconditional restorePreviewHistory in releaseInput(preservingPreview:true) discarded an unchanged prepared command. Restore is now conditional on the existing preview generation changing during input freeze. Follow-cursor remains paused. The fixture checks retained clipboard rather than the distinct optional stamp.",
+    "package_and_api_not_repeated": true,
+    "hosted_repeated_due_to_changed_production_path": true,
+    "added_risk_checks": "Active stroke/transform cancellation and player preview focus loss"
+  },
+  "navigation_regression": {
+    "command": "S2 final ASan and API contract after test-only Document imports",
+    "pid": 83339,
+    "status": "failed",
+    "source_sha256": "ab69bc36c45ee2f39ef7798f3b6770bbcbbc4db8522c060e88501e6bd230a691",
+    "sources_unchanged": true,
+    "seconds": 62.793,
+    "directory": "<PROJECT>/build/dev/runs/20261112T055512.468720Z-4703e5",
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T055512.468720Z-4703e5/debug-asan.xcresult",
+          "-only-testing:StructuraTests/EditingTargetTests/testCalculationRejectsChangedSelectionOrSourceButAllowsUnrelatedEdit",
+          "-only-testing:StructuraTests/EditingTargetTests/testChangedVirtualIdentityAndRetirementRejectDelayedResults",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testDataTabsRawNBTAndUnacceptedInventoryInputUseTheSameUndo",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testGestureAndFieldCommitCoalesceButCameraAndScrollingNeverCreateHistory",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testHistoryNavigationKeepsRedoAndInterruptedInputStillCommitsOneStep",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testReplacingTheDocumentReleasesTheRecorderAndRejectsLateOldChanges",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testSelectCornersEntitiesAndClearAreSeparateUndoStepsWithoutDirtyingTheSource",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testToolSettingsTabsCatalogAndViewOptionsRestoreAndBranchTogether",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testTransformPreviewUsesTheSameHistoryAndSurvivesUndoApply",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testDiscardedTemplateCannotReplaceTheCurrentObjectThroughAnOldReference",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testIndividualMovesBetweenParentAndWorkshopWithoutLosingTheTemplate",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testLateTemplateCannotReplaceAnotherWorkspaceOrReopenedDocument",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testLateTemplatePreviewMutationAndPlacementPreserveNewerEdits",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testSavedPlayerUsesSelectDataAndItsOwnSaveWithoutBecomingAPlaceableEntity",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testWorldIndividualEntersANewStructureWithoutAFileDialogAndReturnsWithACopy",
+          "-only-testing:StructuraTests/InteractionLifetimeTests/testFocusLossFreezesTheShownBlockPreviewAndRejectsQueuedImmediateMotion",
+          "-only-testing:StructuraTests/PlayerTransformLifetimeTests/testFocusLossKeepsThePlayerPreviewWithoutApplyingUntilExplicitApply",
+          "-only-testing:StructuraTests/PointerLifetimeTests/testBrushTargetsAndExpressionsInvalidateAStationaryViewportHover",
+          "-only-testing:StructuraTests/PointerLifetimeTests/testReplacementRejectsThePendingWorldPick",
+          "-only-testing:StructuraTests/PointerLifetimeTests/testToolsRejectsThePendingPlayerAwarePick",
+          "-only-testing:StructuraTests/ToolGestureCancellationTests",
+          "-only-testing:StructuraTests/ToolNavigationOwnershipTests",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testClipboardIntentChoosesPaintAndMoveChoosesSelectBeforeTheResultArrives",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testEveryWorldToolTransitionHasOneActiveToolAndOneInputRoute",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testExplicitToolSearchAndFlightTransitionsKeepExactlyOneMode",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testIsolatedLateMouseUpCannotSelectAfterSwitchingAwayAndBack",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testMountingTheWorkspaceAndReceivingAPlacementCannotNavigateOutOfTheMap",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testPaintKeysAndLateHandlesCannotEditTheHiddenSelection",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testSwitchingToolsDiscardsOnlyTheUnfinishedPreviewOrStroke",
+          "-only-testing:StructuraTests/WorkspaceNavigationTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261112T055512.468720Z-4703e5/tests.log",
+        "storage": {
+          "free_bytes": 214299111424,
+          "build_bytes": 18104791040,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 83348,
+        "seconds": 62.29,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 41,
+          "passedTests": 40,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertEqual failed: (\"Optional(WorldModel.BlockPosition(x: 5, y: 1, z: 5))\") is not equal to (\"Optional(WorldModel.BlockPosition(x: 8, y: 1, z: 5))\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 17,
+              "testIdentifierString": "InteractionLifetimeTests/testFocusLossFreezesTheShownBlockPreviewAndRejectsQueuedImmediateMotion()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InteractionLifetimeTests/testFocusLossFreezesTheShownBlockPreviewAndRejectsQueuedImmediateMotion",
+              "testName": "testFocusLossFreezesTheShownBlockPreviewAndRejectsQueuedImmediateMotion()"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "transform_refinement": {
+    "changed_files_only": [
+      "Modules/Features/Editing/Sources/BlockTransformSession.swift"
+    ],
+    "reason": "The focus-loss regression kept the shown preview at (8,1,5), but a cancelled queued move still left requested at (20,1,5), disabling Apply. Freeze now restores the last rendered transform only when cancelling queued work. The existing regression is unchanged.",
+    "package_and_api_not_repeated": true,
+    "hosted_repeated_due_to_changed_production_path": true,
+    "added_risk_checks": [
+      "TransformPreviewTests",
+      "BlockRotationWorkflowTests/testPendingMoveShowsItsSourceUntilCancelOrApplyAndPasteHasNoSource",
+      "BlockRotationWorkflowTests/testLargeRingRotationHasBoundedPreviewPreservesNBTAndSurvivesUndoSaveAndReopen"
+    ]
+  },
+  "final_hosted": {
+    "command": "S2 final ASan: cancelled queued transform returns to shown position; package and API already passed",
+    "pid": 83696,
+    "status": "passed",
+    "source_sha256": "401e865257c6f7b2948da3c4e41829415ba1802a85ed8e55904e84178235d64a",
+    "sources_unchanged": true,
+    "seconds": 73.449,
+    "directory": "<PROJECT>/build/dev/runs/20261112T062937.864402Z-abe7a6",
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T062937.864402Z-abe7a6/debug-asan.xcresult",
+          "-only-testing:StructuraTests/BlockRotationWorkflowTests/testLargeRingRotationHasBoundedPreviewPreservesNBTAndSurvivesUndoSaveAndReopen",
+          "-only-testing:StructuraTests/BlockRotationWorkflowTests/testPendingMoveShowsItsSourceUntilCancelOrApplyAndPasteHasNoSource",
+          "-only-testing:StructuraTests/EditingTargetTests/testCalculationRejectsChangedSelectionOrSourceButAllowsUnrelatedEdit",
+          "-only-testing:StructuraTests/EditingTargetTests/testChangedVirtualIdentityAndRetirementRejectDelayedResults",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testDataTabsRawNBTAndUnacceptedInventoryInputUseTheSameUndo",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testGestureAndFieldCommitCoalesceButCameraAndScrollingNeverCreateHistory",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testHistoryNavigationKeepsRedoAndInterruptedInputStillCommitsOneStep",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testReplacingTheDocumentReleasesTheRecorderAndRejectsLateOldChanges",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testSelectCornersEntitiesAndClearAreSeparateUndoStepsWithoutDirtyingTheSource",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testToolSettingsTabsCatalogAndViewOptionsRestoreAndBranchTogether",
+          "-only-testing:StructuraTests/EditorInteractionHistoryTests/testTransformPreviewUsesTheSameHistoryAndSurvivesUndoApply",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testDiscardedTemplateCannotReplaceTheCurrentObjectThroughAnOldReference",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testIndividualMovesBetweenParentAndWorkshopWithoutLosingTheTemplate",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testLateTemplateCannotReplaceAnotherWorkspaceOrReopenedDocument",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testLateTemplatePreviewMutationAndPlacementPreserveNewerEdits",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testSavedPlayerUsesSelectDataAndItsOwnSaveWithoutBecomingAPlaceableEntity",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo",
+          "-only-testing:StructuraTests/IndividualWorkflowTests/testWorldIndividualEntersANewStructureWithoutAFileDialogAndReturnsWithACopy",
+          "-only-testing:StructuraTests/InteractionLifetimeTests/testFocusLossFreezesTheShownBlockPreviewAndRejectsQueuedImmediateMotion",
+          "-only-testing:StructuraTests/PlayerTransformLifetimeTests/testFocusLossKeepsThePlayerPreviewWithoutApplyingUntilExplicitApply",
+          "-only-testing:StructuraTests/PointerLifetimeTests/testBrushTargetsAndExpressionsInvalidateAStationaryViewportHover",
+          "-only-testing:StructuraTests/PointerLifetimeTests/testReplacementRejectsThePendingWorldPick",
+          "-only-testing:StructuraTests/PointerLifetimeTests/testToolsRejectsThePendingPlayerAwarePick",
+          "-only-testing:StructuraTests/ToolGestureCancellationTests",
+          "-only-testing:StructuraTests/ToolNavigationOwnershipTests",
+          "-only-testing:StructuraTests/TransformPreviewTests",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testClipboardIntentChoosesPaintAndMoveChoosesSelectBeforeTheResultArrives",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testEveryWorldToolTransitionHasOneActiveToolAndOneInputRoute",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testExplicitToolSearchAndFlightTransitionsKeepExactlyOneMode",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testIsolatedLateMouseUpCannotSelectAfterSwitchingAwayAndBack",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testMountingTheWorkspaceAndReceivingAPlacementCannotNavigateOutOfTheMap",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testPaintKeysAndLateHandlesCannotEditTheHiddenSelection",
+          "-only-testing:StructuraTests/WorkspaceEditorModeTests/testSwitchingToolsDiscardsOnlyTheUnfinishedPreviewOrStroke",
+          "-only-testing:StructuraTests/WorkspaceNavigationTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261112T062937.864402Z-abe7a6/tests.log",
+        "storage": {
+          "free_bytes": 214039764992,
+          "build_bytes": 18180624384,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 83705,
+        "seconds": 73.107,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 47,
+          "passedTests": 47,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261112T062937.864402Z-abe7a6/debug-asan.xcresult"
+      }
+    ]
+  },
+  "unique_passed_tests": {
+    "independent_package": 2,
+    "hosted": 47,
+    "total": 49,
+    "compiler_contract_probes": 3
+  },
+  "resources_after": {
+    "free_bytes": 213811200000,
+    "build_bytes": 18180423680,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "limits": [
+    "Headless/offscreen only; native live focus and mouse are not accepted by these tests.",
+    "Unrelated UI work from decision 0572 remains uncommitted and its deferred UI acceptance was not run.",
+    "The final hosted source differs from the passed package/API source only in DocumentSession, ToolNavigationOwnershipTests and BlockTransformSession; those package/API checks are unaffected and were not repeated."
+  ],
+  "unrelated_ui_overlay_sha256": {
+    "Modules/Features/Editing/Composition/ClipboardPanel.swift": "56c2d609ae1b0157deca9625879908c8b3d24dec85638d11366ddc6c8c646de5",
+    "Modules/Features/Editing/Composition/PlacementSettings.swift": "ff4a9133b6a25b6e9225140ed1163b5aea17cb1d6a95e392e79b6c53971e1dd0",
+    "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "168fcc7ca9f1b76fef18d75ad3fb2c13cc58be3b89c4d24b6c429db28621a768",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "26f2c9650223d240f2884538701eeb83358a072a604b9fe2cb3d46627a1ad060",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "6831213acf49c22ed2bc02a3659d12fcf89d68f5f662afa1d79a3298cb2c0a6f"
+  },
+  "repository_policy_refinement": {
+    "reason": "The hand-edited decision index status differed from the decision status line. Both now use the generated index; no Swift or owner-card source changed.",
+    "run": "20261112T063508.766036Z-b304f9",
+    "code_tests_not_repeated": true
+  }
+}

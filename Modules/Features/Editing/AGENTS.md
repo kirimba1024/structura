@@ -6,7 +6,7 @@ Sources компилируется Editing; Composition рядом компил�
 Sources не зависят от Rendering или Metal. PreviewPresentation хранит PreparedPreview; буферы принадлежат renderer, перемещение тела переиспользует ту же ссылку.
 History выполняется через EditingOperations с kind history: общие busy, отмена и ожидание принятой записи; Save не ставится в очередь за Undo.
 SelectionAfterEdit задаёт одно намерение выделения после принятой правки; refreshStatus и запись выбора в историю сохраняют прежний порядок.
-EditingPreferences принадлежит Editing; Sources не зависят от DataUI/PixelUI и нативных форм. Гизмо и их экранная геометрия — в Composition.
+EditingPreferences принадлежит Editing; Sources не зависят от DataUI/PixelUI и нативных форм. PointerTool имеет внутренний setter; restorePointerTool для навигации/History сохраняет Preview и Terrain, отменяет старые pick/hover и отклоняет retirement. Гизмо — в Composition.
 Числовые операции — в Engine; связывание DocumentSession — в Composition.
 Путь первого Save выбирает Shell; Editing получает URL и проверяет источник перед записью.
 Import/Export получают явный URL или EditingFileRequest через chooseFile; нативных диалогов здесь нет.

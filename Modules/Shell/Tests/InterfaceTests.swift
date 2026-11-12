@@ -3,7 +3,6 @@ import Concurrency
 import DataEditing
 import DataUI
 import Document
-import Editing
 import Formats
 import Inspection
 import Maps
@@ -18,6 +17,7 @@ import WorldModel
 import XCTest
 
 @testable import Concurrency
+@testable import Editing
 @testable import Shell
 @testable import WorldModel
 

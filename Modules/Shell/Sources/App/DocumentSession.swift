@@ -661,12 +661,13 @@ struct TerrainRequestGate {
 
     func releaseInput(preservingPreview: Bool = false) {
         let previewState = preservingPreview ? editing?.previewHistoryState : nil
+        let previewGeneration = editing?.previewGeneration
         let restore = preservingPreview ? entityTransform.checkpoint(in: self) : nil
         pendingCameraTurn = nil
         freezePointerInput()
         if preservingPreview {
             restore?()
-            if let previewState { editing?.restorePreviewHistory(previewState) }
+            if let previewState, editing?.previewGeneration != previewGeneration { editing?.restorePreviewHistory(previewState) }
         }
         camera.keys.removeAll()
         camera.inputAt = nil
@@ -1006,7 +1007,7 @@ struct TerrainRequestGate {
         self.destination = destination
         switch destination {
         case .scene:
-            editing?.brushModel.pointerTool = lastSceneTool
+            editing?.restorePointerTool(lastSceneTool)
             updateMap()
             focusScene?()
         case .map(let projection):
@@ -1015,7 +1016,7 @@ struct TerrainRequestGate {
             maps.focus(projection)
         case .atlas: break
         case .tools:
-            if showsScene { editing?.brushModel.pointerTool = .select }
+            if showsScene { editing?.restorePointerTool(.select) }
             revealSidePanels()
             if showsScene { focusScene?() }
         case .data: revealSidePanels()

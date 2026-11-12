@@ -1,6 +1,5 @@
 import Assets
 import Document
-import Editing
 import Formats
 import Meshing
 import Synchronization
@@ -8,6 +7,8 @@ import TestSupport
 import Voxel
 import WorldModel
 import XCTest
+
+@testable import Editing
 
 @MainActor final class BrushPathTests: XCTestCase {
     func testBlockedReadKeepsEveryTurnAndTheReleasePointWithOneUndo() async throws {

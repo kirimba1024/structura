@@ -18,6 +18,7 @@
 
 Сначала открытые отказы данных и ввода из [замечаний живого редактора 10.11](research/2026-11-10-live-editor-fixes.md); остальные UI-замечания входят в связанные этапы UX11.
 Приняты [объёмы Isolate](decisions/0576-independent-isolate-volume-publication.md) и [этапы кадра K5](decisions/0577-named-scene-preparation-and-submission.md); живой клик не проверен.
+[S2](decisions/0581-owned-tool-restoration-and-flight-transitions.md) и [M3/S3](decisions/0580-workspace-drain-and-independent-editing-tests.md) приняты: инструмент, переходы, завершение документа и независимые операции; UX11 остаётся открытым.
 
 **AUD11 — результаты:** [09–11](decisions/0575-local-isolation-reuse-and-preparation-measurements.md), [41](decisions/0574-shared-item-preparation.md), [45](decisions/0573-compact-java-structure-writing.md), [46–48](decisions/0568-atlas-key-and-collection-boundaries.md), [49–51](decisions/0567-world-copy-lock-and-usdz-budget.md), [52](decisions/0570-jigsaw-import-resource-references.md), 05/40/42, 43/44, 21–34 и 36–39 закрыты в своих сценариях; 35 — в headless-охвате. Результаты и ссылки на решения — в аудите. Горячие циклы — по конкретному сценарию.
 
@@ -32,26 +33,23 @@
    Каталоги геометрии, света/terrain и шаблонов — [0534](decisions/0534-prepared-block-catalog-for-geometry.md), [0535](decisions/0535-prepared-catalog-for-analysis-and-surface.md), [0536](decisions/0536-prepared-catalog-for-individual-templates.md). [K3 закрыт](decisions/0579-checked-region-geometry.md); далее — конкретные отказы и измеренные структурные улучшения; горячий код — по отдельному замеру.
    [Стержень 06.11](proposals/2026-11-06-core-strengthening.md): далее — конкретные разрывы двух равноправных маршрутов.
 2. **Запись и игровая семантика — остатки:** другой рост и серверные версии вне установленной 1.21.1. Снятие опор 19 видов и рост восьми культур в темноте проверены после Undo/Redo и Save/reopen — [результат 11.11](../measurements/reliability-semantics-maps-final-2026-11-11.json). Наземные пары/propagule, восемь культур и пять реакций жидкостей — [результат 10.11](decisions/0530-paired-plant-supports-and-native-growth.md), [границы](debt.md#owner-work).
-3. **S2 — остаток:** [один инструмент и явная цель](debt.md#queue-simplification); видимые переходы входят в UX11.
-   [M3/S3 приняты](decisions/0580-workspace-drain-and-independent-editing-tests.md): Open/Cancel/retirement, принятая запись, операции без View и GPU у показа.
-   [44 Debug/ASan-сценария](../measurements/workspace-lifetime-2026-11-12.json), включая 20 Open/Cancel; S2 и UX11 остаются открытыми.
-4. **Качество:** [кандидаты читаемости](debt.md#queue-readability), [оставшаяся уборка](debt.md#queue-maintenance).
+3. **Качество:** [кандидаты читаемости](debt.md#queue-readability), [оставшаяся уборка](debt.md#queue-maintenance).
    Сохранять пересечения внутри одного блока; Claude-1 требует отдельного продуктового решения.
-5. **R7/S4 — остатки измерений:** live input-to-present, общий пик памяти и энергия. Зависимости вне viewport, повторное использование неизменных массивов и [передача локальных тайлов до GPU](decisions/0531-versioned-map-tiles-through-gpu.md) проверены в [блоке 11.11](../measurements/reliability-semantics-maps-final-2026-11-11.json).
+4. **R7/S4 — остатки измерений:** live input-to-present, общий пик памяти и энергия. Зависимости вне viewport, повторное использование неизменных массивов и [передача локальных тайлов до GPU](decisions/0531-versioned-map-tiles-through-gpu.md) проверены в [блоке 11.11](../measurements/reliability-semantics-maps-final-2026-11-11.json).
    Depth/known/клик сохранены; live input-to-present, общий пик памяти и энергия остаются отдельными измерениями.
-6. **Работы владельцев:** [UI24/UI25, UX21–23, мир A, данные, ресурсы и прочие admin-пункты](debt.md#owner-work).
+5. **Работы владельцев:** [UI24/UI25, UX21–23, мир A, данные, ресурсы и прочие admin-пункты](debt.md#owner-work).
    [G6/G9 и остаток G7](research/2026-10-28-claude-followup.md#ownership-findings) — кандидаты, не новая принятая функциональность.
-7. **M1/M2/M4:** [offscreen GPU/lifetime и typed round-trip](debt.md#automatic-checks); остаток M5 — macOS 15/Developer ID при доступном окружении.
+6. **M1/M2/M4:** [offscreen GPU/lifetime и typed round-trip](debt.md#automatic-checks); остаток M5 — macOS 15/Developer ID при доступном окружении.
    Разделять вычисления, кадр и поставку; не запускать полную матрицу без причины.
-8. **Ресурсы/Wiki — остатки:** UI28-15/25/26, MAP28-02, [Wiki](proposals/2026-10-28-editorial-wiki.md), экспорт вкладок модлоадеров и нестандартные renderers.
-9. **JIG08-05 — живое окно:** [границы проверки](../measurements/jigsaw-live-2026-11-08.json); для приёмки фокуса, мыши и Open нужен щелчок по видимому тестовому окну.
+7. **Ресурсы/Wiki — остатки:** UI28-15/25/26, MAP28-02, [Wiki](proposals/2026-10-28-editorial-wiki.md), экспорт вкладок модлоадеров и нестандартные renderers.
+8. **JIG08-05 — живое окно:** [границы проверки](../measurements/jigsaw-live-2026-11-08.json); для приёмки фокуса, мыши и Open нужен щелчок по видимому тестовому окну.
     Широкий JIG27 [отложен](product/jigsaw-structure-packs.md#оставшаяся-игровая-проверка-jig27); доработки COL03 с registry/ресурсами модов исключены пользователем 08.11.
-10. **AN1–AN6:** [остаток поз и клипов](research/2026-10-28-claude-entity-animation.md).
+9. **AN1–AN6:** [остаток поз и клипов](research/2026-10-28-claude-entity-animation.md).
     Остальные виды, студия и живые объекты открыты.
     Разворот моделей из 0389 ждёт выбора пользователя; AN7/AN8 — отдельные решения. Парящие предметы и выбор клипа — [ITEM04/ANIM04](research/2026-11-04-claude-item-motion.md).
-11. **Поверхности:** [пересекающийся BLEND и остальные native-семейства](research/2026-10-28-render-surfaces/README.md).
+10. **Поверхности:** [пересекающийся BLEND и остальные native-семейства](research/2026-10-28-render-surfaces/README.md).
     Общий путь мира/Preview открыт. OIT и массовое удаление совпадающих граней не приняты.
-12. **UX04 — остатки:** [неизвестное покрытие проекций и диагностика чтения](research/2026-11-04-claude-digest.md#порядок).
+11. **UX04 — остатки:** [неизвестное покрытие проекций и диагностика чтения](research/2026-11-04-claude-digest.md#порядок).
     **LOG04; ICE04/FPS04-2:** [лёд и 30–60 FPS](research/2026-11-04-claude-ice-blend-fps.md), живые 120 FPS и высотный GPU-сценарий. ITEM04/ANIM04 ведутся в пункте анимаций.
 
 ## Сопровождение и условия принятия

@@ -1,6 +1,5 @@
 import AppKit
 import Document
-import Editing
 import MapsCore
 import Meshing
 import Rendering
@@ -10,6 +9,7 @@ import WorldModel
 import XCTest
 import simd
 
+@testable import Editing
 @testable import Shell
 @testable import WorldModel
 

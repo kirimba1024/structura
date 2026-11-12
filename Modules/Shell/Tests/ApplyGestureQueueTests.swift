@@ -1,6 +1,5 @@
 import AppKit
 import Document
-import Editing
 import Formats
 import Meshing
 import Observation
@@ -9,6 +8,7 @@ import Voxel
 import WorldModel
 import XCTest
 
+@testable import Editing
 @testable import Shell
 
 @MainActor final class ApplyGestureQueueTests: XCTestCase {

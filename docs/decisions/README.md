@@ -575,3 +575,4 @@
 | 0578 | [Уточнения источника RegionEdit проверяются до публикации](0578-checked-region-refinements.md) | принято; 94 ASan-проверки и 12 запретов компилятора, 12.11.2026. |
 | 0579 | [Геометрия RegionEdit уточняется одной проверяемой величиной](0579-checked-region-geometry.md) | принято; 87 уникальных Debug/ASan-проверок и шесть запретов компилятора, 12.11.2026. |
 | 0580 | [Полное завершение workspace после быстрого и независимые тесты Editing](0580-workspace-drain-and-independent-editing-tests.md) | принято; 44 уникальных Debug/ASan-сценария, 12.11.2026. |
+| 0581 | [Восстановление инструмента у Editing и явный переход из Fly](0581-owned-tool-restoration-and-flight-transitions.md) | принято; S2, 49 Debug/ASan-сценариев и три API-проверки, 12.11.2026. |

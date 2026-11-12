@@ -329,10 +329,12 @@ import WorldModel
     }
 
     package func freeze() {
+        let pending = input.running
         finishing?.cancel()
         finishing = nil
         input.cancel()
         released = false
+        if pending { requested = rendered ?? .identity }
     }
 
     package func cancel() {

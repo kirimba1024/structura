@@ -19,6 +19,15 @@ struct EditingStrokeState {
 }
 
 extension EditingSession {
+    package func restorePointerTool(_ tool: PointerTool) {
+        guard !retired else { return }
+        selectionModel.picking.cancel()
+        brushHoverWork.cancel()
+        brushHoverKey = nil
+        placement.hint = nil
+        brushModel.pointerTool = tool
+    }
+
     package func choosePointerTool(_ tool: PointerTool, terrain: Bool = false, keepingSelection: Bool = false, keepingPreview: Bool = false) {
         closeHistoryInspection()
         guard !busy, preview == nil || keepingPreview else { return }

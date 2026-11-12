@@ -4,7 +4,7 @@ AppSession/DocumentSession, окно, ввод, меню, связывание �
 EditorCommand владеет разрешением и причиной отказа; меню, кнопки и клавиши идут через DocumentSession.
 WorkspaceCommandContext различает документ и read-only Jigsaw; общий EditorCommand и WorkspaceCommand отвергают правки просмотра, включая старые меню. Jigsaw не имеет адресата Save.
 DocumentRole задаётся при создании DocumentSession и неизменен: document, isolate или jigsaw с полными метаданными сцены; признаки вычисляются из него.
-WorkspaceDestination хранит экран; текущий PointerTool принадлежит EditingBrushModel, навигация помнит инструмент для возврата. Только явные команды меняют режим, поколения ввода/навигации отклоняют поздние жесты и открытие.
+WorkspaceDestination хранит экран; PointerTool принадлежит EditingBrushModel. Shell и History используют choosePointerTool/restorePointerTool у EditingSession; навигация помнит возврат. Другой инструмент из Fly отменяет Preview, тот же сохраняет; поколения отклоняют поздний ввод.
 WorkspaceFiles владеет выбором пути Import/Export и возвращает URL; файловые операции остаются в Editing.
 Paint-каталог проверяет шаблон по выбранным материалам; смена редактора, навигации или владельца ресурсов отклоняет запоздалый результат и ошибку.
 Compass использует toggle у FlightCamera.align: повтор по уже выровненной оси меняет сторону по текущему forward; обычный align остаётся идемпотентным.

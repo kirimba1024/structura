@@ -273,7 +273,9 @@ import WorldModel
             "selection.region", "Change selection region", read: { [weak editing] in editing.map { $0.selectionModel.region } },
             write: { [weak editing] in editing?.selectionModel.region = $0 }, cost: { $0.map(editorHistorySelectionBytes) ?? 0 })
         watch(editing.selectionModel, \.pickingCorner, "selection.picking", "Choose selection corner")
-        watch(editing.brushModel, \.pointerTool, "editing.brushModel.pointerTool", "Choose tool")
+        watch(
+            "editing.brushModel.pointerTool", "Choose tool", read: { [weak editing] in editing?.brushModel.pointerTool },
+            write: { [weak editing] in editing?.restorePointerTool($0) })
         watch(editing.brushModel, \.brushRadius, "editing.brushModel.brushRadius", "Brush size")
         watch(editing.brushModel, \.brushShape, "editing.brushModel.brushShape", "Brush shape")
         watch(editing.brushModel, \.brushAxis, "editing.brushModel.brushAxis", "Brush axis")

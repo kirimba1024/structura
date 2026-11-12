@@ -199,12 +199,6 @@ extension DocumentSession {
             startSelecting()
             return
         }
-        if isFlying {
-            editing.choosePointerTool(tool, terrain: terrain, keepingSelection: true, keepingPreview: true)
-            showScene(tool: tool, preservingPreview: true)
-            startSelecting()
-            return
-        }
         endEditorMode()
         editing.choosePointerTool(tool, terrain: terrain, keepingSelection: isLocalWorkspace)
         showScene(tool: tool)

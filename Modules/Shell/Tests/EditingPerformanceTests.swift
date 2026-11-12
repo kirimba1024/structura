@@ -1,13 +1,13 @@
 import Assets
 import Concurrency
 import Document
-import Editing
 import Meshing
 import Rendering
 import Voxel
 import WorldModel
 import XCTest
 
+@testable import Editing
 @testable import Shell
 
 @MainActor final class EditingPerformanceTests: XCTestCase {

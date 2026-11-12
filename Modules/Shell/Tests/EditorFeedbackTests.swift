@@ -9,6 +9,7 @@ import WorldModel
 import XCTest
 
 @testable import Concurrency
+@testable import Editing
 @testable import Shell
 @testable import WorldModel
 

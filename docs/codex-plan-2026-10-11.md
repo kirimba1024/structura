@@ -1308,6 +1308,13 @@ ComputationPerformanceTests; не принимать ускорение по о�
 
 ### simp:S2 — один инструмент, одна цель, явные переходы
 
+12.11: [S2 принят по 0581](decisions/0581-owned-tool-restoration-and-flight-transitions.md).
+Editing владеет setter инструмента; Shell/History восстанавливают его через владельца.
+Другой инструмент из Fly отменяет незавершённую работу, тот же сохраняет подготовленный
+Preview без повторной подготовки. Прерванный Move принимает показанную позицию.
+49 Debug/ASan-сценариев и три API-проверки покрывают переходы, поздние результаты,
+отмену, History и Save/reopen; UX11 и нативный живой фокус остаются отдельной работой.
+
 02.11: [0391](decisions/0391-session-owned-tools-and-nbt-preparation.md) убирает текущий инструмент из destination и согласование на каждом обновлении viewport; Open инвалидирует поздний выбор шаблона. Ниже — исходные условия блока.
 
 [WorkspaceNavigation](../Modules/Shell/Sources/App/WorkspaceNavigation.swift)

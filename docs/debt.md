@@ -100,7 +100,7 @@ Quick и шесть Release-контрактов, Create/Check и негатив
 необнаруженные потребители lifetime не считаются проверенными этим переносом.
 10.11: [shutdown ожидает принятый Save игрока](decisions/0538-shutdown-waits-for-accepted-player-saves.md)
 при drainRendering=false/true; управляемые успех/отказ проверяют завершение записи
-и отсутствие поздней публикации. M3 и граница операции/показа S3 приняты 12.11 по [0580](decisions/0580-workspace-drain-and-independent-editing-tests.md): полный shutdown после быстрого, независимые операции Editing и GPU у renderer; 44 Debug/ASan-сценария, включая 20 Open/Cancel. S2 и UX11 открыты.
+и отсутствие поздней публикации. M3 и граница операции/показа S3 приняты 12.11 по [0580](decisions/0580-workspace-drain-and-independent-editing-tests.md): полный shutdown после быстрого, независимые операции Editing и GPU у renderer; 44 Debug/ASan-сценария, включая 20 Open/Cancel. [S2 принят по 0581](decisions/0581-owned-tool-restoration-and-flight-transitions.md): инструмент у Editing, явные переходы, сохранение подготовленного Preview и Apply показанного перемещения после потери фокуса; 49 Debug/ASan-сценариев и три API-проверки. UX11 открыт.
 
 <a id="queue-readability"></a>
 
