@@ -13,9 +13,12 @@ from server_plants import CASES, EDITS, plant, verify_before_ticks
 from server_semantics import block_state
 from server_sequence import roots
 from server_growth_client import GrowthClient
+from server_growth_cases import growth_cases, growth_edits, inspect_growth
 
 
 def plants(profile):
+    if profile == "other-growth":
+        return [(case["block"], False) for case in growth_cases()]
     if profile == "dependent-supports":
         return [(case["block"], case["paired"]) for case in dependent_cases()]
     if profile in ["growth", "dark-growth"]:
@@ -98,7 +101,7 @@ def paint(args):
     work.mkdir()
     shutil.copy2(args.eula_file, work / "eula.txt")
     properties = server_properties("overworld")
-    growth = args.profile in ["growth", "dark-growth"]
+    growth = args.profile in ["growth", "dark-growth", "other-growth"]
     dark = args.profile == "dark-growth"
     if growth:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
@@ -114,8 +117,12 @@ def paint(args):
                              ([496, 111, 0], [496, 114, 31]), ([527, 111, 0], [527, 114, 31]),
                              ([497, 111, 0], [526, 114, 0]), ([497, 111, 31], [526, 114, 31])]:
             edits.append({"lower": lower, "upper": upper, "block": "minecraft:stone", "paint": False})
+    extended = growth_cases() if args.profile == "other-growth" else None
+    if extended:
+        cases = extended
+        edits += [edit for case in cases for edit in growth_edits(case)]
     dependent = dependent_cases() if args.profile == "dependent-supports" else None
-    for index, (block, paired) in enumerate(plants(args.profile)):
+    for index, (block, paired) in enumerate([] if extended else plants(args.profile)):
         x, y, z = point = [499 + 5 * (index % 6), 112, 3 + 4 * (index // 6)]
         detail = dependent[index] if dependent else {}
         soil = detail.get("soil", planting_soil(block))
@@ -143,10 +150,12 @@ def paint(args):
     write_json(scenario_path, scenario)
     subprocess.run([str(args.oracle.resolve()), "edit-blocks", str(world), str(scenario_path), str(directory / "paint-snapshot.json")], check=True)
 
-    defaults = json.loads((ROOT / "Modules/Engine/Formats/Sources/BlockStates.json").read_text())["blocks"] if dependent else None
+    defaults = json.loads((ROOT / "Modules/Engine/Formats/Sources/BlockStates.json").read_text())["blocks"] if dependent or extended else None
 
     def inspect(removed=False, grown=False):
         terrain, cache, states = roots(world, "region", columns), {}, []
+        if extended:
+            return inspect_growth(cases, lambda point: block_state(terrain, point, cache), defaults, grown=grown)
         for case in cases:
             x, y, z = case["point"]
             kind = case["block"].split("[", 1)[0]
@@ -189,7 +198,7 @@ def paint(args):
     if growth:
         load += ["setworldspawn 510 112 16", "say StructuraGrowthReady"]
     pulse = ["gamerule randomTickSpeed 4096"] if growth else []
-    for case in cases:
+    for case in [] if extended else cases:
         x, y, z = case["point"]
         pulse += [f"setblock {x - 1} {y} {z} minecraft:structure_void", f"setblock {x - 1} {y} {z} minecraft:air"]
     client = GrowthClient(work / "logs/latest.log") if growth else None
@@ -217,6 +226,7 @@ def paint(args):
                "case_count": len(cases), "states_checked": len(after), "retained_original": retained_after, "source_inventory": original,
                "initial_edits": len(edits), "support_removals": len(cases) if args.profile.endswith("supports") else 0,
                "growth_checked": growth, "darkness_checked": dark, "initial_states": before,
+               "stopped_growth_cases": sum(bool(case.get("stopped")) for case in cases),
                "source_unchanged": True, "review": review, "oracle_sha256": digest(args.oracle), "server_sha256": digest(args.server_jar)})
     print(f"Plant Paint passed: {len(cases)} cases, {len(after)} states, Undo/Redo, Save/reopen and " +
           ("1000 growth ticks" if growth else "200 ticks"))
@@ -229,7 +239,7 @@ def main():
     parser.add_argument("--eula-file", type=Path, required=True)
     parser.add_argument("--java", required=True)
     parser.add_argument("--version", choices=["1.21.1"], default="1.21.1")
-    parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports", "growth", "dark-growth"], default="berry")
+    parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports", "growth", "dark-growth", "other-growth"], default="berry")
     parser.add_argument("--paint-world", type=Path)
     parser.add_argument("--oracle", type=Path)
     parser.add_argument("--inspect-existing", action="store_true")
@@ -239,7 +249,7 @@ def main():
     validate_server(args.server_jar, args.version)
     if bool(args.paint_world) != bool(args.oracle) or args.paint_world and args.inspect_existing:
         raise ValueError("Paint verification requires both --paint-world and --oracle, without --inspect-existing")
-    if args.profile in ["growth", "dark-growth"] and not args.paint_world:
+    if args.profile in ["growth", "dark-growth", "other-growth"] and not args.paint_world:
         raise ValueError("Growth verification requires the saved application result")
     if args.profile == "dependent-supports" and not args.paint_world:
         raise ValueError("Dependent support verification requires the saved application result")

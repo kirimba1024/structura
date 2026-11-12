@@ -576,3 +576,4 @@
 | 0579 | [Геометрия RegionEdit уточняется одной проверяемой величиной](0579-checked-region-geometry.md) | принято; 87 уникальных Debug/ASan-проверок и шесть запретов компилятора, 12.11.2026. |
 | 0580 | [Полное завершение workspace после быстрого и независимые тесты Editing](0580-workspace-drain-and-independent-editing-tests.md) | принято; 44 уникальных Debug/ASan-сценария, 12.11.2026. |
 | 0581 | [Восстановление инструмента у Editing и явный переход из Fly](0581-owned-tool-restoration-and-flight-transitions.md) | принято; S2, 49 Debug/ASan-сценариев и три API-проверки, 12.11.2026. |
+| 0582 | [Игровой рост столбцов и плодов с явными пределами](0582-column-fruit-growth-and-explicit-limits.md) | принято; 15 игровых сценариев vanilla 1.21.1, 12.11.2026. |

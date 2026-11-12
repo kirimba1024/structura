@@ -118,6 +118,19 @@ Check копирует корпус, меняет один блок и пере�
 `--semantics`, — 2, inconclusive; timeout останавливает процесс.
 Startup/команды/логи 1.21.1 откалиброваны в ограниченном R3:
 [102 тика и независимая проверка](../measurements/r3-game-rewrite-2026-11-08.json).
+
+`probe_plant_soils.py --profile other-growth --paint-world fixtures/vanilla-server/1.21.1-plants`
+использует те же обязательные `--server-jar`, `--java`, `--eula-file`, `--oracle` и
+новый `--run-directory`. Берётся уже собранный совместимый WorldOracle; изменение
+Python-сценария не требует сборки приложения. Профиль проверяет тростник, cactus,
+bamboo, kelp, cocoa, плоды melon/pumpkin и twisting/weeping/cave vines; отдельно
+сохраняет age=25 и bamboo stage=1. Состояния и свободные клетки проверяются до
+игры и после минимум 1000 тиков с одним loopback-клиентом. Настоящее появление
+новых клеток и направление attached stem читает независимый Anvil/NBT.
+Исходный корпус неизменен; временный мир и серверные промежутки удаляются после
+сохранения компактного результата. Рост деревьев и распространение грибов этим
+профилем не проверяются. Чистые отрицательные пробы валидатора:
+`python3 -B -m unittest discover -s tools -p test_server_growth_cases.py`.
 Forge/NeoForge, остальные версии и вся матрица T1/T8 остаются отдельными.
 
 Режим `--sequence` у Create/Check использует четыре чанка у X 511/512:
