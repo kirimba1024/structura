@@ -14,6 +14,79 @@ import simd
 @testable import WorldModel
 
 final class RenderingTests: XCTestCase {
+    func testRejectedVolumeReturnsEveryFrameSlotAndSignalsEncodingOnce() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0])
+        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 32, height: 32, mipmapped: false)
+        descriptor.storageMode = .shared
+        descriptor.usage = [.renderTarget, .shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        let plain = DrawableFrame(texture: texture, camera: CameraSnapshot(position: .zero, forward: SIMD3(0, 0, 1), aspect: 1, inputAt: nil))
+        for _ in 0..<4 {
+            let encoded = DispatchSemaphore(value: 0)
+            let completed = DispatchSemaphore(value: 0)
+            var rejected = plain
+            rejected.volumeOverlay = VolumeOverlay(origin: .zero, parts: [.init(points: [.zero], color: .zero)])
+            rejected.encoded = { _ = encoded.signal() }
+            let submission = rejected
+            await Task {
+                await renderer.draw(submission) { _, error in
+                    XCTAssertEqual(error, "Invalid 3D volume geometry")
+                    completed.signal()
+                }
+            }.value
+            XCTAssertEqual(encoded.wait(timeout: .now()), .success)
+            XCTAssertEqual(encoded.wait(timeout: .now()), .timedOut)
+            XCTAssertEqual(completed.wait(timeout: .now()), .success)
+            XCTAssertEqual(completed.wait(timeout: .now()), .timedOut)
+        }
+        _ = try await image(renderer, frame: plain)
+        await renderer.finish()
+        let data = await renderer.report()
+        let report = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(report["gpu_in_flight"] as? Int, 0)
+    }
+
+    func testVolumeContinuationKeepsViewportClippingForFogAndGuides() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0])
+        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+        let width = 80
+        let height = 48
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: width, height: height, mipmapped: false)
+        descriptor.storageMode = .shared
+        descriptor.usage = [.renderTarget, .shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        let eye = SIMD3<Double>(12, 10, -12)
+        let camera = CameraSnapshot(
+            position: eye, forward: simd_normalize(SIMD3<Float>(SIMD3<Double>(4, 4, 4) - eye)), aspect: Float(width) / Float(height), inputAt: nil)
+        var frame = DrawableFrame(texture: texture, camera: camera)
+        frame.view.animatedTextures = false
+        frame.time = 0
+        let clear = try await image(renderer, frame: frame)
+        let bounds = BlockSelection(.zero, .init(x: 7, y: 7, z: 7))
+        frame.volumeOverlay = VolumeOverlay(
+            origin: .zero, parts: [.init(points: [], color: SIMD4(0.8, 0.2, 0.9, 0.3), kind: UInt32(ProjectionLayers.envelope.rawValue))],
+            field: .init(size: SIMD3(repeating: 8), cells: .init(repeating: UInt8(ProjectionLayers.envelope.rawValue), count: 512)))
+        frame.selection = SelectionOverlay(selection: bounds, preview: false, erase: false)
+        frame.guides = GuideLines(chunks: true, sections: true, height: 0...15, buildPlane: bounds, planeY: 0)
+        let whole = try await image(renderer, frame: frame)
+        frame.visibleArea = SIMD4(width / 2, 0, width / 2, height)
+        let clipped = try await image(renderer, frame: frame)
+        var changed = 0
+        for y in 0..<height {
+            for x in 0..<width {
+                let first = (x + y * width) * 4
+                let range = first..<(first + 4)
+                XCTAssertEqual(clipped[range], x < width / 2 ? clear[range] : whole[range], "Pixel \(x), \(y)")
+                if x >= width / 2, clipped[range] != clear[range] { changed += 1 }
+            }
+        }
+        XCTAssertGreaterThan(changed, 20)
+        await renderer.finish()
+    }
+
     func testSubmittedCaptureMatchesTheGPUTextureWithUnalignedRows() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let materials = MaterialLibrary(

@@ -401,6 +401,15 @@ DocumentBaselineTests, DocumentSequenceTests и нужные SaveTests/SaveRetry
 
 ## read:K5 — именованные этапы кадра / Rendering
 
+Закрыт 12.11 по [0577](../decisions/0577-named-scene-preparation-and-submission.md).
+Оставшиеся подготовка камеры/поз, descriptor/bindings, продолжение после объёмов
+и submit имеют частные именованные методы у того же renderer. Маска сущностей
+предшествует чтению geometry; входы borrowing, метрики inout. Пройдены 18 ASan
+и 8 Release-проверок; все 24 кадра совпали побайтно до/после и между конфигурациями.
+Четыре ограниченных текущих замера укладываются в заданные бюджеты; ускорение
+и live present не заявляются. [Результат](../../measurements/frame-stages-2026-11-12.json).
+Ниже сохранены основания и результаты прежних частичных блоков.
+
 В renderer уже используются GeometryPass и BlendSource. В согласованном узком
 блоке 08.11 из [MetalRenderer.draw](../../Modules/Engine/Rendering/Sources/MetalRenderer.swift)
 перенесён расчёт camera uniforms в private static cameraFrame: проекция, смещение

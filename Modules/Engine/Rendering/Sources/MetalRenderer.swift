@@ -1689,6 +1689,142 @@ package actor MetalRenderer: TerrainDestination {
         encoder.popDebugGroup()
     }
 
+    private func sceneCamera(for submission: borrowing DrawableFrame, slot: Int, daylight: DaylightPreview?) -> CameraFrame {
+        let camera = submission.camera
+        let parallel = camera.orthographicSpan != nil
+        var frame = Self.cameraFrame(for: submission, parallel: parallel, daylight: daylight)
+        let atmosphereState = atmosphere.prepare(submission, slot: slot, elapsed: CACurrentMediaTime() - animationStart)
+        if !submission.dimensionID.isEmpty, atmosphereState.dimension.sky == .unknown {
+            if frame.flags & RenderSavedLighting != 0 { frame.flags &= ~RenderDaylightPreview }
+            frame.flags &= ~RenderSavedLighting
+        }
+        if submission.view.isWorldLighting, submission.view.distanceFog != false, !submission.dimensionID.isEmpty, !parallel, frame.fog.w <= 0 {
+            let color = atmosphereState.fog
+            frame.fog = SIMD4(pow(color.x, 2.2), pow(color.y, 2.2), pow(color.z, 2.2), 1 / (atmosphereState.fogEnd - atmosphereState.fogStart))
+            frame.fogStart = atmosphereState.fogStart
+        }
+        return frame
+    }
+
+    private func prepareSceneGeometry(
+        for submission: borrowing DrawableFrame, in sceneGeometry: borrowing [ColumnAddress: Geometry], slot: Int,
+        frame: inout CameraFrame, sample: inout RuntimeFrame
+    ) -> [VisibleGeometry] {
+        let camera = submission.camera
+        let animatedEntities = submission.animatedEntities
+        let isolatedTerrain = submission.isolatedTerrain
+        let animatesAllEntities = submission.animatedEntity == nil
+        if animatedEntities || isolatedTerrain?.hasAnimatedEntities == true || sceneGeometry.values.contains(where: { $0.motions != nil }) {
+            frame.flags |= RenderEntityAnimation
+        }
+        let ordered = visibleGeometry(for: submission, in: sceneGeometry)
+        sample.missingLightColumns = ordered.reduce(0) { $0 + ($1.part.missingSavedLight ? 1 : 0) }
+        if frame.flags & RenderEntityAnimation != 0 {
+            for column in ordered {
+                column.part.motions?.sample(
+                    slot: slot, at: submission.entityTime ?? 0,
+                    enabled: animatedEntities && (animatesAllEntities || column.animation), clip: submission.entityClip,
+                    clipTime: submission.entityClipTime, forward: camera.forward)
+            }
+        }
+        return ordered
+    }
+
+    private static func scenePass(
+        for submission: borrowing DrawableFrame, depth: any MTLTexture, frame: borrowing CameraFrame, daylight: DaylightPreview?
+    ) -> MTLRenderPassDescriptor {
+        let target = submission.texture
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = target
+        pass.colorAttachments[0].loadAction = .clear
+        pass.colorAttachments[0].storeAction = .store
+        let sky = daylight?.sky ?? RenderingResources.editorSky
+        pass.colorAttachments[0].clearColor =
+            frame.fog.w > 0 ? MTLClearColorMake(Double(frame.fog.x), Double(frame.fog.y), Double(frame.fog.z), 1) : MTLClearColorMake(sky.x, sky.y, sky.z, 1)
+        pass.depthAttachment.texture = depth
+        pass.depthAttachment.loadAction = .clear
+        pass.depthAttachment.storeAction = submission.volumeOverlay == nil ? .dontCare : .store
+        pass.depthAttachment.clearDepth = 0
+        return pass
+    }
+
+    private func bindSceneEncoder(_ encoder: any MTLRenderCommandEncoder, submission: borrowing DrawableFrame, slot: Int) {
+        let width = submission.texture.width
+        let height = submission.texture.height
+        encoder.setFrontFacing(.counterClockwise)
+        if let area = submission.visibleArea {
+            let x = max(0, min(width - 1, area.x))
+            let y = max(0, min(height - 1, area.y))
+            encoder.setScissorRect(MTLScissorRect(x: x, y: y, width: max(1, min(width - x, area.z)), height: max(1, min(height - y, area.w))))
+        }
+        encoder.setVertexBuffer(uniforms[slot], offset: 0, index: 1)
+        encoder.setFragmentBuffer(uniforms[slot], offset: 0, index: 1)
+    }
+
+    private func drawVolumeOverlay(
+        _ submission: borrowing DrawableFrame, command: any MTLCommandBuffer, encoder: any MTLRenderCommandEncoder,
+        pass: MTLRenderPassDescriptor, depth: any MTLTexture, slot: Int, sample: inout RuntimeFrame
+    ) throws -> any MTLRenderCommandEncoder {
+        guard let overlay = submission.volumeOverlay else { return encoder }
+        encoder.endEncoding()
+        let drawn = try volumes.draw(
+            overlay, command: command, target: submission.texture, sceneDepth: depth, camera: submission.camera,
+            uniforms: uniforms[slot], contours: submission.volumeContours, density: submission.volumeDensity, visibleArea: submission.visibleArea)
+        sample.drawCalls += drawn.calls
+        sample.quads += drawn.quads
+        pass.colorAttachments[0].loadAction = .load
+        pass.depthAttachment.loadAction = .load
+        pass.depthAttachment.storeAction = .dontCare
+        guard let continuation = command.makeRenderCommandEncoder(descriptor: pass) else {
+            throw WorldError.invalid("Unable to encode scene guides")
+        }
+        bindSceneEncoder(continuation, submission: submission, slot: slot)
+        return continuation
+    }
+
+    private func submitFrame(
+        _ submission: borrowing DrawableFrame, command: any MTLCommandBuffer, slot: Int, capture: FrameCapture?, hasTerrain: Bool,
+        sample: inout RuntimeFrame, start: Double?, completion: (@Sendable (Double, String?) -> Void)?
+    ) {
+        let terrain = hasTerrain
+        let inputAt = submission.camera.inputAt
+        let captured = capture
+        let context = sample.context
+        var frameID: UInt64?
+        if let start {
+            sample.timing = FrameTiming(
+                callbackAt: submission.callbackAt, requestedAt: submission.requestedAt, encodingStartedAt: start,
+                submissionDeadline: submission.displayDeadline, targetPresentationAt: submission.targetPresentationAt)
+            frameID = runtime.record(sample)
+        }
+        let recordedID = frameID
+        if metrics.mode != .off {
+            let presentationID = submission.presentationID
+            submission.drawable?.addPresentedHandler { [weak self] shown in
+                let time = shown.presentedTime
+                Task {
+                    await self?.presented(at: time, terrain: terrain, inputAt: inputAt, context: context, presentationID: presentationID, frameID: recordedID)
+                }
+            }
+        }
+        command.addCompletedHandler { [weak self] completed in
+            let callbackAt = recordedID == nil ? 0 : CACurrentMediaTime()
+            let gpuStart = completed.gpuStartTime
+            let gpuEnd = completed.gpuEndTime
+            let error = completed.error?.localizedDescription
+            Task {
+                await self?.completed(
+                    slot: slot, gpuStart: gpuStart, gpuEnd: gpuEnd, callbackAt: callbackAt, capture: captured, error: error, frameID: recordedID)
+                completion?((gpuEnd - gpuStart) * 1000, error)
+            }
+        }
+        if let drawable = submission.drawable { command.present(drawable) }
+        let commitStart = frameID.map { _ in CACurrentMediaTime() }
+        command.commit()
+        if let frameID, let commitStart { runtime.committed(frameID: frameID, startedAt: commitStart, finishedAt: CACurrentMediaTime()) }
+        if let start { metrics.cpu.append((CACurrentMediaTime() - start) * 1000) }
+    }
+
     package func draw(_ submission: DrawableFrame, completion: (@Sendable (Double, String?) -> Void)? = nil) {
         defer { submission.encoded?() }
         if submission.presentationIsPrimary { primarySceneIsModel = false }
@@ -1746,66 +1882,25 @@ package actor MetalRenderer: TerrainDestination {
             completion?(0, "Unable to allocate frame")
             return
         }
-        let parallel = camera.orthographicSpan != nil
         let daylight = submission.view.dayTime.map(DaylightPreview.init)
-        var frame = Self.cameraFrame(for: submission, parallel: parallel, daylight: daylight)
-        let atmosphereState = atmosphere.prepare(submission, slot: slot, elapsed: CACurrentMediaTime() - animationStart)
-        if !submission.dimensionID.isEmpty, atmosphereState.dimension.sky == .unknown {
-            if frame.flags & RenderSavedLighting != 0 { frame.flags &= ~RenderDaylightPreview }
-            frame.flags &= ~RenderSavedLighting
-        }
-        if submission.view.isWorldLighting, submission.view.distanceFog != false, !submission.dimensionID.isEmpty, !parallel, frame.fog.w <= 0 {
-            let color = atmosphereState.fog
-            frame.fog = SIMD4(pow(color.x, 2.2), pow(color.y, 2.2), pow(color.z, 2.2), 1 / (atmosphereState.fogEnd - atmosphereState.fogStart))
-            frame.fogStart = atmosphereState.fogStart
-        }
+        var frame = sceneCamera(for: submission, slot: slot, daylight: daylight)
         stage(.prepare, &sample)
         let preview = submission.preview ?? (submission.showsPendingEdits ? committedPreview?.preview : nil)
         frame.acceptedPreview = submission.showsPendingEdits && submission.preview == nil && committedPreview != nil ? 1 : 0
         maskEntities(preview?.entities ?? [])
         let sceneGeometry = submission.isolation == nil ? geometry : submission.isolatedTerrain?.geometry ?? [:]
-        if submission.animatedEntities || submission.isolatedTerrain?.hasAnimatedEntities == true || sceneGeometry.values.contains(where: { $0.motions != nil })
-        {
-            frame.flags |= RenderEntityAnimation
-        }
-        let ordered = visibleGeometry(for: submission, in: sceneGeometry)
-        sample.missingLightColumns = ordered.reduce(0) { $0 + ($1.part.missingSavedLight ? 1 : 0) }
-        if frame.flags & RenderEntityAnimation != 0 {
-            for column in ordered {
-                column.part.motions?.sample(
-                    slot: slot, at: submission.entityTime ?? 0,
-                    enabled: submission.animatedEntities && (submission.animatedEntity == nil || column.animation), clip: submission.entityClip,
-                    clipTime: submission.entityClipTime, forward: camera.forward)
-            }
-        }
+        let ordered = prepareSceneGeometry(for: submission, in: sceneGeometry, slot: slot, frame: &frame, sample: &sample)
         stage(.cull, &sample)
         withUnsafeBytes(of: &frame) { uniforms[slot].contents().copyMemory(from: $0.baseAddress!, byteCount: $0.count) }
         updateAnimation(animationBuffers[slot], at: start ?? CACurrentMediaTime(), enabled: submission.view.animatedTextures)
-        let pass = MTLRenderPassDescriptor()
-        pass.colorAttachments[0].texture = target
-        pass.colorAttachments[0].loadAction = .clear
-        pass.colorAttachments[0].storeAction = .store
-        let sky = daylight?.sky ?? RenderingResources.editorSky
-        pass.colorAttachments[0].clearColor =
-            frame.fog.w > 0 ? MTLClearColorMake(Double(frame.fog.x), Double(frame.fog.y), Double(frame.fog.z), 1) : MTLClearColorMake(sky.x, sky.y, sky.z, 1)
-        pass.depthAttachment.texture = depth
-        pass.depthAttachment.loadAction = .clear
-        pass.depthAttachment.storeAction = submission.volumeOverlay == nil ? .dontCare : .store
-        pass.depthAttachment.clearDepth = 0
+        let pass = Self.scenePass(for: submission, depth: depth, frame: frame, daylight: daylight)
         guard var encoder = command.makeRenderCommandEncoder(descriptor: pass) else {
             freeSlots.append(slot)
             completion?(0, "Unable to encode frame")
             return
         }
         encoder.setCullMode(.none)
-        encoder.setFrontFacing(.counterClockwise)
-        if let area = submission.visibleArea {
-            let x = max(0, min(width - 1, area.x))
-            let y = max(0, min(height - 1, area.y))
-            encoder.setScissorRect(MTLScissorRect(x: x, y: y, width: max(1, min(width - x, area.z)), height: max(1, min(height - y, area.w))))
-        }
-        encoder.setVertexBuffer(uniforms[slot], offset: 0, index: 1)
-        encoder.setFragmentBuffer(uniforms[slot], offset: 0, index: 1)
+        bindSceneEncoder(encoder, submission: submission, slot: slot)
         atmosphere.bind(encoder, slot: slot)
         stage(.prepare, &sample)
         encoder.pushDebugGroup("Sky")
@@ -1828,36 +1923,12 @@ package actor MetalRenderer: TerrainDestination {
         sample.effectEmitters = drawEffectPreviews(
             submission, preview: preview, geometry: sceneGeometry, visible: ordered, encoder: encoder, slot: slot)
         stage(.effects, &sample)
-        if let overlay = submission.volumeOverlay {
-            encoder.endEncoding()
-            do {
-                let drawn = try volumes.draw(
-                    overlay, command: command, target: target, sceneDepth: depth, camera: camera,
-                    uniforms: uniforms[slot], contours: submission.volumeContours, density: submission.volumeDensity, visibleArea: submission.visibleArea)
-                sample.drawCalls += drawn.calls
-                sample.quads += drawn.quads
-            } catch {
-                freeSlots.append(slot)
-                completion?(0, error.localizedDescription)
-                return
-            }
-            pass.colorAttachments[0].loadAction = .load
-            pass.depthAttachment.loadAction = .load
-            pass.depthAttachment.storeAction = .dontCare
-            guard let continuation = command.makeRenderCommandEncoder(descriptor: pass) else {
-                freeSlots.append(slot)
-                completion?(0, "Unable to encode scene guides")
-                return
-            }
-            encoder = continuation
-            encoder.setFrontFacing(.counterClockwise)
-            encoder.setVertexBuffer(uniforms[slot], offset: 0, index: 1)
-            encoder.setFragmentBuffer(uniforms[slot], offset: 0, index: 1)
-            if let area = submission.visibleArea {
-                let x = max(0, min(width - 1, area.x))
-                let y = max(0, min(height - 1, area.y))
-                encoder.setScissorRect(MTLScissorRect(x: x, y: y, width: max(1, min(width - x, area.z)), height: max(1, min(height - y, area.w))))
-            }
+        do {
+            encoder = try drawVolumeOverlay(submission, command: command, encoder: encoder, pass: pass, depth: depth, slot: slot, sample: &sample)
+        } catch {
+            freeSlots.append(slot)
+            completion?(0, error.localizedDescription)
+            return
         }
         encoder.pushDebugGroup("Selection and guides")
         drawSelectionBounds(submission, encoder: encoder, hasPreview: preview != nil)
@@ -1869,43 +1940,9 @@ package actor MetalRenderer: TerrainDestination {
         let capture = encodeCapture(target, command: command, hasTerrain: !ordered.isEmpty)
         if let cpuStart { sample.encodingCPU = Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - cpuStart) / 1_000_000 }
         sample.transparencySortCPU = lastTransparencySortCPU
-        let terrain = !ordered.isEmpty
-        let inputAt = camera.inputAt
-        let captured = capture
         stage(.submit, &sample)
-        var frameID: UInt64?
-        if let start {
-            sample.timing = FrameTiming(
-                callbackAt: submission.callbackAt, requestedAt: submission.requestedAt, encodingStartedAt: start,
-                submissionDeadline: submission.displayDeadline, targetPresentationAt: submission.targetPresentationAt)
-            frameID = runtime.record(sample)
-        }
-        let recordedID = frameID
-        if metrics.mode != .off {
-            let presentationID = submission.presentationID
-            submission.drawable?.addPresentedHandler { [weak self] shown in
-                let time = shown.presentedTime
-                Task {
-                    await self?.presented(at: time, terrain: terrain, inputAt: inputAt, context: context, presentationID: presentationID, frameID: recordedID)
-                }
-            }
-        }
-        command.addCompletedHandler { [weak self] completed in
-            let callbackAt = recordedID == nil ? 0 : CACurrentMediaTime()
-            let gpuStart = completed.gpuStartTime
-            let gpuEnd = completed.gpuEndTime
-            let error = completed.error?.localizedDescription
-            Task {
-                await self?.completed(
-                    slot: slot, gpuStart: gpuStart, gpuEnd: gpuEnd, callbackAt: callbackAt, capture: captured, error: error, frameID: recordedID)
-                completion?((gpuEnd - gpuStart) * 1000, error)
-            }
-        }
-        if let drawable = submission.drawable { command.present(drawable) }
-        let commitStart = frameID.map { _ in CACurrentMediaTime() }
-        command.commit()
-        if let frameID, let commitStart { runtime.committed(frameID: frameID, startedAt: commitStart, finishedAt: CACurrentMediaTime()) }
-        if let start { metrics.cpu.append((CACurrentMediaTime() - start) * 1000) }
+        submitFrame(
+            submission, command: command, slot: slot, capture: capture, hasTerrain: !ordered.isEmpty, sample: &sample, start: start, completion: completion)
     }
 
     private func drawSelectionBounds(

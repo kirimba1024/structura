@@ -13,7 +13,8 @@ RenderMaterialStore держит слабые ссылки на неизменя
 До установки мешей нужной ревизии принятые копии сохраняют ограниченный набор границ; новые команды не накапливают прежние GPU-тела. History скрывает текущие отметки.
 GeometryPass и BlendSource именуют проходы и источники прозрачности внутри renderer. При равной глубине/адресе сохраняется прежний ранг rawValue; reuse сортировки разрешён только terrain.
 cameraFrame получает готовый DrawableFrame по borrowing и возвращает uniform-значение; проекция, Clip/Isolate и volume section не меняют Metal-состояние.
-drawWeather кодирует погоду из готовой геометрии, encodeCapture добавляет blit и возвращает захват; слот кадра и подтверждение GPU остаются у draw.
+sceneCamera/prepareSceneGeometry готовят камеру, видимость и позы; scenePass/bindSceneEncoder сохраняют общий pass и viewport до и после объёмов. Маска сущностей применяется до чтения geometry.
+drawWeather кодирует погоду, drawVolumeOverlay возвращает продолжение encoder, encodeCapture добавляет blit. draw резервирует слот и вызывает encoded; submitFrame связывает present/completion, completed возвращает слот после GPU.
 Контракты — [архитектура](../../../docs/architecture.md), проверки — [разработка](../../../docs/dev.md).
 
 Принятые удаления сохраняют красный контур до установки нужной ревизии; объединённые разные типы правок имеют нейтральный контур. Тип захватывается с операцией, не берётся из текущего инструмента.

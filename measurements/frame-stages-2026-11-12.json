@@ -1,0 +1,893 @@
+{
+  "date": "2026-11-12",
+  "status": "accepted in the stated scope",
+  "base_commit": "2126f3575a5aba8164614470b727331bd30af055",
+  "source_sha256": "066c6e700c431d4da4fd7dfd54ef8a360dff4a546b0049ba0c1a58727c502797",
+  "owned_source_sha256": {
+    "Modules/Engine/Rendering/AGENTS.md": "ec45bee5118233a3109e11dee0ef441a7d426c27d210c1eb1e79b1f543300bdd",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "7445013b14bc4bf13591ba78fd071e2f8824cc326a7993fda650c628112aa444",
+    "Modules/Shell/Tests/RenderingTests.swift": "b4ea2ae45947c070933e02386f50bddafbaec82166f2d13c2301f6ff5fd63354"
+  },
+  "changed_sources": [
+    "Modules/Engine/Rendering/AGENTS.md",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift",
+    "Modules/Shell/Tests/RenderingTests.swift"
+  ],
+  "baseline": {
+    "configuration": "Debug ASan",
+    "binary_sha256": "c890d9db543c04e8d0bb3d0814728e99b8b6906cb76b026e1086c8af6b413921",
+    "built_by": "build/dev/runs/20261112T011826.602421Z-040b7f/run.json",
+    "source_sha256": "a2377670588722254a80ebc64577825d5376d182d805e3e68e19d354cb430f32",
+    "launcher_retry": {
+      "failed_run": "build/dev/runs/20261112T015114.638217Z-dd11a1/run.json",
+      "reason": "xcrun/env did not preserve early ASan injection. Invoke the resolved developer xctest directly with the bundled ASan runtime in its environment."
+    },
+    "frames": {
+      "frames": {
+        "accepted-erase-preview": "7e08d402b51562e2d84d37b3b6c1fb6367f3b2b90042a9c41ab9bf44a583e849",
+        "ambient-occlusion-off": "e219bf1d701224d5233b306278341f773d4f4350bb69dd4e18db9f05fe729a9d",
+        "atmosphere": "8a742c4261fe2c25b05f48faafb477b59814c30227a9584793c245e63279c16a",
+        "bounds-pending-hover-stamps": "ee665a493f0bc47812fdd9f2faec4b597a54b36444e63a68c7a360407cf30535",
+        "build-grid-guides-selection": "788f93ca266627e5625c1d7abddf84b204b8bb17e6b77708e8bf7eb50cd5641d",
+        "clip": "9e3fbcd2d8e1cc7c20d97df359edc5e0b3db191edecbd335ffc631317d300c31",
+        "day-preview": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "erase-brush": "a82805fdf4c509ec3649a0d67ccb1e3baaeff063f388f62ebfcb840059056a69",
+        "erase-preview": "b102edd48e055e2b44aef09d7c8db68fc41d8b8f269186bfaca9e11d37bed692",
+        "filled-selection": "d290ec0437830bceeed066c77aa50ee534a3cd168ec29ca9a73759a496eada40",
+        "hovered-object-aura": "494246c8cdfe5523a3662249be879ed111366a0cc1c32cf018a0df43aaa469ca",
+        "isolate": "5b8dea9d0ff913a1ae92a274de24346cc1dfffd20881a8b325b34acc934a659f",
+        "model-animation-0": "35e8e6b34d18fa247181910b93502e93656a5eedcef938ef7b7cbdcb015b1f39",
+        "model-animation-075": "4f2913f303df9c82a3c89edf6640427403abc7b48a07331f42e229b9e67c9670",
+        "night-preview": "fcc48cb7ddd29ec5556556a19bbcee7ba4a84d16b3e6ce726f6bc8766d5698dc",
+        "orthographic-grid": "ddcc0ccfe00eac69fe0c66d4255b7fb8fa0b99eb220af8218fb13dd02c9c2d38",
+        "paint-brush": "4c0eb2a448779e7dff1c91713aa0757579276d803f107c93a2d8b5ef14d0d55c",
+        "rain-snow-weather": "7117bef9d94381216b8cb5e9c27129df2b665ae15f1754bb95a03731d394d203",
+        "saved-light": "5bfe7c42a119acc0d806e740740b8ee1fe96fa39807038e77dd98e159210ebe8",
+        "selected-object-aura": "e3d611ce84dabda85bb8f8bc37d9ccabdc47980c1ea5614977d12bc6e1b31864",
+        "surface-grid": "a2e3f041d45a543640723ced0c8670564391c769f185520c9f6d797f1b5d8031",
+        "terrain-ao-water-cutout-clipped-face": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "terrain-entity-strokes": "13bfd24fb4750da8a454c91dee27e839cae666c6ebafe14390d5202d8dc777ea",
+        "underwater-fog": "824a924739e7365c7d4477705318857012a5942d22a5d9a0ce1dd82bb57ac67c"
+      },
+      "height": 320,
+      "width": 512
+    },
+    "run": "build/dev/runs/20261112T015151.071486Z-2bb003/run.json",
+    "verification": {
+      "command": "frame-stages current ASan direct binary reference",
+      "status": "passed",
+      "pid": 65932,
+      "started_utc": "20261112T015151.071486Z",
+      "seconds": 17.267,
+      "source_sha256": "a2377670588722254a80ebc64577825d5376d182d805e3e68e19d354cb430f32",
+      "sources_unchanged": true
+    }
+  },
+  "discarded_reference": {
+    "run": "build/dev/runs/20261112T014942.654521Z-75ee19/run.json",
+    "reason": "The retained Release test bundle is older than current source and terrain-cache ABI; its cache test failed and it contains only the older frame corpus. Do not treat it as the current baseline.",
+    "binary": {
+      "path": "build/dev/derived/release/Build/Products/Release/StructuraTests.xctest/Contents/MacOS/StructuraTests",
+      "sha256": "71281fe81c2f6b88528dfc3f67762dfe9428244b854408cfc90f78be11e6c6d4",
+      "mtime_ns": 1794372594889138364,
+      "qualification": "Existing accepted Release binary; older than current tree. Frame equality is a compatibility reference; timing does not isolate this refactor."
+    }
+  },
+  "limits": {
+    "scope": "Named preparation/encoding/submission stages in MetalRenderer.draw; no new GPU pass, collection, queue or shader.",
+    "frame_equality": "All 24 BGRA hashes must match the current-source ASan binary reference.",
+    "median_release_cpu_ms_per_32_frames": 6.4,
+    "p95_release_wall_ms_per_32_frames": 16,
+    "timing_qualification": "Current-path engineering budgets based on prior accepted 0533 observations; no causal before/after timing or speed claim. One process and eight internal repeats.",
+    "not_proved": [
+      "Live input-to-present or physical presentation",
+      "Full-process peak memory/energy",
+      "Whole CLEAN03 or document lifetime"
+    ]
+  },
+  "review": [
+    "Entity masking remains before the geometry dictionary is read, preserving COW and preview ranges.",
+    "GPU attachment/load/store, binding slots, scissor, winding, pass order and depth bias are unchanged.",
+    "draw keeps slot reservation/early return and encoded defer; submitFrame wires completion/present/commit in the original order.",
+    "Ready frame and immutable inputs are borrowed; runtime sample is passed inout."
+  ],
+  "resources_before": {
+    "free_bytes": 215750713344,
+    "build_bytes": 17622872064,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "compiler_retries": [
+    {
+      "run": "build/dev/runs/20261112T020824.286218Z-1dc258/run.json",
+      "reason": "Short-circuit autoclosures consumed the borrowed DrawableFrame. Snapshot only the needed animation inputs into local values, preserving short-circuiting for isolated geometry. No tests were reached.",
+      "changed_files": [
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift"
+      ],
+      "pid": 66224,
+      "seconds": 5.089,
+      "source_sha256": "2c94a1fb798ae7cd7fc5ba089ecf00ec513d25cfecc9b5c27ee89ac7eff668b5",
+      "sources_unchanged": true
+    },
+    {
+      "run": "build/dev/runs/20261112T021053.731644Z-8cc679/run.json",
+      "reason": "The new clipping fixture passed a Double aspect where CameraSnapshot takes Float. Only the fixture expression changed; Rendering compiled and no tests were reached.",
+      "changed_files": [
+        "Modules/Shell/Tests/RenderingTests.swift"
+      ],
+      "pid": 66329,
+      "seconds": 13.984,
+      "source_sha256": "40773ce0533632a857fc2823941ebd33aafb88a2f65452894304838143bef429",
+      "sources_unchanged": true
+    }
+  ],
+  "frames": {
+    "baseline": {
+      "frames": {
+        "accepted-erase-preview": "7e08d402b51562e2d84d37b3b6c1fb6367f3b2b90042a9c41ab9bf44a583e849",
+        "ambient-occlusion-off": "e219bf1d701224d5233b306278341f773d4f4350bb69dd4e18db9f05fe729a9d",
+        "atmosphere": "8a742c4261fe2c25b05f48faafb477b59814c30227a9584793c245e63279c16a",
+        "bounds-pending-hover-stamps": "ee665a493f0bc47812fdd9f2faec4b597a54b36444e63a68c7a360407cf30535",
+        "build-grid-guides-selection": "788f93ca266627e5625c1d7abddf84b204b8bb17e6b77708e8bf7eb50cd5641d",
+        "clip": "9e3fbcd2d8e1cc7c20d97df359edc5e0b3db191edecbd335ffc631317d300c31",
+        "day-preview": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "erase-brush": "a82805fdf4c509ec3649a0d67ccb1e3baaeff063f388f62ebfcb840059056a69",
+        "erase-preview": "b102edd48e055e2b44aef09d7c8db68fc41d8b8f269186bfaca9e11d37bed692",
+        "filled-selection": "d290ec0437830bceeed066c77aa50ee534a3cd168ec29ca9a73759a496eada40",
+        "hovered-object-aura": "494246c8cdfe5523a3662249be879ed111366a0cc1c32cf018a0df43aaa469ca",
+        "isolate": "5b8dea9d0ff913a1ae92a274de24346cc1dfffd20881a8b325b34acc934a659f",
+        "model-animation-0": "35e8e6b34d18fa247181910b93502e93656a5eedcef938ef7b7cbdcb015b1f39",
+        "model-animation-075": "4f2913f303df9c82a3c89edf6640427403abc7b48a07331f42e229b9e67c9670",
+        "night-preview": "fcc48cb7ddd29ec5556556a19bbcee7ba4a84d16b3e6ce726f6bc8766d5698dc",
+        "orthographic-grid": "ddcc0ccfe00eac69fe0c66d4255b7fb8fa0b99eb220af8218fb13dd02c9c2d38",
+        "paint-brush": "4c0eb2a448779e7dff1c91713aa0757579276d803f107c93a2d8b5ef14d0d55c",
+        "rain-snow-weather": "7117bef9d94381216b8cb5e9c27129df2b665ae15f1754bb95a03731d394d203",
+        "saved-light": "5bfe7c42a119acc0d806e740740b8ee1fe96fa39807038e77dd98e159210ebe8",
+        "selected-object-aura": "e3d611ce84dabda85bb8f8bc37d9ccabdc47980c1ea5614977d12bc6e1b31864",
+        "surface-grid": "a2e3f041d45a543640723ced0c8670564391c769f185520c9f6d797f1b5d8031",
+        "terrain-ao-water-cutout-clipped-face": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "terrain-entity-strokes": "13bfd24fb4750da8a454c91dee27e839cae666c6ebafe14390d5202d8dc777ea",
+        "underwater-fog": "824a924739e7365c7d4477705318857012a5942d22a5d9a0ce1dd82bb57ac67c"
+      },
+      "height": 320,
+      "width": 512
+    },
+    "asan_after": {
+      "frames": {
+        "accepted-erase-preview": "7e08d402b51562e2d84d37b3b6c1fb6367f3b2b90042a9c41ab9bf44a583e849",
+        "ambient-occlusion-off": "e219bf1d701224d5233b306278341f773d4f4350bb69dd4e18db9f05fe729a9d",
+        "atmosphere": "8a742c4261fe2c25b05f48faafb477b59814c30227a9584793c245e63279c16a",
+        "bounds-pending-hover-stamps": "ee665a493f0bc47812fdd9f2faec4b597a54b36444e63a68c7a360407cf30535",
+        "build-grid-guides-selection": "788f93ca266627e5625c1d7abddf84b204b8bb17e6b77708e8bf7eb50cd5641d",
+        "clip": "9e3fbcd2d8e1cc7c20d97df359edc5e0b3db191edecbd335ffc631317d300c31",
+        "day-preview": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "erase-brush": "a82805fdf4c509ec3649a0d67ccb1e3baaeff063f388f62ebfcb840059056a69",
+        "erase-preview": "b102edd48e055e2b44aef09d7c8db68fc41d8b8f269186bfaca9e11d37bed692",
+        "filled-selection": "d290ec0437830bceeed066c77aa50ee534a3cd168ec29ca9a73759a496eada40",
+        "hovered-object-aura": "494246c8cdfe5523a3662249be879ed111366a0cc1c32cf018a0df43aaa469ca",
+        "isolate": "5b8dea9d0ff913a1ae92a274de24346cc1dfffd20881a8b325b34acc934a659f",
+        "model-animation-0": "35e8e6b34d18fa247181910b93502e93656a5eedcef938ef7b7cbdcb015b1f39",
+        "model-animation-075": "4f2913f303df9c82a3c89edf6640427403abc7b48a07331f42e229b9e67c9670",
+        "night-preview": "fcc48cb7ddd29ec5556556a19bbcee7ba4a84d16b3e6ce726f6bc8766d5698dc",
+        "orthographic-grid": "ddcc0ccfe00eac69fe0c66d4255b7fb8fa0b99eb220af8218fb13dd02c9c2d38",
+        "paint-brush": "4c0eb2a448779e7dff1c91713aa0757579276d803f107c93a2d8b5ef14d0d55c",
+        "rain-snow-weather": "7117bef9d94381216b8cb5e9c27129df2b665ae15f1754bb95a03731d394d203",
+        "saved-light": "5bfe7c42a119acc0d806e740740b8ee1fe96fa39807038e77dd98e159210ebe8",
+        "selected-object-aura": "e3d611ce84dabda85bb8f8bc37d9ccabdc47980c1ea5614977d12bc6e1b31864",
+        "surface-grid": "a2e3f041d45a543640723ced0c8670564391c769f185520c9f6d797f1b5d8031",
+        "terrain-ao-water-cutout-clipped-face": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "terrain-entity-strokes": "13bfd24fb4750da8a454c91dee27e839cae666c6ebafe14390d5202d8dc777ea",
+        "underwater-fog": "824a924739e7365c7d4477705318857012a5942d22a5d9a0ce1dd82bb57ac67c"
+      },
+      "height": 320,
+      "width": 512
+    },
+    "release_after": {
+      "frames": {
+        "accepted-erase-preview": "7e08d402b51562e2d84d37b3b6c1fb6367f3b2b90042a9c41ab9bf44a583e849",
+        "ambient-occlusion-off": "e219bf1d701224d5233b306278341f773d4f4350bb69dd4e18db9f05fe729a9d",
+        "atmosphere": "8a742c4261fe2c25b05f48faafb477b59814c30227a9584793c245e63279c16a",
+        "bounds-pending-hover-stamps": "ee665a493f0bc47812fdd9f2faec4b597a54b36444e63a68c7a360407cf30535",
+        "build-grid-guides-selection": "788f93ca266627e5625c1d7abddf84b204b8bb17e6b77708e8bf7eb50cd5641d",
+        "clip": "9e3fbcd2d8e1cc7c20d97df359edc5e0b3db191edecbd335ffc631317d300c31",
+        "day-preview": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "erase-brush": "a82805fdf4c509ec3649a0d67ccb1e3baaeff063f388f62ebfcb840059056a69",
+        "erase-preview": "b102edd48e055e2b44aef09d7c8db68fc41d8b8f269186bfaca9e11d37bed692",
+        "filled-selection": "d290ec0437830bceeed066c77aa50ee534a3cd168ec29ca9a73759a496eada40",
+        "hovered-object-aura": "494246c8cdfe5523a3662249be879ed111366a0cc1c32cf018a0df43aaa469ca",
+        "isolate": "5b8dea9d0ff913a1ae92a274de24346cc1dfffd20881a8b325b34acc934a659f",
+        "model-animation-0": "35e8e6b34d18fa247181910b93502e93656a5eedcef938ef7b7cbdcb015b1f39",
+        "model-animation-075": "4f2913f303df9c82a3c89edf6640427403abc7b48a07331f42e229b9e67c9670",
+        "night-preview": "fcc48cb7ddd29ec5556556a19bbcee7ba4a84d16b3e6ce726f6bc8766d5698dc",
+        "orthographic-grid": "ddcc0ccfe00eac69fe0c66d4255b7fb8fa0b99eb220af8218fb13dd02c9c2d38",
+        "paint-brush": "4c0eb2a448779e7dff1c91713aa0757579276d803f107c93a2d8b5ef14d0d55c",
+        "rain-snow-weather": "7117bef9d94381216b8cb5e9c27129df2b665ae15f1754bb95a03731d394d203",
+        "saved-light": "5bfe7c42a119acc0d806e740740b8ee1fe96fa39807038e77dd98e159210ebe8",
+        "selected-object-aura": "e3d611ce84dabda85bb8f8bc37d9ccabdc47980c1ea5614977d12bc6e1b31864",
+        "surface-grid": "a2e3f041d45a543640723ced0c8670564391c769f185520c9f6d797f1b5d8031",
+        "terrain-ao-water-cutout-clipped-face": "63346633bc8d4af03f54148e5f50b00ec6795ff74aac2dc080790638266e7c03",
+        "terrain-entity-strokes": "13bfd24fb4750da8a454c91dee27e839cae666c6ebafe14390d5202d8dc777ea",
+        "underwater-fog": "824a924739e7365c7d4477705318857012a5942d22a5d9a0ce1dd82bb57ac67c"
+      },
+      "height": 320,
+      "width": 512
+    },
+    "asan_equal": true,
+    "release_differences_from_asan": [],
+    "raw_bgra_compared_byte_for_byte": true
+  },
+  "cost": {
+    "method": "One Release process, eight internal repeats; 32 frames per sample; median and linearly interpolated p95. No causal before/after claim.",
+    "scenarios": [
+      {
+        "file": "guides-32-bounds-pending-hover-stamps.json",
+        "median_cpu_ms": 4.1889999999999645,
+        "p95_wall_ms": 6.571897899266332,
+        "within_limits": true,
+        "raw": {
+          "absoluteMilliseconds": 1000,
+          "cache": "warm",
+          "environment": {
+            "MTL_CAPTURE_ENABLED": "unset",
+            "MTL_DEBUG_LAYER": "unset",
+            "MTL_SHADER_VALIDATION": "unset",
+            "configuration": "Release",
+            "cpu": "Apple M4 Pro",
+            "gpu": "Apple M4 Pro",
+            "gpu_device_type": "AGXG16SDevice",
+            "machine": "<DEVICE>",
+            "metal_capture_active": "false",
+            "os": "Version 27.2 (Build 26B123)",
+            "page_cache": "uncontrolled",
+            "processors": "12",
+            "thermal_state": "0",
+            "viewport": "512x320 offscreen"
+          },
+          "fixtureDigest": "af6c49c3613ca1a20c8a8608ac163ddae7399c3824fcfd5796cd55293fc4f978",
+          "format": 2,
+          "mode": "normal",
+          "processID": 67336,
+          "resourceAllowances": {
+            "cpuMilliseconds": 0,
+            "footprintBytes": 0,
+            "residentBytes": 0
+          },
+          "samples": [
+            {
+              "cpuMilliseconds": 4.18100000000004,
+              "footprintAfter": 259998632,
+              "footprintBefore": 259998632,
+              "milliseconds": 6.4663749653846025,
+              "residentAfter": 199409664,
+              "residentBefore": 199409664,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.173999999999978,
+              "footprintAfter": 260015016,
+              "footprintBefore": 260015016,
+              "milliseconds": 6.403208477422595,
+              "residentAfter": 199426048,
+              "residentBefore": 199426048,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.19600000000014,
+              "footprintAfter": 260015016,
+              "footprintBefore": 260015016,
+              "milliseconds": 6.487666629254818,
+              "residentAfter": 199426048,
+              "residentBefore": 199426048,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.1720000000000255,
+              "footprintAfter": 260015016,
+              "footprintBefore": 260015016,
+              "milliseconds": 6.483499892055988,
+              "residentAfter": 199426048,
+              "residentBefore": 199426048,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.182000000000016,
+              "footprintAfter": 260015016,
+              "footprintBefore": 260015016,
+              "milliseconds": 6.396416574716568,
+              "residentAfter": 199426048,
+              "residentBefore": 199426048,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.203999999999951,
+              "footprintAfter": 260015016,
+              "footprintBefore": 260015016,
+              "milliseconds": 6.416874937713146,
+              "residentAfter": 199426048,
+              "residentBefore": 199426048,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.195999999999913,
+              "footprintAfter": 260015016,
+              "footprintBefore": 260015016,
+              "milliseconds": 6.492083193734288,
+              "residentAfter": 199426048,
+              "residentBefore": 199426048,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.224999999999909,
+              "footprintAfter": 260015016,
+              "footprintBefore": 260015016,
+              "milliseconds": 6.614875048398972,
+              "residentAfter": 199426048,
+              "residentBefore": 199426048,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "scenario": "guides-32-bounds-pending-hover-stamps",
+          "status": "complete",
+          "units": 32,
+          "work": {}
+        }
+      },
+      {
+        "file": "guides-32-build-grid-guides-selection.json",
+        "median_cpu_ms": 4.63250000000005,
+        "p95_wall_ms": 9.43453125655651,
+        "within_limits": true,
+        "raw": {
+          "absoluteMilliseconds": 1000,
+          "cache": "warm",
+          "environment": {
+            "MTL_CAPTURE_ENABLED": "unset",
+            "MTL_DEBUG_LAYER": "unset",
+            "MTL_SHADER_VALIDATION": "unset",
+            "configuration": "Release",
+            "cpu": "Apple M4 Pro",
+            "gpu": "Apple M4 Pro",
+            "gpu_device_type": "AGXG16SDevice",
+            "machine": "<DEVICE>",
+            "metal_capture_active": "false",
+            "os": "Version 27.2 (Build 26B123)",
+            "page_cache": "uncontrolled",
+            "processors": "12",
+            "thermal_state": "0",
+            "viewport": "512x320 offscreen"
+          },
+          "fixtureDigest": "d6fc60153cef9d57ca11b65c4d0063c5a65b375e413e27fc2f8f8f887e1baa8a",
+          "format": 2,
+          "mode": "normal",
+          "processID": 67336,
+          "resourceAllowances": {
+            "cpuMilliseconds": 0,
+            "footprintBytes": 0,
+            "residentBytes": 0
+          },
+          "samples": [
+            {
+              "cpuMilliseconds": 4.8840000000000146,
+              "footprintAfter": 259359656,
+              "footprintBefore": 259359656,
+              "milliseconds": 10.158374905586243,
+              "residentAfter": 199229440,
+              "residentBefore": 199213056,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.696999999999889,
+              "footprintAfter": 259376040,
+              "footprintBefore": 259376040,
+              "milliseconds": 8.090250194072723,
+              "residentAfter": 199245824,
+              "residentBefore": 199245824,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.680000000000064,
+              "footprintAfter": 259392424,
+              "footprintBefore": 259392424,
+              "milliseconds": 7.8125,
+              "residentAfter": 199262208,
+              "residentBefore": 199262208,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.733999999999924,
+              "footprintAfter": 259408808,
+              "footprintBefore": 259408808,
+              "milliseconds": 7.584541570395231,
+              "residentAfter": 199278592,
+              "residentBefore": 199278592,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.585000000000036,
+              "footprintAfter": 259408808,
+              "footprintBefore": 259408808,
+              "milliseconds": 7.493000011891127,
+              "residentAfter": 199278592,
+              "residentBefore": 199278592,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.5779999999999745,
+              "footprintAfter": 259425192,
+              "footprintBefore": 259408808,
+              "milliseconds": 7.145708426833153,
+              "residentAfter": 199294976,
+              "residentBefore": 199278592,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.489000000000033,
+              "footprintAfter": 259425192,
+              "footprintBefore": 259425192,
+              "milliseconds": 7.011041510850191,
+              "residentAfter": 199294976,
+              "residentBefore": 199294976,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.557999999999993,
+              "footprintAfter": 259425192,
+              "footprintBefore": 259425192,
+              "milliseconds": 7.073416607454419,
+              "residentAfter": 199294976,
+              "residentBefore": 199294976,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "scenario": "guides-32-build-grid-guides-selection",
+          "status": "complete",
+          "units": 32,
+          "work": {}
+        }
+      },
+      {
+        "file": "guides-32-rain-snow-weather.json",
+        "median_cpu_ms": 4.267499999999927,
+        "p95_wall_ms": 13.475662434939295,
+        "within_limits": true,
+        "raw": {
+          "absoluteMilliseconds": 1000,
+          "cache": "warm",
+          "environment": {
+            "MTL_CAPTURE_ENABLED": "unset",
+            "MTL_DEBUG_LAYER": "unset",
+            "MTL_SHADER_VALIDATION": "unset",
+            "configuration": "Release",
+            "cpu": "Apple M4 Pro",
+            "gpu": "Apple M4 Pro",
+            "gpu_device_type": "AGXG16SDevice",
+            "machine": "<DEVICE>",
+            "metal_capture_active": "false",
+            "os": "Version 27.2 (Build 26B123)",
+            "page_cache": "uncontrolled",
+            "processors": "12",
+            "thermal_state": "0",
+            "viewport": "512x320 offscreen"
+          },
+          "fixtureDigest": "5553b9035269e347023c30d82390a04e87887f3b1bf8d8634400ede6173fb20c",
+          "format": 2,
+          "mode": "normal",
+          "processID": 67336,
+          "resourceAllowances": {
+            "cpuMilliseconds": 0,
+            "footprintBytes": 0,
+            "residentBytes": 0
+          },
+          "samples": [
+            {
+              "cpuMilliseconds": 4.25200000000018,
+              "footprintAfter": 259982248,
+              "footprintBefore": 259982248,
+              "milliseconds": 13.167541706934571,
+              "residentAfter": 199393280,
+              "residentBefore": 199393280,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.281999999999925,
+              "footprintAfter": 259982248,
+              "footprintBefore": 259982248,
+              "milliseconds": 13.290500035509467,
+              "residentAfter": 199393280,
+              "residentBefore": 199393280,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.288999999999987,
+              "footprintAfter": 259998632,
+              "footprintBefore": 259998632,
+              "milliseconds": 13.43704154714942,
+              "residentAfter": 199409664,
+              "residentBefore": 199409664,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.29099999999994,
+              "footprintAfter": 259998632,
+              "footprintBefore": 259998632,
+              "milliseconds": 13.433000072836876,
+              "residentAfter": 199409664,
+              "residentBefore": 199409664,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.251999999999953,
+              "footprintAfter": 259998632,
+              "footprintBefore": 259998632,
+              "milliseconds": 13.364916667342186,
+              "residentAfter": 199409664,
+              "residentBefore": 199409664,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.251999999999953,
+              "footprintAfter": 259998632,
+              "footprintBefore": 259998632,
+              "milliseconds": 13.496458297595382,
+              "residentAfter": 199409664,
+              "residentBefore": 199409664,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.252999999999929,
+              "footprintAfter": 259998632,
+              "footprintBefore": 259998632,
+              "milliseconds": 13.39433342218399,
+              "residentAfter": 199409664,
+              "residentBefore": 199409664,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.305000000000064,
+              "footprintAfter": 259998632,
+              "footprintBefore": 259998632,
+              "milliseconds": 13.407291611656547,
+              "residentAfter": 199409664,
+              "residentBefore": 199409664,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "scenario": "guides-32-rain-snow-weather",
+          "status": "complete",
+          "units": 32,
+          "work": {}
+        }
+      },
+      {
+        "file": "guides-32-terrain-entity-strokes.json",
+        "median_cpu_ms": 4.186500000000024,
+        "p95_wall_ms": 6.913597846869379,
+        "within_limits": true,
+        "raw": {
+          "absoluteMilliseconds": 1000,
+          "cache": "warm",
+          "environment": {
+            "MTL_CAPTURE_ENABLED": "unset",
+            "MTL_DEBUG_LAYER": "unset",
+            "MTL_SHADER_VALIDATION": "unset",
+            "configuration": "Release",
+            "cpu": "Apple M4 Pro",
+            "gpu": "Apple M4 Pro",
+            "gpu_device_type": "AGXG16SDevice",
+            "machine": "<DEVICE>",
+            "metal_capture_active": "false",
+            "os": "Version 27.2 (Build 26B123)",
+            "page_cache": "uncontrolled",
+            "processors": "12",
+            "thermal_state": "0",
+            "viewport": "512x320 offscreen"
+          },
+          "fixtureDigest": "7d03fcb9e7107facbb8c804acdf1bf3ce81898d8514d597d449a8d754a90f551",
+          "format": 2,
+          "mode": "normal",
+          "processID": 67336,
+          "resourceAllowances": {
+            "cpuMilliseconds": 0,
+            "footprintBytes": 0,
+            "residentBytes": 0
+          },
+          "samples": [
+            {
+              "cpuMilliseconds": 4.176999999999907,
+              "footprintAfter": 260539304,
+              "footprintBefore": 260539304,
+              "milliseconds": 6.817708490416408,
+              "residentAfter": 199442432,
+              "residentBefore": 199442432,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.168999999999869,
+              "footprintAfter": 260539304,
+              "footprintBefore": 260539304,
+              "milliseconds": 6.683999905362725,
+              "residentAfter": 199442432,
+              "residentBefore": 199442432,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.163000000000011,
+              "footprintAfter": 260539304,
+              "footprintBefore": 260539304,
+              "milliseconds": 6.681708386167884,
+              "residentAfter": 199442432,
+              "residentBefore": 199442432,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.1870000000001255,
+              "footprintAfter": 260539304,
+              "footprintBefore": 260539304,
+              "milliseconds": 6.761875003576279,
+              "residentAfter": 199442432,
+              "residentBefore": 199442432,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.211000000000013,
+              "footprintAfter": 260539304,
+              "footprintBefore": 260539304,
+              "milliseconds": 6.816083332523704,
+              "residentAfter": 199442432,
+              "residentBefore": 199442432,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.205999999999904,
+              "footprintAfter": 260539304,
+              "footprintBefore": 260539304,
+              "milliseconds": 6.85079162940383,
+              "residentAfter": 199442432,
+              "residentBefore": 199442432,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.216999999999871,
+              "footprintAfter": 260834216,
+              "footprintBefore": 260834216,
+              "milliseconds": 6.947416579350829,
+              "residentAfter": 199737344,
+              "residentBefore": 199737344,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 4.185999999999922,
+              "footprintAfter": 260834216,
+              "footprintBefore": 260834216,
+              "milliseconds": 6.842708447948098,
+              "residentAfter": 199737344,
+              "residentBefore": 199737344,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "scenario": "guides-32-terrain-entity-strokes",
+          "status": "complete",
+          "units": 32,
+          "work": {}
+        }
+      }
+    ]
+  },
+  "verification": {
+    "command": "frame-stages final ASan and targeted Release after compile corrections",
+    "status": "passed",
+    "pid": 66491,
+    "started_utc": "20261112T021319.753839Z",
+    "seconds": 493.726,
+    "source_sha256": "066c6e700c431d4da4fd7dfd54ef8a360dff4a546b0049ba0c1a58727c502797",
+    "sources_unchanged": true,
+    "report": "build/dev/runs/20261112T021319.753839Z-7a5587/run.json",
+    "steps": [
+      {
+        "name": "debug-asan-functional",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T021319.753839Z-7a5587/debug-asan.xcresult",
+          "-only-testing:StructuraTests/AtmosphereRenderingTests/testCloudsAnimateWithoutTerrainReplacementAndTheSwitchRestoresTheImage",
+          "-only-testing:StructuraTests/AtmosphereRenderingTests/testCoveredColumnsAreCulledWithoutMovingOrStretchingTheVisibleImage",
+          "-only-testing:StructuraTests/AtmosphereRenderingTests/testDayNightAndThreeDimensionsRenderWithTheScenePass",
+          "-only-testing:StructuraTests/AtmosphereRenderingTests/testWeatherToggleImmediatelyRestoresTheClearFrameAndSkipsCoveredColumns",
+          "-only-testing:StructuraTests/PreviewHandoffRenderingTests/testAcceptedEntityPreviewNeverFlashesABlockBoundsMarker",
+          "-only-testing:StructuraTests/RenderingTests",
+          "-only-testing:StructuraTests/VolumeOverlayRenderingTests/testFogUsesInteriorCellsWithoutSurfaceGeometryAndCapsOpacity",
+          "-only-testing:StructuraTests/VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable",
+          "test"
+        ],
+        "pid": 66501,
+        "status": "passed",
+        "seconds": 50.309,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 17,
+          "passedTests": 17,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "debug-asan-frames",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "-c",
+          "import os,sys\nfrom pathlib import Path\nroot=Path('<PROJECT>')\nsys.path.insert(0,str(root/\"tools\"))\nfrom dev_runs import require_storage_budget\nrequire_storage_budget(root)\nos.environ[\"STRUCTURA_RENDER_CONTRACT_OUTPUT\"]='/tmp/structura-frame-stages-after'\nos.environ[\"DYLD_INSERT_LIBRARIES\"]='<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib'\nos.environ[\"ASAN_OPTIONS\"]=\"detect_leaks=0\"\nos.environ.pop(\"STRUCTURA_PERFORMANCE\",None)\nos.environ[\"STRUCTURA_PERFORMANCE_OUTPUT\"]='/tmp/structura-frame-stages-after/cost'\nos.environ[\"STRUCTURA_PERFORMANCE_REPETITIONS\"]=\"8\"\nos.execve('/Applications/Xcode.app/Contents/Developer/usr/bin/xctest',['/Applications/Xcode.app/Contents/Developer/usr/bin/xctest', '-XCTest', 'StructuraTests.RenderContractCaptureTests/testOffscreenFrameCorpus', '<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest'],os.environ.copy())"
+        ],
+        "pid": 66653,
+        "status": "passed",
+        "seconds": 18.21,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "cases": [
+            "-[StructuraTests.RenderContractCaptureTests testOffscreenFrameCorpus]"
+          ]
+        }
+      },
+      {
+        "name": "release-functional",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T021319.753839Z-7a5587/release.xcresult",
+          "-only-testing:StructuraTests/RenderingTests/testFrameHitchPreservesDisplayRequestAndActualGPUCompletionTimeline",
+          "-only-testing:StructuraTests/RenderingTests/testRejectedVolumeReturnsEveryFrameSlotAndSignalsEncodingOnce",
+          "-only-testing:StructuraTests/RenderingTests/testVolumeContinuationKeepsViewportClippingForFogAndGuides",
+          "-only-testing:StructuraTests/VolumeOverlayRenderingTests/testFogUsesInteriorCellsWithoutSurfaceGeometryAndCapsOpacity",
+          "-only-testing:StructuraTests/VolumeOverlayRenderingTests/testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable",
+          "test"
+        ],
+        "pid": 66664,
+        "status": "passed",
+        "seconds": 421.881,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 5,
+          "passedTests": 5,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "release-frames-and-cost",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "-c",
+          "import os,sys\nfrom pathlib import Path\nroot=Path('<PROJECT>')\nsys.path.insert(0,str(root/\"tools\"))\nfrom dev_runs import require_storage_budget\nrequire_storage_budget(root)\nos.environ[\"STRUCTURA_RENDER_CONTRACT_OUTPUT\"]='/tmp/structura-frame-stages-release'\nos.environ.pop(\"DYLD_INSERT_LIBRARIES\",None)\nos.environ.pop(\"ASAN_OPTIONS\",None)\nos.environ[\"STRUCTURA_PERFORMANCE\"]=\"1\"\nos.environ[\"STRUCTURA_PERFORMANCE_OUTPUT\"]='/tmp/structura-frame-stages-release/cost'\nos.environ[\"STRUCTURA_PERFORMANCE_REPETITIONS\"]=\"8\"\nos.execve('/Applications/Xcode.app/Contents/Developer/usr/bin/xctest',['/Applications/Xcode.app/Contents/Developer/usr/bin/xctest', '-XCTest', 'StructuraTests.RenderContractCaptureTests', '<PROJECT>/build/dev/derived/release/Build/Products/Release/StructuraTests.xctest'],os.environ.copy())"
+        ],
+        "pid": 67336,
+        "status": "passed",
+        "seconds": 2.701,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "cases": [
+            "-[StructuraTests.RenderContractCaptureTests testCacheCreatedBeforeSharedShaderContractIsAccepted]",
+            "-[StructuraTests.RenderContractCaptureTests testOffscreenFrameCorpus]",
+            "-[StructuraTests.RenderContractCaptureTests testSelectionAndGuidesFrameCost]"
+          ]
+        }
+      }
+    ]
+  },
+  "resources_after": {
+    "free_bytes": 215572946944,
+    "build_bytes": 17789034496,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "accepted_test_counts": {
+    "asan": 18,
+    "release": 8,
+    "distinct_cases": 20,
+    "frames_per_corpus": 24
+  },
+  "cleanup": {
+    "removed_capture_directories": [
+      {
+        "path": "/tmp/structura-frame-stages-current-before",
+        "bytes": 16313116
+      },
+      {
+        "path": "/tmp/structura-frame-stages-after",
+        "bytes": 16313092
+      },
+      {
+        "path": "/tmp/structura-frame-stages-release",
+        "bytes": 16325576
+      }
+    ],
+    "kept": "Frame hashes, raw-byte equality, compact command/PID/source summaries and all four bounded measurement reports in this JSON."
+  },
+  "foreign_worktree_scope": {
+    "source_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "56c2d609ae1b0157deca9625879908c8b3d24dec85638d11366ddc6c8c646de5",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "ff4a9133b6a25b6e9225140ed1163b5aea17cb1d6a95e392e79b6c53971e1dd0",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "168fcc7ca9f1b76fef18d75ad3fb2c13cc58be3b89c4d24b6c429db28621a768",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "26f2c9650223d240f2884538701eeb83358a072a604b9fe2cb3d46627a1ad060",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "922eff1fc6d537bbed6b22ae85b9d8811f9cf6d2ee100431e27f705a16d5d81f"
+    },
+    "acceptance": "Existing 0572 controls work is excluded from acceptance; this phase owns only the Rendering source, its card, and the two new RenderingTests cases."
+  }
+}

@@ -14,17 +14,17 @@
 Необходимую защиту добавлять вместе с исправлением. Новые возможности — по выбору пользователя; [IDEA06-01…20](proposals/2026-11-06-deferred-ideas.md) отложены, реализация не выбрана.
 Поручение 09.11: проходить открытую очередь без задач, требующих модов и их ресурсов.
 
-## Очередь — уточнено 11.11
+## Очередь — уточнено 12.11
 
 Сначала открытые отказы данных и ввода из [замечаний живого редактора 10.11](research/2026-11-10-live-editor-fixes.md); остальные UI-замечания входят в связанные этапы UX11.
-Общий объём Isolate до шести изображений — [0576](decisions/0576-independent-isolate-volume-publication.md); задержка живого клика не воспроизведена.
+Приняты [объёмы Isolate](decisions/0576-independent-isolate-volume-publication.md) и [этапы кадра K5](decisions/0577-named-scene-preparation-and-submission.md); живой клик не проверен.
 
 **AUD11 — результаты:** [09–11](decisions/0575-local-isolation-reuse-and-preparation-measurements.md), [41](decisions/0574-shared-item-preparation.md), [45](decisions/0573-compact-java-structure-writing.md), [46–48](decisions/0568-atlas-key-and-collection-boundaries.md), [49–51](decisions/0567-world-copy-lock-and-usdz-budget.md), [52](decisions/0570-jigsaw-import-resource-references.md), 05/40/42, 43/44, 21–34 и 36–39 закрыты в своих сценариях; 35 — в headless-охвате. Результаты и ссылки на решения — в аудите. Горячие циклы — по конкретному сценарию.
 
 **Результаты 11.11:** [RegionEdit/NBT/lifetime/растения/локальные карты](../measurements/reliability-semantics-maps-final-2026-11-11.json), [экспорт/batch/поиск](../measurements/export-search-batch-2026-11-11.json), [Jigsaw/коллекция/фрагменты/общий NBT/инвентарь/сущности](../measurements/validated-inputs-tools-2026-11-11.json) приняты в своих границах. CLEAN03 целиком остаётся в работе.
 
 **UX11 — в работе:** [упрощение инструментов и меню](research/2026-11-11-editor-simplification.md): независимость настроек и границы задач → понятное размещение окон и устойчивые контролы → Replace без формул → кисти и привычки Minecraft → инвентарь/данные → поиск и остальные контексты.
-Вариант: [лёгкое управление у 3D](research/2026-11-11-editor-simplification.md#рекомендуемое-устройство-рабочего-места), компактная форма текущей задачи и действия у объекта. Первый конечный блок — Paint ↔ Replace; затем Select/данные, остальные кисти и вспомогательные контексты.
+Вариант: [лёгкое управление у 3D](research/2026-11-11-editor-simplification.md#рекомендуемое-устройство-рабочего-места), компактная форма текущей задачи и действия у объекта.
 В [0553](decisions/0553-persistent-replacement-and-structured-block-input.md) принят Paint/Replace/Paste; [0561](decisions/0561-selection-inventory-menus-and-brush-width.md) — Select/Inventory, меню, кисти и Search. [0565](decisions/0565-catalog-keyboard-and-selection-context.md) — клавиатура и адресат каталога; [0566](decisions/0566-classic-controls-in-the-3d-workspace.md) — классические контролы. В [0562](decisions/0562-operation-forms-and-stable-context-actions.md) внесены формы операций; два широких ASan-теста компоновки открыты. В UX11 открыты 22 подпункта, шесть реализованы и ждут приёмки. [Требования](decisions/0548-predictable-tool-panels-and-simple-input.md).
 
 1. **CLEAN03 — в работе:** [очистка и надёжность](research/2026-11-03-claude-cleanup-and-strength.md),
@@ -35,7 +35,7 @@
 3. **S2/M3/S3:** [цель/инструмент → lifetime → операция и показ](debt.md#queue-simplification).
    [Move/Restore игрока принят сеансом](decisions/0532-edit-inputs-and-player-operation-owner.md); следующие обязанности переносить после проверки поведения.
    Shutdown дожидается принятого Save игрока при обеих политиках рендера — [0538](decisions/0538-shutdown-waits-for-accepted-player-saves.md); остальные lifetime открыты.
-4. **Качество:** [остатки K3/K5](debt.md#queue-readability), [оставшаяся уборка](debt.md#queue-maintenance).
+4. **Качество:** [остатки K3](debt.md#queue-readability), [оставшаяся уборка](debt.md#queue-maintenance).
    Сохранять пересечения внутри одного блока; Claude-1 требует отдельного продуктового решения.
 5. **R7/S4 — остатки измерений:** live input-to-present, общий пик памяти и энергия. Зависимости вне viewport, повторное использование неизменных массивов и [передача локальных тайлов до GPU](decisions/0531-versioned-map-tiles-through-gpu.md) проверены в [блоке 11.11](../measurements/reliability-semantics-maps-final-2026-11-11.json).
    Depth/known/клик сохранены; live input-to-present, общий пик памяти и энергия остаются отдельными измерениями.
