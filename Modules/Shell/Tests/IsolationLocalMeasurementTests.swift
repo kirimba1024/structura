@@ -72,7 +72,8 @@ import XCTest
         XCTAssertTrue(editing.isolationMask?.contains(point) == true)
         let result: [String: Any] = [
             "columns": 64, "cells": 262_144, "initial_ready_ms": initialMilliseconds, "paint_ready_ms": readyMilliseconds,
-            "source_reads": reads.withLock { $0 } - beforeReads, "mesh_calls_from_full_path": upload.packets,
+            "source_reads": reads.withLock { $0 } - beforeReads, "mesh_calls": editing.isolationGeometry?.rebuilt.count ?? upload.packets,
+            "retained_cache_bytes": editing.isolationGeometry?.cacheByteCount ?? 0,
             "upload_packets": upload.packets, "packet_bytes": upload.bytes, "upload_ready_ms": upload.milliseconds,
             "gpu_isolation_bytes": render.byteCount, "gpu_allocated_bytes": device.currentAllocatedSize,
             "memory_before": before, "memory_after": after,

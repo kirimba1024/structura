@@ -10,15 +10,19 @@ extension EditingSession {
         guard !retired, let bounds = isolation, let materials = exportMaterials else {
             isolationWork.cancel()
             isolatedTerrain = nil
+            isolationGeometry = nil
             return
         }
         let document = document
         let pool = previewPool
         let show = showIsolation
         let entity = isolationEntity
+        let cached = isolationGeometry
         isolationWork.start { [self] ticket in
+            var expectedRevision: UInt64?
             do {
                 let view = await document.snapshot()
+                expectedRevision = view.revision
                 guard isolationWork.accepts(ticket), isolation == bounds else { return }
                 let baseline = isolationBaseline ?? view
                 isolationBaseline = baseline
@@ -29,9 +33,11 @@ extension EditingSession {
                 let addresses = Set(bounds.columns).union(changes)
                 var current: [ColumnAddress: ChunkColumn] = [:]
                 var previous: [ColumnAddress: ChunkColumn] = [:]
+                var versions: [ColumnAddress: IsolationMesher.Version] = [:]
                 for address in addresses.sorted() {
                     try Task.checkCancellation()
-                    let column = try await document.column(address, view: view)
+                    let source = try await document.source(address)
+                    let column = source.map { view.column($0.column) }
                     if entity == nil {
                         guard let column, column.isFullyGenerated else {
                             throw WorldError.invalid(
@@ -39,6 +45,7 @@ extension EditingSession {
                         }
                     }
                     current[address] = column
+                    if let source { versions[address] = .init(source: source.digest, document: view.version(at: address)) }
                     if changes.contains(address) {
                         let before = try await document.column(address, view: baseline)
                         guard entity != nil || before != nil || view.created[address] != nil else {
@@ -49,28 +56,40 @@ extension EditingSession {
                 }
                 let columns = current
                 let old = previous
+                let identities = versions
                 let prepared = try await pool.runCancellable { check in
                     try IsolationMesher.prepare(
                         in: bounds, entity: entity, changes: changes, columns: columns, previous: old, materials: materials,
-                        faceLimit: SelectionModel.faceLimit, check: check)
+                        faceLimit: SelectionModel.faceLimit, versions: identities, reusing: cached, check: check)
                 }
-                guard isolationWork.accepts(ticket), isolation == bounds, await document.revision == view.revision else { return }
+                guard await document.revision == view.revision,
+                    isolationWork.accepts(ticket), isolation == bounds, exportMaterials?.identity == materials.identity
+                else { return }
                 let ready = try await show(prepared.packets)
-                guard isolationWork.accepts(ticket), isolation == bounds, await document.revision == view.revision else { return }
+                guard await document.revision == view.revision,
+                    isolationWork.accepts(ticket), isolation == bounds, exportMaterials?.identity == materials.identity
+                else { return }
+                isolationGeometry = prepared.isReusable ? prepared : nil
                 isolationMask = prepared.mask
                 isolatedTerrain = ready
             } catch is CancellationError {
-                guard isolationWork.accepts(ticket), isolation == bounds else { return }
+                guard let expectedRevision, await document.revision == expectedRevision,
+                    isolationWork.accepts(ticket), isolation == bounds, exportMaterials?.identity == materials.identity
+                else { return }
                 if retry {
                     updateIsolationGeometry(retry: false)
                 } else {
+                    isolatedTerrain = nil
+                    isolationGeometry = nil
                     fail(WorldError.invalid("The isolated view could not read a stable source. Return to the world and isolate again"))
                 }
             } catch {
-                if isolationWork.accepts(ticket) {
-                    isolatedTerrain = nil
-                    fail(error)
-                }
+                guard let expectedRevision, await document.revision == expectedRevision,
+                    isolationWork.accepts(ticket), isolation == bounds, exportMaterials?.identity == materials.identity
+                else { return }
+                isolatedTerrain = nil
+                isolationGeometry = nil
+                fail(error)
             }
         }
     }

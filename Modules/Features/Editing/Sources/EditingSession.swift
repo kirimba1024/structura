@@ -154,6 +154,13 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         didSet {
             projections.materials = exportMaterials
             roomProjections?.materials = exportMaterials
+            if exportMaterials?.identity != oldValue?.identity {
+                isolationGeometry = nil
+                if isolation != nil {
+                    isolatedTerrain = nil
+                    updateIsolationGeometry()
+                }
+            }
         }
     }
     package var fragments: [FragmentItem] = []
@@ -175,12 +182,14 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     @ObservationIgnored package private(set) var documentBounds: BlockSelection?
     @ObservationIgnored package private(set) var currentView = DocumentView()
     @ObservationIgnored package var isolationBaseline: DocumentView?
+    @ObservationIgnored package var isolationGeometry: IsolationMesher.Result?
     package var isolationTracksSelection = true
     package var isolationEntity: WorldEntity? {
         didSet {
             guard let isolation, isolationEntity != oldValue else { return }
             isolatedTerrain = nil
             isolationBaseline = nil
+            isolationGeometry = nil
             isolationMask = IsolationMask(source: isolation, entity: isolationEntity)
             updateIsolationGeometry()
         }
@@ -191,6 +200,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
                 isolatedTerrain = nil
                 if isolation == nil { isolationEntity = nil }
                 isolationBaseline = nil
+                isolationGeometry = nil
                 isolationMask = isolation.map { IsolationMask(source: $0, entity: isolationEntity) }
                 isolationChanged?()
                 updateIsolationGeometry()
@@ -1392,6 +1402,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         fileSelection.cancel()
         cancelFileChoice()
         cancelBackgroundWork()
+        isolationGeometry = nil
         roomProjections?.update(nil)
         roomProjections = nil
     }

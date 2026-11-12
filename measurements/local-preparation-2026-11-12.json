@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2026-11-12",
   "scope": "AUD11-09/10 history and sparse entity measurements; AUD11-11 local Isolate geometry reuse",
-  "status": "baseline recorded; final contracts and incremental Isolate implementation pending",
+  "status": "accepted for AUD11-09/10 measurements and AUD11-11 bounded local reuse",
   "head_before_implementation": "cdc9e4ca54302ee1cba9ccae338ac0618af04595",
   "acceptance_before_prototype": {
     "maximum_mesh_rebuilds_for_one_paint_in_64_columns": 9,
@@ -222,6 +222,90 @@
     {
       "run": "build/dev/runs/20261111T233808.758277Z-87e224/run.json",
       "reason": "The first Isolate test passed but its stdout metrics were only in the success xcresult, removed by normal retention. Only this test was repeated with direct JSON output; the document measurements were not repeated."
+    },
+    {
+      "run": "build/dev/runs/20261112T000725.356706Z-2cf676/run.json",
+      "reason": "A new native moved-entity case found the prototype keyed mask additions by spatial column instead of the data owner. Replaced that with bounded per-source contributions and added shared-cell Undo coverage."
+    },
+    {
+      "run": "build/dev/runs/20261112T001704.054048Z-1c2119/run.json",
+      "reason": "Two old Isolate tests mixed document and editor history and changed time while leaving the frame clip at Still. Twelve other hosted cases and all corrected Meshing cases passed."
+    },
+    {
+      "run": "build/dev/runs/20261112T004340.642698Z-6a88ff/run.json",
+      "command": "AUD11-11 two explicit Isolate expectation retests and comparable local measurement",
+      "pid": 59638,
+      "status": "failed",
+      "seconds": 33.031,
+      "source_sha256": "1d529bf92c94f5c8b6ca308b2bd25d20954279c7c61fd93c069b7d15f8e0b8c9",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T004340.642698Z-6a88ff/debug-asan.xcresult",
+            "-only-testing:StructuraTests/IsolateWorkspaceTests/testIsolatedEntityOrbitsAndBuildsBesideItsSourceWithOneUndo",
+            "-only-testing:StructuraTests/IsolateWorkspaceTests/testIsolatedIdleAndHurtChangePixelsWithoutChangingEntityData",
+            "test"
+          ],
+          "pid": 59649,
+          "status": "failed",
+          "seconds": 32.781,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 2,
+            "passedTests": 0,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertNil failed: \"Shell.DocumentSession\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "IsolateWorkspaceTests/testIsolatedEntityOrbitsAndBuildsBesideItsSourceWithOneUndo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateWorkspaceTests/testIsolatedEntityOrbitsAndBuildsBesideItsSourceWithOneUndo",
+                "testName": "testIsolatedEntityOrbitsAndBuildsBesideItsSourceWithOneUndo()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "IsolateWorkspaceTests/testIsolatedIdleAndHurtChangePixelsWithoutChangingEntityData()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateWorkspaceTests/testIsolatedIdleAndHurtChangePixelsWithoutChangingEntityData",
+                "testName": "testIsolatedIdleAndHurtChangePixelsWithoutChangingEntityData()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261112T004340.642698Z-6a88ff/tests.log"
+        }
+      ],
+      "reason": "The two narrowed retests exposed the same stale history assumption in their final source/local checks and an implicit Escape exit assumption. Updated document-history checks, explicit Show world and explicit Idle/Hurt frame clips."
+    },
+    {
+      "run": "build/dev/runs/20261112T004547.908456Z-00697a/run.json",
+      "reason": "Pixel test passed; one remaining source editor-history-empty assertion was replaced by equality of the source document history. Only that last test was repeated."
+    },
+    {
+      "run": "build/dev/runs/20261112T005535.106130Z-3368c6/run.json",
+      "reason": "Normal pre-commit rejected a 41-line module card; adjacent isolation sentences were joined to meet 40 lines. No compilation or functional test is repeated for this documentation-only change."
     }
   ],
   "limits": [
@@ -229,6 +313,477 @@
     "History presentation counters cover the reference summary geometry work, not geometry preparation during the edits themselves.",
     "One isolated Debug XCTest-host process for the 64-column Paint baseline; memory includes its synthetic materials and Metal setup. No visible windows or World A writes.",
     "Readiness/RSS samples are descriptive, not statistical latency or FPS evidence. Source freshness reads and GPU upload remain required.",
-    "Unrelated UX11/0572 work is preserved and is not accepted by these measurements."
-  ]
+    "Unrelated UX11/0572 work is preserved and is not accepted by these measurements.",
+    "Functional acceptance spans immutable runs with explicit source-difference checks. It is not a claim that all 49 cases ran on one identical test-file snapshot.",
+    "The source owner bug was a prototype defect; existing data and the original world were not rewritten.",
+    "Isolate expectation changes preserve one document Undo, independent source data and explicit native frame rendering; room-wide animation controls are not added.",
+    "The native shared-cell and moved-entity comparisons check exact mask, terrain fields, object points/materials/UV, motions, ranges, weather/effects and face limits against full preparation.",
+    "The reported 266.317 to 28.903 ms is one Debug offscreen sample per variant, including reads and GPU readiness, not a statistically established speedup or input-to-present result."
+  ],
+  "baseline_driver_commit": "9293f514c8779e5b1cb012e47387ebdabb3fe6c1",
+  "candidate": {
+    "run": "build/dev/runs/20261112T004805.017995Z-c6742d/run.json",
+    "command": "AUD11-11 remaining document-history assertion retest and local measurement",
+    "pid": 59817,
+    "status": "passed",
+    "seconds": 76.948,
+    "source_sha256": "17d57d41990fcf5745a69edafc69a2b96d4803a8c3ab19c72910140808e7dc8f",
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T004805.017995Z-c6742d/debug-asan.xcresult",
+          "-only-testing:StructuraTests/IsolateWorkspaceTests/testIsolatedEntityOrbitsAndBuildsBesideItsSourceWithOneUndo",
+          "test"
+        ],
+        "pid": 59828,
+        "status": "passed",
+        "seconds": 19.915,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261112T004805.017995Z-c6742d/tests.log"
+      },
+      {
+        "name": "isolation-measurement",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T004805.017995Z-c6742d/debug.xcresult",
+          "-only-testing:StructuraTests/IsolationLocalMeasurementTests",
+          "test"
+        ],
+        "pid": 59870,
+        "status": "passed",
+        "seconds": 56.76,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261112T004805.017995Z-c6742d/isolation-measurement.log"
+      }
+    ],
+    "sample": {
+      "cells": 262144,
+      "columns": 64,
+      "gpu_allocated_bytes": 2785280,
+      "gpu_isolation_bytes": 3540,
+      "initial_ready_ms": 285.401,
+      "memory_after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 57622528,
+        "physical_footprint_bytes": 18694912,
+        "rss_bytes": 57622528,
+        "virtual_bytes": 500788969472
+      },
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 57344000,
+        "physical_footprint_bytes": 18498304,
+        "rss_bytes": 57344000,
+        "virtual_bytes": 500788969472
+      },
+      "mesh_calls": 9,
+      "packet_bytes": 3540,
+      "paint_ready_ms": 28.903416,
+      "retained_cache_bytes": 86308,
+      "source_reads": 65,
+      "upload_packets": 64,
+      "upload_ready_ms": 0.292083
+    }
+  },
+  "verification": {
+    "functional_debug_asan_cases": 49,
+    "document_cases": 28,
+    "meshing_cases": 7,
+    "hosted_cases": 14,
+    "first_run": {
+      "run": "build/dev/runs/20261112T000725.356706Z-2cf676/run.json",
+      "command": "AUD11-09–11 targeted Debug ASan contracts and comparable local isolation measurement",
+      "pid": 57647,
+      "status": "failed",
+      "seconds": 127.768,
+      "source_sha256": "543de3e2fb762a679fcf86235563c89def15a17a496f46b68d1851bed9ae2af7",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.DocumentDigestTests|DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.HistoryActionTests|DocumentTests\\.HistoryCapacityTests|DocumentTests\\.PassengerStorageTests|MeshingTests\\.IsolationReuseTests|MeshingTests\\.IsolationTargetTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 57663,
+          "status": "failed",
+          "seconds": 127.306,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 34,
+            "passedTests": 33,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 4,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[MeshingTests.IsolationReuseTests testMovedNativeEntityMatchesFullGeometryInBothIsolationScopes]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261112T000725.356706Z-2cf676/package-tests.log"
+        }
+      ]
+    },
+    "corrected_run": {
+      "run": "build/dev/runs/20261112T001704.054048Z-1c2119/run.json",
+      "command": "AUD11-11 storage-owner mask correction, affected ASan tests and comparable measurement",
+      "pid": 58414,
+      "status": "failed",
+      "seconds": 169.559,
+      "source_sha256": "62cdc22dd07ac6203f25a80c9876bab1f5675cca13c8ef24d552c6cddaa10759",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.IsolationReuseTests|MeshingTests\\.IsolationTargetTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 58426,
+          "status": "passed",
+          "seconds": 57.716,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261112T001704.054048Z-1c2119/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T001704.054048Z-1c2119/debug-asan.xcresult",
+            "-only-testing:StructuraTests/IsolateWorkspaceTests",
+            "-only-testing:StructuraTests/IsolationBoundaryTests",
+            "-only-testing:StructuraTests/IsolationReuseWorkflowTests",
+            "test"
+          ],
+          "pid": 59005,
+          "status": "failed",
+          "seconds": 111.227,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 14,
+            "passedTests": 12,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"2\") is not equal to (\"1\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "IsolateWorkspaceTests/testIsolatedEntityOrbitsAndBuildsBesideItsSourceWithOneUndo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateWorkspaceTests/testIsolatedEntityOrbitsAndBuildsBesideItsSourceWithOneUndo",
+                "testName": "testIsolatedEntityOrbitsAndBuildsBesideItsSourceWithOneUndo()"
+              },
+              {
+                "failureText": "XCTAssertNotEqual failed: (\"[239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 199, 255, 239, 227, 1",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "IsolateWorkspaceTests/testIsolatedIdleAndHurtChangePixelsWithoutChangingEntityData()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateWorkspaceTests/testIsolatedIdleAndHurtChangePixelsWithoutChangingEntityData",
+                "testName": "testIsolatedIdleAndHurtChangePixelsWithoutChangingEntityData()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261112T001704.054048Z-1c2119/tests.log"
+        }
+      ]
+    },
+    "pixel_test_pass_run": {
+      "run": "build/dev/runs/20261112T004547.908456Z-00697a/run.json",
+      "command": "AUD11-11 explicit Isolate history exit and clip retests with local measurement",
+      "pid": 59726,
+      "status": "failed",
+      "seconds": 32.497,
+      "source_sha256": "c8c2256f4e48feba381ff15ee42000127c1a93d1ea41bfda0faed7c7d6335b7b",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T004547.908456Z-00697a/debug-asan.xcresult",
+            "-only-testing:StructuraTests/IsolateWorkspaceTests/testIsolatedEntityOrbitsAndBuildsBesideItsSourceWithOneUndo",
+            "-only-testing:StructuraTests/IsolateWorkspaceTests/testIsolatedIdleAndHurtChangePixelsWithoutChangingEntityData",
+            "test"
+          ],
+          "pid": 59737,
+          "status": "failed",
+          "seconds": 32.2,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 2,
+            "passedTests": 1,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "IsolateWorkspaceTests/testIsolatedEntityOrbitsAndBuildsBesideItsSourceWithOneUndo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateWorkspaceTests/testIsolatedEntityOrbitsAndBuildsBesideItsSourceWithOneUndo",
+                "testName": "testIsolatedEntityOrbitsAndBuildsBesideItsSourceWithOneUndo()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261112T004547.908456Z-00697a/tests.log"
+        }
+      ]
+    },
+    "final_run": {
+      "run": "build/dev/runs/20261112T004805.017995Z-c6742d/run.json",
+      "command": "AUD11-11 remaining document-history assertion retest and local measurement",
+      "pid": 59817,
+      "status": "passed",
+      "seconds": 76.948,
+      "source_sha256": "17d57d41990fcf5745a69edafc69a2b96d4803a8c3ab19c72910140808e7dc8f",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T004805.017995Z-c6742d/debug-asan.xcresult",
+            "-only-testing:StructuraTests/IsolateWorkspaceTests/testIsolatedEntityOrbitsAndBuildsBesideItsSourceWithOneUndo",
+            "test"
+          ],
+          "pid": 59828,
+          "status": "passed",
+          "seconds": 19.915,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261112T004805.017995Z-c6742d/tests.log"
+        },
+        {
+          "name": "isolation-measurement",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T004805.017995Z-c6742d/debug.xcresult",
+            "-only-testing:StructuraTests/IsolationLocalMeasurementTests",
+            "test"
+          ],
+          "pid": 59870,
+          "status": "passed",
+          "seconds": 56.76,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261112T004805.017995Z-c6742d/isolation-measurement.log"
+        }
+      ]
+    },
+    "source_reuse": {
+      "document_cases": "All 28 Document cases passed in the first run. Only Meshing code/tests/card changed for the correction; Document source and tests stayed byte-identical.",
+      "meshing_and_hosted_cases": "The corrected run passed all seven Meshing cases and 12 hosted cases. Subsequently only the two stale Isolate test methods were changed; the pixel case passed in 00697a and the remaining history/exit case in c6742d. No production changed between these hosted retests.",
+      "first_to_corrected": [
+        "Modules/Engine/Meshing/AGENTS.md",
+        "Modules/Engine/Meshing/Sources/IsolationMesher.swift",
+        "Modules/Engine/Meshing/Tests/IsolationReuseTests.swift"
+      ],
+      "corrected_to_final": [
+        "Modules/Shell/Tests/IsolateWorkspaceTests.swift"
+      ]
+    },
+    "final_source_sha256": "f9b617de7385772bdcc5368488a8b6783c557d82b1c69d303720f176f1c90894",
+    "checked_source_sha256": "17d57d41990fcf5745a69edafc69a2b96d4803a8c3ab19c72910140808e7dc8f",
+    "post_verification_documentation": {
+      "path": "Modules/Features/Editing/AGENTS.md",
+      "change": "Joined the two adjacent isolation sentences onto one line to meet the existing 40-line card limit. Prose is unchanged; no Swift or test changed.",
+      "before_sha256": "6812fb2c078a709b755910aab32827c38d70ce920a5c6eed4828aa190098614b",
+      "after_sha256": "39b20b987c714074fef8cf9cb12bd31006bbb263c35ce4bd8ee0991ae32e237c"
+    }
+  },
+  "implementation": {
+    "sources": {
+      "Modules/Engine/Meshing/AGENTS.md": "5b3bb9208ba18eecaa0a1a6dd957ac8a9b9280c81df726f4d90400023f5dbc43",
+      "Modules/Engine/Meshing/Sources/IsolationMesher.swift": "fd8121c70c12dbf95ac9daa27f81157c75ff93e39aefda592c40a9e633ac7274",
+      "Modules/Engine/Meshing/Tests/IsolationReuseTests.swift": "1b391a63f4bb57fb9d6c93c4cdae4bc52451570d84564d0cd2820df308fb6112",
+      "Modules/Features/Editing/AGENTS.md": "39b20b987c714074fef8cf9cb12bd31006bbb263c35ce4bd8ee0991ae32e237c",
+      "Modules/Features/Editing/Sources/IsolationGeometry.swift": "76ccc6146dceb74e78b323bf2d1fdea691989f1da5e3165336c3b3f5d0a2346d",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "922eff1fc6d537bbed6b22ae85b9d8811f9cf6d2ee100431e27f705a16d5d81f",
+      "Modules/Engine/Document/Tests/DocumentPreparationMeasurementTests.swift": "ad5f64fbbe6dcca18a648c3165ae22434dc5915da9bbaf15485a090b9cb6d6b0",
+      "Modules/Shell/Tests/IsolationReuseWorkflowTests.swift": "2fa09076941316f137e0f8db05bb803a78ef965e4189186592ca9f7af74d3b9c",
+      "Modules/Shell/Tests/IsolateWorkspaceTests.swift": "2a972928a68edf79c42f4d582c644ab71a4ffe94e3797150754b940abde7efcc",
+      "Modules/Shell/Tests/IsolationLocalMeasurementTests.swift": "ccc1df79397f93754ebad976dd319b239b462dc476983fd118779d5b20e2b5a1"
+    },
+    "reuse_identity": "Source digest, existing DocumentColumnVersion, bounds, entity target and material owner UUID.",
+    "mask_ownership": "Per-source-column additions preserve storage ownership even when entity positions cross columns. The global mask unions contributions; removing one owner preserves another owner at the same cell.",
+    "retention": "Only the latest accepted mask, clipped columns, packets and source contributions. Accounted cost is capped at 16 MiB; contribution accounting is independently capped while building; oversized results render without retention.",
+    "publication": "Cache and visible result publish after revision and post-await owner/ticket checks. Late success/error is rejected; retargeting, material change, permanent failure and retirement release reuse.",
+    "unchanged_scope": "Source freshness reads and full GPU packet upload are retained. No GUI, shader or saved-data schema changes."
+  },
+  "comparison": {
+    "mesh_calls_before": 64,
+    "mesh_calls_after": 9,
+    "unchanged_mesh_calls": 0,
+    "paint_ready_ms_before": 266.316583,
+    "paint_ready_ms_after": 28.903416,
+    "retained_cache_bytes": 86308,
+    "source_reads_before": 65,
+    "source_reads_after": 65,
+    "gpu_upload_packets_before": 64,
+    "gpu_upload_packets_after": 64,
+    "gpu_geometry_bytes_before": 3540,
+    "gpu_geometry_bytes_after": 3540,
+    "statistical_latency_claim": false
+  }
 }

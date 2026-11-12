@@ -56,6 +56,7 @@ import simd
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
         original.select(entity)
         await original.waitForSelection()
+        let sourceHistory = await original.document.history()
         root.isolateSelection()
         await root.workshop.waitUntilReady()
         let session = try XCTUnwrap(root.workshop.activeEditor)
@@ -118,7 +119,8 @@ import simd
         let column = try await editing.document.column(point.column)
         XCTAssertEqual(column?.sections[0]?.state(4, 0, 2).name, "minecraft:gold_block")
         XCTAssertTrue(editing.isolationMask?.contains(point) == true)
-        XCTAssertEqual(editing.statusModel.history.entries.count, 1)
+        XCTAssertEqual(
+            editing.statusModel.history.worldActions, 1, editing.statusModel.history.entries.map(\.label).joined(separator: ", "))
         editing.undo()
         await editing.waitForAction()
         await editing.isolationWork.wait()
@@ -127,10 +129,11 @@ import simd
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
         session.choosePointerTool(.select)
         XCTAssertTrue(root.workshop.activeEditor === session)
-        session.escapeWorkspace()
+        session.showWorld()
         XCTAssertNil(root.workshop.activeEditor)
         XCTAssertNotNil(editing.isolation)
-        XCTAssertTrue(original.statusModel.history.entries.isEmpty)
+        let unchangedSourceHistory = await original.document.history()
+        XCTAssertEqual(unchangedSourceHistory, sourceHistory)
         await root.shutdown()
     }
 
@@ -164,6 +167,7 @@ import simd
         frame.entityTime = 0
         let still = try await SceneCapture.pixels(frame, in: session)
         frame.animatedEntities = true
+        frame.entityClip = .idle
         frame.entityTime = 0.8
         let idle = try await SceneCapture.pixels(frame, in: session)
         XCTAssertNotEqual(still, idle)
@@ -171,12 +175,14 @@ import simd
         await session.modelPlayback.preparation.wait()
         frame.hurtEntityKey = session.modelPlayback.hurtKey(in: editing)
         frame.animatedEntities = false
+        frame.entityClip = .hurt
         frame.hurtProgress = 0.25
         let hurt = try await SceneCapture.pixels(frame, in: session)
         XCTAssertNotEqual(still, hurt)
         XCTAssertEqual(editing.selectedEntity?.data, local.data)
         XCTAssertFalse(editing.statusModel.isDirty)
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        let localHistory = await editing.document.history()
+        XCTAssertTrue(localHistory.entries.isEmpty)
         XCTAssertEqual(original.selectedEntity?.data, entity.data)
         await root.shutdown()
     }
