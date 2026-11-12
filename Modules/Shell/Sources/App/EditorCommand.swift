@@ -170,6 +170,7 @@ enum EditorCommand: CaseIterable, Hashable {
             if editing.placement.reading { return "Wait for the clipboard to finish loading" }
             return self == .undo ? "There is nothing to undo" : "There is nothing to redo"
         case .apply:
+            if editing.replacingPresentedPreview { return "Updating preview. Wait for the current result before applying" }
             if editing.canApplyPreview && !editing.brushModel.strokeActive { return nil }
             if let reason = editing.previewFailure { return reason }
             if case .quarantineRemoval? = editing.preview { return editing.previewDetail }

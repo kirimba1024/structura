@@ -42,12 +42,13 @@ import XCTest
             window.close()
         }
         await waitForLayout(host) { bitmap in
-            (0..<bitmap.pixelsHigh).filter { y in
+            let rows = (0..<bitmap.pixelsHigh).filter { y in
                 (0..<bitmap.pixelsWide).filter { x in
-                    guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { return false }
-                    return color.alphaComponent > 0.95 && color.redComponent > 0.9 && color.greenComponent > 0.9 && color.blueComponent > 0.9
+                    bitmap.colorAt(x: x, y: y).map { $0.alphaComponent > 0.95 } ?? false
                 }.count >= bitmap.pixelsWide - 4
-            }.count >= 3
+            }.count
+            let maximum = Int(ceil(4 * Double(bitmap.pixelsHigh) / Double(host.bounds.height)))
+            return rows >= 3 && rows <= maximum
         }
         await session.shutdown()
     }

@@ -1,6 +1,7 @@
 import Assets
 import Formats
 import Meshing
+import Observation
 import Voxel
 import WorldModel
 import XCTest
@@ -14,6 +15,131 @@ import XCTest
     private let glass = BlockState(name: "minecraft:glass", properties: [:])
     private let point = BlockPosition(x: 1, y: 1, z: 1)
     private var materials: MaterialLibrary { MaterialLibrary(textures: [], layers: ["stone": 0, "dirt": 1, "glass": 2]) }
+
+    func testReadinessNotifiesViewsWhenTheSameProposalIsPreparedAgain() async throws {
+        let fixture = try ScenarioFixture(size: SIMD3(repeating: 16))
+        defer { fixture.remove() }
+        let document = try await fixture.document()
+        let entered = expectation(description: "Refreshed preview reached publication")
+        let gate = PreparedPreviewGate(began: entered, skipping: 1)
+        let editing = EditingSession(
+            document: document,
+            showPreview: { geometry in
+                await gate.show(geometry)
+                return nil
+            }
+        ) { _ in }
+        editing.exportMaterials = materials
+        editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(point, point), state: dirt)), accepting: nil)
+        await editing.previewWork.wait()
+        let generation = editing.previewGeneration
+        let preparing = expectation(description: "Views observe preview preparation")
+        withObservationTracking {
+            _ = editing.replacingPresentedPreview
+        } onChange: {
+            preparing.fulfill()
+        }
+        editing.updatePreviewGeometry()
+        await fulfillment(of: [entered, preparing], timeout: 5)
+        XCTAssertGreaterThan(editing.previewGeneration, generation)
+        XCTAssertTrue(editing.replacingPresentedPreview)
+        let ready = expectation(description: "Views observe the current preview")
+        withObservationTracking {
+            _ = editing.replacingPresentedPreview
+        } onChange: {
+            ready.fulfill()
+        }
+        await gate.release()
+        await editing.previewWork.wait()
+        await fulfillment(of: [ready], timeout: 5)
+        XCTAssertFalse(editing.replacingPresentedPreview)
+        XCTAssertTrue(EditorCommand.apply.enabled(in: editing))
+        await editing.finish()
+    }
+
+    func testSceneApplyWaitsForTheReplacementPreviewAndUsesItsExactCommand() async throws {
+        let fixture = try ScenarioFixture(size: SIMD3(repeating: 16))
+        defer { fixture.remove() }
+        let document = try await fixture.document()
+        let entered = expectation(description: "Replacement preview reached publication")
+        let gate = PreparedPreviewGate(began: entered, skipping: 1)
+        let editing = EditingSession(
+            document: document,
+            showPreview: { geometry in
+                await gate.show(geometry)
+                return nil
+            }
+        ) { _ in }
+        editing.exportMaterials = materials
+        let selection = BlockSelection(point, point)
+        editing.replacePreview(.edit(RegionEdit(selection: selection, state: dirt), label: "Previous"), accepting: nil)
+        await editing.previewWork.wait()
+        let original = try XCTUnwrap(editing.presentedPreview?.edit)
+        let revision = await document.revision
+        editing.replacePreview(.edit(RegionEdit(selection: selection, state: glass), label: "Current"), accepting: nil)
+        await fulfillment(of: [entered], timeout: 5)
+        XCTAssertTrue(editing.replacingPresentedPreview)
+        XCTAssertEqual(editing.presentedPreview?.proposal.label, "Previous")
+        XCTAssertEqual(editing.preview?.label, "Current")
+        XCTAssertTrue(editing.canApplyPreview)
+        XCTAssertEqual(EditorCommand.apply.disabledReason(in: editing), "Updating preview. Wait for the current result before applying")
+        XCTAssertTrue(EditorCommand.cancel.enabled(in: editing))
+        EditorCommand.apply.perform(in: editing)
+        await editing.waitForAction()
+        let unchanged = await document.revision
+        XCTAssertEqual(unchanged, revision)
+        await gate.release()
+        await editing.previewWork.wait()
+        let current = try XCTUnwrap(editing.presentedPreview?.edit)
+        XCTAssertFalse(editing.replacingPresentedPreview)
+        XCTAssertNotEqual(current.command.identifier, original.command.identifier)
+        XCTAssertTrue(EditorCommand.apply.enabled(in: editing))
+        EditorCommand.apply.perform(in: editing)
+        await editing.waitForAction()
+        let column = try await document.column(point.column)
+        let history = await document.history()
+        XCTAssertEqual(column?.sections[0]?.state(1, 1, 1), glass)
+        XCTAssertEqual(history.entries.last?.commandID, current.command.identifier)
+        await editing.finish()
+    }
+
+    func testCancelDuringReplacementPreventsLateReadinessAndKeepsTheSource() async throws {
+        let fixture = try ScenarioFixture(size: SIMD3(repeating: 16))
+        defer { fixture.remove() }
+        let document = try await fixture.document()
+        let entered = expectation(description: "Replacement preview reached publication")
+        let gate = PreparedPreviewGate(began: entered, skipping: 1)
+        let editing = EditingSession(
+            document: document,
+            showPreview: { geometry in
+                await gate.show(geometry)
+                return nil
+            }
+        ) { _ in }
+        editing.exportMaterials = materials
+        let selection = BlockSelection(point, point)
+        editing.replacePreview(.edit(RegionEdit(selection: selection, state: dirt)), accepting: nil)
+        await editing.previewWork.wait()
+        let revision = await document.revision
+        editing.replacePreview(.edit(RegionEdit(selection: selection, state: glass)), accepting: nil)
+        await fulfillment(of: [entered], timeout: 5)
+        let pending = editing.previewWork.task
+        XCTAssertTrue(editing.replacingPresentedPreview)
+        EditorCommand.cancel.perform(in: editing)
+        XCTAssertFalse(editing.replacingPresentedPreview)
+        XCTAssertNil(editing.preview)
+        await gate.release()
+        await pending?.value
+        await editing.previewWork.wait()
+        XCTAssertNil(editing.presentedPreview)
+        XCTAssertNil(editing.previewFailure)
+        XCTAssertFalse(editing.replacingPresentedPreview)
+        let after = await document.revision
+        let history = await document.history()
+        XCTAssertEqual(after, revision)
+        XCTAssertTrue(history.entries.isEmpty)
+        await editing.finish()
+    }
 
     func testDelayedValidatedPreviewCannotPublishAfterCancelReplacementOrRetirement() async throws {
         for action in 0..<3 {
@@ -243,19 +369,29 @@ private actor PreviewPublicationGate {
 private actor PreparedPreviewGate {
     private let began: XCTestExpectation
     private var blocked = false
+    private var released = false
+    private var skipping: Int
     private var waiter: CheckedContinuation<Void, Never>?
     private(set) var lastChangedCells: Int?
-    init(began: XCTestExpectation) { self.began = began }
+    init(began: XCTestExpectation, skipping: Int = 0) {
+        self.began = began
+        self.skipping = skipping
+    }
     func show(_ geometry: PreviewGeometry?) async {
         guard let geometry else { return }
         lastChangedCells = geometry.changedCells
-        if !blocked {
+        if skipping > 0 {
+            skipping -= 1
+            return
+        }
+        if !blocked, !released {
             blocked = true
             began.fulfill()
             await withCheckedContinuation { waiter = $0 }
         }
     }
     func release() {
+        released = true
         waiter?.resume()
         waiter = nil
     }

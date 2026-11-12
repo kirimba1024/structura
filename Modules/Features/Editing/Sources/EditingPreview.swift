@@ -8,6 +8,12 @@ import Voxel
 import WorldModel
 
 extension EditingSession {
+    package var replacingPresentedPreview: Bool {
+        _ = previewDetail
+        guard preview != nil, previewWork.running, let generation = presentedPreview?.generation else { return false }
+        return generation != previewGeneration
+    }
+
     package func updatePreviewGeometry() {
         guard !retired else {
             previewWork.cancel()

@@ -31,8 +31,17 @@ struct WorkspaceSelectionOverlay: View {
         ZStack {
             if projections.model != nil {
                 SelectionModelView(session: session, projections: projections, transparentBackground: true)
+                    .opacity(editing.replacingPresentedPreview ? 0.35 : 1)
             }
-            if projections.running {
+            if editing.replacingPresentedPreview {
+                ViewThatFits(in: .horizontal) {
+                    VStack(spacing: Appearance.grid) {
+                        ProgressView().controlSize(.small)
+                        Text("Updating preview…").font(Appearance.note).fixedSize()
+                    }
+                    ProgressView().controlSize(.small)
+                }.padding(8).background(Appearance.paper.opacity(0.9)).accessibilityLabel("Updating preview")
+            } else if projections.running {
                 ProgressView().controlSize(.small).accessibilityLabel("Preparing selected model")
             } else if projections.failure != nil || projections.model == nil {
                 Text(projections.failure ?? projections.status).font(Appearance.note).foregroundStyle(projections.failure == nil ? Appearance.ink : Color.red)
@@ -41,7 +50,10 @@ struct WorkspaceSelectionOverlay: View {
         }.frame(width: modelSize.width, height: modelSize.height)
             .modifier(HUDSurface()).accessibilityLabel("Selected object model")
             .workspaceToolFrame("overlay.selection.model")
-            .hoverHint(projections.status)
+            .hoverHint(
+                editing.replacingPresentedPreview
+                    ? "Updating preview\nThe previous result is still being replaced. Wait for the current result before applying." : projections.status
+            )
             .overlay(alignment: .topTrailing) {
                 PixelActionGroup {
                     ForEach(InspectorPage.available(in: session, editing: editing).filter { $0 != .model && !$0.isOperation }, id: \.self) { page in
