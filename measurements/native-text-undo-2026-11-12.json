@@ -1,0 +1,130 @@
+{
+  "status": "passed_for_history_group_preservation",
+  "date": "2026-11-12",
+  "base_head": "270949979f9928cd606882cfca4df126542d64fc",
+  "source_sha256": "6d669dead1d95a1a268f736dd9e730ae5bc20a65601bd5fa093e07c06d496ce4",
+  "source_files": {
+    "Modules/Shell/Sources/App/EditorInteractionHistory.swift": "a51352823fa6039416d7bbd9c2cc104faf7d0611439ad363b401425e1162a840",
+    "Modules/Shell/Sources/App/ViewportKey.swift": "4487a4fbb7e3115b499814f791d231c4d21a3f326c2a4e1b23eebcc4c0daab38",
+    "Modules/Shell/Tests/NativeEditorHistoryTests.swift": "f12bfb935bff1f7fff946890be1d704a44e6b3dc16967a6c7a297c0348ad9417"
+  },
+  "summary": {
+    "accepted_scenarios": 31,
+    "initial_passed_tests": 30,
+    "final_passed_tests": 1,
+    "asan": true,
+    "release": false,
+    "full_matrix": false,
+    "production_changed_between_runs": false
+  },
+  "scope": [
+    "Command-Z and Command-Shift-Z in NSTextView preserve the unfinished common History text group",
+    "Native field editor Undo restores its text and Redo restores the typed value while scene preview and common history cursor stay unchanged",
+    "Return after Undo/Redo commits one common step; source document stays clean",
+    "Previously passing gesture, Return/Tab, Escape, history navigation, document history and command feedback scenarios were not repeated"
+  ],
+  "limits": [
+    "UX11 History checkbox remains open",
+    "Undo without Redo restored the editor text but not the SwiftUI model binding even after Return in the initial offscreen experiment; cause unresolved and route not accepted",
+    "Invisible windows cannot supply the real NSApplication keyWindow here; command events go explicitly to the monitor and native responder",
+    "No live menu/focus/hover acceptance; deferred 0572 and broad layout tests not run"
+  ],
+  "initial_run": {
+    "command": "./dev test NativeEditorHistoryTests EditorInteractionHistoryTests DocumentHistoryTests WorkspaceCommandFeedbackTests --asan",
+    "pid": 26413,
+    "source_sha256": "33f94729bc13786c46584f46eefd6aab4766bea7e361afb6de848fe663b66c6c",
+    "sources_unchanged": true,
+    "seconds": 62.664,
+    "status": "failed",
+    "passed_tests": 30,
+    "failed_tests": 1,
+    "failure": "Only the new native Undo regression failed. The original 30 scenarios passed; their code and production code were unchanged by test-harness corrections. Original run files were pruned by runner retention."
+  },
+  "harness_failures": [
+    {
+      "run": "20261112T152243.525371Z-555daa",
+      "reason": "Undo-only field editor text and SwiftUI binding diverged"
+    },
+    {
+      "run": "20261112T152625.568611Z-56744a",
+      "reason": "Native responder dispatch still left the SwiftUI binding unchanged"
+    },
+    {
+      "run": "20261112T152941.730163Z-8ca97d",
+      "reason": "Return did not restore the Undo-only SwiftUI binding"
+    },
+    {
+      "run": "20261112T153426.700706Z-6898d6",
+      "reason": "Test-only NSWindow API spelling error: canBecomeKeyWindow must be canBecomeKey"
+    },
+    {
+      "run": "20261112T153754.611769Z-53b284",
+      "reason": "Invisible window did not become NSApplication keyWindow; full main-menu path unavailable"
+    },
+    {
+      "run": "20261112T153945.443267Z-b5c0f9",
+      "reason": "Explicit monitor dispatch omitted Return; completed by forwarding the event and waiting for the expected history cursor"
+    }
+  ],
+  "run": {
+    "owner": "Structura dev runner",
+    "command": "test NativeEditorHistoryTests/testNativeUndoAndRedoKeepOneUnfinishedTextGroupAndDoNotCancelTheScenePreview --asan",
+    "status": "passed",
+    "pid": 27183,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T154111.530609Z-492378/debug-asan.xcresult",
+          "-only-testing:StructuraTests/NativeEditorHistoryTests/testNativeUndoAndRedoKeepOneUnfinishedTextGroupAndDoNotCancelTheScenePreview",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261112T154111.530609Z-492378/tests.log",
+        "storage": {
+          "free_bytes": 210540761088,
+          "build_bytes": 18269061120,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 27195,
+        "seconds": 32.379,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261112T154111.530609Z-492378/debug-asan.xcresult"
+      }
+    ],
+    "started_utc": "20261112T154111.530609Z",
+    "source_sha256": "6d669dead1d95a1a268f736dd9e730ae5bc20a65601bd5fa093e07c06d496ce4",
+    "directory": "<PROJECT>/build/dev/runs/20261112T154111.530609Z-492378",
+    "head": "270949979f9928cd606882cfca4df126542d64fc",
+    "sources_unchanged": true,
+    "seconds": 32.702,
+    "exit_code": 0
+  }
+}

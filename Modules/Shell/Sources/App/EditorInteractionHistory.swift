@@ -464,7 +464,12 @@ struct EditorHistoryInput: NSViewRepresentable {
             case .leftMouseUp:
                 endMouse()
             case .keyDown:
-                if event.modifierFlags.contains(.command) {
+                let nativeUndo =
+                    event.modifierFlags.intersection([.command, .control, .option]) == .command
+                    && (event.keyCode == ViewportKey.z || event.charactersIgnoringModifiers?.lowercased() == "z")
+                if nativeUndo, window.firstResponder is NSTextView {
+                    history.beginText()
+                } else if event.modifierFlags.contains(.command) {
                     finish()
                     history.flush()
                 } else if let text = window.firstResponder as? NSTextView {

@@ -13,6 +13,72 @@ import simd
 @testable import Shell
 
 @MainActor final class NativeEditorHistoryTests: XCTestCase {
+    func testNativeUndoAndRedoKeepOneUnfinishedTextGroupAndDoNotCancelTheScenePreview() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let input = HeadlessHistoryInput(session: session)
+        defer { input.close() }
+        editing.choose(.init(x: 5, y: 1, z: 5), extending: false)
+        editing.blockTransform.move(.init(x: 8, y: 1, z: 5), in: editing)
+        await editing.blockTransform.waitUntilIdle()
+        await input.settle()
+        let preview = editing.previewHistoryState
+        XCTAssertNotNil(editing.preview)
+        let text = NSHostingView(
+            rootView: TextField("Material", text: Binding(get: { editing.materialModel.blockIdentifier }, set: { editing.materialModel.blockIdentifier = $0 })))
+        text.frame = .init(x: 20, y: 20, width: 280, height: 40)
+        input.root.addSubview(text)
+        await input.settle()
+        let field = try XCTUnwrap(input.descendants(text).compactMap { $0 as? NSTextField }.first)
+        let original = editing.materialModel.blockIdentifier
+        let cursor = editing.editHistory.cursor
+        XCTAssertTrue(input.window.makeFirstResponder(field))
+        await input.settle()
+        let editor = try XCTUnwrap(field.currentEditor() as? NSTextView)
+        editor.selectAll(nil)
+        try input.key("a", code: ViewportKey.a)
+        await input.settle()
+        XCTAssertEqual(editing.materialModel.blockIdentifier, "a")
+        XCTAssertEqual(editing.editHistory.cursor, cursor)
+        let undo = try XCTUnwrap(editor.undoManager)
+        XCTAssertTrue(undo.canUndo)
+        let historyInput = try XCTUnwrap(input.descendants(input.historyHost).compactMap { $0 as? EditorHistoryInput.InputView }.first)
+        let coordinator = EditorHistoryInput.Coordinator()
+        defer { coordinator.finish() }
+        for redo in [false, true] {
+            let event = try XCTUnwrap(
+                NSEvent.keyEvent(
+                    with: .keyDown, location: .zero, modifierFlags: redo ? [.command, .shift] : .command, timestamp: 1,
+                    windowNumber: input.window.windowNumber, context: nil, characters: redo ? "Z" : "z", charactersIgnoringModifiers: "z",
+                    isARepeat: false, keyCode: ViewportKey.z))
+            XCTAssertFalse(input.viewport.handleWorkspaceKey(with: event, editingText: true))
+            coordinator.receive(event, in: historyInput)
+            XCTAssertTrue(editor.tryToPerform(NSSelectorFromString(redo ? "redo:" : "undo:"), with: nil))
+            await input.settle()
+            let expected = redo ? "a" : original
+            XCTAssertEqual(editor.string, expected)
+            XCTAssertEqual(editing.editHistory.cursor, cursor)
+            XCTAssertEqual(editing.previewHistoryState, preview)
+        }
+        let commit = try XCTUnwrap(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 2,
+                windowNumber: input.window.windowNumber, context: nil, characters: "\r", charactersIgnoringModifiers: "\r",
+                isARepeat: false, keyCode: ViewportKey.enter))
+        coordinator.receive(commit, in: historyInput)
+        try input.key("\r", code: ViewportKey.enter)
+        await input.settle(until: { editing.editHistory.cursor == cursor + 1 })
+        XCTAssertEqual(editing.materialModel.blockIdentifier, "a")
+        XCTAssertEqual(editing.editHistory.cursor, cursor + 1)
+        XCTAssertEqual(editing.previewHistoryState, preview)
+        XCTAssertFalse(editing.statusModel.isDirty)
+        XCTAssertFalse(input.window.isVisible)
+        await session.shutdown()
+    }
+
     func testNativeTildeAndReturnDoNotFlyOrApplyTheScenePreview() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
