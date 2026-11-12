@@ -1037,7 +1037,7 @@ struct TerrainRequestGate {
     func toggleMap() {
         guard canNavigateWorkspace, !isLocalWorkspace, !workshop.isJigsawRoom else { return }
         if case .map = destination {
-            showScene()
+            showScene(preservingPreview: true)
         } else if case .atlas = destination {
             closeAtlas()
         } else {

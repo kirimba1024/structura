@@ -1,0 +1,302 @@
+{
+  "date": "2026-11-12",
+  "status": "passed within recorded scope",
+  "base_commit": "befac6ea5be61090dcef56bfaa0033a4e25be567",
+  "source_sha256": "d6003922fa463a0cd3b11908525b0545e8da71269b96cb71657856518f9e76e0",
+  "source_files": {
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "ab48e8dd91e83193160ee1ca1e5daeeb6eb3f5fb176d1f369395cdb6a07f40f3",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "fdaea6359aaf1bb9943a11a9fb7fc9221c1923ed5217b260dca275c048a697f7",
+    "Modules/Shell/Tests/WorkspaceEscapeTests.swift": "06301c072c0bdc802f5b5c2e9c79d158689f4e8066d504eb2a44b2107e4a4203"
+  },
+  "accepted_unique_tests": 33,
+  "runs": [
+    {
+      "command": "test WorkspaceEscapeTests WorkspaceNavigationTests WorkspaceKeyOwnershipTests NativeEditorHistoryTests ToolGestureCancellationTests NavigationRegressionTests/testEscapeCancelsPreviewAndSelectionWhileTabStaysWithForms NavigationRegressionTests/testRepeatedViewportEscapeOffersExitAfterCancellingWithoutClosingTheDocument NavigationRegressionTests/testWorkspaceKeysShareOverlayRepeatAndTextEditingRules InteractionCorrectionsTests/testEscapeLeavesTheFieldThenPaintThenSelectionAndTabDoesNotLeaveAForm ReplacementFormInterfaceTests/testReturnToPendingWorkKeepsItsFormAndIsolateEscapeClearsBeforeReturning ReplacementFormInterfaceTests/testRayAndVisibleSampleChooseTheSameSinglePaintMaterialAndCopyOptionsKeepTheBrush ResourceBrowserKeyboardTests/testMarkedNativeSearchTextKeepsReturnEscapeSpaceAndArrowsUntilCompositionFinishes GenerationWorkflowTests/testPreviewVariationCancelApplyUndoRedoAndSaveKeepTheSourceAndForeignNBT --asan",
+      "pid": 2978,
+      "source_sha256": "346628376c6908a402df5f1b6c86bf523a792bf12b82c4a0902aa3d0b11dd53d",
+      "status": "failed",
+      "seconds": 70.656,
+      "sources_unchanged": true,
+      "exit_code": 65,
+      "directory": "<PROJECT>/build/dev/runs/20261112T101730.392866Z-5eb221",
+      "execution": {
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T101730.392866Z-5eb221/debug-asan.xcresult",
+          "-only-testing:StructuraTests/GenerationWorkflowTests/testPreviewVariationCancelApplyUndoRedoAndSaveKeepTheSourceAndForeignNBT",
+          "-only-testing:StructuraTests/InteractionCorrectionsTests/testEscapeLeavesTheFieldThenPaintThenSelectionAndTabDoesNotLeaveAForm",
+          "-only-testing:StructuraTests/NativeEditorHistoryTests",
+          "-only-testing:StructuraTests/NavigationRegressionTests/testEscapeCancelsPreviewAndSelectionWhileTabStaysWithForms",
+          "-only-testing:StructuraTests/NavigationRegressionTests/testRepeatedViewportEscapeOffersExitAfterCancellingWithoutClosingTheDocument",
+          "-only-testing:StructuraTests/NavigationRegressionTests/testWorkspaceKeysShareOverlayRepeatAndTextEditingRules",
+          "-only-testing:StructuraTests/ReplacementFormInterfaceTests/testRayAndVisibleSampleChooseTheSameSinglePaintMaterialAndCopyOptionsKeepTheBrush",
+          "-only-testing:StructuraTests/ReplacementFormInterfaceTests/testReturnToPendingWorkKeepsItsFormAndIsolateEscapeClearsBeforeReturning",
+          "-only-testing:StructuraTests/ResourceBrowserKeyboardTests/testMarkedNativeSearchTextKeepsReturnEscapeSpaceAndArrowsUntilCompositionFinishes",
+          "-only-testing:StructuraTests/ToolGestureCancellationTests",
+          "-only-testing:StructuraTests/WorkspaceEscapeTests",
+          "-only-testing:StructuraTests/WorkspaceKeyOwnershipTests",
+          "-only-testing:StructuraTests/WorkspaceNavigationTests",
+          "test"
+        ],
+        "pid": 2990,
+        "log": "<PROJECT>/build/dev/runs/20261112T101730.392866Z-5eb221/tests.log",
+        "seconds": 70.11,
+        "storage": {
+          "free_bytes": 213539737600,
+          "build_bytes": 18037207040,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "exit_code": 65
+      },
+      "tests": {
+        "result": "Failed",
+        "totalTestCount": 33,
+        "passedTests": 32,
+        "failedTests": 1,
+        "skippedTests": 0
+      },
+      "failures": [
+        {
+          "test": "WorkspaceEscapeTests/testToolContextsCloseBeforeTheirPreparedEditAndMatchTheCloseButton()",
+          "reason": "XCTAssertEqual failed: (\"Optional(Voxel.PointerTool.select)\") is not equal to (\"nil\") - Selection"
+        }
+      ],
+      "issues": [
+        {
+          "kind": "testFailureSummaries",
+          "message": "XCTAssertEqual failed: (\"Optional(Voxel.PointerTool.select)\") is not equal to (\"nil\") - Selection",
+          "test": "WorkspaceEscapeTests.testToolContextsCloseBeforeTheirPreparedEditAndMatchTheCloseButton()",
+          "count": 2
+        },
+        {
+          "kind": "testFailureSummaries",
+          "message": "XCTAssertEqual failed: (\"Optional(Voxel.PointerTool.select)\") is not equal to (\"nil\") - Extrude",
+          "test": "WorkspaceEscapeTests.testToolContextsCloseBeforeTheirPreparedEditAndMatchTheCloseButton()",
+          "count": 2
+        },
+        {
+          "kind": "testFailureSummaries",
+          "message": "XCTAssertEqual failed: (\"Optional(Voxel.PointerTool.select)\") is not equal to (\"nil\") - Ground and dome",
+          "test": "WorkspaceEscapeTests.testToolContextsCloseBeforeTheirPreparedEditAndMatchTheCloseButton()",
+          "count": 2
+        },
+        {
+          "kind": "testFailureSummaries",
+          "message": "XCTAssertEqual failed: (\"Optional(Voxel.PointerTool.select)\") is not equal to (\"nil\") - Objects",
+          "test": "WorkspaceEscapeTests.testToolContextsCloseBeforeTheirPreparedEditAndMatchTheCloseButton()",
+          "count": 2
+        },
+        {
+          "kind": "testFailureSummaries",
+          "message": "XCTAssertEqual failed: (\"Optional(Voxel.PointerTool.paint)\") is not equal to (\"Optional(Voxel.PointerTool.select)\") - Wiki",
+          "test": "WorkspaceEscapeTests.testToolContextsCloseBeforeTheirPreparedEditAndMatchTheCloseButton()",
+          "count": 2
+        },
+        {
+          "kind": "testFailureSummaries",
+          "message": "XCTAssertEqual failed: (\"Optional(Voxel.PointerTool.select)\") is not equal to (\"nil\") - History",
+          "test": "WorkspaceEscapeTests.testToolContextsCloseBeforeTheirPreparedEditAndMatchTheCloseButton()",
+          "count": 2
+        },
+        {
+          "kind": "testFailureSummaries",
+          "message": "XCTAssertEqual failed: (\"Optional(Voxel.PointerTool.select)\") is not equal to (\"nil\") - Files",
+          "test": "WorkspaceEscapeTests.testToolContextsCloseBeforeTheirPreparedEditAndMatchTheCloseButton()",
+          "count": 2
+        },
+        {
+          "kind": "testFailureSummaries",
+          "message": "XCTAssertEqual failed: (\"Optional(Voxel.PointerTool.select)\") is not equal to (\"nil\") - World diagnostics",
+          "test": "WorkspaceEscapeTests.testToolContextsCloseBeforeTheirPreparedEditAndMatchTheCloseButton()",
+          "count": 2
+        },
+        {
+          "kind": "testWarningSummaries",
+          "message": "[Internal] Thread running at User-interactive quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class. Investigate ways to avoid priority inversions",
+          "test": "NativeEditorHistoryTests.testNativeCoordinateFieldCommitsOnReturnAndDiscardsTabAndEscape()",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "command": "test WorkspaceEscapeTests/testToolContextsCloseBeforeTheirPreparedEditAndMatchTheCloseButton --asan",
+      "pid": 3374,
+      "source_sha256": "78acacc7f89ea48177676cae8f07c93a647e232066a9cf2d22e825e23d1e2407",
+      "status": "failed",
+      "seconds": 33.659,
+      "sources_unchanged": true,
+      "exit_code": 65,
+      "directory": "<PROJECT>/build/dev/runs/20261112T101957.984104Z-6935a3",
+      "execution": {
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T101957.984104Z-6935a3/debug-asan.xcresult",
+          "-only-testing:StructuraTests/WorkspaceEscapeTests/testToolContextsCloseBeforeTheirPreparedEditAndMatchTheCloseButton",
+          "test"
+        ],
+        "pid": 3386,
+        "log": "<PROJECT>/build/dev/runs/20261112T101957.984104Z-6935a3/tests.log",
+        "seconds": 33.165,
+        "storage": {
+          "free_bytes": 211978993664,
+          "build_bytes": 18115624960,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "exit_code": 65
+      },
+      "tests": {
+        "result": "Failed",
+        "totalTestCount": 1,
+        "passedTests": 0,
+        "failedTests": 1,
+        "skippedTests": 0
+      },
+      "failures": [
+        {
+          "test": "WorkspaceEscapeTests/testToolContextsCloseBeforeTheirPreparedEditAndMatchTheCloseButton()",
+          "reason": "XCTAssertEqual failed: (\"Optional(Voxel.PointerTool.paint)\") is not equal to (\"Optional(Voxel.PointerTool.select)\") - Wiki"
+        }
+      ],
+      "issues": [
+        {
+          "kind": "testFailureSummaries",
+          "message": "XCTAssertEqual failed: (\"Optional(Voxel.PointerTool.paint)\") is not equal to (\"Optional(Voxel.PointerTool.select)\") - Wiki",
+          "test": "WorkspaceEscapeTests.testToolContextsCloseBeforeTheirPreparedEditAndMatchTheCloseButton()",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "command": "test WorkspaceEscapeTests/testToolContextsCloseBeforeTheirPreparedEditAndMatchTheCloseButton --asan",
+      "pid": 3595,
+      "source_sha256": "d6003922fa463a0cd3b11908525b0545e8da71269b96cb71657856518f9e76e0",
+      "status": "passed",
+      "seconds": 20.671,
+      "sources_unchanged": true,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261112T102201.914914Z-bf1413",
+      "execution": {
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T102201.914914Z-bf1413/debug-asan.xcresult",
+          "-only-testing:StructuraTests/WorkspaceEscapeTests/testToolContextsCloseBeforeTheirPreparedEditAndMatchTheCloseButton",
+          "test"
+        ],
+        "pid": 3607,
+        "log": "<PROJECT>/build/dev/runs/20261112T102201.914914Z-bf1413/tests.log",
+        "seconds": 20.331,
+        "storage": {
+          "free_bytes": 211723624448,
+          "build_bytes": 18190807040,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "exit_code": 0
+      },
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0
+      },
+      "failures": []
+    }
+  ],
+  "source_provenance": {
+    "changed_since_32_passes": [
+      "Modules/Shell/Tests/WorkspaceEscapeTests.swift"
+    ],
+    "production_unchanged": true,
+    "other_test_bodies_and_helpers_unchanged": true,
+    "initial_test_sha256": "7600abc1473c6d5ac48dfa527fcb392e6bfd05381631813ee5b6efb38db8d26d"
+  },
+  "repeat_reason": "One new test sampled the tool inside a context, where it is hidden or temporarily Select. The expectation was corrected to capture the scene tool before entering. Only that scenario was repeated; no production code or other test body changed.",
+  "scope": [
+    "Escape closes ten tool sections before cancelling their ready Preview and matches the Close action.",
+    "Wiki restores its preceding scene tool; closing a map explicitly preserves the prepared Preview.",
+    "Map, Preview and selection consume separate Escape presses; repeated keyDown does not advance them.",
+    "Isolate Cleanup closes before cancelling Preview, clearing selection and returning to the unchanged source camera/document.",
+    "Real Ground generation remains applicable after closing its form, and ordinary Apply/Undo restores the prepared edit.",
+    "Dirty NBT is rejected within its data editor before closing; original types, source bytes and content cursor survive.",
+    "Existing native fields/IME, active gestures in both modes, Copy options, navigation and generation Save/reopen pass in the same production snapshot."
+  ],
+  "limits": [
+    "Headless/offscreen; physical focus, live input-to-present and general layout acceptance are not measured.",
+    "The preserved 0572 Editing overlay was compiled; its user-deferred UI acceptance was not resumed.",
+    "No Release, downloads, extra dependencies, source archives or writes to user worlds."
+  ],
+  "resources_before": {
+    "free_bytes": 213541085184,
+    "build_bytes": 18036944896
+  },
+  "resources_after": {
+    "free_bytes": 211763200000,
+    "build_bytes": 17964187648,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "removed_failed_result_bundles": [
+    {
+      "path": "<PROJECT>/build/dev/runs/20261112T101730.392866Z-5eb221/debug-asan.xcresult",
+      "bytes": 69608317
+    },
+    {
+      "path": "<PROJECT>/build/dev/runs/20261112T101957.984104Z-6935a3/debug-asan.xcresult",
+      "bytes": 67840131
+    }
+  ]
+}

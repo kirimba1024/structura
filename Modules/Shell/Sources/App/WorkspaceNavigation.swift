@@ -287,12 +287,14 @@ extension DocumentSession {
             rejectDataEditorChanges(context)
             return
         }
-        if editing?.preview != nil || editing?.isStamping == true || editing?.brushModel.strokeActive == true || entityTransform.hasPlayerPreview {
+        if dataEditor != nil,
+            editing?.preview != nil || editing?.isStamping == true || editing?.brushModel.strokeActive == true || entityTransform.hasPlayerPreview
+        {
             if cancelGhost() { return }
         }
         switch destination {
         case .data: closeDataEditor()
-        case .tools(.wiki): if !wiki.goBack() { choosePointerTool(.select) }
+        case .tools(.wiki): if !wiki.goBack() { closeTools() }
         case .tools: closeTools()
         case .map: toggleMap()
         case .atlas: closeAtlas()
