@@ -40,6 +40,19 @@ import XCTest
         XCTAssertGreaterThan(rendered.redComponent, rendered.blueComponent)
         await update.value
     }
+
+    func testNativeStateReadinessCanFollowAnEarlierLayoutWithoutCapturingPixels() async {
+        let view = LayoutProbe(frame: CGRect(x: 0, y: 0, width: 16, height: 16))
+        let update = Task { @MainActor in
+            await waitForLayout(view)
+            view.frame.size = CGSize(width: 80, height: 40)
+            view.needsLayout = true
+        }
+        await waitForLayout(view, when: { view.lastLayoutSize == CGSize(width: 80, height: 40) })
+        XCTAssertEqual(view.lastLayoutSize, view.bounds.size)
+        XCTAssertEqual(view.bitmapRequests, 0)
+        await update.value
+    }
 }
 
 @MainActor @Observable private final class RenderState {

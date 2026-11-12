@@ -270,9 +270,7 @@ import XCTest
     }
 
     func settle() async {
-        for _ in 0..<3 { await Task.yield() }
-        try? await Task.sleep(for: .milliseconds(30))
-        root.layoutSubtreeIfNeeded()
+        await waitForLayout(root)
     }
 
     func close() {

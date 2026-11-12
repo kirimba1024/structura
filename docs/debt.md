@@ -94,6 +94,9 @@ Quick и шесть Release-контрактов, Create/Check и негатив
 [0584](decisions/0584-optional-world-point-to-cell-conversion.md) закрывает ещё
 один остаток ST4: 12 проверок точки используют containingIfValid с прежними
 границами/fallback; checked-ввод сохраняет ошибку. 30 Debug/ASan-сценариев.
+[0586](decisions/0586-native-input-waits-for-layout-and-history.md) продолжает ST3:
+три native-помощника ожидают layout/состояние истории вместо фиксированных пауз;
+22 Debug/ASan-сценария. Готовность остальных загрузок остаётся открытой.
 
 <a id="queue-simplification"></a>
 

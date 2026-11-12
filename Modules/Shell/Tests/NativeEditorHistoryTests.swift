@@ -361,7 +361,7 @@ import simd
             let object: Any =
                 name == NSWindow.didResignKeyNotification ? input.window : name == NSMenu.didEndTrackingNotification ? NSMenu() : NSApplication.shared
             NotificationCenter.default.post(name: name, object: object)
-            await input.settle()
+            await input.settle(until: { editing.editHistory.cursor == count + 1 })
             count += 1
             XCTAssertEqual(editing.editHistory.cursor, count)
             try input.keyEvent(.keyUp, text: "w", code: ViewportKey.w)
@@ -371,7 +371,7 @@ import simd
         try input.keyEvent(.keyDown, text: "w", code: ViewportKey.w)
         editing.brushModel.brushHeight += 1
         input.historyHost.rootView = AnyView(EmptyView())
-        await input.settle()
+        await input.settle(until: { editing.editHistory.cursor == count + 1 })
         XCTAssertEqual(editing.editHistory.cursor, count + 1)
         input.historyHost.rootView = AnyView(EditorHistoryInput(session: session))
         await input.settle()
@@ -514,14 +514,12 @@ import simd
         NotificationCenter.default.post(name: NSMenu.didEndTrackingNotification, object: menu)
     }
 
-    func settle() async {
+    func settle(until ready: (@MainActor () -> Bool)? = nil) async {
         root.layoutSubtreeIfNeeded()
         await session.editing?.waitForAction()
         await session.editing?.waitForSelection()
         await session.editing?.previewWork.wait()
-        for _ in 0..<4 { await Task.yield() }
-        try? await Task.sleep(for: .milliseconds(25))
-        root.layoutSubtreeIfNeeded()
+        await waitForLayout(root, when: ready)
     }
 
     func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }

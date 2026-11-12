@@ -1,0 +1,458 @@
+{
+  "date": "2026-11-12",
+  "status": "passed within recorded scope",
+  "base_commit": "abf944b852de953f79f230316ce948654738e238",
+  "source_sha256": "12ccd5022686c4cae7d7e6a5f263e95e3107d054dc9e36b1fb737e54f8dbe144",
+  "source_files": {
+    "Modules/Shell/Tests/UILayoutWait.swift": "c6075af3c2429b46da55b6c2f058c3ad750cf737cda5a7d11bba11ba672e4cd4",
+    "Modules/Shell/Tests/UILayoutWaitTests.swift": "c149f9737e693637a9894661389e1fb81f8ebbca0f82bb12a1c99a7368aa87c1",
+    "Modules/Shell/Tests/NativeEditorHistoryTests.swift": "13f1e1f6a89edefdfaa9817f1ac7fa2cd9330c34e639b27b8cc7e7bd592944e4",
+    "Modules/Shell/Tests/ResourceBrowserKeyboardTests.swift": "4fc4feebddf0d4e04c955ea0f01877078943bf1efe7a70e8b630b1d4356ec81a",
+    "Modules/Shell/Tests/SelectionBoundsInputTests.swift": "798c19b0eac98554adf856e956af3dfb7f7f194e9fc032c91ee463c809f6e444"
+  },
+  "accepted_unique_tests": 22,
+  "runs": [
+    {
+      "command": "test UILayoutWaitTests NativeEditorHistoryTests ResourceBrowserKeyboardTests SelectionBoundsInputTests --asan",
+      "pid": 98668,
+      "source_sha256": "0a4f258713ad5573a2efca5ecd86b4db020bb2eef217d05fb72eb4a5ea36d880",
+      "status": "failed",
+      "seconds": 81.385,
+      "sources_unchanged": true,
+      "exit_code": 65,
+      "directory": "<PROJECT>/build/dev/runs/20261112T093038.657123Z-e9dca9",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T093038.657123Z-e9dca9/debug-asan.xcresult",
+            "-only-testing:StructuraTests/NativeEditorHistoryTests",
+            "-only-testing:StructuraTests/ResourceBrowserKeyboardTests",
+            "-only-testing:StructuraTests/SelectionBoundsInputTests",
+            "-only-testing:StructuraTests/UILayoutWaitTests",
+            "test"
+          ],
+          "pid": 98680,
+          "status": "failed",
+          "seconds": 80.812,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 21,
+            "passedTests": 16,
+            "failedTests": 5,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 16,
+                "testIdentifierString": "SelectionBoundsInputTests/testBoundsCoordinatesCommitOnlyOnReturnAndNeverStartWorkWhileTyping()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SelectionBoundsInputTests/testBoundsCoordinatesCommitOnlyOnReturnAndNeverStartWorkWhileTyping",
+                "testName": "testBoundsCoordinatesCommitOnlyOnReturnAndNeverStartWorkWhileTyping()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"0\") is not equal to (\"1\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 3,
+                "testIdentifierString": "NativeEditorHistoryTests/testFocusMenuAndUnmountFinishInputAndLateReleaseCannotAffectANewDocument()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeEditorHistoryTests/testFocusMenuAndUnmountFinishInputAndLateReleaseCannotAffectANewDocument",
+                "testName": "testFocusMenuAndUnmountFinishInputAndLateReleaseCannotAffectANewDocument()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 17,
+                "testIdentifierString": "SelectionBoundsInputTests/testInvalidBoundsReturnEscapeAndBlurDoNotChangeTheSelection()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SelectionBoundsInputTests/testInvalidBoundsReturnEscapeAndBlurDoNotChangeTheSelection",
+                "testName": "testInvalidBoundsReturnEscapeAndBlurDoNotChangeTheSelection()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 18,
+                "testIdentifierString": "SelectionBoundsInputTests/testSingleBlockCoordinatesMoveOneCellUntilASecondCornerIsExplicitlyChosen()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SelectionBoundsInputTests/testSingleBlockCoordinatesMoveOneCellUntilASecondCornerIsExplicitlyChosen",
+                "testName": "testSingleBlockCoordinatesMoveOneCellUntilASecondCornerIsExplicitlyChosen()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 19,
+                "testIdentifierString": "SelectionBoundsInputTests/testStaleBoundsDraftCannotOverwriteAnotherSelectionAndGizmoChangesAppearAfterBlur()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SelectionBoundsInputTests/testStaleBoundsDraftCannotOverwriteAnotherSelectionAndGizmoChangesAppearAfterBlur",
+                "testName": "testStaleBoundsDraftCannotOverwriteAnotherSelectionAndGizmoChangesAppearAfterBlur()"
+              }
+            ]
+          },
+          "storage": {
+            "free_bytes": 213889036288,
+            "build_bytes": 18033790976,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "<PROJECT>/build/dev/runs/20261112T093038.657123Z-e9dca9/tests.log",
+          "exit_code": 65
+        }
+      ],
+      "issues": {
+        "testFailureSummaries": [
+          {
+            "message": "XCTAssertEqual failed: (\"0\") is not equal to (\"1\")",
+            "testCaseName": "NativeEditorHistoryTests.testFocusMenuAndUnmountFinishInputAndLateReleaseCannotAffectANewDocument()",
+            "issueType": "Uncategorized",
+            "location": "file://<PROJECT>/Modules/Shell/Tests/NativeEditorHistoryTests.swift#EndingLineNumber=365&StartingLineNumber=365"
+          },
+          {
+            "message": "XCTAssertTrue failed",
+            "testCaseName": "SelectionBoundsInputTests.testBoundsCoordinatesCommitOnlyOnReturnAndNeverStartWorkWhileTyping()",
+            "issueType": "Uncategorized",
+            "location": "file://<PROJECT>/Modules/Shell/Tests/SelectionBoundsInputTests.swift#EndingLineNumber=81&StartingLineNumber=81"
+          },
+          {
+            "message": "XCTAssertTrue failed",
+            "testCaseName": "SelectionBoundsInputTests.testInvalidBoundsReturnEscapeAndBlurDoNotChangeTheSelection()",
+            "issueType": "Uncategorized",
+            "location": "file://<PROJECT>/Modules/Shell/Tests/SelectionBoundsInputTests.swift#EndingLineNumber=125&StartingLineNumber=125"
+          },
+          {
+            "message": "XCTAssertTrue failed",
+            "testCaseName": "SelectionBoundsInputTests.testSingleBlockCoordinatesMoveOneCellUntilASecondCornerIsExplicitlyChosen()",
+            "issueType": "Uncategorized",
+            "location": "file://<PROJECT>/Modules/Shell/Tests/SelectionBoundsInputTests.swift#EndingLineNumber=41&StartingLineNumber=41"
+          },
+          {
+            "message": "XCTAssertTrue failed",
+            "testCaseName": "SelectionBoundsInputTests.testStaleBoundsDraftCannotOverwriteAnotherSelectionAndGizmoChangesAppearAfterBlur()",
+            "issueType": "Uncategorized",
+            "location": "file://<PROJECT>/Modules/Shell/Tests/SelectionBoundsInputTests.swift#EndingLineNumber=157&StartingLineNumber=157"
+          }
+        ],
+        "testWarningSummaries": [
+          {
+            "message": "[Internal] Thread running at User-interactive quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class. Investigate ways to avoid priority inversions",
+            "testCaseName": "NativeEditorHistoryTests.testNativeCoordinateFieldCommitsOnReturnAndDiscardsTabAndEscape()",
+            "issueType": "Uncategorized",
+            "location": "file://<PROJECT>/Modules/Shell/Tests/NativeEditorHistoryTests.swift#EndingLineNumber=545&StartingLineNumber=545"
+          },
+          {
+            "message": "Adding 'NSTextField' as a subview of NSHostingView is not supported and may result in a broken view hierarchy. Add your view above NSHostingView in a common superview or insert it into your SwiftUI content in a NSViewRepresentable instead.",
+            "testCaseName": "ResourceBrowserKeyboardTests.testTheNativeInputIsBoundToItsWindowAndFieldAndStopsWhenDetached()",
+            "issueType": "Uncategorized",
+            "location": "file://<PROJECT>/Modules/Shell/Tests/ResourceBrowserKeyboardTests.swift#EndingLineNumber=202&StartingLineNumber=202"
+          }
+        ]
+      }
+    },
+    {
+      "command": "test UILayoutWaitTests NativeEditorHistoryTests ResourceBrowserKeyboardTests SelectionBoundsInputTests --asan",
+      "pid": 98969,
+      "source_sha256": "1012cb562a59f6625b5ff9d812b5d9083a7349da1f4edb0ba35eb7f1bc64cc43",
+      "status": "failed",
+      "seconds": 11.277,
+      "sources_unchanged": true,
+      "exit_code": 65,
+      "directory": "<PROJECT>/build/dev/runs/20261112T093527.553215Z-72b675",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T093527.553215Z-72b675/debug-asan.xcresult",
+            "-only-testing:StructuraTests/NativeEditorHistoryTests",
+            "-only-testing:StructuraTests/ResourceBrowserKeyboardTests",
+            "-only-testing:StructuraTests/SelectionBoundsInputTests",
+            "-only-testing:StructuraTests/UILayoutWaitTests",
+            "test"
+          ],
+          "pid": 98981,
+          "status": "failed",
+          "seconds": 10.955,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 213632356352,
+            "build_bytes": 18111483904,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "<PROJECT>/build/dev/runs/20261112T093527.553215Z-72b675/tests.log",
+          "exit_code": 65
+        }
+      ],
+      "issues": {
+        "errorSummaries": [
+          {
+            "message": "Contextual closure type '@MainActor @Sendable () -> Bool' expects 0 arguments, but 1 was used in closure body",
+            "issueType": "Swift Compiler Error",
+            "location": "file://<PROJECT>/Modules/Shell/Tests/LoadingStatusBarTests.swift#EndingColumnNumber=36&EndingLineNumber=43&StartingColumnNumber=36&StartingLineNumber=43&Timestamp=816168928.988665"
+          },
+          {
+            "message": "Testing cancelled because the build failed.",
+            "issueType": "Uncategorized"
+          }
+        ]
+      }
+    },
+    {
+      "command": "test UILayoutWaitTests NativeEditorHistoryTests ResourceBrowserKeyboardTests SelectionBoundsInputTests --asan",
+      "pid": 99073,
+      "source_sha256": "6d24addb26aacc19e6ed9d41b080a5541ad59198297fe931c70a2dee5c3a063a",
+      "status": "failed",
+      "seconds": 49.372,
+      "sources_unchanged": true,
+      "exit_code": 65,
+      "directory": "<PROJECT>/build/dev/runs/20261112T093638.706370Z-a6a3b8",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T093638.706370Z-a6a3b8/debug-asan.xcresult",
+            "-only-testing:StructuraTests/NativeEditorHistoryTests",
+            "-only-testing:StructuraTests/ResourceBrowserKeyboardTests",
+            "-only-testing:StructuraTests/SelectionBoundsInputTests",
+            "-only-testing:StructuraTests/UILayoutWaitTests",
+            "test"
+          ],
+          "pid": 99085,
+          "status": "failed",
+          "seconds": 49.027,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 22,
+            "passedTests": 21,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"0\") is not equal to (\"1\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 3,
+                "testIdentifierString": "NativeEditorHistoryTests/testFocusMenuAndUnmountFinishInputAndLateReleaseCannotAffectANewDocument()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeEditorHistoryTests/testFocusMenuAndUnmountFinishInputAndLateReleaseCannotAffectANewDocument",
+                "testName": "testFocusMenuAndUnmountFinishInputAndLateReleaseCannotAffectANewDocument()"
+              }
+            ]
+          },
+          "storage": {
+            "free_bytes": 213631057920,
+            "build_bytes": 18112434176,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "<PROJECT>/build/dev/runs/20261112T093638.706370Z-a6a3b8/tests.log",
+          "exit_code": 65
+        }
+      ],
+      "issues": {
+        "testFailureSummaries": [
+          {
+            "message": "XCTAssertEqual failed: (\"0\") is not equal to (\"1\")",
+            "testCaseName": "NativeEditorHistoryTests.testFocusMenuAndUnmountFinishInputAndLateReleaseCannotAffectANewDocument()",
+            "issueType": "Uncategorized",
+            "location": "file://<PROJECT>/Modules/Shell/Tests/NativeEditorHistoryTests.swift#EndingLineNumber=365&StartingLineNumber=365"
+          }
+        ],
+        "testWarningSummaries": [
+          {
+            "message": "[Internal] Thread running at User-interactive quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class. Investigate ways to avoid priority inversions",
+            "testCaseName": "NativeEditorHistoryTests.testNativeCoordinateFieldCommitsOnReturnAndDiscardsTabAndEscape()",
+            "issueType": "Uncategorized",
+            "location": "file://<PROJECT>/Modules/Shell/Tests/NativeEditorHistoryTests.swift#EndingLineNumber=545&StartingLineNumber=545"
+          },
+          {
+            "message": "Adding 'NSTextField' as a subview of NSHostingView is not supported and may result in a broken view hierarchy. Add your view above NSHostingView in a common superview or insert it into your SwiftUI content in a NSViewRepresentable instead.",
+            "testCaseName": "ResourceBrowserKeyboardTests.testTheNativeInputIsBoundToItsWindowAndFieldAndStopsWhenDetached()",
+            "issueType": "Uncategorized",
+            "location": "file://<PROJECT>/Modules/Shell/Tests/ResourceBrowserKeyboardTests.swift#EndingLineNumber=202&StartingLineNumber=202"
+          }
+        ]
+      }
+    },
+    {
+      "command": "test NativeEditorHistoryTests/testFocusMenuAndUnmountFinishInputAndLateReleaseCannotAffectANewDocument --asan",
+      "pid": 99227,
+      "source_sha256": "12ccd5022686c4cae7d7e6a5f263e95e3107d054dc9e36b1fb737e54f8dbe144",
+      "status": "passed",
+      "seconds": 20.443,
+      "sources_unchanged": true,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261112T093817.212204Z-6d374d",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261112T093817.212204Z-6d374d/debug-asan.xcresult",
+            "-only-testing:StructuraTests/NativeEditorHistoryTests/testFocusMenuAndUnmountFinishInputAndLateReleaseCannotAffectANewDocument",
+            "test"
+          ],
+          "pid": 99239,
+          "status": "passed",
+          "seconds": 20.121,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 213374726144,
+            "build_bytes": 18188795904,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "<PROJECT>/build/dev/runs/20261112T093817.212204Z-6d374d/tests.log",
+          "exit_code": 0
+        }
+      ]
+    }
+  ],
+  "changed_sources_between_21_passes_and_final_acceptance": [
+    "Modules/Shell/Tests/NativeEditorHistoryTests.swift"
+  ],
+  "repeat_reasons": [
+    "Initial UI cycle exposed four obsolete empty-history assertions contrary to decision 0446, plus deferred history completion.",
+    "Adding the native readiness predicate initially broke an existing bitmap trailing closure; argument order restored compatibility.",
+    "The final pending history write followed the focus notification; only that failing test was repeated after adding its explicit completion predicate."
+  ],
+  "sleep_sites": {
+    "Modules/Shell/Tests/UILayoutWait.swift": {
+      "before": 1,
+      "after": 1
+    },
+    "Modules/Shell/Tests/UILayoutWaitTests.swift": {
+      "before": 0,
+      "after": 0
+    },
+    "Modules/Shell/Tests/NativeEditorHistoryTests.swift": {
+      "before": 1,
+      "after": 0
+    },
+    "Modules/Shell/Tests/ResourceBrowserKeyboardTests.swift": {
+      "before": 1,
+      "after": 0
+    },
+    "Modules/Shell/Tests/SelectionBoundsInputTests.swift": {
+      "before": 1,
+      "after": 0
+    }
+  },
+  "scope": [
+    "Three native fixtures use the existing main run loop/layout barrier after waiting for owned editing work.",
+    "Focus loss and history input dismantle wait for the expected history cursor with a five-second bound.",
+    "Native state readiness uses the existing conditional ten-millisecond polling interval and requests no bitmap.",
+    "Selection coordinate tests preserve content immutability checks and allow editor state history required by decision 0446."
+  ],
+  "limits": [
+    "No production source changes; other ST3 waits and data-loading readiness remain open.",
+    "The source snapshot includes the preserved Editing overlay from user-deferred decision 0572; broad UI acceptance is not resumed.",
+    "Headless/offscreen only; no visible input, Release or whole-build speed claim."
+  ],
+  "classified_environment_warnings": [
+    "Xcode IDE launch diagnostic setRunnablePIDWithDiagnostics is emitted by the test launcher.",
+    "The pre-existing native test fixture deliberately adds an outside NSTextField under its NSHostingView.",
+    "Headless window/event tests may report AppKit QoS inversion while waiting for its Default-priority work."
+  ],
+  "resources_before": {
+    "free_bytes": 213889437696,
+    "build_bytes": 18033528832
+  },
+  "resources_after": {
+    "free_bytes": 213401600000,
+    "build_bytes": 18036932608,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "removed_failed_result_bundles": [
+    {
+      "path": "<PROJECT>/build/dev/runs/20261112T093038.657123Z-e9dca9/debug-asan.xcresult",
+      "bytes": 68934527
+    },
+    {
+      "path": "<PROJECT>/build/dev/runs/20261112T093527.553215Z-72b675/debug-asan.xcresult",
+      "bytes": 269275
+    },
+    {
+      "path": "<PROJECT>/build/dev/runs/20261112T093638.706370Z-a6a3b8/debug-asan.xcresult",
+      "bytes": 67525884
+    }
+  ]
+}

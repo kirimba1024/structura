@@ -39,7 +39,7 @@ import XCTest
         XCTAssertTrue(input.hints.contains { $0.accessibilityHelp()?.hasPrefix("Corner B · Y\n") == true })
         XCTAssertEqual(editing.cornerA, .init(x: 3, y: 110, z: 4))
         XCTAssertEqual(editing.cornerB, .init(x: 3, y: 100, z: 4))
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(editing.editHistory.currentWorldCursor, 0)
         XCTAssertNil(editing.preview)
         let after = await editing.document.revision
         XCTAssertEqual(after, revision)
@@ -79,7 +79,7 @@ import XCTest
         await editing.waitForSelection()
         XCTAssertEqual(editing.cornerA, .init(x: 97, y: 1, z: 1))
         XCTAssertEqual(editing.selectionModel.targetVersion, version + 1)
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(editing.editHistory.currentWorldCursor, 0)
         XCTAssertNil(editing.preview)
         let after = await editing.document.revision
         XCTAssertEqual(after, revision)
@@ -123,7 +123,7 @@ import XCTest
         XCTAssertEqual(try input.field("Corner B · Z").stringValue, "7")
         XCTAssertEqual(editing.selectionModel.snapshot, original)
         XCTAssertEqual(editing.selectionModel.targetVersion, version)
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(editing.editHistory.currentWorldCursor, 0)
         await fixture.session.shutdown()
     }
 
@@ -155,7 +155,7 @@ import XCTest
         await input.layout()
         XCTAssertEqual(try input.field("Corner A · X").stringValue, "90")
         XCTAssertEqual(editing.cornerA?.x, 90)
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(editing.editHistory.currentWorldCursor, 0)
         await fixture.session.shutdown()
     }
 }
@@ -178,9 +178,7 @@ import XCTest
     var hints: [HoverHintTarget] { descendants(host).compactMap { $0 as? HoverHintTarget } }
 
     func layout() async {
-        host.layoutSubtreeIfNeeded()
-        try? await Task.sleep(for: .milliseconds(30))
-        host.layoutSubtreeIfNeeded()
+        await waitForLayout(host)
     }
 
     func field(_ name: String) throws -> NSTextField {
