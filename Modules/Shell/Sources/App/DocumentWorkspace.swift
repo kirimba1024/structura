@@ -31,6 +31,7 @@ import WorldModel
     private let isolatedWorkspace: Bool
     private var active = true
     private var retirement: Task<Void, Never>?
+    private var renderingRetirement: Task<Void, Never>?
 
     private var editingSession: EditingSession?
     var editing: EditingSession {
@@ -154,19 +155,32 @@ import WorldModel
     func mapDiagnostics() async throws -> Data { try await maps.diagnostics() }
 
     func retire(drainRendering: Bool? = nil) -> Task<Void, Never> {
-        if let retirement { return retirement }
+        if let retirement {
+            guard drainRendering != false else { return retirement }
+            if let renderingRetirement { return renderingRetirement }
+            let task = Task {
+                await retirement.value
+                await editingSession?.finish(drainRendering: drainRendering ?? ready)
+                await finishRendering()
+            }
+            renderingRetirement = task
+            return task
+        }
         stopAcceptingChanges()
         let mapRetirement = connected ? maps.retire() : nil
         let task = Task {
             await coordinator.stop()
             await mapRetirement?.value
             await editingSession?.finish(drainRendering: drainRendering ?? ready)
-            if drainRendering != false {
-                await coordinator.finish(flushCache: false)
-                await renderer.finish()
-            }
+            if drainRendering != false { await finishRendering() }
         }
         retirement = task
+        if drainRendering != false { renderingRetirement = task }
         return task
+    }
+
+    private func finishRendering() async {
+        await coordinator.finish(flushCache: false)
+        await renderer.finish()
     }
 }

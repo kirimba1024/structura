@@ -78,6 +78,10 @@ let package = Package(
             dependencies: ["DataEditing", "Concurrency", "Diagnostics", "Document", "FileIO", "Formats", "TestSupport", "WorldFiles", "WorldModel"],
             path: "Features/DataEditing/Tests"),
         .testTarget(
+            name: "EditingTests",
+            dependencies: ["Editing", "Concurrency", "DataEditing", "Document", "Meshing", "Streaming", "TestSupport", "Voxel", "WorldModel"],
+            path: "Features/Editing/Tests"),
+        .testTarget(
             name: "AnalysisTests",
             dependencies: ["Analysis", "Assets", "Document", "FileIO", "Formats", "MapsCore", "Meshing", "Streaming", "TestSupport", "Voxel", "WorldModel"],
             path: "Features/Analysis/Tests"),
@@ -158,7 +162,8 @@ let package = Package(
                 "Features/Atlas", "Features/Workshop/AGENTS.md", "Features/Workshop/Sources", "Features/Workshop/Tests", "Features/Jigsaw/AGENTS.md",
                 "Features/Jigsaw/Sources", "Features/Jigsaw/Tests", "Features/Maps/AGENTS.md", "Features/Inspection/AGENTS.md", "Features/Analysis/AGENTS.md",
                 "Features/Editing/AGENTS.md", "Features/DataEditing/AGENTS.md", "Features/Batch/AGENTS.md", "Shell/AGENTS.md", "TestSupport", "Tools", "Engine",
-                "UI", "Shell/Tests", "Features/Analysis/Tests", "Features/DataEditing/Tests", "Features/Batch", "Features/Maps/Sources",
+                "UI", "Shell/Tests", "Features/Analysis/Tests", "Features/DataEditing/Tests", "Features/Editing/Tests", "Features/Batch",
+                "Features/Maps/Sources",
                 "Features/Inspection/Sources", "Features/Analysis/Sources", "Features/Editing/Sources", "Features/DataEditing/Sources",
             ],
             sources: [

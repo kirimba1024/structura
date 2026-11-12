@@ -9,15 +9,13 @@ import Voxel
 import WorldModel
 import XCTest
 
-@testable import Concurrency
-@testable import Shell
 @testable import WorldModel
 
 @MainActor final class OperationLifecycleTests: XCTestCase {
     func testNextAcceptedChangeWaitsForTheExistingWriteCheckpoint() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let operations = EditingOperations(document: WorldDocument(world: root) { _ in nil })
-        let gate = ExecutionGate()
+        let gate = EditingOperationGate()
         let trace = Mutex<[String]>([])
         let saving = expectation(description: "Previous save is held")
         let premature = expectation(description: "Change waits for the previous save")
@@ -101,7 +99,7 @@ import XCTest
         defer { try? FileManager.default.removeItem(at: world) }
         let document = WorldDocument(world: world) { _ in nil }
         let operations = EditingOperations(document: document)
-        let gate = ExecutionGate()
+        let gate = EditingOperationGate()
         let changing = expectation(description: "Prepared change started")
         var received = false
         var finished = false
@@ -139,7 +137,7 @@ import XCTest
         defer { try? FileManager.default.removeItem(at: world) }
         let document = WorldDocument(world: world) { _ in nil }
         let operations = EditingOperations(document: document)
-        let gate = ExecutionGate()
+        let gate = EditingOperationGate()
         let preparing = expectation(description: "Preparation started")
         let changed = Mutex(false)
         var cancelled = false
@@ -211,7 +209,7 @@ import XCTest
         defer { try? FileManager.default.removeItem(at: world) }
         let document = WorldDocument(world: world) { _ in nil }
         let operations = EditingOperations(document: document)
-        let gate = ExecutionGate()
+        let gate = EditingOperationGate()
         var received = false
         let started = Mutex(false)
         operations.start(
@@ -243,7 +241,7 @@ import XCTest
         let store = WorldStore(world: world)
         let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let began = expectation(description: "Delivering accepted change")
-        let gate = ExecutionGate()
+        let gate = EditingOperationGate()
         let editing = EditingSession(document: document) { _ in
             began.fulfill()
             await gate.wait()
@@ -292,7 +290,7 @@ import XCTest
 
     func testRepeatedFinishingDrainsTheSamePreviewCleanup() async throws {
         let world = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let gate = ExecutionGate()
+        let gate = EditingOperationGate()
         let clearing = expectation(description: "Preview cleanup held")
         defer { Task { await gate.release() } }
         let calls = Mutex(0)
@@ -324,5 +322,17 @@ import XCTest
         await draining.value
         await editing.finish()
         XCTAssertEqual(calls.withLock { $0 }, 1)
+    }
+}
+
+private actor EditingOperationGate {
+    private var released = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+    func wait() async { if !released { await withCheckedContinuation { waiters.append($0) } } }
+    func release() {
+        released = true
+        let pending = waiters
+        waiters = []
+        for waiter in pending { waiter.resume() }
     }
 }

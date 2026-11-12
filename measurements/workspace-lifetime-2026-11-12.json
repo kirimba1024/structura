@@ -1,0 +1,336 @@
+{
+  "date": "2026-11-12",
+  "status": "accepted in the stated scope",
+  "base_commit": "c7842abcbe97840a13e2cac0083b648cae40e50e",
+  "source_sha256": "dfb76c98b070eda8fd9219af2bd41da34b87b90e23970b2b51153ddd29a447e5",
+  "resources_before": {
+    "free_bytes": 214666321920,
+    "build_bytes": 17934004224,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "test_migration": {
+    "cases": 10,
+    "class_name": "OperationLifecycleTests",
+    "source": "Modules/Shell/Tests/OperationLifecycleTests.swift",
+    "destination": "Modules/Features/Editing/Tests/OperationLifecycleTests.swift",
+    "normalized_bodies_sha256": "bc1acffc4150c2baae1dbe12ed2b78998fbb56411f7fd64b905fded8820d7f9b",
+    "bodies_unchanged": true,
+    "only_gate_name_changed": true,
+    "dependency_closure": [
+      "Analysis",
+      "Assets",
+      "Concurrency",
+      "DataEditing",
+      "Diagnostics",
+      "Document",
+      "Editing",
+      "EditingTests",
+      "FileIO",
+      "Formats",
+      "Inspection",
+      "MapsCore",
+      "Meshing",
+      "Minecraft",
+      "RenderStyle",
+      "Streaming",
+      "TestSupport",
+      "Voxel",
+      "WorldFiles",
+      "WorldModel"
+    ],
+    "excluded_dependencies": [
+      "Shell",
+      "Rendering",
+      "PixelUI",
+      "DataUI"
+    ]
+  },
+  "initial_source_sha256": "421da3ddbfe6093ddd74fe8508bac8c947a3d316910c8efc047335f3cf141968",
+  "initial_compilation": {
+    "command": "Workspace lifetime and S3 operation/presentation: final Debug/ASan",
+    "pid": 78783,
+    "status": "failed",
+    "source_sha256": "421da3ddbfe6093ddd74fe8508bac8c947a3d316910c8efc047335f3cf141968",
+    "sources_unchanged": true,
+    "seconds": 20.148,
+    "directory": "<PROJECT>/build/dev/runs/20261112T050814.628226Z-e37bb0",
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "EditingTests\\.HeadlessNBTEditingTests|EditingTests\\.OperationLifecycleTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261112T050814.628226Z-e37bb0/package-tests.log",
+        "storage": {
+          "free_bytes": 214665588736,
+          "build_bytes": 17934262272,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 78791,
+        "seconds": 19.848,
+        "exit_code": 1,
+        "summary_error": "Swift XCTest summary is missing."
+      }
+    ],
+    "reason": "WorldStore belongs to Streaming. The moved test file and its direct test-target dependency are corrected; no tests had started and production code is unchanged.",
+    "changed_files_only": [
+      "Modules/Features/Editing/Tests/OperationLifecycleTests.swift",
+      "Modules/Package.swift"
+    ]
+  },
+  "package_source_sha256": "5d382e50daac9dc73e399df1ee3056542c837d1460e3aeea2683fcd5bed4b341",
+  "package_and_hosted_build": {
+    "command": "Workspace lifetime/S3 final ASan after correcting the test-only WorldStore dependency",
+    "pid": 78994,
+    "status": "failed",
+    "source_sha256": "5d382e50daac9dc73e399df1ee3056542c837d1460e3aeea2683fcd5bed4b341",
+    "sources_unchanged": true,
+    "seconds": 55.275,
+    "directory": "<PROJECT>/build/dev/runs/20261112T051040.837002Z-7cd670",
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "EditingTests\\.HeadlessNBTEditingTests|EditingTests\\.OperationLifecycleTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261112T051040.837002Z-7cd670/package-tests.log",
+        "storage": {
+          "free_bytes": 214654574592,
+          "build_bytes": 17954013184,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 79003,
+        "seconds": 23.974,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 11,
+          "passedTests": 11,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T051040.837002Z-7cd670/debug-asan.xcresult",
+          "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+          "-only-testing:StructuraTests/DataEditorWorkLifetimeTests",
+          "-only-testing:StructuraTests/DocumentOpenRequestTests",
+          "-only-testing:StructuraTests/DocumentShutdownTests",
+          "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+          "-only-testing:StructuraTests/OpeningLifecycleTests",
+          "-only-testing:StructuraTests/PlacementBodyTests/testCancelledUploadCannotReplaceTheRestartedClipboard",
+          "-only-testing:StructuraTests/PlacementBodyTests/testImmediateAcceptanceUsesTheBodyWithoutWaitingForExactUpload",
+          "-only-testing:StructuraTests/PlacementBodyTests/testMoveKeepsThePreparedContextUntilTheNextDestinationAndPreservesTypedDataThroughUndo",
+          "-only-testing:StructuraTests/PlacementBodyTests/testReadyBodyFollowsEveryPoseDuringAReadWithoutNewUploadsAndKeepsOneUndo",
+          "-only-testing:StructuraTests/PlayerTransformLifetimeTests/testCancelDuringReloadCannotApplyTheOldPlayerPose",
+          "-only-testing:StructuraTests/PlayerTransformLifetimeTests/testReopeningTheSameWorldRejectsTheOldApplyAndKeepsTheNewDraft",
+          "-only-testing:StructuraTests/PlayerTransformLifetimeTests/testSavePlayerCannotWriteANewDraftAfterReopeningDuringReload",
+          "-only-testing:StructuraTests/PreparedPreviewLifetimeTests",
+          "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+          "-only-testing:StructuraTests/SessionCloseCancellationTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261112T051040.837002Z-7cd670/tests.log",
+        "storage": {
+          "free_bytes": 214583656448,
+          "build_bytes": 18022551552,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 79239,
+        "seconds": 30.993,
+        "exit_code": 65,
+        "tests": {
+          "result": "unknown",
+          "totalTestCount": 0,
+          "passedTests": 0,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ]
+  },
+  "hosted_build_correction": {
+    "reason": "The integration fixture uses the existing internal EditingSession.operations controller. It requires testable import Editing; production API is unchanged. Hosted tests had not started.",
+    "changed_files_only": [
+      "Modules/Shell/Tests/DocumentShutdownTests.swift"
+    ],
+    "package_cases_not_repeated": 11
+  },
+  "owned_source_sha256": {
+    "Modules/Package.swift": "5ebfa35a8a35fffc92e66ea2cac36c1447bc9f6fc35e9280180b5065d0b8e478",
+    "Modules/Shell/AGENTS.md": "57ed9c1c86c150fd7af8315e2af25fa31ed9779e64252f97090dfdc686c818bd",
+    "Modules/Shell/Sources/App/DocumentWorkspace.swift": "bb240aa79fbdaf1da2e3f975852533747e9ee5919996396f77add4bc5085237a",
+    "Modules/Shell/Tests/DocumentShutdownTests.swift": "2a2a22f07bead880339c43ecc392b961f08efd5795117b202a6b52266328faa6",
+    "Modules/Shell/Tests/OpeningLifecycleTests.swift": "85c85b7d09913164b125fc72c7d3797c8578217178aad7b4b9a5f6fc86a2760c",
+    "Modules/Features/Editing/AGENTS.md": "89691022a4f48c91c454ad309e0a23543770cb38eb1973cb828b445250b538a8",
+    "Modules/Features/Editing/Tests/OperationLifecycleTests.swift": "5783c5b63d2489e514a4a4bd9d2ecd63595eda6525fa8b78aa0d3cd86e9814b1",
+    "Modules/Features/Editing/Tests/HeadlessNBTEditingTests.swift": "99b650fb2638c2f6a389e9f5419907b07e38820a5789d14d4e4b4be75eb2c712"
+  },
+  "deleted_source": "Modules/Shell/Tests/OperationLifecycleTests.swift",
+  "hosted_verification": {
+    "command": "Workspace lifetime/S3: remaining hosted ASan after a testable-import fix; 11 package cases not repeated",
+    "pid": 79439,
+    "status": "passed",
+    "source_sha256": "dfb76c98b070eda8fd9219af2bd41da34b87b90e23970b2b51153ddd29a447e5",
+    "sources_unchanged": true,
+    "seconds": 99.809,
+    "directory": "<PROJECT>/build/dev/runs/20261112T051301.409729Z-91a07a",
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261112T051301.409729Z-91a07a/debug-asan.xcresult",
+          "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+          "-only-testing:StructuraTests/DataEditorWorkLifetimeTests",
+          "-only-testing:StructuraTests/DocumentOpenRequestTests",
+          "-only-testing:StructuraTests/DocumentShutdownTests",
+          "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+          "-only-testing:StructuraTests/OpeningLifecycleTests",
+          "-only-testing:StructuraTests/PlacementBodyTests/testCancelledUploadCannotReplaceTheRestartedClipboard",
+          "-only-testing:StructuraTests/PlacementBodyTests/testImmediateAcceptanceUsesTheBodyWithoutWaitingForExactUpload",
+          "-only-testing:StructuraTests/PlacementBodyTests/testMoveKeepsThePreparedContextUntilTheNextDestinationAndPreservesTypedDataThroughUndo",
+          "-only-testing:StructuraTests/PlacementBodyTests/testReadyBodyFollowsEveryPoseDuringAReadWithoutNewUploadsAndKeepsOneUndo",
+          "-only-testing:StructuraTests/PlayerTransformLifetimeTests/testCancelDuringReloadCannotApplyTheOldPlayerPose",
+          "-only-testing:StructuraTests/PlayerTransformLifetimeTests/testReopeningTheSameWorldRejectsTheOldApplyAndKeepsTheNewDraft",
+          "-only-testing:StructuraTests/PlayerTransformLifetimeTests/testSavePlayerCannotWriteANewDraftAfterReopeningDuringReload",
+          "-only-testing:StructuraTests/PreparedPreviewLifetimeTests",
+          "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+          "-only-testing:StructuraTests/SessionCloseCancellationTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261112T051301.409729Z-91a07a/tests.log",
+        "storage": {
+          "free_bytes": 214585577472,
+          "build_bytes": 18017628160,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 79448,
+        "seconds": 99.496,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 33,
+          "passedTests": 33,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261112T051301.409729Z-91a07a/debug-asan.xcresult"
+      }
+    ]
+  },
+  "acceptance": {
+    "unique_debug_asan_cases": 44,
+    "package_cases": 11,
+    "hosted_cases": 33,
+    "open_cancel_cycles": 20,
+    "migrated_case_bodies_unchanged": 10,
+    "new_headless_nbt_cases": 1,
+    "new_shutdown_cases": 2,
+    "gpu_handoff_and_body_reuse_covered": true
+  },
+  "implementation": [
+    "Normal full retirement retains one task shared by document and rendering completion.",
+    "Only escalation after a fast retirement creates a draining task; repeated draining requests reuse it.",
+    "Accepted writes stay at their original owners and are neither restarted nor published after retirement.",
+    "Existing operation scenarios run in EditingTests with no Shell/Rendering/PixelUI/DataUI dependencies.",
+    "NBT Preview, Cancel, Apply, one Undo and Redo preserve typed data without View or Metal device."
+  ],
+  "limits": [
+    "M3 and S3 accepted for the current documented lifecycle and operation/presentation routes.",
+    "S2 and UX11 remain open.",
+    "No Release, live window, input-to-present, whole-process memory peak or energy measurement.",
+    "Existing 0572 UI work and the foreign EditingSession hint remain excluded from acceptance."
+  ],
+  "resources_after": {
+    "free_bytes": 214220800000,
+    "build_bytes": 18022617088,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "retention": {
+    "triaged_build_failure_bundles_removed": [
+      {
+        "path": "<PROJECT>/build/dev/runs/20261112T051040.837002Z-7cd670/debug-asan.xcresult",
+        "bytes": 291594
+      }
+    ],
+    "commands_pids_sha_and_reasons_preserved": true
+  }
+}

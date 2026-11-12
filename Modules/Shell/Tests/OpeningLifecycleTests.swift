@@ -9,6 +9,49 @@ import XCTest
 @testable import Shell
 
 @MainActor final class OpeningLifecycleTests: XCTestCase {
+    func testTwentyOpenAndCancelCyclesKeepTheCurrentDocumentAndReleasePreviousOwners() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let replacement = fixture.root.appendingPathComponent("replacement.nbt")
+        try StructureFormat.write(fixture.value, to: replacement)
+        let original = try Data(contentsOf: fixture.file)
+        let other = try Data(contentsOf: replacement)
+        await fixture.open()
+        let session = fixture.session
+        let materials = try XCTUnwrap(session.editing?.exportMaterials)
+        let owners = NSHashTable<AnyObject>.weakObjects()
+        for index in 0..<20 {
+            do {
+                let editing = try XCTUnwrap(session.editing)
+                let renderer = session.renderer
+                let revision = editing.documentRevision
+                let camera = session.camera.position
+                session.open(fixture.root.appendingPathComponent("cancelled.nbt"), preparedMaterials: materials)
+                session.cancelOpening()
+                await session.waitForOpening()
+                XCTAssertTrue(session.editing === editing)
+                XCTAssertTrue(session.renderer === renderer)
+                XCTAssertEqual(editing.documentRevision, revision)
+                XCTAssertEqual(session.camera.position, camera)
+                XCTAssertNil(session.openingFailure)
+                owners.add(editing)
+                owners.add(editing.document)
+                if let renderer { owners.add(renderer) }
+                if let coordinator = session.coordinator { owners.add(coordinator) }
+                owners.add(session.maps)
+            }
+            let file = index.isMultiple(of: 2) ? replacement : fixture.file
+            session.open(file, preparedMaterials: materials)
+            await session.waitForOpening()
+            XCTAssertEqual(session.editing?.structure?.file, file, session.details)
+            XCTAssertNil(session.openingFailure)
+        }
+        await session.shutdown()
+        XCTAssertTrue(owners.allObjects.isEmpty, "A completed workspace retained a previous document, editor, renderer, coordinator or map")
+        XCTAssertEqual(try Data(contentsOf: fixture.file), original)
+        XCTAssertEqual(try Data(contentsOf: replacement), other)
+    }
+
     func testCancelReplacementAndShutdownRejectAnOlderQueuedRead() async throws {
         for action in ["cancel", "replace", "shutdown"] {
             let fixture = try EditorFeedbackFixture()

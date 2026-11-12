@@ -36,5 +36,5 @@ ReplacementContext связывает Preview с точными UTF-8 входа
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Для Composition и видимого поведения: [общие UI-каноны](../../../docs/ui.md), [редактирование](../../../docs/ui/editing.md).
-Из корня: `./dev map Editing`; тесты — `./dev test editing`.
+Из корня: `./dev map Editing`; пакетные `./dev test Editing` проверяют операции и NBT без Shell/Metal device; `./dev test editing` — интеграцию приложения.
 Подробности и открытые находки: [долг](../../../docs/debt.md).

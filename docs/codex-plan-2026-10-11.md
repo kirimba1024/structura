@@ -1126,6 +1126,8 @@ Isolate, его собственные Undo/Save и неизменного ро�
 
 02.11: [0391](decisions/0391-session-owned-tools-and-nbt-preparation.md) направляет shutdown в существующий идемпотентный retirement DocumentWorkspace; ожидание принятой записи и общий cache flush сохраняют своих владельцев. Ниже — исходные условия блока.
 
+12.11: [M3 принят по 0580](decisions/0580-workspace-drain-and-independent-editing-tests.md). Полный shutdown после быстрого завершает рендер, повторные запросы используют тот же результат; принятая запись остаётся у источника. Open/Cancel, поздние ответы, Save и 20 переходов с освобождением прежних владельцев проверены. [44 Debug/ASan-сценария вместе с S3](../measurements/workspace-lifetime-2026-11-12.json); условия ниже сохраняют смысл, открытого остатка этого блока нет.
+
 Владелец: Shell. В [DocumentSession](../Modules/Shell/Sources/App/DocumentSession.swift)
 рядом находятся Open, Cancel, retireDocument, stop и shutdown; они координируют
 несколько одинаковых ресурсов, но имеют разные обязанности. После M2 выделить
@@ -1331,7 +1333,7 @@ A → B → A, Esc/Cancel, один Apply/Undo/Redo и Save/reopen времен�
 
 ### simp:S3 — операция независимо от существования View
 
-02.11: [0391](decisions/0391-session-owned-tools-and-nbt-preparation.md) переносит отложенную NBT-подготовку из задачи View к DocumentSession, а NBTFieldSession/NBTTreeInput — из DataUI к DataEditing. Проверки без View сохраняют typed NBT, Cancel, один Undo и отказ позднего ответа. Остальные размещение/GPU-пути остаются открытыми.
+02.11: [0391](decisions/0391-session-owned-tools-and-nbt-preparation.md) переносит отложенную NBT-подготовку из задачи View к DocumentSession, а NBTFieldSession/NBTTreeInput — из DataUI к DataEditing. Проверки без View сохраняют typed NBT, Cancel, один Undo и отказ позднего ответа. Остаток размещения/GPU и независимость операций приняты 12.11 по [0580](decisions/0580-workspace-drain-and-independent-editing-tests.md): EditingTests без View/Metal device, сохранённые NBT/Cancel/Undo, renderer владеет буферами, принятая команда и повторное использование тела проверены offscreen. [Результат](../measurements/workspace-lifetime-2026-11-12.json).
 
 Исходный NBT-путь — [DataWorkspace](../Modules/Features/DataEditing/Composition/DataWorkspace.swift)
 и [NBTFieldSession](../Modules/Features/DataEditing/Sources/NBTFieldSession.swift). Переносить управление подготовкой/принятием/отменой
