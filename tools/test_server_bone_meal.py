@@ -1,6 +1,8 @@
 import copy
 import json
+from itertools import product
 from pathlib import Path
+import struct
 import unittest
 
 from server_bone_meal import bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal
@@ -24,13 +26,29 @@ class ServerBoneMealTests(unittest.TestCase):
 
     def board(self, case, grown=True):
         x, y, z = case["point"]
-        board = {tuple(point): self.state(case["block"]) for point in case["seeds"]}
+        board = {}
+        for edit in bone_meal_edits(case):
+            lower, upper = edit["lower"], edit["upper"]
+            for point in product(*(range(a, b + 1) for a, b in zip(lower, upper))):
+                board[point] = self.state(edit["block"].removeprefix("minecraft:"))
+        for dy, block in enumerate(case.get("initial", [])):
+            board[(x, y + dy, z)] = self.state(block)
         if grown and "stem" in case:
-            board = {tuple(point): self.state(case["stem"].removeprefix("minecraft:")) for point in case["seeds"]}
+            board.update({tuple(point): self.state(case["stem"].removeprefix("minecraft:")) for point in case["seeds"]})
             for dy in range(4): board[(x, y + dy, z)] = self.state(case["stem"].removeprefix("minecraft:"))
             for dz in range(4): board[(x + 4, y + 4, z + dz)] = self.state(case["crown"].removeprefix("minecraft:"))
+        elif grown and "column" in case:
+            column = case["column"]
+            for offset in range(5):
+                board[(x, y + column["step"] * offset, z)] = self.state(column["head" if offset == 4 else "stem"])
+        elif grown and "spread" in case:
+            if case.get("source_result"):
+                board[(x, y, z)] = self.state(case["source_result"])
+            board[(x, y + (0 if case.get("minimum") == 2 else 1), z + 1)] = self.state(case["spread"][0])
+        elif grown and "fruit" in case:
+            board[(x, y, z)] = self.state(case["fruit"] + "_stem[age=7]")
         elif grown:
-            for dy, block in enumerate(case["result"]): board[(x, y + dy, z)] = self.state(block)
+            for dy, block in enumerate(case["result"]): board[(x, y + dy * case.get("result_step", 1), z)] = self.state(block)
         board[(x - 3, y, z)] = self.state("observer[facing=east,powered=false]")
         board[(x - 2, y, z)] = self.state("observer[facing=west,powered=" + ("true" if grown else "false") + "]")
         board[(x - 1, y, z)] = self.state("dispenser[facing=east,triggered=" + ("true" if grown else "false") + "]")
@@ -43,10 +61,17 @@ class ServerBoneMealTests(unittest.TestCase):
         tick = {"i": (8, "minecraft:observer"), "x": (3, x - 2), "y": (3, y), "z": (3, z), "t": (3, 2)}
         return {(31, 1): {"block_entities": (9, (10, [container])), "block_ticks": (9, (10, [tick]))}}
 
-    def inspect(self, case, board=None, terrain=None, grown=True):
+    def flower_entities(self, case):
+        return {(31, 1): {"Entities": (9, (10, [{"id": (8, "minecraft:item"),
+                "Pos": (9, (6, [struct.pack(">d", value + 0.5) for value in case["point"]])),
+                "Item": (10, {"id": (8, case["drops"]), "count": (3, 12)})}]))}}
+
+    def inspect(self, case, board=None, terrain=None, grown=True, entities=None):
         board = self.board(case, grown) if board is None else board
+        if entities is None and grown and case.get("drops"):
+            entities = self.flower_entities(case)
         return inspect_bone_meal([case], lambda point: board.get(point, self.state("air")), self.catalog,
-                                 self.terrain(case) if terrain is None else terrain, grown)
+                                 self.terrain(case, count=64 if case["stopped"] else 60) if terrain is None else terrain, grown, entities)
 
     def testAllCasesAndEditsStayInsideTheKnownFourColumns(self):
         cases = bone_meal_cases()
@@ -150,6 +175,91 @@ class ServerBoneMealTests(unittest.TestCase):
             terrain = copy.deepcopy(original)
             terrain[(31, 1)]["block_entities"][1][1][0]["Items"][1][1][0][key] = value
             with self.subTest(key=key, value=value), self.assertRaises(ValueError): self.inspect(case, terrain=terrain)
+        case = self.case("nether_wart")
+        with self.assertRaises(ValueError): self.inspect(case, terrain=self.terrain(case, count=63))
+
+    def testAdditionalFamiliesHaveValidInputsAndBoundedEdits(self):
+        for profile, count in (("bone-meal-plants", 26), ("bone-meal-trees", 9)):
+            cases = bone_meal_cases(profile)
+            self.assertEqual(len(cases), count)
+            self.assertEqual(len({case["id"] for case in cases}), count)
+            for case in cases:
+                with self.subTest(profile=profile, case=case["id"]):
+                    self.inspect(case, grown=False)
+                    self.inspect(case)
+                    for edit in bone_meal_edits(case):
+                        lower, upper = edit["lower"], edit["upper"]
+                        self.assertTrue(496 <= lower[0] <= upper[0] <= 527 and 0 <= lower[2] <= upper[2] <= 31)
+                        self.assertTrue(-64 <= lower[1] <= upper[1] <= 319)
+                        self.assertTrue(all(b - a < 32 for a, b in zip(lower, upper)))
+                        self.assertTrue(not edit["paint"] or lower == upper)
+                        name, values = self.state(edit["block"].removeprefix("minecraft:"))
+                        self.assertEqual(set(dict(values)), set(self.catalog[name]["properties"]))
+                        self.assertTrue(all(value in self.catalog[name]["properties"][key] for key, value in values))
+
+    def testColumnsNeedEveryStemTheFinalHeadAndAnIntactLimit(self):
+        for case in bone_meal_cases("bone-meal-plants"):
+            if "column" not in case: continue
+            x, y, z = case["point"]
+            for offset in (0, 2, 4, 5):
+                board = self.board(case)
+                board[(x, y + offset * case["column"]["step"], z)] = self.state("air")
+                with self.subTest(case=case["id"], offset=offset), self.assertRaises(ValueError): self.inspect(case, board)
+
+    def testSpreadMustCreateNewBlocksAndPreserveTheSource(self):
+        for case in bone_meal_cases("bone-meal-plants"):
+            if "spread" not in case: continue
+            with self.subTest(case=case["id"]), self.assertRaises(ValueError): self.inspect(case, self.board(case, grown=False))
+            board = self.board(case)
+            board[tuple(case["point"])] = self.state("air")
+            with self.assertRaises(ValueError): self.inspect(case, board)
+
+    def testMatureStemsOnlyAttachTowardTheMatchingFruit(self):
+        for case in bone_meal_cases("bone-meal-plants"):
+            if "fruit" not in case: continue
+            x, y, z = case["point"]
+            board = self.board(case)
+            board[(x, y, z)] = self.state("attached_" + case["fruit"] + "_stem[facing=east]")
+            with self.assertRaises(ValueError): self.inspect(case, board)
+            board[(x + 1, y, z)] = self.state(case["fruit"])
+            self.inspect(case, board)
+            board[(x, y, z)] = self.state("attached_" + case["fruit"] + "_stem[facing=west]")
+            with self.assertRaises(ValueError): self.inspect(case, board)
+
+    def testFlowerDuplicationNeedsLocalTypedItemDropsAndBothOriginalHalves(self):
+        for case in bone_meal_cases("bone-meal-plants"):
+            if "drops" not in case: continue
+            self.assertEqual(self.inspect(case)[0]["flower_drops"], 12)
+            with self.assertRaises(ValueError): self.inspect(case, entities={})
+            for field, value in (("count", (1, 12)), ("count", (3, 0)), ("id", (8, "minecraft:stone"))):
+                entities = self.flower_entities(case)
+                entities[(31, 1)]["Entities"][1][1][0]["Item"][1][field] = value
+                with self.subTest(case=case["id"], field=field), self.assertRaises(ValueError): self.inspect(case, entities=entities)
+            entities = self.flower_entities(case)
+            entities[(31, 1)]["Entities"][1][1][0]["Pos"] = (9, (6, [struct.pack(">d", value + 50) for value in case["point"]]))
+            with self.assertRaises(ValueError): self.inspect(case, entities=entities)
+            board = self.board(case)
+            x, y, z = case["point"]
+            board[(x, y + 1, z)] = self.state("air")
+            with self.assertRaises(ValueError): self.inspect(case, board)
+
+    def testRootedTreesCanRaiseTheirTrunkButCannotLeaveAnUnchangedSapling(self):
+        for case in bone_meal_cases("bone-meal-trees"):
+            if case["stem_at_seed"]: continue
+            board = self.board(case)
+            x, y, z = case["point"]
+            board[(x, y + 4, z)] = self.state(case["stem"].removeprefix("minecraft:"))
+            board[tuple(case["point"])] = self.state("air")
+            self.inspect(case, board)
+            board[tuple(case["point"])] = self.state(case["block"])
+            with self.assertRaises(ValueError): self.inspect(case, board)
+
+    def testMangroveRootsHaveGroundBeyondTheNarrowSaplingPlatform(self):
+        case = next(case for case in bone_meal_cases("bone-meal-trees") if case["id"] == "mangrove")
+        board = self.board(case, grown=False)
+        x, y, z = case["point"]
+        for dx, dz in product((-4, 4), repeat=2):
+            self.assertEqual(board[(x + dx, y - 1, z + dz)], self.state("dirt"))
 
 
 if __name__ == "__main__":

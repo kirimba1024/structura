@@ -1,9 +1,17 @@
 from collections import Counter
 import hashlib
 from itertools import product
+import math
+import struct
 
 
-def bone_meal_cases():
+def bone_meal_cases(profile="bone-meal"):
+    if profile == "bone-meal-plants":
+        return plant_cases()
+    if profile == "bone-meal-trees":
+        return tree_cases()
+    if profile != "bone-meal":
+        raise ValueError("Unknown bone meal profile: " + profile)
     farmland = "farmland[moisture=7]"
     specs = [(name, f"{name}[age=0]", farmland, [f"{name}[age={age}]"], False)
              for name, age in (("wheat", 7), ("carrots", 7), ("potatoes", 7), ("beetroots", 3))]
@@ -38,6 +46,66 @@ def bone_meal_cases():
     return cases
 
 
+def tree_cases():
+    cases = []
+    for name, y, top in (("spruce", -48, -24), ("birch", -16, 8), ("jungle", 16, 44),
+                         ("acacia", 96, 123), ("cherry", 128, 151), ("mangrove", 160, 207),
+                         ("brown_mushroom", 220, 249), ("azalea", 256, 279), ("flowering_azalea", 288, 317)):
+        mushroom = name == "brown_mushroom"
+        azalea = name in {"azalea", "flowering_azalea"}
+        block = name + "_sapling[stage=0]"
+        if mushroom or azalea:
+            block = name
+        elif name == "mangrove":
+            block = "mangrove_propagule[age=4,hanging=false,stage=0]"
+        stem = "mushroom_stem" if mushroom else "oak_log" if azalea else name + "_log"
+        crown = "brown_mushroom_block" if mushroom else "azalea_leaves" if azalea else name + "_leaves"
+        cases.append({"id": name, "point": [511, y, 16], "block": block, "soil": "mycelium" if mushroom else "dirt",
+                      "seeds": [[511, y, 16]], "stem": "minecraft:" + stem, "crown": "minecraft:" + crown,
+                      "bounds": [504, y, 9, 519, top, 24], "stem_at_seed": not azalea and name != "mangrove",
+                      "stopped": False})
+    return cases
+
+
+def plant_cases():
+    cases = []
+
+    def add(name, block, soil="dirt", **detail):
+        point = [511, 112 + len(cases) * 7, 16]
+        case = {"id": name, "point": point, "block": block, "soil": soil,
+                "seeds": [point], "stopped": False, **detail}
+        cases.append(case)
+        return case
+
+    add("rooted_dirt", "rooted_dirt", None, result=["rooted_dirt", "hanging_roots"], result_step=-1)
+    add("weeping_vines", "weeping_vines[age=0]", None, column={"stem": "weeping_vines_plant", "head": "weeping_vines", "step": -1})
+    add("glow_lichen", "glow_lichen[east=true]", None, spread=["glow_lichen"], minimum=2)
+    add("moss", "moss_block", "stone", spread=["moss_block"], minimum=2, surface=True)
+    add("grass_block", "grass_block", "grass_block", spread=["short_grass", "tall_grass", "dandelion", "poppy", "azure_bluet", "oxeye_daisy", "cornflower"], surface=True)
+    for kind in ("crimson", "warped"):
+        add(kind + "_nylium", kind + "_nylium", kind + "_nylium",
+            spread=["crimson_roots", "warped_roots", "nether_sprouts", "crimson_fungus", "warped_fungus"], surface=True)
+    for kind in ("crimson", "warped"):
+        add("netherrack_" + kind, "netherrack", "netherrack", result=[kind + "_nylium"], neighbor=kind + "_nylium")
+    add("seagrass", "seagrass", "stone", water=True, result=["tall_seagrass[half=lower]", "tall_seagrass[half=upper]"], initial=["seagrass", "water[level=0]"])
+    add("sea_pickle", "sea_pickle[pickles=1]", "tube_coral_block", water=True, spread=["sea_pickle"], minimum=2, source_result="sea_pickle[pickles=4]")
+    add("kelp", "kelp[age=0]", "stone", water=True, column={"stem": "kelp_plant", "head": "kelp", "step": 1})
+    for name in ("bamboo", "bamboo_sapling"):
+        add(name, name, column={"stem": "bamboo", "head": "bamboo", "step": 1})
+    add("twisting_vines", "twisting_vines[age=0]", "warped_nylium", column={"stem": "twisting_vines_plant", "head": "twisting_vines", "step": 1})
+    add("big_dripleaf", "big_dripleaf[facing=north]", "clay", column={"stem": "big_dripleaf_stem", "head": "big_dripleaf", "step": 1})
+    add("small_dripleaf", "small_dripleaf[half=lower,facing=north]", "clay", initial=["small_dripleaf[half=lower,facing=north]", "small_dripleaf[half=upper,facing=north]"], column={"stem": "big_dripleaf_stem", "head": "big_dripleaf", "step": 1})
+    add("hanging_propagule", "mangrove_propagule[age=0,hanging=true]", None, result=["mangrove_propagule[age=4,hanging=true]"])
+    for fruit in ("melon", "pumpkin"):
+        add(fruit + "_stem", fruit + "_stem[age=0]", "farmland[moisture=7]", fruit=fruit)
+    add("mycelium", "mycelium", result=["mycelium"], stopped=True)
+    add("dead_bush", "dead_bush", "sand", result=["dead_bush"], stopped=True)
+    for flower in ("sunflower", "lilac", "rose_bush", "peony"):
+        pair = [flower + "[half=lower]", flower + "[half=upper]"]
+        add(flower, pair[0], result=pair, initial=pair, drops="minecraft:" + flower)
+    return cases
+
+
 def bone_meal_edits(case):
     x, y, z = case["point"]
     edits = []
@@ -47,8 +115,11 @@ def bone_meal_edits(case):
 
     if case["soil"] == "sand":
         put([x - 2, y - 2, z - 2], [x + 2, y - 2, z + 2], "stone")
-    put([x - 2, y - 1, z - 2], [x + 2, y - 1, z + 2], case["soil"])
-    if case["id"] != "red_mushroom":
+    if case["soil"] is not None:
+        floor = y if case.get("surface") else y - 1
+        radius = 4 if case["id"] == "mangrove" else 2
+        put([x - radius, floor, z - radius], [x + radius, floor, z + radius], case["soil"])
+    if case["id"] not in {"red_mushroom", "brown_mushroom"}:
         for dx, dz in ((4, 0), (0, 4)):
             put([x + dx, y - 1, z + dz], [x + dx, y - 1, z + dz], "sea_lantern")
     if case["id"] == "cocoa":
@@ -57,6 +128,29 @@ def bone_meal_edits(case):
         put([x, y + 1, z], [x, y + 1, z], "stone")
     if case["id"] == "sugar_cane":
         put([x + 1, y - 1, z], [x + 1, y - 1, z], "water[level=0]")
+    if case.get("water"):
+        for lower, upper in (([x - 3, y, z - 3], [x + 3, y + 5, z - 3]),
+                             ([x - 3, y, z + 3], [x + 3, y + 5, z + 3]),
+                             ([x - 3, y, z - 2], [x - 3, y + 5, z + 2]),
+                             ([x + 3, y, z - 2], [x + 3, y + 5, z + 2]),
+                             ([x - 2, y + 5, z - 2], [x + 2, y + 5, z + 2])):
+            put(lower, upper, "glass")
+        put([x - 2, y, z - 2], [x + 2, y + 4, z + 2], "water[level=0]")
+    if case.get("column"):
+        step = case["column"]["step"]
+        put([x, y + step * 5, z], [x, y + step * 5, z], "stone")
+    if case["id"] == "weeping_vines":
+        put([x, y + 1, z], [x, y + 1, z], "nether_wart_block")
+    if case["id"] == "hanging_propagule":
+        put([x, y + 1, z], [x, y + 1, z], "mangrove_leaves[persistent=true]")
+    if case["id"] == "glow_lichen":
+        put([x + 1, y - 2, z - 2], [x + 1, y + 2, z + 2], "stone")
+    if case.get("neighbor"):
+        put([x + 1, y, z], [x + 1, y, z], case["neighbor"])
+    if case.get("fruit"):
+        for dz in (-1, 1):
+            put([x, y, z + dz], [x, y, z + dz], "stone")
+        put([x + 1, y - 1, z], [x + 1, y - 1, z], "dirt")
     for point in case["seeds"]:
         put(point, point, case["block"], paint=True)
     for dx, block in ((-3, "observer[facing=east,powered=false]"), (-2, "observer[facing=west,powered=false]"),
@@ -74,14 +168,15 @@ def bone_meal_commands(cases):
                   f"item replace block {x - 1} {y} {z} container.0 with minecraft:bone_meal 64"]
         ready += [f'execute if data block {x - 1} {y} {z} {{Items:[{{Slot:0b,id:"minecraft:bone_meal",count:64}}]}}']
         ready += [f"execute if block {px} {py} {pz} minecraft:{case['block']}" for px, py, pz in case["seeds"]]
-        if case["id"] in {"wheat", "carrots", "potatoes", "beetroots", "torchflower", "pitcher", "mature_wheat", "oak", "dark_oak"}:
+        tree = "stem" in case and not case["id"].endswith(("mushroom", "fungus"))
+        if tree or case["id"] in {"wheat", "carrots", "potatoes", "beetroots", "torchflower", "pitcher", "mature_wheat", "melon_stem", "pumpkin_stem"}:
             ready += [f"execute positioned {px} {py} {pz} if predicate " +
                       '{condition:"minecraft:location_check",predicate:{light:{light:{min:9}}}}' for px, py, pz in case["seeds"]]
         pulse.append(f"setblock {x - 3} {y} {z} minecraft:observer[facing=east,powered=false]")
     return setup, ready, pulse
 
 
-def inspect_bone_meal(cases, read, catalog, terrain, grown=False):
+def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None):
     objects = {tuple(node[axis][1] for axis in ("x", "y", "z")): node
                for root in terrain.values() for node in root.get("block_entities", (9, (10, [])))[1][1]}
     ticks = [node for root in terrain.values() for node in root.get("block_ticks", (9, (10, [])))[1][1]]
@@ -127,12 +222,52 @@ def inspect_bone_meal(cases, read, catalog, terrain, grown=False):
             if not grown and (counts[case["stem"]] or counts[case["crown"]]):
                 raise ValueError("Bone meal input already contains growth: " + case["id"])
             if grown and (counts[case["stem"]] < 4 or counts[case["crown"]] < 4
-                          or any(value[0] != case["stem"] for value in seeds)):
+                          or any(value[0] != case["stem"] if case.get("stem_at_seed", True)
+                                 else value[0] == expected(case["block"])[0] for value in seeds)):
                 raise ValueError("Bone meal did not produce a complete structure: " + case["id"])
+        elif "column" in case:
+            column = case["column"]
+            for offset in range(5):
+                value = inspect((x, y + offset * column["step"], z))
+                if grown:
+                    wanted = "minecraft:" + column["head" if offset == 4 else "stem"]
+                    if value[0] != wanted:
+                        raise ValueError(f"Bone meal column differs: {case['id']}, {offset}, {value}, expected {wanted}")
+                else:
+                    initial = case.get("initial", [case["block"]])
+                    wanted = initial[offset] if offset < len(initial) else "water[level=0]" if case.get("water") else "air"
+                    if value != expected(wanted):
+                        raise ValueError("Bone meal column input changed: " + case["id"])
+            if inspect((x, y + 5 * column["step"], z)) != expected("stone"):
+                raise ValueError("Bone meal column lost its growth limit: " + case["id"])
+        elif "spread" in case:
+            for point in product(range(x - 2, x + 3), range(y - 2, y + 4), range(z - 2, z + 3)):
+                inspect(point)
+            produced = sum(counts["minecraft:" + name] for name in case["spread"])
+            initial = int(case["block"].split("[", 1)[0] in case["spread"])
+            changed = produced >= case.get("minimum", 1) if grown else produced == initial
+            if not changed:
+                raise ValueError("Bone meal did not spread from its input: " + case["id"])
+            if grown:
+                source = expected(case["source_result"]) if case.get("source_result") else None
+                retained = seeds[0] == source if source else seeds[0][0] == expected(case["block"])[0]
+                if not retained:
+                    raise ValueError("Bone meal spread lost its source: " + case["id"])
+        elif "fruit" in case:
+            fruit = inspect((x + 1, y, z))
+            root = seeds[0]
+            mature = expected(case["fruit"] + "_stem[age=7]")
+            attached = expected("attached_" + case["fruit"] + "_stem[facing=east]")
+            if grown:
+                if (root, fruit) not in ((mature, expected("air")), (attached, expected(case["fruit"]))):
+                    raise ValueError("Bone meal stem/fruit relation differs: " + case["id"])
+            elif fruit != expected("air"):
+                raise ValueError("Bone meal input already has a fruit: " + case["id"])
         else:
             for dy, block in enumerate(case["result"]):
-                value = inspect((x, y + dy, z))
-                wanted = expected(block if grown else case["block"] if dy == 0 else "air")
+                value = inspect((x, y + dy * case.get("result_step", 1), z))
+                initial = case.get("initial", [case["block"]] + ["air"] * (len(case["result"]) - 1))
+                wanted = expected(block if grown else initial[dy])
                 if value != wanted:
                     raise ValueError(f"Bone meal differs: {case['id']}, {value}, expected {wanted}")
         machines = [inspect((x + dx, y, z)) for dx in (-3, -2, -1)]
@@ -161,7 +296,36 @@ def inspect_bone_meal(cases, read, catalog, terrain, grown=False):
             remaining = count[1]
             if not case["stopped"] and remaining == 64:
                 raise ValueError("Growth did not consume the supplied bone meal: " + case["id"])
+            if case["stopped"] and remaining != 64:
+                raise ValueError("Unsupported bone meal input consumed items: " + case["id"])
+        dropped = None
+        if case.get("drops"):
+            dropped = 0
+            for root in (entities or {}).values():
+                for node in root.get("Entities", (9, (10, [])))[1][1]:
+                    if node.get("id") != (8, "minecraft:item"):
+                        continue
+                    position = node.get("Pos")
+                    if position is None or position[:1] != (9,) or position[1][0] != 6 or len(position[1][1]) != 3:
+                        raise ValueError("Bone meal item has an invalid typed position")
+                    px, py, pz = [struct.unpack(">d", value)[0] for value in position[1][1]]
+                    if not all(math.isfinite(value) for value in (px, py, pz)):
+                        raise ValueError("Bone meal item has a non-finite position")
+                    item_tag = node.get("Item", (10, {}))
+                    if item_tag[0] != 10:
+                        raise ValueError("Bone meal item has an invalid typed stack")
+                    item = item_tag[1]
+                    if abs(px - x) > 7 or abs(pz - z) > 7 or not y - 1 <= py <= y + 3 or item.get("id") != (8, case["drops"]):
+                        continue
+                    count = item.get("count")
+                    if count is None or count[0] != 3 or not 1 <= count[1] <= 64:
+                        raise ValueError("Bone meal flower drop has an invalid typed count: " + case["id"])
+                    dropped += count[1]
+            valid_drops = dropped >= 1 if grown else dropped == 0
+            if not valid_drops:
+                raise ValueError("Bone meal flower drops differ: " + case["id"])
         reports.append({"id": case["id"], "point": case["point"], "stopped": case["stopped"],
                         "cells_checked": sum(counts.values()), "counts": dict(sorted(counts.items())),
-                        "states_sha256": digest.hexdigest(), "bone_meal_remaining": remaining, "clock_ticks": clock_ticks})
+                        "states_sha256": digest.hexdigest(), "bone_meal_remaining": remaining, "clock_ticks": clock_ticks,
+                        "flower_drops": dropped})
     return reports

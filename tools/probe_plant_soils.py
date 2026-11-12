@@ -126,7 +126,7 @@ def paint(args):
             edits.append({"lower": lower, "upper": upper, "block": "minecraft:stone", "paint": False})
     extended = growth_cases() if args.profile == "other-growth" else None
     ecosystem = ecosystem_cases() if args.profile == "ecosystem-growth" else None
-    bone_meal = bone_meal_cases() if args.profile == "bone-meal" else None
+    bone_meal = bone_meal_cases(args.profile) if args.profile.startswith("bone-meal") else None
     if bone_meal:
         cases = bone_meal
         edits += [edit for case in cases for edit in bone_meal_edits(case)]
@@ -177,7 +177,9 @@ def paint(args):
     def inspect(removed=False, grown=False):
         terrain, cache, states = roots(world, "region", columns), {}, []
         if bone_meal:
-            return inspect_bone_meal(cases, lambda point: block_state(terrain, point, cache), defaults, terrain, grown=grown)
+            entities = roots(world, "entities", columns) if any(case.get("drops") for case in cases) else None
+            return inspect_bone_meal(cases, lambda point: block_state(terrain, point, cache), defaults, terrain,
+                                     grown=grown, entities=entities)
         if ecosystem:
             return inspect_ecosystem(cases, lambda point: block_state(terrain, point, cache), defaults, grown=grown)
         if extended:
@@ -276,7 +278,7 @@ def main():
     parser.add_argument("--eula-file", type=Path, required=True)
     parser.add_argument("--java", required=True)
     parser.add_argument("--version", choices=["1.21.1"], default="1.21.1")
-    parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports", "growth", "dark-growth", "other-growth", "ecosystem-growth", "bone-meal"], default="berry")
+    parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports", "growth", "dark-growth", "other-growth", "ecosystem-growth", "bone-meal", "bone-meal-plants", "bone-meal-trees"], default="berry")
     parser.add_argument("--paint-world", type=Path)
     parser.add_argument("--oracle", type=Path)
     parser.add_argument("--inspect-existing", action="store_true")
@@ -286,7 +288,7 @@ def main():
     validate_server(args.server_jar, args.version)
     if bool(args.paint_world) != bool(args.oracle) or args.paint_world and args.inspect_existing:
         raise ValueError("Paint verification requires both --paint-world and --oracle, without --inspect-existing")
-    if args.profile in ["growth", "dark-growth", "other-growth", "ecosystem-growth", "bone-meal"] and not args.paint_world:
+    if (args.profile in ["growth", "dark-growth", "other-growth", "ecosystem-growth"] or args.profile.startswith("bone-meal")) and not args.paint_world:
         raise ValueError("Growth verification requires the saved application result")
     if args.profile == "dependent-supports" and not args.paint_world:
         raise ValueError("Dependent support verification requires the saved application result")

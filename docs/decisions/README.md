@@ -584,3 +584,4 @@
 | 0587 | [Escape закрывает контекст раньше готового Preview](0587-escape-closes-context-before-preview.md) | принято; подпункт уровней Escape в UX11-00, 12.11.2026. |
 | 0588 | [Смена показанного Preview явно ждёт новый результат](0588-replacing-preview-waits-for-current-presentation.md) | принято в указанной области UX11-00, 12.11.2026. |
 | 0589 | [Костная мука для сохранённых растений](0589-native-bone-meal-through-saved-plants.md) | принято; 19 случаев vanilla 1.21.1 через диспенсеры, 12.11.2026. |
+| 0590 | [Костная мука: остальные растения и деревья](0590-native-bone-meal-plant-and-tree-families.md) | принято; 35 новых случаев vanilla 1.21.1 через диспенсеры, 12.11.2026. |
