@@ -88,18 +88,24 @@ private struct EditorSaveButton: View {
     let action: () -> Void
 
     var body: some View {
-        let progress = session.editing?.statusModel.saveProgress
+        let feedback = EditorSaveFeedback(session: session)
+        let progress = feedback.progress
         let saving = progress != nil && progress?.snapshot.outcome == nil
         TimelineView(.animation(minimumInterval: 0.2, paused: !saving)) { _ in
             let snapshot = progress?.snapshot
-            let notice = session.editing?.saveNotice
+            let notice = feedback.notice
             let hint =
-                baseHint
+                baseHint + "\n" + feedback.detail
                 + (saving ? "\n" + (snapshot?.step.title ?? "Saving") : "")
                 + (notice.map { "\n" + $0 } ?? "")
             Button(action: action) {
                 HStack(spacing: Appearance.grid) {
                     ActionIcon(EditorCommand.save.symbol).font(.system(size: 16, weight: .medium)).frame(width: 20, height: 20)
+                        .overlay(alignment: .topTrailing) {
+                            if feedback.unsaved {
+                                Circle().fill(.primary).frame(width: 5, height: 5).accessibilityHidden(true)
+                            }
+                        }
                     Text(title).font(Appearance.note).lineLimit(1)
                 }.frame(width: Self.width - Appearance.grid * 2, height: Appearance.controlHeight)
             }.buttonStyle(
@@ -108,6 +114,7 @@ private struct EditorSaveButton: View {
                     prominent: disabledReason == nil && !saving && !EditorCommand.apply.enabled(in: session))
             )
             .frame(width: Self.width, height: Appearance.controlHeight).hoverHint(hint).disabled(reason: disabledReason).accessibilityLabel(title)
+            .accessibilityValue(feedback.detail)
             .overlay(alignment: .bottom) {
                 if saving {
                     ProgressView(value: snapshot?.step.fraction).controlSize(.mini).frame(width: Self.width - 12, height: 3).clipped()

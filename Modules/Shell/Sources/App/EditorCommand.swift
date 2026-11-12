@@ -1,3 +1,4 @@
+import Concurrency
 import DataEditing
 import Document
 import Editing
@@ -6,6 +7,50 @@ import Foundation
 enum EditorSaveOwner: Equatable {
     case document
     case player(String?)
+}
+
+@MainActor struct EditorSaveFeedback {
+    let unsaved: Bool
+    let detail: String
+    let progress: LoadingProgress?
+    let notice: String?
+
+    init(editing: EditingSession?) {
+        unsaved = editing?.hasUnsavedChanges == true
+        progress = editing?.statusModel.saveProgress
+        notice = editing?.saveNotice
+        if editing?.isNewStructure == true {
+            detail = "New structure in memory. Save chooses its first file."
+        } else if editing?.objectModel.drafts.isDirty == true {
+            detail = "Unsaved object changes. Apply or discard object drafts before saving the document."
+        } else if editing?.statusModel.isDirty == true {
+            detail = "Unsaved document changes, accepted in memory. Save writes them to the file."
+        } else if editing != nil {
+            detail = "No unsaved document changes. Apply accepts a preview in memory."
+        } else {
+            detail = "Open a world or structure first."
+        }
+    }
+
+    init(session: DocumentSession) {
+        switch session.saveOwner {
+        case .document:
+            self = EditorSaveFeedback(editing: session.editing)
+        case .player(let id):
+            unsaved = id.map { session.players.hasUnsavedChanges(for: $0) } ?? false
+            progress = nil
+            notice = nil
+            if id == nil {
+                detail = "Choose a saved player first."
+            } else if session.entityTransform.hasPlayerPreview, session.scenePlayer.selected?.id == id {
+                detail = "Player position preview. Save player accepts this position and writes the profile."
+            } else if unsaved {
+                detail = "Unsaved player changes. Save player validates and writes this profile."
+            } else {
+                detail = "No unsaved player changes. Document edits are saved separately."
+            }
+        }
+    }
 }
 
 extension DocumentSession {

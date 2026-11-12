@@ -1,0 +1,193 @@
+{
+  "status": "passed",
+  "date": "2026-11-12",
+  "base_head": "e991c070a28e81c7872660dfb95cc9a7f14972bf",
+  "source_sha256": "ee10cbd3aa7cc08840e4632c35c302a5375e5ff3a1d141eaa24dd98507c707a5",
+  "source_files": {
+    "Modules/Shell/AGENTS.md": "51665c0ea1ff4b02dd4d3c5cf1d12e0d8e4e96fb687358de7cd02fc7691e5570",
+    "Modules/Features/Editing/Composition/ActionBar.swift": "948eb0da780bc67b52e2bdcf88e62f38ab52bc78a48465a0802c933bbc837aae",
+    "Modules/Shell/Sources/App/EditorCommand.swift": "6cba0f039464ba8ba67cc10ea8fe0613131876ff13365e4090a58428a8b0d355",
+    "Modules/Shell/Sources/App/WorkspaceDocumentContext.swift": "d99437277def649d5e8b8eb58e909bc27e7f0a35355d392785941646f09b2a5c",
+    "Modules/Shell/Tests/EditorSaveFeedbackTests.swift": "40364bebb22e5d107d00191c2180ae96d791a755a3dbd1799e1b6fd3d4bd6ca5"
+  },
+  "summary": {
+    "passed_tests": 15,
+    "asan": true,
+    "release": false,
+    "full_matrix": false,
+    "initial_passed": 13,
+    "initial_failed": 2,
+    "retried_tests": 2,
+    "retry_passed": 2
+  },
+  "scope": [
+    "Save shows the current owner's unsaved state without changing its frame; hints and accessibility explain accepted in-memory edits, new structures, unapplied object input and player drafts",
+    "Preview alone keeps a clean document clean; Apply accepts in memory, explicit Save writes the file, and Undo/Redo refresh the unsaved state",
+    "Save player never borrows document save progress or warning; profile input is kept and its source is not changed by displaying feedback",
+    "New Isolate and parent object draft remain independent; source structure stays unchanged",
+    "Background Preview/Apply/Save/Undo/Redo completion does not request scene focus in the tested route",
+    "Save owner routing, stale native toolbar Save, locked-world recovery, conflict/source preservation and fixed toolbar frames remain covered"
+  ],
+  "verification_composition": {
+    "initial_run_status": "failed",
+    "reason_for_retry": "Two new UI waits incorrectly expected the disabled reason to be the entire hint. PixelUI appends it to the full help text. Only those expectations were corrected.",
+    "changed_files_between_runs": [
+      "Modules/Shell/Tests/EditorSaveFeedbackTests.swift"
+    ],
+    "production_sources_changed_between_runs": false,
+    "retained_passed_tests": 13,
+    "retried_cases": [
+      "EditorSaveFeedbackTests/testPlayerFeedbackDoesNotBorrowDocumentSaveProgressOrWarning()",
+      "EditorSaveFeedbackTests/testPreviewAndAcceptedChangesKeepDistinctFeedbackUntilSaveAndHistory()"
+    ]
+  },
+  "runs": [
+    {
+      "status": "failed",
+      "command": "test EditorSaveFeedbackTests SaveOwnerRoutingTests WorldSaveFeedbackTests WorkspaceNoticeTests GlobalApplyModeTests NativeWorkspaceToolbarTests/testRetainedSaveCannotWriteAfterItsOwnerOrDocumentChanges --asan",
+      "pid": 38844,
+      "head": "e991c070a28e81c7872660dfb95cc9a7f14972bf",
+      "seconds": 147.261,
+      "source_sha256": "d1e99720d303c5689d1bfd9ac2f18e716d568569b9bcf73fc533059f11f5b81f",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261112T183139.863007Z-8cedd5",
+      "cases": [
+        {
+          "name": "EditorSaveFeedbackTests/testNewIsolateAndUnappliedObjectInputAreVisibleWithoutChangingTheSource()",
+          "result": "Passed"
+        },
+        {
+          "name": "EditorSaveFeedbackTests/testPlayerFeedbackDoesNotBorrowDocumentSaveProgressOrWarning()",
+          "result": "Failed"
+        },
+        {
+          "name": "EditorSaveFeedbackTests/testPreviewAndAcceptedChangesKeepDistinctFeedbackUntilSaveAndHistory()",
+          "result": "Failed"
+        },
+        {
+          "name": "GlobalApplyModeTests/testFillAndObjectDataRespectTheSameGlobalMode()",
+          "result": "Passed"
+        },
+        {
+          "name": "GlobalApplyModeTests/testModePersistsAcrossToolsDocumentsAndReopeningStructures()",
+          "result": "Passed"
+        },
+        {
+          "name": "GlobalApplyModeTests/testPendingPreviewInAnotherRoomCannotBeHiddenByGlobalMode()",
+          "result": "Passed"
+        },
+        {
+          "name": "GlobalApplyModeTests/testPreviewApplyAndImmediateRemainInMemoryUntilExplicitSave()",
+          "result": "Passed"
+        },
+        {
+          "name": "NativeWorkspaceToolbarTests/testRetainedSaveCannotWriteAfterItsOwnerOrDocumentChanges()",
+          "result": "Passed"
+        },
+        {
+          "name": "SaveOwnerRoutingTests/testCleanSelectedPlayerCannotHideUnsavedWorldChanges()",
+          "result": "Passed"
+        },
+        {
+          "name": "SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument()",
+          "result": "Passed"
+        },
+        {
+          "name": "SaveOwnerRoutingTests/testIsolateSaveUsesItsStoredStructureWhenAnotherProjectRemainsShown()",
+          "result": "Passed"
+        },
+        {
+          "name": "SaveOwnerRoutingTests/testVisiblePlayerFieldsKeepPriorityOverARetainedProject()",
+          "result": "Passed"
+        },
+        {
+          "name": "WorkspaceNoticeTests/testSceneKeepsIssuesAccessibleWithoutRepeatingErrorsOrMovingActions()",
+          "result": "Passed"
+        },
+        {
+          "name": "WorldSaveFeedbackTests/testConflictKeepsBothVersionsAndOffersSelectionExportWithoutClearingTheFailure()",
+          "result": "Passed"
+        },
+        {
+          "name": "WorldSaveFeedbackTests/testLockedWorldWarnsAtOpenAndKeepsEditsUntilSaveCanBeRetried()",
+          "result": "Passed"
+        }
+      ],
+      "tests": {
+        "result": "Failed",
+        "totalTestCount": 15,
+        "passedTests": 13,
+        "failedTests": 2,
+        "skippedTests": 0,
+        "testFailures": [
+          {
+            "failureText": "failed - The rendered view did not reach the expected state",
+            "targetName": "StructuraTests",
+            "testIdentifier": 2,
+            "testIdentifierString": "EditorSaveFeedbackTests/testPlayerFeedbackDoesNotBorrowDocumentSaveProgressOrWarning()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EditorSaveFeedbackTests/testPlayerFeedbackDoesNotBorrowDocumentSaveProgressOrWarning",
+            "testName": "testPlayerFeedbackDoesNotBorrowDocumentSaveProgressOrWarning()"
+          },
+          {
+            "failureText": "failed - The rendered view did not reach the expected state",
+            "targetName": "StructuraTests",
+            "testIdentifier": 3,
+            "testIdentifierString": "EditorSaveFeedbackTests/testPreviewAndAcceptedChangesKeepDistinctFeedbackUntilSaveAndHistory()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EditorSaveFeedbackTests/testPreviewAndAcceptedChangesKeepDistinctFeedbackUntilSaveAndHistory",
+            "testName": "testPreviewAndAcceptedChangesKeepDistinctFeedbackUntilSaveAndHistory()"
+          }
+        ]
+      }
+    },
+    {
+      "status": "passed",
+      "command": "test EditorSaveFeedbackTests/testPlayerFeedbackDoesNotBorrowDocumentSaveProgressOrWarning EditorSaveFeedbackTests/testPreviewAndAcceptedChangesKeepDistinctFeedbackUntilSaveAndHistory --asan",
+      "pid": 39172,
+      "head": "e991c070a28e81c7872660dfb95cc9a7f14972bf",
+      "seconds": 21.519,
+      "source_sha256": "ee10cbd3aa7cc08840e4632c35c302a5375e5ff3a1d141eaa24dd98507c707a5",
+      "sources_unchanged": true,
+      "directory": "build/dev/runs/20261112T183639.247644Z-411eb6",
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 2,
+        "passedTests": 2,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "cases": [
+        {
+          "name": "EditorSaveFeedbackTests/testPlayerFeedbackDoesNotBorrowDocumentSaveProgressOrWarning()",
+          "result": "Passed"
+        },
+        {
+          "name": "EditorSaveFeedbackTests/testPreviewAndAcceptedChangesKeepDistinctFeedbackUntilSaveAndHistory()",
+          "result": "Passed"
+        }
+      ]
+    }
+  ],
+  "accepted_cases": [
+    "EditorSaveFeedbackTests/testNewIsolateAndUnappliedObjectInputAreVisibleWithoutChangingTheSource()",
+    "EditorSaveFeedbackTests/testPlayerFeedbackDoesNotBorrowDocumentSaveProgressOrWarning()",
+    "EditorSaveFeedbackTests/testPreviewAndAcceptedChangesKeepDistinctFeedbackUntilSaveAndHistory()",
+    "GlobalApplyModeTests/testFillAndObjectDataRespectTheSameGlobalMode()",
+    "GlobalApplyModeTests/testModePersistsAcrossToolsDocumentsAndReopeningStructures()",
+    "GlobalApplyModeTests/testPendingPreviewInAnotherRoomCannotBeHiddenByGlobalMode()",
+    "GlobalApplyModeTests/testPreviewApplyAndImmediateRemainInMemoryUntilExplicitSave()",
+    "NativeWorkspaceToolbarTests/testRetainedSaveCannotWriteAfterItsOwnerOrDocumentChanges()",
+    "SaveOwnerRoutingTests/testCleanSelectedPlayerCannotHideUnsavedWorldChanges()",
+    "SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument()",
+    "SaveOwnerRoutingTests/testIsolateSaveUsesItsStoredStructureWhenAnotherProjectRemainsShown()",
+    "SaveOwnerRoutingTests/testVisiblePlayerFieldsKeepPriorityOverARetainedProject()",
+    "WorkspaceNoticeTests/testSceneKeepsIssuesAccessibleWithoutRepeatingErrorsOrMovingActions()",
+    "WorldSaveFeedbackTests/testConflictKeepsBothVersionsAndOffersSelectionExportWithoutClearingTheFailure()",
+    "WorldSaveFeedbackTests/testLockedWorldWarnsAtOpenAndKeepsEditsUntilSaveCanBeRetried()"
+  ],
+  "limits": [
+    "UX11-00 general operation-state checkbox remains open; this completes only its unsaved-state and Save-owner feedback part",
+    "0572 and the two broad WorkspaceToolDock layout checks remain deferred by the user",
+    "No visible window, physical input, Release, full matrix, download or external installation; world A is untouched"
+  ]
+}

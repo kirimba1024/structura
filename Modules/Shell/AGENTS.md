@@ -2,6 +2,7 @@
 
 AppSession/DocumentSession, окно, ввод, меню, связывание возможностей. Тяжёлые операции остаются у владельцев.
 EditorCommand владеет разрешением и причиной отказа; меню, кнопки и клавиши идут через DocumentSession.
+EditorSaveFeedback вычисляет несохранённое, прогресс и предупреждение для текущего saveOwner; Preview не становится dirty документа, а Save player не получает состояние записи мира.
 WorkspaceCommandContext различает документ и read-only Jigsaw; общий EditorCommand и WorkspaceCommand отвергают правки просмотра, включая старые меню. Jigsaw не имеет адресата Save.
 DocumentRole задаётся при создании DocumentSession и неизменен: document, isolate или jigsaw с полными метаданными сцены; признаки вычисляются из него.
 WorkspaceDestination хранит экран; PointerTool принадлежит EditingBrushModel. Shell и History используют choosePointerTool/restorePointerTool у EditingSession; навигация помнит возврат. Другой инструмент из Fly отменяет Preview, тот же сохраняет; поколения отклоняют поздний ввод.

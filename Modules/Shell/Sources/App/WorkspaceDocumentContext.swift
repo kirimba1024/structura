@@ -93,15 +93,9 @@ struct WorkspaceDocumentContext: View {
             Text(title).font(Appearance.body).fixedSize(horizontal: false, vertical: true)
             if !subtitle.isEmpty { Text(subtitle).fixedSize(horizontal: false, vertical: true) }
             Text(explanation).fixedSize(horizontal: false, vertical: true)
-            if editing.isNewStructure {
-                Text("New structure · Save chooses its first file.")
-            } else if editing.statusModel.isDirty {
-                Text("Unsaved document changes")
-            } else {
-                Text("No unsaved document changes")
-            }
+            Text(EditorSaveFeedback(editing: editing).detail)
             if editing.preview != nil { Text("Preview pending · Apply or Cancel") }
-            if editing.objectModel.drafts.isDirty { Text("Unapplied field changes · Review changes before saving") }
+            if editing.isNewStructure, editing.objectModel.drafts.isDirty { Text("Unapplied field changes · Review changes before saving") }
             if let version = editing.worldDataVersion ?? editing.structure?.clipboard.dataVersion {
                 Text("Document DataVersion: " + String(version))
             }
