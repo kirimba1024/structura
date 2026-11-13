@@ -28,23 +28,23 @@ import simd
                 let first = ray(13, 8)
                 editing.beginStroke(first)
                 await editing.waitForStroke()
-                let initial = try XCTUnwrap(editing.terrainStrokeOutline)
+                let initial = try XCTUnwrap(editing.strokeOutline)
                 for target in [ray(19, 8), ray(19, 12), first] {
                     editing.sampleStroke(target)
                     await editing.waitForStroke()
-                    let outline = try XCTUnwrap(editing.terrainStrokeOutline)
+                    let outline = try XCTUnwrap(editing.strokeOutline)
                     XCTAssertTrue(initial.footprint.isSubset(of: outline.footprint))
                     XCTAssertTrue(outline.footprint.contains(SIMD2(15, 8)))
                 }
-                let outline = try XCTUnwrap(editing.terrainStrokeOutline)
+                let outline = try XCTUnwrap(editing.strokeOutline)
                 XCTAssertTrue(outline.footprint.contains(SIMD2(16, 8)))
                 editing.sampleStroke(first)
                 await editing.waitForStroke()
-                XCTAssertEqual(editing.terrainStrokeOutline?.id, outline.id)
+                XCTAssertEqual(editing.strokeOutline?.id, outline.id)
                 editing.hoverBrush(at: nil)
                 editing.sampleStroke(BlockRay(origin: SIMD3(13.5, 20, 8.5), direction: SIMD3(0, 1, 0)))
                 await editing.waitForStroke()
-                XCTAssertEqual(editing.terrainStrokeOutline?.id, outline.id)
+                XCTAssertEqual(editing.strokeOutline?.id, outline.id)
                 XCTAssertNil(editing.preview)
                 let activeHistory = await editing.document.history()
                 XCTAssertTrue(activeHistory.entries.isEmpty)
@@ -54,7 +54,7 @@ import simd
                 await editing.waitForStroke()
                 await editing.waitForAction()
                 await editing.previewWork.wait()
-                XCTAssertNil(editing.terrainStrokeOutline)
+                XCTAssertNil(editing.strokeOutline)
                 if !immediate {
                     XCTAssertNotNil(editing.presentedPreview?.render, "\(shape) \(operation): \(editing.statusModel.message)")
                     let previewHistory = await editing.document.history()
@@ -85,7 +85,7 @@ import simd
         configure(session)
         editing.beginStroke(ray(13, 8))
         await editing.waitForStroke()
-        let outline = try XCTUnwrap(editing.terrainStrokeOutline)
+        let outline = try XCTUnwrap(editing.strokeOutline)
         let fileHeld = expectation(description: "Terrain worker held")
         let fileGate = DispatchSemaphore(value: 0)
         let previewHeld = expectation(description: "Exact preview worker held")
@@ -109,19 +109,19 @@ import simd
         await fulfillment(of: [fileHeld, previewHeld], timeout: 3)
         editing.releaseStroke()
         XCTAssertTrue(editing.preparing)
-        XCTAssertEqual(editing.terrainStrokeOutline?.id, outline.id)
+        XCTAssertEqual(editing.strokeOutline?.id, outline.id)
         XCTAssertTrue(editing.statusModel.message.contains("requested area"))
         fileGate.signal()
         _ = try await fileBlock.value
         await editing.waitForAction()
         XCTAssertNotNil(editing.preview)
         XCTAssertNil(editing.presentedPreview)
-        XCTAssertEqual(editing.terrainStrokeOutline?.id, outline.id)
+        XCTAssertEqual(editing.strokeOutline?.id, outline.id)
         previewGate.signal()
         _ = try await previewBlock.value
         await editing.previewWork.wait()
         XCTAssertNotNil(editing.presentedPreview?.render)
-        XCTAssertNil(editing.terrainStrokeOutline)
+        XCTAssertNil(editing.strokeOutline)
         editing.cancel()
         XCTAssertNil(editing.preview)
         await session.shutdown()
@@ -137,7 +137,7 @@ import simd
             configure(session)
             editing.beginStroke(ray(13, 8))
             await editing.waitForStroke()
-            XCTAssertNotNil(editing.terrainStrokeOutline)
+            XCTAssertNotNil(editing.strokeOutline)
             let held = expectation(description: "Pending stroke held")
             let gate = DispatchSemaphore(value: 0)
             defer { gate.signal() }
@@ -155,13 +155,13 @@ import simd
             case 1: session.releaseInput()
             default: session.choosePointerTool(.select)
             }
-            XCTAssertNil(editing.terrainStrokeOutline)
+            XCTAssertNil(editing.strokeOutline)
             gate.signal()
             _ = try await blocker.value
             await editing.waitForStroke()
             await editing.waitForAction()
             await editing.previewWork.wait()
-            XCTAssertNil(editing.terrainStrokeOutline)
+            XCTAssertNil(editing.strokeOutline)
             XCTAssertNil(editing.preview)
             let cancelledHistory = await editing.document.history()
             XCTAssertTrue(cancelledHistory.entries.isEmpty)
@@ -181,11 +181,11 @@ import simd
             editing.brushModel.terrainTargetY = 0
             editing.beginStroke(operation == .raise ? ray(5, 5) : ray(13, 3))
             await editing.waitForStroke()
-            XCTAssertNotNil(editing.terrainStrokeOutline)
+            XCTAssertNotNil(editing.strokeOutline)
             editing.releaseStroke()
             await editing.waitForAction()
             await editing.previewWork.wait()
-            XCTAssertNil(editing.terrainStrokeOutline)
+            XCTAssertNil(editing.strokeOutline)
             XCTAssertNil(editing.preview)
             XCTAssertTrue(editing.statusModel.message.hasPrefix("No terrain changed"), editing.statusModel.message)
             let noOpHistory = await editing.document.history()
@@ -194,7 +194,7 @@ import simd
         editing.brushModel.terrainFill = "stone["
         editing.beginStroke(ray(13, 3))
         await editing.waitForStroke()
-        XCTAssertNil(editing.terrainStrokeOutline)
+        XCTAssertNil(editing.strokeOutline)
         XCTAssertFalse(editing.brushModel.strokeActive)
         let invalidHistory = await editing.document.history()
         XCTAssertTrue(invalidHistory.entries.isEmpty)
@@ -241,7 +241,7 @@ import simd
                     frame.view.animatedTextures = false
                     frame.time = 0
                     XCTAssertNil(frame.brush)
-                    let outline = try XCTUnwrap(frame.terrainStroke)
+                    let outline = try XCTUnwrap(frame.strokeOutline)
                     let visible = try await SceneCapture.pixels(frame, in: session)
                     let uploaded = await renderer.strokeOutlineUploads
                     let same = try await SceneCapture.pixels(frame, in: session)
@@ -257,7 +257,7 @@ import simd
                             "terrain-stroke-\(shape.rawValue.lowercased())-\(scale)x-\(Int(distance)).png")
                         try ExportImages.png(rgba, width: frame.texture.width, height: frame.texture.height).write(to: url)
                     }
-                    frame.terrainStroke = nil
+                    frame.strokeOutline = nil
                     let base = try await SceneCapture.pixels(frame, in: session)
                     let released = await renderer.strokeOutlineBytes
                     XCTAssertEqual(released, 0)

@@ -41,7 +41,7 @@ package struct DrawableFrame: @unchecked Sendable {
     package var visibleEntityKeys: Set<Data>?
     package var hover: OutlineBox? = nil
     package var brush: BrushCursor? = nil
-    package var terrainStroke: BrushStrokeOutline? = nil
+    package var strokeOutline: BrushStrokeOutline? = nil
     package var volumeOverlay: VolumeOverlay? = nil
     package var volumeSection: VolumeSection? = nil
     package var volumeContours = false
@@ -1170,11 +1170,11 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     private func prepareInteractionGeometry(_ submission: borrowing DrawableFrame) -> String? {
-        let terrainStroke = submission.terrainStroke
+        let strokeOutline = submission.strokeOutline
         let entityStroke = submission.entityStroke
-        if terrainStroke?.id != strokeGeometry?.id {
+        if strokeOutline?.id != strokeGeometry?.id {
             strokeGeometry = nil
-            if let outline = terrainStroke {
+            if let outline = strokeOutline {
                 guard let buffer = outline.lines.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) })
                 else {
                     return "Unable to allocate the terrain stroke outline"
@@ -2056,8 +2056,9 @@ package actor MetalRenderer: TerrainDestination {
                 encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: count * 3)
             }
         }
-        if let outline = submission.terrainStroke, let geometry = strokeGeometry, geometry.id == outline.id {
-            drawBrushOutline(buffer: geometry.buffer, count: geometry.count, center: outline.origin, tint: SIMD4(0.1, 0.8, 1, 1))
+        if let outline = submission.strokeOutline, let geometry = strokeGeometry, geometry.id == outline.id {
+            let tint: SIMD4<Float> = outline.erase ? SIMD4(1, 0.25, 0.18, 1) : SIMD4(0.1, 0.8, 1, 1)
+            drawBrushOutline(buffer: geometry.buffer, count: geometry.count, center: outline.origin, tint: tint)
         }
         if let brush = submission.brush, let geometry = brushGeometry, geometry.settings == brush.settings {
             drawBrushOutline(

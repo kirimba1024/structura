@@ -28,24 +28,24 @@ extension EditingSession {
             BlockPosition(
                 x: min(documentBounds?.upper.x ?? WorldLimits.horizontal.upperBound, footprintBounds.upper.x + margin), y: maximum,
                 z: min(documentBounds?.upper.z ?? WorldLimits.horizontal.upperBound, footprintBounds.upper.z + margin)))
-        let footprint = terrainStrokeOutline?.footprint
+        let footprint = strokeOutline?.footprint
         let guide = exportMaterials?.guide
         let catalog = exportMaterials?.blockCatalog
         let immediate = brushModel.applyImmediately
         let anchor = stroke.first
         do { try region.validateEdit() } catch {
-            terrainStrokeOutline = nil
+            strokeOutline = nil
             fail(error)
             return
         }
         guard !busy else {
-            terrainStrokeOutline = nil
+            strokeOutline = nil
             return
         }
         let files = files
         let label = "\(settings.operation.rawValue) terrain"
         statusModel.message =
-            "Preparing \(settings.operation.rawValue.lowercased()) stroke · \(terrainStrokeOutline?.simplified == true ? "bounds outline" : "footprint") shows the requested area"
+            "Preparing \(settings.operation.rawValue.lowercased()) stroke · \(strokeOutline?.simplified == true ? "bounds outline" : "footprint") shows the requested area"
         operations.start(
             kind: .preparation, command: label, screen: structure == nil ? "World" : "Structure", revision: documentRevision,
             work: { document, id in
@@ -60,22 +60,22 @@ extension EditingSession {
             do {
                 let result = try result.get()
                 guard let value = result.value, let origin = result.origin else {
-                    terrainStrokeOutline = nil
+                    strokeOutline = nil
                     statusModel.message = "No terrain changed · \(result.summary)"
                     return
                 }
                 let proposal = EditProposal.edit(
                     RegionEdit(selection: value.selection(at: origin), pasting: value, patchingEntities: result.entityPatches),
                     label: label, brush: true)
-                if !submit(proposal, immediately: immediate) || immediate { terrainStrokeOutline = nil }
+                if !submit(proposal, immediately: immediate) || immediate { strokeOutline = nil }
                 statusModel.message = "\(label) · \(result.summary)"
             } catch is CancellationError {
                 gestureQueue.cancel()
-                terrainStrokeOutline = nil
+                strokeOutline = nil
                 statusModel.message = "Terrain stroke cancelled"
             } catch {
                 gestureQueue.cancel()
-                terrainStrokeOutline = nil
+                strokeOutline = nil
                 fail(error, label, selection: region)
             }
         }

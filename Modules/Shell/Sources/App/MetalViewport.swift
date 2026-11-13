@@ -531,7 +531,7 @@ private struct SceneBackdropState: Equatable {
             fog: session.environment.fog(
                 at: camera.position, revision: session.editing?.documentRevision ?? 0, enabled: options.fluidFog, water: options.waterFog != false,
                 lava: options.lavaFog != false))
-        frame.terrainStroke = session.editing?.terrainStrokeOutline
+        frame.strokeOutline = session.editing?.strokeOutline
         frame.volumeOverlay = session.editing?.roomVolumeOverlay
         frame.volumeSection = session.editing?.roomVolumeSection
         frame.volumeContours = session.editing?.roomVolumeContours ?? false

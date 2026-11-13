@@ -70,7 +70,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         pendingNBTDraft = proposal == nil ? nil : draft
         if proposal == nil {
             if !blockTransform.publishing { blockTransform.cancel() }
-            if !brushModel.strokeActive, !preparing { terrainStrokeOutline = nil }
+            if !brushModel.strokeActive, !preparing { strokeOutline = nil }
         }
         updatePreviewGeometry()
     }
@@ -91,7 +91,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         }
         presentedPreview = presentation
         if presentation?.render != nil { placement.clearStrokePreview() }
-        if presentedPreview != nil { terrainStrokeOutline = nil }
+        if presentedPreview != nil { strokeOutline = nil }
         if let entity = presentedPreview?.proposal.displayedEntity {
             projections.showEntity(entity)
         } else if let presentedPreview, let inspection = presentedPreview.inspection {
@@ -258,7 +258,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
             : BrushSettings(radius: brushModel.brushRadius, shape: brushModel.brushShape, axis: brushModel.brushAxis, height: brushModel.brushHeight)
     }
     @ObservationIgnored var strokeState = EditingStrokeState()
-    package var terrainStrokeOutline: BrushStrokeOutline?
+    package var strokeOutline: BrushStrokeOutline?
     @ObservationIgnored package let strokeInput = LatestTask()
     @ObservationIgnored package let strokePreviewWork = LatestTask()
     @ObservationIgnored package var strokeSamples = BrushStrokeSamples()
@@ -902,7 +902,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         }
         blockTransform.cancel()
         placement.freezeStamping()
-        if brushModel.strokeActive || terrainStrokeOutline != nil {
+        if brushModel.strokeActive || strokeOutline != nil {
             cancelStroke()
         } else if preparing {
             operations.cancelPreparation()
@@ -1405,7 +1405,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     package func pauseBackgroundWork() {
         gestureQueue.cancel()
         cancelGroupMovement()
-        terrainStrokeOutline = nil
+        strokeOutline = nil
         isolationWork.cancel()
         brushHoverWork.cancel()
         blockTransform.freeze()

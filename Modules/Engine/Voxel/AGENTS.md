@@ -23,7 +23,7 @@ SurfacePlacement задаёт новым листьям Paint persistent=true д
 SurfacePlacementPairs расширяет Paint дверей/кроватей и наземных double_plant/tall_flower; BlockFill проверяет обе клетки до атомарного принятия Document; новые данные всех подтверждённых BE берёт у Formats.JavaBlockEntityDefaults в общей ветке секции.
 BlockPattern.Entry сохраняет выбор автоматической воды до defaults; SurfacePlacementWater применяет его к исходной клетке для Paint/Erase и очистки foliage, точные операции не заливает.
 
-BrushStroke сохраняет первую принятую точку и последнюю; начало не меняется при продолжении или промахе. Terrain использует это значение как слой всего жеста.
+BrushStroke сохраняет первую принятую точку и последнюю; Terrain использует первую как слой всего жеста. BrushStrokeOutline различает поверхность Terrain и объём Paint/Erase, хранит признак удаления; общие рёбра — BrushFootprint, большой след ограничен явными bounds.
 BlockConditionSet и BlockMixture — чистые значения простых форм над прежним BlockExpression. Непредставимые условия возвращают nil; общие ограничения альтернатив распределяются без нового синтаксиса и изменения смысла.
 GenerationProfile.applicable(to:) исключает параметры Ground из Dome для GUI/batch. GroundSeparation различает копию с omitted и правку с air; Morphology не требует fill для Shrink.
 

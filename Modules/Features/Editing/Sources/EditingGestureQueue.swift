@@ -61,7 +61,7 @@ extension EditingSession {
         !gestureQueue.replaying && !retired
             && (operations.active?.kind == .change || gestureQueue.pending
                 || brushModel.applyImmediately
-                    && (strokeState.released || placement.releasingStructureStroke || preparing && usesTerrainBrush && terrainStrokeOutline != nil))
+                    && (strokeState.released || placement.releasingStructureStroke || preparing && usesTerrainBrush && strokeOutline != nil))
     }
 
     package var pendingBrushGestures: Int { gestureQueue.gestures.count }

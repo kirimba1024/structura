@@ -66,7 +66,7 @@ import simd
                 XCTAssertFalse(editing.placement.drawingStructureStroke, mode)
                 XCTAssertNil(editing.preview, mode)
                 XCTAssertNil(editing.entityStrokePreview, mode)
-                XCTAssertNil(editing.terrainStrokeOutline, mode)
+                XCTAssertNil(editing.strokeOutline, mode)
                 XCTAssertEqual(editing.selection, selected, mode)
                 XCTAssertEqual(session.destination, destination, mode)
                 XCTAssertEqual(session.paletteTab, palette, mode)

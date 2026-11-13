@@ -11,6 +11,53 @@ import XCTest
 @testable import WorldModel
 
 final class BrushFootprintTests: XCTestCase {
+    @MainActor func testStrokeVolumeHasVisibleVerticalEdgesAndKeepsItsCapturedRemovalColor() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let viewport = MetalViewport(session: session)
+        viewport.frame = CGRect(x: 0, y: 0, width: 128, height: 128)
+        let camera = CameraSnapshot(
+            position: SIMD3(4.5, 2.5, 10), forward: SIMD3(0, 0, -1), aspect: 1, inputAt: nil, orthographicSpan: 3)
+        let middle = try XCTUnwrap(camera.project(SIMD3(4, 2.5, 5)))
+        for scale in [1, 2] {
+            var frame = viewport.sceneFrame(texture: try SceneCapture.texture(in: session, width: 128 * scale, height: 128 * scale), camera: camera)
+            frame.selection = nil
+            frame.hover = nil
+            frame.brush = nil
+            frame.guides = nil
+            frame.auras = []
+            frame.view.clouds = false
+            frame.view.distanceFog = false
+            frame.view.fluidFog = false
+            frame.view.animatedTextures = false
+            frame.time = 0
+            let base = try await SceneCapture.pixels(frame, in: session)
+            for erase in [false, true] {
+                for shape in [BrushStrokeOutline.Shape.surface, .volume] {
+                    frame.strokeOutline = try XCTUnwrap(BrushStrokeOutline.build([.init(x: 4, y: 2, z: 4)], shape: shape, erase: erase))
+                    let pixels = try await SceneCapture.pixels(frame, in: session)
+                    let x = Int((middle.x + 1) * Float(frame.texture.width) / 2)
+                    let y = frame.texture.height / 2
+                    var colored = 0
+                    for dy in -3 * scale...3 * scale {
+                        for dx in -4 * scale...4 * scale {
+                            let i = ((y + dy) * frame.texture.width + x + dx) * 4
+                            guard pixels[i...i + 3] != base[i...i + 3] else { continue }
+                            let b = Int(pixels[i])
+                            let g = Int(pixels[i + 1])
+                            let r = Int(pixels[i + 2])
+                            if erase ? r > b + 40 && r > g + 40 : b > r + 40 && g > r + 40 { colored += 1 }
+                        }
+                    }
+                    if shape == .volume { XCTAssertGreaterThan(colored, 3 * scale) } else { XCTAssertEqual(colored, 0) }
+                }
+            }
+        }
+        await session.shutdown()
+    }
+
     @MainActor func testTerrainHoverReachesTheFrameAsAGroundFootprintAndNeverAPaintEdit() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

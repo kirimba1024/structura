@@ -130,6 +130,8 @@ extension EditingSession {
         guard !hits.isEmpty else { return }
         let previousStates = strokeState.states
         let previousSurface = strokeState.surface
+        let outlineShape: BrushStrokeOutline.Shape = strokeState.terrain == nil ? .volume : .surface
+        let erasing = strokeState.tool == .erase || strokeState.terrain?.operation == .lower
         let samples = hits
         let result = try await previewPool.runCancellable { check in
             var next = current
@@ -155,7 +157,7 @@ extension EditingSession {
                 }
                 surface = placement
             }
-            let outline = changed ? try BrushStrokeOutline.build(next.cells, check: check) : nil
+            let outline = changed ? try BrushStrokeOutline.build(next.cells, shape: outlineShape, erase: erasing, check: check) : nil
             return (next, states, surface, outline, changed)
         }
         guard strokeInput.accepts(ticket) else { return }
@@ -168,13 +170,13 @@ extension EditingSession {
         strokeState.states = result.1
         strokeState.surface = result.2
         strokeState.previewDirty = strokeState.previewDirty || result.4
-        if let outline = result.3 { terrainStrokeOutline = outline }
+        if let outline = result.3 { strokeOutline = outline }
     }
 
     private func updateStrokePreview() {
         guard let stroke = strokeState.brush else { return }
         if let settings = strokeState.terrain {
-            let outline = terrainStrokeOutline
+            let outline = strokeOutline
             statusModel.message =
                 "\(settings.operation.rawValue) footprint · \(outline?.columns ?? 0) columns\(outline?.simplified == true ? " · bounds outline" : "") · Release to inspect"
             if strokeState.released { finishStrokePreview() }
@@ -196,8 +198,9 @@ extension EditingSession {
                 guard strokePreviewWork.accepts(ticket), strokeInput.generation == generation, brushModel.strokeActive else { return }
                 replacePreview(
                     edit.map { .edit($0, label: strokeState.tool == .erase ? "Erase stroke" : "Paint stroke", brush: true) }, accepting: pendingNBTDraft)
+                let coverage = strokeOutline?.simplified == true ? " · bounds outline" : ""
                 statusModel.message =
-                    "\(strokeState.tool == .erase ? "Erase" : "Paint") preview · \(edit?.cells?.count.formatted() ?? "0") blocks · Release to finish"
+                    "\(strokeState.tool == .erase ? "Erase" : "Paint") preview · \(edit?.cells?.count.formatted() ?? "0") blocks\(coverage) · Release to finish"
                 if strokeState.released { finishStrokePreview() }
             } catch is CancellationError {
             } catch {
@@ -227,12 +230,12 @@ extension EditingSession {
         if !preservingQueued { gestureQueue.cancel() }
         let structure = placement.drawingStructureStroke
         cancelStructureStroke()
-        guard pending || structure || brushModel.strokeActive || strokeInput.running || strokePreviewWork.running || terrainStrokeOutline != nil else { return }
-        if terrainStrokeOutline != nil, preparing { operations.cancelPreparation() }
+        guard pending || structure || brushModel.strokeActive || strokeInput.running || strokePreviewWork.running || strokeOutline != nil else { return }
+        if strokeOutline != nil, preparing { operations.cancelPreparation() }
         strokeInput.cancel()
         strokePreviewWork.cancel()
         strokeSamples = BrushStrokeSamples()
-        terrainStrokeOutline = nil
+        strokeOutline = nil
         strokeState = EditingStrokeState()
         brushModel.strokeActive = false
         replacePreview(nil, accepting: nil)

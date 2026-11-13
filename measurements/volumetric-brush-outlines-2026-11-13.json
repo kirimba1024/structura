@@ -1,0 +1,113 @@
+{
+  "status": "passed",
+  "decision": "docs/decisions/0601-volumetric-brush-stroke-outlines.md",
+  "command": "test BrushStrokeOutlineTests BrushStrokeTests BrushFootprintTests BrushPathTests TerrainStrokeFeedbackTests ToolGestureCancellationTests PreviewHandoffRenderingTests AcceptedPreviewHandoffTests",
+  "pid": 59248,
+  "started_utc": "20261113T073712.284537Z",
+  "source_sha256": "1c0a6f160bd16a56a072f17105e584c293dc8724aa42c3e6caeea95043a49c0f",
+  "sources_unchanged": true,
+  "seconds": 118.065,
+  "configuration": "Debug",
+  "passed_tests": 41,
+  "steps": [
+    {
+      "name": "package-tests",
+      "command": [
+        "swift",
+        "test",
+        "--jobs",
+        "2",
+        "--package-path",
+        "<PROJECT>/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "VoxelTests\\.BrushStrokeOutlineTests|VoxelTests\\.BrushStrokeTests"
+      ],
+      "pid": 59258,
+      "seconds": 44.409,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 12,
+        "passedTests": 12,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      },
+      "result_bundle_removed": null
+    },
+    {
+      "name": "tests",
+      "command": [
+        "xcodebuild",
+        "-jobs",
+        "2",
+        "-quiet",
+        "-project",
+        "<PROJECT>/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/derived/debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261113T073712.284537Z-ba5742/debug.xcresult",
+        "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+        "-only-testing:StructuraTests/BrushFootprintTests",
+        "-only-testing:StructuraTests/BrushPathTests",
+        "-only-testing:StructuraTests/PreviewHandoffRenderingTests",
+        "-only-testing:StructuraTests/TerrainStrokeFeedbackTests",
+        "-only-testing:StructuraTests/ToolGestureCancellationTests",
+        "test"
+      ],
+      "pid": 59947,
+      "seconds": 73.133,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 29,
+        "passedTests": 29,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "result_bundle_removed": "<PROJECT>/build/dev/runs/20261113T073712.284537Z-ba5742/debug.xcresult"
+    }
+  ],
+  "scope": [
+    "surface and volume stroke geometry",
+    "all twelve cube edges at large signed coordinates",
+    "separate heights in one column",
+    "bounded volume fallback preserves every footprint column",
+    "cancelled geometry does not publish",
+    "held Paint and Erase preview upload keeps volume and captured removal intent",
+    "release, Apply, Cancel, tool and focus transitions",
+    "terrain retains accumulated surface footprint",
+    "offscreen vertical edges and removal color at 1x and 2x",
+    "accepted handoff keeps its revision, removal color and lifetime"
+  ],
+  "limits": [
+    "No visible window or live native menu flicker acceptance.",
+    "No Minecraft light propagation or change to saved samples. The dark ice report remains separate.",
+    "No Release or ASan build; this block changes a pure geometry value and its presentation, not resource lifetime.",
+    "World A unchanged.",
+    "The broad 0572 layout checks remain deferred."
+  ],
+  "storage_after": {
+    "free_bytes": 211353600000,
+    "build_bytes": 18416238592,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "logs": [
+    "build/dev/runs/20261113T073712.284537Z-ba5742/package-tests.log",
+    "build/dev/runs/20261113T073712.284537Z-ba5742/tests.log"
+  ],
+  "result_bundle": "Successful xcresult removed by the runner after extracting summary."
+}

@@ -38,7 +38,7 @@ import simd
                     editing.sampleStroke(ray)
                     await editing.waitForStroke()
                 }
-                return try XCTUnwrap(editing.terrainStrokeOutline)
+                return try XCTUnwrap(editing.strokeOutline)
             },
             verify: { outline in
                 XCTAssertTrue(outline.footprint.contains(SIMD2(8, 2)))
@@ -77,7 +77,7 @@ import simd
             empty.view.animatedTextures = false
             empty.time = 0
             var frame = empty
-            frame.terrainStroke = outline
+            frame.strokeOutline = outline
             let base = empty
             let ready = frame
             try await benchmark.measure(

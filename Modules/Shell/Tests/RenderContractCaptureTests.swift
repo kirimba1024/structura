@@ -165,7 +165,7 @@ import simd
                 selection: bounds, preview: false, erase: false, box: OutlineBox(lower: box.0, upper: box.1))
             let strokes = Scene("terrain-entity-strokes", paint.frame)
             strokes.frame.auras = aura.frame.auras
-            strokes.frame.terrainStroke = try XCTUnwrap(BrushStrokeOutline.build([center]))
+            strokes.frame.strokeOutline = try XCTUnwrap(BrushStrokeOutline.build([center]))
             var markers = EntityStrokePreview(origin: .zero)
             markers.append(entity, translatedBy: .zero)
             strokes.frame.entityStroke = markers

@@ -4,6 +4,50 @@ import WorldModel
 import XCTest
 
 final class BrushStrokeOutlineTests: XCTestCase {
+    func testVolumeKeepsAllTwelveCubeEdgesAtLargeAndNegativeCoordinates() throws {
+        let cell = BlockPosition(x: 29_999_000, y: -32, z: -29_999_000)
+        let outline = try XCTUnwrap(BrushStrokeOutline.build([cell], shape: .volume, erase: true))
+        XCTAssertEqual(outline.origin, cell)
+        XCTAssertEqual(outline.shape, .volume)
+        XCTAssertTrue(outline.erase)
+        XCTAssertFalse(outline.simplified)
+        XCTAssertEqual(outline.lines.count, 24)
+        var expected = Set<Set<SIMD3<Int>>>()
+        for axis in 0..<3 {
+            for corner in 0..<8 where corner & (1 << axis) == 0 {
+                let a = SIMD3(corner & 1, corner >> 1 & 1, corner >> 2 & 1)
+                var b = a
+                b[axis] += 1
+                expected.insert([a, b])
+            }
+        }
+        let points = outline.lines.map { SIMD3(Int($0.x), Int($0.y), Int($0.z)) }
+        XCTAssertEqual(Set(stride(from: 0, to: points.count, by: 2).map { Set([points[$0], points[$0 + 1]]) }), expected)
+    }
+
+    func testVolumePreservesSeparateHeightsInTheSameColumnAndBoundsItsFallback() throws {
+        let cells: Set<BlockPosition> = [.init(x: -1, y: 2, z: 0), .init(x: -1, y: 5, z: 0)]
+        let outline = try XCTUnwrap(BrushStrokeOutline.build(cells, shape: .volume))
+        XCTAssertEqual(Set(outline.lines.map { Int($0.y) + outline.origin.y }), [2, 3, 5, 6])
+        XCTAssertEqual(outline.lines.count, 48)
+        let large = Set(
+            (0..<128).flatMap { z in
+                (0..<128).compactMap { x in
+                    (x + z).isMultiple(of: 2) ? BlockPosition(x: x - 64, y: (x + z) % 5, z: z - 64) : nil
+                }
+            })
+        let bounds = try XCTUnwrap(BrushStrokeOutline.build(large, shape: .volume, erase: true))
+        XCTAssertTrue(bounds.simplified)
+        XCTAssertTrue(bounds.erase)
+        XCTAssertEqual(bounds.footprint, Set(large.map { SIMD2($0.x, $0.z) }))
+        XCTAssertEqual(bounds.lines.count, 24)
+        XCTAssertEqual(Set(bounds.lines.map(\.y)), [0, 5])
+        XCTAssertLessThanOrEqual(bounds.byteCount, BrushStrokeOutline.pointLimit * 16)
+        XCTAssertThrowsError(try BrushStrokeOutline.build(cells, shape: .volume, check: { throw CancellationError() })) {
+            XCTAssertTrue($0 is CancellationError)
+        }
+    }
+
     func testDiskAndSquareKeepTheWholeBentRevisitedFootprintAcrossChunkBoundaries() throws {
         for shape in [BrushShape.disk, .square] {
             var stroke = BrushStroke(settings: BrushSettings(radius: 2, shape: shape))

@@ -53,14 +53,21 @@ package enum BrushFootprint {
     }
 
     package static func lines(_ settings: BrushSettings) -> [SIMD4<Float>] {
-        let cells = Set(settings.offsets)
+        lines(in: Set(settings.offsets.map { BlockPosition(x: $0.x, y: $0.y, z: $0.z) }), check: {}) ?? []
+    }
+
+    package static func lines(
+        in cells: Set<BlockPosition>, origin: BlockPosition = .zero, pointLimit: Int = .max, check: @Sendable () throws -> Void = {}
+    ) rethrows -> [SIMD4<Float>]? {
         var edges = Set<Edge>()
-        for cell in cells {
+        for (index, position) in cells.enumerated() {
+            if index & 255 == 0 { try check() }
+            let cell = SIMD3(position.x, position.y, position.z)
             for axis in 0..<3 {
                 for side in [0, 1] {
                     var neighbor = cell
                     neighbor[axis] += side == 0 ? -1 : 1
-                    guard !cells.contains(neighbor) else { continue }
+                    guard !cells.contains(BlockPosition(x: neighbor.x, y: neighbor.y, z: neighbor.z)) else { continue }
                     let axes = (0..<3).filter { $0 != axis }
                     var corner = cell
                     corner[axis] += side
@@ -79,11 +86,17 @@ package enum BrushFootprint {
                                 end[axes[1]] += 1
                                 edges.insert(Edge(a: point, b: end))
                             }
+                            guard edges.count <= pointLimit / 2 else { return nil }
                         }
                     }
                 }
             }
         }
-        return edges.flatMap { [SIMD4(Float($0.a.x), Float($0.a.y), Float($0.a.z), 1), SIMD4(Float($0.b.x), Float($0.b.y), Float($0.b.z), 1)] }
+        return edges.flatMap {
+            [
+                SIMD4(Float($0.a.x - origin.x), Float($0.a.y - origin.y), Float($0.a.z - origin.z), 1),
+                SIMD4(Float($0.b.x - origin.x), Float($0.b.y - origin.y), Float($0.b.z - origin.z), 1),
+            ]
+        }
     }
 }

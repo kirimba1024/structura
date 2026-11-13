@@ -111,11 +111,16 @@ import XCTest
     }
 
     func testTheFootprintMovesWhileExactPreviewUploadIsHeld() async throws {
+        for tool in [PointerTool.paint, .erase] { try await heldOutline(tool: tool) }
+    }
+
+    private func heldOutline(tool: PointerTool) async throws {
         let began = expectation(description: "Exact preview upload held")
         let gate = BrushPathReadGate(began)
         defer { Task { await gate.release() } }
         let fixture = try BrushPathFixture(previewGate: gate)
         let editing = fixture.editing
+        editing.choosePointerTool(tool)
         editing.beginStroke(fixture.ray(8, 8))
         await editing.waitForStroke()
         await fulfillment(of: [began], timeout: 3)
@@ -123,18 +128,22 @@ import XCTest
         editing.sampleStroke(fixture.ray(24, 24))
         editing.releaseStroke(fixture.ray(8, 24))
         await editing.waitForStroke()
-        XCTAssertEqual(editing.terrainStrokeOutline?.footprint, Set(fixture.expected.map { SIMD2($0.x, $0.z) }))
+        XCTAssertEqual(editing.strokeOutline?.footprint, Set(fixture.expected.map { SIMD2($0.x, $0.z) }))
+        let outline = try XCTUnwrap(editing.strokeOutline)
+        XCTAssertEqual(outline.shape, .volume)
+        XCTAssertEqual(outline.erase, tool == .erase)
+        XCTAssertEqual(Set(outline.lines.map(\.y)), [0, 1])
         XCTAssertNil(editing.presentedPreview)
         let unchanged = await editing.document.history()
         XCTAssertTrue(unchanged.entries.isEmpty)
         await gate.release()
         await editing.previewWork.wait()
         XCTAssertEqual(try editing.preview?.validatedEdits().first?.cells, fixture.expected)
-        XCTAssertNil(editing.terrainStrokeOutline)
+        XCTAssertNil(editing.strokeOutline)
         editing.apply()
         await editing.waitForAction()
         let changed = AsyncTestCheckpoint(try await editing.document.readSelection(fixture.area))
-        fixture.verify(changed.value, cells: fixture.expected, state: "minecraft:dirt")
+        fixture.verify(changed.value, cells: fixture.expected, state: tool == .erase ? "minecraft:air" : "minecraft:dirt")
         await editing.finish()
     }
 

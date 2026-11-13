@@ -595,3 +595,4 @@
 | 0598 | [Immediate Replace показывает результат текущего запроса](0598-immediate-replacement-keeps-current-result.md) | — |
 | 0599 | [Режимы подписаны, native-выбор имеет имя и значение](0599-named-modes-and-native-choice-semantics.md) | — |
 | 0600 | [Природные материалы Terrain и устойчивое управление](0600-natural-terrain-and-stable-editing-controls.md) | — |
+| 0601 | [Объёмный контур мазка Paint и Erase](0601-volumetric-brush-stroke-outlines.md) | принято; 41 Debug-сценарий. |
