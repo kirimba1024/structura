@@ -75,12 +75,13 @@ struct FilesWorkspace: View {
             HStack(spacing: Appearance.grid) {
                 Text("Anchor").font(Appearance.note)
                 ForEach(BlockAxis.allCases, id: \.self) { axis in
-                    TextField("", value: anchor(axis), format: .number)
-                        .modifier(
-                            PixelTextFieldAppearance(
-                                axis: axis.index, title: "Clipboard anchor",
-                                detail: "Reference point in blocks used to align this fragment when placing a copy."))
+                    PixelIntegerField(
+                        "Clipboard anchor", value: anchor(axis), range: 0...max(0, (editing.clipboard?.size[axis.index] ?? 1) - 1), axis: axis.index,
+                        detail: "Reference point in local whole blocks inside the clipboard. Align this point with the destination when placing the fragment."
+                    )
+                    .disabled(reason: editing.clipboard == nil ? "Copy a selection before choosing its anchor" : nil)
                 }
+                Text("blocks").font(Appearance.note)
             }
         }
     }

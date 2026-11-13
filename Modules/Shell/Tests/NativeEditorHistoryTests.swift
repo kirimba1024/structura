@@ -13,6 +13,55 @@ import simd
 @testable import Shell
 
 @MainActor final class NativeEditorHistoryTests: XCTestCase {
+    func testNativeDecimalCoordinateInputChecksBoundsAndKeepsItsFullPrecision() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let input = HeadlessHistoryInput(session: fixture.session)
+        defer { input.close() }
+        var values = [1.25, 1.25, 0.125]
+        let panel = NSHostingView(
+            rootView: VStack(spacing: Appearance.grid) {
+                PixelDecimalField("Closed range", value: Binding(get: { values[0] }, set: { values[0] = $0 }), range: -2...3, detail: "Closed boundary.")
+                PixelDecimalField("Open upper bound", value: Binding(get: { values[1] }, set: { values[1] = $0 }), range: -2..<3, detail: "Open boundary.")
+                PixelDecimalField(
+                    "Height", value: Binding(get: { values[2] }, set: { values[2] = $0 }), range: -2048..<2048, axis: 1, detail: "Height in blocks.")
+            }.hoverHints())
+        panel.frame = .init(x: 20, y: 20, width: 304, height: 120)
+        input.root.addSubview(panel)
+        await input.settle()
+        let hints = input.descendants(panel).compactMap { $0 as? HoverHintTarget }
+        let fields = try ["Closed range\n", "Open upper bound\n", "Height · Y\n"].map { prefix in
+            let hint = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(prefix) == true })
+            let rect = hint.convert(hint.bounds, to: panel)
+            return try XCTUnwrap(
+                input.descendants(panel).compactMap { $0 as? NSTextField }.first {
+                    let bounds = $0.convert($0.bounds, to: panel)
+                    return $0.isEditable && rect.contains(CGPoint(x: bounds.midX, y: bounds.midY))
+                })
+        }
+        for (index, text, expected) in [
+            (0, "3", 3.0), (1, "3", 1.25), (2, "-2048", -2048.0), (2, "2048", -2048.0),
+            (2, "2047.9999999999998", Double(2048).nextDown), (2, "-0.125", -0.125), (2, "0.1234567890123456", 0.1234567890123456),
+        ] {
+            XCTAssertTrue(input.window.makeFirstResponder(fields[index]))
+            await input.settle()
+            let editor = try XCTUnwrap(fields[index].currentEditor() as? NSTextView)
+            editor.selectAll(nil)
+            try input.key(text, code: 0)
+            try input.key("\r", code: ViewportKey.enter)
+            await input.settle()
+            XCTAssertEqual(values[index], expected, text)
+        }
+        XCTAssertTrue(input.window.makeFirstResponder(fields[2]))
+        await input.settle()
+        try input.key("\r", code: ViewportKey.enter)
+        await input.settle()
+        XCTAssertEqual(values[2], 0.1234567890123456)
+        XCTAssertFalse(input.window.isVisible)
+        await fixture.session.shutdown()
+    }
+
     func testNativeUndoAndRedoKeepOneUnfinishedTextGroupAndDoNotCancelTheScenePreview() async throws {
         for redo in [false, true] { try await verifyNativeTextHistory(redo: redo, menu: false) }
     }

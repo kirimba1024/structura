@@ -226,7 +226,9 @@ private struct SelectionCornerReadout: View {
                     }
                 }.frame(width: SelectionCornerLabels.fieldWidth(point[axis]), height: 28)
                     .contentShape(Rectangle()).onTapGesture { if active != axis { begin(axis) } }
-                    .hoverHint("\(axis.rawValue) · \(point[axis])\nEnter a whole-block coordinate. Return accepts; Esc cancels. The contents stay in place.")
+                    .hoverHint(
+                        "\(axis.rawValue) · \(point[axis])\nRange: \(coordinateRange(axis).lowerBound)…\(coordinateRange(axis).upperBound) blocks. Return accepts; Esc cancels. The contents stay in place."
+                    )
             }
         }.font(Font(SelectionCornerLabels.readoutFont)).modifier(SceneReadoutAppearance())
             .disabled(!editable)
@@ -259,7 +261,7 @@ private struct SelectionCornerReadout: View {
             invalid = false
             return
         }
-        let range = axis == .y ? editing.height.minimum...(editing.height.maximum - 1) : CoordinateLimits.horizontal
+        let range = coordinateRange(axis)
         guard let value = Int(text.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "−", with: "-")), range.contains(value) else {
             invalid = true
             return
@@ -268,5 +270,9 @@ private struct SelectionCornerReadout: View {
         active = nil
         focused = nil
         invalid = false
+    }
+
+    private func coordinateRange(_ axis: BlockAxis) -> ClosedRange<Int> {
+        axis == .y ? editing.height.minimum...(editing.height.maximum - 1) : CoordinateLimits.horizontal
     }
 }

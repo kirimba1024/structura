@@ -2,7 +2,6 @@ import Assets
 import DataUI
 import Editing
 import Meshing
-import Minecraft
 import PixelUI
 import SwiftUI
 import Voxel
@@ -134,17 +133,6 @@ struct CopyPlacementOptionsPanel: View {
             }
         }
     }
-}
-
-extension Formatter {
-    @MainActor static let blockCoordinate: NumberFormatter = {
-        let value = NumberFormatter()
-        value.numberStyle = .decimal
-        value.usesGroupingSeparator = false
-        value.minimum = NSNumber(value: WorldLimits.horizontal.lowerBound)
-        value.maximum = NSNumber(value: WorldLimits.horizontal.upperBound)
-        return value
-    }()
 }
 
 private struct PaintContentThumbnail: View {

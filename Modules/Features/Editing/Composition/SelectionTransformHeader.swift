@@ -17,21 +17,21 @@ struct SelectionTransformHeader: View {
                         HStack(spacing: 4) {
                             ForEach(BlockAxis.allCases, id: \.self) { axis in
                                 if editing.preview?.placement?.clipboard.isEntityOnly == true {
-                                    TextField("", value: entityCoordinate(axis), format: .number.precision(.fractionLength(0...3)))
-                                        .modifier(
-                                            PixelTextFieldAppearance(
-                                                axis: axis.index, title: "Position",
-                                                detail: "Set this entity placement's position. Apply accepts the copy; Esc cancels it."))
+                                    EditingCoordinateField(
+                                        title: "Placement destination", value: entityCoordinate(axis), axis: axis,
+                                        detail:
+                                            "Set this entity copy's position in blocks. Decimal values are supported. Apply accepts the copy; Esc cancels it.")
                                 } else {
-                                    TextField("", value: coordinate(axis), formatter: Formatter.blockCoordinate)
-                                        .modifier(
-                                            PixelTextFieldAppearance(
-                                                axis: axis.index, title: "Placement destination",
-                                                detail: "Move this copy in whole blocks. Apply accepts the placement; Esc cancels it.")
-                                        )
-                                        .onSubmit { editing.blockTransform.finish(in: editing) }
+                                    PixelIntegerField(
+                                        "Placement destination", value: coordinate(axis),
+                                        range: axis == .y
+                                            ? CoordinateLimits.height.lowerBound...(CoordinateLimits.height.upperBound - 1) : CoordinateLimits.horizontal,
+                                        axis: axis.index, detail: "Move this copy in whole blocks. Apply accepts the placement; Esc cancels it."
+                                    )
+                                    .onSubmit { editing.blockTransform.finish(in: editing) }
                                 }
                             }
+                            Text("blocks").font(Appearance.note)
                         }
                     } else {
                         SelectionBoundsPanel(editing: editing, pick: { session.startSelecting() }, compact: true)

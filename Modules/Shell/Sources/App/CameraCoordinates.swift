@@ -104,7 +104,10 @@ struct CameraValueField: View {
     private var editing: Bool { active == target }
     private var detail: String {
         if target.isPosition {
-            "Click to enter a coordinate here. Enter or click away to move; Esc cancels. Other coordinates stay unchanged."
+            (target.axis == 1
+                ? "Range: \(WorldLimits.height.lowerBound) ≤ Y < \(WorldLimits.height.upperBound) blocks. "
+                : "Range: \(WorldLimits.horizontal.lowerBound)…\(WorldLimits.horizontal.upperBound) blocks. ")
+                + "Click to enter a coordinate. Enter or click away to move; Esc cancels. Other coordinates stay unchanged."
         } else {
             (target == .yaw ? "Drag left or right to turn." : "Drag up to look up or down to look down.")
                 + " Click to enter degrees here; Enter accepts and Esc cancels. Position and the other angle stay unchanged."

@@ -1,0 +1,243 @@
+{
+  "status": "passed",
+  "decision": "docs/decisions/0604-bounded-coordinate-fields-and-visible-units.md",
+  "configuration": "Debug",
+  "passed_tests": 18,
+  "source_sha256": "7c6cc02e657da2d877829beb287c60c7cbbd6c563f9d9b9a658bb6e767ce5044",
+  "accepted_runs": [
+    {
+      "command": "test NumericControlMeaningTests MapSessionTests/testPlaneInputAndItsLimitsFollowTheProjectionAxis MapSessionTests/testSliceStartsWithTheSidePlaneAndChangingDirectionPreservesItsModeAndZoom MapSessionTests/testQueuedRequestKeepsItsProjectionAndPlaneUntilAnotherRequestStarts MapNavigationTests EntityGroupWorkflowTests/testGroupControlsFitThePanelWithoutAWindow EntityGroupWorkflowTests/testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep NativeEditorHistoryTests/testNativeCoordinateFieldCommitsOnReturnAndDiscardsTabAndEscape CameraInteractionTests/testHUDPitchUsesVerticalDragAndYawKeepsHorizontalDragWithoutMovingTheCamera IsolatedEntityTransformTests",
+      "pid": 72390,
+      "started_utc": "20261113T110904.695199Z",
+      "status": "failed",
+      "source_sha256": "6ddff6270bd8c04303b06fa967fe61a7fa48d0441083505ce1bd35080d6fc875",
+      "sources_unchanged": true,
+      "seconds": 79.826,
+      "accepted_tests": 14,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261113T110904.695199Z-e7ec70/debug.xcresult",
+            "-only-testing:StructuraTests/CameraInteractionTests/testHUDPitchUsesVerticalDragAndYawKeepsHorizontalDragWithoutMovingTheCamera",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests/testGroupControlsFitThePanelWithoutAWindow",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests/testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep",
+            "-only-testing:StructuraTests/IsolatedEntityTransformTests",
+            "-only-testing:StructuraTests/MapNavigationTests",
+            "-only-testing:StructuraTests/MapSessionTests/testPlaneInputAndItsLimitsFollowTheProjectionAxis",
+            "-only-testing:StructuraTests/MapSessionTests/testQueuedRequestKeepsItsProjectionAndPlaneUntilAnotherRequestStarts",
+            "-only-testing:StructuraTests/MapSessionTests/testSliceStartsWithTheSidePlaneAndChangingDirectionPreservesItsModeAndZoom",
+            "-only-testing:StructuraTests/NativeEditorHistoryTests/testNativeCoordinateFieldCommitsOnReturnAndDiscardsTabAndEscape",
+            "-only-testing:StructuraTests/NumericControlMeaningTests",
+            "test"
+          ],
+          "pid": 72401,
+          "seconds": 79.497,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 17,
+            "passedTests": 14,
+            "failedTests": 3,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"NSNumberFormatter\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 14,
+                "testIdentifierString": "NumericControlMeaningTests/testDecimalFieldKeepsAnIncludedUpperBoundDistinctFromAnExcludedOne()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NumericControlMeaningTests/testDecimalFieldKeepsAnIncludedUpperBoundDistinctFromAnExcludedOne",
+                "testName": "testDecimalFieldKeepsAnIncludedUpperBoundDistinctFromAnExcludedOne()"
+              },
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"NSNumberFormatter\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 15,
+                "testIdentifierString": "NumericControlMeaningTests/testFractionalCoordinatesUseTheirActualLimitsAndRoundTripWithoutQuantizingTheValue()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NumericControlMeaningTests/testFractionalCoordinatesUseTheirActualLimitsAndRoundTripWithoutQuantizingTheValue",
+                "testName": "testFractionalCoordinatesUseTheirActualLimitsAndRoundTripWithoutQuantizingTheValue()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"-2048...2047\") is not equal to (\"-30000000...30000000\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 10,
+                "testIdentifierString": "MapSessionTests/testPlaneInputAndItsLimitsFollowTheProjectionAxis()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/MapSessionTests/testPlaneInputAndItsLimitsFollowTheProjectionAxis",
+                "testName": "testPlaneInputAndItsLimitsFollowTheProjectionAxis()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test NumericControlMeaningTests/testCoordinateFieldsExposeAxesLimitsAndUnitsAtPanelWidth NumericControlMeaningTests/testDecimalFieldNamesIncludedAndExcludedUpperBounds MapSessionTests/testPlaneInputAndItsLimitsFollowTheProjectionAxis NativeEditorHistoryTests/testNativeDecimalCoordinateInputChecksBoundsAndKeepsItsFullPrecision",
+      "pid": 72751,
+      "started_utc": "20261113T112007.939009Z",
+      "status": "passed",
+      "source_sha256": "7c6cc02e657da2d877829beb287c60c7cbbd6c563f9d9b9a658bb6e767ce5044",
+      "sources_unchanged": true,
+      "seconds": 20.393,
+      "accepted_tests": 4,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261113T112007.939009Z-44def4/debug.xcresult",
+            "-only-testing:StructuraTests/MapSessionTests/testPlaneInputAndItsLimitsFollowTheProjectionAxis",
+            "-only-testing:StructuraTests/NativeEditorHistoryTests/testNativeDecimalCoordinateInputChecksBoundsAndKeepsItsFullPrecision",
+            "-only-testing:StructuraTests/NumericControlMeaningTests/testCoordinateFieldsExposeAxesLimitsAndUnitsAtPanelWidth",
+            "-only-testing:StructuraTests/NumericControlMeaningTests/testDecimalFieldNamesIncludedAndExcludedUpperBounds",
+            "test"
+          ],
+          "pid": 72761,
+          "seconds": 20.074,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "initial_attempt": {
+    "command": "test NumericControlMeaningTests MapSessionTests/testPlaneInputAndItsLimitsFollowTheProjectionAxis MapSessionTests/testSliceStartsWithTheSidePlaneAndChangingDirectionPreservesItsModeAndZoom MapSessionTests/testQueuedRequestKeepsItsProjectionAndPlaneUntilAnotherRequestStarts MapNavigationTests EntityGroupWorkflowTests/testGroupControlsFitThePanelWithoutAWindow EntityGroupWorkflowTests/testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep NativeEditorHistoryTests/testNativeCoordinateFieldCommitsOnReturnAndDiscardsTabAndEscape CameraInteractionTests/testHUDPitchUsesVerticalDragAndYawKeepsHorizontalDragWithoutMovingTheCamera IsolatedEntityTransformTests",
+    "pid": 72169,
+    "started_utc": "20261113T110451.518541Z",
+    "status": "failed",
+    "source_sha256": "1d50fb8f06c01ff7caed8beeda08d3ad4a01eb017d93c0fd4248fcf18697168d",
+    "sources_unchanged": true,
+    "seconds": 29.486,
+    "accepted_tests": 0,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261113T110451.518541Z-3e65cf/debug.xcresult",
+          "-only-testing:StructuraTests/CameraInteractionTests/testHUDPitchUsesVerticalDragAndYawKeepsHorizontalDragWithoutMovingTheCamera",
+          "-only-testing:StructuraTests/EntityGroupWorkflowTests/testGroupControlsFitThePanelWithoutAWindow",
+          "-only-testing:StructuraTests/EntityGroupWorkflowTests/testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep",
+          "-only-testing:StructuraTests/IsolatedEntityTransformTests",
+          "-only-testing:StructuraTests/MapNavigationTests",
+          "-only-testing:StructuraTests/MapSessionTests/testPlaneInputAndItsLimitsFollowTheProjectionAxis",
+          "-only-testing:StructuraTests/MapSessionTests/testQueuedRequestKeepsItsProjectionAndPlaneUntilAnotherRequestStarts",
+          "-only-testing:StructuraTests/MapSessionTests/testSliceStartsWithTheSidePlaneAndChangingDirectionPreservesItsModeAndZoom",
+          "-only-testing:StructuraTests/NativeEditorHistoryTests/testNativeCoordinateFieldCommitsOnReturnAndDiscardsTabAndEscape",
+          "-only-testing:StructuraTests/NumericControlMeaningTests",
+          "test"
+        ],
+        "pid": 72183,
+        "seconds": 29.118,
+        "tests": {
+          "result": "unknown",
+          "totalTestCount": 0,
+          "passedTests": 0,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "reason": "EntityCreationPanel omitted the WorldModel import for BlockAxis; build stopped before tests."
+  },
+  "test_only_correction": {
+    "changed_files": [
+      "Modules/Shell/Tests/MapSessionTests.swift",
+      "Modules/Shell/Tests/NativeEditorHistoryTests.swift",
+      "Modules/Shell/Tests/NumericControlMeaningTests.swift"
+    ],
+    "unchanged_production": true,
+    "reason": "Test native Return input instead of an unexposed SwiftUI formatter; enable Slice before checking projection axes. Retain the other 14 passed scenarios."
+  },
+  "scope": [
+    "visible colored X/Y/Z and units in coordinate controls",
+    "native closed/open upper bounds and exact fractional Return input",
+    "Return without retyping preserves the full value",
+    "integer field/stepper have one matching purpose/range hint",
+    "map plane limits follow all six projections",
+    "queued map request and plane transitions retain their original behavior",
+    "map unknown data, tile viewport and picking regressions",
+    "entity group controls fit 288/304/320 points and retain one move history step",
+    "native selection Return/Tab/Escape",
+    "camera HUD pitch/yaw interaction",
+    "Ghast movement in both modes, schematic expansion, Save/Undo/Redo"
+  ],
+  "image_review": {
+    "scale": 2,
+    "width": 608,
+    "height": 160,
+    "bytes": 10287,
+    "sha256": "b34c3ea0bca8c707e1216c5998991e5db65f0b241b587860c95801f648f945c7",
+    "result": "Inspected visible colored axes and unclipped values. Temporary PNG removed after review."
+  },
+  "limits": [
+    "No visible window or physical input acceptance.",
+    "No Release or ASan build; numeric values and presentation only.",
+    "The broad 0572 layout checks remain deferred.",
+    "The overall UX11 numeric forms item remains open.",
+    "World A unchanged."
+  ],
+  "logs": [
+    "build/dev/runs/20261113T110451.518541Z-3e65cf/tests.log",
+    "build/dev/runs/20261113T110904.695199Z-e7ec70/tests.log",
+    "build/dev/runs/20261113T112007.939009Z-44def4/tests.log"
+  ],
+  "result_bundles": "Failed bundles removed after extraction of build error and assertion summaries; successful xcresult removed by runner.",
+  "storage_after": {
+    "free_bytes": 210534400000,
+    "build_bytes": 18438193152,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  }
+}

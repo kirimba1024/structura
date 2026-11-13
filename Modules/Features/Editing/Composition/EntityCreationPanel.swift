@@ -7,6 +7,7 @@ import Meshing
 import Minecraft
 import PixelUI
 import SwiftUI
+import WorldModel
 
 struct EntityCreationPanel: View {
     @Bindable var editing: EditingSession
@@ -30,6 +31,7 @@ struct EntityCreationPanel: View {
                 HStack(spacing: Appearance.grid) {
                     PixelPicker(title: "Object kind", selection: $creation.kind, values: EntityCreationKind.allCases)
                     if creation.kind == .item {
+                        Text("Quantity").font(Appearance.note)
                         TextField("", text: $quantity).modifier(PixelTextFieldAppearance())
                             .frame(width: 64).accessibilityLabel("Item count")
                             .hoverHint("Item count · 1…\(maximumCount)\n" + (countFailure ?? "Number of items in the dropped stack. Return adds the stack."))
@@ -39,14 +41,14 @@ struct EntityCreationPanel: View {
                 ResourcePicker(identifier: $creation.identifier, materials: editing.exportMaterials, kind: creation.kind == .item ? "item" : "entity")
                 HStack(spacing: Appearance.grid) {
                     ForEach(0..<3, id: \.self) { axis in
-                        TextField("", value: coordinate(axis), format: .number)
-                            .modifier(
-                                PixelTextFieldAppearance(
-                                    axis: axis, title: "Position",
-                                    detail:
-                                        "Set the new object's position in the active document. Structures use local coordinates; worlds use world coordinates. Decimal values are supported. The document changes only after the addition is accepted."
-                                ))
+                        EditingCoordinateField(
+                            title: "New object position", value: coordinate(axis), axis: BlockAxis.allCases[axis],
+                            height: editing.height.minimum..<editing.height.maximum,
+                            detail:
+                                "Position in blocks inside the active document. Structures use local coordinates; worlds use world coordinates. Decimal values are supported. The document changes only after the addition is accepted."
+                        )
                     }
+                    Text("blocks").font(Appearance.note)
                 }
                 PixelActionGroup {
                     IconActionButton(

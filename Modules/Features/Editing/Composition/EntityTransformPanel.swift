@@ -16,16 +16,14 @@ struct EntityTransformPanel: View {
             if transform.pose(in: session) != nil {
                 HStack(spacing: 4) {
                     ForEach(0..<3) { axis in
-                        TextField("", value: coordinate(axis), format: .number.precision(.fractionLength(0...3)))
-                            .modifier(
-                                PixelTextFieldAppearance(
-                                    axis: axis, title: "Position",
-                                    detail:
-                                        "Set this object's position in the active document. Structures use local coordinates; worlds use world coordinates. Decimal values are supported for creatures; attached objects move in whole blocks. Return finishes one undoable move."
-                                )
-                            )
-                            .onSubmit { finish() }
+                        EditingCoordinateField(
+                            title: "Position", value: coordinate(axis), axis: BlockAxis.allCases[axis],
+                            detail:
+                                "Position in blocks. Structures use local coordinates; worlds use world coordinates. Decimal values are supported for creatures; attached objects move in whole blocks. Return finishes one undoable move."
+                        )
+                        .onSubmit { finish() }
                     }
+                    Text("blocks").font(Appearance.note)
                 }
                 if compact, transform.attachment(in: session) == nil {
                     HStack(spacing: 4) {

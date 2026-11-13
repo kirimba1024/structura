@@ -34,8 +34,11 @@ struct GoToSheet: View {
                     TextField("", text: [$x, $y, $z][axis]).modifier(
                         PixelTextFieldAppearance(
                             axis: axis, title: "Camera destination",
-                            detail: "Move the camera to this block. Terrain around it loads while you look around. World contents stay unchanged."))
+                            detail:
+                                "Range: \(axis == 1 ? WorldLimits.height.lowerBound : WorldLimits.horizontal.lowerBound)…\(axis == 1 ? WorldLimits.height.upperBound - 1 : WorldLimits.horizontal.upperBound) blocks. Move the camera to this block. Terrain around it loads while you look around. World contents stay unchanged."
+                        ))
                 }
+                Text("blocks").font(Appearance.note)
             }
             if !problem.isEmpty { Text(problem).fixedSize(horizontal: false, vertical: true) }
             PixelActionGroup {

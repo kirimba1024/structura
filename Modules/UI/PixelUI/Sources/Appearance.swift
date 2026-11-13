@@ -133,16 +133,21 @@ package struct PixelTextFieldAppearance: ViewModifier {
 
     package func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: Appearance.cornerRadius, style: .continuous)
-        let field = content.textFieldStyle(.plain).font(Appearance.body.monospacedDigit()).lineLimit(1).fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 6)
-            .frame(height: Appearance.controlHeight)
-            .background(shape.fill(Appearance.input))
-            .overlay(
-                shape.strokeBorder(
-                    color ?? axis.map { Appearance.axes[$0] } ?? (focused ? Appearance.accent : Appearance.muted),
-                    lineWidth: focused || color != nil || axis != nil ? 2 : 1)
-            )
-            .modifier(WorkspaceToolControlFrame())
+        let field = HStack(spacing: Appearance.grid) {
+            if let axis {
+                Text(AxisPresentation.names[axis]).font(Appearance.note).foregroundStyle(Appearance.axes[axis]).accessibilityHidden(true)
+            }
+            content.textFieldStyle(.plain).font(Appearance.body.monospacedDigit()).lineLimit(1).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 6)
+        .frame(height: Appearance.controlHeight)
+        .background(shape.fill(Appearance.input))
+        .overlay(
+            shape.strokeBorder(
+                color ?? axis.map { Appearance.axes[$0] } ?? (focused ? Appearance.accent : Appearance.muted),
+                lineWidth: focused || color != nil || axis != nil ? 2 : 1)
+        )
+        .modifier(WorkspaceToolControlFrame())
         if let axis {
             field.accessibilityLabel(title + " " + AxisPresentation.names[axis])
                 .hoverHint(title + " · " + AxisPresentation.names[axis] + "\n" + AxisPresentation.directions[axis] + (detail.isEmpty ? "" : "\n" + detail))

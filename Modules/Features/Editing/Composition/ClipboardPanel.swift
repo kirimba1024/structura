@@ -119,13 +119,13 @@ struct PasteOptionsEditor: View {
                     }
                     if !editing.isStamping, options.copies > 1 {
                         HStack(spacing: Appearance.grid) {
+                            Text("Step").font(Appearance.note)
                             ForEach(BlockAxis.allCases, id: \.self) { axis in
-                                TextField("", value: step(axis), formatter: Formatter.blockCoordinate)
-                                    .modifier(
-                                        PixelTextFieldAppearance(
-                                            axis: axis.index, title: "Copy step",
-                                            detail: "Offset between repeated copies in whole blocks. Accepting options updates the current preview."))
+                                PixelIntegerField(
+                                    "Copy step", value: step(axis), range: CoordinateLimits.horizontal, axis: axis.index,
+                                    detail: "Offset between repeated copies in whole blocks. Accepting options updates the current preview.")
                             }
+                            Text("blocks").font(Appearance.note)
                         }
                     }
                     BlockConditionsPanel(

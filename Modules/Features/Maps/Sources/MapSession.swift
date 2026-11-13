@@ -568,8 +568,13 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
 
     package var effectivePlane: Int { slice ?? Int(floor(cameraPosition[projection.depthAxis])) }
 
+    package var planeRange: ClosedRange<Int> {
+        projection.depthAxis == 1 ? WorldLimits.height.lowerBound...(WorldLimits.height.upperBound - 1) : WorldLimits.horizontal
+    }
+
     package func setPlane(_ value: Int?) {
-        slice = value.map { max(WorldLimits.horizontal.lowerBound, min(WorldLimits.horizontal.upperBound, $0)) }
+        let range = planeRange
+        slice = value.map { max(range.lowerBound, min(range.upperBound, $0)) }
         cancelPicking()
         request(force: true)
     }

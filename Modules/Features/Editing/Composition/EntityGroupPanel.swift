@@ -19,16 +19,15 @@ struct EntityGroupPanel: View {
                 }
                 HStack(spacing: 4) {
                     ForEach(0..<3) { axis in
-                        TextField("", value: coordinate(axis), format: .number)
-                            .modifier(
-                                PixelTextFieldAppearance(
-                                    axis: axis, title: "Group position",
-                                    detail:
-                                        "Move the group's minimum position along this axis in whole blocks. Relative positions and data are preserved. Return finishes one move."
-                                )
-                            )
-                            .onSubmit { if isCurrent { editing.finishEntityGroupMove() } }
+                        PixelIntegerField(
+                            "Group position", value: coordinate(axis),
+                            range: axis == 1 ? CoordinateLimits.height.lowerBound...(CoordinateLimits.height.upperBound - 1) : CoordinateLimits.horizontal,
+                            axis: axis,
+                            detail: "Move the group's minimum position in whole blocks. Relative positions and data are preserved. Return finishes one move."
+                        )
+                        .onSubmit { if isCurrent { editing.finishEntityGroupMove() } }
                     }
+                    Text("blocks").font(Appearance.note)
                 }
                 PixelActionGroup {
                     IconActionButton("viewfinder", title: "Frame entity group", detail: "Move the camera to see the selected group.") {

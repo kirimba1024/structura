@@ -15,6 +15,24 @@ import XCTest
 @testable import WorldModel
 
 @MainActor final class MapSessionTests: XCTestCase {
+    func testPlaneInputAndItsLimitsFollowTheProjectionAxis() {
+        let maps = MapSession()
+        maps.chooseMode(.slice)
+        for direction in OrthographicProjection.allCases {
+            maps.selectProjection(direction)
+            let expected = direction.depthAxis == 1 ? -2048...2047 : -30_000_000...30_000_000
+            XCTAssertEqual(maps.planeRange, expected)
+            maps.setPlane(Int.max)
+            XCTAssertEqual(maps.effectivePlane, expected.upperBound)
+            maps.setPlane(Int.min)
+            XCTAssertEqual(maps.effectivePlane, expected.lowerBound)
+            maps.setPlane(12)
+            XCTAssertEqual(maps.effectivePlane, 12)
+            maps.setPlane(nil)
+            XCTAssertNil(maps.slice)
+        }
+    }
+
     func testQueuedRequestKeepsItsProjectionAndPlaneUntilAnotherRequestStarts() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }

@@ -152,18 +152,14 @@ struct MapWorkspace: View {
                     selected: session.maps.projection != session.maps.planeSelection
                 ) { session.maps.flipSlice() }
             }
-            IconActionButton("minus", title: "Previous plane", detail: "Decrease the coordinate by one block in the current projection.") {
-                session.maps.setPlane(session.maps.effectivePlane - 1)
-            }
-            TextField("Coordinate", value: Binding(get: { session.maps.effectivePlane }, set: { session.maps.setPlane($0) }), format: .number.grouping(.never))
-                .modifier(
-                    PixelTextFieldAppearance(
-                        axis: session.maps.projection.depthAxis, title: "Map plane",
-                        detail: "Set the block coordinate of this projection. Follow camera returns to the camera's coordinate.")
-                ).frame(width: 80)
-            IconActionButton("plus", title: "Next plane", detail: "Increase the coordinate by one block in the current projection.") {
-                session.maps.setPlane(session.maps.effectivePlane + 1)
-            }
+            HStack(spacing: Appearance.grid) {
+                PixelIntegerStepper(
+                    "Map plane", value: Binding(get: { session.maps.effectivePlane }, set: { session.maps.setPlane($0) }), range: session.maps.planeRange,
+                    axis: session.maps.projection.depthAxis,
+                    detail: "Set this projection's coordinate in whole blocks. Follow camera returns to the camera's coordinate."
+                ).frame(width: 116)
+                Text("blocks").font(Appearance.note)
+            }.fixedSize(horizontal: true, vertical: false)
             IconActionButton(
                 "location.fill", title: "Follow camera", detail: "Follow the camera coordinate. Side projections start there; Slice shows only that plane.",
                 selected: session.maps.slice == nil,

@@ -56,8 +56,67 @@ import XCTest
         await fixture.session.shutdown()
     }
 
+    func testCoordinateFieldsExposeAxesLimitsAndUnitsAtPanelWidth() async throws {
+        let host = NSHostingView(rootView: DecimalCoordinateHost())
+        host.frame.size = CGSize(width: 304, height: 80)
+        await waitForLayout(host, when: { self.fields(host).count == 3 })
+        let hints = descendants(host).compactMap { $0 as? HoverHintTarget }
+        for field in fields(host) {
+            let rect = field.convert(field.bounds, to: host)
+            let hint = try XCTUnwrap(hints.first { $0.convert($0.bounds, to: host).contains(CGPoint(x: rect.midX, y: rect.midY)) })
+            let help = try XCTUnwrap(hint.accessibilityHelp())
+            XCTAssertTrue(help.contains("blocks"), help)
+            XCTAssertTrue(host.bounds.contains(rect))
+            if help.hasPrefix("Position · Y\n") {
+                XCTAssertTrue(help.contains("-2048"), help)
+                XCTAssertTrue(help.contains("≤ value < 2048"), help)
+            } else {
+                XCTAssertTrue(help.contains("-30000000…30000000"), help)
+            }
+        }
+        if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+            let image = try XCTUnwrap(
+                NSBitmapImageRep(
+                    bitmapDataPlanes: nil, pixelsWide: 608, pixelsHigh: 160, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                    isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+            image.size = host.bounds.size
+            host.cacheDisplay(in: host.bounds, to: image)
+            let directory = URL(fileURLWithPath: folder)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try XCTUnwrap(image.representation(using: .png, properties: [:])).write(to: directory.appendingPathComponent("coordinate-fields.png"))
+        }
+    }
+
+    func testDecimalFieldNamesIncludedAndExcludedUpperBounds() async throws {
+        let host = NSHostingView(rootView: DecimalBoundaryHost())
+        host.frame.size = CGSize(width: 220, height: 80)
+        await waitForLayout(host, when: { self.fields(host).count == 2 })
+        let hints = descendants(host).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }
+        XCTAssertEqual(hints.filter { $0.contains("Range: -2…3.") }.count, 1)
+        XCTAssertEqual(hints.filter { $0.contains("Range: -2 ≤ value < 3.") }.count, 1)
+    }
+
     private func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
     private func fields(_ view: NSView) -> [NSTextField] { descendants(view).compactMap { $0 as? NSTextField }.filter(\.isEditable) }
+}
+
+private struct DecimalCoordinateHost: View {
+    var body: some View {
+        HStack(spacing: Appearance.grid) {
+            ForEach(BlockAxis.allCases, id: \.self) { axis in
+                EditingCoordinateField(title: "Position", value: .constant(-0.125), axis: axis, detail: "Position in blocks. Decimal values are preserved.")
+            }
+        }
+    }
+}
+
+private struct DecimalBoundaryHost: View {
+    var body: some View {
+        VStack(spacing: Appearance.grid) {
+            PixelDecimalField("Closed range", value: .constant(1.25), range: -2...3, detail: "Exact fractional value.")
+            PixelDecimalField("Open upper bound", value: .constant(1.25), range: -2..<3, detail: "Exact fractional value.")
+        }
+    }
 }
 
 private struct NumericMeaningHost: View {

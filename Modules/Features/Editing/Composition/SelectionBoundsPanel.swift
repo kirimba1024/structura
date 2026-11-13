@@ -36,9 +36,10 @@ struct SelectionBoundsPanel: View {
                     }
                     .frame(width: 28).hoverHint("Pick corner \(corner ? "B" : "A") in the scene")
                     ForEach(BlockAxis.allCases, id: \.self) { axis in
+                        let range = axis == .y ? editing.height.minimum...editing.height.maximum - 1 : CoordinateLimits.horizontal
                         PixelCommittedIntegerField(
                             "Corner \(corner ? "B" : "A") " + axis.rawValue, value: coordinate(axis, corner: corner),
-                            range: axis == .y ? editing.height.minimum...editing.height.maximum - 1 : CoordinateLimits.horizontal,
+                            range: range,
                             identity: {
                                 AnyHashable(
                                     InputTarget(editing: ObjectIdentifier(editing), selection: editing.selectionModel.targetVersion, corner: corner, axis: axis)
@@ -49,11 +50,12 @@ struct SelectionBoundsPanel: View {
                             PixelTextFieldAppearance(
                                 axis: axis.index, title: "Corner \(corner ? "B" : "A")",
                                 detail:
-                                    "Set the selection boundary in whole blocks with Return. Esc or leaving the field restores its current coordinate. Contents stay in place."
+                                    "Range: \(range.lowerBound)…\(range.upperBound) blocks. Set the selection boundary with Return. Esc or leaving the field restores its current coordinate. Contents stay in place."
                             )
                         )
                         .font(compact ? Appearance.note.monospaced() : Appearance.body)
                     }
+                    Text("blocks").font(Appearance.note)
                 }
             }
         }
