@@ -169,8 +169,11 @@ package struct PixelAngleFieldAppearance: ViewModifier {
         self.detail = detail
     }
     package func body(content: Content) -> some View {
-        content.modifier(PixelTextFieldAppearance(color: pitch ? AnglePresentation.pitch : AnglePresentation.yaw))
-            .accessibilityLabel(title).hoverHint(title + " · degrees\n" + detail)
+        HStack(spacing: Appearance.grid / 2) {
+            content.modifier(PixelTextFieldAppearance(color: pitch ? AnglePresentation.pitch : AnglePresentation.yaw))
+                .accessibilityLabel(title).accessibilityHint("Degrees. " + detail)
+            Text("°").font(Appearance.note).foregroundStyle(Appearance.secondaryInk).accessibilityHidden(true)
+        }.hoverHint(title + " · degrees\n" + detail)
     }
 }
 

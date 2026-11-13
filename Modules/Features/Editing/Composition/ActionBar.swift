@@ -19,7 +19,7 @@ struct ActionBar: View {
 
     var unframed: some View {
         PlayerActionBar(players: session.players) {
-            HStack(spacing: Appearance.grid) { buttons }.fixedSize().font(Appearance.note).frame(width: Self.width, alignment: .leading)
+            HStack(spacing: Appearance.grid) { buttons }.fixedSize().font(Appearance.note)
         }
     }
 

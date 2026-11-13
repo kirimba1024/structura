@@ -19,7 +19,7 @@ BlockRayProjection пересекает луч с известной грань�
 Контракты: [значения и вычисления](../../../docs/architecture/values.md).
 Картографические значения, проекции и тайлы принадлежат MapsCore. Общие OrthographicProjection и растеризатор геометрии остаются в Meshing.
 
-TerrainProfile с anchor выбирает поверхность в пространстве первого попадания; неизвестные клетки и жидкости разрывают диапазон. Без anchor сохраняется глобальный профиль.
+TerrainProfile с anchor выбирает поверхность в пространстве первого попадания; неизвестные клетки и жидкости разрывают диапазон. Луч, профиль и заполнение используют BlockTraits.terrainMaterial и явно переданный каталог. Без anchor сохраняется глобальный профиль.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Meshing`; тесты — `./dev test Meshing ModelInspectionTests EntityPreviewTests`.

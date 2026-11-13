@@ -1,0 +1,196 @@
+{
+  "status": "passed with a test-only correction",
+  "decision": "docs/decisions/0600-natural-terrain-and-stable-editing-controls.md",
+  "source_sha256": "739f588270403b4521e8b8c8b6ce8ef07b0b5f9ba38f30b85a1f416f945c9ad7",
+  "configuration": "Debug",
+  "unique_passed_tests": 73,
+  "skipped_tests": 0,
+  "initial_attempt": {
+    "command": "test TerrainMaterialTests TerrainLocalLayerTests TerrainLayerRayTests TerrainBrushTests CurrentTerrainTests BlockTraitCatalogTests TerrainLocalLayerWorkflowTests TerrainMovingTests NumericControlMeaningTests SelectionActionsTests ViewParameterControlTests NativeWorkspaceToolbarTests PixelChoiceMenuTests MapMiniViewportTests MapScrollTests",
+    "pid": 53264,
+    "started_utc": "20261113T063021.916765Z",
+    "status": "failed",
+    "source_sha256": "bf11b132f3bb3feb87006c380b1cf00c6f4f0163c10daf80b7818b579875204c",
+    "sources_unchanged": true,
+    "seconds": 118.359
+  },
+  "initial_failure": {
+    "test": "MeshingTests.TerrainMaterialTests/testNaturalMaterialsUseEveryTerrainOperationAtThePointedLayer",
+    "reason": "The test indexed an unchanged surface outside the sparse result bounds after Lower. The corrected assertion reads the original source for unchanged cells.",
+    "retained_passed_cases": [
+      "AssetsTests.BlockTraitCatalogTests testLightQueriesUsePreparedDefaultsAndExplicitValues",
+      "AssetsTests.BlockTraitCatalogTests testTerrainQueriesUseThePreparedSnowDefaultAndKeepUnknownTerrainUnknown",
+      "AssetsTests.BlockTraitCatalogTests testUnknownConsumedPropertiesDoNotBecomeInactiveSources",
+      "MeshingTests.CurrentTerrainTests testAdjacentFlowersMoveIndependentlyAtTheBrushEdgeByDefault",
+      "MeshingTests.CurrentTerrainTests testTerrainRayFindsGroundUnderTheCrown",
+      "MeshingTests.CurrentTerrainTests testTouchingCrownsDoNotJoinAllTreesIntoOneImmovableForest",
+      "MeshingTests.TerrainBrushTests testCaveUnknownCoverAndBlockDataSkipWholeColumns",
+      "MeshingTests.TerrainBrushTests testLevelHasIntegerTargetAndCutFillModes",
+      "MeshingTests.TerrainBrushTests testPlantsAndPassengersRemainSupportedWhenLoweringTerrain",
+      "MeshingTests.TerrainBrushTests testRaiseRepeatingFootprintChangesEachColumnOnceAndKeepsSurface",
+      "MeshingTests.TerrainBrushTests testWaterAndDimensionLimitDoNotPartiallyChangeColumn",
+      "MeshingTests.TerrainLayerRayTests testPointingAtAnAttachmentUsesItsLocalSupportBelowTheCeiling",
+      "MeshingTests.TerrainLayerRayTests testTerrainRayKeepsThePointedFloorBelowAnotherGroundLayer",
+      "MeshingTests.TerrainLocalLayerTests testASolidPillarCannotPullTheBrushOntoTheRoof",
+      "MeshingTests.TerrainLocalLayerTests testAnExplicitUpperLayerDoesNotChangeTheFloorBelowIt",
+      "MeshingTests.TerrainLocalLayerTests testLocalProfileScanCanBeCancelledAfterEnteringTheCalculation",
+      "MeshingTests.TerrainLocalLayerTests testMovingTheUpperLayerDoesNotSnapToGrassBelowACave",
+      "MeshingTests.TerrainLocalLayerTests testRaiseLowerAndLevelFollowTheFloorAndKeepTheRoofAtNegativeWorldCoordinates",
+      "MeshingTests.TerrainLocalLayerTests testSmoothUsesNeighboringSurfacesOfTheSelectedRoom",
+      "MeshingTests.TerrainLocalLayerTests testTheClosedStructureBoundaryCanBeLoweredWithoutInventingUnknownCells",
+      "MeshingTests.TerrainLocalLayerTests testUnknownAndFluidBarriersDoNotBecomeTerrainOrAir"
+    ]
+  },
+  "final_attempt": {
+    "command": "test TerrainMaterialTests TerrainLocalLayerWorkflowTests TerrainMovingTests NumericControlMeaningTests SelectionActionsTests ViewParameterControlTests NativeWorkspaceToolbarTests PixelChoiceMenuTests MapMiniViewportTests MapScrollTests",
+    "pid": 55216,
+    "started_utc": "20261113T064456.712690Z",
+    "status": "passed",
+    "source_sha256": "739f588270403b4521e8b8c8b6ce8ef07b0b5f9ba38f30b85a1f416f945c9ad7",
+    "sources_unchanged": true,
+    "seconds": 125.178
+  },
+  "final_steps": [
+    {
+      "name": "package-tests",
+      "command": [
+        "swift",
+        "test",
+        "--jobs",
+        "2",
+        "--package-path",
+        "<PROJECT>/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "MeshingTests\\.TerrainMaterialTests"
+      ],
+      "pid": 55226,
+      "seconds": 7.162,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 4,
+        "passedTests": 4,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "name": "tests",
+      "command": [
+        "xcodebuild",
+        "-jobs",
+        "2",
+        "-quiet",
+        "-project",
+        "<PROJECT>/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/derived/debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261113T064456.712690Z-8b501b/debug.xcresult",
+        "-only-testing:StructuraTests/MapMiniViewportTests",
+        "-only-testing:StructuraTests/MapScrollTests",
+        "-only-testing:StructuraTests/NativeWorkspaceToolbarTests",
+        "-only-testing:StructuraTests/NumericControlMeaningTests",
+        "-only-testing:StructuraTests/PixelChoiceMenuTests",
+        "-only-testing:StructuraTests/SelectionActionsTests",
+        "-only-testing:StructuraTests/TerrainLocalLayerWorkflowTests",
+        "-only-testing:StructuraTests/TerrainMovingTests",
+        "-only-testing:StructuraTests/ViewParameterControlTests",
+        "test"
+      ],
+      "pid": 55353,
+      "seconds": 117.416,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 48,
+        "passedTests": 48,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    }
+  ],
+  "changed_between_attempts": [
+    "Modules/Engine/Meshing/Tests/TerrainMaterialTests.swift"
+  ],
+  "coverage": {
+    "terrain_materials": 33,
+    "operations": [
+      "Raise",
+      "Lower",
+      "Level",
+      "Smooth"
+    ],
+    "move_with_terrain": [
+      false,
+      true
+    ],
+    "natural_material_operation_cases": 264,
+    "ray_materials": [
+      "packed_ice",
+      "blue_ice",
+      "snow_block",
+      "snow[layers=8]",
+      "red_terracotta",
+      "warped_nylium",
+      "end_stone"
+    ],
+    "other_terrain": [
+      "ice subsoil and exact snow cap",
+      "prepared snow defaults",
+      "resource-tagged custom ice",
+      "layered caves and roof protection",
+      "unknown/fluid boundaries",
+      "attached blocks/entities and typed NBT",
+      "Preview/Immediate, Undo/Redo and Save/reopen"
+    ],
+    "maps": [
+      "four camera positions from the iceberg screenshots",
+      "new raster heights and missing frames do not change viewport",
+      "independent Center, pan, zoom and P/S navigation"
+    ],
+    "controls": [
+      "one purpose/axis/range hint per integer field",
+      "axis pairs remain together at widths 172 and 236",
+      "five selection target types at widths 1040 and 1440",
+      "direct NBT and export commands, deletion last",
+      "same native apply-mode control, checkmarks and repeated layouts",
+      "native toolbar vertical inset and width without hidden Apply/Cancel",
+      "stale menus and Save owner guards"
+    ]
+  },
+  "limits": [
+    "offscreen UI only; actual hover cards and VoiceOver speech unverified",
+    "live system-menu flicker remains open",
+    "Paint contour report remains open",
+    "stale light samples and AO after Erase require a separate reproduction; no physical relight added",
+    "fluid simulation and automatic underwater displacement not added",
+    "World A unchanged",
+    "no Release or ASan build",
+    "0572 broad layout checks remain deferred"
+  ],
+  "storage_after": {
+    "free_bytes": 211353600000,
+    "build_bytes": 18413490176,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "logs": {
+    "initial": "build/dev/runs/20261113T063021.916765Z-9abec0/package-tests.log",
+    "final_package": "build/dev/runs/20261113T064456.712690Z-8b501b/package-tests.log",
+    "final_app": "build/dev/runs/20261113T064456.712690Z-8b501b/tests.log"
+  },
+  "result_bundle": "Successful xcresult removed by the runner after extracting the summary."
+}

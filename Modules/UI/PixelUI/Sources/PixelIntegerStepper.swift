@@ -18,11 +18,13 @@ package struct PixelIntegerStepper: View {
     }
 
     package var body: some View {
+        let explanation = PixelIntegerField.explanation(range: range, detail: detail)
+        let label = title + (axis.map { " · " + AxisPresentation.names[$0] } ?? "")
         HStack(spacing: Appearance.grid) {
             PixelIntegerField(title, value: $value, range: range, axis: axis, detail: detail).frame(minWidth: 40)
             Stepper(title, value: $value, in: range, step: step).labelsHidden().fixedSize()
                 .modifier(WorkspaceToolControlFrame())
-                .accessibilityLabel(title).accessibilityHint(detail).hoverHint(title + "\n" + detail)
+                .accessibilityLabel(label).accessibilityHint(explanation).hoverHint(label + "\n" + explanation)
         }.frame(height: Appearance.controlHeight)
     }
 }

@@ -24,21 +24,26 @@ struct BlockRotationPanel: View {
                     )
                 }
             }
-            PixelActionGroup(columns: 6) {
+            PixelActionGroup(columns: 3) {
                 ForEach(BlockAxis.allCases, id: \.self) { axis in
-                    Group {
+                    HStack(spacing: Appearance.grid) {
+                        Text(axis.rawValue).font(Appearance.note).foregroundStyle(Appearance.axes[axis.index])
                         turnButton(axis, -1)
                         turnButton(axis, 1)
-                    }
-                    .disabled(!editing.rotationAxes.contains(axis))
-                    .hoverHint(
-                        editing.rotationAxes.contains(axis)
-                            ? "Rotate around the world " + axis.rawValue + " axis" : "This selection cannot rotate around the world " + axis.rawValue + " axis")
+                    }.fixedSize()
+                        .disabled(
+                            reason: editing.rotationAxes.contains(axis) ? nil : "This selection cannot rotate around the world " + axis.rawValue + " axis")
                 }
             }
-        }.padding(compact ? 0 : 8).disabled(
-            editing.busy || editing.fileBusy || editing.isStamping || editing.virtualStructure != nil || editing.selectionCaptureUnavailable != nil
-                || editing.preview != nil && editing.preview?.isPlacement != true)
+        }.padding(compact ? 0 : 8).disabled(reason: unavailable)
+    }
+
+    private var unavailable: String? {
+        if editing.busy || editing.fileBusy { return "Wait for the current operation to finish" }
+        if editing.isStamping { return "Select placed contents before rotating them" }
+        if editing.virtualStructure != nil { return "Place this virtual structure before rotating its contents" }
+        if let reason = editing.selectionCaptureUnavailable { return reason }
+        return editing.preview != nil && editing.preview?.isPlacement != true ? "Apply or cancel the current preview first" : nil
     }
 
     private func turnButton(_ axis: BlockAxis, _ quarters: Int) -> some View {

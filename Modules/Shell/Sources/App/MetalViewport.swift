@@ -922,6 +922,7 @@ private struct SceneBackdropState: Equatable {
         ray.includesFluids = session.input.optionHeld
         ray.terrain = session.editing?.usesTerrainBrush == true
         ray.terrainGuide = session.editing?.exportMaterials?.guide
+        ray.terrainCatalog = session.editing?.exportMaterials?.blockCatalog
         ray.skipsContainingSolid = true
         if let materials = session.editing?.exportMaterials {
             ray.isOpaqueVolume = { state in

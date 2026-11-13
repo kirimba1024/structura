@@ -265,7 +265,8 @@ final class WorkspaceToolbarAnchor: NSView {
             status.view = host
             host.frame.size = host.fittingSize
         } else if previous?.owner != next.owner {
-            hosts[.editing]?.rootView = AnyView(palette.control(.editing).font(Appearance.note).buttonStyle(PixelButtonStyle()))
+            hosts[.editing]?.rootView = AnyView(
+                palette.control(.editing).padding(.vertical, Appearance.grid / 2).font(Appearance.note).buttonStyle(PixelButtonStyle()))
         }
         let identifiers = next.parts.map { NSToolbarItem.Identifier($0.rawValue) }
         if toolbar.items.map(\.itemIdentifier) != identifiers {
@@ -273,8 +274,8 @@ final class WorkspaceToolbarAnchor: NSView {
             for (index, part) in next.parts.enumerated() {
                 if items[part] == nil {
                     let item = NSToolbarItem(itemIdentifier: .init(part.rawValue))
-                    let host = hosted(palette.control(part))
-                    host.heightAnchor.constraint(equalToConstant: Appearance.controlHeight).isActive = true
+                    let host = hosted(palette.control(part).padding(.vertical, Appearance.grid / 2))
+                    host.heightAnchor.constraint(equalToConstant: Appearance.controlHeight + Appearance.grid).isActive = true
                     item.view = host
                     item.visibilityPriority = part == .editing ? .high : .standard
                     hosts[part] = host

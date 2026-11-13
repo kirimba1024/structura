@@ -11,6 +11,51 @@ import XCTest
 
 @MainActor final class NativeWorkspaceToolbarTests: XCTestCase {
 
+    func testApplyModeKeepsOneNativeControlAndTheToolbarFitsOnlyVisibleCommands() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let window = window()
+        let controller = WorkspaceWindowToolbar(session: session)
+        controller.attach(to: window)
+        defer {
+            controller.detach()
+            window.close()
+        }
+        let item = try XCTUnwrap(window.toolbar?.items.first { $0.itemIdentifier.rawValue == "editing" })
+        let host = try XCTUnwrap(item.view)
+        host.frame.size = host.fittingSize
+        await waitForLayout(host)
+        func choices(_ view: NSView) -> [NSPopUpButton] {
+            (view as? NSPopUpButton).map { [$0] } ?? view.subviews.flatMap(choices)
+        }
+        let mode = try XCTUnwrap(choices(host).first { $0.accessibilityLabel() == "Apply mode" })
+        let previewWidth = host.fittingSize.width
+        for immediate in [true, false, true, false] {
+            mode.selectItem(at: immediate ? 1 : 0)
+            XCTAssertTrue(mode.sendAction(try XCTUnwrap(mode.action), to: mode.target))
+            XCTAssertEqual(editing.brushModel.applyImmediately, immediate)
+            controller.refresh()
+            for _ in 0..<3 {
+                host.frame.size = host.fittingSize
+                await waitForLayout(host)
+                XCTAssertTrue(item.view === host)
+                XCTAssertTrue(choices(host).contains { $0 === mode })
+                XCTAssertEqual(mode.titleOfSelectedItem, immediate ? "Immediate" : "Preview")
+                XCTAssertEqual(mode.itemArray.map(\.state), immediate ? [.off, .on] : [.on, .off])
+            }
+            let width = host.fittingSize.width
+            if immediate { XCTAssertLessThan(width, previewWidth - 100) } else { XCTAssertEqual(width, previewWidth, accuracy: 0.5) }
+            let rect = mode.convert(mode.bounds, to: host)
+            XCTAssertGreaterThanOrEqual(rect.minY, Appearance.grid / 2 - 0.5)
+            XCTAssertLessThanOrEqual(rect.maxY, host.bounds.height - Appearance.grid / 2 + 0.5)
+            XCTAssertEqual(rect.height, Appearance.controlHeight, accuracy: 0.5)
+        }
+        await session.shutdown()
+    }
+
     func testReusingTheAttachmentRebindsItsSessionAndRetiresThePreviousMenu() async throws {
         let first = try EditorFeedbackFixture()
         let second = try EditorFeedbackFixture()

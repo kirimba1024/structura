@@ -16,6 +16,9 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
         (button.cell as? NSPopUpButtonCell)?.arrowPosition = .arrowAtBottom
         button.target = context.coordinator
         button.action = #selector(Coordinator.choose(_:))
+        button.bezelStyle = .rounded
+        button.controlSize = .regular
+        button.isBordered = true
         button.setContentHuggingPriority(.defaultLow, for: .horizontal)
         button.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         updateNSView(button, context: context)
@@ -47,19 +50,18 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
             button.invalidateIntrinsicContentSize()
         }
         for (index, item) in button.itemArray.enumerated() { item.isEnabled = index < values.count }
-        button.selectItem(at: selected ?? values.count)
+        let index = selected ?? values.count
+        if button.indexOfSelectedItem != index { button.selectItem(at: index) }
         button.updateCheckmark()
         button.isEnabled = enabled && !values.isEmpty
         if button.prominent != prominent {
             button.prominent = prominent
             button.invalidateIntrinsicContentSize()
         }
-        button.font = .systemFont(ofSize: Appearance.bodySize, weight: prominent ? .semibold : .regular)
-        button.bezelStyle = .rounded
-        button.controlSize = .regular
-        button.isBordered = true
-        button.setAccessibilityLabel(title ?? label(selection))
-        button.needsDisplay = true
+        let font = NSFont.systemFont(ofSize: Appearance.bodySize, weight: prominent ? .semibold : .regular)
+        if button.font != font { button.font = font }
+        let name = title ?? label(selection)
+        if button.accessibilityLabel() != name { button.setAccessibilityLabel(name) }
     }
 
     @MainActor package final class Coordinator: NSObject {
@@ -106,6 +108,9 @@ package final class PixelPopUpButton: NSPopUpButton {
         return max(Appearance.controlHeight, measurement.cellSize.width)
     }
     package func updateCheckmark() {
-        for (index, item) in itemArray.enumerated() { item.state = index == indexOfSelectedItem ? .on : .off }
+        for (index, item) in itemArray.enumerated() {
+            let state: NSControl.StateValue = index == indexOfSelectedItem ? .on : .off
+            if item.state != state { item.state = state }
+        }
     }
 }

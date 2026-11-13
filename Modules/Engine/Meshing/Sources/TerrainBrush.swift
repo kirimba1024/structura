@@ -1,4 +1,5 @@
 import Assets
+import Formats
 import Foundation
 import Voxel
 import WorldModel
@@ -71,12 +72,13 @@ package struct TerrainBrushResult: Sendable {
 package enum TerrainBrush {
     package static func build(
         _ source: BlockClipboard, region: BlockSelection, footprint: Set<SIMD2<Int>>,
-        settings: TerrainBrushSettings, guide: ResourceGuide?, anchor: BlockPosition? = nil, check: @Sendable () throws -> Void = {}
+        settings: TerrainBrushSettings, guide: ResourceGuide?, catalog: BlockCatalog? = nil, anchor: BlockPosition? = nil,
+        check: @Sendable () throws -> Void = {}
     ) throws -> TerrainBrushResult {
         try source.validate()
         guard settings.operation != .paint, (1...16).contains(settings.amount) else { throw WorldError.invalid("Terrain amount must be 1…16 blocks") }
         let traits = source.palette.map { BlockTraits($0, guide: guide) }
-        let ground = traits.map(\.ground)
+        let ground = source.palette.map { BlockTraits.terrainMaterial($0, catalog: catalog, guide: guide) }
         let foliage = traits.map(\.foliage)
         let profile = try TerrainProfile(
             source, ground: ground, foliage: foliage, moving: settings.moveWithTerrain, anchor: anchor.map { $0 - region.lower }, check: check)
@@ -190,7 +192,7 @@ package enum TerrainBrush {
             let below = top > 0 ? original(x, top - 1, z) : cap
             let capState = source.palette[Int(cap)]
             let fill = settings.fill ?? (below != BlockClipboard.omitted && ground[Int(below)] ? source.palette[Int(below)] : capState)
-            guard isGround(fill, guide: guide) else { throw WorldError.invalid("Choose a ground material for terrain fill") }
+            guard isGround(fill, guide: guide, catalog: catalog) else { throw WorldError.invalid("Choose a terrain material for the fill") }
             let fillIndex = index(fill)
             var columnChanges: [BlockPosition: UInt32] = [:]
             if delta > 0 {
@@ -241,7 +243,7 @@ package enum TerrainBrush {
             maximumDelta: deltas.max() ?? 0, entityPatches: attachments.entities)
     }
 
-    package static func isGround(_ state: BlockState, guide: ResourceGuide?) -> Bool {
-        BlockTraits(state, guide: guide).ground
+    package static func isGround(_ state: BlockState, guide: ResourceGuide?, catalog: BlockCatalog? = nil) -> Bool {
+        BlockTraits.terrainMaterial(state, catalog: catalog, guide: guide)
     }
 }

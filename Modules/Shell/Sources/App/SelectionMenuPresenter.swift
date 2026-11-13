@@ -51,7 +51,14 @@ import Voxel
             }
         }
 
-        if editing.selectedEntity != nil || editing.selectedGroup != nil || session.scenePlayer.selected != nil {
+        func section(_ contents: () -> Void) {
+            let count = menu.numberOfItems
+            contents()
+            if count > 0, menu.numberOfItems > count { menu.insertItem(.separator(), at: count) }
+        }
+
+        func position() {
+            guard editing.selectedEntity != nil || editing.selectedGroup != nil || session.scenePlayer.selected != nil else { return }
             let group = editing.selectedGroup != nil
             add(
                 "position", group ? "Group position…" : "Position and rotation…",
@@ -66,74 +73,86 @@ import Voxel
             }
         }
         if editing.selectedGroup != nil {
-            add("frame", "Frame entity group", hint: commands.command(.frame).detail) { session.frameSelection() }
-            menu.addItem(.separator())
-            add(
-                "delete", "Delete selected entities", hint: EditorCommand.delete.hint(in: session), reason: { EditorCommand.delete.disabledReason(in: session) }
-            ) {
-                EditorCommand.delete.perform(in: session)
+            section { position() }
+            section {
+                add("frame", "Frame entity group", hint: commands.command(.frame).detail) { session.frameSelection() }
+                add(
+                    "deselect", "Deselect entity group", hint: "Deselect entity group\nClear this group selection without deleting its entities.",
+                    reason: { editing.preview == nil ? nil : "Apply or cancel the current preview first" }
+                ) { session.clearSelection() }
             }
-            add(
-                "deselect", "Deselect entity group", hint: "Deselect entity group\nClear this group selection without deleting its entities.",
-                reason: { editing.preview == nil ? nil : "Apply or cancel the current preview first" }
-            ) {
-                session.clearSelection()
+            section {
+                add(
+                    "delete", "Delete selected entities", hint: EditorCommand.delete.hint(in: session),
+                    reason: { EditorCommand.delete.disabledReason(in: session) }
+                ) { EditorCommand.delete.perform(in: session) }
             }
         } else if session.scenePlayer.selected != nil {
-            add("frame", "Frame player", hint: commands.command(.frame).detail) { session.frameSelection() }
-            menu.addItem(.separator())
-            add(
-                "properties", "Player properties…",
-                hint: "Player properties\nEdit the selected player's saved profile and position. Save player writes the profile."
-            ) {
-                session.editSelectedPlayer()
-            }
-            add(
-                "inventory", "Player inventory…",
-                hint: "Player inventory\nEdit the selected player's saved inventory and equipment. Save player writes the profile."
-            ) {
-                session.editSelectedPlayer(tab: .inventory)
+            section { position() }
+            section {
+                add("frame", "Frame player", hint: commands.command(.frame).detail) { session.frameSelection() }
+                add(
+                    "properties", "Player properties…",
+                    hint: "Player properties\nEdit the selected player's saved profile and position. Save player writes the profile."
+                ) {
+                    session.editSelectedPlayer()
+                }
+                add(
+                    "inventory", "Player inventory…",
+                    hint: "Player inventory\nEdit the selected player's saved inventory and equipment. Save player writes the profile."
+                ) {
+                    session.editSelectedPlayer(tab: .inventory)
+                }
             }
         } else {
-            for action in [SelectionActions.Action.move, .duplicate, .copy, .copyTrimmed, .sample, .isolate, .frame] where commands.actions.contains(action) {
-                add(action)
+            section {
+                position()
+                for action in [SelectionActions.Action.move, .selection, .extrude] where commands.actions.contains(action) { add(action) }
             }
-            menu.addItem(.separator())
-            for action in [SelectionActions.Action.fill, .selection, .extrude, .inventory] where commands.actions.contains(action) { add(action) }
-            for page in InspectorPage.available(in: session, editing: editing).filter(\.isOperation) {
+            section {
+                for action in [SelectionActions.Action.duplicate, .copy, .copyTrimmed, .sample, .isolate, .fill] where commands.actions.contains(action) {
+                    add(action)
+                }
+                for page in InspectorPage.available(in: session, editing: editing).filter(\.isOperation) {
+                    add(
+                        "inspector." + page.title, page.title + "…", hint: "Open " + page.title + " for the current selection.",
+                        reason: {
+                            session.canChangeEditorMode ? nil : "Finish the current operation first"
+                        }
+                    ) { session.openSelectionInspector(page) }
+                }
+            }
+            section {
+                for action in [SelectionActions.Action.frame, .inventory] where commands.actions.contains(action) { add(action) }
+                let region = editing.selectedEntity == nil && (editing.selection?.volume ?? 0) > 1
                 add(
-                    "inspector." + page.title, page.title + "…", hint: "Open " + page.title + " for the current selection.",
+                    "properties", region ? "Properties of block at A…" : "Properties and data…", hint: WorkspaceCommand.editData.hint,
                     reason: {
-                        session.canChangeEditorMode ? nil : "Finish the current operation first"
+                        WorkspaceCommand.editData.disabledReason(in: session)
                     }
-                ) { session.openSelectionInspector(page) }
-            }
-            let region = editing.selectedEntity == nil && (editing.selection?.volume ?? 0) > 1
-            add(
-                "properties", region ? "Properties of block at A…" : "Properties and data…", hint: WorkspaceCommand.editData.hint,
-                reason: {
-                    WorkspaceCommand.editData.disabledReason(in: session)
+                ) { WorkspaceCommand.editData.perform(in: session) }
+                if let entity = editing.selectedEntity, EntityEquipmentEditing.supports(entity.data) {
+                    add(
+                        "equipment", "Equipment…", hint: "Equipment\nEdit the selected creature's armor and held items.",
+                        reason: { WorkspaceCommand.editEntities.disabledReason(in: session) }
+                    ) {
+                        session.openDataEditor(entities: true, tab: .inventory)
+                    }
                 }
-            ) { WorkspaceCommand.editData.perform(in: session) }
-            if let entity = editing.selectedEntity, EntityEquipmentEditing.supports(entity.data) {
-                add(
-                    "equipment", "Equipment…", hint: "Equipment\nEdit the selected creature's armor and held items.",
-                    reason: { WorkspaceCommand.editEntities.disabledReason(in: session) }
-                ) {
-                    session.openDataEditor(entities: true, tab: .inventory)
+                if region {
+                    add(
+                        "entities", "Entities in selection…", hint: WorkspaceCommand.editEntities.hint,
+                        reason: { WorkspaceCommand.editEntities.disabledReason(in: session) }
+                    ) {
+                        WorkspaceCommand.editEntities.perform(in: session)
+                    }
                 }
+                add(.nbt)
             }
-            if region {
-                add(
-                    "entities", "Entities in selection…", hint: WorkspaceCommand.editEntities.hint,
-                    reason: { WorkspaceCommand.editEntities.disabledReason(in: session) }
-                ) {
-                    WorkspaceCommand.editEntities.perform(in: session)
-                }
+            section {
+                for action in [SelectionActions.Action.exportStructure, .exportModel] { add(action) }
             }
-            add(.nbt)
-            menu.addItem(.separator())
-            for action in [SelectionActions.Action.exportStructure, .exportModel, .delete] { add(action) }
+            section { add(.delete) }
         }
         return menu
     }

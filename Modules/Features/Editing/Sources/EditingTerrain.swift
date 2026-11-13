@@ -30,6 +30,7 @@ extension EditingSession {
                 z: min(documentBounds?.upper.z ?? WorldLimits.horizontal.upperBound, footprintBounds.upper.z + margin)))
         let footprint = terrainStrokeOutline?.footprint
         let guide = exportMaterials?.guide
+        let catalog = exportMaterials?.blockCatalog
         let immediate = brushModel.applyImmediately
         let anchor = stroke.first
         do { try region.validateEdit() } catch {
@@ -51,7 +52,8 @@ extension EditingSession {
                 let value = try await document.copy(region, id: id)
                 return try await files.runCancellable { check in
                     let footprint = footprint ?? Set(stroke.cells.map { SIMD2($0.x, $0.z) })
-                    return try TerrainBrush.build(value, region: region, footprint: footprint, settings: settings, guide: guide, anchor: anchor, check: check)
+                    return try TerrainBrush.build(
+                        value, region: region, footprint: footprint, settings: settings, guide: guide, catalog: catalog?.get(), anchor: anchor, check: check)
                 }
             }
         ) { [self] result in

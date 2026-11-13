@@ -55,7 +55,8 @@ struct EntityTransformPanel: View {
                 } else if let attachment = transform.attachment(in: session) {
                     PixelActionGroup {
                         ForEach(BlockAxis.allCases.filter { attachment.axes.contains($0) }, id: \.self) { axis in
-                            Group {
+                            HStack(spacing: Appearance.grid) {
+                                Text(axis.rawValue).font(Appearance.note).foregroundStyle(Appearance.axes[axis.index])
                                 IconActionButton(
                                     "rotate.left", title: "Rotate −90° around " + axis.rawValue,
                                     detail: "Turn the attached object one quarter turn backwards around world " + axis.rawValue
@@ -66,10 +67,9 @@ struct EntityTransformPanel: View {
                                     detail: "Turn the attached object one quarter turn forwards around world " + axis.rawValue
                                         + ". Undo restores its previous state.", borderColor: Appearance.axes[axis.index]
                                 ) { transform.turn(axis, quarters: 1, in: session) }
-                            }
+                            }.fixedSize()
                         }
                     }.buttonStyle(PixelButtonStyle(expands: true))
-                        .hoverHint("Attached object rotation\nTurn around a world axis. Attached objects move in whole blocks.")
                 } else {
                     HStack(spacing: 4) {
                         if transform.supportsFacing(in: session) {

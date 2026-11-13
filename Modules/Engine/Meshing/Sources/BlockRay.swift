@@ -1,4 +1,5 @@
 import Assets
+import Formats
 import Foundation
 import Minecraft
 import Voxel
@@ -10,6 +11,7 @@ package struct BlockRay: Sendable {
     package let direction: SIMD3<Double>
     package var terrain = false
     package var terrainGuide: ResourceGuide?
+    package var terrainCatalog: Result<BlockCatalog, Error>?
     package var includesFluids = false
     package var entityShape: (@Sendable (WorldEntity) async throws -> EntityShape?)? = nil
     package var visible: (@Sendable (BlockPosition) -> Bool)? = nil
@@ -52,7 +54,9 @@ package struct BlockRay: Sendable {
     package func hit(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> Hit? {
         let traced = try await trace(read: read)
         guard terrain, let hit = traced.hit, let column = traced.columns[hit.position.column] else { return traced.hit }
-        return try TerrainProfile.ground(in: column, at: hit.position, guide: terrainGuide).map { Hit(position: $0, normal: SIMD3(0, 1, 0)) }
+        return try TerrainProfile.ground(in: column, at: hit.position, guide: terrainGuide, catalog: terrainCatalog?.get()).map {
+            Hit(position: $0, normal: SIMD3(0, 1, 0))
+        }
     }
 
     package func target(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> Target? {

@@ -1,4 +1,5 @@
 import Assets
+import Formats
 import Foundation
 import Voxel
 import WorldModel
@@ -68,14 +69,15 @@ package struct TerrainProfile {
         self.heights = heights
     }
 
-    package static func ground(in column: ChunkColumn, at point: BlockPosition, guide: ResourceGuide?) throws -> BlockPosition? {
+    package static func ground(in column: ChunkColumn, at point: BlockPosition, guide: ResourceGuide?, catalog: BlockCatalog? = nil) throws -> BlockPosition? {
         guard let first = column.sections.keys.min(), let last = column.sections.keys.max() else { return nil }
         let lower = BlockPosition(x: point.x, y: first * 16, z: point.z)
         let region = BlockSelection(lower, BlockPosition(x: point.x, y: last * 16 + 15, z: point.z))
         let source = try ClipboardCapture.read(region, columns: [column.address: column])
         let traits = source.palette.map { BlockTraits($0, guide: guide) }
         let profile = try Self(
-            source, ground: traits.map(\.ground), foliage: traits.map(\.foliage), moving: true,
+            source, ground: source.palette.map { BlockTraits.terrainMaterial($0, catalog: catalog, guide: guide) }, foliage: traits.map(\.foliage),
+            moving: true,
             anchor: BlockPosition(x: 0, y: point.y - lower.y, z: 0), check: { try Task.checkCancellation() })
         return profile.top(0, 0).map { BlockPosition(x: point.x, y: $0 + lower.y, z: point.z) }
     }

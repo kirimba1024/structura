@@ -23,7 +23,7 @@ import XCTest
                 let slice = frame(direction, projects: false, maximum: 91)
                 let before = maps.miniRegion(at: camera, projection: direction, size: size, frame: projected)
                 let reframed = maps.miniRegion(at: camera, projection: direction, size: size, frame: slice)
-                XCTAssertNotEqual(before.center.y, reframed.center.y, "The fixture must expose automatic reframing")
+                XCTAssertEqual(before, reframed, "Receiving a different terrain height must not reframe the map")
                 for enabled in [false, true, false, true] {
                     maps.projectCrossSection(direction, enabled: enabled, region: before)
                     for replacement in [slice, projected, nil] {
@@ -40,6 +40,25 @@ import XCTest
                     for axis in 0..<3 { XCTAssertEqual(after.center[axis] - before.center[axis], moved[axis] - camera[axis], accuracy: 1e-9) }
                     XCTAssertEqual(after.span, before.span)
                     XCTAssertEqual(after.height, before.height)
+                }
+            }
+        }
+    }
+
+    func testFlightAcrossIcebergSectionsDoesNotReframeWhenTheirHeightOrCoverageChanges() {
+        let positions = [SIMD3<Double>(3336.7, 73.3, -272.8), SIMD3(3344, 78.9, -283.2), SIMD3(3352.2, 85.1, -294.8), SIMD3(3371.5, 89.6, -316.8)]
+        let maps = MapSession()
+        for direction in [OrthographicProjection.north, .east] {
+            let low = frame(direction, projects: true, maximum: 80)
+            let high = frame(direction, projects: true, maximum: 160)
+            for position in positions {
+                maps.update(position: position, sideVisible: true)
+                let before = maps.miniRegion(at: position, projection: direction, size: size, frame: low)
+                XCTAssertEqual(before.center, position)
+                for replacement in [high, nil, low] {
+                    let after = maps.miniRegion(at: position, projection: direction, size: size, frame: replacement)
+                    XCTAssertEqual(after, before)
+                    XCTAssertEqual(after.coordinates(position), SIMD2(repeating: 0.5))
                 }
             }
         }

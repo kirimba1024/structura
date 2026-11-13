@@ -401,12 +401,9 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         if mode == .isometric { return MapViewRegion(center: pinnedCenter ?? cameraPosition, span: span, projection: .top) }
         if projection.depthAxis != 1, mode == .slice || mode == .projection {
             if let pinnedCenter { return MapViewRegion(center: pinnedCenter, span: span, projection: projection) }
-            let ready =
-                (contents[projection]?.frame).flatMap { $0.geometry?.mode == mode ? $0 : nil }
-                ?? crossSections.first { $0.projection == projection && $0.frame?.geometry?.mode == mode }?.frame
             return MapPlaneSession.region(
                 at: pinnedCenter ?? cameraPosition, height: mapHeightRange, projection: projection,
-                occupiedHeight: pinnedCenter == nil ? ready?.occupiedHeight(around: cameraPosition, span: span) : nil, span: span)
+                span: span)
         }
         var center = pinnedCenter ?? cameraPosition
         if pinnedCenter == nil, mode == .surface, let bounds = contents[projection]?.frame.geometry?.bounds {

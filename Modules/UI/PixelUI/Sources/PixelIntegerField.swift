@@ -16,8 +16,12 @@ package struct PixelIntegerField: View {
     }
 
     package var body: some View {
-        TextField("", value: $value, formatter: formatter).modifier(PixelTextFieldAppearance(axis: axis, title: axis == nil ? "Coordinate" : title))
-            .accessibilityLabel(title).hoverHint(title + " · \(range.lowerBound)…\(range.upperBound)\n" + detail)
+        TextField("", value: $value, formatter: formatter).modifier(
+            PixelTextFieldAppearance(axis: axis, title: title, detail: Self.explanation(range: range, detail: detail)))
+    }
+
+    static func explanation(range: ClosedRange<Int>, detail: String) -> String {
+        "Range: \(range.lowerBound)…\(range.upperBound).\n" + detail
     }
 
     private var formatter: NumberFormatter {

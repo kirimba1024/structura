@@ -169,6 +169,21 @@ import XCTest
                 XCTAssertFalse(titles.contains("More"))
                 XCTAssertTrue(items.allSatisfy { !$0.title.isEmpty && $0.identifier != nil })
                 XCTAssertEqual(Set(items.compactMap(\.identifier)).count, items.count)
+                let groups = menuGroups(menu)
+                XCTAssertFalse(menu.items.first?.isSeparatorItem == true || menu.items.last?.isSeparatorItem == true)
+                XCTAssertFalse(zip(menu.items, menu.items.dropFirst()).contains { $0.0.isSeparatorItem && $0.1.isSeparatorItem })
+                XCTAssertEqual(groups.last, ["delete"])
+                if kind == "group" {
+                    XCTAssertEqual(groups, [["position"], ["frame", "deselect"], ["delete"]])
+                } else {
+                    XCTAssertEqual(groups[groups.count - 2], ["exportStructure", "exportModel"])
+                    let data = try XCTUnwrap(groups.first { $0.contains("nbt") })
+                    XCTAssertTrue(data.contains("properties") && data.contains("frame"))
+                    let transforms = try XCTUnwrap(groups.first { $0.contains("move") })
+                    XCTAssertFalse(transforms.contains("copy") || transforms.contains("duplicate") || transforms.contains("frame"))
+                    XCTAssertTrue(
+                        items.filter { ["exportStructure", "exportModel", "nbt"].contains($0.identifier?.rawValue ?? "") }.allSatisfy { $0.submenu == nil })
+                }
                 for item in items {
                     let command = try XCTUnwrap(item as? CommandMenuItem)
                     let hint = try XCTUnwrap(command.toolTip)
@@ -365,6 +380,21 @@ import XCTest
             host.layoutSubtreeIfNeeded()
             try await Task.sleep(for: .milliseconds(20))
         }
+    }
+
+    private func menuGroups(_ menu: NSMenu) -> [[String]] {
+        var groups: [[String]] = []
+        var current: [String] = []
+        for item in menu.items {
+            if item.isSeparatorItem {
+                if !current.isEmpty { groups.append(current) }
+                current = []
+            } else if let id = item.identifier?.rawValue {
+                current.append(id)
+            }
+        }
+        if !current.isEmpty { groups.append(current) }
+        return groups
     }
 
     private func key(flags: NSEvent.ModifierFlags = [], repeating: Bool = false) throws -> NSEvent {

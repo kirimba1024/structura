@@ -57,10 +57,10 @@ package struct BlockTraits: Sendable {
             || tagged(["leaves", "logs", "flowers", "snow"])
     }
 
-    package static func terrainSurface(_ state: BlockState, catalog: BlockCatalog, guide: ResourceGuide? = nil) -> Bool? {
+    package static func terrainSurface(_ state: BlockState, catalog: BlockCatalog?, guide: ResourceGuide? = nil) -> Bool? {
         guard !state.isOmitted else { return nil }
         if state.name == "minecraft:snow" {
-            let value = state.properties["layers"] ?? catalog.blocks[state.name]?.defaults["layers"]
+            let value = state.properties["layers"] ?? catalog?.blocks[state.name]?.defaults["layers"]
             guard let value, let layers = Int(value), (1...8).contains(layers) else { return nil }
             return layers == 8
         }
@@ -74,7 +74,11 @@ package struct BlockTraits: Sendable {
             return true
         }
         if state.isAir || traits.foliage || traits.wood { return false }
-        return vanilla && catalog.blocks[state.name] != nil ? false : nil
+        return vanilla && catalog?.blocks[state.name] != nil ? false : nil
+    }
+
+    package static func terrainMaterial(_ state: BlockState, catalog: BlockCatalog? = nil, guide: ResourceGuide? = nil) -> Bool {
+        state.name != "minecraft:bedrock" && terrainSurface(state, catalog: catalog, guide: guide) == true
     }
 
     package static func emitsLight(_ state: BlockState, catalog: BlockCatalog) throws -> Bool {
@@ -116,6 +120,7 @@ package struct BlockTraits: Sendable {
     private static let terrainNames: Set<String> = [
         "bedrock", "snow", "snow_block", "powder_snow", "ice", "packed_ice", "blue_ice",
         "frosted_ice", "terracotta", "farmland", "dirt_path", "moss_block", "crimson_nylium", "warped_nylium", "dripstone_block", "smooth_basalt",
+        "obsidian", "crying_obsidian", "magma_block", "amethyst_block", "budding_amethyst",
     ]
     private static let crops: Set<String> = [
         "wheat", "carrots", "potatoes", "beetroots", "nether_wart", "cocoa", "sweet_berry_bush", "melon_stem",

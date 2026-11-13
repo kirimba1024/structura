@@ -22,7 +22,7 @@ extension MapSession {
         if projection.depthAxis != 1 {
             return MapPlaneSession.region(
                 at: position, height: mapHeightRange, projection: projection,
-                readyBounds: frame?.geometry?.bounds, occupiedHeight: frame?.occupiedHeight(around: position, span: span), span: span, aspect: aspect)
+                span: span, aspect: aspect)
         }
         let initial = projection == .top && isStructureMap ? frame?.region : nil
         return MapViewRegion(center: initial?.center ?? position, span: span, projection: projection, verticalSpan: span * aspect)
