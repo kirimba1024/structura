@@ -46,6 +46,12 @@ package struct BlockMixturePanel: View {
                 ResourcePicker(identifier: $identifier, materials: materials, kind: "block", catalogFirst: true, showsIdentifier: false)
                 if propertiesShown { BlockStateFields(identifier: $identifier, materials: materials) }
             } else if let form, source?.utf8.elementsEqual(expression.utf8) == true {
+                HStack(spacing: Appearance.grid) {
+                    Text("Material").frame(maxWidth: .infinity, alignment: .leading)
+                    Text("Parts").frame(width: 64)
+                    Text("Share").frame(width: 36, alignment: .trailing)
+                    Color.clear.frame(width: Appearance.controlHeight, height: 1)
+                }.font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
                 ForEach(form.entries.indices, id: \.self) { index in
                     VStack(alignment: .leading, spacing: Appearance.grid) {
                         entry(index, in: form)
@@ -82,6 +88,7 @@ package struct BlockMixturePanel: View {
                         ) { gradient = value }
                     }
                     if gradient == "Random" {
+                        Text("Seed").font(Appearance.note)
                         PixelIntegerField(
                             "Mixture seed", value: $seed, range: Int(Int32.min)...Int(Int32.max),
                             detail: "Repeat the same random distribution using the same number."
@@ -130,7 +137,7 @@ package struct BlockMixturePanel: View {
                         guard next.entries.indices.contains(index) else { return }
                         next.entries[index].weight = weight
                         update(next)
-                    }), range: 1...1_000_000, detail: "Relative share of this material in the mixture."
+                    }), range: 1...1_000_000, detail: "Positive whole parts of this material. The percentage shows its share of all parts."
             ).frame(width: 64)
             Text("\(Int((Double(value.entries[index].weight) * 100 / Double(total)).rounded()))%").font(Appearance.note).monospacedDigit().frame(
                 width: 36, alignment: .trailing)

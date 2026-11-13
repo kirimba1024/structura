@@ -13,6 +13,7 @@ WikiArticleCard/WikiRecipeView получают проверенные Assets-з
 Каноны: [UI](../../../docs/ui.md).
 BlockConditionsPanel и BlockMixturePanel получают независимые Binding операции; простая форма использует прежние выражения Voxel, непредставимый или неверный текст сохраняется. BlockStateFields меняет только явно выбранное свойство. ResourceBrowser удерживает точный offset первой карточки при смене размера страницы.
 ResourceBrowserGeometry задаёт размеры карточек, ёмкость страницы и высоту целых рядов; Paint использует тот же расчёт для устойчивой компактной сетки.
+PositionTextFields показывает строковые XYZ с метками осей и blocks, сохраняя незаконченный ввод; диапазон передаёт владелец. Properties получает единицы/ограничения из NBTProperty, RotationValuesPanel — описание угла от владельца позы.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map DataUI`; тесты — `./dev test ResourceBrowserWorkflowTests ResourceSearchTests DataEditing InterfaceTests`.

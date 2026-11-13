@@ -49,7 +49,10 @@ struct JigsawPanel: View {
                     Text("Seed").font(Appearance.note)
                     TextField("", text: $workspace.runtimeSeed).modifier(PixelTextFieldAppearance()).accessibilityLabel("Next variation seed")
                         .hoverHint(
-                            "Next variation seed\nA signed 64-bit integer. Repeat seed starts a request; the accepted result details keep their own seed.")
+                            "Next variation seed\n"
+                                + PixelIntegerField.explanation(
+                                    range: Int.min...Int.max,
+                                    detail: "Repeat seed starts a request; the accepted result details keep their own seed."))
                 }.disabled(busy)
             }.padding(Appearance.panelPadding)
             Rectangle().fill(Appearance.muted).frame(height: 1)

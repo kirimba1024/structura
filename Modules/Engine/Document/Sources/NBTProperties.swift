@@ -20,6 +20,36 @@ package struct NBTProperty: Identifiable, Equatable, Sendable {
     package var minimum: Double? = nil
     package var maximum: Double? = nil
     package var maximumExclusive = false
+    package var unit: String? {
+        guard control == .number else { return nil }
+        if path.dropLast().last == .key("Pos") { return "blocks" }
+        if group == "Enchantments" { return "levels" }
+        guard case .key(let key)? = path.last else { return nil }
+        switch key {
+        case "Age", "BurnTime", "CookTime", "CookTimeTotal", "Delay": return "ticks"
+        case "RequiredPlayerRange", "SpawnRange": return "blocks"
+        case "SpawnCount", "MaxNearbyEntities": return "creatures"
+        case "XpLevel", "RepairCost", "minecraft:repair_cost": return "levels"
+        case "XpTotal": return "XP"
+        case "Health", "AbsorptionAmount": return "HP"
+        case "foodLevel", "foodSaturationLevel", "Damage", "minecraft:damage": return "points"
+        default: return nil
+        }
+    }
+    package var numericHint: String {
+        guard control == .number, let value = original ?? defaultValue else { return "" }
+        var lines = [NBTFieldRule.typeHint(value.tag)]
+        let style = FloatingPointFormatStyle<Double>.number.grouping(.never)
+        switch (minimum, maximum) {
+        case (.some(let low), .some(let high)):
+            lines.append("Allowed: " + low.formatted(style) + (maximumExclusive ? " ≤ value < " : "…") + high.formatted(style) + ".")
+        case (.some(let low), nil): lines.append("Minimum: " + low.formatted(style) + ".")
+        case (nil, .some(let high)): lines.append((maximumExclusive ? "Below: " : "Maximum: ") + high.formatted(style) + ".")
+        case (nil, nil): break
+        }
+        if let unit { lines.append("Unit: " + unit + ".") }
+        return lines.joined(separator: "\n")
+    }
     package var id: String { NBTOutline.row(.compound([:]), path: path).pathText }
     package var text: String {
         guard let original = original ?? defaultValue else { return "" }
@@ -34,7 +64,7 @@ package enum NBTProperties {
         ("Health", "Health", nil, nil), ("AbsorptionAmount", "Extra health", nil, nil),
         ("foodLevel", "Food", nil, nil), ("foodSaturationLevel", "Saturation", nil, nil),
         ("XpLevel", "Experience level", nil, nil), ("XpTotal", "Total experience", nil, nil),
-        ("XpP", "Level progress (0–1)", nil, nil), ("Age", "Age in ticks", nil, nil),
+        ("XpP", "Level progress (0–1)", nil, nil), ("Age", "Age", nil, nil),
         ("BurnTime", "Fuel time", 0, nil), ("CookTime", "Cooking progress", 0, nil),
         ("CookTimeTotal", "Cooking duration", 0, nil), ("Delay", "Spawn delay", -1, nil),
         ("SpawnCount", "Creatures per spawn", 0, nil), ("RequiredPlayerRange", "Player detection range", 0, nil),

@@ -18,8 +18,8 @@ struct IndividualQuantityField: View {
             .modifier(PixelTextFieldAppearance()).frame(width: 64).focused($focused).accessibilityLabel("Quantity")
             .overlay { if problem != nil { Rectangle().stroke(Color.red, lineWidth: 1).allowsHitTesting(false) } }
             .hoverHint(
-                problem
-                    ?? "Quantity · 1…\(ItemStackSchema(dataVersion: draft.value.dataVersion).maximumCount)\nSet the number of items. Validate copy checks it; Place adds the stack to the destination document."
+                "Quantity · 1…\(ItemStackSchema(dataVersion: draft.value.dataVersion).maximumCount)\nSet the number of items. Validate copy checks it; Place adds the stack to the destination document."
+                    + (problem.map { "\n" + $0 } ?? "")
             )
             .onSubmit { individual.refresh(in: session) }
             .disabled(individual.busy)

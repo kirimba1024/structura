@@ -1,0 +1,311 @@
+{
+  "date": "2026-11-13",
+  "decision": "docs/decisions/0606-numeric-purpose-and-owned-property-ranges.md",
+  "base_commit": "5e8aa009bc3aeda4f26d4fcf75259dd70af56c8f",
+  "source_sha256": "89fed142c03ffa2996c839f1d38940a2f7ecfbce915b3bec3949345865cc3f06",
+  "result": "passed",
+  "accepted_unique_scenarios": 24,
+  "accepted_scenarios": {
+    "package": {
+      "NBTPropertiesTests": 8,
+      "NBTPropertiesInputTests": 5
+    },
+    "ui": {
+      "NumericControlMeaningTests": 4,
+      "NumericParameterContextTests": 3,
+      "NativeEditorHistoryTests/testNativeIntegerInputKeepsEveryDigitOfSignedSeedsAndRejectsFractionsAndOverflow": 1,
+      "ViewParameterControlTests": 3
+    }
+  },
+  "runs": [
+    {
+      "id": "20261113T140519.041706Z-820ff7",
+      "command": "./dev test NBTPropertiesTests NBTPropertiesInputTests NumericControlMeaningTests NumericParameterContextTests NativeEditorHistoryTests/testNativeIntegerInputKeepsEveryDigitOfSignedSeedsAndRejectsFractionsAndOverflow ViewParameterControlTests",
+      "pid": 79824,
+      "source_sha256": "2131456e7191fa9649d9e5b985ee94d76532caa9c5ebddd39dd60131995ad260",
+      "status": "failed",
+      "seconds": 134.161,
+      "sources_unchanged": true,
+      "changed_to_final": [
+        "Modules/Features/Editing/Composition/StructureGenerationPanel.swift",
+        "Modules/Shell/Tests/NumericParameterContextTests.swift",
+        "Modules/UI/PixelUI/AGENTS.md",
+        "Modules/UI/PixelUI/Sources/PixelIntegerField.swift"
+      ],
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 79835,
+          "seconds": 55.298,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 210521698304,
+            "build_bytes": 18440060928,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 80766,
+          "seconds": 78.242,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 11,
+            "passedTests": 9,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"9007199254740992\") is not equal to (\"9007199254740993\") - 9007199254740993",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "NativeEditorHistoryTests/testNativeIntegerInputKeepsEveryDigitOfSignedSeedsAndRejectsFractionsAndOverflow()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeEditorHistoryTests/testNativeIntegerInputKeepsEveryDigitOfSignedSeedsAndRejectsFractionsAndOverflow",
+                "testName": "testNativeIntegerInputKeepsEveryDigitOfSignedSeedsAndRejectsFractionsAndOverflow()"
+              },
+              {
+                "failureText": "failed - The rendered view did not reach the expected state",
+                "targetName": "StructuraTests",
+                "testIdentifier": 6,
+                "testIdentifierString": "NumericParameterContextTests/testParameterFormsNameTheirQuantitiesAndExposeTheirActualRanges()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NumericParameterContextTests/testParameterFormsNameTheirQuantitiesAndExposeTheirActualRanges",
+                "testName": "testParameterFormsNameTheirQuantitiesAndExposeTheirActualRanges()"
+              }
+            ]
+          },
+          "storage": {
+            "free_bytes": 210527801344,
+            "build_bytes": 18444795904,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261113T142420.372383Z-23799f",
+      "command": "./dev test NumericControlMeaningTests NumericParameterContextTests NativeEditorHistoryTests/testNativeIntegerInputKeepsEveryDigitOfSignedSeedsAndRejectsFractionsAndOverflow ViewParameterControlTests",
+      "pid": 81572,
+      "source_sha256": "f43b0349c47295b195e478537e1a25d439a296fd0311befc3b6fd5812d6563f5",
+      "status": "passed",
+      "seconds": 73.908,
+      "sources_unchanged": true,
+      "changed_to_final": [
+        "Modules/Features/Editing/Composition/StructureGenerationPanel.swift"
+      ],
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 81582,
+          "seconds": 73.38,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 210339573760,
+            "build_bytes": 18525192192,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261113T143541.676971Z-cac4ff",
+      "command": "./dev test NumericParameterContextTests/testParameterFormsNameTheirQuantitiesAndExposeTheirActualRanges",
+      "pid": 82076,
+      "source_sha256": "89fed142c03ffa2996c839f1d38940a2f7ecfbce915b3bec3949345865cc3f06",
+      "status": "passed",
+      "seconds": 13.257,
+      "sources_unchanged": true,
+      "changed_to_final": [],
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 82086,
+          "seconds": 12.936,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 210176454656,
+            "build_bytes": 18525605888,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    }
+  ],
+  "repeat_reasons": [
+    "The first run proved a native TextField formatter precision loss: 9007199254740993 became 9007199254740992. The shared integer formatter now parses Int directly and returns an integer NSNumber.",
+    "The form harness counted resource-ID text fields as numeric condition fields. It now identifies numeric fields by their purpose hints and still checks the exact expected count, one hint, and actual field bounds.",
+    "The successful UI run retained all 13 package scenarios because Document/DataEditing sources and tests did not change; the manifest differences are recorded above.",
+    "Visual review of the successful UI run found Clearance split across lines after adding visible units. Generation now uses one parameter per row with complete labels. Only the parameter-form scenario was repeated; the other 10 UI scenarios and all package scenarios remain applicable."
+  ],
+  "observations": [
+    "Signed seed input preserves 2^53+1, Int.max, Int.min and Int.min+1 through the native field editor; a fractional number and overflow do not become accepted integers.",
+    "Numeric forms expose one purpose/range hint per numeric field at widths 304 and 320 pt; condition resource selectors retain their own text fields.",
+    "Properties display original NBT numeric type, owned semantic bounds including exclusive upper limits, and known units. Reading metadata does not modify source data; replacing Age preserves its int type and unrelated long/empty fields.",
+    "PositionTextFields retains pending strings, including incomplete and out-of-range values, for acceptance by the operation owner.",
+    "Entity pitch hints come from the selected pose range; facing describes a full turn and angle fields show degrees.",
+    "Generation, Terrain, selection thickness, mixture parts/share/seed, quantities and inventory slot have visible numeric meaning. Quantity failure text supplements the purpose and versioned range.",
+    "Existing coordinate/anchor/repeat inputs from 0604, Cutaway/light/playback from 0595, morphology/extrusion/cleanup and typed Fields were reviewed against their current numeric owners; no new operation semantics or NBT normalization was introduced."
+  ],
+  "visual_review": {
+    "viewed": [
+      "numeric-mixture.png",
+      "numeric-Generate dome.png",
+      "numeric-Generate ground.png",
+      "numeric-properties.png",
+      "numeric-rotation.png"
+    ],
+    "final_generation": "After the last focused run both generation variants show complete labels, fields and block units within the 320-pt host.",
+    "artifacts": [
+      {
+        "name": "coordinate-fields.png",
+        "bytes": 9830,
+        "pixels": [
+          608,
+          160
+        ],
+        "sha256": "00c9a3e92624b82933ebe33dce84d54ba2f978e64715b7e9fce35651ede82b14"
+      },
+      {
+        "name": "numeric-Generate dome.png",
+        "bytes": 60248,
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "9e34e781f5aa6a522f4ef7b3e6373de31ba12b17a0929b5d41ed6d1494125faa"
+      },
+      {
+        "name": "numeric-Generate ground.png",
+        "bytes": 61205,
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "6e49e1c81417aae16002a40be80d19cb3f19a32e12c2e4423428f050eb7cba0e"
+      },
+      {
+        "name": "numeric-Level.png",
+        "bytes": 59614,
+        "pixels": [
+          608,
+          1280
+        ],
+        "sha256": "59cb71e7e7563f6c21ef29c738ffcd6ea399eeb391548814543a31ff45ee0ee1"
+      },
+      {
+        "name": "numeric-Raise.png",
+        "bytes": 52006,
+        "pixels": [
+          608,
+          1280
+        ],
+        "sha256": "11e1b38d24d150979cb82ecee472dd8dacf6a9c9a66bf1a6a7d2c69aa6957b78"
+      },
+      {
+        "name": "numeric-condition.png",
+        "bytes": 52785,
+        "pixels": [
+          608,
+          1280
+        ],
+        "sha256": "adefbce0ecab579de6ccda60f40c909142e65856e5575dec5a6125ef647433b9"
+      },
+      {
+        "name": "numeric-mixture.png",
+        "bytes": 56227,
+        "pixels": [
+          608,
+          1280
+        ],
+        "sha256": "6acedb0c8fb1c3ef8d9695d476a3b0b6d7313643db726477dab2d0d1dc60f044"
+      },
+      {
+        "name": "numeric-player-destination.png",
+        "bytes": 31854,
+        "pixels": [
+          608,
+          1280
+        ],
+        "sha256": "28910ad2304a81a667d16356d7112a95cca6aea55a5db9f8c9134a3156730060"
+      },
+      {
+        "name": "numeric-properties.png",
+        "bytes": 57574,
+        "pixels": [
+          608,
+          1280
+        ],
+        "sha256": "98bf033767f9bf57da341c8c76cfc09e7f1a9a395c3db31c535c8046e02a4cd6"
+      },
+      {
+        "name": "numeric-rotation.png",
+        "bytes": 35137,
+        "pixels": [
+          608,
+          1280
+        ],
+        "sha256": "eb1d7765138dd2c29234f3b4f178f94625ea3faf3f3643e0a063a4ecdd6f2a65"
+      },
+      {
+        "name": "numeric-selection.png",
+        "bytes": 35592,
+        "pixels": [
+          608,
+          1324
+        ],
+        "sha256": "9a653288be4182c3489a601675de1b2e14292c2e14fc66dd3a3188b6c83686ad"
+      },
+      {
+        "name": "numeric-separate-rotation.png",
+        "bytes": 24708,
+        "pixels": [
+          608,
+          1280
+        ],
+        "sha256": "c83986afa068b755c8ddcb0d2efdfb2178422c9a61d9a611379a72b55654e61c"
+      }
+    ],
+    "retention": "Temporary PNGs and the extracted failed xcresult are removed after preserving these compact facts; useful shared build cache remains."
+  },
+  "limits": [
+    "No visible application windows, physical pointer input, live hover delivery or spoken VoiceOver acceptance.",
+    "No Release, ASan, full matrix, world A writes, Java generation, dependency download or private build cache.",
+    "Deferred 0572 broad layout tests and InterfaceTests/testOperationFormsKeepCommandsFixedAndShowOnlyCurrentParameters were not resumed.",
+    "This block closes the numeric UX11-03 item; broader tool layout, Preview/Immediate live flicker and stored-light sampling remain separate."
+  ],
+  "storage_after": {
+    "free_bytes": 210124800000,
+    "build_bytes": 18525159424,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  }
+}

@@ -4,12 +4,16 @@ import SwiftUI
 package struct RotationValuesPanel: View {
     package let axes: [Int]
     package let values: (Int) -> Binding<Double>
+    package let detail: (Int) -> String
     package let reset: () -> Void
     package let finish: () -> Void
 
-    package init(axes: [Int], values: @escaping (Int) -> Binding<Double>, reset: @escaping () -> Void, finish: @escaping () -> Void) {
+    package init(
+        axes: [Int], values: @escaping (Int) -> Binding<Double>, detail: @escaping (Int) -> String, reset: @escaping () -> Void, finish: @escaping () -> Void
+    ) {
         self.axes = axes
         self.values = values
+        self.detail = detail
         self.reset = reset
         self.finish = finish
     }
@@ -21,9 +25,7 @@ package struct RotationValuesPanel: View {
                     .modifier(
                         PixelAngleFieldAppearance(
                             pitch: axis != 1, title: axis == 1 ? "Body facing · yaw" : "Head tilt · pitch",
-                            detail: axis == 1
-                                ? "Turn left or right around world Y. 0° faces south, 90° west, 180° north and −90° east. Press Return to finish the rotation."
-                                : "Look up or down around the object's local X axis. 0° is level, −90° looks straight up and 90° straight down.")
+                            detail: detail(axis))
                     )
                     .onSubmit(finish)
             }

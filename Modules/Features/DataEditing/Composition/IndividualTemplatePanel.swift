@@ -23,6 +23,7 @@ struct IndividualTemplatePanel: View {
                     VStack(spacing: 8) {
                         if showsQuantity, draft.value.kind == .item {
                             HStack(spacing: 8) {
+                                Text("Quantity").font(Appearance.note)
                                 IndividualQuantityField(draft: draft, individual: individual, session: session, editing: editing)
                                 IconActionButton(
                                     "checkmark", title: "Update quantity",

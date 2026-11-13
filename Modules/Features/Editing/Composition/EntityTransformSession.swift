@@ -253,6 +253,10 @@ enum EntityTransformMode: String, CaseIterable {
         }
     }
 
+    var facingDetail: String {
+        "Turn around world Y. A full turn is 360°. 0° faces south, 90° west, 180° north and −90° east. Return finishes one undoable turn."
+    }
+
     func headTiltDetail(in session: DocumentSession) -> String {
         guard let range = headPose(in: session)?.range else { return headTiltUnavailableReason(in: session) }
         return

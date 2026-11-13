@@ -28,7 +28,7 @@ struct TerrainBrushPanel: View {
                 if editing.brushModel.brushOperation == .level {
                     number(
                         "Target height", value: $editing[dynamicMember: \.brushModel.terrainTargetY],
-                        range: editing.height.minimum...editing.height.maximum - 1,
+                        range: editing.height.minimum...editing.height.maximum - 1, axis: 1,
                         detail: "World Y of the ground surface after Level. Brush size controls the horizontal area.")
                 } else {
                     number(
@@ -63,10 +63,11 @@ struct TerrainBrushPanel: View {
         }.disabled(editing.busy || editing.fileBusy || editing.preview != nil || editing.brushModel.strokeActive)
     }
 
-    private func number(_ title: String, value: Binding<Int>, range: ClosedRange<Int>, step: Int = 1, detail: String) -> some View {
+    private func number(_ title: String, value: Binding<Int>, range: ClosedRange<Int>, step: Int = 1, axis: Int? = nil, detail: String) -> some View {
         HStack(spacing: Appearance.grid * 2) {
             Text(title).font(Appearance.note).frame(width: 104, alignment: .leading)
-            PixelIntegerStepper(title, value: value, range: range, step: step, detail: detail)
+            PixelIntegerStepper(title, value: value, range: range, step: step, axis: axis, detail: detail)
+            Text("blocks").font(Appearance.note)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 }

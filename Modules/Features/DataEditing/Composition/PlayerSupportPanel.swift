@@ -77,23 +77,20 @@ struct PlayerSupportPanel: View {
                         markEntered()
                     }), values: dimensions, label: { $0.hasPrefix("minecraft:") ? ObjectNames.display($0) : $0 }
             ).hoverHint("Destination dimension\nChoose the dimension for this move. Apply move accepts the destination in the profile; Save player writes it.")
-            HStack(spacing: Appearance.grid) {
-                ForEach(0..<3, id: \.self) { axis in
-                    TextField(
-                        "",
-                        text: Binding(
-                            get: { coordinates[axis] },
-                            set: {
-                                coordinates[axis] = $0
-                                markEntered()
-                            })
-                    )
-                    .modifier(
-                        PixelTextFieldAppearance(
-                            axis: axis, title: "Destination",
-                            detail: "Set the player's destination in the selected dimension. Apply move accepts it in memory; Save player writes the profile."))
-                }
-            }
+            PositionTextFields(
+                title: "Destination",
+                values: { axis in
+                    Binding(
+                        get: { coordinates[axis] },
+                        set: {
+                            coordinates[axis] = $0
+                            markEntered()
+                        })
+                },
+                detail: { axis in
+                    NBTFieldRule.player([.key("Pos"), .index(axis)])!.hint
+                        + " blocks. Use a decimal point. Apply move accepts this destination in memory; Save player writes the profile."
+                })
             PixelActionGroup {
                 IconActionButton(
                     "camera", title: "Use camera",

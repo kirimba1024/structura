@@ -210,7 +210,9 @@ package struct InventoryGridPanel: View {
 
     private var otherSlot: some View {
         HStack(spacing: 4) {
+            Text("Slot").font(Appearance.note)
             TextField("−128…127", text: $slotNumber).modifier(PixelTextFieldAppearance()).frame(width: 88).onSubmit { selectSlotNumber() }
+                .accessibilityLabel("Slot number")
                 .hoverHint("Slot number · −128…127\nSelect a stored or empty slot, including custom inventory slots.")
             IconActionButton(
                 "scope", title: "Select slot", detail: "Select the entered slot number. Pending input remains with its current slot until validated.",

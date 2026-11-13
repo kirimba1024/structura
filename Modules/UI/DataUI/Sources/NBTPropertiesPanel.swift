@@ -59,15 +59,9 @@ package struct NBTPropertiesPanel: View {
                     }
                     if !positions.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
-                            HStack(spacing: Appearance.grid) {
-                                ForEach(positions) { property in
-                                    if case .index(let axis)? = property.path.last {
-                                        TextField("", text: binding(property)).modifier(
-                                            PixelTextFieldAppearance(
-                                                axis: axis, title: "Position", detail: property.id + "\nChanges remain in this object's fields until accepted.")
-                                        )
-                                    }
-                                }
+                            PositionTextFields(title: "Position", values: { binding(positions[$0]) }) { axis in
+                                let property = positions[axis]
+                                return property.numericHint + "\n" + property.id + "\nChanges remain in this object's fields until accepted."
                             }
                         }
                     }
@@ -115,11 +109,15 @@ package struct NBTPropertiesPanel: View {
                     ).frame(maxWidth: .infinity)
                 } else {
                     TextField("", text: binding(property)).modifier(PixelTextFieldAppearance()).accessibilityLabel(title(property))
+                        .accessibilityHint(property.numericHint)
+                    if let unit = property.unit { Text(unit).font(Appearance.note) }
                 }
             }
             if property.control == .toggle { Spacer(minLength: 0) }
         }.frame(minHeight: Appearance.controlHeight)
-            .hoverHint(title(property) + "\n" + property.id + "\nEdit this property in the current form. Changes remain pending until the form is accepted.")
+            .hoverHint(
+                title(property) + "\n" + property.id + (property.numericHint.isEmpty ? "" : "\n" + property.numericHint)
+                    + "\nEdit this property in the current form. Changes remain pending until the form is accepted.")
     }
 
     private func title(_ property: NBTProperty) -> String {

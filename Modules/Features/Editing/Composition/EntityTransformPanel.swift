@@ -31,7 +31,7 @@ struct EntityTransformPanel: View {
                             TextField("", value: angle(1), format: .number.precision(.fractionLength(0...2)))
                                 .modifier(
                                     PixelAngleFieldAppearance(
-                                        title: "Body facing · yaw", detail: "Set horizontal facing in degrees. Return finishes one undoable turn.")
+                                        title: "Body facing · yaw", detail: transform.facingDetail)
                                 )
                                 .onSubmit { finish() }
                         }
@@ -71,10 +71,14 @@ struct EntityTransformPanel: View {
                 } else {
                     HStack(spacing: 4) {
                         if transform.supportsFacing(in: session) {
-                            RotationValuesPanel(axes: [1], values: angle, reset: { reset(1) }, finish: { transform.finishGesture(in: session) })
+                            RotationValuesPanel(
+                                axes: [1], values: angle, detail: { _ in transform.facingDetail }, reset: { reset(1) },
+                                finish: { transform.finishGesture(in: session) })
                         }
                         if transform.supportsPitch(in: session) {
-                            RotationValuesPanel(axes: [0], values: angle, reset: { reset(0) }, finish: { transform.finishGesture(in: session) })
+                            RotationValuesPanel(
+                                axes: [0], values: angle, detail: { _ in transform.headTiltDetail(in: session) }, reset: { reset(0) },
+                                finish: { transform.finishGesture(in: session) })
                         }
                     }
                 }

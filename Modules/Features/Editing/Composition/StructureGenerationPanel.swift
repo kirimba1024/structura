@@ -52,17 +52,13 @@ struct StructureGenerationPanel: View {
     private var parameters: some View {
         @Bindable var generation = editing.generationModel
         return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 4) {
-                parameter("Rim", value: $generation.profile.rim, range: 0...12, detail: "Extra ground around the structure and dome seam, in blocks.")
-                parameter(
-                    "Clearance", value: $generation.profile.clearance, range: 1...12,
-                    detail: "Space around the protected volume and terrain blend distance, in blocks.")
-            }
+            parameter("Rim", value: $generation.profile.rim, range: 0...12, detail: "Extra ground around the structure and dome seam, in blocks.")
+            parameter(
+                "Clearance", value: $generation.profile.clearance, range: 1...12,
+                detail: "Space around the protected volume and terrain blend distance, in blocks.")
             if generation.selectedGenerator == .ground {
-                HStack(spacing: 4) {
-                    parameter("Depth", value: $generation.profile.depth, range: 4...96, detail: "Maximum tail depth below the lowest ground sample, in blocks.")
-                    parameter("Bulge", value: $generation.profile.bulge, range: 0...12, detail: "Rounded expansion below the island's upper rim, in blocks.")
-                }
+                parameter("Depth", value: $generation.profile.depth, range: 4...96, detail: "Maximum tail depth below the lowest ground sample, in blocks.")
+                parameter("Bulge", value: $generation.profile.bulge, range: 0...12, detail: "Rounded expansion below the island's upper rim, in blocks.")
                 parameter(
                     "Soil", value: $generation.profile.soil, range: 1...8,
                     detail: "Upper soil depth in blocks measured from the island surface. Lower slopes and the tail stay rocky.")
@@ -86,20 +82,19 @@ struct StructureGenerationPanel: View {
     private var glassParameters: some View {
         @Bindable var generation = editing.generationModel
         return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 4) {
-                parameter("Glass", value: $generation.profile.glassThickness, range: 1...2, detail: "Thickness of each glass shell, in blocks.")
-                parameter("Layers", value: $generation.profile.glassLayers, range: 1...2, detail: "One shell or two separate glass shells.")
-            }
+            parameter("Glass", value: $generation.profile.glassThickness, range: 1...2, detail: "Thickness of each glass shell, in blocks.")
+            parameter("Layers", value: $generation.profile.glassLayers, range: 1...2, unit: nil, detail: "One shell or two separate glass shells.")
             if generation.profile.glassLayers == 2 {
                 parameter("Gap", value: $generation.profile.glassGap, range: 1...4, detail: "Air gap between the glass shells, in blocks.")
             }
         }
     }
 
-    private func parameter(_ title: String, value: Binding<Int>, range: ClosedRange<Int>, detail: String) -> some View {
+    private func parameter(_ title: String, value: Binding<Int>, range: ClosedRange<Int>, unit: String? = "blocks", detail: String) -> some View {
         HStack(spacing: 4) {
-            Text(title).font(Appearance.note)
+            Text(title).font(Appearance.note).fixedSize()
             PixelIntegerField(title, value: value, range: range, detail: detail)
+            if let unit { Text(unit).font(Appearance.note).fixedSize() }
         }
     }
 }

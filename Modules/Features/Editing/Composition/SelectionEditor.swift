@@ -116,6 +116,7 @@ struct SelectionMaskPanel: View {
             HStack(spacing: 4) {
                 PixelPicker(title: "Affected blocks", selection: $editing[dynamicMember: \.selectionModel.shape], values: SelectionShape.allCases)
                 if editing.selectionModel.shape.usesThickness {
+                    Text("Layers").font(Appearance.note)
                     PixelIntegerStepper(
                         "Selection layers", value: $editing[dynamicMember: \.selectionModel.thickness], range: 1...16,
                         detail: "Number of layers used by this shape inside the A/B bounds."

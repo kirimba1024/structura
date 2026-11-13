@@ -4,6 +4,44 @@ import WorldModel
 import XCTest
 
 final class NBTPropertiesTests: XCTestCase {
+    func testNumericDescriptionsMatchTypedStorageAndCoordinateAcceptanceWithoutChangingSourceData() throws {
+        let root = try SNBT.decode(
+            "{Health:20f,Age:-1200,foodLevel:4s,XpLevel:9007199254740993L,BurnTime:100s,SpawnRange:4s,Pos:[-0.125d,1.25d,5d],Foreign:9223372036854775807L,Empty:[]}"
+        )
+        let original = try SNBT.encode(root)
+        let fields = NBTProperties.read(root)
+        func field(_ key: String) throws -> NBTProperty { try XCTUnwrap(fields.first { $0.path == [.key(key)] }) }
+        let health = try field("Health")
+        XCTAssertEqual(health.unit, "HP")
+        XCTAssertTrue(health.numericHint.contains("Minimum: 0."))
+        XCTAssertTrue(health.numericHint.contains("Finite number"))
+        let age = try field("Age")
+        XCTAssertEqual(age.unit, "ticks")
+        XCTAssertEqual(age.text, "-1200")
+        XCTAssertFalse(age.numericHint.contains("Minimum:"))
+        let food = try field("foodLevel")
+        XCTAssertEqual(food.unit, "points")
+        XCTAssertTrue(food.numericHint.contains("32,767"))
+        XCTAssertTrue(food.numericHint.contains("Allowed: 0…20."))
+        let level = try field("XpLevel")
+        XCTAssertEqual(level.text, "9007199254740993")
+        XCTAssertEqual(level.unit, "levels")
+        XCTAssertTrue(level.numericHint.contains("9,223,372,036,854,775,807"))
+        XCTAssertEqual(try field("BurnTime").unit, "ticks")
+        XCTAssertEqual(try field("SpawnRange").unit, "blocks")
+        let height = try XCTUnwrap(fields.first { $0.path == [.key("Pos"), .index(1)] })
+        XCTAssertEqual(height.unit, "blocks")
+        XCTAssertTrue(height.numericHint.contains("Allowed: -2048 ≤ value < 2048."))
+        XCTAssertNoThrow(try PlayerSupport.destination(x: "-0.125", y: "-2048", z: "5", dimension: "minecraft:overworld"))
+        XCTAssertThrowsError(try PlayerSupport.destination(x: "-0.125", y: "2048", z: "5", dimension: "minecraft:overworld"))
+        XCTAssertEqual(try SNBT.encode(root), original)
+        let changed = try NBTProperties.replacing(root, property: age, text: "-600")
+        XCTAssertEqual(changed["Age"], .int(-600))
+        XCTAssertEqual(changed["XpLevel"], .long(9_007_199_254_740_993))
+        XCTAssertEqual(changed["Foreign"], .long(Int64.max))
+        XCTAssertEqual(changed["Empty"], root["Empty"])
+    }
+
     func testBooleanPresentationAndEditsKeepTheStoredNumericType() throws {
         let values: [(NBT, NBT)] = [
             (.byte(1), .byte(0)), (.short(1), .short(0)), (.int(1), .int(0)), (.long(1), .long(0)), (.float(1), .float(0)), (.double(1), .double(0)),

@@ -13,6 +13,40 @@ import simd
 @testable import Shell
 
 @MainActor final class NativeEditorHistoryTests: XCTestCase {
+    func testNativeIntegerInputKeepsEveryDigitOfSignedSeedsAndRejectsFractionsAndOverflow() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let input = HeadlessHistoryInput(session: fixture.session)
+        defer { input.close() }
+        var value = 0
+        let panel = NSHostingView(
+            rootView: PixelIntegerField(
+                "Generation seed", value: Binding(get: { value }, set: { value = $0 }), range: Int.min...Int.max,
+                detail: "Repeat the exact signed seed."
+            )
+            .hoverHints())
+        panel.frame = .init(x: 20, y: 20, width: 304, height: 28)
+        input.root.addSubview(panel)
+        await input.settle()
+        let field = try XCTUnwrap(input.descendants(panel).compactMap { $0 as? NSTextField }.first { $0.isEditable })
+        for (text, expected) in [
+            ("9007199254740993", 9_007_199_254_740_993), (String(Int.max), Int.max), (String(Int.min), Int.min),
+            (String(Int.min + 1), Int.min + 1), ("9223372036854775808", Int.min + 1), ("1.5", Int.min + 1), ("42", 42),
+        ] {
+            XCTAssertTrue(input.window.makeFirstResponder(field))
+            await input.settle()
+            let editor = try XCTUnwrap(field.currentEditor() as? NSTextView)
+            editor.selectAll(nil)
+            try input.key(text, code: 0)
+            try input.key("\r", code: ViewportKey.enter)
+            await input.settle()
+            XCTAssertEqual(value, expected, text)
+        }
+        XCTAssertFalse(input.window.isVisible)
+        await fixture.session.shutdown()
+    }
+
     func testNativeDecimalCoordinateInputChecksBoundsAndKeepsItsFullPrecision() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

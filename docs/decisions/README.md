@@ -600,3 +600,4 @@
 | 0603 | [Один цикл Duplicate и состав новой цели](0603-one-duplicate-cycle-and-owned-transfer-contents.md) | принято; 35 Debug-сценариев. |
 | 0604 | [Координатные поля, пределы и видимые единицы](0604-bounded-coordinate-fields-and-visible-units.md) | принято; 18 Debug-сценариев. |
 | 0605 | [Каталог Paint перед изменяемыми параметрами](0605-paint-catalog-before-variable-controls.md) | — |
+| 0606 | [Назначение чисел и ограничения владельца](0606-numeric-purpose-and-owned-property-ranges.md) | принято; 24 Debug-сценария. |

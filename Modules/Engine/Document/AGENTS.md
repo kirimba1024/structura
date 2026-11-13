@@ -15,6 +15,7 @@ RegionEdit проверяет локальную совместимость ав
 SelectionRequest.dependencyBounds включает контейнер пассажира; чтение и поздняя публикация используют одну область зависимостей. EntityTransformPlan сохраняет владельца и связь с транспортом.
 readEntities использует общий EntityCapture без массива блоков; список и замена сохраняют shape/cells/thickness. PlacementPlan передаёт выбранный Move тому же EntityTransformPlan. Неизменный смысл счётчика истории готовится один раз в DocumentCommand.
 EntityTransformPlan запрашивает рост проверяемым уточнением; DocumentContext разрешает его только обычной структуре, мир сохраняет высоту и доступность. Группа использует те же правки, удаление не расширяет объём; extent и сущности принимаются одной историей.
+NBTProperty сообщает единицы и числовые ограничения по исходному NBT-типу и своим minimum/maximum; подсказка сохраняет исключённую верхнюю границу. Чтение этой метаинформации не изменяет значение или тип.
 
 Вход: WorldDocument, DocumentView, EditProposal; DocumentBacking/PreparedDocumentSave — порты.
 Исходники — [Sources](Sources); реализации портов принадлежат WorldFiles.

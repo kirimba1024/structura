@@ -113,26 +113,29 @@ package struct BlockConditionsPanel: View {
             }
             if let range = value.height {
                 HStack(spacing: Appearance.grid) {
+                    Text("From").font(Appearance.note)
                     PixelIntegerField(
-                        "Minimum Y",
+                        "Minimum height",
                         value: Binding(
                             get: { range.lowerBound },
                             set: { low in
                                 var next = value
                                 next.height = low...range.upperBound
                                 update(next)
-                            }), range: min(height.lowerBound, range.lowerBound)...range.upperBound,
+                            }), range: min(height.lowerBound, range.lowerBound)...range.upperBound, axis: 1,
                         detail: "Lowest destination block Y included in this condition.")
+                    Text("to").font(Appearance.note)
                     PixelIntegerField(
-                        "Maximum Y",
+                        "Maximum height",
                         value: Binding(
                             get: { range.upperBound },
                             set: { high in
                                 var next = value
                                 next.height = range.lowerBound...high
                                 update(next)
-                            }), range: range.lowerBound...max(height.upperBound, range.upperBound),
+                            }), range: range.lowerBound...max(height.upperBound, range.upperBound), axis: 1,
                         detail: "Highest destination block Y included in this condition.")
+                    Text("blocks").font(Appearance.note)
                 }
             }
             ForEach(value.properties.keys.sorted(), id: \.self) { key in
