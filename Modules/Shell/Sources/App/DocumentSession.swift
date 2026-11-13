@@ -625,7 +625,7 @@ struct TerrainRequestGate {
 
     func invalidateSceneInput() { sceneInputRevision &+= 1 }
 
-    func freezePointerInput() {
+    func freezePointerInput(preservingPreview: Bool = false) {
         instanceNavigation.cancel()
         cancelSceneGesture?()
         invalidateSceneInput()
@@ -638,7 +638,7 @@ struct TerrainRequestGate {
         clearHover()
         editing?.cancelStroke()
         editing?.placement.freezePlacement()
-        editing?.placement.freezeStamping()
+        editing?.placement.freezeStamping(preservingPreview: preservingPreview)
     }
 
     func sceneRay(_ value: BlockRay) -> BlockRay {
@@ -664,7 +664,7 @@ struct TerrainRequestGate {
         let previewGeneration = editing?.previewGeneration
         let restore = preservingPreview ? entityTransform.checkpoint(in: self) : nil
         pendingCameraTurn = nil
-        freezePointerInput()
+        freezePointerInput(preservingPreview: preservingPreview)
         if preservingPreview {
             restore?()
             if let previewState, editing?.previewGeneration != previewGeneration { editing?.restorePreviewHistory(previewState) }

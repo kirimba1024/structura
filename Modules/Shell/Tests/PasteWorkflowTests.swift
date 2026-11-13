@@ -25,7 +25,7 @@ import XCTest
         let source = BlockSelection(.zero, .zero)
         for copies in [0, 2] {
             editing.select(source)
-            session.copySelection(.stamp)
+            session.copySelection(.duplicate)
             await editing.waitForAction()
             XCTAssertTrue(editing.isStamping)
             for index in 0..<copies {
@@ -110,8 +110,9 @@ import XCTest
         XCTAssertNotNil(editing.paintClipboard)
         editing.copy(.duplicate)
         await editing.waitForAction()
-        XCTAssertNotNil(editing.preview?.placement)
-        XCTAssertFalse(editing.canPaintStructure)
+        XCTAssertNil(editing.preview)
+        XCTAssertTrue(editing.canPaintStructure)
+        XCTAssertEqual(editing.placement.stamp?.label, "Duplicate")
         editing.cancel()
         let after = await editing.document.snapshot().stateDigest
         let history = await editing.document.history()
@@ -446,7 +447,7 @@ import XCTest
         await editing.refreshStatus()
         editing.showVirtual(copied.value, name: "House", origin: fixture.source.lower)
         try editing.updatePasteOptions(PasteOptions(includeAir: false, copies: 5, step: SIMD3(4, 0, 0), filter: "gold_block"))
-        editing.copy(.stamp)
+        editing.copy(.duplicate)
         XCTAssertTrue(editing.isStamping)
         XCTAssertFalse(try XCTUnwrap(editing.placement.stamp).includeAir)
         editing.setApplyImmediately(true)

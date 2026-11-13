@@ -207,6 +207,7 @@ struct FullRouteActionRecord: Codable, Sendable {
         editing.select(area)
         editing.copy(intent)
         await editing.waitForAction()
+        if intent == .duplicate { editing.setPlacementCoordinate(.x, to: Double(area.lower.x)) }
         await editing.previewWork.wait()
         guard editing.preview?.placement?.clipboard.size == SIMD3(43, 22, 28) else { throw WorldError.invalid("The route transfer has no 43×22×28 preview") }
         let target = BlockSelection(area.lower + offset, area.upper + offset)

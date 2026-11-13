@@ -48,7 +48,7 @@ import WorldModel
         guard let session, !busy, !session.closing else { return }
         session.individual.cancel()
         for document in documents {
-            document.releaseInput()
+            document.releaseInput(preservingPreview: true)
             document.editing?.pauseBackgroundWork()
         }
         (session.workshop.activeEditor ?? session).sheet = .exit
@@ -104,7 +104,7 @@ import WorldModel
             phase = .finishing
             for target in targets {
                 target.session.cancelOpening()
-                target.session.releaseInput()
+                target.session.releaseInput(preservingPreview: true)
                 target.session.dialogs.cancel()
                 target.session.players.stopAcceptingSaves()
                 target.editing?.pauseBackgroundWork()
@@ -133,7 +133,7 @@ import WorldModel
         let targets = documents.map { SaveTarget(session: $0, editing: $0.editing) }
         for target in targets {
             target.session.cancelOpening()
-            target.session.releaseInput()
+            target.session.releaseInput(preservingPreview: true)
             target.editing?.pauseBackgroundWork()
         }
         phase = .saving

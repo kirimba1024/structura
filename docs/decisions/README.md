@@ -597,3 +597,4 @@
 | 0600 | [Природные материалы Terrain и устойчивое управление](0600-natural-terrain-and-stable-editing-controls.md) | — |
 | 0601 | [Объёмный контур мазка Paint и Erase](0601-volumetric-brush-stroke-outlines.md) | принято; 41 Debug-сценарий. |
 | 0602 | [Свежесть генерации следует потребляемым параметрам](0602-generation-freshness-follows-effective-inputs.md) | принято; 12 Debug-сценариев. |
+| 0603 | [Один цикл Duplicate и состав новой цели](0603-one-duplicate-cycle-and-owned-transfer-contents.md) | принято; 35 Debug-сценариев. |

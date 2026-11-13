@@ -84,7 +84,7 @@ import XCTest
     }
 
     func testImportDuplicateAndIsolatePinTheSameCopyAndKeepItsAnchorAfterRotation() async throws {
-        for entry in ["import", "duplicate", "isolate"] {
+        for entry in ["paste", "import", "duplicate", "isolate"] {
             let fixture = try EditorFeedbackFixture()
             defer { fixture.remove() }
             await fixture.open()
@@ -100,8 +100,12 @@ import XCTest
                 await editing.settleCurrentAction()
             } else {
                 editing.select(source)
-                if entry == "duplicate" {
-                    session.copySelection(.stamp)
+                if entry == "paste" {
+                    session.copySelection()
+                    await editing.waitForAction()
+                    session.pasteClipboard()
+                } else if entry == "duplicate" {
+                    session.copySelection(.duplicate)
                     await editing.waitForAction()
                 } else {
                     session.isolateSelection()
@@ -110,12 +114,13 @@ import XCTest
                 }
             }
             let anchor = editing.placementAnchor
+            let copied = try XCTUnwrap(editing.paintClipboard)
             await pin(fixture.ray(12.5), in: editing)
             XCTAssertTrue(session.canManipulateScene, entry)
             editing.transformAxis = .y
             editing.transform(mirror: false)
             await editing.blockTransform.waitUntilIdle()
-            let expectedAnchor = BlockTransform(axis: .y, mirror: false).point(anchor, size: value.size)
+            let expectedAnchor = BlockTransform(axis: .y, mirror: false).point(anchor, size: copied.size)
             XCTAssertEqual(editing.placementAnchor, expectedAnchor, entry)
             editing.apply()
             await editing.waitForAction()

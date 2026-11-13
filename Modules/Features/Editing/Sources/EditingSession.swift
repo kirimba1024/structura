@@ -14,7 +14,7 @@ import Voxel
 import WorldFiles
 import WorldModel
 
-package enum CopyIntent { case copy, move, duplicate, stamp }
+package enum CopyIntent { case copy, move, duplicate }
 
 @Observable @MainActor package final class EditingSession {
     package let selectionModel = EditingSelectionModel()
@@ -930,7 +930,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
 
     package func copy(_ intent: CopyIntent = .copy) {
         if let virtualStructure {
-            copyVirtualStructure(virtualStructure, intent: intent)
+            do { try copyVirtualStructure(virtualStructure, intent: intent) } catch { fail(error) }
             return
         }
         guard !busy, let selection, let request = selectionRequest else { return }
@@ -961,17 +961,14 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         }
     }
 
-    private func copyVirtualStructure(_ virtual: VirtualStructure, intent: CopyIntent) {
+    private func copyVirtualStructure(_ virtual: VirtualStructure, intent: CopyIntent) throws {
         let options = pasteOptions
         retainClipboard(virtual.value, origin: virtual.origin)
         switch intent {
         case .copy, .move:
             statusModel.message = "Virtual structure copied · choose a destination, then Paste or Duplicate"
         case .duplicate:
-            paste(stamping: false, followCursor: true, label: "Duplicate")
-        case .stamp:
-            pasteOptions = options
-            paste(stamping: true, followCursor: true, label: "Duplicate")
+            try preparePlacement(stamping: true, followCursor: true, options: options, label: "Duplicate")
         }
     }
 
@@ -995,15 +992,12 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
             let source = SelectionRequest(selection: request.selection, cells: sourceCells, entity: request.entity)
             let plan = PlacementPlan(
                 clipboard: value, origin: request.selection.lower, source: source,
-                blocks: request.entity == nil && placement.blocks, creatures: request.entity != nil || placement.creatures)
+                blocks: !value.isEntityOnly, creatures: true)
             replacePreview(.placement(plan), accepting: pendingNBTDraft)
             statusModel.message = "Move the preview, click to fix its position, then Apply"
         case .duplicate:
             placement.followsCursor = true
-            try preparePlacement(stamping: false, followCursor: true, options: PasteOptions(), defaultContents: true, label: "Duplicate")
-        case .stamp:
-            placement.followsCursor = true
-            try preparePlacement(stamping: true, followCursor: true, options: pasteOptions, defaultContents: false, label: "Duplicate")
+            try preparePlacement(stamping: true, followCursor: true, options: pasteOptions, label: "Duplicate")
         }
     }
 
@@ -1410,7 +1404,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         brushHoverWork.cancel()
         blockTransform.freeze()
         placement.freezePlacement()
-        placement.freezeStamping()
+        placement.freezeStamping(preservingPreview: true)
         selectionModel.information.cancel()
         selectionModel.picking.cancel()
         search.cancel()

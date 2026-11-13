@@ -74,7 +74,7 @@ import XCTest
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
         editing.select(BlockSelection(.init(x: 5, y: 1, z: 5), .init(x: 5, y: 1, z: 5)))
-        editing.copy(.stamp)
+        editing.copy(.duplicate)
         await editing.waitForAction()
         editing.brushModel.applyImmediately = true
         let started = expectation(description: "Preview worker held")

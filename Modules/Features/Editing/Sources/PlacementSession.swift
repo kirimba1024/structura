@@ -399,14 +399,17 @@ import WorldModel
         trackingContext = nil
     }
 
-    package func freezeStamping() {
-        pinnedCopy = false
+    package func freezeStamping(preservingPreview: Bool = false) {
+        let keepPreview = preservingPreview && structureStroke == nil
+        if !keepPreview { pinnedCopy = false }
         stamping.cancel()
         structureInput.cancel()
         structureSamples = BrushStrokeSamples()
         tracking.cancel()
-        hintPoint = nil
-        hint = nil
+        if !keepPreview {
+            hintPoint = nil
+            hint = nil
+        }
         resetCursor()
         lastOrigin = nil
         gestureView = nil

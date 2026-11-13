@@ -302,7 +302,7 @@ import XCTest
         let selected = BlockSelection(.zero, .init(x: 2, y: 0, z: 2))
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
         editing.select(entity)
-        session.copySelection(.stamp)
+        session.copySelection(.duplicate)
         XCTAssertEqual(session.editorMode, .paint)
         XCTAssertEqual(session.paletteTab, .entities)
         await editing.waitForAction()

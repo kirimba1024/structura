@@ -530,7 +530,7 @@ struct SelectionActions: View {
                 "plus.square.on.square", title: "Duplicate",
                 detail: "Use this selection as the Paint content. Click for one copy or drag for a stroke. Choose any resource or tool to continue editing.",
                 reason: editing.selectionCaptureUnavailable
-            ) { session.copySelection(.stamp) }
+            ) { session.copySelection(.duplicate) }
         case .paste:
             button(
                 "doc.on.clipboard", title: "Paste · ⌘V",

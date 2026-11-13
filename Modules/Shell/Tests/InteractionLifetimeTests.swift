@@ -105,7 +105,7 @@ import simd
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         editing.choose(.init(x: 5, y: 1, z: 5), extending: false)
-        editing.copy(.stamp)
+        editing.copy(.duplicate)
         await editing.waitForAction()
         let ray = BlockRay(origin: SIMD3(8.5, 7, 5.5), direction: SIMD3(0, -1, 0))
         editing.trackPlacement(ray)
@@ -131,6 +131,41 @@ import simd
         await session.shutdown()
     }
 
+    func testExitReviewKeepsAPinnedCopyAndApplyReturnsToTheSameBrush() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let bytes = try Data(contentsOf: fixture.file)
+        session.setApplyImmediately(false)
+        editing.select(BlockSelection(.init(x: 5, y: 1, z: 5), .init(x: 5, y: 1, z: 5)))
+        session.copySelection(.duplicate)
+        await editing.waitForAction()
+        let ray = fixture.ray(12.5)
+        XCTAssertTrue(editing.beginStructureStroke(ray))
+        editing.releaseStructureStroke(ray)
+        await editing.placement.waitForStamping()
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        let pinned = try XCTUnwrap(editing.preview?.placement, editing.previewDetail)
+        XCTAssertTrue(editing.placement.pinnedCopy)
+        session.exit.request()
+        XCTAssertTrue(editing.placement.pinnedCopy)
+        XCTAssertEqual(editing.preview?.placement?.origin, pinned.origin)
+        session.exit.continueEditing()
+        await editing.previewWork.wait()
+        XCTAssertTrue(editing.placement.pinnedCopy)
+        editing.apply()
+        await editing.waitForAction()
+        XCTAssertNil(editing.preview)
+        XCTAssertTrue(editing.canPaintStructure)
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.map(\.label), ["Duplicate"])
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        await session.shutdown()
+    }
+
     func testFailedSaveAndQuitKeepsTheGPUPreviewAndUndoAfterContinue() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -145,6 +180,7 @@ import simd
         let point = BlockPosition(x: 1, y: 1, z: 1)
         _ = try await editing.document.fill(BlockSelection(point, point), with: BlockState(name: "minecraft:gold_block", properties: [:]), id: UUID())
         await editing.refreshStatus()
+        let accepted = try XCTUnwrap(editing.statusModel.history.entries.first { editing.editHistory.worldCommand($0) != nil })
         editing.choose(.init(x: 5, y: 1, z: 5), extending: false)
         editing.blockTransform.move(.init(x: 8, y: 1, z: 5), in: editing)
         await editing.blockTransform.waitUntilIdle()
@@ -168,7 +204,7 @@ import simd
         await editing.previewWork.wait()
         let cancelled = try await pixels(session)
         XCTAssertTrue(cancelled != before, "Cancel must change the preview pixels")
-        editing.undo()
+        editing.restoreHistory(to: accepted.index - 1)
         await editing.waitForAction()
         let status = await editing.document.status()
         XCTAssertFalse(status.isDirty)
