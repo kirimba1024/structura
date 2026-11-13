@@ -1,0 +1,100 @@
+{
+  "status": "passed",
+  "decision": "docs/decisions/0602-generation-freshness-follows-effective-inputs.md",
+  "command": "test GenerationProfileTests GenerationFreshnessTests StructureGenerationTests/testDomeIgnoresGroundOnlySettingsAndValidatesInputs GenerationWorkflowTests",
+  "pid": 63564,
+  "started_utc": "20261113T082931.163953Z",
+  "source_sha256": "973e53d2894be7c51a81e43076283b61ad199063a25fe1d76a137d77931f9c46",
+  "sources_unchanged": true,
+  "seconds": 43.38,
+  "configuration": "Debug",
+  "passed_tests": 12,
+  "steps": [
+    {
+      "name": "package-tests",
+      "command": [
+        "swift",
+        "test",
+        "--jobs",
+        "2",
+        "--package-path",
+        "<PROJECT>/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "EditingTests\\.GenerationFreshnessTests|VoxelTests\\.GenerationProfileTests|VoxelTests\\.StructureGenerationTests/testDomeIgnoresGroundOnlySettingsAndValidatesInputs"
+      ],
+      "pid": 63578,
+      "seconds": 19.759,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 7,
+        "passedTests": 7,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "name": "tests",
+      "command": [
+        "xcodebuild",
+        "-jobs",
+        "2",
+        "-quiet",
+        "-project",
+        "<PROJECT>/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/derived/debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261113T082931.163953Z-b1dbd9/debug.xcresult",
+        "-only-testing:StructuraTests/GenerationWorkflowTests",
+        "test"
+      ],
+      "pid": 64133,
+      "seconds": 23.132,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 5,
+        "passedTests": 5,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    }
+  ],
+  "scope": [
+    "shared effective generation profile and active parameter bounds",
+    "Preview freshness, raw settings preserved in history and invalid profiles rejected",
+    "held Dome generation accepts changes to unused inputs without changing the source",
+    "Preview and Immediate, Cancel, Apply, Undo, Redo, Save and foreign NBT preservation",
+    "editor and batch generation use the same geometry"
+  ],
+  "limits": [
+    "No GUI layout acceptance or visible window.",
+    "No Release or ASan build; pure profile normalization and freshness checks retain existing operations and resource lifetime.",
+    "The broad 0572 layout checks remain deferred.",
+    "World A unchanged."
+  ],
+  "storage_after": {
+    "free_bytes": 210944000000,
+    "build_bytes": 18417434624,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "logs": [
+    "build/dev/runs/20261113T082931.163953Z-b1dbd9/package-tests.log",
+    "build/dev/runs/20261113T082931.163953Z-b1dbd9/tests.log"
+  ],
+  "result_bundle": "Successful xcresult removed by the runner after extracting summary."
+}

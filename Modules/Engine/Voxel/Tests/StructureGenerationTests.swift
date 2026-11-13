@@ -112,6 +112,9 @@ final class StructureGenerationTests: XCTestCase {
         XCTAssertEqual(first.patch.palette, next.patch.palette)
         XCTAssertEqual(first.patch.indices, next.patch.indices)
         changed.soil = 0
+        XCTAssertEqual(try changed.applicable(to: .dome), try profile.applicable(to: .dome))
+        XCTAssertThrowsError(try changed.applicable(to: .ground))
+        changed.depth = 0
         XCTAssertThrowsError(try changed.applicable(to: .dome))
     }
 

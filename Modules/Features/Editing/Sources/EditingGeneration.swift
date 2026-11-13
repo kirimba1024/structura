@@ -28,7 +28,12 @@ import WorldModel
 
     package init() {}
 
-    package var isCurrent: Bool { generator == selectedGenerator && preparedProfile == profile && preparedSeed == seed }
+    package var isCurrent: Bool {
+        guard generator == selectedGenerator, preparedSeed == seed, let preparedProfile,
+            let prepared = try? preparedProfile.applicable(to: selectedGenerator), let requested = try? profile.applicable(to: selectedGenerator)
+        else { return false }
+        return prepared == requested
+    }
 
     var snapshot: Snapshot? {
         guard let generator, let previewID, let profile = preparedProfile, let seed = preparedSeed else { return nil }
@@ -105,9 +110,10 @@ extension EditingSession {
             else { throw CancellationError() }
             return result
         } receive: { [self] result in
-            guard selectionModel.targetVersion == targetVersion, selectionRequest == request, virtualStructure == nil, profile == generationModel.profile,
+            guard selectionModel.targetVersion == targetVersion, selectionRequest == request, virtualStructure == nil,
                 seed == generationModel.seed, generator == generationModel.selectedGenerator,
-                preview == nil || hasGenerationPreview
+                preview == nil || hasGenerationPreview,
+                try profile.applicable(to: generator) == generationModel.profile.applicable(to: generator)
             else { throw CancellationError() }
             let proposal = EditProposal.edit(result.edit(at: request.selection.lower), label: generator.rawValue)
             guard submit(proposal, immediately: false) else { return }

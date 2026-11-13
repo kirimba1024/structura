@@ -25,7 +25,7 @@ BlockPattern.Entry сохраняет выбор автоматической в
 
 BrushStroke сохраняет первую принятую точку и последнюю; Terrain использует первую как слой всего жеста. BrushStrokeOutline различает поверхность Terrain и объём Paint/Erase, хранит признак удаления; общие рёбра — BrushFootprint, большой след ограничен явными bounds.
 BlockConditionSet и BlockMixture — чистые значения простых форм над прежним BlockExpression. Непредставимые условия возвращают nil; общие ограничения альтернатив распределяются без нового синтаксиса и изменения смысла.
-GenerationProfile.applicable(to:) исключает параметры Ground из Dome для GUI/batch. GroundSeparation различает копию с omitted и правку с air; Morphology не требует fill для Shrink.
+GenerationProfile.applicable(to:) сначала исключает Ground из Dome и gap одного слоя, затем проверяет потребляемый профиль для GUI/batch. Исходные параметры сохраняются. GroundSeparation различает копию с omitted и правку с air; Morphology не требует fill для Shrink.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Voxel`; тесты — `./dev test Voxel`.

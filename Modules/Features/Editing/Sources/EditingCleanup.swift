@@ -22,7 +22,7 @@ extension EditingSession {
                     return
                 }
                 self.acceptTarget(result.value, target: target, label: "Remove foliage")
-                self.statusModel.message = "Remove foliage · \(result.removed) blocks · \(result.protected) protected · Apply or Cancel"
+                self.statusModel.message = "Remove foliage · \(result.removed) blocks · \(result.protected) protected"
             }
         }
     }
@@ -49,7 +49,7 @@ extension EditingSession {
                     return
                 }
                 self.acceptTarget(result.value, target: target, label: label)
-                self.statusModel.message = "\(label) · \(result.changed) blocks · \(result.protected) protected · Apply or Cancel"
+                self.statusModel.message = "\(label) · \(result.changed) blocks · \(result.protected) protected"
             }
         }
     }

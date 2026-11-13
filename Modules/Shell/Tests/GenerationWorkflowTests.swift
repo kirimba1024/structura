@@ -14,6 +14,42 @@ import XCTest
 @testable import Shell
 
 @MainActor final class GenerationWorkflowTests: XCTestCase {
+    func testDomePreparedBeforeAnUnusedSettingChangeRemainsApplicableWithoutChangingTheSource() async throws {
+        let fixture = try fixture()
+        defer { try? FileManager.default.removeItem(at: fixture.folder) }
+        let editing = try await editor(fixture.source)
+        editing.select(fixture.source.bounds)
+        await editing.waitForSelection()
+        let held = expectation(description: "Generation file worker held")
+        let gate = DispatchSemaphore(value: 0)
+        defer { gate.signal() }
+        let blocker = Task {
+            try await editing.files.run {
+                held.fulfill()
+                gate.wait()
+            }
+        }
+        await fulfillment(of: [held], timeout: 3)
+        editing.generateStructure(.dome)
+        editing.generationModel.profile.bulge = .min
+        editing.generationModel.profile.soil = .max
+        editing.generationModel.profile.glassGap = .min
+        gate.signal()
+        _ = try await blocker.value
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        XCTAssertTrue(editing.hasGenerationPreview, editing.statusModel.message)
+        XCTAssertTrue(editing.generationModel.isCurrent)
+        XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
+        XCTAssertEqual(editing.generationModel.profile.bulge, .min)
+        XCTAssertEqual(editing.generationModel.profile.soil, .max)
+        XCTAssertEqual(editing.generationModel.profile.glassGap, .min)
+        XCTAssertFalse(editing.hasUnsavedChanges)
+        XCTAssertEqual(try Data(contentsOf: fixture.source.file), fixture.bytes)
+        editing.cancel()
+        await editing.finish()
+    }
+
     func testPreviewVariationCancelApplyUndoRedoAndSaveKeepTheSourceAndForeignNBT() async throws {
         let fixture = try fixture()
         defer { try? FileManager.default.removeItem(at: fixture.folder) }
