@@ -33,7 +33,7 @@
 2. **Запись и игровая семантика — остатки:** непокрытые случаи роста и версии вне 1.21.1. [0589](decisions/0589-native-bone-meal-through-saved-plants.md)/[0590](decisions/0590-native-bone-meal-plant-and-tree-families.md): 54 случая bone meal через диспенсеры; применение игроком, остальные варианты и кораллы открыты. [0585](decisions/0585-native-trees-and-ecosystem-growth.md): 20 случаев деревьев/распространения/созревания; [0582](decisions/0582-column-fruit-growth-and-explicit-limits.md): 10 случаев роста и пять остановленных состояний. Снятие опор 19 видов и рост восьми культур в темноте проверены после Undo/Redo и Save/reopen — [11.11](../measurements/reliability-semantics-maps-final-2026-11-11.json). Пары, культуры и жидкости — [0530](decisions/0530-paired-plant-supports-and-native-growth.md), [границы](debt.md#owner-work).
 3. **Качество:** [кандидаты читаемости](debt.md#queue-readability), [оставшаяся уборка](debt.md#queue-maintenance).
    Сохранять пересечения внутри одного блока; Claude-1 требует отдельного продуктового решения.
-4. **R7/S4 — остатки измерений:** live input-to-present, общий пик памяти и энергия. Зависимости вне viewport, повторное использование неизменных массивов и [передача локальных тайлов до GPU](decisions/0531-versioned-map-tiles-through-gpu.md) проверены в [блоке 11.11](../measurements/reliability-semantics-maps-final-2026-11-11.json).
+4. **R7/S4:** [аудит ремешинга и Preview](research/2026-11-13-remeshing-preview-audit.md); live input-to-present, пик памяти и энергия. Зависимости вне viewport, повторное использование неизменных массивов и [передача локальных тайлов до GPU](decisions/0531-versioned-map-tiles-through-gpu.md) проверены в [блоке 11.11](../measurements/reliability-semantics-maps-final-2026-11-11.json).
    Depth/known/клик сохранены; live input-to-present, общий пик памяти и энергия остаются отдельными измерениями.
 5. **Работы владельцев:** [UI24/UI25, UX21–23, мир A, данные, ресурсы и прочие admin-пункты](debt.md#owner-work).
    [G6/G9 и остаток G7](research/2026-10-28-claude-followup.md#ownership-findings) — кандидаты, не новая принятая функциональность.
@@ -50,7 +50,7 @@
 11. **UX04 — остатки:** [неизвестное покрытие проекций и диагностика чтения](research/2026-11-04-claude-digest.md#порядок).
     **LOG04; ICE04/FPS04-2:** [лёд и 30–60 FPS](research/2026-11-04-claude-ice-blend-fps.md), живые 120 FPS и высотный GPU-сценарий. ITEM04/ANIM04 ведутся в пункте анимаций.
 
-[0605](decisions/0605-paint-catalog-before-variable-controls.md) — каталог Paint. [0606](decisions/0606-numeric-purpose-and-owned-property-ranges.md) — числовые формы; принято 24 сценария.
+[0606](decisions/0606-numeric-purpose-and-owned-property-ranges.md) — числовые формы; принято 24 сценария.
 
 ## Сопровождение и условия принятия
 
