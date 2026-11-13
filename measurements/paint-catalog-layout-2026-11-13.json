@@ -1,0 +1,187 @@
+{
+  "status": "passed",
+  "decision": "docs/decisions/0605-paint-catalog-before-variable-controls.md",
+  "configuration": "Debug",
+  "passed_unique_scenarios": 15,
+  "source_sha256": "68d867661c5b57a9bc0dfaa271099922de4b7f0c71e0a2785ddf7cddab9f9f5b",
+  "runs": [
+    {
+      "run": "20261113T121728.342642Z-78b0b2",
+      "command": "test CompactPaintContextTests PalettePlacementTests PaintContentWorkflowTests ResourceCatalogBrowsingTests/testViewportResizingPreservesTheVisibleAnchorAndDoesNotRebuildTheFilter ResourceBrowserKeyboardTests/testSearchKeepsTextArrowsAndReturnChoosesTheFocusedResource ResourceBrowserKeyboardTests/testEscapeClosesThePickerAndTheEmbeddedCatalogLeavesEscapeToItsParent",
+      "pid": 75761,
+      "test_pid": 75776,
+      "source_sha256": "1f2bae8d777725460998e76e33eabceea3e9a437f86a69a4d3ab6a9a094b8f9a",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 78.244,
+      "tests": {
+        "totalTestCount": 12,
+        "passedTests": 12,
+        "failedTests": 0,
+        "skippedTests": 0
+      },
+      "accepted_unique_scenarios": 7,
+      "log": "build/dev/runs/20261113T121728.342642Z-78b0b2/tests.log"
+    },
+    {
+      "run": "20261113T122521.831876Z-5cfad5",
+      "command": "test CompactPaintContextTests ResourceCatalogBrowsingTests ResourceBrowserKeyboardTests/testSearchKeepsTextArrowsAndReturnChoosesTheFocusedResource ResourceBrowserKeyboardTests/testEscapeClosesThePickerAndTheEmbeddedCatalogLeavesEscapeToItsParent",
+      "pid": 76149,
+      "test_pid": 76159,
+      "source_sha256": "a86b7542d25ef9cf3842f9db72dfed03141d826f6323c8c0e81674a06faafa46",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 54.262,
+      "tests": {
+        "totalTestCount": 8,
+        "passedTests": 8,
+        "failedTests": 0,
+        "skippedTests": 0
+      },
+      "accepted_unique_scenarios": 6,
+      "log": "build/dev/runs/20261113T122521.831876Z-5cfad5/tests.log"
+    },
+    {
+      "run": "20261113T123227.803914Z-fe35cd",
+      "command": "test CompactPaintContextTests",
+      "pid": 76412,
+      "test_pid": 76422,
+      "source_sha256": "425e7f293ef4678db899fdcf5f3bc149748c7a94dd3637c96ae823d52cf8a92b",
+      "sources_unchanged": true,
+      "status": "failed",
+      "seconds": 27.975,
+      "tests": {
+        "totalTestCount": 2,
+        "passedTests": 1,
+        "failedTests": 1,
+        "skippedTests": 0
+      },
+      "accepted_unique_scenarios": 1,
+      "log": "build/dev/runs/20261113T123227.803914Z-fe35cd/tests.log"
+    },
+    {
+      "run": "20261113T123858.308551Z-da7fb4",
+      "command": "test CompactPaintContextTests/testCatalogKeepsItsStartWhenContentChangesWithoutOpeningSelectionOrNumericFields",
+      "pid": 76557,
+      "test_pid": 76567,
+      "source_sha256": "68d867661c5b57a9bc0dfaa271099922de4b7f0c71e0a2785ddf7cddab9f9f5b",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 14.63,
+      "tests": {
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0
+      },
+      "accepted_unique_scenarios": 1,
+      "log": "build/dev/runs/20261113T123858.308551Z-da7fb4/tests.log"
+    }
+  ],
+  "accepted_scope": {
+    "first_run": [
+      "PalettePlacementTests: 4",
+      "PaintContentWorkflowTests: 3"
+    ],
+    "layout_correction": [
+      "ResourceCatalogBrowsingTests: 4",
+      "ResourceBrowserKeyboardTests: 2"
+    ],
+    "selection_host": [
+      "CompactPaintContextTests/testShapeSettingsAndConditionsChangeOnlyTheSpaceBelowTheCatalog"
+    ],
+    "final": [
+      "CompactPaintContextTests/testCatalogKeepsItsStartWhenContentChangesWithoutOpeningSelectionOrNumericFields"
+    ]
+  },
+  "source_changes_between_runs": [
+    [
+      "Modules/Shell/Sources/App/PaintWorkspace.swift",
+      "Modules/Shell/Tests/CompactPaintContextTests.swift",
+      "Modules/UI/DataUI/AGENTS.md",
+      "Modules/UI/DataUI/Sources/ResourceBrowser.swift",
+      "Modules/UI/DataUI/Sources/ResourceBrowserGeometry.swift"
+    ],
+    [
+      "Modules/Shell/Sources/App/WorkspaceInspector.swift",
+      "Modules/Shell/Tests/CompactPaintContextTests.swift"
+    ],
+    [
+      "Modules/Shell/Tests/CompactPaintContextTests.swift"
+    ]
+  ],
+  "repeat_reasons": [
+    "Visual inspection found a partial unused row below a full catalog page. DataUI now owns row geometry and Paint uses whole rows. Eight affected UI/catalog scenarios were repeated.",
+    "Completion review found that preserved Select controls could precede Paint. The host now chooses the complete Paint form before Selection controls. The two Paint scenarios were repeated.",
+    "The retained-selection test initially used the document-level tool choice, which deliberately clears selection. The setup now uses Editing.choosePointerTool(.paint, keepingSelection: true), the policy used in Isolate. Only that test changed and repeated."
+  ],
+  "observations": [
+    "At 1040x650, Blocks, Items, Creatures, World effects and a structure copy keep catalog/search coordinates. Each type preserves its query.",
+    "All five brush shapes preserve the primary fields; Cylinder axis/height fit. Mixture/conditions do not move those fields.",
+    "The last card of a full page ends one 8-pt panel padding above the catalog bottom.",
+    "Resizing to 1600x1000 adds whole rows and preserves the first card and its offset.",
+    "Paint with a retained selected entity starts at the catalog and does not prepend Selection XYZ.",
+    "Document edit history and source fixture bytes remain unchanged during catalog navigation and configuration.",
+    "Offscreen snapshots of blocks, items, effects, Cylinder and conditions were inspected; the redundant blank strip was removed."
+  ],
+  "snapshots": [
+    {
+      "name": "paint-Blocks.png",
+      "bytes": 68886,
+      "width": 640,
+      "height": 712,
+      "sha256": "27e181dc0caff0d42ceb66a4cd2bcba18536fb7d8bb114af6ef41c566cc41b4f",
+      "retained": false
+    },
+    {
+      "name": "paint-Creatures.png",
+      "bytes": 37485,
+      "width": 640,
+      "height": 584,
+      "sha256": "ca24b090b7ca0135499754ba65c0995858267b03ba7c03e0b8b455a02a6f284f",
+      "retained": false
+    },
+    {
+      "name": "paint-Items.png",
+      "bytes": 45780,
+      "width": 640,
+      "height": 584,
+      "sha256": "be6cb0358fe9a1e6f2e42fa0202ff8b4ba6c5480ba82f00fb583562c2b160929",
+      "retained": false
+    },
+    {
+      "name": "paint-World effects.png",
+      "bytes": 39544,
+      "width": 640,
+      "height": 584,
+      "sha256": "7a53930493002ebc49c3e6731e68f03fc544745bc665a76c90d5519ea8360197",
+      "retained": false
+    },
+    {
+      "name": "paint-conditions.png",
+      "bytes": 104811,
+      "width": 640,
+      "height": 1066,
+      "sha256": "eae588488e9b8ada9df51d7cdcca1174e03a0cb1d4a6c21ec4b5c491d863dabe",
+      "retained": false
+    },
+    {
+      "name": "paint-cylinder.png",
+      "bytes": 74787,
+      "width": 640,
+      "height": 776,
+      "sha256": "7657c2db7ee4e88e16dd16ea9ed59131aa96dda6dcfaa0e73b7e6fd9b36f9fec",
+      "retained": false
+    }
+  ],
+  "limits": [
+    "Offscreen AppKit windows only; no physical mouse or WindowServer acceptance.",
+    "No Release, ASan or full matrix. Deferred 0572 broad layouts were not run.",
+    "Seven placement/workflow scenarios were retained from the first run because their preparation, placement, history and save sources did not change. Six standalone browser scenarios were retained after the final host-only change."
+  ],
+  "artifacts": {
+    "successful_result_bundles": "removed by dev runner",
+    "failed_result_bundle": "build/dev/runs/20261113T123227.803914Z-fe35cd/debug.xcresult: removed after extracting the setup failure",
+    "snapshots": "temporary PNGs removed after inspection; hashes and sizes retained"
+  }
+}

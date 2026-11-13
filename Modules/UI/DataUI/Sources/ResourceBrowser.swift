@@ -29,7 +29,8 @@ package struct ResourceBrowser: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var searching: Bool
     @Environment(\.dismiss) private var dismiss
-    private var cellWidth: CGFloat { showsNames ? 72 : 48 }
+    private var geometry: ResourceBrowserGeometry { ResourceBrowserGeometry(showsNames: showsNames) }
+    private var cellWidth: CGFloat { geometry.cellWidth }
     private var columns: [GridItem] {
         [GridItem(.adaptive(minimum: cellWidth, maximum: cellWidth), spacing: 4)]
     }
@@ -122,7 +123,7 @@ package struct ResourceBrowser: View {
                 Color.clear.onChange(of: geometry.size, initial: true) { _, size in
                     guard !embedded || maximumContentHeight != nil else { return }
                     let height = maximumContentHeight ?? max(1, popupHeight - size.height - 24 - 8)
-                    browser.resizePage(to: capacity(for: CGSize(width: size.width, height: height)))
+                    browser.resizePage(to: self.geometry.capacity(for: CGSize(width: size.width, height: height)))
                 }
             }
         }
@@ -146,10 +147,10 @@ package struct ResourceBrowser: View {
                                 problem: preview.identifier == entry.identifier ? preview.problem : nil
                             )
                             .frame(width: usesModels ? 44 : 32, height: usesModels ? 44 : 32)
-                            .frame(width: cellWidth, height: 48)
+                            .frame(width: cellWidth, height: geometry.thumbnailHeight)
                             if showsNames {
                                 Text(entry.name).font(Appearance.note).lineLimit(2).multilineTextAlignment(.center)
-                                    .frame(width: cellWidth - 8, height: 32, alignment: .top).padding(.horizontal, 4)
+                                    .frame(width: cellWidth - 8, height: geometry.nameHeight, alignment: .top).padding(.horizontal, 4)
                             }
                         }.frame(width: cellWidth)
                             .background(entry.identifier == selected ? Appearance.highlight : Appearance.input)
@@ -218,17 +219,9 @@ package struct ResourceBrowser: View {
     private var viewport: some View {
         GeometryReader { geometry in
             Color.clear.onChange(of: geometry.size, initial: true) { _, size in
-                browser.resizePage(to: capacity(for: size))
+                browser.resizePage(to: self.geometry.capacity(for: size))
             }
         }
-    }
-
-    private func capacity(for size: CGSize) -> Int {
-        guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else { return ResourceCatalogPage.size }
-        let limit = CGFloat(ResourceCatalogPage.maximumSize)
-        let columns = max(1, Int(min(limit, (size.width + 4) / (cellWidth + 4))))
-        let rows = max(1, Int(min(limit, floor((size.height + 4) / (showsNames ? 84 : 52)))))
-        return min(ResourceCatalogPage.maximumSize, columns * rows)
     }
 
     private func select(_ entry: CatalogChoice) {

@@ -12,6 +12,7 @@ ResourceBrowser хранит выбор карточки отдельно от n
 WikiArticleCard/WikiRecipeView получают проверенные Assets-значения и действия; адрес/история принадлежат Shell, чтение — Assets.
 Каноны: [UI](../../../docs/ui.md).
 BlockConditionsPanel и BlockMixturePanel получают независимые Binding операции; простая форма использует прежние выражения Voxel, непредставимый или неверный текст сохраняется. BlockStateFields меняет только явно выбранное свойство. ResourceBrowser удерживает точный offset первой карточки при смене размера страницы.
+ResourceBrowserGeometry задаёт размеры карточек, ёмкость страницы и высоту целых рядов; Paint использует тот же расчёт для устойчивой компактной сетки.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map DataUI`; тесты — `./dev test ResourceBrowserWorkflowTests ResourceSearchTests DataEditing InterfaceTests`.

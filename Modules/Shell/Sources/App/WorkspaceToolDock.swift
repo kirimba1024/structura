@@ -1,5 +1,3 @@
-import DataUI
-import Document
 import Editing
 import PixelUI
 import SwiftUI
@@ -141,7 +139,9 @@ struct WorkspaceToolDock: View {
             let panelY = top
             let panelAvailable = max(80, geometry.size.height - panelY - 8)
             let fillsHeight = session.toolWorkspace == .history || session.dataEditor?.tab.fitsContent == false
-            let panelHeight = fillsHeight ? panelAvailable : min(440, sceneTool && session.selectedPointerTool == .select ? panelAvailable : available)
+            let panelHeight =
+                fillsHeight || sceneTool && session.paintCatalogShown
+                ? panelAvailable : min(440, sceneTool && session.selectedPointerTool == .select ? panelAvailable : available)
             ZStack(alignment: .topLeading) {
                 ContentSizedScrollView(maximumHeight: available) { rail }
                     .scrollIndicators(.hidden).frame(width: Self.railWidth)
@@ -207,34 +207,6 @@ struct WorkspaceToolDock: View {
         }.buttonStyle(PixelButtonStyle(expands: true))
     }
 
-    @ViewBuilder private var sceneCommands: some View {
-        if session.canOrbitScene, !externalModel, session.paintCatalogShown, session.paletteTab == .blocks,
-            !editing.isStamping, editing.preview?.isPlacement != true
-        {
-            HStack(spacing: Appearance.grid) {
-                if editing.materialModel.mixture.isEmpty {
-                    let identifier = editing.materialModel.blockIdentifier
-                    ResourceIcon(identifier, kind: "block", materials: editing.exportMaterials, side: Appearance.controlHeight)
-                    Text(ObjectNames.display(identifier.components(separatedBy: "[")[0])).font(Appearance.note).lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading).hoverHint("Paint material\n" + identifier)
-                } else {
-                    ActionIcon("square.grid.3x3.fill").frame(width: Appearance.controlHeight, height: Appearance.controlHeight)
-                    Text("Material mixture").font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-                        .hoverHint("Paint material mixture\n" + editing.materialModel.mixture)
-                }
-                if !editing.materialModel.filterExpression.isEmpty {
-                    IconActionButton(
-                        "xmark", title: "Clear Paint conditions",
-                        detail: "Current condition: " + editing.materialModel.filterExpression + "\nClick to allow every destination block.", selected: true,
-                        disabledReason: editing.busy || editing.preview != nil || editing.brushModel.strokeActive ? "Finish the current edit first" : nil
-                    ) { editing.materialModel.filterExpression = "" }
-                }
-            }
-            .frame(maxWidth: .infinity).padding(.horizontal, Appearance.panelPadding).padding(.top, Appearance.panelPadding)
-            .workspaceToolFrame("overlay.context.commands")
-        }
-    }
-
     private var closeButton: some View {
         IconActionButton(
             "xmark", title: "Close " + title.lowercased() + " controls",
@@ -246,10 +218,8 @@ struct WorkspaceToolDock: View {
 
     @ViewBuilder private func panel(height: CGFloat) -> some View {
         if sceneTool {
-            VStack(alignment: .leading, spacing: 0) {
-                sceneCommands
-                panelContents(height: max(44, height - (frames["overlay.context.commands"]?.height ?? 0)))
-            }.environment(\.pixelOverlayControls, true).environment(\.workspaceToolFrameScope, "overlay.context.")
+            panelContents(height: height)
+                .environment(\.pixelOverlayControls, true).environment(\.workspaceToolFrameScope, "overlay.context.")
         } else {
             VStack(spacing: 0) {
                 HStack(spacing: 4) {

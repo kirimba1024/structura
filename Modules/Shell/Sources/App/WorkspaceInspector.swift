@@ -57,6 +57,8 @@ struct WorkspaceInspector: View {
             }
             if session.editorMode == .jigsaw {
                 JigsawPanel(session: session).frame(maxHeight: .infinity)
+            } else if session.paintCatalogShown {
+                PaintWorkspace(session: session, editing: editing, height: height)
             } else {
                 if editing.selectionModel.region != nil || session.canOrbitScene && !externalModel && !toolRailActive
                     || !toolRailActive && hasEquipment
@@ -80,9 +82,7 @@ struct WorkspaceInspector: View {
                     SelectionTransformHeader(editing: editing, session: session)
                         .padding(.horizontal, Appearance.panelPadding).padding(.vertical, 4)
                 }
-                if session.paintCatalogShown {
-                    paintPanel
-                } else if session.editorMode == .terrain {
+                if session.editorMode == .terrain {
                     terrainPanel
                 } else if compactPlacement {
                     placementPanel
@@ -98,7 +98,7 @@ struct WorkspaceInspector: View {
                 }
             }
 
-        }.frame(width: Appearance.panelWidth).frame(height: compactPlacement || compactSelection ? nil : height)
+        }.frame(width: Appearance.panelWidth).frame(height: compactPlacement || compactSelection || session.paintCatalogShown ? nil : height)
             .frame(maxHeight: height).clipped()
             .background(overlayControls ? Color.clear : Appearance.paper)
             .overlay(alignment: .trailing) { if !overlayControls { Rectangle().fill(Appearance.muted).frame(width: 1) } }
@@ -296,79 +296,6 @@ struct WorkspaceInspector: View {
                 session.editSelectedPlayer(tab: .inventory)
             }
         }
-    }
-
-    private var paintPanel: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if freshPlacement || editing.isStamping {
-                placementPanel
-            } else {
-                HStack(spacing: 4) {
-                    if session.paletteTab == .blocks {
-                        PixelPicker(
-                            title: "Paint operation", selection: $editing[dynamicMember: \.brushModel.placeBlocks], values: [true, false],
-                            label: { $0 ? "Place" : "Replace" }
-                        ).fixedSize().hoverHint(
-                            editing.brushModel.placeBlocks
-                                ? "Place blocks\nAdd blocks against the pointed face, building outward from the existing surface."
-                                : "Replace blocks\nChange the blocks under the pointer without adding a layer in front of the surface."
-                        )
-                        Text("Size").font(Appearance.note)
-                        PixelIntegerStepper(
-                            "Brush size", value: $editing[dynamicMember: \.brushModel.brushWidth], range: 1...33, step: 2,
-                            detail: "Width in blocks: 1, 3, 5…33. 1 changes one block; even widths round up to keep the brush centered."
-                        ).frame(width: 96)
-                        Text("blocks").font(Appearance.note)
-                    }
-                    IconActionButton(
-                        "slider.horizontal.3", title: "Paint material and conditions",
-                        detail: "Show or hide the mixture, block properties, build plane and destination conditions below the catalog.",
-                        selected: session.inspectorBrushSettingsShown
-                    ) {
-                        session.inspectorBrushSettingsShown.toggle()
-                    }
-                    .disabled(session.paletteTab != .blocks)
-                }.frame(maxWidth: .infinity, alignment: .leading).frame(height: Appearance.controlHeight).padding(.horizontal, Appearance.panelPadding)
-                    .padding(.top, toolRailActive ? 0 : Appearance.panelPadding)
-                    .disabled(editing.busy || editing.preview != nil || editing.brushModel.strokeActive)
-                if session.paletteTab == .blocks {
-                    PointerTools(editing: editing, session: session).brushGeometry.padding(.horizontal, Appearance.panelPadding)
-                }
-            }
-            ScenePalette(session: session, embedded: true).frame(maxWidth: .infinity, maxHeight: .infinity)
-                .workspaceToolFrame(overlayControls ? "overlay.context.catalog" : nil).environment(\.workspaceToolFrameScope, nil)
-            if session.inspectorBrushSettingsShown, session.paletteTab == .blocks, !freshPlacement, !editing.isStamping {
-                Rectangle().fill(Appearance.muted).frame(height: 1)
-                ContentSizedScrollView(maximumHeight: min(240, max(Appearance.controlHeight * 2, height * 0.4))) {
-                    paintSettings.padding(Appearance.panelPadding)
-                }
-            }
-        }
-    }
-
-    private var paintSettings: some View {
-        VStack(alignment: .leading, spacing: Appearance.grid * 2) {
-            BlockMixturePanel(
-                identifier: $editing[dynamicMember: \.materialModel.blockIdentifier], expression: $editing[dynamicMember: \.materialModel.mixture],
-                seed: $editing[dynamicMember: \.materialModel.mixtureSeed], gradient: $editing[dynamicMember: \.materialModel.gradient],
-                materials: editing.exportMaterials)
-            HStack(spacing: Appearance.grid) {
-                Text("Build plane Y").font(Appearance.note)
-                PixelIntegerField(
-                    "Build plane Y",
-                    value: Binding(get: { editing.buildPlaneY ?? editing.editingBounds?.lower.y ?? 0 }, set: { editing.brushModel.planeY = $0 }),
-                    range: editing.height.minimum...editing.height.maximum - 1, detail: "Placement height in empty space. This guide is not saved as blocks."
-                ).frame(width: 64)
-            }
-            BlockConditionsPanel(
-                expression: $editing[dynamicMember: \.materialModel.filterExpression], materials: editing.exportMaterials,
-                height: editing.height.minimum...editing.height.maximum - 1, reference: editing.materialModel.blockIdentifier, title: "Paint destination blocks"
-            )
-        }.disabled(
-            reason: editing.busy || editing.fileBusy
-                ? "Wait for the current operation to finish"
-                : editing.preview != nil
-                    ? "Apply or cancel the current preview first" : editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil)
     }
 
     private var placementPanel: some View {

@@ -64,22 +64,6 @@ struct ScenePalette: View {
                     ) { session.choosePointerTool(.select) }
                 }.padding(.horizontal, 12).padding(.top, 8)
             }
-            if tab == .effects {
-                HStack(spacing: 4) {
-                    Text("Visual previews").font(Appearance.note)
-                    Spacer(minLength: 0)
-                    IconActionButton(
-                        session.effectPlayback.paused ? "play.fill" : "pause.fill",
-                        title: session.effectPlayback.paused ? "Play effect previews" : "Pause effect previews",
-                        detail: "Approximate animation without game simulation. Playback does not change saved data."
-                    ) { session.effectPlayback.toggle() }
-                    IconActionButton(
-                        "arrow.counterclockwise", title: "Restart effect previews",
-                        detail: "Play the approximate effect animations again from the beginning. Saved data stays unchanged."
-                    ) { session.effectPlayback.restart() }
-                }.padding(.horizontal, 8).padding(.top, 4)
-                    .hoverHint("Effect previews\nApproximate animation without game simulation. Playback does not change saved data.")
-            }
             if let browser = session.paletteBrowsers[tab] {
                 ResourceBrowser(
                     browser: browser,
@@ -95,6 +79,22 @@ struct ScenePalette: View {
                 ) { entry in
                     session.choosePalette(entry.identifier, kind: tab.kind)
                 }.id(tab)
+            }
+            if tab == .effects {
+                HStack(spacing: 4) {
+                    Text("Visual previews").font(Appearance.note)
+                    Spacer(minLength: 0)
+                    IconActionButton(
+                        session.effectPlayback.paused ? "play.fill" : "pause.fill",
+                        title: session.effectPlayback.paused ? "Play effect previews" : "Pause effect previews",
+                        detail: "Approximate animation without game simulation. Playback does not change saved data."
+                    ) { session.effectPlayback.toggle() }
+                    IconActionButton(
+                        "arrow.counterclockwise", title: "Restart effect previews",
+                        detail: "Play the approximate effect animations again from the beginning. Saved data stays unchanged."
+                    ) { session.effectPlayback.restart() }
+                }.padding(.horizontal, 8).padding(.bottom, 4)
+                    .hoverHint("Effect previews\nApproximate animation without game simulation. Playback does not change saved data.")
             }
         }.font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
     }
