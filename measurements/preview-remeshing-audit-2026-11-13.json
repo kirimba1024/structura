@@ -1,0 +1,538 @@
+{
+  "date": "2026-11-13",
+  "decision": "docs/decisions/0607-cancellable-preview-masks-and-placement-reuse.md",
+  "base_commit": "ac2ccd1cf3994d0da15a272b39b96b9adea7d166",
+  "source_sha256": "45b2e7b6acab73cf06e53e46850fdf7cd01f783b9672a643cb54aeb988c5b179",
+  "result": "passed",
+  "accepted_unique_scenarios": 37,
+  "accepted_scenarios": {
+    "package": {
+      "PreviewCellMaskTests": 3,
+      "PlacementPreviewTests": 4,
+      "PreviewSurfaceContextTests": 2,
+      "SavedLightingMeshTests": 8
+    },
+    "app": {
+      "PreviewPlacementReuseTests": 2,
+      "PreparedPreviewLifetimeTests": 1,
+      "EntityPreviewTests/mask": 1,
+      "AlgorithmCancellationTests/previewMaskWorker": 1,
+      "PreviewHandoffRenderingTests": 6,
+      "LeafMovePreviewTests": 3,
+      "GrassEditRenderingTests": 1,
+      "StreamingTests/selected": 5
+    }
+  },
+  "runs": [
+    {
+      "id": "20261113T164636.689498Z-14f2f0",
+      "command": "./dev test PreviewCellMaskTests PlacementPreviewTests PreviewSurfaceContextTests SavedLightingMeshTests PreviewPlacementReuseTests PreparedPreviewLifetimeTests EntityPreviewTests/testPreviewCellMaskHandlesCollisionsNegativePositionsAndSparseGroups AlgorithmCancellationTests/testCancellingPreviewMaskReleasesTheWorkerForTheNextPreparation PreviewHandoffRenderingTests LeafMovePreviewTests GrassEditRenderingTests StreamingTests/testMoveRefreshesWorldMeshWithUnfinishedAndEarlyGenerationNeighbors StreamingTests/testReportedNineteenByFourByThirteenMoveRefreshesAllWorldMeshesThroughUndoRedo StreamingTests/testDocumentPublicationAndReorderedEditEvents StreamingTests/testFixedRangeMovementReusesTheInstalledTerrain StreamingTests/testStopDiscardsDelayedInstallation",
+      "pid": 87524,
+      "source_sha256": "837865e32ef1c63b6e26ee4150f69e05c9937f4a58960c9b02a1046d114efdce",
+      "sources_unchanged": true,
+      "changed_to_final": [
+        "Modules/Shell/Tests/PreviewPlacementReuseTests.swift"
+      ],
+      "status": "failed",
+      "seconds": 96.001,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 87534,
+          "status": "passed",
+          "seconds": 54.337,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 210208399360,
+            "build_bytes": 18447929344,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 88188,
+          "status": "failed",
+          "seconds": 41.196,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 210204000256,
+            "build_bytes": 18448969728,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261113T165247.577268Z-2f48aa",
+      "command": "./dev test PreviewPlacementReuseTests PreparedPreviewLifetimeTests EntityPreviewTests/testPreviewCellMaskHandlesCollisionsNegativePositionsAndSparseGroups AlgorithmCancellationTests/testCancellingPreviewMaskReleasesTheWorkerForTheNextPreparation PreviewHandoffRenderingTests LeafMovePreviewTests GrassEditRenderingTests StreamingTests/testMoveRefreshesWorldMeshWithUnfinishedAndEarlyGenerationNeighbors StreamingTests/testReportedNineteenByFourByThirteenMoveRefreshesAllWorldMeshesThroughUndoRedo StreamingTests/testDocumentPublicationAndReorderedEditEvents StreamingTests/testFixedRangeMovementReusesTheInstalledTerrain StreamingTests/testStopDiscardsDelayedInstallation",
+      "pid": 88443,
+      "source_sha256": "36ff9bf9050b330961d30cbd1812f46f3cc09c7b80518f65385126abe5646d10",
+      "sources_unchanged": true,
+      "changed_to_final": [
+        "Modules/Shell/Tests/PreviewPlacementReuseTests.swift"
+      ],
+      "status": "failed",
+      "seconds": 62.498,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 88453,
+          "status": "failed",
+          "seconds": 61.95,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 20,
+            "passedTests": 19,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertNil failed: \"<AGXG16XFamilyBuffer: 0x790c446bc0>\n    label = <none> \n    length = 16 \n    cpuCacheMode = MTLCPUCacheModeDefaultCache \n    storageMode = MTLStorageModeShared \n    hazardTrackingMode = MTLHazardTrackingModeTracked \n    resourceOptions = MTLResourceCPUCacheModeDefaultCache MTLResourceStorageModeShared MTLResourceHazardTrackingModeTracked  \n    purgeableState = MTLPurgeableStateNonVolatile\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 14,
+                "testIdentifierString": "PreviewPlacementReuseTests/testMovingResizingAndChangingDependenciesUseTheCurrentPlacementAndReleaseTheResource()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreviewPlacementReuseTests/testMovingResizingAndChangingDependenciesUseTheCurrentPlacementAndReleaseTheResource",
+                "testName": "testMovingResizingAndChangingDependenciesUseTheCurrentPlacementAndReleaseTheResource()"
+              }
+            ]
+          },
+          "storage": {
+            "free_bytes": 210221879296,
+            "build_bytes": 18450202624,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261113T165934.070493Z-309d47",
+      "command": "./dev test PreviewPlacementReuseTests/testMovingResizingAndChangingDependenciesUseTheCurrentPlacementAndReleaseTheResource",
+      "pid": 88656,
+      "source_sha256": "45b2e7b6acab73cf06e53e46850fdf7cd01f783b9672a643cb54aeb988c5b179",
+      "sources_unchanged": true,
+      "changed_to_final": [],
+      "status": "passed",
+      "seconds": 8.757,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 88666,
+          "status": "passed",
+          "seconds": 8.432,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 210056556544,
+            "build_bytes": 18527588352,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    }
+  ],
+  "repeat_reasons": [
+    "The first hosted build rejected an unmutated weak var in the new test; weak let fixed compilation. All 17 package scenarios had passed and their sources did not change.",
+    "19 app scenarios passed. The new synchronous lifetime test asserted release while temporary values were still in its lifetime context. An autoreleasepool now completes that context before pruning and asserting release; only that scenario was repeated.",
+    "Production sources stayed unchanged after the first run. The sole changed path is the new test file; its lifetime method changed, while its passed interleaved measurement and resource factory stayed unchanged."
+  ],
+  "observations": [
+    "Mask deduplication/population and long collision chains now accept the renderer's cooperative cancellation. A gated running mask cancellation releases a one-worker pool for the next request.",
+    "Destination and fixed-source tags remain independent across duplicates, negative positions, seams, empty masks, dense 1/16/64 cubes, a sparse 128 cube, flat and long masks. Load is at most one half.",
+    "Only the last pose per live PreparedPreview resource is retained. Origin, size and remeshColumns all invalidate that memoized result. Resolutions reuse the original Metal buffer and release it after the final resource is gone and weak entries are pruned.",
+    "Small, 16-cube, sparse flat and long bodies mix stone, glass, packed ice, water, leaves and slabs without non-finite geometry or a face-budget overflow. Current oversized-body bounds refusal is verified for 64/128 cubes.",
+    "Selected GPU comparisons cover cutout/partial models, matching materials, saved world light, Preview/Apply/partial installation/Undo/Redo, accepted removal bounds, changing retention and stale revisions.",
+    "Streaming cases cover neighbor remeshing including early-generation sources, a 19x4x13 move through Undo/Redo, reordered publications, fixed-range reuse and stopped late delivery."
+  ],
+  "code_review": {
+    "preparation": "TerrainCoordinator limits active requests to four and rebuilds a dirty group; TerrainProducts applies the immutable DocumentView and halo before meshing.",
+    "installation": "MetalRenderer prepares replacements before its guarded installation; required/installed revisions are checked again after asynchronous work.",
+    "surfaces": "EditPreview and PreviewBlocks restore changed and neighboring surfaces with final context; saved-light samples remain owned by TerrainLighting under decision 0404.",
+    "remaining": "This review and selected scenarios do not close every operation/size/material combination, total RSS peak, memory pressure, or live input-to-present."
+  },
+  "mask_measurements": {
+    "masks": [
+      {
+        "build_ms": 0.007916707545518875,
+        "destination_cells": 1,
+        "extent": [
+          1,
+          1,
+          1
+        ],
+        "mask_bytes": 64,
+        "name": "one",
+        "slots": 4,
+        "source_cells": 1
+      },
+      {
+        "build_ms": 1.0296248365193605,
+        "destination_cells": 4096,
+        "extent": [
+          16,
+          16,
+          16
+        ],
+        "mask_bytes": 262144,
+        "name": "dense-16",
+        "slots": 16384,
+        "source_cells": 37
+      },
+      {
+        "build_ms": 70.07066672667861,
+        "destination_cells": 262144,
+        "extent": [
+          64,
+          64,
+          64
+        ],
+        "mask_bytes": 16777216,
+        "name": "dense-64",
+        "slots": 1048576,
+        "source_cells": 37
+      },
+      {
+        "build_ms": 0.5398748908191919,
+        "destination_cells": 2104,
+        "extent": [
+          128,
+          128,
+          128
+        ],
+        "mask_bytes": 131072,
+        "name": "sparse-128",
+        "slots": 8192,
+        "source_cells": 37
+      },
+      {
+        "build_ms": 16.12212508916855,
+        "destination_cells": 65536,
+        "extent": [
+          256,
+          1,
+          256
+        ],
+        "mask_bytes": 4194304,
+        "name": "flat",
+        "slots": 262144,
+        "source_cells": 37
+      },
+      {
+        "build_ms": 15.723458491265774,
+        "destination_cells": 65536,
+        "extent": [
+          1,
+          1,
+          65536
+        ],
+        "mask_bytes": 4194304,
+        "name": "long",
+        "slots": 262144,
+        "source_cells": 37
+      }
+    ],
+    "pid": 88148
+  },
+  "placement_measurements": {
+    "cases": [
+      {
+        "columns": 1,
+        "extent": [
+          1,
+          1,
+          1
+        ],
+        "samples_per_mode": 24,
+        "stationary_resolution": {
+          "maximum_ms": 0.0011667143553495407,
+          "p50_ms": 0.0009583309292793274,
+          "p95_ms": 0.0010416842997074127
+        },
+        "uncached_placement": {
+          "maximum_ms": 0.003125052899122238,
+          "p50_ms": 0.002541579306125641,
+          "p95_ms": 0.002666609361767769
+        }
+      },
+      {
+        "columns": 2,
+        "extent": [
+          16,
+          16,
+          16
+        ],
+        "samples_per_mode": 24,
+        "stationary_resolution": {
+          "maximum_ms": 0.0008752103894948959,
+          "p50_ms": 0.0008333008736371994,
+          "p95_ms": 0.0008749775588512421
+        },
+        "uncached_placement": {
+          "maximum_ms": 0.0025418121367692947,
+          "p50_ms": 0.002375105395913124,
+          "p95_ms": 0.0024582259356975555
+        }
+      },
+      {
+        "columns": 20,
+        "extent": [
+          64,
+          64,
+          64
+        ],
+        "samples_per_mode": 24,
+        "stationary_resolution": {
+          "maximum_ms": 0.00100000761449337,
+          "p50_ms": 0.0008749775588512421,
+          "p95_ms": 0.0009166542440652847
+        },
+        "uncached_placement": {
+          "maximum_ms": 0.005916692316532135,
+          "p50_ms": 0.00583333894610405,
+          "p95_ms": 0.005916692316532135
+        }
+      },
+      {
+        "columns": 272,
+        "extent": [
+          256,
+          1,
+          256
+        ],
+        "samples_per_mode": 24,
+        "stationary_resolution": {
+          "maximum_ms": 0.001250067725777626,
+          "p50_ms": 0.0008749775588512421,
+          "p95_ms": 0.001125037670135498
+        },
+        "uncached_placement": {
+          "maximum_ms": 0.05433335900306702,
+          "p50_ms": 0.040083425119519234,
+          "p95_ms": 0.04895823076367378
+        }
+      },
+      {
+        "columns": 4096,
+        "extent": [
+          1,
+          1,
+          65536
+        ],
+        "samples_per_mode": 24,
+        "stationary_resolution": {
+          "maximum_ms": 0.003166729584336281,
+          "p50_ms": 0.0010416842997074127,
+          "p95_ms": 0.0013334210962057114
+        },
+        "uncached_placement": {
+          "maximum_ms": 1.9596666097640991,
+          "p50_ms": 1.935875043272972,
+          "p95_ms": 1.9542500376701355
+        }
+      }
+    ],
+    "pid": 88544,
+    "scope": "Interleaved Debug CPU placement resolution, one resource and one cached pose; not full frame time or live input-to-present"
+  },
+  "pixel_comparisons": [
+    {
+      "name": "leaves-results.json",
+      "views": 24,
+      "maximum_pixel_differences": {
+        "preview_to_final": 0,
+        "accepted_to_final": 0,
+        "partial_to_final": 0,
+        "installed_to_reference": 0,
+        "undo": 0,
+        "redo": 0
+      },
+      "sha256": "a553780fb5d2f0c062ed8f92fef31ff3897ecb3ce0ebed86e7d235dd2490c21c"
+    },
+    {
+      "name": "models-results.json",
+      "views": 6,
+      "maximum_pixel_differences": {
+        "preview_to_final": 0,
+        "accepted_to_final": 0,
+        "partial_to_final": 0,
+        "installed_to_reference": 0,
+        "undo": 0,
+        "redo": 0
+      },
+      "sha256": "47812bf17bf0d064fa3357817f702071b91d0c209909dcb448eb0f322a5a04a4"
+    },
+    {
+      "name": "matching-results.json",
+      "views": 6,
+      "maximum_pixel_differences": {
+        "preview_to_final": 0,
+        "accepted_to_final": 0,
+        "partial_to_final": 0,
+        "installed_to_reference": 0,
+        "undo": 0,
+        "redo": 0
+      },
+      "sha256": "bf4d3b3b35cdb7790c8abe2e4b5ada7e2d37720df427b4b2319acbe12a169671"
+    }
+  ],
+  "temporary_images": [
+    {
+      "name": "leaves-birch_log--1-0-final.png",
+      "bytes": 6906,
+      "sha256": "7dd7214f1d7c37271383a731368a25f572e4c6f816298fccb0951ccb06f95dcc"
+    },
+    {
+      "name": "leaves-birch_log--1-0-preview.png",
+      "bytes": 6907,
+      "sha256": "cca482031f1e44946f65a6f6ec1877aabd6091b33c313f17eeef80f55bc0ded1"
+    },
+    {
+      "name": "leaves-birch_log--1-2-final.png",
+      "bytes": 7551,
+      "sha256": "d673b4eddd72cd89316e9d4e72ac2ee75a3688604fdc77e76e63b4f28819d7ff"
+    },
+    {
+      "name": "leaves-birch_log--1-2-preview.png",
+      "bytes": 7555,
+      "sha256": "cb0a1249fbfcd29419266a01391c8f61d14e00350c63288a6bb38b24fae30e8b"
+    },
+    {
+      "name": "leaves-birch_log-8-0-final.png",
+      "bytes": 6911,
+      "sha256": "652e4b61d8fbbd66acdd289db0ffc6fb3b7a6ab685b8f3ebf85a2df657dd480b"
+    },
+    {
+      "name": "leaves-birch_log-8-0-preview.png",
+      "bytes": 6911,
+      "sha256": "652e4b61d8fbbd66acdd289db0ffc6fb3b7a6ab685b8f3ebf85a2df657dd480b"
+    },
+    {
+      "name": "leaves-birch_log-8-2-final.png",
+      "bytes": 7548,
+      "sha256": "0a3dc713a81f1647b5cc2526200e64d4486795212310883a59462e0b96d04844"
+    },
+    {
+      "name": "leaves-birch_log-8-2-preview.png",
+      "bytes": 7553,
+      "sha256": "974b67d4e2c4ac952ffa98dd12a054f018164641678e6409323356e87bd802ea"
+    },
+    {
+      "name": "leaves-grass_block--1-0-final.png",
+      "bytes": 6832,
+      "sha256": "96041189f9fd73e9122da41dbf132940179797aa2fc63514a8940ef5288853de"
+    },
+    {
+      "name": "leaves-grass_block--1-0-preview.png",
+      "bytes": 6833,
+      "sha256": "af8fa85f630892b45b323a474af7e929c333f6771fbde5aaee712c8742da8917"
+    },
+    {
+      "name": "leaves-grass_block--1-2-final.png",
+      "bytes": 7421,
+      "sha256": "91d05bd232554c38f59a76c54e4d72a55583eb78b71d523480185a4714c429a1"
+    },
+    {
+      "name": "leaves-grass_block--1-2-preview.png",
+      "bytes": 7421,
+      "sha256": "91d05bd232554c38f59a76c54e4d72a55583eb78b71d523480185a4714c429a1"
+    },
+    {
+      "name": "leaves-grass_block-8-0-final.png",
+      "bytes": 6830,
+      "sha256": "9e96c5ecb7d67500ded9143e9e91166385edf09450e94709b40d8b9f0b0e869a"
+    },
+    {
+      "name": "leaves-grass_block-8-0-preview.png",
+      "bytes": 6830,
+      "sha256": "9e96c5ecb7d67500ded9143e9e91166385edf09450e94709b40d8b9f0b0e869a"
+    },
+    {
+      "name": "leaves-grass_block-8-2-final.png",
+      "bytes": 7457,
+      "sha256": "c8eb0f1d442fafa4cc888672dcb4113d1ac20cc0ca1c814fac18008f40eb1424"
+    },
+    {
+      "name": "leaves-grass_block-8-2-preview.png",
+      "bytes": 7457,
+      "sha256": "c8eb0f1d442fafa4cc888672dcb4113d1ac20cc0ca1c814fac18008f40eb1424"
+    },
+    {
+      "name": "matching-stone--1-0-final.png",
+      "bytes": 2560,
+      "sha256": "e09f202cda085e8afa70f8fa2dd0fc5d64c0928ab20df2f080895179cec7f1fe"
+    },
+    {
+      "name": "matching-stone--1-0-preview.png",
+      "bytes": 2560,
+      "sha256": "e09f202cda085e8afa70f8fa2dd0fc5d64c0928ab20df2f080895179cec7f1fe"
+    },
+    {
+      "name": "matching-stone--1-2-final.png",
+      "bytes": 2568,
+      "sha256": "310563589ad3ed8fdfacb16c805d14a0795281997f2387d184d18f7e04091c72"
+    },
+    {
+      "name": "matching-stone--1-2-preview.png",
+      "bytes": 2568,
+      "sha256": "310563589ad3ed8fdfacb16c805d14a0795281997f2387d184d18f7e04091c72"
+    },
+    {
+      "name": "models-birch_log--1-0-final.png",
+      "bytes": 6486,
+      "sha256": "a1c1a841be37003dc778687ca72a3e46be94c7ba977b8e24024f2fa1db73bc8b"
+    },
+    {
+      "name": "models-birch_log--1-0-preview.png",
+      "bytes": 6486,
+      "sha256": "a1c1a841be37003dc778687ca72a3e46be94c7ba977b8e24024f2fa1db73bc8b"
+    },
+    {
+      "name": "models-birch_log--1-2-final.png",
+      "bytes": 7270,
+      "sha256": "d3d9f7694b29cbfadf459aed81b974bb28a3baa57af4130f8e19b564d6127970"
+    },
+    {
+      "name": "models-birch_log--1-2-preview.png",
+      "bytes": 7269,
+      "sha256": "c3265a8603d242643d41447b105258da285d5bf22d36de206d7e8325d2b8945d"
+    }
+  ],
+  "limits": [
+    "Debug CPU resolution timing, not release frame rate, full-frame latency or live input-to-present. Virtual large placement metadata is measured separately from detailed geometry.",
+    "Detailed placement retains its existing 131072-cell extent limit. 64/128-cube mask coverage does not prove detailed-body rendering at those extents.",
+    "No total RAM peak, energy, memory-pressure cycle, visible window, ASan, Release or deferred broad 0572 UI run.",
+    "The user's particular dark Erase/ice sample is not reproduced or closed by these comparisons; saved-light behavior is unchanged.",
+    "The full remeshing/preview audit remains active in docs/research/2026-11-13-remeshing-preview-audit.md."
+  ],
+  "retention": "Only these compact facts are retained; extracted failed xcresults and this run's temporary PNGs/reports are removed. Shared build cache remains.",
+  "storage_after": {
+    "free_bytes": 209715200000,
+    "build_bytes": 18527371264,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  }
+}

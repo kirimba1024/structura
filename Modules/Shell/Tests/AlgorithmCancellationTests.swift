@@ -96,6 +96,41 @@ final class AlgorithmCancellationTests: XCTestCase {
         XCTAssertEqual(next, 42)
     }
 
+    func testCancellingPreviewMaskReleasesTheWorkerForTheNextPreparation() async throws {
+        let pool = WorkPool(name: "Preview mask cancellation", count: 1)
+        let points = (0..<32_768).map { BlockPosition(x: $0 & 31, y: $0 >> 10, z: $0 >> 5 & 31) }
+        let started = expectation(description: "Preview mask entered")
+        let stopped = expectation(description: "Preview mask worker released")
+        let gate = DispatchSemaphore(value: 0)
+        let calls = Mutex(0)
+        defer { gate.signal() }
+        let task = Task {
+            try await pool.runCancellable { check in
+                defer { stopped.fulfill() }
+                return try PreviewCellMask(points, origin: .zero) {
+                    if calls.withLock({
+                        $0 += 1
+                        return $0 == 13
+                    }) {
+                        started.fulfill()
+                        gate.wait()
+                    }
+                    try check()
+                }
+            }
+        }
+        await fulfillment(of: [started], timeout: 3)
+        task.cancel()
+        gate.signal()
+        do {
+            _ = try await task.value
+            XCTFail("Cancelled preview mask returned a result")
+        } catch is CancellationError {}
+        await fulfillment(of: [stopped], timeout: 3)
+        let next = try await pool.run { 42 }
+        XCTAssertEqual(next, 42)
+    }
+
     func testCancellingTerrainInsideTheCellLoopStopsBeforePublishingAndReleasesTheWorker() async throws {
         let pool = WorkPool(name: "Terrain cancellation", count: 1)
         let material = BlockState(name: "minecraft:stone", properties: [:])

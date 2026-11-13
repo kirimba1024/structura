@@ -1,6 +1,8 @@
 import Assets
 import Formats
 import Meshing
+import RenderStyle
+import TestSupport
 import Voxel
 import WorldModel
 import XCTest
@@ -22,7 +24,7 @@ final class PlacementPreviewTests: XCTestCase {
         XCTAssertEqual(body.size, value.size)
         XCTAssertEqual(body.geometry.sourceMask?.origin, sourceOrigin)
         XCTAssertEqual(Set(body.geometry.sourceMask?.blocks ?? []), sourceCells)
-        let mask = PreviewCellMask(body.geometry.replacedBlocks, origin: .zero, source: body.geometry.sourceMask)
+        let mask = try PreviewCellMask(body.geometry.replacedBlocks, origin: .zero, source: body.geometry.sourceMask)
         XCTAssertTrue(mask.contains(.zero))
         XCTAssertTrue(mask.contains(.init(x: 1, y: 0, z: 0)))
         XCTAssertFalse(mask.contains(.init(x: 2, y: 0, z: 0)))
@@ -57,5 +59,34 @@ final class PlacementPreviewTests: XCTestCase {
             dataVersion: 3955, size: SIMD3(1, 1, PreviewGeometry.faceLimit + 1), palette: [.air],
             indices: [UInt32](repeating: 0, count: PreviewGeometry.faceLimit + 1), objects: [])
         XCTAssertThrowsError(try PlacementPreview.build(large, includeAir: true, creatures: false, materials: materials))
+    }
+
+    func testMixedBodiesAtDifferentSizesStayFiniteAndLargeExtentsReportTheirBoundsLimit() throws {
+        let library = try TestResources.java1211Materials()
+        let palette = try ["air", "stone", "glass", "packed_ice", "water[level=0]", "birch_leaves", "oak_slab[type=bottom,waterlogged=false]"].map {
+            try BlockCatalog.resolve("minecraft:" + $0)
+        }
+        for (size, sparse) in [(SIMD3(repeating: 1), false), (SIMD3(repeating: 16), false), (SIMD3(256, 1, 256), true), (SIMD3(1, 1, 2048), false)] {
+            let count = size.x * size.y * size.z
+            let indices = (0..<count).map { UInt32(sparse && $0 % 29 != 0 ? 0 : $0 % (palette.count - 1) + 1) }
+            let value = BlockClipboard(dataVersion: 3955, size: size, palette: palette, indices: indices, objects: [])
+            let result = try PlacementPreview.build(value, includeAir: false, creatures: false, materials: library)
+            XCTAssertEqual(result.size, size)
+            XCTAssertEqual(result.geometry.replacedBlocks.count, indices.filter { $0 != 0 }.count)
+            XCTAssertFalse(result.geometry.vertices.isEmpty)
+            XCTAssertEqual(result.geometry.vertices.count % Int(RenderPreviewVertexCount), 0)
+            XCTAssertLessThanOrEqual(result.geometry.vertices.count, PreviewGeometry.vertexLimit)
+            XCTAssertTrue(result.geometry.vertices.allSatisfy { $0.position.x.isFinite && $0.position.y.isFinite && $0.position.z.isFinite })
+            if size.x > 1 { XCTAssertTrue(result.geometry.vertices.contains { UInt32($0.position.w) & RenderSurfaceBlend != 0 }) }
+        }
+        for width in [64, 128] {
+            let count = width * width * width
+            var indices = [UInt32](repeating: 0, count: count)
+            indices[0] = 1
+            let value = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: width), palette: palette, indices: indices, objects: [])
+            XCTAssertThrowsError(try PlacementPreview.build(value, includeAir: false, creatures: false, materials: library)) {
+                XCTAssertTrue($0.localizedDescription.lowercased().contains("bounds"))
+            }
+        }
     }
 }

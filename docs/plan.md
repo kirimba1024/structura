@@ -50,7 +50,7 @@
 11. **UX04 — остатки:** [неизвестное покрытие проекций и диагностика чтения](research/2026-11-04-claude-digest.md#порядок).
     **LOG04; ICE04/FPS04-2:** [лёд и 30–60 FPS](research/2026-11-04-claude-ice-blend-fps.md), живые 120 FPS и высотный GPU-сценарий. ITEM04/ANIM04 ведутся в пункте анимаций.
 
-[0606](decisions/0606-numeric-purpose-and-owned-property-ranges.md) — числовые формы; принято 24 сценария.
+[0607](decisions/0607-cancellable-preview-masks-and-placement-reuse.md): маски и показ Preview; принято 37 сценариев.
 
 ## Сопровождение и условия принятия
 

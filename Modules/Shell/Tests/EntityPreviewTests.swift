@@ -240,14 +240,14 @@ import simd
         await reference.finish()
     }
 
-    func testPreviewCellMaskHandlesCollisionsNegativePositionsAndSparseGroups() {
+    func testPreviewCellMaskHandlesCollisionsNegativePositionsAndSparseGroups() throws {
         let origin = BlockPosition(x: -30_000_000, y: -64, z: 30_000_000)
         let points = (0..<1000).map { i in origin + SIMD3(i % 17, i / 17 % 19, -i / 323) }
-        let mask = PreviewCellMask(points + points, origin: origin)
+        let mask = try PreviewCellMask(points + points, origin: origin)
         XCTAssertLessThanOrEqual(mask.slots.count, points.count * 4)
         for point in points { XCTAssertTrue(mask.contains(point)) }
         XCTAssertFalse(mask.contains(origin + SIMD3(100, 100, 100)))
-        XCTAssertFalse(PreviewCellMask([], origin: origin).contains(origin))
+        XCTAssertFalse(try PreviewCellMask([], origin: origin).contains(origin))
     }
 
     func testChickenHeadAttachmentsRotateTogetherAroundTheSamePivot() throws {

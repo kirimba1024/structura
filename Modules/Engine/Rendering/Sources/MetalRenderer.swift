@@ -980,7 +980,7 @@ package actor MetalRenderer: TerrainDestination {
         guard geometry.motions.count <= Int(RenderMotionLimit), geometry.motions.allSatisfy({ $0.billboard != nil && $0.joints.isEmpty && $0.valid }) else {
             throw WorldError.invalid("Invalid display preview transforms")
         }
-        let mask = PreviewCellMask(geometry.replacedBlocks, origin: geometry.origin, source: geometry.sourceMask)
+        let mask = try PreviewCellMask(geometry.replacedBlocks, origin: geometry.origin, source: geometry.sourceMask, check: check)
         let faceSize = Int(RenderPreviewVertexCount)
         guard geometry.vertices.count % faceSize == 0 else { throw WorldError.invalid("Invalid preview faces") }
         var vertices: [PreviewVertex] = []

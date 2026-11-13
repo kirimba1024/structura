@@ -5,7 +5,7 @@ package struct PreparedPreview: Sendable {
     package final class Resource: Sendable {
         package init() {}
     }
-    package struct Placement: Sendable {
+    package struct Placement: Equatable, Sendable {
         package let size: SIMD3<Int>
         package let remeshColumns: Set<ColumnAddress>
     }
