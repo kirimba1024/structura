@@ -602,3 +602,4 @@
 | 0605 | [Каталог Paint перед изменяемыми параметрами](0605-paint-catalog-before-variable-controls.md) | — |
 | 0606 | [Назначение чисел и ограничения владельца](0606-numeric-purpose-and-owned-property-ranges.md) | принято; 24 Debug-сценария. |
 | 0607 | [Отмена масок Preview и повторный показ положения](0607-cancellable-preview-masks-and-placement-reuse.md) | принято; 37 Debug-сценариев, общий аудит продолжается. |
+| 0609 | [Главный экран, общий toolbar и непрерывный Paint](0609-home-toolbar-and-paint-default.md) | направление принято; причины дефектов и реализация открыты. |
