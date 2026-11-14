@@ -8,7 +8,7 @@
 Принятое направление — [0609](../decisions/0609-home-toolbar-and-paint-default.md).
 Очередь исправлений — [план](../plan.md).
 
-Продолжение: [History, Wiki, анализ и компактные шапки](2026-11-14-history-wiki-and-analysis-feedback.md).
+Продолжение: [History, Wiki, формы, Extrude и перенос в Isolate](2026-11-14-history-wiki-and-analysis-feedback.md).
 Это также открытые замечания для последующего исправления общих механизмов.
 
 ## START14-01 — в списке миры целиком
