@@ -50,7 +50,7 @@
 11. **UX04 — остатки:** [неизвестное покрытие проекций и диагностика чтения](research/2026-11-04-claude-digest.md#порядок).
     **LOG04; ICE04/FPS04-2:** [лёд и 30–60 FPS](research/2026-11-04-claude-ice-blend-fps.md), живые 120 FPS и высотный GPU-сценарий. ITEM04/ANIM04 ведутся в пункте анимаций.
 
-**START14/BAR14/PAINT14:** [главный экран, toolbar и мерцание правки](research/2026-11-14-workspace-feedback.md).
+**Замечания 14.11:** [старт, правки, History, Wiki и единое Info](research/2026-11-14-workspace-feedback.md).
 
 ## Сопровождение и условия принятия
 
