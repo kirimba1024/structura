@@ -11,7 +11,9 @@ import WorldModel
     package var pinnedCopy = false
     package var hintChanged: (() -> Void)?
     package var targetRefined: ((SIMD3<Double>) -> Void)?
-    package var hint: EditProposal? { didSet { hintChanged?() } }
+    package var hint: EditProposal? {
+        didSet { if oldValue != nil || hint != nil { hintChanged?() } }
+    }
     package var stamp: StampPlacement? {
         get { stampValue }
         set {

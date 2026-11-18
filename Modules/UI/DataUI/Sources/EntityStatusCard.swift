@@ -43,7 +43,7 @@ package struct EntityHealthRow: View {
     private static func textWidth(_ text: String, font: NSFont = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)) -> CGFloat {
         ceil((text as NSString).size(withAttributes: [.font: font]).width) + 2
     }
-    private static func preferredName(_ status: EntityStatus) -> CGFloat {
+    package static func preferredName(_ status: EntityStatus) -> CGFloat {
         min(180, max(24, textWidth(status.name, font: .systemFont(ofSize: Appearance.bodySize)) + 1))
     }
     private static func savedHealthWidth(_ status: EntityStatus) -> CGFloat {
@@ -89,6 +89,8 @@ package struct EntityHealthRow: View {
 }
 
 package struct EntityStatusCard: View {
+    package enum Presentation: Equatable { case card, scene, name }
+    private let presentation: Presentation
     package let status: EntityStatus
     package let materials: MaterialLibrary?
     package let selected: Bool
@@ -106,11 +108,13 @@ package struct EntityStatusCard: View {
     package var body: some View {
         let layout = EntityStatusLayout(status, width: availableWidth)
         VStack(alignment: .leading, spacing: 0) {
+            if presentation == .scene, !layout.inline, layout.height > 24 { symbols(layout).frame(height: 20) }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Button {
                     details.toggle()
                 } label: {
-                    Text(status.name).font(Appearance.body).lineLimit(1).truncationMode(.tail).frame(width: layout.nameWidth)
+                    Text(status.name).font(Appearance.body).lineLimit(1).truncationMode(.tail)
+                        .frame(width: presentation == .name ? availableWidth : layout.nameWidth)
                 }.buttonStyle(.plain)
                     .accessibilityLabel(status.name + (selected ? " · Selected entity" : " · Hovered entity"))
                     .hoverHint("Saved entity details\n" + status.detail)
@@ -118,30 +122,32 @@ package struct EntityStatusCard: View {
                         overDetails = $0
                         retainTarget?($0 || details)
                     }
-                if let health = status.health {
-                    EntityHealthRow(health: health, maximum: status.maximumHealth, compact: true).frame(width: layout.healthWidth, alignment: .leading)
-                }
-                if layout.inline, layout.state != nil || layout.effects + layout.equipment > 0 { symbols(layout) }
-                if let depth = status.belowSurface {
-                    Text("↓\(depth)").font(Appearance.note).monospacedDigit().fixedSize()
-                        .hoverHint("\(depth) block\(depth == 1 ? "" : "s") below surface").accessibilityLabel("\(depth) blocks below surface")
-                }
-                if layout.detailsWidth > 0 {
-                    Button {
-                        details = true
-                    } label: {
-                        Text("+\(layout.omitted)").font(Appearance.note).monospacedDigit().frame(width: layout.detailsWidth, height: 20)
+                if presentation != .name {
+                    if let health = status.health {
+                        EntityHealthRow(health: health, maximum: status.maximumHealth, compact: true).frame(width: layout.healthWidth, alignment: .leading)
                     }
-                    .buttonStyle(.plain).hoverHint("Saved entity details\n" + status.detail)
-                    .accessibilityLabel("Saved entity details")
-                    .onHover {
-                        overDetails = $0
-                        retainTarget?($0 || details)
+                    if layout.inline, layout.state != nil || layout.effects + layout.equipment > 0 { symbols(layout) }
+                    if let depth = status.belowSurface {
+                        Text("↓\(depth)").font(Appearance.note).monospacedDigit().fixedSize()
+                            .hoverHint("\(depth) block\(depth == 1 ? "" : "s") below surface").accessibilityLabel("\(depth) blocks below surface")
+                    }
+                    if layout.detailsWidth > 0 {
+                        Button {
+                            details = true
+                        } label: {
+                            Text("+\(layout.omitted)").font(Appearance.note).monospacedDigit().frame(width: layout.detailsWidth, height: 20)
+                        }
+                        .buttonStyle(.plain).hoverHint("Saved entity details\n" + status.detail)
+                        .accessibilityLabel("Saved entity details")
+                        .onHover {
+                            overDetails = $0
+                            retainTarget?($0 || details)
+                        }
                     }
                 }
             }.frame(height: 24)
-            if !layout.inline, layout.height > 24 { symbols(layout).frame(height: 20) }
-        }.frame(width: availableWidth, height: layout.height, alignment: .leading)
+            if presentation == .card, !layout.inline, layout.height > 24 { symbols(layout).frame(height: 20) }
+        }.frame(width: availableWidth, height: presentation == .name ? 24 : layout.height, alignment: .leading)
             .foregroundStyle(selected ? Color.yellow : Color.white)
             .modifier(SceneOutline())
             .popover(isPresented: $details) { EntityStatusDetails(status: status, materials: materials) }
@@ -168,8 +174,9 @@ package struct EntityStatusCard: View {
 
     package init(
         status: EntityStatus, materials: MaterialLibrary?, selected: Bool, availableWidth: CGFloat = EntityStatusCard.width,
-        inspectEffect: ((EntityStatus.Effect?) -> Void)? = nil, retainTarget: ((Bool) -> Void)? = nil
+        presentation: Presentation = .card, inspectEffect: ((EntityStatus.Effect?) -> Void)? = nil, retainTarget: ((Bool) -> Void)? = nil
     ) {
+        self.presentation = presentation
         self.status = status
         self.materials = materials
         self.selected = selected

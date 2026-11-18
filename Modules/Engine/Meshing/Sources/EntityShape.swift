@@ -13,9 +13,11 @@ package final class EntityShape: Sendable {
     package let faces: [[SIMD3<Float>]]
     package let lines: [SIMD4<Float>]
     package let billboard: EntityPartMotion?
+    package let labelAnchor: EntityLabelAnchor?
 
     package init(
-        origin: SIMD3<Double>, lower: SIMD3<Double>, upper: SIMD3<Double>, faces: [[SIMD3<Float>]], lines: [SIMD4<Float>], billboard: EntityPartMotion? = nil
+        origin: SIMD3<Double>, lower: SIMD3<Double>, upper: SIMD3<Double>, faces: [[SIMD3<Float>]], lines: [SIMD4<Float>], billboard: EntityPartMotion? = nil,
+        labelAnchor: EntityLabelAnchor? = nil
     ) {
         self.origin = origin
         self.lower = lower
@@ -23,6 +25,7 @@ package final class EntityShape: Sendable {
         self.faces = faces
         self.lines = lines
         self.billboard = billboard
+        self.labelAnchor = labelAnchor
     }
 
     package static func build(_ entity: WorldEntity, materials: MaterialLibrary, bed: BlockState? = nil) throws -> Self? {
@@ -30,10 +33,10 @@ package final class EntityShape: Sendable {
         let point = try EntityTree.block(entity.data)
         let mesh = try SurfaceMesh.build(entity: entity, materials: materials, bed: bed)
         guard !mesh.limitations.contains(MeshApproximation.entity(entity.id)) else { return nil }
-        return build(mesh, origin: point.vector)
+        return build(mesh, origin: point.vector, labelAnchor: EntityLabelAnchor(entity, models: materials.objects, origin: point.vector, bed: bed))
     }
 
-    package static func build(_ mesh: SurfaceMesh, origin: SIMD3<Double>) -> Self? {
+    package static func build(_ mesh: SurfaceMesh, origin: SIMD3<Double>, labelAnchor: EntityLabelAnchor? = nil) -> Self? {
         guard !mesh.faces.isEmpty, mesh.faces.count <= SceneObjects.faceLimit else { return nil }
         let faces = mesh.faces.map { Array($0.points) }
         var lower = SIMD3<Float>(repeating: .infinity)
@@ -56,7 +59,7 @@ package final class EntityShape: Sendable {
         }
         return Self(
             origin: origin, lower: origin + SIMD3<Double>(lower), upper: origin + SIMD3<Double>(upper), faces: faces, lines: lines,
-            billboard: mesh.faces.first(where: { $0.motion?.billboard != nil })?.motion)
+            billboard: mesh.faces.first(where: { $0.motion?.billboard != nil })?.motion, labelAnchor: labelAnchor)
     }
 
     package func facing(_ forward: SIMD3<Float>) -> EntityShape {
@@ -72,7 +75,12 @@ package final class EntityShape: Sendable {
                 upper = max(upper, point)
             }
         }
-        return EntityShape(origin: origin, lower: origin + SIMD3<Double>(lower), upper: origin + SIMD3<Double>(upper), faces: faces, lines: lines)
+        return EntityShape(
+            origin: origin, lower: origin + SIMD3<Double>(lower), upper: origin + SIMD3<Double>(upper), faces: faces, lines: lines, labelAnchor: labelAnchor)
+    }
+
+    package func labelPosition(at time: Double = 0, clip: EntityAnimationID = .still, clipTime: Double? = nil) -> SIMD3<Double> {
+        labelAnchor?.position(at: time, clip: clip, clipTime: clipTime) ?? SIMD3((lower.x + upper.x) / 2, upper.y, (lower.z + upper.z) / 2)
     }
 
     package func intersection(origin rayOrigin: SIMD3<Double>, direction: SIMD3<Double>) -> Double? {

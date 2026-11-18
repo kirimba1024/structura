@@ -17,6 +17,9 @@ import simd
         ])
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, [data])).first)
         let model = try SelectionModel.build(SurfaceMesh.build(entity: entity, materials: materials), materials: materials)
+        let shape = try XCTUnwrap(EntityShape.build(entity, materials: materials))
+        XCTAssertNotNil(shape.labelAnchor)
+        XCTAssertLessThan(shape.labelPosition().z, entity.position.z - 3)
         XCTAssertEqual(model.faces, 390)
         let width = 384
         let height = 288

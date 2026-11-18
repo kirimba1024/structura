@@ -5,6 +5,7 @@ import Editing
 import MapsCore
 import Meshing
 import PixelUI
+import QuartzCore
 import Rendering
 import SwiftUI
 import Voxel
@@ -13,71 +14,123 @@ import WorldModel
 struct SceneTargetLabels: View {
     @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        GeometryReader { geometry in
-            let captions = captions(size: geometry.size)
-            ForEach(Array(captions.enumerated()), id: \.offset) { _, caption in
-                HStack(alignment: .top, spacing: 4) {
-                    let width = caption.rect.width - (caption.animation ? 32 : 0)
-                    EntityStatusCard(
-                        status: caption.status, materials: editing.exportMaterials, selected: caption.selected, availableWidth: width,
-                        inspectEffect: { session.inspection.highlightedEffect = $0 }, retainTarget: { session.inspection.presentingDetails = $0 }
-                    ).frame(width: width)
-                    if caption.animation { SceneEntityAnimationButton(session: session, editing: editing) }
+        let targets = targets()
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || !session.modelPlayback.isAnimating(in: editing))) { _ in
+            GeometryReader { geometry in
+                let captions = captions(size: geometry.size, targets: targets, at: CACurrentMediaTime())
+                ForEach(Array(captions.enumerated()), id: \.offset) { _, caption in
+                    HStack(alignment: .bottom, spacing: 4) {
+                        let width = caption.rect.width - (caption.animation ? 32 : 0)
+                        EntityStatusCard(
+                            status: caption.status, materials: editing.exportMaterials, selected: caption.selected, availableWidth: width,
+                            presentation: caption.compact ? .name : .scene,
+                            inspectEffect: { session.inspection.highlightedEffect = $0 }, retainTarget: { session.inspection.presentingDetails = $0 }
+                        ).frame(width: width)
+                        if caption.animation { SceneEntityAnimationButton(session: session, editing: editing) }
+                    }
+                    .frame(width: caption.rect.width, height: caption.rect.height).position(x: caption.rect.midX, y: caption.rect.midY)
                 }
-                .frame(width: caption.rect.width, height: caption.rect.height).position(x: caption.rect.midX, y: caption.rect.midY)
+                if session.cursorMode, session.inspection.entity == nil, editing.brushModel.pointerTool == .select,
+                    !session.entityDrag.isDragging, editing.preview == nil, !editing.busy, let box = session.hoverBox
+                {
+                    label(session.inspection.name, box: box, size: geometry.size, excluding: captions.flatMap { [$0.rect, $0.target] })
+                }
+            }.allowsHitTesting(session.cursorMode)
+        }
+        .task(id: reduceMotion ? nil : SceneEntityAnimation.Request(editing)) {
+            if reduceMotion {
+                session.sceneAnimation.reset()
+                session.modelPlayback.select(.still)
+                return
             }
-            if session.cursorMode, session.inspection.entity == nil, editing.brushModel.pointerTool == .select,
-                !session.entityDrag.isDragging, editing.preview == nil, !editing.busy, let box = session.hoverBox
-            {
-                label(session.inspection.name, box: box, size: geometry.size, excluding: captions.flatMap { [$0.rect, $0.target] })
+            session.sceneAnimation.prepare(in: session)
+            await session.sceneAnimation.work.wait()
+            if session.modelPlayback.target != nil, session.modelPlayback.entityKey(in: editing) != session.sceneAnimation.target?.key {
+                session.modelPlayback.select(.still)
             }
-        }.allowsHitTesting(session.cursorMode)
+        }
+        .onDisappear {
+            session.sceneAnimation.reset()
+            if session.modelPlayback.target != nil { session.modelPlayback.select(.still) }
+        }
     }
 
     struct Caption {
         let status: EntityStatus
         let selected: Bool
         let animation: Bool
+        let compact: Bool
         let rect: CGRect
+        let nameRect: CGRect
         let target: CGRect
     }
 
-    func captions(size: CGSize) -> [Caption] {
+    private struct Target {
+        let entity: WorldEntity
+        let selected: Bool
+        let shape: EntityShape?
+        let status: EntityStatus
+        let animation: Bool
+    }
+
+    private func targets() -> [Target] {
         var targets: [(WorldEntity, Bool)] = []
         let selected = session.scenePlayer.selectedEntity ?? editing.sceneEntity ?? editing.selectedEntity
         if let selected { targets.append((selected, true)) }
         if session.cursorMode, editing.preview == nil, !editing.busy, !editing.isStamping, !session.entityDrag.isDragging,
-            editing.brushModel.pointerTool == .select, let entity = session.inspection.entity,
-            !MapMarkerLayout.same(entity, selected)
+            editing.brushModel.pointerTool == .select, let entity = session.inspection.entity, !MapMarkerLayout.same(entity, selected)
         {
             targets.append((entity, false))
         }
+        return targets.compactMap { entity, selected in
+            if MapMarkerLayout.same(entity, session.scenePlayer.entity), !selected, !session.showsScenePlayerLabel { return nil }
+            if selected, session.scenePlayer.selected == nil, editing.presentedPreview == nil, editing.selectionModel.preparingEntityShape { return nil }
+            return Target(
+                entity: entity, selected: selected, shape: selected ? session.scenePlayer.selectedShape ?? editing.sceneEntityShape : session.inspection.shape,
+                status: session.preparedEntityStatus(entity), animation: selected && session.scenePlayer.selected == nil && editing.selectedEntity != nil)
+        }
+    }
+
+    func captions(size: CGSize, at now: Double = CACurrentMediaTime()) -> [Caption] {
+        captions(size: size, targets: targets(), at: now)
+    }
+
+    private func captions(size: CGSize, targets: [Target], at now: Double) -> [Caption] {
         let presented = session.cameraPresentation
         let camera = CameraSnapshot(
             position: presented.position, forward: presented.forward, aspect: Float(max(1, size.width) / max(1, size.height)), inputAt: nil)
         let bounds = session.sceneControlBounds(CGRect(origin: .zero, size: size))
         var occupied = session.sceneOverlayExclusions
         occupied.append(CGRect(x: bounds.maxX - 240, y: bounds.minY, width: 240, height: WorkspaceOverlays.compassSize + 124))
-        let projected = targets.compactMap { entity, selected -> (WorldEntity, Bool, CGRect)? in
-            if MapMarkerLayout.same(entity, session.scenePlayer.entity), !selected, !session.showsScenePlayerLabel { return nil }
-            let shape = selected ? session.scenePlayer.selectedShape ?? editing.previewShape ?? editing.selectionModel.selectedShape : session.inspection.shape
+        var result: [Caption] = []
+        for target in targets {
+            let entity = target.entity
+            let selected = target.selected
+            let shape = target.shape
             let box =
                 shape.map { OutlineBox(lower: $0.lower, upper: $0.upper) }
                 ?? EntityBounds.box(entity).map { OutlineBox(lower: $0.lower, upper: $0.upper) }
-            guard let box, let rect = SceneTargetLabelLayout.project(box, camera: camera, size: size) else { return nil }
-            return (entity, selected, rect)
-        }
-        var result: [Caption] = []
-        for target in projected {
-            let (entity, selected, box) = target
-            let status = session.preparedEntityStatus(entity)
-            let animation = selected && session.scenePlayer.selected == nil && editing.selectedEntity != nil
-            guard let rect = EntityStatusPlacement.frame(target: box, status: status, in: bounds, excluding: occupied, accessoryWidth: animation ? 32 : 0)
-            else { continue }
-            result.append(Caption(status: status, selected: selected, animation: animation, rect: rect, target: box))
-            occupied.append(rect.insetBy(dx: -4, dy: -4))
+            guard let box else { continue }
+            let animated = !reduceMotion && selected && session.sceneAnimation.animation(in: editing, playback: session.modelPlayback) != nil
+            let point =
+                shape?.labelPosition(
+                    at: animated ? session.modelPlayback.time(at: now) : 0,
+                    clip: animated ? session.modelPlayback.clip : .still,
+                    clipTime: animated ? session.modelPlayback.position(at: now) : nil)
+                ?? SIMD3((box.lower.x + box.upper.x) / 2, box.upper.y, (box.lower.z + box.upper.z) / 2)
+            guard let anchor = SceneTargetLabelLayout.project(point, camera: camera, size: size) else { continue }
+            let status = target.status
+            let animation = target.animation
+            guard let placement = SceneTargetLabelLayout.place(anchor, status: status, animation: animation, in: bounds, excluding: occupied) else { continue }
+            let target = SceneTargetLabelLayout.project(box, camera: camera, size: size) ?? CGRect(origin: anchor, size: CGSize(width: 1, height: 1))
+            result.append(
+                Caption(
+                    status: status, selected: selected, animation: placement.animation, compact: placement.compact,
+                    rect: placement.rect, nameRect: placement.nameRect, target: target))
+            occupied.append(placement.rect.insetBy(dx: -4, dy: -4))
         }
         return result
     }
@@ -101,6 +154,41 @@ struct SceneTargetLabels: View {
 }
 
 enum SceneTargetLabelLayout {
+    struct Placement {
+        let rect: CGRect
+        let nameRect: CGRect
+        let animation: Bool
+        let compact: Bool
+    }
+
+    static func project(_ point: SIMD3<Double>, camera: CameraSnapshot, size: CGSize) -> CGPoint? {
+        guard let projected = camera.project(point), projected.x.isFinite, projected.y.isFinite,
+            abs(projected.x) <= 1, abs(projected.y) <= 1
+        else { return nil }
+        return CGPoint(x: CGFloat(projected.x + 1) * size.width / 2, y: CGFloat(1 - projected.y) * size.height / 2)
+    }
+
+    @MainActor static func place(_ anchor: CGPoint, status: EntityStatus, animation: Bool, in bounds: CGRect, excluding obstacles: [CGRect]) -> Placement? {
+        let area = bounds.insetBy(dx: 8, dy: 8)
+        func fits(_ rect: CGRect) -> Bool { area.contains(rect) && !obstacles.contains { $0.intersects(rect) } }
+        for width in [EntityStatusLayout.preferredWidth(status), EntityStatusLayout.minimumWidth(status)] {
+            let layout = EntityStatusLayout(status, width: width)
+            let name = CGRect(x: anchor.x - layout.nameWidth / 2, y: anchor.y - 30, width: layout.nameWidth, height: 24)
+            let height = max(layout.height, animation ? 28 : 0)
+            let rect = CGRect(x: name.minX, y: anchor.y - 6 - height, width: width + (animation ? 32 : 0), height: height)
+            if fits(rect) { return Placement(rect: rect, nameRect: name, animation: animation, compact: false) }
+        }
+        let width = min(EntityStatusLayout.preferredName(status), 2 * min(anchor.x - area.minX, area.maxX - anchor.x))
+        guard width >= 24 else { return nil }
+        let name = CGRect(x: anchor.x - width / 2, y: anchor.y - 30, width: width, height: 24)
+        guard fits(name) else { return nil }
+        if animation {
+            let rect = CGRect(x: name.minX, y: anchor.y - 34, width: width + 32, height: 28)
+            if fits(rect) { return Placement(rect: rect, nameRect: name, animation: true, compact: true) }
+        }
+        return Placement(rect: name, nameRect: name, animation: false, compact: true)
+    }
+
     static func project(_ box: OutlineBox, camera: CameraSnapshot, size: CGSize) -> CGRect? {
         var rect = CGRect.null
         for index in 0..<8 {

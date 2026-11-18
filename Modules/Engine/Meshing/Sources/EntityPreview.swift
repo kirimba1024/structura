@@ -38,7 +38,10 @@ package struct EntityPreview: Sendable {
         let geometry = PreviewGeometry(
             vertices: vertices, origin: origin, changedCells: 2, replacedEntities: keys, effects: try EntityEffect.read(after).map { [$0] } ?? [],
             motions: motions)
-        let shape = mesh.limitations.contains(MeshApproximation.entity(after.id)) ? nil : EntityShape.build(mesh, origin: origin.vector)
+        let shape =
+            mesh.limitations.contains(MeshApproximation.entity(after.id))
+            ? nil
+            : EntityShape.build(mesh, origin: origin.vector, labelAnchor: EntityLabelAnchor(after, models: materials.objects, origin: origin.vector, bed: bed))
         return Self(geometry: geometry, shape: shape)
     }
     package init(geometry: PreviewGeometry, shape: EntityShape?) {

@@ -109,6 +109,7 @@ package enum CopyIntent { case copy, move, duplicate }
         return selectionModel.selectedShape
     }
     package var sceneEntityBox: OutlineBox? {
+        if presentedPreview == nil, selectionModel.preparingEntityShape { return nil }
         if let shape = sceneEntityShape { return OutlineBox(lower: shape.lower, upper: shape.upper) }
         return sceneEntity.flatMap(EntityBounds.box).map { OutlineBox(lower: $0.lower, upper: $0.upper) }
     }

@@ -180,19 +180,10 @@ package struct ObjectMesher {
                 }
                 return coordinates.point(vertex)
             }
-            var motionPlacement = matrix_identity_float4x4
-            if animate {
-                let base = point(.zero)
-                motionPlacement = simd_float4x4(
-                    SIMD4(point(SIMD3(1, 0, 0)) - base, 0), SIMD4(point(SIMD3(0, 1, 0)) - base, 0),
-                    SIMD4(point(SIMD3(0, 0, 1)) - base, 0), SIMD4(base + position, 1))
-            }
+            let motionPlacement = animate ? coordinates.matrix(placement, offset: position) : matrix_identity_float4x4
             let reactionRoot: EntityPartMotion.Root?
             if animate {
-                let base = coordinates.point(.zero)
-                let basis = simd_float4x4(
-                    SIMD4(coordinates.point(SIMD3(1, 0, 0)) - base, 0), SIMD4(coordinates.point(SIMD3(0, 1, 0)) - base, 0),
-                    SIMD4(coordinates.point(SIMD3(0, 0, 1)) - base, 0), SIMD4(base + position, 1))
+                let basis = coordinates.matrix(offset: position)
                 reactionRoot = EntityPartMotion.Root(
                     basis: basis, neutral: basis * (appearance.modelTransform(entity, forDeath: true) ?? matrix_identity_float4x4))
             } else {

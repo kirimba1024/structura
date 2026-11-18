@@ -1,4 +1,5 @@
 import Analysis
+import Concurrency
 import DataEditing
 import Diagnostics
 import Document
@@ -68,7 +69,7 @@ extension EditingSession {
                     statusModel.message = "The entity is no longer here"
                     return
                 }
-                select(entity)
+                try await selectPrepared(entity, ticket: ticket)
             } catch is CancellationError {
             } catch { if selectionModel.picking.accepts(ticket) { fail(error) } }
         }
@@ -85,12 +86,22 @@ extension EditingSession {
                         EntityIdentity(expected.data).map { EntityIdentity(candidate.data) == $0 } == true
                     })
                 else {
-                    if column?.entities.contains(expected) == true { select(expected) } else { statusModel.message = "The entity is no longer here" }
+                    if column?.entities.contains(expected) == true {
+                        try await selectPrepared(expected, ticket: ticket)
+                    } else {
+                        statusModel.message = "The entity is no longer here"
+                    }
                     return
                 }
-                select(entity)
+                try await selectPrepared(entity, ticket: ticket)
             } catch { if selectionModel.picking.accepts(ticket), !(error is CancellationError) { fail(error) } }
         }
+    }
+
+    private func selectPrepared(_ entity: WorldEntity, ticket: OperationTicket) async throws {
+        let shape = try await entityShapes?.shape(entity)
+        guard selectionModel.picking.accepts(ticket), preview == nil, !brushModel.strokeActive else { return }
+        select(entity, shape: shape)
     }
 
     package func setCorner(_ point: BlockPosition, second: Bool) {
@@ -123,7 +134,11 @@ extension EditingSession {
                     } else if extending || selectionModel.pickingCorner != nil {
                         choose(try EntityTree.block(entity.data), extending: extending)
                     } else {
-                        select(entity)
+                        let shape = try await ray.entityShape?(entity)
+                        guard selectionModel.picking.accepts(ticket), brushModel.pointerTool == .select, preview == nil, !brushModel.strokeActive else {
+                            return
+                        }
+                        select(entity, shape: shape)
                     }
                 case nil:
                     if structure != nil, !extending, selectionModel.pickingCorner == nil {
@@ -165,11 +180,12 @@ extension EditingSession {
         await selectionModel.information.wait()
     }
 
-    package func select(_ entity: WorldEntity) {
+    package func select(_ entity: WorldEntity, shape: EntityShape? = nil) {
         guard let point = try? EntityTree.block(entity.data) else { return }
         let region = selectionModel.region ?? (selectedEntity == nil && (selection?.volume ?? 0) > 1 ? selectionModel.snapshot : nil)
         let preservesRegion = region?.selected.a.map { BlockSelection($0, region?.selected.b ?? $0).contains(point) } == true
         guard setSelection(a: point, b: point, entity: entity, preservingRegion: preservesRegion) else { return }
+        if let shape { selectionModel.showInformation(shape, for: entity) }
         if preservesRegion { selectionModel.region = region }
         selectionModel.pickingCorner = nil
         statusModel.message = "Selected \(ObjectNames.label(entity))"
@@ -224,7 +240,7 @@ extension EditingSession {
         blockTransform.cancel()
         placement.freezeStamping()
         placement.freezePlacement()
-        replacePreview(nil, accepting: nil)
+        if preview != nil || presentedPreview != nil || previewWork.running { replacePreview(nil, accepting: nil) }
         resetBlockInspection()
         if !preservingRegion { selectionModel.region = nil }
         assignSelection(a: a, b: b, entity: entity)

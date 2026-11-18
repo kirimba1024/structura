@@ -1,6 +1,8 @@
 import AppKit
+import Formats
 import Meshing
 import Rendering
+import TestSupport
 import Voxel
 import WorldModel
 import XCTest
@@ -8,6 +10,51 @@ import XCTest
 @testable import Shell
 
 @MainActor final class ViewportSelectionClickTests: XCTestCase {
+    func testNativeHorseClicksKeepThePoseCameraAndHistoryAcrossFirstAndRepeatedSelections() async throws {
+        let fixture = try EditorFeedbackFixture(entityID: "minecraft:horse")
+        defer { fixture.remove() }
+        var value = fixture.value
+        value.entities = try (value.entities ?? []).enumerated().map { index, node in
+            guard case .compound(var fields) = node else { throw WorldError.invalid("Expected horse") }
+            fields["Pos"] = .list(type: 6, [.double(3 + Double(index) * 6), .double(1), .double(2.5)])
+            fields["Rotation"] = .list(type: 5, [.float(Float(index * 65)), .float(20)])
+            return .compound(fields)
+        }
+        try StructureFormat.write(value, to: fixture.file)
+        let session = fixture.session
+        session.open(fixture.file, preparedMaterials: try TestResources.java1211Materials())
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing)
+        let shapes = try XCTUnwrap(editing.entityShapes)
+        let entities = try WorldEntity.read(.list(type: 10, value.entities ?? []))
+        let input = SelectionClickInput(session: session)
+        defer { input.close() }
+        let before = await editing.document.snapshot().stateDigest
+        let preview = editing.previewTicket
+        for index in [0, 1, 0, 0] {
+            let shape = try await shapes.shape(entities[index])
+            let head = try XCTUnwrap(shape).labelPosition()
+            session.camera.position = head + SIMD3(0, 6, 0)
+            session.camera.yaw = 0
+            session.camera.pitch = 90
+            let camera = session.cameraPresentation
+            _ = try input.click(count: 1)
+            await editing.waitForSelection()
+            XCTAssertEqual(editing.selectedEntity, entities[index])
+            XCTAssertEqual(editing.selectedEntity?.data["Rotation"], entities[index].data["Rotation"])
+            XCTAssertEqual(session.cameraPresentation, camera)
+            XCTAssertEqual(editing.previewTicket, preview)
+            XCTAssertNil(editing.preview)
+            XCTAssertFalse(session.entityDrag.isActive)
+            XCTAssertFalse(session.entityTransform.enabled)
+            let after = await editing.document.snapshot().stateDigest
+            XCTAssertEqual(after, before)
+            let history = await editing.document.history()
+            XCTAssertTrue(history.entries.isEmpty)
+        }
+        await session.shutdown()
+    }
+
     func testOnlyTheThirdClickFramesAndNewSelectionControlsKeepTheClickSequence() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

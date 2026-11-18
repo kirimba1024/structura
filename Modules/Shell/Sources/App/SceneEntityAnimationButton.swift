@@ -52,22 +52,6 @@ struct SceneEntityAnimationButton: View {
                 Button(session.modelPlayback.paused ? "Resume" : "Pause") { session.modelPlayback.toggle() }
             }
         }
-        .task(id: reduceMotion ? nil : SceneEntityAnimation.Request(editing)) {
-            if reduceMotion {
-                session.sceneAnimation.reset()
-                session.modelPlayback.select(.still)
-                return
-            }
-            session.sceneAnimation.prepare(in: session)
-            await session.sceneAnimation.work.wait()
-            if session.modelPlayback.target != nil, session.modelPlayback.entityKey(in: editing) != session.sceneAnimation.target?.key {
-                session.modelPlayback.select(.still)
-            }
-        }
-        .onDisappear {
-            session.sceneAnimation.reset()
-            if session.modelPlayback.target != nil { session.modelPlayback.select(.still) }
-        }
         .workspaceToolFrame("control.entity-animation")
     }
 }

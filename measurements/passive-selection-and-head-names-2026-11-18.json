@@ -1,0 +1,400 @@
+{
+  "task": "0617: passive selection and head-anchored scene names",
+  "date": "2026-11-18",
+  "status": "accepted: targeted automatic checks; wider work queue remains open",
+  "base_commit": "eadac3ebdf54055157ba7cd8446f31c550f4fbad",
+  "acceptance": {
+    "package_debug_distinct_tests": 23,
+    "hosted_debug_asan_distinct_tests": 51,
+    "release_measurement_tests": 1,
+    "native_execution": "offscreen, without app-host or visible windows",
+    "source_files_match_final_release": true
+  },
+  "behavior": [
+    "Meshing prepares a head anchor from the actual posed and scaled head geometry, including child parts and species-scoped head siblings. The existing EntityShape cache retains the result.",
+    "Head movement samples the same motion and playback clock as the displayed model. The dragon uses the same assembled model as ObjectMesher rather than its original model pivot.",
+    "The scene name is centered over the projected head with a 6 pt gap. Secondary rows are above the name. Crowding reduces secondary facts without moving the name; its full saved details remain available by clicking it.",
+    "Heads outside the viewport or behind the 0.05 near plane do not produce clamped edge labels. An actually covered name is hidden until space is available. Map marker placement retains its existing behavior.",
+    "Ray picking and list selection hand prepared geometry to the selected target. Pending independent shape preparation does not show a guessed intermediate box.",
+    "Plain selection does not republish an empty Preview, including through an empty placement hint, and does not activate Move or change the entity, history, dirty state or camera.",
+    "Animation preparation and retirement belong to the scene layer. Hiding a caption or its button does not reset the clip, time or selected model; retiring the whole layer releases playback.",
+    "Saved status preparation occurs outside animation ticks. Head projection refreshes at up to 30 Hz only while an explicit supported clip is playing."
+  ],
+  "verification": [
+    "Native head sibling matrices cover rabbit/chicken pitches and yaws; horse checks cover age, saved pitch and large coordinates; actual surface motion covers death; dragon checks cover flying and sitting phases.",
+    "The delayed horse selection test compares 11 world frames at a fixed time around five picks. It also checks the exact selected shape, preview generation, document digest, history, disk bytes and unchanged terrain reads/decodes.",
+    "Four offscreen AppKit horse clicks cover first and repeated selection without changing saved pose, camera, Preview or History.",
+    "Caption crowding/near-plane checks preserve the anchor; a mounted SwiftUI caption verifies hide/restore without a playback reset and explicit cleanup when retired.",
+    "Existing selected entity, status/map, animation, pointer lifetime, brush footprint and native selection tests remain accepted; the actual dragon GPU renderer also passes under ASan."
+  ],
+  "corrections": [
+    "A compile retry added the required explicit SIMD Float-to-Double conversion.",
+    "Two new geometry references were corrected for the existing 0.001 renderer lift, nested chicken head parts and complete zombie headwear bounds.",
+    "The first world-pixel fixture competed with asynchronous initial terrain installation. The final test waits for real scene readiness and does not manually overwrite its terrain; the mismatch covered the floor, not an entity transform.",
+    "Pixel failures now report differing byte counts instead of embedding full image arrays.",
+    "The animation lifetime test waits for actual caption control readiness rather than global run-loop idleness, then explicitly retires its host.",
+    "Final review found the dragon's separate assembly path. Its head initializer was corrected and the affected geometry, native/GPU and Release sampling checks were repeated."
+  ],
+  "limits": [
+    "Checks ran in the current shared checkout with pre-existing unrelated edits. The commit excludes those edits; hashes below describe the actual tested files.",
+    "No visible windows, Computer Use, physical mouse input, user world edits, new downloads or source-tree copies were used. The user's original live horse jolt was not independently reproduced.",
+    "This closes the implemented passive-selection/head-name mechanisms. The wider VISUAL14 audit, Paint hover-to-stroke discontinuity, Preview/Immediate flicker, Erase lighting and other queue directions remain open.",
+    "The Release measurement covers prepared head animation sampling for four entities, not total GUI layout, GPU energy, memory pressure or scene FPS.",
+    "Previously deferred broad UI/live/load tests were not resumed. Successful xcresults and bounded runner logs use the existing retention policy."
+  ],
+  "release_cost": {
+    "entities": 4,
+    "median_ms": 0.0020416919142007828,
+    "p95_ms": 0.0021666637621819973,
+    "samples": 280
+  },
+  "changed_between_release_snapshots": [
+    "Modules/Engine/Meshing/Sources/EntityLabelAnchor.swift",
+    "Modules/Engine/Meshing/Tests/EntityLabelAnchorTests.swift",
+    "Modules/Shell/Tests/DragonRenderingTests.swift",
+    "Modules/Shell/Tests/PassiveEntitySelectionTests.swift"
+  ],
+  "visual_review": {
+    "reviewed": [
+      "entity-status-scene-1x.png",
+      "entity-status-scene-2x.png",
+      "entity-status-map-1x.png",
+      "dragon-assembled-front.png"
+    ],
+    "temporary_rasters": [
+      {
+        "name": "dragon-assembled-back.png",
+        "bytes": 7103
+      },
+      {
+        "name": "dragon-assembled-front.png",
+        "bytes": 6042
+      },
+      {
+        "name": "dragon-assembled-side.png",
+        "bytes": 6124
+      },
+      {
+        "name": "entity-status-map-1x.png",
+        "bytes": 18830
+      },
+      {
+        "name": "entity-status-map-2x.png",
+        "bytes": 61342
+      },
+      {
+        "name": "entity-status-scene-1x.png",
+        "bytes": 27992
+      },
+      {
+        "name": "entity-status-scene-2x.png",
+        "bytes": 110437
+      }
+    ]
+  },
+  "runs": [
+    {
+      "command": "test EntityLabelAnchorTests ArticulatedHeadTests RendererRootTests RendererScaleTests LivingRootPoseTests",
+      "status": "failed",
+      "pid": 60462,
+      "seconds": 7.509,
+      "source_sha256": "36786fd38fa135fca11f7cc5e5e526668d6c56319749bcab14966ebca160c0b2",
+      "sources_unchanged": true,
+      "head": "eadac3ebdf54055157ba7cd8446f31c550f4fbad",
+      "directory": "<PROJECT>/build/dev/runs/20261118T193529.102466Z-413758",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 60472,
+          "seconds": 7.231,
+          "exit_code": 1,
+          "log": "<PROJECT>/build/dev/runs/20261118T193529.102466Z-413758/package-tests.log",
+          "tests": {}
+        }
+      ]
+    },
+    {
+      "command": "test EntityLabelAnchorTests ArticulatedHeadTests RendererRootTests RendererScaleTests LivingRootPoseTests",
+      "status": "failed",
+      "pid": 60573,
+      "seconds": 69.27,
+      "source_sha256": "f8906e8b8770f74c59211f790a497c151ca76b6c44f7ee6f579cd115cae122bb",
+      "sources_unchanged": true,
+      "head": "eadac3ebdf54055157ba7cd8446f31c550f4fbad",
+      "directory": "<PROJECT>/build/dev/runs/20261118T193550.523022Z-e3eebe",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 60583,
+          "seconds": 68.99,
+          "exit_code": 1,
+          "log": "<PROJECT>/build/dev/runs/20261118T193550.523022Z-e3eebe/package-tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 22,
+            "passedTests": 20,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "assertionFailures": 12,
+            "failure_names": [
+              "-[MeshingTests.EntityLabelAnchorTests testAnimatedHeadAnchorMatchesTheActualSurfaceMotionIncludingDeathRoot]",
+              "-[MeshingTests.EntityLabelAnchorTests testHeadTopIncludingEarsAndBeakMatchesNativeMatricesAtEverySavedPitchAndYaw]"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test EntityLabelAnchorTests/testAnimatedHeadAnchorMatchesTheActualSurfaceMotionIncludingDeathRoot EntityLabelAnchorTests/testHeadTopIncludingEarsAndBeakMatchesNativeMatricesAtEverySavedPitchAndYaw",
+      "status": "passed",
+      "pid": 61248,
+      "seconds": 13.022,
+      "source_sha256": "d5b4001f4c5b472d0a418f84c7ab7859a731bd681c947a1c86f44f7685eec974",
+      "sources_unchanged": true,
+      "head": "eadac3ebdf54055157ba7cd8446f31c550f4fbad",
+      "directory": "<PROJECT>/build/dev/runs/20261118T193745.567339Z-c8ff00",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 61258,
+          "seconds": 12.743,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261118T193745.567339Z-c8ff00/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "failure_names": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test --asan PassiveEntitySelectionTests ViewportSelectionClickTests EntityStatusUITests SceneEntityAnimationTests EntitySelectionTests PointerLifetimeTests BrushFootprintTests",
+      "status": "failed",
+      "pid": 61407,
+      "seconds": 148.634,
+      "source_sha256": "d5b4001f4c5b472d0a418f84c7ab7859a731bd681c947a1c86f44f7685eec974",
+      "sources_unchanged": true,
+      "head": "eadac3ebdf54055157ba7cd8446f31c550f4fbad",
+      "directory": "<PROJECT>/build/dev/runs/20261118T193820.995018Z-a6f95d",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 61417,
+          "seconds": 147.676,
+          "exit_code": 65,
+          "log": "<PROJECT>/build/dev/runs/20261118T193820.995018Z-a6f95d/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 50,
+            "passedTests": 49,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "failure_names": [
+              "PassiveEntitySelectionTests/testFirstRepeatedAndDelayedHorseSelectionPreserveWorldPixelsDataAndPreviewGeneration()"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test --asan PassiveEntitySelectionTests/testFirstRepeatedAndDelayedHorseSelectionPreserveWorldPixelsDataAndPreviewGeneration EntityStatusUITests/testTheSamePreparedEntityUsesTheSameHealthInSceneAndMapWithoutChangingHistoryOrFile",
+      "status": "passed",
+      "pid": 61735,
+      "seconds": 25.529,
+      "source_sha256": "3f74bfa24b541ad4bb8d4043fb400153085a76606341b5219755dcbbabcac9cc",
+      "sources_unchanged": true,
+      "head": "eadac3ebdf54055157ba7cd8446f31c550f4fbad",
+      "directory": "<PROJECT>/build/dev/runs/20261118T194229.127809Z-2a4b51",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 61745,
+          "seconds": 25.204,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261118T194229.127809Z-2a4b51/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "failure_names": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test --configuration Release EntityLabelAnchorTests/testPreparedHeadAnimationSamplingCost",
+      "status": "passed",
+      "pid": 61804,
+      "seconds": 215.126,
+      "source_sha256": "3f74bfa24b541ad4bb8d4043fb400153085a76606341b5219755dcbbabcac9cc",
+      "sources_unchanged": true,
+      "head": "eadac3ebdf54055157ba7cd8446f31c550f4fbad",
+      "directory": "<PROJECT>/build/dev/runs/20261118T194326.297131Z-001ea1",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 61814,
+          "seconds": 214.694,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261118T194326.297131Z-001ea1/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "failure_names": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test EntityLabelAnchorTests",
+      "status": "passed",
+      "pid": 62690,
+      "seconds": 20.062,
+      "source_sha256": "8799c9de5f6a3ce62a03d0a26ec2426103fddfe3087fa8a3c87a5c63b205865f",
+      "sources_unchanged": true,
+      "head": "eadac3ebdf54055157ba7cd8446f31c550f4fbad",
+      "directory": "<PROJECT>/build/dev/runs/20261118T194840.243548Z-6682f5",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 62700,
+          "seconds": 19.765,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261118T194840.243548Z-6682f5/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "failure_names": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test --asan PassiveEntitySelectionTests DragonRenderingTests ViewportSelectionClickTests/testNativeHorseClicksKeepThePoseCameraAndHistoryAcrossFirstAndRepeatedSelections",
+      "status": "failed",
+      "pid": 63088,
+      "seconds": 39.415,
+      "source_sha256": "8799c9de5f6a3ce62a03d0a26ec2426103fddfe3087fa8a3c87a5c63b205865f",
+      "sources_unchanged": true,
+      "head": "eadac3ebdf54055157ba7cd8446f31c550f4fbad",
+      "directory": "<PROJECT>/build/dev/runs/20261118T194914.325180Z-5a8256",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 63098,
+          "seconds": 38.875,
+          "exit_code": 65,
+          "log": "<PROJECT>/build/dev/runs/20261118T194914.325180Z-5a8256/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 6,
+            "passedTests": 5,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "failure_names": [
+              "PassiveEntitySelectionTests/testHidingAndRestoringAnAnimatedCaptionDoesNotResetItsPoseOrClock()"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test --asan PassiveEntitySelectionTests/testHidingAndRestoringAnAnimatedCaptionDoesNotResetItsPoseOrClock",
+      "status": "passed",
+      "pid": 63172,
+      "seconds": 33.158,
+      "source_sha256": "70f9ec156ec199c8dcd1fd36ffdf2acced3fd6dd89839ca1b7ee4351ae64e90c",
+      "sources_unchanged": true,
+      "head": "eadac3ebdf54055157ba7cd8446f31c550f4fbad",
+      "directory": "<PROJECT>/build/dev/runs/20261118T195050.828036Z-6a124d",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 63182,
+          "seconds": 32.815,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261118T195050.828036Z-6a124d/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "failure_names": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test --configuration Release EntityLabelAnchorTests/testPreparedHeadAnimationSamplingCost",
+      "status": "passed",
+      "pid": 63229,
+      "seconds": 53.641,
+      "source_sha256": "70f9ec156ec199c8dcd1fd36ffdf2acced3fd6dd89839ca1b7ee4351ae64e90c",
+      "sources_unchanged": true,
+      "head": "eadac3ebdf54055157ba7cd8446f31c550f4fbad",
+      "directory": "<PROJECT>/build/dev/runs/20261118T195135.365433Z-ecb749",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 63239,
+          "seconds": 53.353,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261118T195135.365433Z-ecb749/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "failure_names": []
+          }
+        }
+      ]
+    }
+  ],
+  "source_files": {
+    "Modules/Engine/Meshing/Sources/EntityAppearance.swift": "64771ea1477d70fe1865e211e121db165b5263e0f71d7f9a8806e1711a8485ce",
+    "Modules/Engine/Meshing/Sources/EntityPreview.swift": "aa4ea8ee16a5f1c3b6fb8cd7f21b38273bfae02e90aaa69210aaf5054afac8b9",
+    "Modules/Engine/Meshing/Sources/EntityShape.swift": "16db829f9de2288e3157d55462db64ad04e6ca63811a358b6ff211b8096b0fb3",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "2a5b2844f4c0f37747b1ab69ada63525bdb916c9e1094e5aae1050e4818cc058",
+    "Modules/Engine/Meshing/Sources/EntityLabelAnchor.swift": "e4357eb58816e1d4153b202c74d85e95fcaabef8ebdc7c7dd9fd49a3640703fe",
+    "Modules/Engine/Meshing/Tests/EntityLabelAnchorTests.swift": "247951062669b4c50040004a7249c1efaa8571699cde737aff43f1bbe69f043f",
+    "Modules/Features/Editing/Sources/EditingSelection.swift": "4536ee94b025551434169da48e912df911c2463e8494f517e410c8b9e0e2b5cb",
+    "Modules/Features/Editing/Sources/EditingSelectionModel.swift": "7f27283a69f3ae8ef70799beca5f8ef11e6bd7db30d1e89b75f6c1ffab2b766f",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "c0d0275f14386f4b130acf7612116450247b55f45e668f003ce5c4364bb58fa5",
+    "Modules/Features/Editing/Sources/PlacementSession.swift": "fc6d9ff67ee428e0549aca32af9e00b311b89c2db259db1e40ab61b3ce686819",
+    "Modules/Features/Inspection/Composition/SceneTargetLabels.swift": "5e3d1581c9d0ba3d7f2dd179ae27e27d5983fa1afd72d325797cb034c3e5770c",
+    "Modules/Shell/Sources/App/SceneEntityAnimationButton.swift": "791b56cb1899827b48e88ca1fcc00ca3b4e215706d6bbc6d574af87d1c2bdcae",
+    "Modules/Shell/Tests/ViewportSelectionClickTests.swift": "5f5c2330e6537a4d8e398bd18d49998a841f8625009a7ea6b03f51e68b8833ac",
+    "Modules/Shell/Tests/PassiveEntitySelectionTests.swift": "98b38e711e3640db734c10b6bf6b779bd2239ef0dd7e23695756286ec48b7c58",
+    "Modules/Shell/Tests/DragonRenderingTests.swift": "4c64a362d4b852bdd66fc84c000463d60830dda5af339105d0c06187d66094d9",
+    "Modules/UI/DataUI/Sources/EntityStatusCard.swift": "ad6e3667466322a9626f45046ba12ccbd4d01ff47317bd95f35f5e90bfeae209"
+  }
+}

@@ -24,6 +24,17 @@ package struct EntityAppearance {
             let z = vertex.z / 16 * scale
             return SIMD3(c * x - s * z, (baseline - vertex.y) / 16 * scale, s * x + c * z)
         }
+        package func matrix(_ transform: simd_float4x4? = nil, offset: SIMD3<Float> = .zero) -> simd_float4x4 {
+            func placed(_ vertex: SIMD3<Float>) -> SIMD3<Float> {
+                guard let transform else { return point(vertex) }
+                let p = transform * SIMD4(vertex, 1)
+                return point(SIMD3(p.x, p.y, p.z))
+            }
+            let base = placed(.zero)
+            return simd_float4x4(
+                SIMD4(placed(SIMD3(1, 0, 0)) - base, 0), SIMD4(placed(SIMD3(0, 1, 0)) - base, 0),
+                SIMD4(placed(SIMD3(0, 0, 1)) - base, 0), SIMD4(base + offset, 1))
+        }
     }
     package func placement(yaw: Float) -> Placement {
         let angle = placementYaw(yaw) * Float.pi / 180
