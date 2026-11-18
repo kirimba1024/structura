@@ -8,6 +8,81 @@ import XCTest
 import simd
 
 @MainActor final class PreviewHandoffRenderingTests: XCTestCase {
+    func testAcceptedBodyWaitsForItsFirstTerrainMeshAndRejectsAnOlderInstallation() async throws {
+        let point = BlockPosition(x: 16, y: 0, z: 0)
+        let fixture = try await HandoffRenderFixture(focus: point.vector + SIMD3(repeating: 0.5))
+        _ = await fixture.renderer.retain([.init(x: 0, z: 0), point.column], revision: 2)
+        let empty = await fixture.pixels()
+        let preview = fixture.body.placed(at: point)
+        let shown = await fixture.pixels(preview: preview)
+        await fixture.renderer.invalidate([point.column], documentRevision: 1)
+        await fixture.renderer.commitPreview(preview, revision: 1, addresses: [point.column])
+        let accepted = await fixture.pixels()
+        XCTAssertGreaterThan(fixture.difference(empty, accepted), 8)
+        XCTAssertEqual(fixture.difference(shown, accepted), 0)
+        let pending = await fixture.renderer.pendingPreviewBounds
+        XCTAssertEqual(pending, [BlockSelection(point, point)])
+
+        let stale = try await fixture.renderer.install([fixture.packet([], address: point.column)], documentRevision: 0)
+        XCTAssertNil(stale)
+        let waiting = await fixture.pixels()
+        XCTAssertEqual(fixture.difference(accepted, waiting), 0)
+
+        _ = try await fixture.renderer.install([fixture.packet([point], address: point.column)], documentRevision: 1)
+        let installed = await fixture.pixels()
+        XCTAssertEqual(fixture.difference(accepted, installed), 0)
+        let ready = await fixture.renderer.pendingPreviewBounds
+        XCTAssertTrue(ready.isEmpty)
+        await fixture.renderer.finish()
+    }
+
+    func testAcceptedBodyWaitsForAnUninstalledRemeshColumnAfterOtherColumnsAreReady() async throws {
+        let point = BlockPosition(x: 16, y: 0, z: 0)
+        let fixture = try await HandoffRenderFixture(focus: point.vector + SIMD3(repeating: 0.5))
+        let source = ColumnAddress(x: 0, z: 0)
+        _ = await fixture.renderer.retain([source, point.column], revision: 2)
+        let empty = await fixture.pixels()
+        let preview = fixture.body.placed(at: point, remeshColumns: [point.column])
+        await fixture.renderer.invalidate([source, point.column], documentRevision: 1)
+        await fixture.renderer.commitPreview(preview, revision: 1, addresses: [source])
+        let accepted = await fixture.pixels()
+        XCTAssertGreaterThan(fixture.difference(empty, accepted), 8)
+
+        _ = try await fixture.renderer.install([fixture.packet([])], documentRevision: 1)
+        let partial = await fixture.pixels()
+        XCTAssertEqual(fixture.difference(accepted, partial), 0)
+        let pending = await fixture.renderer.pendingPreviewBounds
+        XCTAssertEqual(pending, [BlockSelection(point, point)])
+
+        _ = try await fixture.renderer.install([fixture.packet([point], address: point.column)], documentRevision: 1)
+        let installed = await fixture.pixels()
+        XCTAssertEqual(fixture.difference(accepted, installed), 0)
+        let ready = await fixture.renderer.pendingPreviewBounds
+        XCTAssertTrue(ready.isEmpty)
+        await fixture.renderer.finish()
+    }
+
+    func testLeavingAnUninstalledColumnReleasesItsAcceptedBody() async throws {
+        let point = BlockPosition(x: 16, y: 0, z: 0)
+        let fixture = try await HandoffRenderFixture(focus: point.vector + SIMD3(repeating: 0.5))
+        let source = ColumnAddress(x: 0, z: 0)
+        _ = await fixture.renderer.retain([source, point.column], revision: 2)
+        let empty = await fixture.pixels()
+        await fixture.renderer.commitPreview(fixture.body.placed(at: point), revision: 1, addresses: [point.column])
+        let accepted = await fixture.pixels()
+        XCTAssertGreaterThan(fixture.difference(empty, accepted), 8)
+
+        _ = await fixture.renderer.retain([source], revision: 3)
+        let released = await fixture.pixels()
+        XCTAssertEqual(fixture.difference(empty, released), 0)
+        let pending = await fixture.renderer.pendingPreviewBounds
+        XCTAssertTrue(pending.isEmpty)
+        _ = await fixture.renderer.retain([source, point.column], revision: 4)
+        let returned = await fixture.pixels()
+        XCTAssertEqual(fixture.difference(empty, returned), 0)
+        await fixture.renderer.finish()
+    }
+
     func testAcceptedEraseKeepsARedMarkerWhileAnotherCursorPreviewIsVisible() async throws {
         let fixture = try await HandoffRenderFixture()
         let hover = fixture.body.placed(at: .init(x: 8, y: 0, z: 0))
@@ -139,8 +214,10 @@ import simd
     let materials: MaterialLibrary
     let target: any MTLTexture
     let allocations = PlacementBodyProbe()
+    let focus: SIMD3<Double>
 
-    init() async throws {
+    init(focus: SIMD3<Double> = SIMD3(4, 0.5, 0.5)) async throws {
+        self.focus = focus
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let allocations = allocations
         materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0])
@@ -163,11 +240,11 @@ import simd
         _ = try await renderer.install([packet([])], documentRevision: 0)
     }
 
-    func packet(_ points: [BlockPosition]) -> TerrainPacket {
+    func packet(_ points: [BlockPosition], address: ColumnAddress = .init(x: 0, z: 0)) -> TerrainPacket {
         var indices = [UInt16](repeating: 0, count: 4096)
         for point in points { indices[point.index] = 1 }
         let column = ChunkColumn(
-            address: .init(x: 0, z: 0), dataVersion: 3955,
+            address: address, dataVersion: 3955,
             sections: [0: SectionPage(y: 0, palette: [.air, .init(name: "minecraft:stone", properties: [:])], indices: indices)], sourceBytes: 0, fingerprint: 0
         )
         return TerrainMesher.build(column, neighbors: [column.address: column], materials: materials)
@@ -181,8 +258,7 @@ import simd
     }
 
     func render(preview: RenderPreview? = nil, pending: Bool = true, stamps: [BlockSelection] = []) async -> (wall: Double, gpu: Double) {
-        let eye = SIMD3<Double>(12, 10, 18)
-        let focus = SIMD3<Double>(4, 0.5, 0.5)
+        let eye = focus + SIMD3(8, 9.5, 17.5)
         let camera = CameraSnapshot(position: eye, forward: simd_normalize(SIMD3<Float>(focus - eye)), aspect: 4 / 3, inputAt: nil)
         var frame = DrawableFrame(texture: target, camera: camera, preview: preview)
         frame.time = 0

@@ -1,0 +1,222 @@
+{
+  "date": "2026-11-18",
+  "scope": "UX11: accepted preview dependencies before the first terrain installation",
+  "status": "targeted_checks_passed",
+  "test_command": "./dev test PreviewHandoffRenderingTests PreviewHandoffBoundsTests",
+  "selected_test_methods": 15,
+  "environment": {
+    "xcode_version": "27.2",
+    "xcode_build": "27B52",
+    "previous_local_metal_toolchain": "27A266a",
+    "installed_metal_toolchain": "27B47",
+    "metal_compiler": "32023.922.4",
+    "download_explicitly_authorized": true
+  },
+  "static_checks": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "pid": 14714,
+      "exit_code": 0,
+      "duration_seconds": 0.019,
+      "log": ""
+    },
+    {
+      "command": [
+        "python3",
+        "tools/agent-map.py",
+        "--check"
+      ],
+      "pid": 14770,
+      "exit_code": 0,
+      "duration_seconds": 0.147,
+      "log": ""
+    },
+    {
+      "command": [
+        "xcrun",
+        "swift-format",
+        "lint",
+        "--strict",
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift",
+        "Modules/Shell/Tests/PreviewHandoffRenderingTests.swift"
+      ],
+      "pid": 14715,
+      "exit_code": 0,
+      "duration_seconds": 0.663,
+      "log": ""
+    }
+  ],
+  "first_attempt": {
+    "status": "failed",
+    "head": "7ac9835769049b8e8b5f1744ab9049fd4de4c534",
+    "source_sha256": "41633978af15dc7d3af3c36f2d966a5c3c1ccfbc2e533cb6d31e0c6b82e81ab5",
+    "sources_unchanged": true,
+    "relevant_files_sha256": {
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "b35f4ca96827bea29ce0900bca834f7234b127c490fd1d8de8ab9521975bebc4",
+      "Modules/Shell/Tests/PreviewHandoffRenderingTests.swift": "ff336c084aa8744122171e4d71479cf08a8dc2f299605a43cc8ebed914594e66"
+    },
+    "runner_pid": 14792,
+    "xcodebuild_pid": 14803,
+    "xcodebuild_command": [
+      "xcodebuild",
+      "-jobs",
+      "2",
+      "-quiet",
+      "-project",
+      "<PROJECT>/Structura.xcodeproj",
+      "-scheme",
+      "Structura",
+      "-destination",
+      "platform=macOS,arch=arm64",
+      "-configuration",
+      "Debug",
+      "-derivedDataPath",
+      "<PROJECT>/build/dev/derived/debug",
+      "CODE_SIGNING_ALLOWED=NO",
+      "-resultBundlePath",
+      "<PROJECT>/build/dev/runs/20261118T065311.504318Z-6a0756/debug.xcresult",
+      "-only-testing:StructuraTests/PreviewHandoffBoundsTests",
+      "-only-testing:StructuraTests/PreviewHandoffRenderingTests",
+      "test"
+    ],
+    "exit_code": 65,
+    "duration_seconds": 7.489,
+    "executed_tests": 0,
+    "reason": "Metal Toolchain 27B47 was missing; compilation stopped before tests. The authorized component has since been installed.",
+    "runner_report": "build/dev/runs/20261118T065311.504318Z-6a0756/run.json",
+    "log": "<PROJECT>/build/dev/runs/20261118T065311.504318Z-6a0756/tests.log"
+  },
+  "boundaries": [
+    "Offscreen rendering; no visible windows or user worlds",
+    "Next cursor preview, other transient selection states and Erase lighting remain open",
+    "The full joint run was not green; all 15 target tests passed on its unchanged source snapshot."
+  ],
+  "verification": {
+    "target_status": "Passed",
+    "passed_tests": 15,
+    "failed_tests": 0,
+    "skipped_tests": 0,
+    "head": "7ac9835769049b8e8b5f1744ab9049fd4de4c534",
+    "source_sha256": "1f6e3123b8da78d21869f58142e774829fdc1b4767f793efb452fb8d8caf1efd",
+    "sources_unchanged": true,
+    "relevant_files_sha256": {
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "b35f4ca96827bea29ce0900bca834f7234b127c490fd1d8de8ab9521975bebc4",
+      "Modules/Shell/Tests/PreviewHandoffRenderingTests.swift": "ff336c084aa8744122171e4d71479cf08a8dc2f299605a43cc8ebed914594e66"
+    },
+    "runner_pid": 17449,
+    "runner_command": "test PreviewGeometryWorkTests BlendOrderRadixTests EntityPreviewTests LargePreviewAuditTests LocalRemeshingAuditTests PreviewPlacementReuseTests PreviewHandoffRenderingTests PreviewHandoffBoundsTests InteractionCorrectionsTests",
+    "runner_report": "build/dev/runs/20261118T071602.483144Z-39cf18/run.json",
+    "xcodebuild_pid": 18916,
+    "log": "<PROJECT>/build/dev/runs/20261118T071602.483144Z-39cf18/tests.log",
+    "joint_run_status": "failed",
+    "joint_package_tests": {
+      "result": "Passed",
+      "totalTestCount": 3,
+      "passedTests": 3,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "joint_hosted_tests": {
+      "result": "Failed",
+      "totalTestCount": 45,
+      "passedTests": 44,
+      "failedTests": 1,
+      "skippedTests": 0,
+      "testFailures": [
+        {
+          "failureText": "XCTAssertTrue failed",
+          "targetName": "StructuraTests",
+          "testIdentifier": 27,
+          "testIdentifierString": "LargePreviewAuditTests/testLargeBodiesWithTransparencyAndEntitiesKeepTheirFramesAndReleaseTheirHandles()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/LargePreviewAuditTests/testLargeBodiesWithTransparencyAndEntitiesKeepTheirFramesAndReleaseTheirHandles",
+          "testName": "testLargeBodiesWithTransparencyAndEntitiesKeepTheirFramesAndReleaseTheirHandles()"
+        }
+      ]
+    },
+    "outside_target_failure": "LargePreviewAuditTests/testLargeBodiesWithTransparencyAndEntitiesKeepTheirFramesAndReleaseTheirHandles(): separate R7/S4 audit, handled by its owning chat. The accepted-preview commit path is not called by that audit.",
+    "classes": [
+      {
+        "name": "PreviewHandoffBoundsTests",
+        "result": "Passed",
+        "passed": 6,
+        "failed": 0,
+        "cases": [
+          {
+            "name": "testBoundedCompactionKeepsTheOriginalPerColumnRequirements()",
+            "result": "Passed"
+          },
+          {
+            "name": "testEachAcceptedCopyWaitsForItsOwnInstalledRevision()",
+            "result": "Passed"
+          },
+          {
+            "name": "testIdenticalBoundsShareOneMarkWithoutDroppingEarlierDependencies()",
+            "result": "Passed"
+          },
+          {
+            "name": "testLeavingTheRetainedAreaDropsBoundsAndLateCommandsStayRejected()",
+            "result": "Passed"
+          },
+          {
+            "name": "testRemovalToneSurvivesCompactionAndMixedEditsHaveANeutralMark()",
+            "result": "Passed"
+          },
+          {
+            "name": "testTheLatestIntentReplacesAnIdenticalMarkWithoutLosingDependencies()",
+            "result": "Passed"
+          }
+        ]
+      },
+      {
+        "name": "PreviewHandoffRenderingTests",
+        "result": "Passed",
+        "passed": 9,
+        "failed": 0,
+        "cases": [
+          {
+            "name": "testAcceptedBodyWaitsForAnUninstalledRemeshColumnAfterOtherColumnsAreReady()",
+            "result": "Passed"
+          },
+          {
+            "name": "testAcceptedBodyWaitsForItsFirstTerrainMeshAndRejectsAnOlderInstallation()",
+            "result": "Passed"
+          },
+          {
+            "name": "testAcceptedBoundsWithoutAPreparedPreviewRemainUntilTheirRevisionIsInstalled()",
+            "result": "Passed"
+          },
+          {
+            "name": "testAcceptedEntityPreviewNeverFlashesABlockBoundsMarker()",
+            "result": "Passed"
+          },
+          {
+            "name": "testAcceptedEraseKeepsARedMarkerWhileAnotherCursorPreviewIsVisible()",
+            "result": "Passed"
+          },
+          {
+            "name": "testChangingRetentionAndFinishingReleaseAllAcceptedBounds()",
+            "result": "Passed"
+          },
+          {
+            "name": "testEarlierCopiesStayVisibleAsBoundsWhileTheNextCopyIsActive()",
+            "result": "Passed"
+          },
+          {
+            "name": "testLeavingAnUninstalledColumnReleasesItsAcceptedBody()",
+            "result": "Passed"
+          },
+          {
+            "name": "testStrokeBoundsAreVisibleBeforeThereIsAnyDetailedPreview()",
+            "result": "Passed"
+          }
+        ]
+      }
+    ]
+  }
+}

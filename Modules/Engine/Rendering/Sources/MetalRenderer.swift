@@ -1037,7 +1037,7 @@ package actor MetalRenderer: TerrainDestination {
                 preview.bounds, revision: revision, addresses: addresses.union(preview.remeshColumns), retained: retained, installed: installedRevision,
                 tone: erasing ? .removal : .change)
         else { return }
-        committedPreview = (preview, revision, addresses.union(preview.remeshColumns).intersection(Set(geometry.keys)))
+        committedPreview = (preview, revision, addresses.union(preview.remeshColumns))
         retireCommittedPreview()
     }
 
