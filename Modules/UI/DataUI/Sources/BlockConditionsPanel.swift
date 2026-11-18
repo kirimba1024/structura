@@ -9,12 +9,10 @@ import WorldModel
 package struct BlockConditionsPanel: View {
     @Binding package var expression: String
     package let materials: MaterialLibrary?
-    package let height: ClosedRange<Int>
     package var reference = ""
     package var title = "Destination blocks"
     @State private var form: BlockConditionSet?
     @State private var source: String?
-    @State private var textShown = false
     @State private var property = ""
     @State private var knownProperties: [String: [String]] = [:]
     @State private var failure: String?
@@ -29,10 +27,6 @@ package struct BlockConditionsPanel: View {
             HStack(spacing: Appearance.grid) {
                 Text(title).font(Appearance.note).frame(maxWidth: .infinity, alignment: .leading)
                 IconActionButton(
-                    "curlybraces", title: "Condition expression", detail: "Show the exact condition text. Switching views keeps the complete expression.",
-                    selected: textShown
-                ) { textShown.toggle() }
-                IconActionButton(
                     "xmark", title: "Clear conditions", detail: "Allow all destination blocks within the selected area.",
                     disabledReason: expression.isEmpty ? "No condition is active" : nil
                 ) { update(BlockConditionSet()) }
@@ -40,13 +34,10 @@ package struct BlockConditionsPanel: View {
             if let form, source?.utf8.elementsEqual(expression.utf8) == true {
                 controls(form)
             } else if source?.utf8.elementsEqual(expression.utf8) == true {
-                PanelNote("This expression is kept in text because these controls cannot represent it without changing its meaning.")
+                PanelNote("Existing conditions are preserved. Clear conditions to replace them with these controls.")
+                Text(expression).font(Appearance.note).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             } else {
                 ProgressView().controlSize(.small).accessibilityLabel("Reading block conditions")
-            }
-            if textShown || form == nil, source?.utf8.elementsEqual(expression.utf8) == true {
-                TextField("Condition expression", text: $expression).modifier(PixelTextFieldAppearance())
-                    .hoverHint("Exact block condition\nExamples: stone | dirt; solid & y=0..64. Complex conditions stay in this field unchanged.")
             }
             if let failure { PanelNote(failure).foregroundStyle(.red) }
         }.task(id: Request(expression: NBTString(expression), reference: reference, materials: materials?.fingerprint)) {
@@ -56,7 +47,11 @@ package struct BlockConditionsPanel: View {
             do {
                 let result: (BlockConditionSet?, [String: [String]], String?) = try await WorkPool.inventory.runCancellable { check in
                     try check()
+                    let predicate = try BlockExpression.predicate(text)
                     let parsed = BlockConditionSet(expression: text)
+                    if predicate.hasHeightLimit, parsed == nil {
+                        return (nil, [:], "The selection sets the area. Clear the existing height condition before continuing.")
+                    }
                     let identifier = parsed?.included.first ?? reference
                     let name = (try? BlockState(identifier: identifier))?.name ?? identifier
                     guard !name.isEmpty else { return (parsed, [:], nil) }
@@ -101,41 +96,15 @@ package struct BlockConditionsPanel: View {
                         update(next)
                     }
                 }
-                PixelIconToggle(
-                    "arrow.up.and.down", title: "Limit height", detail: "Restrict destination blocks to an inclusive range of Y coordinates.",
-                    isOn: Binding(
-                        get: { value.height != nil },
-                        set: { enabled in
-                            var next = value
-                            next.height = enabled ? height : nil
-                            update(next)
-                        }))
             }
             if let range = value.height {
-                HStack(spacing: Appearance.grid) {
-                    Text("From").font(Appearance.note)
-                    PixelIntegerField(
-                        "Minimum height",
-                        value: Binding(
-                            get: { range.lowerBound },
-                            set: { low in
-                                var next = value
-                                next.height = low...range.upperBound
-                                update(next)
-                            }), range: min(height.lowerBound, range.lowerBound)...range.upperBound, axis: 1,
-                        detail: "Lowest destination block Y included in this condition.")
-                    Text("to").font(Appearance.note)
-                    PixelIntegerField(
-                        "Maximum height",
-                        value: Binding(
-                            get: { range.upperBound },
-                            set: { high in
-                                var next = value
-                                next.height = range.lowerBound...high
-                                update(next)
-                            }), range: range.lowerBound...max(height.upperBound, range.upperBound), axis: 1,
-                        detail: "Highest destination block Y included in this condition.")
-                    Text("blocks").font(Appearance.note)
+                PanelNote("The selection sets the area. A previous condition still limits Y to \(range.lowerBound)–\(range.upperBound).")
+                TextActionButton(
+                    "Use selected area", detail: "Remove only the old height limit. Keep the selected materials, properties and other conditions."
+                ) {
+                    var next = value
+                    next.height = nil
+                    update(next)
                 }
             }
             ForEach(value.properties.keys.sorted(), id: \.self) { key in
@@ -192,11 +161,10 @@ package struct BlockConditionsPanel: View {
     }
 
     package init(
-        expression: Binding<String>, materials: MaterialLibrary?, height: ClosedRange<Int>, reference: String = "", title: String = "Destination blocks"
+        expression: Binding<String>, materials: MaterialLibrary?, reference: String = "", title: String = "Destination blocks"
     ) {
         self._expression = expression
         self.materials = materials
-        self.height = height
         self.reference = reference
         self.title = title
     }

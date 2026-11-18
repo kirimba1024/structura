@@ -131,7 +131,7 @@ import XCTest
         XCTAssertNil(editing.preview)
         XCTAssertNotNil(editing.replacementFailure)
         XCTAssertEqual(editing.materialModel.replacement.filterExpression, "solid &")
-        editing.materialModel.replacement.filterExpression = "solid & y=1..1"
+        editing.materialModel.replacement.filterExpression = "solid"
         editing.materialModel.replacement.blockIdentifier = "minecraft:glass"
         editing.refreshReplacement()
         await editing.previewWork.wait()

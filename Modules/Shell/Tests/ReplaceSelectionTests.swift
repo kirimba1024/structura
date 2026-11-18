@@ -23,7 +23,7 @@ import XCTest
         let region = BlockSelection(point, point + SIMD3(1, 1, 0))
         let source = try Data(contentsOf: fixture.file)
         let replacement = editing.materialModel.replacement
-        replacement.filterExpression = "y=0..0"
+        replacement.filterExpression = "solid"
         replacement.blockIdentifier = "minecraft:dirt"
         editing.chooseMaterial("minecraft:glass")
         XCTAssertEqual(editing.materialModel.filterExpression, "")
@@ -52,7 +52,7 @@ import XCTest
         XCTAssertEqual(replaced.state(.zero)?.name, "minecraft:dirt")
         XCTAssertEqual(replaced.state(BlockPosition(x: 0, y: 1, z: 0)), .air)
         XCTAssertEqual(editing.materialModel.blockIdentifier, "minecraft:glass")
-        XCTAssertEqual(replacement.filterExpression, "y=0..0")
+        XCTAssertEqual(replacement.filterExpression, "solid")
         XCTAssertEqual(try Data(contentsOf: fixture.file), source)
         await fixture.session.shutdown()
     }

@@ -5,6 +5,14 @@ import Observation
 import Voxel
 import WorldModel
 
+func selectionBlockPredicate(_ expression: String) throws -> BlockPredicate {
+    let predicate = try BlockExpression.predicate(expression)
+    guard !predicate.hasHeightLimit else {
+        throw WorldError.invalid("The selection sets the area. Remove the previous height condition before continuing")
+    }
+    return predicate
+}
+
 struct MaterialEditInput: Equatable, Sendable {
     let identifier: String
     let filter: String
@@ -28,7 +36,7 @@ struct MaterialEditInput: Equatable, Sendable {
         return try RegionEdit(
             selection: selection,
             state: choice.state,
-            predicate: erase ? .any : BlockExpression.predicate(filter),
+            predicate: erase ? .any : selectionBlockPredicate(filter),
             pattern: manual ? BlockPattern(choice) : nil,
             removeCreatures: removeCreatures, removeItems: removeItems
         )

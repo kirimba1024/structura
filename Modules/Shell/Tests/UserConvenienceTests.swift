@@ -195,7 +195,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testAllStatesReplacementKeepsOtherBlockTypesAndTheExistingFilter() async throws {
+    func testAllStatesReplacementUsesSelectionBoundsAndKeepsUnselectedBlocks() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -209,8 +209,8 @@ import XCTest
             _ = try await editing.document.fill(BlockSelection(point, point), with: state, id: UUID())
         }
         await editing.refreshStatus()
-        editing.select(BlockSelection(first, filtered))
-        editing.materialModel.replacement.filterExpression = "y=1..1"
+        editing.select(BlockSelection(first, second))
+        editing.materialModel.replacement.filterExpression = ""
         editing.materialModel.replaceIdentifier = "oak_log"
         editing.materialModel.replacement.blockIdentifier = "glass"
         editing.materialModel.replaceMatch = .allStates

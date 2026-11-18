@@ -13,6 +13,15 @@ package indirect enum BlockPredicate: Sendable {
     case oneOf([BlockPredicate])
     case not(BlockPredicate)
 
+    package var hasHeightLimit: Bool {
+        switch self {
+        case .height: true
+        case .all(let items), .oneOf(let items): items.contains { $0.hasHeightLimit }
+        case .not(let item): item.hasHeightLimit
+        default: false
+        }
+    }
+
     var isStateOnly: Bool {
         switch self {
         case .any, .air, .solid, .state, .name, .property: true

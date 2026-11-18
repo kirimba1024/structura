@@ -222,14 +222,16 @@ struct WorkspaceToolDock: View {
                 .environment(\.pixelOverlayControls, true).environment(\.workspaceToolFrameScope, "overlay.context.")
         } else {
             VStack(spacing: 0) {
-                HStack(spacing: 4) {
-                    Text(title).font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-                    if session.toolWorkspace == .history {
-                        HistoryActionCount(count: editing.statusModel.history.entries.count)
-                    }
-                    closeButton
-                }.padding(Appearance.panelPadding)
-                panelContents(height: max(44, height - 44))
+                if !session.replacementShown {
+                    HStack(spacing: 4) {
+                        Text(title).font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                        if session.toolWorkspace == .history {
+                            HistoryActionCount(count: editing.statusModel.history.entries.count)
+                        }
+                        closeButton
+                    }.padding(Appearance.panelPadding)
+                }
+                panelContents(height: session.replacementShown ? height : max(44, height - 44))
             }.environment(\.pixelOverlayControls, false).environment(\.workspaceToolRailActive, true)
         }
     }

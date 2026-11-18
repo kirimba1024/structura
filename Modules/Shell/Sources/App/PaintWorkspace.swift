@@ -93,7 +93,7 @@ struct PaintWorkspace: View {
             }
             BlockConditionsPanel(
                 expression: $editing[dynamicMember: \.materialModel.filterExpression], materials: editing.exportMaterials,
-                height: editing.height.minimum...editing.height.maximum - 1, reference: editing.materialModel.blockIdentifier, title: "Paint destination blocks"
+                reference: editing.materialModel.blockIdentifier, title: "Paint destination blocks"
             )
         }.disabled(
             reason: editing.busy || editing.fileBusy

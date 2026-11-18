@@ -44,9 +44,6 @@ import XCTest
         }
         editing.selectionModel.shape = .hollow
         _ = try await verify(SelectionMaskPanel(editing: editing), name: "selection", titles: ["Selection layers"], count: 1)
-        _ = try await verify(
-            BlockConditionsPanel(expression: .constant("y=-2..8"), materials: nil, height: -64...319), name: "condition",
-            titles: ["Minimum height", "Maximum height"], count: 2)
         let history = await editing.document.history()
         XCTAssertTrue(history.entries.isEmpty)
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)

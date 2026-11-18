@@ -28,7 +28,17 @@ import XCTest
             let original = before.convert(before.bounds, to: form.host)
             XCTAssertTrue(form.host.bounds.contains(original))
             let help = descendants(form.host).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }
-            XCTAssertFalse(help.contains { $0.hasPrefix("Material mixture") || $0.hasPrefix("One material") })
+            XCTAssertFalse(
+                help.contains {
+                    $0.hasPrefix("Material mixture") || $0.hasPrefix("One material") || $0.hasPrefix("Block expressions")
+                        || $0.hasPrefix("Condition expression") || $0.hasPrefix("Limit height")
+                })
+            let close = try target("Close replacement controls", in: form.host)
+            let closeRect = close.convert(close.bounds, to: form.host)
+            XCTAssertEqual(closeRect.midY, original.midY, accuracy: 1)
+            XCTAssertTrue(form.host.bounds.contains(closeRect))
+            XCTAssertEqual(help.filter { $0.hasPrefix("Close replacement controls") }.count, 1)
+            XCTAssertEqual(close.toolTip, close.accessibilityHelp())
             let context = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
             XCTAssertEqual(context.minX, 48, accuracy: 1)
             XCTAssertEqual(context.minY, 52, accuracy: 1)
@@ -40,13 +50,15 @@ import XCTest
                 case 0: editing.chooseReplacementSource("minecraft:stone")
                 case 1: editing.materialModel.replacement.blockIdentifier = "minecraft:oak_stairs[facing=east]"
                 case 2: editing.materialModel.replacement.filterExpression = "solid &"
-                default: editing.materialModel.replacement.filterExpression = "solid & y=0..0"
+                default: editing.materialModel.replacement.filterExpression = "solid"
                 }
                 await waitForLayout(form.host)
                 await editing.previewWork.wait()
                 await waitForLayout(form.host)
                 let current = try target("Preview replacement\n", in: form.host)
                 XCTAssertEqual(current.convert(current.bounds, to: form.host), original)
+                let currentClose = try target("Close replacement controls", in: form.host)
+                XCTAssertEqual(currentClose.convert(currentClose.bounds, to: form.host), closeRect)
                 XCTAssertGreaterThan(current.visibleRect.height, 20)
                 let panel = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
                 XCTAssertEqual(panel.origin, context.origin)
@@ -118,17 +130,40 @@ import XCTest
         await session.shutdown()
     }
 
+    func testPreviousHeightConditionHasAnExplicitTransitionAndNoHiddenHeightFields() async throws {
+        let value = Expressions()
+        value.condition = "minecraft:stone & y=-2..8"
+        let original = Array(value.condition.utf8)
+        let form = FormHost(
+            BlockConditionsPanel(expression: Binding(get: { value.condition }, set: { value.condition = $0 }), materials: nil),
+            size: CGSize(width: 320, height: 440))
+        defer { form.close() }
+        await waitForLayout(
+            form.host,
+            when: {
+                self.descendants(form.host).contains { ($0 as? HoverHintTarget)?.accessibilityHelp()?.hasPrefix("Use selected area\n") == true }
+            })
+        let transition = try target("Use selected area\n", in: form.host)
+        XCTAssertTrue(form.host.bounds.contains(transition.convert(transition.bounds, to: form.host)))
+        let help = descendants(form.host).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }
+        XCTAssertFalse(help.contains { $0.hasPrefix("Minimum height") || $0.hasPrefix("Maximum height") || $0.hasPrefix("Limit height") })
+        XCTAssertEqual(Array(value.condition.utf8), original)
+        XCTAssertFalse(descendants(form.host).compactMap { $0 as? NSTextField }.contains { $0.placeholderString == "Condition expression" })
+    }
+
     func testUnsupportedAndInvalidExpressionsRemainByteExactWhenFormsAreShownAgain() async throws {
         let value = Expressions()
         let condition = Array(value.condition.utf8)
         for _ in 0..<2 {
             let form = FormHost(
-                BlockConditionsPanel(expression: Binding(get: { value.condition }, set: { value.condition = $0 }), materials: nil, height: -64...319),
+                BlockConditionsPanel(expression: Binding(get: { value.condition }, set: { value.condition = $0 }), materials: nil),
                 size: CGSize(width: 320, height: 440))
             defer { form.close() }
             for _ in 0..<4 { await waitForLayout(form.host) }
             XCTAssertEqual(Array(value.condition.utf8), condition)
-            XCTAssertNotNil(try target("Exact block condition\n", in: form.host))
+            let help = descendants(form.host).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }
+            XCTAssertFalse(help.contains { $0.hasPrefix("Exact block condition") || $0.hasPrefix("Condition expression") })
+            XCTAssertNotNil(try target("Clear conditions\n", in: form.host))
         }
     }
 

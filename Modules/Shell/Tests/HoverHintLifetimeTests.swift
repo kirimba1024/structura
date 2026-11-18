@@ -161,7 +161,7 @@ import XCTest
         host.frame.size = CGSize(width: 256, height: 160)
         await waitForLayout(host)
         let expected = [
-            "Radius · 0…64\nBrush radius in blocks.", "Axis · Y",
+            "Radius\nRange: 0…64.\nBrush radius in blocks.", "Axis · Y",
             "Envelope\nShow the structure envelope.\nUnavailable: " + reason,
             "Volume fog\nOpacity of the enabled 3D volumes.\nUnavailable: " + reason,
         ]

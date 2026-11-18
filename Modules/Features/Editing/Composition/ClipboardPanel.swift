@@ -129,7 +129,7 @@ struct PasteOptionsEditor: View {
                         }
                     }
                     BlockConditionsPanel(
-                        expression: $options.filter, materials: editing.exportMaterials, height: editing.height.minimum...editing.height.maximum - 1,
+                        expression: $options.filter, materials: editing.exportMaterials,
                         title: "Paste destination blocks")
                     if let error { PanelNote(error).foregroundStyle(.red) }
                 }.padding(Appearance.panelPadding)

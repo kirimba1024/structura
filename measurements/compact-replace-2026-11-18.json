@@ -1,0 +1,201 @@
+{
+  "task": "0614: compact Replace and selection-owned condition bounds",
+  "date": "2026-11-18",
+  "status": "form and condition checks passed; physical tooltip investigation remains open",
+  "base_commit": "d848ee4921994a2dd2adc5913f36fee2d9e1366b",
+  "runs": [
+    {
+      "directory": "build/dev/runs/20261118T103244.685947Z-396bc3",
+      "command": "test SelectionConditionsTests BlockConditionSetTests",
+      "pid": 42834,
+      "source_sha256": "9a2a4834b28bc72f4ffe9b1af3152ba1ff5f602679ff679cd86c5812b6230670",
+      "sources_unchanged": true,
+      "seconds": 54.9,
+      "status": "failed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261118T103244.685947Z-396bc3/package-tests.log",
+          "storage": {
+            "free_bytes": 236081795072,
+            "build_bytes": 7502536704,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 42844,
+          "seconds": 54.619,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 7,
+            "passedTests": 6,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 1,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[EditingTests.SelectionConditionsTests testReplacementRefusesAnOldHeightRuleBeforeReadingOrChangingTheDocument]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "directory": "build/dev/runs/20261118T103455.378237Z-1c8513",
+      "command": "test SelectionConditionsTests/testReplacementRefusesAnOldHeightRuleBeforeReadingOrChangingTheDocument",
+      "pid": 43581,
+      "source_sha256": "fa52eb07ca5626b119d0c30b8d631a2f1dd96dcaedfde62d9022e4a9dc22228e",
+      "sources_unchanged": true,
+      "seconds": 7.112,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261118T103455.378237Z-1c8513/package-tests.log",
+          "storage": {
+            "free_bytes": 236028129280,
+            "build_bytes": 7530881024,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 43594,
+          "seconds": 6.834,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "directory": "build/dev/runs/20261118T103519.969268Z-ad48f9",
+      "command": "test --asan ReplacementFormInterfaceTests ReplacementFormWorkflowTests ReplaceSelectionTests PasteWorkflowTests/testExplicitOptionsRepeatOnlyThePreviewAndPreserveDestinationAirAndUndo PasteWorkflowTests/testInvalidOptionsLeaveTheExistingPreviewAndAcceptedOptionsUnchanged PasteWorkflowTests/testOrdinaryPasteDoesNotInheritRepeatFilterContentsOrAirOptionsAndHasOneUndo UserConvenienceTests/testAllStatesReplacementUsesSelectionBoundsAndKeepsUnselectedBlocks HoverHintLifetimeTests/testFieldsMenusAndDisabledVolumeControlsRegisterTheirNativeHelp",
+      "pid": 43758,
+      "source_sha256": "fa52eb07ca5626b119d0c30b8d631a2f1dd96dcaedfde62d9022e4a9dc22228e",
+      "sources_unchanged": true,
+      "seconds": 96.892,
+      "status": "failed",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261118T103519.969268Z-ad48f9/tests.log",
+          "storage": {
+            "free_bytes": 236027252736,
+            "build_bytes": 7530483712,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 43768,
+          "seconds": 96.564,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 22,
+            "passedTests": 21,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"HoverHintTarget\" - Radius · 0…64\nBrush radius in blocks.",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "HoverHintLifetimeTests/testFieldsMenusAndDisabledVolumeControlsRegisterTheirNativeHelp()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/HoverHintLifetimeTests/testFieldsMenusAndDisabledVolumeControlsRegisterTheirNativeHelp",
+                "testName": "testFieldsMenusAndDisabledVolumeControlsRegisterTheirNativeHelp()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "directory": "build/dev/runs/20261118T103748.821295Z-50146c",
+      "command": "test --asan HoverHintLifetimeTests/testFieldsMenusAndDisabledVolumeControlsRegisterTheirNativeHelp",
+      "pid": 44042,
+      "source_sha256": "6d2900e2ea1d8c55ad348525eed3c0891ab458f8b3d8f3cd687ba39594c0d5d1",
+      "sources_unchanged": true,
+      "seconds": 9.566,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261118T103748.821295Z-50146c/tests.log",
+          "storage": {
+            "free_bytes": 235735150592,
+            "build_bytes": 7623163904,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 44055,
+          "seconds": 9.241,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "acceptance": {
+    "package_debug_distinct_passed": 7,
+    "hosted_debug_asan_distinct_passed": 22,
+    "final_failures": 0,
+    "final_skips": 0,
+    "production_unchanged_after_main_asan": true
+  },
+  "corrections": [
+    "The new read-count test initially counted pending selection rotation/projection reads. It now awaits those owners before checking that the rejected Replace performs no new column reads.",
+    "One pre-existing native hint test expected the old radius-range string; updated it to the current PixelIntegerField Range line. Only that test was rerun with ASan."
+  ],
+  "behavior": [
+    "Replace has one header row: Preview/Replace, selected area and Close; no wrapper heading or raw block-expression editor.",
+    "Paint, Replace and Paste share an Editing guard rejecting legacy height rules, including OR/NOT, before document editing or column reads. The engine parser retains height support.",
+    "Simple legacy forms have an explicit Use selected area transition removing only height. Advanced text remains byte-exact and read-only until explicit Clear; valid advanced predicates without height still work.",
+    "Existing Raw NBT and actual item data routes retain their named commands."
+  ],
+  "limits": [
+    "Physical AppKit tooltip appearance and live focus/mouse were not tested. Native registration and accessibility text do not establish physical tooltip reliability.",
+    "The previously deferred broad layout ASan tests were not resumed.",
+    "No visible windows, downloads, Release, servers or user-world writes.",
+    "Foreign 0572 edits remain outside this commit; the tested mixed ClipboardPanel includes them in the actual source hash."
+  ],
+  "tested_source_files": {
+    "Modules/Engine/Voxel/Sources/BlockPredicate.swift": "1f755b36a64ce69e695f4df0ef9566c017ad959759037a928a9fb4c046127c47",
+    "Modules/Features/Editing/Composition/ClipboardPanel.swift": "9311ff4d42cb77a753317f86c76439aa7ab8d77283c9f42e685f680b69f101b6",
+    "Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift": "ab0c4ab0ddda65e07e3829be430ce4c45f3702605fbcc9b4aaef9dea53e83b39",
+    "Modules/Features/Editing/Sources/EditingMaterialModel.swift": "89be97992a49177e645775f773fe20a931a529556a9a7360214a63596bd27d98",
+    "Modules/Features/Editing/Sources/EditingPlacement.swift": "cf5785abdb7628e0bdc78541c66c0cd6fdf21dc6e9eb624d46cbc1c47c4fd5b1",
+    "Modules/Features/Editing/Tests/SelectionConditionsTests.swift": "c8316d7959cd0c4db70e9baaca97bf781ed91ff1d0b52e444e82dfb1d52184a8",
+    "Modules/Shell/Sources/App/PaintWorkspace.swift": "75d9d3afde9f46e2ca7708c65e53ffd9f8e06f0a9a403d6c37e93c2e6d6c7ff1",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "d05394cc94fd0159f849005fbfbf779b93ad79d97abecb5f0ffb8643a3fe32b2",
+    "Modules/Shell/Tests/HoverHintLifetimeTests.swift": "3457cb2d332ee59965191fceb2328e38f4f533af70f9c7957979757c291953df",
+    "Modules/Shell/Tests/InterfaceTests.swift": "4b8d4f628cb8837e04b050e09bd9060ad8606c201e84564efaa8ce942baf5067",
+    "Modules/Shell/Tests/NumericParameterContextTests.swift": "c55450b33be223d0ad46f2a46d35c46914bc5d1a492ae05e9f61162346fdbdbb",
+    "Modules/Shell/Tests/ReplaceSelectionTests.swift": "3715705ec4b6cb6acd2e81f0e15acbf1d470d60c9ff4e9deb42c570531bf568a",
+    "Modules/Shell/Tests/ReplacementFormInterfaceTests.swift": "6ce1037026dc5574c5c1515ff3d7668b3fd2a851a06bf078ba2c3a562e21a8bf",
+    "Modules/Shell/Tests/ReplacementFormWorkflowTests.swift": "eac5ad22355f2b3c42faff0a82fee14fd14cd6b836c4ea17ae341176c5669350",
+    "Modules/Shell/Tests/UserConvenienceTests.swift": "78f1f87c94054f3b387aafc2aeeb4a4adefb66c31158b2523e5a0b79be1460f2",
+    "Modules/UI/DataUI/Sources/BlockConditionsPanel.swift": "efb5a7cc13c875a99c82a9aa36dfe242c74862daef69b1018351b017b2eb9702"
+  },
+  "final_storage": {
+    "free_bytes": 235520000000,
+    "build_bytes": 7622914048
+  }
+}

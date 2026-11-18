@@ -96,7 +96,7 @@ import XCTest
             name: "replace-selection-simple",
             inspect: { host in
                 let hints = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp() }
-                XCTAssertTrue(hints.contains { $0.hasPrefix("Block expressions\n") })
+                XCTAssertFalse(hints.contains { $0.hasPrefix("Block expressions\n") })
                 XCTAssertTrue(hints.contains { $0.hasPrefix("All blocks\n") })
                 XCTAssertTrue(hints.contains { $0.hasPrefix("Air\n") })
                 XCTAssertTrue(hints.contains { $0.hasPrefix(editing.brushModel.applyImmediately ? "Replace selected blocks\n" : "Preview replacement\n") })

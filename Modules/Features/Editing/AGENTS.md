@@ -12,7 +12,7 @@ EditingPreferences принадлежит Editing; общий applyMode пере
 Import/Export получают явный URL или EditingFileRequest через chooseFile; нативных диалогов здесь нет.
 Поздний выбор сверяется с clipboard/выделением; принятая запись завершается после retirement.
 Replace mode добавляет явный Material; исходный target сохраняет явные свойства до defaults, Exact state остаётся начальным режимом.
-Paint и Replace хранят отдельные материалы и условия; Paste использует собственный predicate. MaterialEditInput задаёт удаления при создании; фильтры/pattern и геометрия с ростом меняются проверяемыми методами RegionEdit. История сохраняется.
+Paint и Replace хранят отдельные материалы и условия; Paste использует собственный predicate. selectionBlockPredicate отклоняет прежние ограничения высоты до чтения колонок; Select задаёт область. MaterialEditInput задаёт удаления при создании; фильтры/pattern и геометрия с ростом меняются проверяемыми методами RegionEdit. История сохраняется.
 Cleanup хранит операцию, материал Expand и расстояние в EditingGroundModel; Shrink не читает материал Paint или неиспользуемый fill. Remove ground в Isolate — правка документа, копия сохраняет явный asCopy. Свежесть генерации проверяет выбранный генератор, seed и applicable-профиль; параметры остаются у генератора без шага истории.
 Hover и мазок готовят пару двери/кровати в существующем previewPool; после ожидания проверяется тот же ticket ввода.
 Явные направления соединений Paint проходят через BlockPattern.Entry в ту же подготовку Document; hover и Apply не пересчитывают соседей разными операциями.

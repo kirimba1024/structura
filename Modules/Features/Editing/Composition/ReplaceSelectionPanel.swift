@@ -30,7 +30,6 @@ struct ReplaceSelectionPanel: View {
     var maximumHeight: CGFloat = 420
     @State private var sourceProperties = false
     @State private var destinationProperties = false
-    @State private var textShown = false
 
     private struct Request: Equatable {
         let input: ReplacementInput
@@ -54,9 +53,9 @@ struct ReplaceSelectionPanel: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .hoverHint("Replacement area\n" + (editing.selection?.description ?? "Choose blocks or a region in the scene."))
                 IconActionButton(
-                    "curlybraces", title: "Block expressions", detail: "Show the exact source and destination identifiers without changing them.",
-                    selected: textShown
-                ) { textShown.toggle() }
+                    "xmark", title: "Close replacement controls · Esc",
+                    detail: "Keep the selection, replacement settings and prepared preview."
+                ) { session.closeToolControls() }.workspaceToolFrame("control.replace.close")
             }.padding(Appearance.panelPadding)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             ContentSizedScrollView(maximumHeight: max(Appearance.controlHeight, maximumHeight - Appearance.controlHeight - Appearance.panelPadding * 2 - 1)) {
@@ -83,19 +82,7 @@ struct ReplaceSelectionPanel: View {
                     }
                     BlockConditionsPanel(
                         expression: $editing[dynamicMember: \.materialModel.replacement.filterExpression], materials: editing.exportMaterials,
-                        height: editing.height.minimum...editing.height.maximum - 1,
                         reference: editing.materialModel.replaceAll ? "" : editing.materialModel.replaceIdentifier)
-                    if textShown {
-                        TextField("Source block expression", text: $editing[dynamicMember: \.materialModel.replaceIdentifier])
-                            .modifier(
-                                PixelTextFieldAppearance(
-                                    title: "Source block expression", detail: "Exact block ID and optional saved properties. From All ignores this value."))
-                        TextField("Destination block expression", text: $editing[dynamicMember: \.materialModel.replacement.blockIdentifier])
-                            .modifier(
-                                PixelTextFieldAppearance(
-                                    title: "Destination block expression",
-                                    detail: "Exact block ID and optional saved properties."))
-                    }
                     if let result = editing.replacementResult {
                         PanelNote(result.message).foregroundStyle(result.isFailure ? .red : Appearance.ink)
                             .hoverHint("Replacement result\n" + result.message)

@@ -25,7 +25,7 @@ package struct PasteOptions: Equatable, Sendable {
             throw WorldError.invalid("Choose 1–\(EditLimits.copies) copies and a step inside the world border")
         }
         var plan = original.repeating(copies, step: step)
-        plan.predicate = try BlockExpression.predicate(filter)
+        plan.predicate = try selectionBlockPredicate(filter)
         plan.includeAir = includeAir
         _ = try EditProposal.placement(plan).validatedEdits()
         return plan
@@ -70,7 +70,7 @@ extension EditingSession {
         if let stamp = placement.stamp {
             placement.stamp = StampPlacement(
                 clipboard: preview?.placement?.clipboard ?? stamp.clipboard, anchor: stamp.anchor,
-                predicate: try BlockExpression.predicate(options.filter), includeAir: options.includeAir, label: stamp.label)
+                predicate: try selectionBlockPredicate(options.filter), includeAir: options.includeAir, label: stamp.label)
         }
     }
 
