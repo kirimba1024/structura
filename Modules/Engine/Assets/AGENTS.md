@@ -6,7 +6,7 @@ BlockTextureLoader передаёт согласованные отказы PNG/
 MaterialLibrary.identity сохраняется у копий одного значения; загрузка нового набора создаёт новую identity независимо от fingerprint.
 MaterialLibrary хранит результат загрузки BlockCatalog; ошибка входит в resourceIssues, данные каталога участвуют в ключах кэша. Геометрия предметов читает эту готовую версию.
 BlockTraits классифицирует категории без каталога; свет и terrain получают готовый каталог явно. terrainSurface и terrainMaterial используют одни природные категории/теги; кисть исключает bedrock. Неизвестные потребляемые свойства не превращаются в нулевой свет или грунт.
-WikiLibrary читает типизированные статьи Bundle вне GUI, проверяет профиль/хеши и держит два пакета; drafted не означает accepted.
+WikiLibrary читает типизированные статьи Bundle вне GUI, проверяет профиль/хеши и держит два пакета; drafted не означает accepted. Точный summary отделён от family overview; одно редакторское familyID не создаёт UI-варианты. ResourceRecipes хранит условия loot и невычисленные ссылки; отсутствие таблицы не означает пустую добычу.
 
 Исходники — [Modules/Engine/Assets/Sources](Sources).
 Доступ package, зависимости заданы в Package.swift; внешний вход только Launcher.

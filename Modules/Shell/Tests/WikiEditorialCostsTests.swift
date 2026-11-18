@@ -53,7 +53,7 @@ import XCTest
         let page = try XCTUnwrap(wiki.article)
         let library = try XCTUnwrap(wiki.library)
         host.rootView = AnyView(
-            WikiArticleCard(page: page, library: library, materials: materials, open: { _ in }, openResource: { _ in }, showDetails: {})
+            WikiArticleCard(page: page, library: library, materials: materials, open: { _ in }, openResource: { _ in })
                 .padding(8).frame(width: 304).foregroundStyle(Appearance.ink).background(Appearance.paper).preferredColorScheme(.light).hoverHints().id(
                     wiki.pageID))
         host.frame.size = host.fittingSize
@@ -61,8 +61,8 @@ import XCTest
             host.layoutSubtreeIfNeeded()
             if WorkPool.inventory.outstanding == 0, !hints(host).contains(where: { $0.accessibilityHelp()?.contains("Type symbol.") == true }),
                 hints(host).contains(where: {
-                    guard let help = $0.accessibilityHelp(), help.hasPrefix(page.name + " preview\n") else { return false }
-                    return !help.contains("Preparing the local 3D model")
+                    guard let help = $0.accessibilityHelp(), help.hasPrefix(page.name + " icon\n") else { return false }
+                    return true
                 })
             {
                 return

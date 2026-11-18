@@ -122,7 +122,7 @@ package enum ProjectionScope: Equatable, Sendable {
     private let document: WorldDocument
     private let scope: ProjectionScope
     private let persist: @MainActor (PreviewSettings) -> Void
-    private let pool = WorkPool(name: "Selection projections", count: 1)
+    private let pool: WorkPool
     private var request: Request?
     private var virtualValue: BlockClipboard?
     private var standaloneEntity: WorldEntity?
@@ -159,10 +159,11 @@ package enum ProjectionScope: Equatable, Sendable {
     package var isEntity: Bool { request?.entity != nil || virtualValue.map(\.isEntityOnly) == true }
 
     package init(
-        document: WorldDocument, settings: PreviewSettings = PreviewSettings(), scope: ProjectionScope = .selection,
+        document: WorldDocument, settings: PreviewSettings = PreviewSettings(), scope: ProjectionScope = .selection, pool: WorkPool? = nil,
         persist: @escaping @MainActor (PreviewSettings) -> Void = { _ in }
     ) {
         self.document = document
+        self.pool = pool ?? WorkPool(name: "Selection projections", count: 1)
         self.scope = scope
         self.persist = persist
         shown = settings.shown
@@ -245,6 +246,19 @@ package enum ProjectionScope: Equatable, Sendable {
     }
 
     package func waitUntilIdle() async { await work.wait() }
+
+    package func showModel(_ value: SelectionModel) {
+        cancel()
+        request = nil
+        virtualValue = nil
+        standaloneEntity = nil
+        captured = nil
+        clearReadyContent()
+        shown = true
+        mode = .model
+        publish(model: value)
+        status = Self.summary(value)
+    }
 
     package func cancel() {
         work.cancel()

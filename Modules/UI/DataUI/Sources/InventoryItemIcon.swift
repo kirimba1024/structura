@@ -79,6 +79,12 @@ package enum InventoryItemIcon {
     package static func mesh(_ id: String, kind: String?, materials: MaterialLibrary) throws -> SurfaceMesh? {
         guard kind != "effect", kind != "player", typeSymbol(id, kind: kind) == nil else { return nil }
         if kind == "entity", placeholder(id, kind: kind) != nil { return nil }
+        if kind == "entity", id == "minecraft:player" {
+            let data: NBT = .compound(["id": .string(id), "Pos": .list(type: 6, [.double(0), .double(0), .double(0)])])
+            let entity = WorldEntity(id: id, position: .zero, yaw: 0, data: data)
+            let mesh = try SurfaceMesh.build(entity: entity, materials: materials)
+            return mesh.limitations.contains(MeshApproximation.entity(id)) ? nil : mesh
+        }
         if kind == "item", try BlockCatalog.shared.get().blocks[id] == nil {
             guard let models = materials.objects,
                 let quads = EntityItems(library: models, materials: materials).stack(.compound(["id": .string(id)])), !quads.isEmpty

@@ -63,7 +63,7 @@ import XCTest
         XCTAssertFalse(wiki.goBack())
     }
 
-    func testWikiIndexUsesCompactNamedStaticIconsAndCenteredNavigation() async throws {
+    func testWikiIndexUsesCompactNamedStaticIconsAndOneHeader() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -77,11 +77,10 @@ import XCTest
         let host = NSHostingView(rootView: WikiWorkspace(session: session, editing: editing, height: 650).buttonStyle(PixelButtonStyle()).hoverHints())
         host.frame = NSRect(x: 0, y: 0, width: 320, height: 650)
         host.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(180))
-        host.layoutSubtreeIfNeeded()
         func hints(_ view: NSView) -> [HoverHintTarget] {
             (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
         }
+        await waitForLayout(host, when: { browser.isCurrent && hints(host).filter { !$0.visibleRect.isEmpty }.count >= 16 })
         let targets = hints(host)
         XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("3D previews\n") == true })
         XCTAssertFalse(browser.models)
@@ -90,13 +89,18 @@ import XCTest
         }.map { $0.convert($0.bounds, to: host) }
         XCTAssertGreaterThanOrEqual(cells.count, 16)
         let rows = Dictionary(grouping: cells, by: { Int($0.midY.rounded()) })
-        XCTAssertTrue(rows.values.contains { $0.count == 5 })
-        XCTAssertTrue(cells.allSatisfy { $0.minX >= 8 && $0.maxX <= 312 && $0.height <= 76 })
+        XCTAssertTrue(rows.values.contains { $0.count == 4 }, rows.mapValues { $0.count }.description)
+        XCTAssertTrue(cells.allSatisfy { $0.minX >= 8 && $0.maxX <= 312 && $0.height <= 80 }, cells.description)
         let back = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Back · Esc\n") == true })
         let index = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Wiki index\n") == true })
         let backFrame = back.convert(back.bounds, to: host)
         let indexFrame = index.convert(index.bounds, to: host)
-        XCTAssertEqual((backFrame.maxX + indexFrame.minX) / 2, 160, accuracy: 0.5)
+        let close = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Close Wiki\n") == true })
+        let closeFrame = close.convert(close.bounds, to: host)
+        XCTAssertLessThan(indexFrame.maxX, backFrame.minX)
+        XCTAssertLessThan(backFrame.maxX, closeFrame.minX)
+        XCTAssertLessThanOrEqual(closeFrame.maxX, 312.5)
+        XCTAssertEqual(closeFrame.minY, indexFrame.minY, accuracy: 0.5)
         XCTAssertEqual(backFrame.minY, indexFrame.minY, accuracy: 0.5)
         if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
             let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))

@@ -30,6 +30,49 @@ final class ResourceRecipesTests: XCTestCase {
         XCTAssertEqual(try ResourceRecipes.drops(root), ["minecraft:cobblestone", "minecraft:stone"])
         XCTAssertThrowsError(try ResourceRecipes.drops(root, check: { throw CancellationError() }))
     }
+    func testLootKeepsPoolAndAlternativeConditionsAndUnresolvedReferences() throws {
+        let root: [String: Any] = [
+            "pools": [
+                [
+                    "conditions": [["condition": "minecraft:killed_by_player"]],
+                    "entries": [
+                        [
+                            "type": "minecraft:alternatives",
+                            "children": [
+                                [
+                                    "type": "minecraft:item", "name": "minecraft:stone",
+                                    "conditions": [["condition": "minecraft:match_tool", "predicate": ["items": ["minecraft:shears"]]]],
+                                ],
+                                ["type": "minecraft:item", "name": "minecraft:cobblestone"],
+                                ["type": "minecraft:loot_table", "name": "minecraft:other"],
+                            ],
+                        ]
+                    ],
+                ]
+            ]
+        ]
+        let loot = try ResourceRecipes.loot(root)
+        XCTAssertTrue(loot.found)
+        XCTAssertEqual(loot.drops.map(\.identifier), ["minecraft:stone", "minecraft:cobblestone"])
+        XCTAssertTrue(loot.drops[0].conditions.contains("Killed by a player"))
+        XCTAssertTrue(loot.drops[0].conditions.contains("Tool: Shears"))
+        XCTAssertTrue(loot.drops[1].conditions.contains("Earlier alternatives did not match"))
+        XCTAssertFalse(loot.unresolved.isEmpty)
+        XCTAssertTrue(try ResourceRecipes.loot(["pools": []]).drops.isEmpty)
+        XCTAssertThrowsError(try ResourceRecipes.loot([:]))
+        XCTAssertThrowsError(try ResourceRecipes.loot(root, check: { throw CancellationError() }))
+    }
+
+    func testLocalMissingLootIsUnknownAndEntityDropsRetainTheirConditions() throws {
+        let source = try XCTUnwrap(TestResources.materials().guide?.recipes)
+        let cow = try XCTUnwrap(source.loot(for: "minecraft:cow", entity: true))
+        XCTAssertTrue(cow.found)
+        XCTAssertTrue(cow.drops.contains { $0.identifier == "minecraft:beef" })
+        let unknown = try XCTUnwrap(source.loot(for: "example:missing", entity: true))
+        XCTAssertFalse(unknown.found)
+        XCTAssertTrue(unknown.drops.isEmpty)
+    }
+
     func testShapedRecipePreservesIngredientPositionsAlternativesAndOutputCount() throws {
         let data = Data(
             #"{"type":"minecraft:crafting_shaped","pattern":["C","S"],"key":{"C":[{"item":"minecraft:coal"},{"item":"minecraft:charcoal"}],"S":{"item":"minecraft:stick"}},"result":{"id":"minecraft:torch","count":4}}"#

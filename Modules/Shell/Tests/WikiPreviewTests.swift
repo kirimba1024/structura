@@ -45,20 +45,19 @@ import XCTest
         let revision = await editing.document.revision
         session.openWiki("minecraft:stone")
         let host = makeHost(WikiWorkspace(session: session, editing: editing, height: 650), width: 320, height: 650)
-        for _ in 0..<100 {
-            host.layoutSubtreeIfNeeded()
-            if targets(host).contains(where: { $0.accessibilityHelp()?.contains("3D model rendered from local Minecraft resources.") == true }) {
-                break
-            }
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        await waitForLayout(
+            host, when: { session.wiki.article != nil && self.targets(host).contains { $0.accessibilityHelp()?.hasPrefix("3D model\n") == true } })
         let page = try XCTUnwrap(session.wiki.article)
-        let model = try target(page.name + " preview", in: host)
-        XCTAssertTrue(model.accessibilityHelp()?.contains("3D model rendered from local Minecraft resources.") == true)
-        XCTAssertEqual(model.bounds.size, CGSize(width: 112, height: 112))
-        let rect = model.convert(model.bounds, to: host)
+        let model = WikiModelSession()
+        await model.load(page.preview, materials: editing.exportMaterials)
+        XCTAssertNotNil(model.projections.model, model.message)
+        let surface = try target("3D model", in: host)
+        XCTAssertEqual(surface.bounds.height, 168, accuracy: 0.5)
+        let rect = surface.convert(surface.bounds, to: host)
         XCTAssertGreaterThanOrEqual(rect.minX, 8)
         XCTAssertLessThanOrEqual(rect.maxX, 312)
+        XCTAssertTrue(targets(host).contains { $0.accessibilityHelp()?.hasPrefix("Reset view\n") == true })
+        model.cancel()
         XCTAssertNil(editing.preview)
         let contentHistory = await editing.document.history()
         XCTAssertTrue(contentHistory.entries.isEmpty)

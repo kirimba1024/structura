@@ -27,6 +27,10 @@ final class WikiLibraryTests: XCTestCase {
                 XCTAssertTrue(Set(record.recipeRefs).isSubset(of: Set(page.recipes.map(\.recipeRef))))
                 XCTAssertFalse(page.article.summary.isEmpty)
                 XCTAssertFalse(page.obtaining.isEmpty)
+                XCTAssertFalse(page.related.contains { $0.reason == "Explore a related resource." })
+                for link in page.related {
+                    if let resource = link.resource { XCTAssertEqual(library.manifest.record(resource)?.articleID, link.articleID) }
+                }
             }
         }
         XCTAssertEqual(resources.count, 2562)

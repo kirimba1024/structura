@@ -90,6 +90,7 @@ struct ProjectionControls: View {
     let panelWidth: CGFloat
     let allowsExpansion: Bool
     let compact: Bool
+    var initialOrbit = ModelOrbit()
 
     var body: some View {
         PixelActionLayout {
@@ -105,7 +106,7 @@ struct ProjectionControls: View {
                 .accessibilityLabel("Inspect in Isolate")
             }
             Button {
-                projections.orbit = ModelOrbit()
+                projections.orbit = initialOrbit
             } label: {
                 ActionIcon("arrow.triangle.2.circlepath")
             }

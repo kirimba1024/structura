@@ -10,27 +10,18 @@ import XCTest
 @testable import Shell
 
 @MainActor final class WikiEditorialTests: XCTestCase {
-    func testFamilyBooksDetailsAndRelatedKeepTheirLocalAddressAndScroll() async throws {
+    func testFamilyBooksAndRelatedKeepTheirLocalAddressAndScroll() async throws {
         let wiki = WikiSession()
         wiki.open(title: "Planks", guide: nil)
         await wiki.load(materials: nil)
         XCTAssertEqual(wiki.article?.article.identity.articleID, "minecraft:topic/planks")
         wiki.scrollOffset = 180
-        wiki.showDetails()
-        await wiki.load(materials: nil)
-        XCTAssertTrue(wiki.showsDetails)
-        XCTAssertEqual(wiki.scrollOffset, 0)
         wiki.open(articleID: "minecraft:topic/fence_gate")
         await wiki.load(materials: nil)
         XCTAssertEqual(wiki.article?.name, "Fence Gate")
-        XCTAssertFalse(wiki.showsDetails)
-        XCTAssertTrue(wiki.goBack())
-        await wiki.load(materials: nil)
-        XCTAssertTrue(wiki.showsDetails)
         XCTAssertTrue(wiki.goBack())
         await wiki.load(materials: nil)
         XCTAssertEqual(wiki.scrollOffset, 180)
-        XCTAssertFalse(wiki.showsDetails)
         XCTAssertEqual(wiki.article?.recipes.count, 1)
         wiki.open(WikiSchema.Resource(resourceID: "minecraft:warped_planks", kind: .block))
         await wiki.load(materials: nil)
@@ -38,9 +29,9 @@ import XCTest
         XCTAssertEqual(wiki.article?.recipes.first?.recipeRef, "minecraft:warped_planks")
         let variantView = host(
             WikiArticleCard(
-                page: try XCTUnwrap(wiki.article), library: try XCTUnwrap(wiki.library), materials: nil, open: { _ in }, openResource: { _ in }, showDetails: {}
+                page: try XCTUnwrap(wiki.article), library: try XCTUnwrap(wiki.library), materials: nil, open: { _ in }, openResource: { _ in }
             ))
-        XCTAssertTrue(hints(variantView).contains { $0.accessibilityHelp()?.hasPrefix("Choose variant\n") == true })
+        XCTAssertFalse(hints(variantView).contains { $0.accessibilityHelp()?.hasPrefix("Choose variant\n") == true })
         wiki.open(articleID: "minecraft:item/stick")
         await wiki.load(materials: nil)
         XCTAssertEqual(wiki.article?.name, "Stick")
@@ -187,20 +178,13 @@ import XCTest
             let page = try XCTUnwrap(wiki.article)
             let library = try XCTUnwrap(wiki.library)
             let host = host(
-                WikiArticleCard(page: page, library: library, materials: materials, open: { _ in }, openResource: { _ in }, showDetails: {}).padding(8).frame(
+                WikiArticleCard(page: page, library: library, materials: materials, open: { _ in }, openResource: { _ in }).padding(8).frame(
                     width: 304))
-            for _ in 0..<100 {
-                host.layoutSubtreeIfNeeded()
-                if hints(host).contains(where: { $0.accessibilityHelp()?.contains("3D model rendered") == true }) { break }
-                try await Task.sleep(for: .milliseconds(20))
-            }
+            await waitForLayout(host)
             host.frame.size = host.fittingSize
             host.layoutSubtreeIfNeeded()
             XCTAssertEqual(host.bounds.width, 304, accuracy: 0.5)
-            let preview = try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix(page.name + " preview\n") == true })
-            XCTAssertEqual(preview.bounds.width, 112, accuracy: 0.5)
-            XCTAssertEqual(preview.bounds.height, 112, accuracy: 0.5)
-            XCTAssertTrue(preview.accessibilityHelp()?.contains("3D model rendered") == true, id)
+            XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Details and sources\n") == true })
             for child in hints(host) {
                 let rect = child.convert(child.bounds, to: host)
                 XCTAssertGreaterThanOrEqual(rect.minX, -0.5, id)
@@ -214,23 +198,7 @@ import XCTest
                         to: URL(fileURLWithPath: folder).appendingPathComponent("wiki-" + id.dropFirst(10) + "-\(scale)x.png"))
                 }
             }
-            let details = self.host(
-                WikiArticleCard(page: page, library: library, materials: materials, details: true, open: { _ in }, openResource: { _ in }, showDetails: {})
-                    .padding(8).frame(width: 304))
-            details.frame.size = details.fittingSize
-            details.layoutSubtreeIfNeeded()
-            for child in hints(details) {
-                let rect = child.convert(child.bounds, to: details)
-                XCTAssertGreaterThanOrEqual(rect.minX, -0.5, id)
-                XCTAssertLessThanOrEqual(rect.maxX, 304.5, id)
-                XCTAssertGreaterThan(rect.height, 0, id)
-            }
-            if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
-                for scale in [1, 2] {
-                    try capture(details, scale: scale).write(
-                        to: URL(fileURLWithPath: folder).appendingPathComponent("wiki-" + id.dropFirst(10) + "-details-\(scale)x.png"))
-                }
-            }
+
         }
     }
 
@@ -264,9 +232,9 @@ import XCTest
         view.layoutSubtreeIfNeeded()
         let saved = session.wiki.scrollOffset
         XCTAssertGreaterThan(saved, 100, "clip=\(scroll.contentView.bounds), document=\(scroll.documentView?.bounds ?? .zero)")
-        session.wiki.showDetails()
-        try await Task.sleep(for: .milliseconds(100))
-        view.layoutSubtreeIfNeeded()
+        session.wiki.open(.init(resourceID: "minecraft:stone", kind: .block))
+        await session.wiki.load(materials: materials)
+        await waitForLayout(view)
         XCTAssertTrue(session.wiki.goBack())
         try await settleReader(view, wiki: session.wiki, preview: false)
         try await Task.sleep(for: .milliseconds(80))
@@ -286,51 +254,43 @@ import XCTest
         ]
         for (id, kind) in cases {
             let page = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:" + id, kind: kind)))
-            for details in [false, true] {
-                let view = host(
-                    WikiArticleCard(
-                        page: page, library: library, materials: materials, details: details, open: { _ in }, openResource: { _ in }, showDetails: {}
-                    )
-                    .padding(8).frame(width: 304))
-                view.frame.size = view.fittingSize
-                var ready = false
-                for _ in 0..<100 {
-                    view.layoutSubtreeIfNeeded()
-                    await Task.yield()
-                    if WorkPool.inventory.outstanding == 0,
-                        !hints(view).contains(where: {
-                            let hint = $0.accessibilityHelp() ?? ""
-                            return hint.contains("Preparing the local 3D model") || hint.contains("Type symbol.")
-                        })
-                    {
-                        ready = true
-                        break
-                    }
-                    try await Task.sleep(for: .milliseconds(20))
-                }
-                XCTAssertTrue(ready, "Native artwork did not replace its loading symbol: " + id)
-                view.frame.size = view.fittingSize
+            let view = host(
+                WikiArticleCard(
+                    page: page, library: library, materials: materials, open: { _ in }, openResource: { _ in }
+                )
+                .padding(8).frame(width: 304))
+            view.frame.size = view.fittingSize
+            var ready = false
+            for _ in 0..<100 {
                 view.layoutSubtreeIfNeeded()
-                if !details, id == "cooked_beef" {
-                    XCTAssertLessThanOrEqual(view.fittingSize.height, 464, "The food reference should fit a compact reading panel")
+                await Task.yield()
+                if WorkPool.inventory.outstanding == 0,
+                    !hints(view).contains(where: {
+                        let hint = $0.accessibilityHelp() ?? ""
+                        return hint.contains("Preparing the local 3D model") || hint.contains("Type symbol.")
+                    })
+                {
+                    ready = true
+                    break
                 }
-                if !details, id == "netherite_pickaxe" {
-                    XCTAssertLessThanOrEqual(view.fittingSize.height, 640, "The equipment reference should not regain empty rows")
-                }
-                for child in hints(view) {
-                    let bounds = child.convert(child.bounds, to: view)
-                    XCTAssertGreaterThanOrEqual(bounds.minX, -0.5, id)
-                    XCTAssertLessThanOrEqual(bounds.maxX, 304.5, id)
-                    XCTAssertGreaterThan(bounds.height, 0, id)
-                }
-                if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
-                    for scale in [1, 2] {
-                        try capture(view, scale: scale).write(
-                            to: URL(fileURLWithPath: folder).appendingPathComponent("wiki-" + id + (details ? "-details" : "") + "-\(scale)x.png"))
-                    }
-                }
-                view.rootView = AnyView(EmptyView())
+                try await Task.sleep(for: .milliseconds(20))
             }
+            XCTAssertTrue(ready, "Native artwork did not replace its loading symbol: " + id)
+            view.frame.size = view.fittingSize
+            view.layoutSubtreeIfNeeded()
+            for child in hints(view) {
+                let bounds = child.convert(child.bounds, to: view)
+                XCTAssertGreaterThanOrEqual(bounds.minX, -0.5, id)
+                XCTAssertLessThanOrEqual(bounds.maxX, 304.5, id)
+                XCTAssertGreaterThan(bounds.height, 0, id)
+            }
+            if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+                for scale in [1, 2] {
+                    try capture(view, scale: scale).write(
+                        to: URL(fileURLWithPath: folder).appendingPathComponent("wiki-" + id + "-full" + "-\(scale)x.png"))
+                }
+            }
+            view.rootView = AnyView(EmptyView())
         }
     }
 
@@ -350,7 +310,7 @@ import XCTest
             if !wiki.loading, wiki.article != nil, let scroll = scrolls(view).first,
                 scroll.contentView.bounds.height > 100,
                 preview
-                    ? hints(view).contains(where: { $0.accessibilityHelp()?.contains("3D model rendered") == true })
+                    ? hints(view).contains(where: { $0.accessibilityHelp()?.hasPrefix("3D model\n") == true })
                     : abs(scroll.contentView.bounds.minY - wiki.scrollOffset) < 1
             {
                 return

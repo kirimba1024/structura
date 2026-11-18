@@ -92,7 +92,13 @@ struct WorkspaceSelectionDetails: View {
     let maximumSize: CGSize
 
     private var width: CGFloat {
-        min(session.selectionInspectorPage == .analysis ? 640 : Appearance.panelWidth, maximumSize.width)
+        let preferred: CGFloat
+        switch session.selectionInspectorPage {
+        case .textures: preferred = 800
+        case .analysis: preferred = 640
+        default: preferred = Appearance.panelWidth
+        }
+        return min(preferred, maximumSize.width)
     }
 
     var body: some View {

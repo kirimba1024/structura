@@ -222,7 +222,7 @@ struct WorkspaceToolDock: View {
                 .environment(\.pixelOverlayControls, true).environment(\.workspaceToolFrameScope, "overlay.context.")
         } else {
             VStack(spacing: 0) {
-                if !session.replacementShown {
+                if !session.replacementShown && session.toolWorkspace != .wiki {
                     HStack(spacing: 4) {
                         Text(title).font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                         if session.toolWorkspace == .history {
@@ -231,7 +231,7 @@ struct WorkspaceToolDock: View {
                         closeButton
                     }.padding(Appearance.panelPadding)
                 }
-                panelContents(height: session.replacementShown ? height : max(44, height - 44))
+                panelContents(height: session.replacementShown || session.toolWorkspace == .wiki ? height : max(44, height - 44))
             }.environment(\.pixelOverlayControls, false).environment(\.workspaceToolRailActive, true)
         }
     }

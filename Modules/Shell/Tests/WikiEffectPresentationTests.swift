@@ -45,9 +45,9 @@ import XCTest
             XCTAssertEqual(session.wiki.entryKind, "effect")
             XCTAssertEqual(
                 targets(host).filter {
-                    $0.accessibilityHelp()?.hasPrefix(entry.name + " preview\n") == true && $0.accessibilityHelp()?.contains("2D icon") == true
+                    $0.accessibilityHelp()?.hasPrefix(entry.name + " icon\n") == true
                 }.count, 1)
-            XCTAssertFalse(targets(host).contains { $0.accessibilityHelp()?.contains("3D model rendered") == true })
+            XCTAssertFalse(targets(host).contains { $0.accessibilityHelp()?.contains("3D model\n") == true })
             for scale in [1, 2] {
                 let image = try capture(host, scale: scale)
                 XCTAssertGreaterThan(nativePixels(image, matching: native), 16 * scale * scale)
@@ -79,10 +79,10 @@ import XCTest
         let view = host(WikiWorkspace(session: session, editing: editing, height: 500))
         for _ in 0..<100 {
             view.layoutSubtreeIfNeeded()
-            if targets(view).contains(where: { $0.accessibilityHelp()?.contains("3D model rendered") == true }) { break }
+            if targets(view).contains(where: { $0.accessibilityHelp()?.contains("3D model\n") == true }) { break }
             try await Task.sleep(for: .milliseconds(20))
         }
-        XCTAssertTrue(targets(view).contains { $0.accessibilityHelp()?.contains("3D model rendered") == true })
+        XCTAssertTrue(targets(view).contains { $0.accessibilityHelp()?.contains("3D model\n") == true })
         XCTAssertTrue(session.wiki.goBack())
         for _ in 0..<100 {
             view.layoutSubtreeIfNeeded()
@@ -92,7 +92,7 @@ import XCTest
         XCTAssertEqual(session.wiki.entryKind, "effect")
         XCTAssertEqual(session.wiki.entryID, entry.id)
         XCTAssertEqual(session.wiki.article?.resource?.kind, .effect)
-        XCTAssertFalse(targets(view).contains { $0.accessibilityHelp()?.contains("3D model rendered") == true })
+        XCTAssertFalse(targets(view).contains { $0.accessibilityHelp()?.contains("3D model\n") == true })
         await session.shutdown()
     }
 

@@ -21,6 +21,8 @@ package final class WikiLibrary: Sendable {
         package let article: WikiSchema.Article
         package let resource: WikiSchema.Resource?
         package let name: String
+        package let summary: String?
+        package let overview: String?
         package let preview: WikiSchema.Preview
         package let facts: [WikiSchema.Fact]
         package let recipes: [WikiSchema.Recipe]
@@ -104,9 +106,11 @@ package final class WikiLibrary: Sendable {
         let recipes = article.identity.familyID == nil ? article.recipes : refs.compactMap { ref in article.recipes.first { $0.recipeRef == ref } }
         return Page(
             article: article, resource: resource, name: record.name,
+            summary: variant?.summary ?? (article.identity.familyID == nil ? article.summary : nil),
+            overview: article.identity.familyID == nil ? nil : article.summary,
             preview: variant?.preview ?? .init(presentation: article.preview.presentation, resource: resource, blocker: article.preview.blocker),
             facts: article.facts(for: resource), recipes: recipes, obtaining: variant?.obtaining ?? article.obtaining,
-            related: variant?.related ?? article.related)
+            related: related(for: resource, links: variant?.related ?? article.related))
     }
 
     package func page(articleID: String, check: @Sendable () throws -> Void = {}) throws -> Page? {
@@ -117,9 +121,9 @@ package final class WikiLibrary: Sendable {
             article.identity.familyID == nil
             ? article.recipes : references.map { refs in refs.compactMap { ref in article.recipes.first { $0.recipeRef == ref } } } ?? article.recipes
         return Page(
-            article: article, resource: nil, name: article.identity.name, preview: article.preview,
+            article: article, resource: nil, name: article.identity.name, summary: article.summary, overview: nil, preview: article.preview,
             facts: article.preview.resource.map { article.facts(for: $0) } ?? article.keyFacts, recipes: recipes,
-            obtaining: variant?.obtaining ?? article.obtaining, related: variant?.related ?? article.related)
+            obtaining: variant?.obtaining ?? article.obtaining, related: related(for: nil, links: variant?.related ?? article.related))
     }
 
     package func article(_ identifier: String, check: @Sendable () throws -> Void = {}) throws -> WikiSchema.Article? {
@@ -129,6 +133,17 @@ package final class WikiLibrary: Sendable {
 
     package func validate(check: @Sendable () throws -> Void = {}) throws {
         for file in index.files.keys.sorted() { _ = try load(file, check: check) }
+    }
+
+    private func related(for resource: WikiSchema.Resource?, links: [WikiSchema.Related]) -> [WikiSchema.Related] {
+        var links = links.filter { $0.reason != "Explore a related resource." }
+        if let resource, resource.kind == .entity {
+            let egg = WikiSchema.Resource(resourceID: resource.resourceID + "_spawn_egg", kind: .item)
+            if let record = manifest.record(egg), !links.contains(where: { $0.articleID == record.articleID }) {
+                links.insert(.init(articleID: record.articleID, reason: "The spawn egg for this creature.", resource: egg), at: 0)
+            }
+        }
+        return Array(links.prefix(8))
     }
 
     package func ingredients(_ slot: WikiSchema.Recipe.Slot) -> [String] {

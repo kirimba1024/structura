@@ -13,7 +13,6 @@ import SwiftUI
         var title: String?
         var kind: String?
         var articleID: String?
-        var details = false
         var offset: CGFloat = 0
     }
     private var current = Page()
@@ -21,7 +20,6 @@ import SwiftUI
     var entryID: String? { current.id }
     var entryKind: String? { current.kind }
     var selectedTitle: String? { current.title }
-    var showsDetails: Bool { current.details }
     var scrollOffset: CGFloat {
         get { current.offset }
         set { current.offset = max(0, newValue) }
@@ -109,14 +107,6 @@ import SwiftUI
     func open(_ resource: WikiSchema.Resource) {
         guard let record = library?.manifest.record(resource) else { return }
         navigate(to: Page(id: resource.resourceID, title: record.name, kind: resource.kind.rawValue))
-    }
-
-    func showDetails() {
-        guard article != nil, !current.details else { return }
-        var next = current
-        next.details = true
-        next.offset = 0
-        navigate(to: next)
     }
 
     func showIndex() {
@@ -287,7 +277,8 @@ struct WikiWorkspace: View {
         let footerHeight = Appearance.statusHeight
         VStack(alignment: .leading, spacing: 0) {
             if !toolRailActive { PointerTools(editing: editing, session: session).buttons.padding(.horizontal, 8).padding(.vertical, 4) }
-            PixelActionGroup {
+            HStack(spacing: 4) {
+                Text("Wiki").font(Appearance.note).frame(maxWidth: .infinity, alignment: .leading)
                 IconActionButton("list.bullet", title: "Wiki index", detail: "Browse the local resource reference.") { wiki.showIndex() }
                 IconActionButton(
                     "arrow.up.right.square", title: "Open current wiki article on the web",
@@ -296,17 +287,14 @@ struct WikiWorkspace: View {
                 ) {
                     wiki.browse(guide: editing.exportMaterials?.guide) { NSWorkspace.shared.open($0) }
                 }
-                if let source = entry?.source {
-                    Link(destination: source) { ActionIcon("link").frame(width: 20, height: 20) }
-                        .buttonStyle(PixelButtonStyle(horizontalPadding: 4)).accessibilityLabel("Read Minecraft source")
-                        .hoverHint("Minecraft source\nOpen the source for this local description in the browser.")
-                }
-
                 IconActionButton(
                     "arrow.backward", title: "Back · Esc", detail: "Return to the previous local reference or resource index.",
                     disabledReason: wiki.canGoBack ? nil : "Already at the Wiki index. Esc returns to Select."
                 ) { wiki.goBack() }
-            }.padding(.horizontal, 8)
+                IconActionButton("xmark", title: "Close Wiki", detail: "Return to the scene, keeping the reference and its index position.") {
+                    session.closeToolControls()
+                }
+            }.padding(8)
             if wiki.selectedTitle == nil {
                 if let browser = wiki.index {
                     ResourceBrowser(
@@ -320,7 +308,7 @@ struct WikiWorkspace: View {
                     ProgressView("Opening local article…").font(Appearance.note).padding(8)
                 } else {
                     WikiReadingView(
-                        wiki: wiki, entry: entry, materials: editing.exportMaterials,
+                        wiki: wiki, session: session, entry: entry, materials: editing.exportMaterials,
                         maximumHeight: max(44, height - headerHeight - footerHeight - (toolRailActive ? 0 : headerHeight + Appearance.grid * 2))
                     ).id(wiki.pageID)
                 }
@@ -342,6 +330,7 @@ struct WikiWorkspace: View {
 
 private struct WikiReadingView: View {
     @Bindable var wiki: WikiSession
+    let session: DocumentSession
     let entry: ResourceGuide.Entry?
     let materials: MaterialLibrary?
     let maximumHeight: CGFloat
@@ -355,8 +344,9 @@ private struct WikiReadingView: View {
         let maximum: CGFloat
     }
 
-    init(wiki: WikiSession, entry: ResourceGuide.Entry?, materials: MaterialLibrary?, maximumHeight: CGFloat) {
+    init(wiki: WikiSession, session: DocumentSession, entry: ResourceGuide.Entry?, materials: MaterialLibrary?, maximumHeight: CGFloat) {
         self.wiki = wiki
+        self.session = session
         self.entry = entry
         self.materials = materials
         self.maximumHeight = maximumHeight
@@ -372,8 +362,15 @@ private struct WikiReadingView: View {
                     Text("Wiki content unavailable: " + wiki.failure).font(Appearance.note).fixedSize(horizontal: false, vertical: true)
                 } else if let page = wiki.article, let library = wiki.library {
                     WikiArticleCard(
-                        page: page, library: library, materials: materials, details: wiki.showsDetails,
-                        open: { wiki.open(articleID: $0) }, openResource: { wiki.open($0) }, showDetails: { wiki.showDetails() })
+                        page: page, library: library, materials: materials,
+                        open: { wiki.open(articleID: $0) }, openResource: { wiki.open($0) },
+                        modelPreview: page.preview.presentation == .model
+                            ? AnyView(WikiModelPreview(session: session, preview: page.preview, materials: materials)) : nil,
+                        supplement: page.resource.map { resource in
+                            AnyView(
+                                WikiResourceFacts(
+                                    resource: resource, library: library, materials: materials, open: { wiki.open($0) }, failed: { session.issues.report($0) }))
+                        })
                 } else if !wiki.alternatives.isEmpty {
                     Text("Choose a reference").font(Appearance.body)
                     ForEach(wiki.alternatives, id: \.articleID) { record in

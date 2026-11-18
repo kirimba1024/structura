@@ -1,0 +1,736 @@
+{
+  "task": "0611: precise resource routes, full Wiki article and shared interactive model",
+  "date": "2026-11-18",
+  "status": "Implementation block passed; complete editorial work, reference pictures and live input remain open",
+  "base_commit": "58dd9dc9031b7ac638ca682f534512c3a17acf33",
+  "runs": [
+    {
+      "command": "test WikiLibraryTests WikiResourceIdentityTests ResourceRecipesTests",
+      "pid": 49578,
+      "source_sha256": "8e847e00112555c57f2903fcdbb81e6439bf9630a55ce8a9f8b22c46cf134d3a",
+      "sources_unchanged": true,
+      "seconds": 5.78,
+      "status": "failed",
+      "directory": "build/dev/runs/20261118T115143.324015Z-e2b178",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 49588,
+          "seconds": 5.503,
+          "exit_code": 1,
+          "storage": {
+            "free_bytes": 235017641984,
+            "build_bytes": 7776915456,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "<PROJECT>/build/dev/runs/20261118T115143.324015Z-e2b178/package-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test WikiLibraryTests WikiResourceIdentityTests ResourceRecipesTests",
+      "pid": 49710,
+      "source_sha256": "c73bc4b5166f8510e13f2c925e348febc3fc77688821416ab708b214ddec1efd",
+      "sources_unchanged": true,
+      "seconds": 52.582,
+      "status": "passed",
+      "directory": "build/dev/runs/20261118T115230.491852Z-877581",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 49720,
+          "seconds": 52.305,
+          "exit_code": 0,
+          "storage": {
+            "free_bytes": 235108753408,
+            "build_bytes": 7702355968,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261118T115230.491852Z-877581/package-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test --asan WikiArticleTests WikiEditorialTests WikiPreviewTests WikiModelWorkflowTests WikiEffectPresentationTests WikiCatalogIconTests ResourceReferenceTextureTests EntityIdlePreviewTests/testDetachedSelectionPreviewCancelsItsPendingGPUPreparation EntityIdlePreviewTests/testChangingSelectionCancelsThePreviousGPUPreparation EntityIdlePreviewTests/testReduceMotionKeepsThirtyPreviewFramesStillAndManualInputAvailable",
+      "pid": 50315,
+      "source_sha256": "c73bc4b5166f8510e13f2c925e348febc3fc77688821416ab708b214ddec1efd",
+      "sources_unchanged": true,
+      "seconds": 34.512,
+      "status": "failed",
+      "directory": "build/dev/runs/20261118T115348.790049Z-ea9b18",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 50325,
+          "seconds": 34.188,
+          "exit_code": 65,
+          "storage": {
+            "free_bytes": 235171889152,
+            "build_bytes": 7636205568,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261118T115348.790049Z-ea9b18/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test --asan WikiArticleTests WikiEditorialTests WikiPreviewTests WikiModelWorkflowTests WikiEffectPresentationTests WikiCatalogIconTests ResourceReferenceTextureTests EntityIdlePreviewTests/testDetachedSelectionPreviewCancelsItsPendingGPUPreparation EntityIdlePreviewTests/testChangingSelectionCancelsThePreviousGPUPreparation EntityIdlePreviewTests/testReduceMotionKeepsThirtyPreviewFramesStillAndManualInputAvailable",
+      "pid": 50497,
+      "source_sha256": "f853a0a1d8866ebe12a66ed52ec76f74a3abd09f9791634971c346fb3c2e0254",
+      "sources_unchanged": true,
+      "seconds": 10.386,
+      "status": "failed",
+      "directory": "build/dev/runs/20261118T115541.502553Z-3d5a74",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 50507,
+          "seconds": 10.064,
+          "exit_code": 65,
+          "storage": {
+            "free_bytes": 235242663936,
+            "build_bytes": 7569068032,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261118T115541.502553Z-3d5a74/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test --asan WikiArticleTests WikiEditorialTests WikiPreviewTests WikiModelWorkflowTests WikiEffectPresentationTests WikiCatalogIconTests ResourceReferenceTextureTests EntityIdlePreviewTests/testDetachedSelectionPreviewCancelsItsPendingGPUPreparation EntityIdlePreviewTests/testChangingSelectionCancelsThePreviousGPUPreparation EntityIdlePreviewTests/testReduceMotionKeepsThirtyPreviewFramesStillAndManualInputAvailable",
+      "pid": 50567,
+      "source_sha256": "dc28c54e7b0156df205cd52fd14588a20008f2778da67cf80c03c4f700ce7639",
+      "sources_unchanged": true,
+      "seconds": 99.912,
+      "status": "failed",
+      "directory": "build/dev/runs/20261118T115621.536360Z-26296e",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 50577,
+          "seconds": 99.573,
+          "exit_code": 65,
+          "storage": {
+            "free_bytes": 235240726528,
+            "build_bytes": 7569907712,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 38,
+            "passedTests": 37,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 19,
+                "testIdentifierString": "WikiArticleTests/testWikiIndexUsesCompactNamedStaticIconsAndOneHeader()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WikiArticleTests/testWikiIndexUsesCompactNamedStaticIconsAndOneHeader",
+                "testName": "testWikiIndexUsesCompactNamedStaticIconsAndOneHeader()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261118T115621.536360Z-26296e/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test --asan WikiArticleTests/testWikiIndexUsesCompactNamedStaticIconsAndOneHeader WikiModelWorkflowTests/testResourcesUseTheCommonModelRendererAndAnIndependentOrbit",
+      "pid": 50683,
+      "source_sha256": "bb7dad6fa499cc16f1a5a814f3cf0c75d5d3dbb5dfaa43e50060f8bfe5c98ab5",
+      "sources_unchanged": true,
+      "seconds": 30.733,
+      "status": "failed",
+      "directory": "build/dev/runs/20261118T115917.426274Z-2ff39a",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 50693,
+          "seconds": 30.41,
+          "exit_code": 65,
+          "storage": {
+            "free_bytes": 234961997824,
+            "build_bytes": 7646998528,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 2,
+            "passedTests": 1,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed - [172: 4, 256: 4, 424: 4, 508: 4, 340: 4]",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "WikiArticleTests/testWikiIndexUsesCompactNamedStaticIconsAndOneHeader()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WikiArticleTests/testWikiIndexUsesCompactNamedStaticIconsAndOneHeader",
+                "testName": "testWikiIndexUsesCompactNamedStaticIconsAndOneHeader()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261118T115917.426274Z-2ff39a/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test --asan WikiArticleTests/testWikiIndexUsesCompactNamedStaticIconsAndOneHeader WikiModelWorkflowTests WikiPreviewTests/testArticleKeepsDocumentHistoryAndSourceUntouched",
+      "pid": 50781,
+      "source_sha256": "18c3b09e5ac705cadf2d80e51060cdc0ca29419de5bd106b63be6075082f9d16",
+      "sources_unchanged": true,
+      "seconds": 25.763,
+      "status": "passed",
+      "directory": "build/dev/runs/20261118T120128.374132Z-f19ba9",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 50791,
+          "seconds": 25.441,
+          "exit_code": 0,
+          "storage": {
+            "free_bytes": 234716237824,
+            "build_bytes": 7719899136,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261118T120128.374132Z-f19ba9/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test --configuration Release WikiModelWorkflowTests/testResourcesUseTheCommonModelRendererAndAnIndependentOrbit WikiEditorialCostsTests",
+      "pid": 50899,
+      "source_sha256": "6ef5328207429cd34f0dffa3435fdb61b6db7fac508c44a7f50608895b0e70da",
+      "sources_unchanged": true,
+      "seconds": 320.379,
+      "status": "passed",
+      "directory": "build/dev/runs/20261118T120444.845871Z-7f81ec",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 50909,
+          "seconds": 320.05,
+          "exit_code": 0,
+          "storage": {
+            "free_bytes": 234711015424,
+            "build_bytes": 7719907328,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261118T120444.845871Z-7f81ec/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test --asan WikiModelWorkflowTests WikiPreviewTests/testArticleKeepsDocumentHistoryAndSourceUntouched EntityIdlePreviewTests/testReduceMotionKeepsThirtyPreviewFramesStillAndManualInputAvailable",
+      "pid": 51194,
+      "source_sha256": "49bdbcd0949b652b1cf4710fa8b2bb92974a4c4b35f3d610adc269b0352b3af7",
+      "sources_unchanged": true,
+      "seconds": 28.102,
+      "status": "passed",
+      "directory": "build/dev/runs/20261118T121145.799140Z-45ad6f",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 51204,
+          "seconds": 27.773,
+          "exit_code": 0,
+          "storage": {
+            "free_bytes": 234662711296,
+            "build_bytes": 7745667072,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261118T121145.799140Z-45ad6f/tests.log"
+        }
+      ]
+    }
+  ],
+  "acceptance": {
+    "package_debug_distinct_passed": 14,
+    "hosted_debug_asan_distinct_passed": 38,
+    "release_tests_passed": 2,
+    "final_failures": 0,
+    "final_skips": 0
+  },
+  "corrections": [
+    "Initial Assets compilation referenced ObjectNames from Document. Replaced it with a local resource-name formatter, preserving dependency direction; no tests had run.",
+    "Two hosted builds failed in new test imports/memberwise access and an explicit-self capture. Fixed only test imports and capture before rerunning the unstarted suite.",
+    "The index test expected obsolete five-column 76pt cards. Native image and coordinates confirmed the existing shared named-card geometry: four 72x80pt cards. Updated the stale expectations and used the common layout-cycle wait.",
+    "The first image run did not forward its snapshot environment into XCTest. A targeted QA rerun used TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS.",
+    "Visual inspection found Player Head initially showed its back. Changed the initial block/entity orbit to 215 degrees; Player Head and Furnace faces, manual turn/zoom and Reset then passed.",
+    "Final canon review replaced duplicated Wiki Reset/Pause buttons with ProjectionControls and an explicit initialOrbit value. Five affected hosted ASan tests passed; render-core timing code was unchanged after the Release measurement."
+  ],
+  "behavior": [
+    "One Wiki header with Index/Web/Back/Close; no nested Details route. All useful details and exact recipes share the article; Sources and credits expands in place.",
+    "Resource identity is independent of familyID. Twenty specific block summaries reuse existing local notes; shared text is labelled as an overview. The generic resource-variant selector is removed.",
+    "Known placeholder Related reasons are not shown. Existing spawn eggs gain exact item links and retain typed reverse links; no nonexistent eggs are fabricated.",
+    "WikiModelSession prepares one SelectionModel on the shared inventory worker and uses the common ProjectionSession, SelectionModelCanvas and ProjectionControls with an independent orbit. Known Player uses the local standard model; unknown types have no alien fallback.",
+    "Possible drops use the existing ResourceRecipes owner with pool/entry conditions, alternative/sequence ordering, explicit unknown tables and unresolved references. Item buttons target exact typed local articles.",
+    "Original textures uses available width up to 800pt."
+  ],
+  "limits": [
+    "All 598 articles remain drafted; accepted is still zero. This implements route/presentation changes and selected summaries, not the deferred independent editorial review.",
+    "Many resources still need precise prose and curated Related reasons. Reference pictures from Wiki have not been supplied; local renders are not presented as external reference pictures.",
+    "Loot labels summarize client conditions. Referenced tables/unsupported entry kinds remain explicit incomplete coverage. Full loot simulation, quantity distributions and world data-pack interpretation are not claimed.",
+    "Native layout snapshots do not render an unattached Metal surface. Model pixels were verified separately through the app's common offscreen renderer; physical display, keys, focus and mouse remain untested.",
+    "The Release model timing measures submission-to-GPU-completion wall time, excluding readback; it is not isolated GPU execution, energy or live input-to-present. Memory is before/after within one process, not an isolated model peak.",
+    "No downloads, visible windows, user-world writes, servers or previously deferred broad layout tests. Foreign 0572 and other working changes remain outside this commit."
+  ],
+  "release_model_costs": {
+    "energy_measured": false,
+    "height": 336,
+    "memory_after": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 257196032,
+      "physical_footprint_bytes": 284656720,
+      "rss_bytes": 257196032,
+      "virtual_bytes": 501053947904
+    },
+    "memory_before": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 248233984,
+      "physical_footprint_bytes": 157549648,
+      "rss_bytes": 248233984,
+      "virtual_bytes": 501051097088
+    },
+    "models": [
+      {
+        "faces": 72,
+        "kind": "entity",
+        "preparation_seconds": 0.0006922500033397228,
+        "render_completion_ms": [
+          0.5783333326689899,
+          0.24129166558850557,
+          0.2417083305772394,
+          0.25512500724289566,
+          0.24920834403019398,
+          0.2267500094603747,
+          0.2344999957131222,
+          0.2419166557956487,
+          0.2797499910229817,
+          0.23370832786895335,
+          0.24158332962542772,
+          0.2202916657552123,
+          0.22883333440404385,
+          0.23012500605545938,
+          0.24595831928309053,
+          0.21350001043174416,
+          0.21924999600742012,
+          0.22095833264756948,
+          0.22599998919758946,
+          0.21312500757630914,
+          0.23212499218061566,
+          0.22570833971258253,
+          0.23170834174379706,
+          0.21924999600742012,
+          0.2217083383584395,
+          0.2188749931519851,
+          0.21608333918265998,
+          0.2202916657552123,
+          0.23383332882076502,
+          0.20974999642930925
+        ],
+        "resource": "minecraft:player"
+      },
+      {
+        "faces": 54,
+        "kind": "entity",
+        "preparation_seconds": 0.0005022083350922912,
+        "render_completion_ms": [
+          0.5061249976279214,
+          0.23362500360235572,
+          0.22987500415183604,
+          0.22916666057426482,
+          0.19720832642633468,
+          0.22266666928771883,
+          0.20704166672658175,
+          0.2033749915426597,
+          0.19366666674613953,
+          0.1903749944176525,
+          0.20512499031610787,
+          0.2226249926025048,
+          0.20166666945442557,
+          0.2049583417829126,
+          0.20300000323913991,
+          0.20487500296439976,
+          0.21879166888538748,
+          0.2038750099018216,
+          0.2183333272114396,
+          0.23391666763927788,
+          0.21437500254251063,
+          0.21887500770390034,
+          0.2118333213729784,
+          0.2047916641458869,
+          0.1962916721822694,
+          0.20704166672658175,
+          0.21433332585729659,
+          0.23387499095406383,
+          0.21150000975467265,
+          0.2022499975282699
+        ],
+        "resource": "minecraft:cow"
+      },
+      {
+        "faces": 6,
+        "kind": "block",
+        "preparation_seconds": 0.00012024999887216836,
+        "render_completion_ms": [
+          0.44066667032893747,
+          0.2139583375537768,
+          0.22262500715442002,
+          0.2071250055450946,
+          0.20908332953695208,
+          0.20629167556762695,
+          0.19754166714847088,
+          0.1921666698763147,
+          0.20308332750573754,
+          0.19700000120792538,
+          0.2110833302140236,
+          0.1972083409782499,
+          0.20845832477789372,
+          0.2009583404287696,
+          0.1946666743606329,
+          0.20270832465030253,
+          0.2024166751652956,
+          0.2018750092247501,
+          0.2159583382308483,
+          0.2053333300864324,
+          0.20108332682866603,
+          0.1950833247974515,
+          0.20387499534990638,
+          0.2006249997066334,
+          0.2081666752928868,
+          0.22837499273009598,
+          0.22045834339223802,
+          0.2097916731145233,
+          0.22000000171829015,
+          0.19600000814534724
+        ],
+        "resource": "minecraft:stone"
+      },
+      {
+        "faces": 6,
+        "kind": "block",
+        "preparation_seconds": 0.00014800000644754618,
+        "render_completion_ms": [
+          0.5009583255741745,
+          0.2094583323923871,
+          0.1997083454625681,
+          0.189833328477107,
+          0.19249999604653567,
+          0.20004165708087385,
+          0.18775000353343785,
+          0.19879166211467236,
+          0.19387500651646405,
+          0.21300000662449747,
+          0.19295833772048354,
+          0.18645833188202232,
+          0.2199583250330761,
+          0.19008333038073033,
+          0.1896250032586977,
+          0.20854166359640658,
+          0.20541666890494525,
+          0.20520832913462073,
+          0.19449999672360718,
+          0.19637501100078225,
+          0.19337500270921737,
+          0.2135833346983418,
+          0.2058749960269779,
+          0.20016667258460075,
+          0.19787500787060708,
+          0.22000000171829015,
+          0.19095833704341203,
+          0.2242499904241413,
+          0.2114166709361598,
+          0.1910416758619249
+        ],
+        "resource": "minecraft:player_head"
+      },
+      {
+        "faces": 6,
+        "kind": "block",
+        "preparation_seconds": 0.00015733332838863134,
+        "render_completion_ms": [
+          0.4343750042608008,
+          0.19866667571477592,
+          0.24704166571609676,
+          0.19941666687373072,
+          0.2108750049956143,
+          0.20500000391621143,
+          0.19495833839755505,
+          0.19429165695328265,
+          0.22016667935531586,
+          0.20899999071843922,
+          0.18445834575686604,
+          0.20274998678360134,
+          0.20399999630171806,
+          0.20629167556762695,
+          0.192749997950159,
+          0.21016666141804308,
+          0.2116666582878679,
+          0.1932916638907045,
+          0.19512500148266554,
+          0.1997916551772505,
+          0.20670834055636078,
+          0.20141666755080223,
+          0.20841667719651014,
+          0.1975833292817697,
+          0.20450000010896474,
+          0.2237083244835958,
+          0.2015416685026139,
+          0.22270833142101765,
+          0.2877916704164818,
+          0.2026250003837049
+        ],
+        "resource": "minecraft:furnace"
+      }
+    ],
+    "peak_memory_measured": false,
+    "pid": 51142,
+    "scenario": "Wiki models, common renderer, 2x 304x168 point viewport; 30 animated offscreen frames per resource after warmup",
+    "timing": "Wall time from submission to GPU completion callback, excluding pixel readback; not isolated GPU execution or live input-to-present",
+    "visible_windows": false,
+    "width": 608
+  },
+  "release_text_costs": {
+    "after_fifty": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 217169920,
+      "physical_footprint_bytes": 116737080,
+      "rss_bytes": 199278592,
+      "virtual_bytes": 501000536064
+    },
+    "after_first": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 217169920,
+      "physical_footprint_bytes": 109921336,
+      "rss_bytes": 188874752,
+      "virtual_bytes": 500992737280
+    },
+    "after_retire": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 217169920,
+      "physical_footprint_bytes": 115983416,
+      "rss_bytes": 199294976,
+      "virtual_bytes": 501000536064
+    },
+    "before": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 217169920,
+      "physical_footprint_bytes": 98648952,
+      "rss_bytes": 157351936,
+      "virtual_bytes": 500775321600
+    },
+    "first_ready_seconds": 0.09077208332018927,
+    "network": false,
+    "pid": 51142,
+    "prepared_articles": 598,
+    "scenario": "One process after client materials load; first Wiki card then 50 visits over the prepared typed resources",
+    "typed_resources": 2562,
+    "visit_seconds": [
+      0.03716574999270961,
+      0.03682120834128,
+      0.022321500000543892,
+      0.03520379166002385,
+      0.018009791660006158,
+      0.017056416676496156,
+      0.03849016665481031,
+      0.030006916669663042,
+      0.021153416673769243,
+      0.039053166678058915,
+      0.024119666661135852,
+      0.021974083327222615,
+      0.021640874998411164,
+      0.026042291676276363,
+      0.02321749999828171,
+      0.044895875005749986,
+      0.02800754166673869,
+      0.02327220833103638,
+      0.02747833332978189,
+      0.02555908332578838,
+      0.027599958339123987,
+      0.03686220833333209,
+      0.03300570833380334,
+      0.03811937499267515,
+      0.023504500000854023,
+      0.025169125001411885,
+      0.023888333336799406,
+      0.03800549999868963,
+      0.026615000009769574,
+      0.036946208332665265,
+      0.022090458340244368,
+      0.030691249994561076,
+      0.03622983333480079,
+      0.025746208324562758,
+      0.022249291665502824,
+      0.028123625001171604,
+      0.042474333342397586,
+      0.027354291669325903,
+      0.02914845832856372,
+      0.02755233334028162,
+      0.025363875000039116,
+      0.022510624999995343,
+      0.02071412499935832,
+      0.021020916668931022,
+      0.021170416657696478,
+      0.02420124999480322,
+      0.021499083333765157,
+      0.02258912500110455,
+      0.01968374999705702,
+      0.02380112500395626
+    ],
+    "window_opened": false,
+    "world_opened": false,
+    "world_renderer": false
+  },
+  "visual_review": {
+    "reviewed": [
+      {
+        "name": "wiki-dual-preview-article.png",
+        "bytes": 156228,
+        "width": 640,
+        "height": 1300,
+        "sha256": "bfc6bf1429dd234a3dc7592e839dec7cbbca4623358e7709736eb8555d9d312d"
+      },
+      {
+        "name": "wiki-model-cow.png",
+        "bytes": 5145,
+        "width": 192,
+        "height": 168,
+        "sha256": "9c8d5f716808180ee946de5f40fc02750c3153184d3233ed82f436e124221cf2"
+      },
+      {
+        "name": "wiki-model-furnace.png",
+        "bytes": 7811,
+        "width": 192,
+        "height": 168,
+        "sha256": "34ae5609d8a62649ce8b38d111278e84b945d1ba859a90cce0723d04ab77b4d9"
+      },
+      {
+        "name": "wiki-model-player.png",
+        "bytes": 4711,
+        "width": 192,
+        "height": 168,
+        "sha256": "d0d1593ceb2fc693ef68a0e74eec9a503ec243fdcc8bf3f6855119d3245852fc"
+      },
+      {
+        "name": "wiki-model-player_head.png",
+        "bytes": 5038,
+        "width": 192,
+        "height": 168,
+        "sha256": "4aa99d88dfc7f1ef33750df42baf55afe516ec9c1e42cc6496fa42069598cafa"
+      },
+      {
+        "name": "wiki-model-stone.png",
+        "bytes": 6664,
+        "width": 192,
+        "height": 168,
+        "sha256": "2b441ed1de62b7be7f45091145af3a6cc13245c2502920d5b81e013616e2212e"
+      },
+      {
+        "name": "wiki-static-index.png",
+        "bytes": 128964,
+        "width": 640,
+        "height": 1300,
+        "sha256": "2796f2e619b9ff46e3ca9752888d96d303e78516b06f8a55915bc5b5e08723a0"
+      }
+    ],
+    "finding": "Player Head back view corrected; Player Head and Furnace fronts confirmed. Native index confirms four 72x80pt named cards and one header. Unattached Metal region in article layout image is not a live rendered screenshot.",
+    "retention": "Temporary PNGs removed after visual review and extraction; no image archive committed."
+  },
+  "tested_source_files": {
+    "Modules/Engine/Assets/Sources/ResourceRecipes.swift": "b5f64024e5113d333912d3196e671bda131b0785d3e40cc87b4b61060e788d72",
+    "Modules/Engine/Assets/Sources/WikiLibrary.swift": "6af3dddd831d97aac1e6a2769f71bb1528e4ff79dd31dd0c34c787e3042f9908",
+    "Modules/Engine/Assets/Sources/WikiSchema.swift": "c1d5e8a25496354624a90a7813fd0ea4c1525d0c94f60735808733ae3d9f9fd5",
+    "Modules/Engine/Assets/Tests/ResourceRecipesTests.swift": "be481549573eeb17224b6aec39114300194eb0ad630c0e02d787cdc0f28286b2",
+    "Modules/Engine/Assets/Tests/WikiLibraryTests.swift": "e9aba06a487525f42719b8e25826561dccb8e71ae87a2d406f439f8ad9cc10cf",
+    "Modules/Features/Analysis/Composition/ProjectionPanel.swift": "8bd2dfbd8f18fdbecd830768d5d390e8f60afa2c0cea0c20cb578f594799c65f",
+    "Modules/Features/Analysis/Sources/ProjectionSession.swift": "e5d6fa414c082ebcd782ec0aa093ca96f1c2624e136bda5526f09756e32ed9c8",
+    "Modules/Shell/Sources/App/WikiWorkspace.swift": "ef0a897d74b8a15f235bf045ccd9f772911e330ba763305167c4d5f9a1fa59cf",
+    "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift": "5097fa932e45da31743e5c8ca0f8702480e6812e368a384141e6f38d81b0c353",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "11446b1207ce71a38373cf047ebc4ad201da6053e0435f77e5d4c1acf1fa5f5d",
+    "Modules/Shell/Tests/WikiArticleTests.swift": "cd74645d7b2644a40f40a2eaed4e959a2848556550c860193a09535c7842bb64",
+    "Modules/Shell/Tests/WikiEditorialCostsTests.swift": "58f43a2da3446bcd70d4a69491c026f6dc538caf375aae72e835dd81cb851058",
+    "Modules/Shell/Tests/WikiEditorialTests.swift": "4bb98c1bccbbb2baae2ac913d6e7d5630e2c98a10c203dc7d1f80b98a727282a",
+    "Modules/Shell/Tests/WikiEffectPresentationTests.swift": "0103f7fae5c9d8373458602ee3e3321b820c819934e673b363fc676426f6368a",
+    "Modules/Shell/Tests/WikiPreviewTests.swift": "c5650f2452ff614008d0f787ea07228b14211930dfa8de86982afee70df9d2f8",
+    "Modules/UI/DataUI/Sources/InventoryItemIcon.swift": "953f37d382d8516c2639cce0c3651fb9c030ff767d4151b4dfd1818475c9fae6",
+    "Modules/UI/DataUI/Sources/WikiArticleCard.swift": "a2912e5001588528c5cc34861ab16aabcf11390d4e457fbd511d8968eb7f8141",
+    "Modules/Engine/Assets/Tests/WikiResourceIdentityTests.swift": "76ce43d13a2a401985280450f8fd803244cacd88b6517c2fd056dc6c1845f0a4",
+    "Modules/Shell/Sources/App/WikiModelPreview.swift": "ae90c817039e6307dba07ca86bcf199993c5c24c976cb1f10a83ab1eeeff0792",
+    "Modules/Shell/Sources/App/WikiResourceFacts.swift": "1cb23b65b9181b43fc4c3d89f8c896010ac7168facfbf680bc4740d75916d5ce",
+    "Modules/Shell/Tests/WikiModelWorkflowTests.swift": "cc8bb1b3acfce16b53a474843cff157ae548cb45bf4ffe7ba02288af4343acbe"
+  },
+  "final_storage": {
+    "free_bytes": 234291200000,
+    "build_bytes": 7744872448
+  }
+}

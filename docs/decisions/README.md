@@ -604,7 +604,7 @@
 | 0607 | [Отмена масок Preview и повторный показ положения](0607-cancellable-preview-masks-and-placement-reuse.md) | принято; 37 Debug-сценариев, общий аудит продолжается. |
 | 0609 | [Главный экран, общий toolbar и непрерывный Paint](0609-home-toolbar-and-paint-default.md) | старт, исходный Place, toolbar и первый меш проверены offscreen; остальные вспышки открыты. |
 | 0610 | [History содержит принятые правки документа](0610-history-records-document-changes.md) | реализовано; целевые Debug и 54/54 ASan пройдены. |
-| 0611 | [Точная цель Wiki и одна оболочка справки](0611-resource-centered-wiki-and-single-reference-shell.md) | направление принято; общий аудит и реализация открыты. |
+| 0611 | [Точная цель Wiki и одна оболочка справки](0611-resource-centered-wiki-and-single-reference-shell.md) | оболочка, точные цели и общий 3D проверены Debug/ASan/Release; редактура и справочные картинки остаются открыты. |
 | 0612 | [Единое Info показывает выбранный экземпляр и его анализ](0612-selection-information-is-world-instance-data.md) | направление принято; аудит потребителей и реализация открыты. |
 | 0613 | [Одна цель Select для единичной и массовой правки сущностей](0613-one-selection-scope-for-entity-editing.md) | направление принято; аудит маршрутов и реализация открыты. |
 | 0614 | [Компактный Replace, понятные условия и устойчивые hints](0614-compact-replace-and-reliable-control-hints.md) | Replace и условия проверены; причина физического hover остаётся открытой. |

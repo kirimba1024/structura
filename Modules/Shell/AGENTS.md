@@ -21,7 +21,7 @@ CancellationError при подтверждении закрытия остав�
 Isolate захватывает read-only снимок в самостоятельную локальную структуру со своими Undo и Save; исходный документ и его камера сохраняются. StructureWorkshop хранит Isolate и read-only сборку Jigsaw с отдельными адресами возврата; замена Isolate проверяет Save/Don’t Save/Cancel. Новая структура создаётся в памяти, существующая открывается через openForEditing; размещение копии выполняет placeInDocument. Пустой Jigsaw не показывает исходный viewport; его команды меняют только просмотр и запрос генератору.
 ScenePlayerSession владеет подготовкой, публикацией и отменой модели игрока; DocumentSession передаёт текущий редактор и renderer.
 Move/Restore игрока принимается через DataEditorWork сеанса; форма хранит ввод и показывает результат, а смена источника отклоняет позднюю работу.
-WikiSession хранит типизированный адрес, историю и прокрутку; чтение Assets идёт через WorkPool.inventory, смена документа отклоняет поздние ответы.
+WikiSession хранит типизированный адрес, историю и прокрутку без вложенного Details; чтение Assets идёт через WorkPool.inventory, смена документа отклоняет поздние ответы. WikiModelSession передаёт готовый SelectionModel общему canvas с отдельной орбитой; WikiResourceFacts читает тот же источник loot и открывает точный item.
 DocumentAtlas связывает Atlas с сохранённым миром, возвратом и проверяемой точкой; Launcher направляет worker до NSApplication.
 
 Перед изменением: [контракт](../../docs/product/README.md), [проверки](../../docs/dev.md).

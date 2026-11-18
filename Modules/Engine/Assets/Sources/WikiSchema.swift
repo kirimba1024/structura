@@ -143,6 +143,7 @@ package enum WikiSchema {
     }
     package struct Variant: Codable, Sendable {
         package let resource: Resource
+        package var summary: String? = nil
         package let facts: [Fact]
         package let preview: Preview?
         package let recipeRefs: [String]
@@ -338,6 +339,7 @@ extension WikiSchema.Article {
         let preparedRecipes = Set(recipes.map(\.recipeRef))
         for variant in variantFacts {
             try WikiSchema.require(identity.resources.contains(variant.resource), "Wiki variant is outside the article scope")
+            if let summary = variant.summary { try WikiSchema.require(WikiSchema.text(summary, limit: 320), "Wiki resource summary is empty or too long") }
             try facts(variant.facts, limit: 32)
             try WikiSchema.require(
                 self.facts(for: variant.resource).count <= 6, "Wiki variant needs a compact main fact list; move secondary information to Details")
