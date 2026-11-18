@@ -292,11 +292,11 @@ import XCTest
     let value: BlockClipboard
     let file: URL
 
-    init(mode: DiagnosticMode = .normal, entityID: String = "minecraft:cow", size: SIMD3<Int> = SIMD3(32, 8, 8)) throws {
+    init(mode: DiagnosticMode = .normal, entityID: String = "minecraft:cow", size: SIMD3<Int> = SIMD3(32, 8, 8), floorHeight: Int = 1) throws {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         file = root.appendingPathComponent("source.nbt")
         var indices = [UInt32](repeating: 0, count: size.x * size.y * size.z)
-        for i in 0..<(size.x * size.z) { indices[i] = 1 }
+        for i in 0..<(size.x * size.z * floorHeight) { indices[i] = 1 }
         let entities = (0..<2).map { index in
             NBT.compound([
                 "id": .string(entityID), "UUID": .ints([1, 2, 3, Int32(index)]), "CustomCow": .long(42),

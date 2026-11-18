@@ -2,6 +2,45 @@ import Diagnostics
 import XCTest
 
 final class RuntimeMetricsTests: XCTestCase {
+    func testEditContentStaysWithItsFrameThroughReorderedCompletionAndPresentation() throws {
+        var metrics = RuntimeMetrics()
+        let context = context("Editor")
+        let presentation = UUID()
+        var first = RuntimeFrame(at: 10, context: context)
+        first.presentationID = presentation
+        first.timing = FrameTiming(encodingStartedAt: 10)
+        first.requestedDocumentRevision = 4
+        first.installedDocumentRevision = 3
+        first.pendingTerrainColumns = 1
+        first.previewGeneration = 17
+        first.previewHasPreparedEdit = true
+        let old = try XCTUnwrap(metrics.record(first))
+        var second = RuntimeFrame(at: 11, context: context)
+        second.presentationID = presentation
+        second.timing = FrameTiming(encodingStartedAt: 11)
+        second.requestedDocumentRevision = 4
+        second.installedDocumentRevision = 4
+        second.pendingTerrainColumns = 0
+        let latest = try XCTUnwrap(metrics.record(second))
+        metrics.presented(at: 11.02, context: context, presentationID: presentation, frameID: latest)
+        metrics.completed(frameID: old, gpuStartedAt: 10, gpuFinishedAt: 10.01, callbackAt: 12, recordedAt: 12)
+        metrics.presented(at: 10.02, context: context, presentationID: presentation, frameID: old)
+        let recorded = metrics.recordedFrames(since: 10)
+        let preview = try XCTUnwrap(recorded.first { $0.id == old })
+        let settled = try XCTUnwrap(recorded.first { $0.id == latest })
+        XCTAssertEqual(preview.previewGeneration, 17)
+        XCTAssertEqual(preview.previewHasPreparedEdit, true)
+        XCTAssertEqual(preview.pendingTerrainColumns, 1)
+        XCTAssertEqual(preview.timing?.presentedAt, 10.02)
+        XCTAssertNil(settled.previewGeneration)
+        XCTAssertEqual(settled.installedDocumentRevision, 4)
+        XCTAssertEqual(settled.pendingTerrainColumns, 0)
+        XCTAssertEqual(settled.timing?.presentedAt, 11.02)
+        XCTAssertEqual(metrics.recordedFrames(since: 10.5).map(\.id), [latest])
+        let decoded = try JSONDecoder().decode([RuntimeFrame].self, from: JSONEncoder().encode(recorded))
+        XCTAssertEqual(decoded.first { $0.id == old }?.previewGeneration, 17)
+    }
+
     func testLateFrameRequestsAreVisibleWithoutBlamingFastCPUOrGPUWork() throws {
         var metrics = RuntimeMetrics()
         var frame = RuntimeFrame(at: 10, context: context("World"))

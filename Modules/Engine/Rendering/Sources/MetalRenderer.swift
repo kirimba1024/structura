@@ -33,6 +33,9 @@ package struct DrawableFrame: @unchecked Sendable {
     package let camera: CameraSnapshot
     package var selection: SelectionOverlay? = nil
     package var preview: RenderPreview? = nil
+    package var requestedDocumentRevision: UInt64?
+    package var previewGeneration: UInt64?
+    package var previewHasPreparedEdit = false
     package var previewRotation: PreviewRotation? = nil
     package var bounds: BlockSelection? = nil
     package var isolation: BlockSelection?
@@ -1899,6 +1902,18 @@ package actor MetalRenderer: TerrainDestination {
         stage(.prepare, &sample)
         let preview = submission.preview ?? (submission.showsPendingEdits ? committedPreview?.preview : nil)
         frame.acceptedPreview = submission.showsPendingEdits && submission.preview == nil && committedPreview != nil ? 1 : 0
+        if metrics.mode == .profile {
+            sample.requestedDocumentRevision = submission.requestedDocumentRevision
+            sample.installedDocumentRevision = installedRevision.values.max()
+            sample.pendingTerrainColumns = requiredRevision.reduce(0) {
+                $0 + (retained.contains($1.key) && installedRevision[$1.key, default: 0] < $1.value ? 1 : 0)
+            }
+            if submission.preview != nil {
+                sample.previewGeneration = submission.previewGeneration
+                sample.previewHasPreparedEdit = submission.previewHasPreparedEdit
+            }
+            if frame.acceptedPreview == 1 { sample.acceptedPreviewRevision = committedPreview?.revision }
+        }
         maskEntities(preview?.entities ?? [])
         let sceneGeometry = submission.isolation == nil ? geometry : submission.isolatedTerrain?.geometry ?? [:]
         let ordered = prepareSceneGeometry(for: submission, in: sceneGeometry, slot: slot, frame: &frame, sample: &sample)
@@ -2139,6 +2154,7 @@ package actor MetalRenderer: TerrainDestination {
         runtime.presented(at: time, context: context, presentationID: presentationID, frameID: frameID)
     }
     package func missedFrameRequest() { if metrics.mode != .off { runtime.missed() } }
+    package func recordedFrames(since time: Double) -> [RuntimeFrame] { runtime.recordedFrames(since: time) }
     package func liveMetrics(at time: Double = CACurrentMediaTime()) async -> [RuntimeProfile] {
         let snapshot = runtime
         let model = primarySceneIsModel

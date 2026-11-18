@@ -327,6 +327,18 @@ class DevelopmentCommandsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             dev.test_selectors(["MissingTests"])
 
+    def test_visible_application_host_is_explicit_and_excludes_package_or_full_suites(self):
+        selectors = ["StructuraTests/LivePreviewMeasurementsTests"]
+        normal = dev.xcode_command("test", "Release", self.root / "run", selectors)
+        hosted = dev.xcode_command("test", "Release", self.root / "run", selectors, app_host=True)
+        self.assertFalse(any(value.startswith("TEST_HOST") for value in normal))
+        self.assertIn("TEST_HOST=$(TEST_HOST_$(TARGET_NAME))", hosted)
+        self.assertIn("BUNDLE_LOADER=$(TEST_HOST)", hosted)
+        self.assertIn("TEST_HOST_StructuraTests=" + str(dev.ROOT / "build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura"), hosted)
+        for groups in [["RuntimeMetricsTests"], ["all"]]:
+            with self.subTest(groups=groups), self.assertRaisesRegex(ValueError, "explicit StructuraTests"):
+                dev.steps_for(SimpleNamespace(command="test", groups=groups, app_host=True), self.root / "run")
+
     def test_safety_audit_reuses_debug_cache_and_keeps_memory_review_out_of_normal_tests(self):
         steps = dev.steps_for(SimpleNamespace(command="audit"), self.root / "run")
         self.assertEqual([step[0] for step in steps], ["force-review", "memory-safety", "launcher-safety", "safety-summary"])

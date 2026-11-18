@@ -32,7 +32,7 @@ GROUPS = {
 }
 
 
-def xcode_command(action, configuration, run_dir, selectors=(), asan=False):
+def xcode_command(action, configuration, run_dir, selectors=(), asan=False, app_host=False):
     variant = configuration.lower() + ("-asan" if asan else "")
     command = ["xcodebuild", "-jobs", "2", "-quiet", "-project", str(ROOT / "Structura.xcodeproj"),
                "-scheme", "Structura", "-destination", "platform=macOS,arch=arm64", "-configuration", configuration,
@@ -42,6 +42,9 @@ def xcode_command(action, configuration, run_dir, selectors=(), asan=False):
     if asan:
         command.extend(["-enableAddressSanitizer", "YES"])
     if action == "test":
+        if app_host:
+            host = ROOT / "build/dev/derived" / variant / "Build/Products" / configuration / "Structura.app/Contents/MacOS/Structura"
+            command.extend(["TEST_HOST_StructuraTests=" + str(host), "TEST_HOST=$(TEST_HOST_$(TARGET_NAME))", "BUNDLE_LOADER=$(TEST_HOST)"])
         command.extend(["-resultBundlePath", str(run_dir / f"{variant}.xcresult")])
         command.extend("-only-testing:" + selector for selector in selectors)
     return command + [action]
@@ -129,6 +132,9 @@ def steps_for(args, run_dir):
         ]
     if args.command == "test":
         package, hosted, all_tests = route_tests(args.groups)
+        app_host = getattr(args, "app_host", False)
+        if app_host and (package or all_tests or not hosted):
+            raise ValueError("--app-host requires explicit StructuraTests classes or methods")
         steps = []
         if getattr(args, "affected_tool_checks", False):
             steps.append(("tool-tests", [sys.executable, "-m", "unittest", "discover", "-s", str(TOOLS), "-p", "test_*.py"], []))
@@ -137,7 +143,7 @@ def steps_for(args, run_dir):
         if all_tests or "contracts" in args.groups:
             steps.append(("world-contracts", world_contract_command(args.configuration, run_dir / "world-contracts", args.asan), []))
         if hosted or all_tests:
-            steps.append(("tests", xcode_command("test", args.configuration, run_dir, hosted, args.asan), []))
+            steps.append(("tests", xcode_command("test", args.configuration, run_dir, hosted, args.asan, app_host), []))
         return steps
     if args.command == "full":
         return [step for name, config, asan in [("debug", "Debug", False), ("release", "Release", False), ("asan", "Debug", True)]
@@ -238,6 +244,7 @@ def main():
     test.add_argument("--since", default="HEAD", help="Base commit for --affected, including working and untracked changes")
     test.add_argument("--configuration", choices=["Debug", "Release"], default="Debug")
     test.add_argument("--asan", action="store_true")
+    test.add_argument("--app-host", action="store_true", help="Launch explicit application tests inside the visible Structura app")
     test.add_argument("--dry-run", action="store_true")
     sub.add_parser("health")
     decisions = sub.add_parser("decisions")

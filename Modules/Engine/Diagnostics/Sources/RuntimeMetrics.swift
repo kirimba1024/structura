@@ -96,6 +96,12 @@ package struct RuntimeFrame: Codable, Sendable {
     package var at: Double
     package let context: FrameContext
     package var presentationID: UUID?
+    package var requestedDocumentRevision: UInt64?
+    package var installedDocumentRevision: UInt64?
+    package var pendingTerrainColumns: Int?
+    package var previewGeneration: UInt64?
+    package var previewHasPreparedEdit: Bool?
+    package var acceptedPreviewRevision: UInt64?
     package var stages = SIMD16<Double>(repeating: 0)
     package var gpu: Double?
     package var encodingCPU: Double?
@@ -174,6 +180,10 @@ package struct RuntimeMetrics: Sendable {
     package private(set) var missedRequests = 0
     package private(set) var busyGPU = 0
     package var count: Int { frames.count }
+
+    package func recordedFrames(since time: Double) -> [RuntimeFrame] {
+        frames.filter { ($0.timing?.encodingStartedAt ?? $0.at) >= time }
+    }
 
     package init() {
         frames.reserveCapacity(Self.capacity)

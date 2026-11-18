@@ -26,7 +26,13 @@ import simd
             report = ["status": "failed", "reason": error.localizedDescription]
         }
         report["memory"] = memory.fields
-        report["scope"] = "Debug headless preparation and completed 128x96/192x144 frames; sampled process memory, not exact peak or hardware input-to-present"
+        report["scope"] = "Headless preparation and completed 128x96/192x144 frames; sampled process memory, not exact peak or hardware input-to-present"
+        #if DEBUG
+            report["configuration"] = "Debug"
+        #else
+            report["configuration"] = "Release"
+        #endif
+        report["process_bundle"] = Bundle.main.bundleIdentifier as Any? ?? NSNull()
         report["native_input_to_present_ms"] = NSNull()
         report["whole_system_energy_joules"] = NSNull()
         report["energy_scope"] = "Kernel-accounted process CPU energy from RUSAGE_INFO_V6; excludes GPU, display and other processes"

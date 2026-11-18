@@ -17,6 +17,7 @@ GeometryPass и BlendSource именуют проходы и источники 
 cameraFrame получает готовый DrawableFrame по borrowing и возвращает uniform-значение; проекция, Clip/Isolate и volume section не меняют Metal-состояние.
 sceneCamera/prepareSceneGeometry готовят камеру, видимость и позы; scenePass/bindSceneEncoder сохраняют общий pass и viewport до и после объёмов. Маска сущностей применяется до чтения geometry.
 drawWeather кодирует погоду, drawVolumeOverlay возвращает продолжение encoder, encodeCapture добавляет blit. draw резервирует слот и вызывает encoded; submitFrame связывает present/completion, completed возвращает слот после GPU.
+Profile записывает фактически выбранный Preview, принятую ревизию и ожидающие retained-колонки, включая ещё не загруженные. Normal/Off не обходят terrain для этих меток; generation без явного тела не выдаётся за показ.
 Контракты — [архитектура](../../../docs/architecture.md), проверки — [разработка](../../../docs/dev.md).
 
 Принятые удаления сохраняют красный контур до установки нужной ревизии; объединённые разные типы правок имеют нейтральный контур. Тип захватывается с операцией, не берётся из текущего инструмента.

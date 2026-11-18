@@ -69,6 +69,36 @@ p95/p99, максимум, количество и длительность па
 ASan по [циклу проверки](verification.md). Обычные проверки корректности
 не запускают opt-in измерения автоматически.
 
+Живой R7/S4 запускается только с разрешением на видимое окно:
+`STRUCTURA_PERFORMANCE=1 TEST_RUNNER_STRUCTURA_LIVE_PREVIEW=1 TEST_RUNNER_STRUCTURA_LIVE_PREVIEW_OUTPUT=/private/tmp/structura-live-preview-2026-11-18 ./dev test LivePreviewMeasurementsTests --configuration Release --app-host`.
+`--app-host` явно запускает только выбранные application-тесты внутри Structura.app;
+обычный запуск остаётся standalone. Для AppKit-замера нужен активный процесс приложения.
+Экран должен быть разблокирован и включён. Неактивное или полностью occluded окно
+даёт отказ без образцов; такой запуск не подтверждает input-to-present.
+Стенд открывает синтетическую структуру 128×32×128 с основанием 16 клеток в обычном MetalViewport 800×600 pt;
+AppKit mouseDown/mouseUp и Return проходят через NSApplication. Ввод устройства до
+AppKit этим не измеряется. Frame ID, generation и подготовленная команда Preview,
+установленная ревизия и отсутствие ожидающих retained-колонок связываются с реальным
+presentedTime. История и временный поворот не получают чужую generation.
+Эти сведения о terrain собираются только в Profile, без добавления ревизии в ключ
+агрегации профилей. `recordedFrames` читает прежнее ограниченное окно 1200 кадров.
+
+Временный каталог содержит live-preview.json и границы фаз в UNIX-времени;
+ready.json появляется перед измерением, finished — при завершении, также при отказе.
+Внешний ограниченный powermetrics может ждать ready.json и завершаться по finished.
+Он требует прав администратора. `TEST_RUNNER_STRUCTURA_LIVE_PREVIEW_POWER_FILE`
+разрешает начать фазы только после появления непустого файла этого sampler.
+Без внешнего sampler отчёт сохраняет только CPU-энергию процесса; полная энергия
+CPU/GPU остаётся неизвестной. Повторы имеют причину, исходники на время прогона
+заморожены, сырые plist после извлечения компактного результата удаляются.
+
+При недоступном живом показе крупные тела и ресурсы проверяются отдельно:
+`STRUCTURA_PERFORMANCE=1 TEST_RUNNER_STRUCTURA_PREVIEW_AUDIT_OUTPUT=/private/tmp/structura-live-preview-2026-11-18 ./dev test LargePreviewAuditTests/testLargeBodiesWithTransparencyAndEntitiesKeepTheirFramesAndReleaseTheirHandles --configuration Release --app-host`.
+Этот opt-in запускает приложение с offscreen-кадрами 128×96/192×144. Память включает
+приложение, материалы и эталонный renderer; это не стоимость только production-показа
+и не замена нагруженному пользовательскому миру. CPU-энергия суммируется по непересекающимся
+фазам; подготовка одного тела, повторённая в строках циклов, считается один раз.
+
 `./dev perf run --suite <opening|streaming|editing|interaction|all> --output <новая-папка> --derived build/dev/derived/performance`
 запускает существующий Release-харнесс; для R512 streaming нужен `--extended`.
 Готовое сравнение: `./dev perf compare <baseline> <candidate>`.

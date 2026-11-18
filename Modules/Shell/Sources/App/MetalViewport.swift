@@ -532,6 +532,11 @@ private struct SceneBackdropState: Equatable {
                 at: camera.position, revision: session.editing?.documentRevision ?? 0, enabled: options.fluidFog, water: options.waterFog != false,
                 lava: options.lavaFog != false))
         frame.strokeOutline = session.editing?.strokeOutline
+        frame.requestedDocumentRevision = session.editing?.documentRevision
+        if frame.preview != nil, let presentation = session.editing?.presentedPreview {
+            frame.previewGeneration = presentation.generation
+            frame.previewHasPreparedEdit = presentation.edit != nil && !presentation.awaitingSurface
+        }
         frame.volumeOverlay = session.editing?.roomVolumeOverlay
         frame.volumeSection = session.editing?.roomVolumeSection
         frame.volumeContours = session.editing?.roomVolumeContours ?? false
@@ -549,11 +554,15 @@ private struct SceneBackdropState: Equatable {
             frame.entityStroke = nil
             frame.showsPendingEdits = false
             frame.preview = session.renderer?.resolvePreview(history.render)
+            frame.previewGeneration = nil
+            frame.previewHasPreparedEdit = false
             frame.selection = nil
             frame.bounds = structureBounds == nil ? history.bounds : nil
         }
         if let editing = session.editing, let rotation = trackpadRotation.rotation(in: editing), let preview = trackpadRotation.preview {
             frame.preview = session.renderer?.resolvePreview(preview)
+            frame.previewGeneration = nil
+            frame.previewHasPreparedEdit = false
             frame.previewRotation = rotation
             frame.selection = nil
         }
