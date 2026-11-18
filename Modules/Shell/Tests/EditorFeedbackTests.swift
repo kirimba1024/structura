@@ -142,7 +142,8 @@ import XCTest
         try await fixture.session.workshop.placeInDocument()
         XCTAssertFalse(fixture.session.workshop.active)
         XCTAssertTrue(fixture.session.editing === parent)
-        XCTAssertEqual(parent.preview?.placement?.clipboard.entities, reopened.entities)
+        XCTAssertEqual(parent.placement.stamp?.clipboard.entities, reopened.entities)
+        XCTAssertNil(parent.preview)
         let after = await parent.document.status().revision
         XCTAssertEqual(after, revision)
         XCTAssertTrue(parent.statusModel.isDirty)

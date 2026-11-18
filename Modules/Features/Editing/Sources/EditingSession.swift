@@ -26,12 +26,10 @@ package enum CopyIntent { case copy, move, duplicate }
     package let objectModel = EditingObjectModel()
     package let statusModel = EditingStatusModel()
     package let editHistory = EditingHistory()
-    @ObservationIgnored package weak var interactionHistory: (any EditorHistoryRecording)?
-    package var hasInteractionHistory: Bool { interactionHistory != nil }
+    @ObservationIgnored package weak var historyReadiness: (any EditorHistoryReadiness)?
     package private(set) var previewHistoryID = UUID()
     package private(set) var previewHistoryLabel: String?
     @ObservationIgnored package var cursorPreview = false
-    private var clipboardHistoryID = UUID()
     package let groupMoveWork = LatestTask()
     package var preparingGroupMove = false
     package var groupMovePosition: BlockPosition?
@@ -271,7 +269,6 @@ package enum CopyIntent { case copy, move, duplicate }
     package private(set) var clipboard: BlockClipboard? {
         didSet {
             clipboardTicket &+= 1
-            clipboardHistoryID = UUID()
         }
     }
     package private(set) var copiedSelection: SelectionRequest?
@@ -765,19 +762,13 @@ package enum CopyIntent { case copy, move, duplicate }
     }
     package var playerPreview = false { didSet { if playerPreview { closeHistoryInspection() } } }
     package var canNavigateHistory: Bool {
-        !retired && !busy && !preparingGroupMove && interactionHistory?.isPending != true && (hasInteractionHistory || preview == nil && !playerPreview)
+        !retired && !busy && !preparingGroupMove && historyReadiness?.isPending != true && !playerPreview
             && !brushModel.strokeActive && !placement.reading
             && !placement.drawingStructureStroke && !blockTransform.isRunning && !gestureQueue.pending
     }
 
-    package func undo() {
-        interactionHistory?.flush()
-        if hasInteractionHistory || !blockTransform.navigate(-1, in: self) { navigateHistory(offset: -1) }
-    }
-    package func redo() {
-        interactionHistory?.flush()
-        if hasInteractionHistory || !blockTransform.navigate(1, in: self) { navigateHistory(offset: 1) }
-    }
+    package func undo() { navigateHistory(offset: -1) }
+    package func redo() { navigateHistory(offset: 1) }
 
     package func restoreHistory(to index: Int) {
         navigateHistory(target: index)
@@ -797,7 +788,6 @@ package enum CopyIntent { case copy, move, duplicate }
     package var canClearHistory: Bool { historyClearRestriction == nil }
 
     package func clearHistory(_ expected: DocumentHistory) {
-        interactionHistory?.flush()
         guard canClearHistory else { return }
         guard editHistory.presentation == expected else {
             statusModel.message = "History changed while confirmation was open. Review it before clearing."
@@ -814,19 +804,13 @@ package enum CopyIntent { case copy, move, duplicate }
     }
 
     private func navigateHistory(target: Int? = nil, offset: Int = 0, only: HistoryEntry? = nil) {
-        interactionHistory?.flush()
         guard canNavigateHistory else { return }
+        if only == nil {
+            let index = target ?? editHistory.cursor + offset
+            guard (0...editHistory.presentation.entries.count).contains(index), index != editHistory.cursor else { return }
+        }
         closeHistoryInspection()
         selectionModel.picking.cancel()
-        let pinnedCopy = placement.pinnedCopy
-        placement.freezeStamping()
-        let followsCursor = placement.followsCursor
-        placement.freezePlacement()
-        if hasInteractionHistory {
-            placement.followsCursor = followsCursor
-            placement.pinnedCopy = pinnedCopy
-        }
-        if hasInteractionHistory { blockTransform.freeze() } else { blockTransform.cancel() }
         let command = target == nil ? (offset < 0 ? "Undo" : "Redo") : "History"
         let message = command == "Undo" ? "Undoing…" : command == "Redo" ? "Redoing…" : "Updating history…"
         runHistory(command, message: message, cancelled: "History navigation cancelled") { [self] id in
@@ -835,9 +819,11 @@ package enum CopyIntent { case copy, move, duplicate }
             try Task.checkCancellation()
             if let only {
                 try await editHistory.undoOnly(only, document: document, id: id) { [self] change in
+                    releaseHistoryPreview()
                     await refreshStatus(searching: change.affected)
                     await changed(change)
                 }
+                releaseHistoryPreview()
                 await refreshStatus()
                 statusModel.message = "Undo \(only.label) only · later independent actions kept"
                 return
@@ -850,12 +836,26 @@ package enum CopyIntent { case copy, move, duplicate }
             let label = entries.count == 1 ? direction + " " + entries[0].label : "\(direction) \(entries.count) actions"
             let count = HistoryEntry.countDescription(entries).map { " · " + $0 } ?? ""
             try await editHistory.travel(to: index, document: document, id: id) { [self] change in
+                releaseHistoryPreview()
                 await refreshStatus(searching: change.affected)
                 await changed(change)
             }
+            releaseHistoryPreview()
             await refreshStatus()
             statusModel.message = label + count
         }
+    }
+
+    private func releaseHistoryPreview() {
+        guard preview != nil || blockTransform.active else { return }
+        let pinnedCopy = placement.pinnedCopy
+        let followsCursor = placement.followsCursor
+        placement.freezeStamping()
+        placement.freezePlacement()
+        placement.pinnedCopy = pinnedCopy
+        placement.followsCursor = followsCursor
+        blockTransform.cancel()
+        replacePreview(nil, accepting: nil)
     }
 
     private func runHistory(
@@ -874,7 +874,6 @@ package enum CopyIntent { case copy, move, duplicate }
                 if error is CancellationError { statusModel.message = interruption ?? cancelled } else { fail(error, interruption) }
             }
             updateHistoryStatus()
-            interactionHistory?.rebase()
         }
     }
 
@@ -1281,7 +1280,6 @@ package enum CopyIntent { case copy, move, duplicate }
         guard !busy else { return }
         let replacement = replacementFeedback?.state == .preparing ? replacementFeedback : nil
         if replacement == nil { replacementFeedback = nil }
-        interactionHistory?.flush()
         let clipboardGeneration = clipboardTicket
         let paintContent = placement.contentID
         selectionModel.picking.cancel()
@@ -1493,17 +1491,6 @@ extension EditingSession {
         previewHistoryID = UUID()
         previewHistoryLabel = label
     }
-    package var clipboardHistoryState: EditorClipboardState {
-        EditorClipboardState(id: clipboardHistoryID, value: clipboard, origin: clipboardOrigin, selection: copiedSelection)
-    }
-
-    package func restoreClipboardHistory(_ state: EditorClipboardState) {
-        clipboard = state.value
-        clipboardOrigin = state.origin
-        copiedSelection = state.selection
-        clipboardHistoryID = state.id
-    }
-
     package var previewHistoryState: EditorPreviewState {
         EditorPreviewState(
             id: previewHistoryID, proposal: preview, virtual: virtualStructure, draft: pendingNBTDraft, label: previewHistoryLabel,

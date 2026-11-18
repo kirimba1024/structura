@@ -6,120 +6,112 @@ import WorldModel
 import XCTest
 
 @MainActor final class EditingHistoryRetentionTests: XCTestCase {
-    func testCombinedAttachmentsRespectTheLimitInEitherOrderAndKeepThePreviousStateOnRejection() async throws {
-        for selectionFirst in [false, true] {
-            let document = document()
-            _ = try await document.fill(BlockSelection(.zero, .zero), with: .init(name: "minecraft:stone", properties: [:]), id: UUID())
-            let history = EditingHistory()
-            history.reset(to: await document.history())
-            let command = try XCTUnwrap(history.currentContentCommand)
-            let selection = EditingSelectionModel()
-            let before = selection.snapshot
-            selection.selected = EditingSelectionState(a: .zero)
-            let after = selection.snapshot
-            let selectionBytes = editorHistorySelectionBytes(before) + editorHistorySelectionBytes(after)
-            let state = RetainedEditorState()
-            let bytes = (256 << 20) - selectionBytes
-            if selectionFirst {
-                XCTAssertTrue(history.recordSelection(before: before, after: after, restore: selection.restore))
-                XCTAssertTrue(history.recordEditorState([state.change(bytes: bytes)], for: command))
-            } else {
-                XCTAssertTrue(history.recordEditorState([state.change(bytes: bytes + 1)], for: command))
-                XCTAssertFalse(history.recordSelection(before: before, after: after, restore: selection.restore))
-                XCTAssertTrue(history.recordEditorState([state.change(bytes: bytes)], for: command))
-                XCTAssertTrue(history.recordSelection(before: before, after: after, restore: selection.restore))
-            }
-            XCTAssertFalse(history.recordEditorState([state.change(bytes: bytes + 1)], for: command))
-            selection.selected.cells = [.zero]
-            let larger = selection.snapshot
-            XCTAssertFalse(history.recordSelection(before: before, after: larger) { _ in XCTFail("Rejected selection was retained") })
-            selection.restore(after)
-            try await history.travel(to: 0, document: document, id: UUID()) { _ in history.reconcile(await document.history()) }
-            XCTAssertEqual(selection.snapshot, before)
-            XCTAssertEqual(state.value, 0)
-            XCTAssertEqual(history.cursor, 0)
-            try await history.travel(to: 1, document: document, id: UUID()) { _ in history.reconcile(await document.history()) }
-            XCTAssertEqual(selection.snapshot, after)
-            XCTAssertEqual(state.value, 1)
-            XCTAssertEqual(history.cursor, 1)
-        }
+    func testRejectedOversizedSelectionKeepsTheAcceptedActionAndPreviousAttachment() async throws {
+        let document = document()
+        _ = try await document.fill(BlockSelection(.zero, .zero), with: .init(name: "minecraft:stone", properties: [:]), id: UUID())
+        let history = EditingHistory()
+        history.reset(to: await document.history())
+        let selection = EditingSelectionModel()
+        let before = selection.snapshot
+        selection.selected = EditingSelectionState(a: .zero)
+        let after = selection.snapshot
+        XCTAssertTrue(history.recordSelection(before: before, after: after, restore: selection.restore))
+        let shared = NBT.bytes(Data(count: 1 << 20))
+        selection.selected.entity = WorldEntity(
+            id: "minecraft:pig", position: .zero, yaw: 0,
+            data: .compound(["Unknown": .list(type: 7, Array(repeating: shared, count: 257))]))
+        XCTAssertFalse(history.recordSelection(before: before, after: selection.snapshot) { _ in XCTFail("Rejected attachment was retained") })
+        selection.restore(after)
+        try await history.travel(to: 0, document: document, id: UUID()) { _ in history.reconcile(await document.history()) }
+        XCTAssertEqual(selection.snapshot, before)
+        XCTAssertEqual(history.cursor, 0)
+        try await history.travel(to: 1, document: document, id: UUID()) { _ in history.reconcile(await document.history()) }
+        XCTAssertEqual(selection.snapshot, after)
     }
 
-    func testPlayerTextsAreIncludedWhenAttachingEditorState() async throws {
+    func testNewPlayerBranchReleasesDiscardedWorldSelectionButKeepsItWhileRedoIsAvailable() async throws {
+        let document = document()
+        _ = try await document.fill(BlockSelection(.zero, .zero), with: .init(name: "minecraft:stone", properties: [:]), id: UUID())
         let history = EditingHistory()
+        history.reset(to: await document.history())
+        weak let retained = attach(to: history)
+        try await history.travel(to: 0, document: document, id: UUID()) { _ in history.reconcile(await document.history()) }
+        XCTAssertNotNil(retained)
+        XCTAssertTrue(history.canRedo)
         var player = "B"
         history.recordPlayer("Player", identity: "player", before: "A", after: "B", snapshot: { player }) { player = $0 ? "B" : "A" }
-        let command = try XCTUnwrap(history.currentContentCommand)
-        let state = RetainedEditorState()
-        XCTAssertFalse(history.recordEditorState([state.change(bytes: (256 << 20) - 1)], for: command))
-        XCTAssertTrue(history.recordEditorState([state.change(bytes: (256 << 20) - 2)], for: command))
-        try await history.travel(to: 0, document: document(), id: UUID()) { _ in XCTFail("Player history touched the world") }
+        XCTAssertNil(retained)
+        XCTAssertFalse(history.canRedo)
+        history.reconcile(await document.history())
+        XCTAssertEqual(history.presentation.entries.count, 1)
+        try await history.travel(to: 0, document: document, id: UUID()) { _ in XCTFail("Player branch touched discarded world history") }
         XCTAssertEqual(player, "A")
-        XCTAssertEqual(state.value, 0)
+        try await history.travel(to: 1, document: document, id: UUID()) { _ in XCTFail("Player branch restored discarded world history") }
+        XCTAssertEqual(player, "B")
     }
 
-    func testNewEditorOrPlayerBranchReleasesOnlyTheDiscardedWorldAttachments() async throws {
-        for playerBranch in [false, true] {
-            let document = document()
-            _ = try await document.fill(BlockSelection(.zero, .zero), with: .init(name: "minecraft:stone", properties: [:]), id: UUID())
-            let history = EditingHistory()
-            history.reset(to: await document.history())
-            let retained = try attachProbes(to: history)
-            try await history.travel(to: 0, document: document, id: UUID()) { _ in history.reconcile(await document.history()) }
-            XCTAssertNotNil(retained.selection)
-            XCTAssertNotNil(retained.editor)
-            XCTAssertTrue(history.canRedo)
-            var value = 1
-            if playerBranch {
-                history.recordPlayer("Player", identity: "player", before: "0", after: "1", snapshot: { String(value) }) { value = $0 ? 1 : 0 }
-            } else {
-                XCTAssertTrue(
-                    history.recordEditor([EditorHistoryChange(key: "setting", label: "Setting", before: 0, after: 1, read: { value }, write: { value = $0 })]))
-            }
-            XCTAssertNil(retained.selection)
-            XCTAssertNil(retained.editor)
-            XCTAssertFalse(history.canRedo)
+    func testByteLimitReleasesOldSelectionAttachmentsAndKeepsTheRecentDataActions() {
+        let history = EditingHistory()
+        let payload = NBT.bytes(Data(count: 1 << 20))
+        let entity = WorldEntity(id: "minecraft:pig", position: .zero, yaw: 0, data: .compound(["Unknown": payload]))
+        var entries: [HistoryEntry] = []
+        weak var first: EditingSelectionModel?
+        for index in 1...129 {
+            entries.append(HistoryEntry(index: index, label: "Fill", changedBlocks: 1, commandID: UUID()))
+            history.reconcile(DocumentHistory(entries: entries, cursor: index))
+            let selection = EditingSelectionModel()
+            selection.selected = EditingSelectionState(a: .zero, entity: entity)
+            XCTAssertTrue(history.recordSelection(before: selection.snapshot, after: selection.snapshot, restore: selection.restore))
+            if index == 1 { first = selection }
+        }
+        XCTAssertNil(first)
+        XCTAssertLessThan(history.presentation.entries.count, entries.count)
+        XCTAssertTrue(history.canUndo)
+        XCTAssertFalse(history.canRedo)
+        history.reset(to: DocumentHistory())
+        XCTAssertTrue(history.presentation.entries.isEmpty)
+    }
+
+    func testSelectiveUndoReleasesTheDiscardedRedoSelection() async throws {
+        let document = document()
+        let history = EditingHistory()
+        for x in 0..<2 {
+            let point = BlockPosition(x: x, y: 0, z: 0)
+            _ = try await document.fill(BlockSelection(point, point), with: .init(name: "minecraft:stone", properties: [:]), id: UUID())
             history.reconcile(await document.history())
-            XCTAssertEqual(history.presentation.entries.count, 1)
-            try await history.travel(to: 0, document: document, id: UUID()) { _ in XCTFail("The new branch touched discarded world history") }
-            XCTAssertEqual(value, 0)
-            try await history.travel(to: 1, document: document, id: UUID()) { _ in XCTFail("The new branch restored discarded world history") }
-            XCTAssertEqual(value, 1)
         }
+        weak let retained = attach(to: history)
+        try await history.travel(to: 1, document: document, id: UUID()) { _ in history.reconcile(await document.history()) }
+        XCTAssertNotNil(retained)
+        let first = try XCTUnwrap(history.presentation.entries.first)
+        try await history.undoOnly(first, document: document, id: UUID()) { _ in history.reconcile(await document.history()) }
+        XCTAssertNil(retained)
+        XCTAssertFalse(history.canRedo)
     }
 
-    func testTrimmingAndSelectiveWorldUndoReleaseDiscardedAttachments() async throws {
-        for selective in [false, true] {
-            let document = document()
-            let history = EditingHistory()
-            for x in 0..<2 {
-                let point = BlockPosition(x: x, y: 0, z: 0)
-                _ = try await document.fill(BlockSelection(point, point), with: .init(name: "minecraft:stone", properties: [:]), id: UUID())
-                history.reconcile(await document.history())
-            }
-            let retained = try attachProbes(to: history)
-            if selective {
-                try await history.travel(to: 1, document: document, id: UUID()) { _ in history.reconcile(await document.history()) }
-                let first = try XCTUnwrap(history.presentation.entries.first)
-                try await history.undoOnly(first, document: document, id: UUID()) { _ in history.reconcile(await document.history()) }
-            } else {
-                let state = RetainedEditorState()
-                XCTAssertTrue(history.recordEditor([state.change(bytes: 256 << 20)]))
-                XCTAssertEqual(history.presentation.entries.count, 1)
-            }
-            XCTAssertNil(retained.selection)
-            XCTAssertNil(retained.editor)
-            XCTAssertFalse(history.canRedo)
+    func testNoOpPlayerInputKeepsRedoAndUnavailablePlayersRejectTravelBeforeAnyWorldChange() async throws {
+        let history = EditingHistory()
+        let document = document()
+        var player = "B"
+        history.recordPlayer("Player", identity: "player", before: "A", after: "B", snapshot: { player }) { player = $0 ? "B" : "A" }
+        try await history.travel(to: 0, document: document, id: UUID()) { _ in XCTFail("Player history touched world data") }
+        history.recordPlayer("No change", identity: "player", before: "A", after: "A", snapshot: { player }) { _ in XCTFail("No-op was recorded") }
+        XCTAssertTrue(history.canRedo)
+        XCTAssertEqual(history.presentation.entries.count, 1)
+        history.recordPlayer("Unavailable player", identity: "other", before: "A", after: "B", snapshot: { nil }, available: { false }) { _ in
+            XCTFail("Unavailable player was replayed")
         }
+        do {
+            try await history.travel(to: 0, document: document, id: UUID()) { _ in XCTFail("Unavailable player touched the world") }
+            XCTFail("Unavailable player was accepted")
+        } catch {}
+        XCTAssertEqual(history.cursor, 1)
     }
 
-    private func attachProbes(to history: EditingHistory) throws -> RetainedHistoryProbes {
+    private func attach(to history: EditingHistory) -> EditingSelectionModel {
         let selection = EditingSelectionModel()
-        let state = RetainedEditorState()
-        let probes = RetainedHistoryProbes(selection: selection, editor: state)
         XCTAssertTrue(history.recordSelection(before: selection.snapshot, after: selection.snapshot, restore: selection.restore))
-        XCTAssertTrue(history.recordEditorState([state.change()], for: try XCTUnwrap(history.currentContentCommand)))
-        return probes
+        return selection
     }
 
     private func document() -> WorldDocument {
@@ -127,16 +119,4 @@ import XCTest
             DocumentSource(column: ChunkColumn(address: address, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0), digest: Data([1]))
         }
     }
-}
-
-@MainActor private final class RetainedEditorState {
-    var value = 1
-    func change(bytes: Int = 512) -> EditorHistoryChange {
-        EditorHistoryChange(key: "state", label: "State", before: 0, after: 1, estimatedBytes: bytes, read: { self.value }, write: { self.value = $0 })
-    }
-}
-
-@MainActor private struct RetainedHistoryProbes {
-    weak var selection: EditingSelectionModel?
-    weak var editor: RetainedEditorState?
 }

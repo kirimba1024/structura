@@ -15,31 +15,28 @@ import XCTest
         let selection = BlockSelection(.init(x: 4, y: 1, z: 4), .init(x: 6, y: 3, z: 5))
         editing.select(selection)
         editing.setApplyImmediately(false)
+        let point = BlockPosition(x: 1, y: 1, z: 1)
+        _ = try await editing.document.fill(BlockSelection(point, point), with: .init(name: "minecraft:stone", properties: [:]), id: UUID())
+        await editing.refreshStatus()
+        editing.undo()
+        await settle(fixture.session)
         let original = try await editing.document.readSelection(try XCTUnwrap(editing.selectionRequest))
         let before = await editing.document.history()
         await settle(fixture.session)
         let start = editing.editHistory.cursor
         for _ in 0..<4 {
-            fixture.session.interactionHistory?.beginGesture()
             editing.blockTransform.turn(around: .x, quarters: 1, in: editing)
             editing.blockTransform.finish(in: editing)
-            fixture.session.interactionHistory?.endGesture()
             await settle(fixture.session)
         }
-        XCTAssertEqual(editing.editHistory.cursor, start + 4)
+        XCTAssertEqual(editing.editHistory.cursor, start)
         XCTAssertTrue(editing.blockTransform.isUnchanged)
         let restored = try XCTUnwrap(editing.preview?.placement?.clipboard)
         XCTAssertEqual(restored.palette, original.value.palette)
         XCTAssertEqual(restored.indices, original.value.indices)
         XCTAssertEqual(restored.objects, original.value.objects)
         XCTAssertEqual(restored.entities, original.value.entities)
-        editing.undo()
-        await settle(fixture.session)
-        XCTAssertNotEqual(editing.blockTransform.rotation, .identity)
         XCTAssertTrue(editing.statusModel.canRedo)
-        editing.redo()
-        await settle(fixture.session)
-        XCTAssertTrue(editing.blockTransform.isUnchanged)
         editing.apply()
         await settle(fixture.session)
         XCTAssertNil(editing.preview)
@@ -48,7 +45,7 @@ import XCTest
         await fixture.session.shutdown()
     }
 
-    func testMirrorMoveBranchAndApplyHaveSeparateStepsAndOneDocumentUndo() async throws {
+    func testMirrorAndMoveStayInPreviewAndApplyCreatesOneDocumentUndo() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -61,17 +58,13 @@ import XCTest
         await settle(fixture.session)
         let start = editing.editHistory.cursor
         for _ in 0..<2 {
-            fixture.session.interactionHistory?.beginGesture()
             editing.blockTransform.mirror(around: .x, in: editing)
             editing.blockTransform.finish(in: editing)
-            fixture.session.interactionHistory?.endGesture()
             await settle(fixture.session)
         }
-        XCTAssertEqual(editing.editHistory.cursor, start + 2)
+        XCTAssertEqual(editing.editHistory.cursor, start)
         XCTAssertTrue(editing.blockTransform.isUnchanged)
-        editing.undo()
-        await settle(fixture.session)
-        XCTAssertTrue(editing.blockTransform.rotation.reflected)
+        XCTAssertFalse(editing.blockTransform.rotation.reflected)
         editing.blockTransform.move(selection.lower + SIMD3(5, 0, 0), in: editing)
         editing.blockTransform.finish(in: editing)
         await settle(fixture.session)
@@ -137,9 +130,7 @@ import XCTest
         await editing.waitForAction()
         let after = await editing.document.history()
         XCTAssertEqual(after, before)
-        editing.undo()
-        await editing.waitForAction()
-        XCTAssertTrue(editing.blockTransform.canApply)
+        XCTAssertFalse(editing.blockTransform.canApply)
         editing.cancel()
         await fixture.session.shutdown()
     }
@@ -150,6 +141,5 @@ import XCTest
         await editing.waitForSelection()
         await editing.previewWork.wait()
         for _ in 0..<4 { await Task.yield() }
-        session.interactionHistory?.flush()
     }
 }

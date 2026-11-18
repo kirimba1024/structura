@@ -16,19 +16,33 @@ package enum WorldLocations {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft/saves", isDirectory: true)
     }
 
-    package static func discover(recent: [String]) -> [WorldShortcut] {
+    package static func discover(recent: [String]) -> (shortcuts: [WorldShortcut], recent: [String]) {
         let manager = FileManager.default
         let found = (try? manager.contentsOfDirectory(at: minecraftSaves, includingPropertiesForKeys: [.isDirectoryKey], options: .skipsHiddenFiles)) ?? []
-        let candidates =
-            recent.map { URL(fileURLWithPath: $0) } + found.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
         var seen = Set<String>()
-        let remembered = Set(recent.map { URL(fileURLWithPath: $0).standardizedFileURL.path })
-        return candidates.compactMap { url in
-            let world = url.lastPathComponent == "level.dat" ? url.deletingLastPathComponent() : url
-            guard seen.insert(world.standardizedFileURL.path).inserted else { return nil }
+        var remembered = Set<String>()
+        var paths: [String] = []
+        var shortcuts: [WorldShortcut] = []
+        func append(_ world: URL, keepingUnavailable: Bool) {
+            guard seen.insert(world.path).inserted else { return }
             let available = manager.fileExists(atPath: world.appendingPathComponent("level.dat").path)
-            guard available || remembered.contains(url.standardizedFileURL.path) else { return nil }
-            return WorldShortcut(url: world, available: available)
+            guard available || keepingUnavailable else { return }
+            shortcuts.append(WorldShortcut(url: world, available: available))
         }
+        for path in recent {
+            let world = root(URL(fileURLWithPath: path))
+            guard remembered.insert(world.path).inserted else { continue }
+            paths.append(world.path)
+            append(world, keepingUnavailable: true)
+        }
+        for url in found.sorted(by: { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }) {
+            append(root(url), keepingUnavailable: false)
+        }
+        return (shortcuts, paths)
+    }
+
+    private static func root(_ input: URL) -> URL {
+        let folder = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
+        return (try? WorldDirectory(folder).profileRoot) ?? folder.standardizedFileURL
     }
 }

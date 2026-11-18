@@ -47,7 +47,6 @@ import XCTest
         XCTAssertTrue(workshop.isolationReturnDocument === source)
         XCTAssertEqual(workshop.documents.count, 1)
         let local = BlockSelection(.zero, .zero)
-        child.interactionHistory?.flush()
         let beforeClear = copy.statusModel.history.cursor
         copy.perform { document, id in try await document.fill(local, with: .air, id: id) }
         await copy.waitForAction()

@@ -41,7 +41,7 @@ package struct WorldDirectory: Sendable {
     package init(_ input: URL) throws {
         var storage = input.standardizedFileURL
         var candidate = storage
-        for _ in 0..<10 {
+        while true {
             if FileManager.default.fileExists(atPath: candidate.appendingPathComponent("level.dat").path) {
                 if storage == candidate {
                     let modern = candidate.appendingPathComponent("dimensions/minecraft/overworld")
@@ -70,8 +70,8 @@ package struct WorldDirectory: Sendable {
                 dimension = WorldDimension(id: id, storage: storage)
                 return
             }
-            let parent = candidate.deletingLastPathComponent()
-            if parent == candidate { break }
+            let parent = candidate.deletingLastPathComponent().standardizedFileURL
+            if parent.path == candidate.path { break }
             candidate = parent
         }
         throw WorldError.invalid("The world has no level.dat")

@@ -24,7 +24,12 @@ import WorldFiles
             do {
                 let items = try await files.run { WorldLocations.discover(recent: recent) }
                 if worlds.accepts(ticket) {
-                    worldShortcuts = items
+                    guard preferences.recentWorlds == recent else {
+                        refreshWorlds()
+                        return
+                    }
+                    if items.recent != recent { preferences.recentWorlds = items.recent }
+                    worldShortcuts = items.shortcuts
                     refreshing = false
                 }
             } catch is CancellationError {} catch {

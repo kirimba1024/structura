@@ -289,7 +289,6 @@ import simd
         let target = BlockPosition(x: 12, y: 3, z: 6)
         editing.choose(source, extending: false)
         editing.brushModel.applyImmediately = true
-        session.interactionHistory?.beginGesture()
         for i in 0..<100 { editing.blockTransform.move(BlockPosition(x: 6 + i % 6, y: 2, z: 6), in: editing) }
         editing.blockTransform.move(target, in: editing)
         await editing.blockTransform.waitUntilIdle()
@@ -299,8 +298,6 @@ import simd
         await editing.blockTransform.waitUntilIdle()
         await editing.waitForAction()
         let after = await editing.document.history()
-        session.interactionHistory?.endGesture()
-        session.interactionHistory?.flush()
         XCTAssertEqual(after.entries.count, 1)
         XCTAssertEqual(editing.selection?.lower, target)
         editing.undo()
@@ -326,17 +323,13 @@ import simd
         editing.selectionModel.thickness = 2
         let original = editing.selectionModel.snapshot
         editing.setApplyImmediately(true)
-        fixture.session.interactionHistory?.flush()
         let baseline = editing.statusModel.history.cursor
         func move(to point: BlockPosition) async {
-            fixture.session.interactionHistory?.beginGesture()
             editing.blockTransform.move(point, in: editing)
             await editing.blockTransform.waitUntilIdle()
             editing.blockTransform.finish(in: editing)
             await editing.blockTransform.waitUntilIdle()
             await editing.waitForAction()
-            fixture.session.interactionHistory?.endGesture()
-            fixture.session.interactionHistory?.flush()
         }
         func verify(at point: BlockPosition) async throws {
             XCTAssertEqual(editing.selection, BlockSelection(point, point))

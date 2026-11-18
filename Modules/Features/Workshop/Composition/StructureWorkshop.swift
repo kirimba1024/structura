@@ -155,14 +155,16 @@ import WorldModel
     }
 
     func createEmptyIsolation(from source: DocumentSession) {
-        guard !busy, !choosing, source.commandContext != .jigsaw, source.isolateWorkspaceUnavailable == nil, let editing = source.editing else { return }
+        guard !busy, !choosing, !source.closing, !source.exit.busy, source.openingStage == nil, source.commandContext != .jigsaw else { return }
+        if source.editing != nil, source.isolateWorkspaceUnavailable != nil { return }
+        let editing = source.editing
         let navigation = source.workspaceRevision
         let returningToJigsaw = source.isIsolatedWorkspace ? isolationReturnsToJigsaw : isJigsawRoom
-        let clipboard = editing.clipboard
+        let clipboard = editing?.clipboard
         let value = IsolateSpace.empty(
-            dataVersion: editing.structure?.clipboard.dataVersion ?? editing.worldDataVersion ?? MinecraftTarget.dataVersion)
+            dataVersion: editing?.structure?.clipboard.dataVersion ?? editing?.worldDataVersion ?? MinecraftTarget.dataVersion)
         let location = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString)
-            .appendingPathComponent("Isolate.nbt")
+            .appendingPathComponent("New structure.nbt")
         choosing = true
         capturingIsolation = true
         source.releaseInput(preservingPreview: true)
@@ -182,7 +184,7 @@ import WorldModel
                 copy.retainClipboard(clipboard)
                 child.startSelecting()
                 await copy.isolationWork.wait()
-            } catch is CancellationError {} catch { if !source.closing { source.issues.report("Unable to open Isolate: " + error.localizedDescription) } }
+            } catch is CancellationError {} catch { if !source.closing { source.issues.report("Unable to create structure: " + error.localizedDescription) } }
         }
     }
 

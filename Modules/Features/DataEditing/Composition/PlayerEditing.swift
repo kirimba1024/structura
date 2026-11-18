@@ -215,9 +215,9 @@ extension DocumentSession {
         }
         guard self.editing === editing, !closing, players.revision == revision else { return }
         let owners = application.documentSessions.filter { $0.players === players }
-        let recorders = owners.compactMap(\.interactionHistory)
-        for recorder in recorders { recorder.beginSourceRead() }
-        defer { for recorder in recorders { recorder.endSourceRead() } }
+        let contexts = owners.compactMap(\.historyContext)
+        for context in contexts { context.beginSourceRead() }
+        defer { for context in contexts { context.endSourceRead() } }
         let loaded = await players.reload(discardingDrafts: true)
         guard loaded, self.editing === editing, !closing else { return }
         if !players.hasUnsavedChanges {

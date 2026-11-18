@@ -59,7 +59,7 @@ struct TerrainRequestGate {
 @Observable @MainActor final class DocumentSession {
     private(set) var editing: EditingSession? {
         didSet {
-            interactionHistory = nil
+            historyContext = nil
             paletteBrowsers = [:]
             oldValue?.isolationChanged = nil
             editing?.isolationChanged = { [weak self] in
@@ -72,7 +72,7 @@ struct TerrainRequestGate {
             }
             if let editing {
                 preparePaletteBrowsers()
-                interactionHistory = EditorInteractionHistory(session: self, editing: editing)
+                historyContext = EditorHistoryContext(session: self, editing: editing)
             }
         }
     }
@@ -178,7 +178,7 @@ struct TerrainRequestGate {
     var missingLightColumns = 0
     var paletteTab = ScenePaletteTab.blocks
     private(set) var paletteBrowsers: [ScenePaletteTab: ResourceBrowserSession] = [:]
-    @ObservationIgnored private(set) var interactionHistory: EditorInteractionHistory?
+    @ObservationIgnored private(set) var historyContext: EditorHistoryContext?
     let effectPlayback = EffectPlayback()
     let palettePlacement = LatestTask()
     private(set) var sceneInputRevision: UInt64 = 0
@@ -288,7 +288,7 @@ struct TerrainRequestGate {
 
     func open(
         _ input: URL, region: String? = nil, paletteIndex: Int = 0, preparedMaterials: MaterialLibrary? = nil, newStructure: Bool = false,
-        preparedStructure: StructureSource? = nil
+        preparedStructure: StructureSource? = nil, replacingRecentWorld: URL? = nil
     ) {
         guard !closing, !exit.busy else { return }
         if preparedStructure == nil, ["structurajigsaw", "zip"].contains(input.pathExtension.lowercased()) {
@@ -325,7 +325,6 @@ struct TerrainRequestGate {
         request.start { [self] in
             defer {
                 issues.endActivity(activity)
-                if generation == ticket, request.stage != nil { interactionHistory?.rebase() }
             }
             var prepared: DocumentWorkspace?
             await previousOpening?.value
@@ -444,7 +443,6 @@ struct TerrainRequestGate {
                     editing.hoverBrush(at: point, surface: surface)
                 }
                 environment.connect(document, colors: materials.biomes)
-                interactionHistory?.rebase()
                 request.finishPreparation()
                 focusScene?()
                 guard ticket == generation, !Task.isCancelled else { return }
@@ -477,8 +475,13 @@ struct TerrainRequestGate {
                     issues.report("Sky settings are unavailable for " + source.dimensionID + ". A neutral background is shown.")
                 }
                 if structure == nil {
-                    let recent = preferences.recentWorlds
-                    preferences.recentWorlds = [world.path] + recent.filter { $0 != world.path }
+                    let remembered = (source.profileWorld ?? source.world).standardizedFileURL.path
+                    let replaced = replacingRecentWorld?.standardizedFileURL.path
+                    let recent = preferences.recentWorlds.filter {
+                        let path = URL(fileURLWithPath: $0).standardizedFileURL.path
+                        return path != remembered && path != replaced
+                    }
+                    preferences.recentWorlds = [remembered] + recent
                     catalog.refreshWorlds()
                 }
                 updateMap(force: true)
@@ -498,7 +501,7 @@ struct TerrainRequestGate {
                     retry: { [weak self] in
                         self?.open(
                             input, region: region, paletteIndex: paletteIndex, preparedMaterials: preparedMaterials, newStructure: newStructure,
-                            preparedStructure: preparedStructure)
+                            preparedStructure: preparedStructure, replacingRecentWorld: replacingRecentWorld)
                     })
                 request.fail(failure)
                 details = failure.message
@@ -757,16 +760,18 @@ struct TerrainRequestGate {
 
     func chooseWorld(replacing missing: URL? = nil) {
         let panel = NSOpenPanel()
+        panel.title = missing == nil ? "Open world" : "Locate world"
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
+        panel.allowedContentTypes = [.folder, UTType(filenameExtension: "dat") ?? .data]
         panel.directoryURL = WorldLocations.minecraftSaves
         panel.prompt = "Open"
         panel.message =
             missing.map { "\($0.lastPathComponent) is unavailable at \($0.path). Choose its new location or another world." }
-            ?? "Open a Java world folder, level.dat, NBT/SNBT, Sponge, Litematic, Bedrock, or legacy structure."
+            ?? "Open a Java world folder or its level.dat. Dimensions are available inside the world."
         Task {
             guard let url = await chooseFile(panel), await confirmClose() else { return }
-            open(url)
+            open(url, replacingRecentWorld: missing)
         }
     }
 
@@ -1574,24 +1579,6 @@ struct TerrainRequestGate {
 }
 
 extension DocumentSession {
-    struct HistoryWorkspace: Equatable {
-        let destination: WorkspaceDestination
-        let tool: PointerTool
-        let panels: Bool
-    }
-    var historyWorkspace: HistoryWorkspace { HistoryWorkspace(destination: destination, tool: lastSceneTool, panels: sidePanelsShown) }
-
-    func restoreHistoryWorkspace(_ value: HistoryWorkspace) {
-        dataWork.preview.cancel()
-        palettePlacement.cancel()
-        playerData.cancel()
-        workspaceRevision &+= 1
-        destination = value.destination
-        lastSceneTool = value.tool
-        sidePanelsShown = value.panels
-        if case .map = destination { maps.shown = true } else { maps.shown = false }
-    }
-
     func updateDataContext(tab: DataEditorTab? = nil, inventoryKey: String? = nil) {
         guard case .data(var context) = destination else { return }
         if let tab { context.tab = tab }

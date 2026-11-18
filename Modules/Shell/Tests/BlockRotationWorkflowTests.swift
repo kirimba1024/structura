@@ -205,7 +205,6 @@ import simd
         let before = await scenario.editing.document.history()
         for _ in 0..<4 { try await scenario.dragRing(.x) }
         XCTAssertTrue(scenario.editing.blockTransform.isUnchanged)
-        XCTAssertTrue(scenario.editing.blockTransform.canUndo)
         scenario.editing.apply()
         XCTAssertNil(scenario.editing.preview)
         let after = await scenario.editing.document.history()
@@ -419,7 +418,6 @@ import simd
         await editing.previewWork.wait()
     }
     func undoAndCancelPreview() async {
-        fixture.session.interactionHistory?.flush()
         guard
             let entry = editing.statusModel.history.entries.last(where: {
                 $0.index <= editing.statusModel.history.cursor && editing.editHistory.worldCommand($0) != nil

@@ -1,0 +1,205 @@
+import AppKit
+import Assets
+import Document
+import Editing
+import Formats
+import Meshing
+import TestSupport
+import Voxel
+import WorldFiles
+import WorldModel
+import XCTest
+
+@testable import Shell
+
+@MainActor final class StartupWorkflowTests: XCTestCase {
+    func testNewStructureStartsAtWelcomeAndItsFirstSaveKeepsUndoRedoAndReopening() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let root = fixture.session
+        let original = try Data(contentsOf: fixture.file)
+        XCTAssertNil(root.editing)
+        root.workshop.createEmpty()
+        await root.workshop.waitUntilReady()
+        let child = try XCTUnwrap(root.workshop.activeEditor)
+        let editing = try XCTUnwrap(child.editing, child.details)
+        let document = editing.document
+        let virtualFile = try XCTUnwrap(editing.structure?.file)
+        XCTAssertTrue(root.workshop.documentForPresentation === child)
+        XCTAssertNil(root.editing)
+        XCTAssertTrue(child.canNavigateWorkspace)
+        XCTAssertTrue(editing.isNewStructure)
+        XCTAssertEqual(editing.brushModel.pointerTool, .paint)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: virtualFile.path))
+        let stone = BlockState(name: "minecraft:stone", properties: [:])
+        editing.perform(label: "Place stone") { document, id in try await document.fill(BlockSelection(.zero, .zero), with: stone, id: id) }
+        await editing.waitForAction()
+        let destination = fixture.root.appendingPathComponent("First structure.nbt")
+        try await editing.saveAccepted(refreshView: false, destination: destination)
+        XCTAssertTrue(child.editing === editing)
+        XCTAssertTrue(editing.document === document)
+        XCTAssertFalse(editing.isNewStructure)
+        XCTAssertFalse(editing.hasUnsavedChanges)
+        XCTAssertTrue(child.title.contains("First structure.nbt"))
+        XCTAssertEqual(try StructureFormat.read(destination).state(.zero), stone)
+        EditorCommand.undo.perform(in: child)
+        await editing.waitForAction()
+        let undone = try await document.readSelection(BlockSelection(.zero, .zero))
+        XCTAssertTrue(undone.state(.zero)?.isAir == true)
+        XCTAssertTrue(editing.hasUnsavedChanges)
+        XCTAssertEqual(try StructureFormat.read(destination).state(.zero), stone)
+        EditorCommand.redo.perform(in: child)
+        await editing.waitForAction()
+        let restored = try await document.readSelection(BlockSelection(.zero, .zero))
+        XCTAssertEqual(restored.state(.zero), stone)
+        XCTAssertFalse(editing.hasUnsavedChanges)
+        try await root.workshop.openForEditing(destination)
+        let reopened = try XCTUnwrap(root.workshop.activeEditor?.editing)
+        let value = try await reopened.document.readSelection(BlockSelection(.zero, .zero))
+        XCTAssertEqual(value.state(.zero), stone)
+        XCTAssertFalse(reopened.isNewStructure)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), original)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: virtualFile.path))
+        await root.shutdown()
+    }
+
+    func testCancelledNewStructureLeavesWelcomeAndCanBeRetried() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let root = fixture.session
+        root.workshop.createEmpty()
+        root.workshop.cancelIsolationCapture()
+        await root.workshop.waitUntilReady()
+        XCTAssertNil(root.editing)
+        XCTAssertNil(root.workshop.activeEditor)
+        XCTAssertNil(root.workshop.opening)
+        XCTAssertFalse(root.workshop.preparingEditor)
+        XCTAssertTrue(root.issues.issues.isEmpty)
+        root.workshop.createEmpty()
+        await root.workshop.waitUntilReady()
+        XCTAssertTrue(root.workshop.activeEditor?.editing?.isNewStructure == true)
+        await root.shutdown()
+    }
+
+    func testFailedNewStructureLeavesWelcomeAndCanRecover() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let root = fixture.session
+        root.chosenClient = fixture.root.appendingPathComponent("missing-client.jar")
+        root.workshop.createEmpty()
+        await root.workshop.waitUntilReady()
+        XCTAssertNil(root.editing)
+        XCTAssertNil(root.workshop.activeEditor)
+        XCTAssertNil(root.workshop.opening)
+        XCTAssertFalse(root.workshop.preparingEditor)
+        XCTAssertTrue(root.issues.issues.contains { $0.text.hasPrefix("Unable to create structure:") })
+        root.chosenClient = nil
+        root.workshop.createEmpty()
+        await root.workshop.waitUntilReady()
+        XCTAssertTrue(root.workshop.activeEditor?.editing?.isNewStructure == true)
+        await root.shutdown()
+    }
+
+    func testCatalogMigratesDimensionBookmarksWithoutInventingAdditionalWorlds() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let world = fixture.root.appendingPathComponent("World")
+        try FileManager.default.createDirectory(at: world.appendingPathComponent("DIM-1"), withIntermediateDirectories: true)
+        try Data().write(to: world.appendingPathComponent("level.dat"))
+        let session = fixture.session
+        session.preferences.recentWorlds = [world.appendingPathComponent("DIM-1").path, world.path]
+        session.catalog.refreshWorlds()
+        let deadline = Date(timeIntervalSinceNow: 5)
+        while session.catalog.refreshing, Date() < deadline { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertFalse(session.catalog.refreshing)
+        XCTAssertEqual(session.preferences.recentWorlds, [world.path])
+        XCTAssertEqual(session.catalog.worldShortcuts.first?.url.path, world.path)
+        XCTAssertTrue(session.catalog.worldShortcuts.first?.available == true)
+        await session.shutdown()
+    }
+
+    func testWorldOpeningReplacesTheMissingShortcutOnlyAfterSuccessAndRemembersItsOwner() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(3955), "SpawnX": .int(8), "SpawnY": .int(30), "SpawnZ": .int(8)])])
+        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let dimension = world.appendingPathComponent("DIM-1")
+        try FileManager.default.createDirectory(at: dimension.appendingPathComponent("region"), withIntermediateDirectories: true)
+        let missing = world.deletingLastPathComponent().appendingPathComponent("Missing-" + UUID().uuidString)
+        let unrelated = world.deletingLastPathComponent().appendingPathComponent("Other-" + UUID().uuidString)
+        let preferences = WorkspacePreferences()
+        preferences.recentWorlds = [missing.path, unrelated.path]
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache"]), preferences: preferences)
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0])
+        session.open(missing, preparedMaterials: materials, replacingRecentWorld: missing)
+        await session.waitForOpening()
+        XCTAssertNil(session.editing)
+        XCTAssertEqual(preferences.recentWorlds, [missing.path, unrelated.path])
+        session.open(dimension, preparedMaterials: materials, replacingRecentWorld: missing)
+        await session.waitForOpening()
+        XCTAssertNotNil(session.editing, session.details)
+        XCTAssertEqual(session.dimensionID, "minecraft:the_nether")
+        XCTAssertEqual(preferences.recentWorlds, [world.path, unrelated.path])
+        await session.shutdown()
+    }
+
+    func testWorldPaintStartsWithPlaceAndKeepsExplicitReplaceAcrossToolChangesAndUndo() async throws {
+        let stone = BlockState(name: "minecraft:stone", properties: [:])
+        let page = SectionPage(y: 0, palette: [stone, .air], indices: (0..<4096).map { $0 < 256 ? UInt16(0) : UInt16(1) })
+        let column = ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [0: page], sourceBytes: 0, fingerprint: 0)
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory-paint-startup")) { address in
+            address == column.address ? DocumentSource(column: column, digest: Data([1])) : nil
+        }
+        let editing = EditingSession(document: document) { _ in }
+        editing.brushModel.applyImmediately = true
+        editing.choosePointerTool(.paint)
+        editing.chooseMaterial("minecraft:dirt")
+        let ray = BlockRay(origin: SIMD3(1.5, 5, 1.5), direction: SIMD3(0, -1, 0))
+        editing.beginStroke(ray)
+        editing.releaseStroke()
+        await editing.waitForStroke()
+        await editing.waitForAction()
+        let region = BlockSelection(.init(x: 1, y: 0, z: 1), .init(x: 1, y: 1, z: 1))
+        let placed = try await document.readSelection(region)
+        XCTAssertEqual(placed.state(.zero), stone)
+        XCTAssertEqual(placed.state(.init(x: 0, y: 1, z: 0))?.name, "minecraft:dirt")
+        editing.brushModel.placeBlocks = false
+        editing.choosePointerTool(.select)
+        editing.choosePointerTool(.paint)
+        editing.chooseMaterial("minecraft:gold_block")
+        editing.beginStroke(ray)
+        editing.releaseStroke()
+        await editing.waitForStroke()
+        await editing.waitForAction()
+        let replaced = try await document.readSelection(region)
+        XCTAssertEqual(replaced.state(.zero), stone)
+        XCTAssertEqual(replaced.state(.init(x: 0, y: 1, z: 0))?.name, "minecraft:gold_block")
+        editing.undo()
+        await editing.waitForAction()
+        let undone = try await document.readSelection(region)
+        XCTAssertEqual(undone.state(.init(x: 0, y: 1, z: 0))?.name, "minecraft:dirt")
+        XCTAssertFalse(editing.brushModel.placeBlocks)
+        await editing.finish()
+    }
+
+    func testCancelledWorldPickerKeepsTheDocumentAndRecentPaths() async throws {
+        let shown = expectation(description: "World picker requested")
+        let dialogs = WindowDialogs { sheet, completion in
+            let panel = sheet as? NSOpenPanel
+            XCTAssertEqual(panel?.title, "Locate world")
+            XCTAssertTrue(panel?.canChooseDirectories == true)
+            XCTAssertTrue(panel?.canChooseFiles == true)
+            shown.fulfill()
+            completion(.cancel)
+        }
+        let preferences = WorkspacePreferences()
+        let missing = FileManager.default.temporaryDirectory.appendingPathComponent("Missing-" + UUID().uuidString)
+        preferences.recentWorlds = [missing.path]
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache"]), preferences: preferences, dialogs: dialogs)
+        session.chooseWorld(replacing: missing)
+        await fulfillment(of: [shown], timeout: 5)
+        XCTAssertNil(session.editing)
+        XCTAssertEqual(preferences.recentWorlds, [missing.path])
+        await session.shutdown()
+    }
+}

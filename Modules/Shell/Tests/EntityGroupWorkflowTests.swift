@@ -219,7 +219,6 @@ import XCTest
         try await editing.selectEntities(Array(entities.prefix(20)))
         let before = await document.status()
         editing.moveEntityGroup(to: BlockPosition(x: 16, y: 2, z: 2))
-        XCTAssertEqual(EditorCommand.primary(in: editing), .cancel)
         XCTAssertTrue(EditorCommand.cancel.enabled(in: editing))
         XCTAssertFalse(editing.canNavigateHistory)
         XCTAssertFalse(EditorCommand.apply.enabled(in: editing))

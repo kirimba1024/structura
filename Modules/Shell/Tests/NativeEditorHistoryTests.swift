@@ -175,7 +175,6 @@ import simd
         XCTAssertTrue(undo.canUndo)
         let historyInput = try XCTUnwrap(input.descendants(input.historyHost).compactMap { $0 as? EditorHistoryInput.InputView }.first)
         let coordinator = EditorHistoryInput.Coordinator()
-        defer { coordinator.finish() }
         let controller = ApplicationMenu(session: session, includesSections: false)
         for redo in restoresTypedValue ? [false, true] : [false] {
             let event = try XCTUnwrap(
@@ -221,7 +220,7 @@ import simd
         coordinator.receive(commit, in: historyInput)
         try input.key("\r", code: ViewportKey.enter)
         let expected = restoresTypedValue ? "a" : original
-        let committedCursor = cursor + (restoresTypedValue ? 1 : 0)
+        let committedCursor = cursor
         await input.settle(until: { editing.editHistory.cursor == committedCursor })
         XCTAssertEqual(editing.materialModel.blockIdentifier, expected)
         XCTAssertEqual(editing.editHistory.cursor, committedCursor)
@@ -273,7 +272,7 @@ import simd
         await session.shutdown()
     }
 
-    func testNativeSelectionResizeTransformApplyAndHistoryKeepOneStepPerAction() async throws {
+    func testNativeSelectionAndPreviewStayOutsideTheSingleAcceptedDataAction() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -285,21 +284,20 @@ import simd
         try input.verifyMounted()
         let source = try Data(contentsOf: fixture.file)
         let original = await editing.document.snapshot().stateDigest
-        let initialSelection = editing.selectionModel.snapshot
         let start = editing.editHistory.cursor
         session.camera.position = SIMD3(1, 0, 1)
         try input.key("1", code: ViewportKey.cornerA)
         await input.settle()
         XCTAssertEqual(editing.cornerA, .init(x: 1, y: 0, z: 1))
-        XCTAssertEqual(editing.editHistory.cursor, start + 1)
+        XCTAssertEqual(editing.editHistory.cursor, start)
         try input.key("1", code: ViewportKey.cornerA)
         await input.settle()
-        XCTAssertEqual(editing.editHistory.cursor, start + 1)
+        XCTAssertEqual(editing.editHistory.cursor, start)
         session.camera.position = SIMD3(3, 1, 3)
         try input.key("2", code: ViewportKey.cornerB)
         await input.settle()
         XCTAssertEqual(editing.cornerB, .init(x: 3, y: 1, z: 3))
-        XCTAssertEqual(editing.editHistory.cursor, start + 2)
+        XCTAssertEqual(editing.editHistory.cursor, start)
         input.frameSelection()
         let bounds = try XCTUnwrap(input.viewport.subviews.compactMap { $0 as? SelectionBoundsHandles }.first)
         let face = try XCTUnwrap(bounds.handles.first { $0.grip == .init(0, 1, 0) })
@@ -310,7 +308,7 @@ import simd
         try input.mouse(.leftMouseUp, at: resizedPoint)
         await input.settle()
         XCTAssertEqual(editing.cornerB, .init(x: 3, y: 3, z: 3))
-        XCTAssertEqual(editing.editHistory.cursor, start + 3)
+        XCTAssertEqual(editing.editHistory.cursor, start)
         let resized = editing.selectionModel.snapshot
         input.frameSelection()
         let gizmo = try XCTUnwrap(input.viewport.subviews.compactMap { $0 as? PlacementGizmo }.first)
@@ -323,7 +321,7 @@ import simd
         try input.mouse(.leftMouseDragged, at: movedPoint)
         await input.settle()
         XCTAssertNotNil(editing.preview)
-        XCTAssertEqual(editing.editHistory.cursor, start + 3)
+        XCTAssertEqual(editing.editHistory.cursor, start)
         try input.keyEvent(.keyUp, text: "w", code: ViewportKey.w)
         let other = NSWindow(contentRect: .init(x: 0, y: 0, width: 100, height: 100), styleMask: .borderless, backing: .buffered, defer: true)
         other.isReleasedWhenClosed = false
@@ -331,53 +329,43 @@ import simd
         NotificationCenter.default.post(name: NSWindow.didResignKeyNotification, object: other)
         await input.settle()
         XCTAssertTrue(gizmo.isDragging)
-        XCTAssertEqual(editing.editHistory.cursor, start + 3)
+        XCTAssertEqual(editing.editHistory.cursor, start)
         try input.mouse(.leftMouseUp, at: movedPoint)
         await input.settle()
-        XCTAssertEqual(editing.editHistory.cursor, start + 4)
+        XCTAssertEqual(editing.editHistory.cursor, start)
         XCTAssertNotEqual(editing.preview?.placement?.origin, resized.selected.a)
         try input.key("r", code: ViewportKey.rotate)
         await input.settle()
-        XCTAssertEqual(editing.editHistory.cursor, start + 5)
+        XCTAssertEqual(editing.editHistory.cursor, start)
         input.frameSelection()
         gizmo.selectAxis(.y)
         let mirror = try XCTUnwrap(gizmo.mirrorRect)
         try input.click(at: .init(x: mirror.midX, y: mirror.midY))
         await input.settle()
-        XCTAssertEqual(editing.editHistory.cursor, start + 6)
+        XCTAssertEqual(editing.editHistory.cursor, start)
         XCTAssertTrue(editing.blockTransform.rotation.reflected)
-        let preview = editing.previewHistoryState
         XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
         let unchanged = await editing.document.snapshot().stateDigest
         XCTAssertEqual(unchanged, original)
         XCTAssertFalse(editing.statusModel.isDirty)
         try input.key("\r", code: ViewportKey.enter)
         await input.settle()
-        XCTAssertEqual(editing.editHistory.cursor, start + 7)
+        XCTAssertEqual(editing.editHistory.cursor, start + 1)
         XCTAssertNil(editing.preview)
         XCTAssertTrue(editing.statusModel.isDirty)
         let accepted = await editing.document.snapshot().stateDigest
         XCTAssertNotEqual(accepted, original)
         try input.command("Undo", section: "Edit")
         await input.settle()
-        XCTAssertEqual(editing.previewHistoryState, preview)
+        XCTAssertNil(editing.preview)
         XCTAssertEqual(editing.selectionModel.snapshot, resized)
-        XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
+        XCTAssertFalse(editing.canApplyPreview)
         let undone = await editing.document.snapshot().stateDigest
         XCTAssertEqual(undone, original)
         XCTAssertFalse(editing.statusModel.isDirty)
-        for _ in 0..<6 {
-            try input.command("Undo", section: "Edit")
-            await input.settle()
-        }
         XCTAssertEqual(editing.editHistory.cursor, start)
-        XCTAssertEqual(editing.selectionModel.snapshot, initialSelection)
-        XCTAssertNil(editing.preview)
-        XCTAssertFalse(editing.statusModel.isDirty)
-        for _ in 0..<7 {
-            try input.command("Redo", section: "Edit")
-            await input.settle()
-        }
+        try input.command("Redo", section: "Edit")
+        await input.settle()
         let redone = await editing.document.snapshot().stateDigest
         XCTAssertEqual(redone, accepted)
         XCTAssertTrue(editing.statusModel.isDirty)
@@ -386,8 +374,8 @@ import simd
         XCTAssertTrue(editing.statusModel.canRedo)
         try input.command("Face shading", section: "View")
         await input.settle()
-        XCTAssertFalse(editing.statusModel.canRedo)
-        XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
+        XCTAssertTrue(editing.statusModel.canRedo)
+        XCTAssertNil(editing.preview)
         let count = editing.editHistory.cursor
         session.camera.position += SIMD3(0.5, 0.5, 0)
         try input.mouse(.mouseMoved, at: .init(x: 10, y: 150))
@@ -397,7 +385,7 @@ import simd
         await session.shutdown()
     }
 
-    func testControlTrackingFinishesWithoutADispatchedMouseUp() async throws {
+    func testNativeControlTrackingAndTextCommitDoNotCreateDataHistory() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -424,16 +412,16 @@ import simd
         try input.trackedClick(at: point)
         await input.settle()
         XCTAssertEqual(editing.brushModel.brushHeight, initial + 1)
-        XCTAssertEqual(editing.editHistory.cursor, start + 1)
+        XCTAssertEqual(editing.editHistory.cursor, start)
         try input.trackedClick(at: point)
         try input.trackedClick(at: point)
         await input.settle()
         XCTAssertEqual(editing.brushModel.brushHeight, initial + 3)
-        XCTAssertEqual(editing.editHistory.cursor, start + 3)
+        XCTAssertEqual(editing.editHistory.cursor, start)
         XCTAssertEqual(releases, 0)
-        try input.command("Undo", section: "Edit")
+        editing.undo()
         await input.settle()
-        XCTAssertEqual(editing.brushModel.brushHeight, initial + 2)
+        XCTAssertEqual(editing.brushModel.brushHeight, initial + 3)
         await fixture.session.shutdown()
     }
 
@@ -459,7 +447,6 @@ import simd
             other.close()
         }
         for (code, terminator) in [(ViewportKey.enter, "\r"), (ViewportKey.tab, "\t")] {
-            let before = editing.materialModel.blockIdentifier
             let start = editing.editHistory.cursor
             XCTAssertTrue(input.window.makeFirstResponder(field))
             await input.settle()
@@ -477,11 +464,11 @@ import simd
             try input.key(terminator, code: code)
             await input.settle()
             XCTAssertEqual(editing.materialModel.blockIdentifier, "as")
-            XCTAssertEqual(editing.editHistory.cursor, start + 1)
+            XCTAssertEqual(editing.editHistory.cursor, start)
             input.window.makeFirstResponder(input.viewport)
-            try input.command("Undo", section: "Edit")
+            editing.undo()
             await input.settle()
-            XCTAssertEqual(editing.materialModel.blockIdentifier, before)
+            XCTAssertEqual(editing.materialModel.blockIdentifier, "as")
         }
         await fixture.session.shutdown()
     }
@@ -563,7 +550,7 @@ import simd
             try input.key(terminator, code: terminalCode)
             await input.settle()
             XCTAssertEqual(editing.cornerA?.x, expected)
-            XCTAssertEqual(editing.editHistory.cursor, count + (terminalCode == ViewportKey.enter ? 1 : 0))
+            XCTAssertEqual(editing.editHistory.cursor, count)
         }
         XCTAssertFalse(editing.statusModel.isDirty)
         await fixture.session.shutdown()
@@ -578,7 +565,7 @@ import simd
         let input = HeadlessHistoryInput(session: session)
         defer { input.close() }
         await input.settle()
-        var count = editing.editHistory.cursor
+        let count = editing.editHistory.cursor
         for name in [NSWindow.didResignKeyNotification, NSMenu.didEndTrackingNotification, NSApplication.didResignActiveNotification] {
             try input.keyEvent(.keyDown, text: "w", code: ViewportKey.w)
             editing.brushModel.brushHeight += 1
@@ -587,8 +574,7 @@ import simd
             let object: Any =
                 name == NSWindow.didResignKeyNotification ? input.window : name == NSMenu.didEndTrackingNotification ? NSMenu() : NSApplication.shared
             NotificationCenter.default.post(name: name, object: object)
-            await input.settle(until: { editing.editHistory.cursor == count + 1 })
-            count += 1
+            await input.settle(until: { editing.editHistory.cursor == count })
             XCTAssertEqual(editing.editHistory.cursor, count)
             try input.keyEvent(.keyUp, text: "w", code: ViewportKey.w)
             await input.settle()
@@ -597,8 +583,8 @@ import simd
         try input.keyEvent(.keyDown, text: "w", code: ViewportKey.w)
         editing.brushModel.brushHeight += 1
         input.historyHost.rootView = AnyView(EmptyView())
-        await input.settle(until: { editing.editHistory.cursor == count + 1 })
-        XCTAssertEqual(editing.editHistory.cursor, count + 1)
+        await input.settle(until: { editing.editHistory.cursor == count })
+        XCTAssertEqual(editing.editHistory.cursor, count)
         input.historyHost.rootView = AnyView(EditorHistoryInput(session: session))
         await input.settle()
         try input.verifyMounted()
@@ -618,7 +604,7 @@ import simd
         try input.key("1", code: ViewportKey.cornerA)
         await input.settle()
         XCTAssertEqual(current.cornerA, .init(x: 2, y: 1, z: 2))
-        XCTAssertEqual(current.editHistory.cursor, 1)
+        XCTAssertEqual(current.editHistory.cursor, 0)
         await session.shutdown()
     }
 }
@@ -654,7 +640,7 @@ import simd
     func verifyMounted() throws {
         let view = try XCTUnwrap(descendants(historyHost).compactMap { $0 as? EditorHistoryInput.InputView }.first)
         XCTAssertTrue(view.window === window)
-        XCTAssertTrue(view.history === session.interactionHistory)
+        XCTAssertTrue(view.session === session)
         XCTAssertFalse(window.isVisible)
     }
 

@@ -2,11 +2,11 @@
 
 AppSession/DocumentSession, окно, ввод, меню, связывание возможностей. Тяжёлые операции остаются у владельцев.
 MetalViewport передаёт кадру generation и наличие подготовленной команды именно разрешённого Preview; History и временный trackpad-поворот не наследуют метки другой правки.
-EditorCommand владеет разрешением и причиной отказа; меню, кнопки и клавиши идут через DocumentSession.
+EditorHistoryContext проверяет готовность ввода без записи UI; нативный мост оставляет Undo текста полю. EditorCommand владеет разрешением и причиной отказа; меню, кнопки и клавиши идут через DocumentSession.
 EditorSaveFeedback вычисляет несохранённое, прогресс и предупреждение для текущего saveOwner; Preview не становится dirty документа, а Save player не получает состояние записи мира.
 WorkspaceCommandContext различает документ и read-only Jigsaw; общий EditorCommand и WorkspaceCommand отвергают правки просмотра, включая старые меню. Jigsaw не имеет адресата Save.
 DocumentRole задаётся при создании DocumentSession и неизменен: document, isolate или jigsaw с полными метаданными сцены; признаки вычисляются из него.
-WorkspaceDestination хранит экран; PointerTool принадлежит EditingBrushModel. Shell и History используют choosePointerTool/restorePointerTool у EditingSession; навигация помнит возврат. Другой инструмент из Fly отменяет Preview, тот же сохраняет; поколения отклоняют поздний ввод. releaseInput(preservingPreview:) сохраняет готовый показ и закрепление копии; окно выхода использует эту приостановку, незаконченный жест отменяется.
+WorkspaceDestination хранит экран; PointerTool принадлежит EditingBrushModel. Shell меняет инструмент через choosePointerTool у EditingSession; навигация помнит возврат. Другой инструмент из Fly отменяет Preview, тот же сохраняет; поколения отклоняют поздний ввод. releaseInput(preservingPreview:) сохраняет готовый показ и закрепление копии; окно выхода использует эту приостановку, незаконченный жест отменяется.
 MetalViewport.handleWorkspaceKey допускает только keyDown вне native text, без Command/Control/Option; Shift+grave включает Fly лишь при доступном вводе сцены. Монитор и прямой ввод используют одно правило.
 NativeTextUndo связывает клавиатуру и меню с undo manager текущего текстового редактора; недостающее уведомление синхронизирует binding без дубля. Монитор поглощает локальный Undo/Redo даже при пустой текстовой истории; устаревший пункт меню не меняет прежнее поле.
 WorkspaceFiles владеет выбором пути Import/Export и возвращает URL; файловые операции остаются в Editing.
@@ -27,3 +27,5 @@ DocumentAtlas связывает Atlas с сохранённым миром, в�
 Для видимого поведения: [общие UI-каноны](../../docs/ui.md), [окно и ввод](../../docs/ui/workspace.md); остальные темы — по задаче.
 Из корня: `./dev map Shell`; тесты — `./dev test opening editing save NavigationRegressionTests`.
 Подробности и открытые находки: [долг](../../docs/debt.md).
+
+DocumentCatalog готовит владельцев миров и недавние пути вне GUI; устаревший ответ не перезаписывает новые настройки. Locate заменяет старый ярлык после успешного Open, а отмена/отказ сохраняют его.

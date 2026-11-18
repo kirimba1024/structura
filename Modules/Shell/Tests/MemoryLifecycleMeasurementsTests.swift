@@ -402,7 +402,6 @@ import XCTest
             editing.select(BlockSelection(.init(x: 1, y: 1, z: 1), .init(x: 14, y: 14, z: 14)))
             let history = AsyncTestCheckpoint(await document.history())
             let camera = AsyncTestCheckpoint(session.cameraPresentation)
-            session.interactionHistory?.flush()
             let entry = try XCTUnwrap(editing.statusModel.history.entries.first { $0.commandID == history.value.entries.last?.commandID })
             var rows: [[String: Any]] = []
             for _ in 0..<3 { _ = try await isolationCycle(session, editing: editing, texture: texture, temporaryDirectory: world) }
@@ -593,7 +592,6 @@ import XCTest
         let history = AsyncTestCheckpoint(await current.document.history())
         let camera = AsyncTestCheckpoint(session.cameraPresentation)
         guard current.statusModel.isDirty, history.value.cursor > 0 else { throw WorldError.invalid("The cancelled Open needs unsaved history") }
-        session.interactionHistory?.flush()
         let entry = try XCTUnwrap(current.statusModel.history.entries.first { $0.commandID == history.value.entries.last?.commandID })
         current.replacePreview(.edit(RegionEdit(selection: area, state: .air), label: "R2 retained preview"), accepting: current.pendingNBTDraft)
         session.open(second, preparedMaterials: materials)

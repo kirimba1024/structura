@@ -99,8 +99,8 @@ enum EditorCommand: CaseIterable, Hashable {
 
     var hint: String {
         switch self {
-        case .undo: "Undo · ⌘Z\nReverse the last editor action in this document. A completed gesture or committed input is one history step."
-        case .redo: "Redo · ⇧⌘Z\nRestore the last action you undid. New input starts a new history branch; browsing History keeps Redo."
+        case .undo: "Undo · ⌘Z\nReverse the last accepted data change in this document. Preview and tool settings do not create history steps."
+        case .redo: "Redo · ⇧⌘Z\nRestore the last data change you undid. A new accepted edit starts a new history branch; navigation and settings keep Redo."
         case .apply: "Apply · Return\nAccept this preview as one undoable edit. Save writes accepted changes to the document."
         case .cancel: "Cancel preview · Esc\nDiscard the current preview, placement or brush stroke. Previously accepted edits stay in the document."
         case .save: "Save · ⌘S\nWrite accepted edits to this document's source file. A preview must be applied first."
@@ -109,19 +109,8 @@ enum EditorCommand: CaseIterable, Hashable {
         }
     }
 
-    @MainActor static func primary(in editing: EditingSession) -> Self {
-        if editing.hasInteractionHistory, !editing.busy, !editing.brushModel.strokeActive, !editing.preparingGroupMove, editing.pendingBrushGestures == 0 {
-            return .undo
-        }
-        if editing.blockTransform.active { return .undo }
-        return editing.preview != nil || editing.preparingGroupMove || editing.playerPreview || editing.placement.drawingStructureStroke
-            || editing.brushModel.strokeActive || editing.pendingBrushGestures > 0
-            || editing.busy ? .cancel : .undo
-    }
-
     @MainActor func title(in editing: EditingSession?) -> String {
         guard let editing else { return title }
-        if !editing.hasInteractionHistory, editing.blockTransform.active, self == .undo || self == .redo { return title + " preview step" }
         if self == .save { return editing.structure == nil ? "Save world" : "Save structure" }
         if let entry = historyEntry(in: editing) { return title + " " + entry.label }
         return title
@@ -146,9 +135,6 @@ enum EditorCommand: CaseIterable, Hashable {
     }
 
     @MainActor func hint(in editing: EditingSession?) -> String {
-        if let editing, !editing.hasInteractionHistory, editing.blockTransform.active, self == .undo || self == .redo {
-            return title(in: editing) + "\nStep through this preview's transforms. Apply accepts the result as one document edit; Esc cancels the preview."
-        }
         if let editing, let entry = historyEntry(in: editing) {
             let count = HistoryEntry.countDescription([entry]).map { " · " + $0 } ?? ""
             let detail = hint.split(separator: "\n", maxSplits: 1).last.map(String.init) ?? hint
@@ -176,10 +162,6 @@ enum EditorCommand: CaseIterable, Hashable {
         return hint(in: session.editing)
     }
 
-    @MainActor static func primary(in session: DocumentSession) -> Self {
-        return session.entityTransform.hasPlayerPreview ? .cancel : session.editing.map { primary(in: $0) } ?? .undo
-    }
-
     @MainActor func enabled(in editing: EditingSession?) -> Bool { disabledReason(in: editing) == nil }
     @MainActor func enabled(in session: DocumentSession) -> Bool { disabledReason(in: session) == nil }
 
@@ -203,12 +185,8 @@ enum EditorCommand: CaseIterable, Hashable {
         if editing.busy { return "Wait for the current edit to finish" }
         switch self {
         case .undo, .redo:
-            if editing.interactionHistory?.isPending == true { return "Wait for the current input or player operation to finish" }
-            if editing.hasInteractionHistory, editing.blockTransform.isRunning { return "Wait for the transform preview to finish" }
-            if !editing.hasInteractionHistory {
-                if self == .undo ? editing.blockTransform.canUndo : editing.blockTransform.canRedo { return nil }
-                if editing.blockTransform.active { return self == .undo ? "There is no earlier preview step" : "There is no later preview step" }
-            }
+            if editing.historyReadiness?.isPending == true { return "Wait for the current input or player operation to finish" }
+            if editing.blockTransform.isRunning { return "Wait for the transform preview to finish" }
             if editing.canNavigateHistory && (self == .undo ? editing.statusModel.canUndo : editing.statusModel.canRedo) { return nil }
             if editing.preview != nil || editing.preparingGroupMove || editing.playerPreview { return "Apply or cancel the preview before using history" }
             if editing.brushModel.strokeActive { return "Finish or cancel the brush stroke before using history" }

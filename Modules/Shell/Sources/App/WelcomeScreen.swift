@@ -9,11 +9,22 @@ struct WelcomeScreen: View {
     var body: some View {
         GeometryReader { geometry in
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Structura").font(Appearance.font(27))
                         Text("Create a structure or continue in a Minecraft world.").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
                     }
+                    HStack(spacing: Appearance.grid) {
+                        TextActionButton("Open world…", symbol: "folder", detail: "Open a Minecraft world folder or level.dat. ⌘O") { session.chooseWorld() }
+                            .accessibilityIdentifier("welcome.open-world")
+                        TextActionButton("Open structure…", symbol: "cube", detail: "Open a structure file in any supported format.") {
+                            session.workshop.openFile()
+                        }
+                        .accessibilityIdentifier("welcome.open-structure")
+                        TextActionButton("Open Jigsaw…", symbol: "puzzlepiece.extension", detail: "Open a prepared pack and explore its variations.") {
+                            session.openJigsawProject()
+                        }.accessibilityIdentifier("welcome.open-jigsaw")
+                    }.disabled(busy)
                     if geometry.size.width >= 760 {
                         HStack(alignment: .top, spacing: 40) {
                             actions.frame(width: 280)
@@ -26,7 +37,6 @@ struct WelcomeScreen: View {
                         }
                     }
                 }.frame(maxWidth: 880, alignment: .leading).padding(24)
-                    .padding(.top, min(64, max(0, geometry.size.height * 0.08)))
                     .frame(maxWidth: .infinity, alignment: .top)
             }.background(Appearance.paper)
         }
@@ -34,18 +44,9 @@ struct WelcomeScreen: View {
 
     private var actions: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                TextActionButton("New structure", symbol: "plus.square", detail: "Start an empty structure on a build grid. ⌘N") {
-                    session.workshop.createEmpty()
-                }
-                TextActionButton("Open…", symbol: "folder", detail: "Choose a world folder or a structure file. ⌘O") { session.chooseWorld() }
-            }.disabled(busy)
-            TextActionButton("Structure collection…", symbol: "square.grid.2x2", detail: "Browse your collection, then open a structure to edit.") {
-                session.workshop.browseCollection()
-            }.disabled(busy)
-            TextActionButton("Open Jigsaw…", symbol: "puzzlepiece.extension", detail: "Open a prepared pack and explore its variations.") {
-                session.openJigsawProject()
-            }.disabled(busy).accessibilityIdentifier("welcome.open-jigsaw")
+            TextActionButton("New structure", symbol: "plus.square", detail: "Start an empty structure on a build grid. ⌘N") {
+                session.workshop.createEmpty()
+            }.disabled(busy).accessibilityIdentifier("welcome.new-structure")
             if let editor = session.workshop.editor {
                 Button {
                     session.workshop.resume()
@@ -87,7 +88,7 @@ struct WelcomeScreen: View {
                 VStack(alignment: .leading, spacing: 8) {
                     ActionIcon("folder").font(.system(size: 24)).foregroundStyle(Appearance.secondaryInk)
                     Text(session.catalog.refreshing ? "Looking for worlds…" : "No worlds found yet").font(Appearance.body)
-                    Text("Use Open to choose a world or structure, or create a new structure.").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
+                    Text("Open a world or structure, or create a new structure.").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
                 }.frame(maxWidth: .infinity, minHeight: 144, alignment: .leading)
             } else {
                 ForEach(Array(session.catalog.worldShortcuts.prefix(8))) { world in

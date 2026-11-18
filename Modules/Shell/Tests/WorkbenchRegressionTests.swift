@@ -85,7 +85,8 @@ final class WorkbenchRegressionTests: XCTestCase {
         XCTAssertEqual(
             menus.root.items.map(\.title), ["Structura", "File", "Edit", "Tools", "Selection", "World", "View", "Resources", "Window", "Help"])
         let file = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
-        XCTAssertTrue(file.items.contains { $0.title == "Open…" && $0.keyEquivalent == "o" })
+        XCTAssertTrue(file.items.contains { $0.title == "Open world…" && $0.keyEquivalent == "o" })
+        for title in ["Open structure…", "Open Jigsaw…", "New structure"] { XCTAssertNotNil(file.item(withTitle: title)) }
         XCTAssertTrue(file.items.contains { $0.title == "Save" && $0.keyEquivalent == "s" })
         let tools = try XCTUnwrap(menus.root.item(withTitle: "Tools")?.submenu)
         XCTAssertEqual(tools.items.map(\.title), ["Select", "Paint", "Erase", "Terrain"])
@@ -96,17 +97,16 @@ final class WorkbenchRegressionTests: XCTestCase {
         XCTAssertNil(tools.item(withTitle: "Apply immediately"))
     }
 
-    @MainActor func testEditMenuUndoesAndRedoesThePreviewWithoutChangingAcceptedBlocks() async throws {
-        let world = try makeTestWorld()
-        defer { try? FileManager.default.removeItem(at: world) }
-        let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(3955), "SpawnX": .int(8), "SpawnY": .int(30), "SpawnZ": .int(8)])])
-        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
-        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", world.appendingPathComponent("drafts").path]))
-        session.open(world)
-        await session.waitForOpening()
+    @MainActor func testEditMenuUndoesAndRedoesAcceptedBlocksWhileDiscardingTheStalePreview() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let source = try Data(contentsOf: fixture.file)
         let editing = try XCTUnwrap(session.editing, session.details)
         let point = BlockPosition.zero
         let selection = BlockSelection(point, point)
+        let original = try await editing.document.readSelection(selection)
         for state in [BlockState.air, BlockState(name: "minecraft:gold_block", properties: [:])] {
             editing.perform { document, id in try await document.fill(selection, with: state, id: id) }
             await editing.waitForAction()
@@ -117,7 +117,8 @@ final class WorkbenchRegressionTests: XCTestCase {
         XCTAssertTrue(editing.statusModel.canRedo)
         let menu = ApplicationMenu(session: session)
         let edit = try XCTUnwrap(menu.root.item(withTitle: "Edit")?.submenu)
-        let revision = await editing.document.status().revision
+        let before = try await editing.document.readSelection(selection)
+        let cursor = editing.statusModel.history.cursor
         editing.replacePreview(.edit(RegionEdit(selection: selection, state: .air), label: "Remove"), accepting: editing.pendingNBTDraft)
         for undo in [true, false] {
             menu.refresh(edit)
@@ -129,10 +130,12 @@ final class WorkbenchRegressionTests: XCTestCase {
             let action = try XCTUnwrap(item.action)
             _ = target.perform(action, with: item)
             await editing.waitForAction()
-            let current = await editing.document.status().revision
-            XCTAssertEqual(current, revision)
-            XCTAssertEqual(editing.preview != nil, !undo)
+            let current = try await editing.document.readSelection(selection)
+            XCTAssertEqual(current.state(.zero), undo ? original.state(.zero) : before.state(.zero))
+            XCTAssertEqual(editing.statusModel.history.cursor, undo ? cursor - 1 : cursor)
+            XCTAssertNil(editing.preview)
         }
+        XCTAssertEqual(try Data(contentsOf: fixture.file), source)
         await session.shutdown()
     }
 }

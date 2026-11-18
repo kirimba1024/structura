@@ -32,7 +32,6 @@ import XCTest
         let selection = editing.selectionModel.snapshot
         var framed: BlockSelection?
         session.openTools(.history)
-        session.interactionHistory?.flush()
         let history = editing.statusModel.history
         XCTAssertTrue(history.entries.contains { $0.commandID == entry.commandID })
         editing.inspectHistory(entry) {

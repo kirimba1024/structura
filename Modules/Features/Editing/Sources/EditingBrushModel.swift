@@ -18,7 +18,7 @@ import WorldModel
     package var brushAxis = BlockAxis.y
     package var brushHeight = 1
     package var planeY: Int?
-    package var placeBlocks = false
+    package var placeBlocks = true
     package var brushOperation = BrushOperation.paint
     package var lastTerrainOperation = BrushOperation.raise
     package var terrainShape = BrushShape.disk

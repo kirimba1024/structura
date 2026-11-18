@@ -28,8 +28,8 @@ import WorldModel
     private var candidate: PlacementPlan?
     private var rendered: GridTransform?
     private var requested = GridTransform.identity
-    private var history: [GridTransform] = [.identity]
-    private var cursor = 0
+    private var steps = 0
+    private var lastStep = GridTransform.identity
     private var failed = false
     private var released = false
     private var expansion: Expansion?
@@ -44,18 +44,13 @@ import WorldModel
         fileprivate let candidate: PlacementPlan?
         fileprivate let rendered: GridTransform?
         fileprivate let requested: GridTransform
-        fileprivate let history: [GridTransform]
-        fileprivate let cursor: Int
+        fileprivate let steps: Int
+        fileprivate let lastStep: GridTransform
         fileprivate let expansion: Expansion?
         fileprivate let turns: Int
         fileprivate let failed: Bool
         package var isActive: Bool { reference != nil }
         package var isFailed: Bool { failed }
-        package var estimatedBytes: Int {
-            max(
-                original.map { editorClipboardBytes($0.clipboard) } ?? 0, initial.map { editorClipboardBytes($0.clipboard) } ?? 0,
-                candidate.map { editorClipboardBytes($0.clipboard) } ?? 0) * 3 + history.count * 256
-        }
         package static func == (lhs: Self, rhs: Self) -> Bool {
             if lhs.reference == nil, rhs.reference == nil { return true }
             return lhs.id == rhs.id && lhs.requested == rhs.requested
@@ -65,7 +60,7 @@ import WorldModel
     package var historyState: HistoryState {
         HistoryState(
             id: contextID, original: original, initial: initial, anchor: anchor, source: source, reference: reference, candidate: candidate,
-            rendered: rendered, requested: requested, history: history, cursor: cursor, expansion: expansion, turns: turns, failed: failed)
+            rendered: rendered, requested: requested, steps: steps, lastStep: lastStep, expansion: expansion, turns: turns, failed: failed)
     }
     package func restoreHistory(_ value: HistoryState, in editing: EditingSession) {
         freeze()
@@ -78,8 +73,8 @@ import WorldModel
         candidate = value.candidate
         rendered = value.rendered
         requested = value.requested
-        history = value.history
-        cursor = value.cursor
+        steps = value.steps
+        lastStep = value.lastStep
         expansion = value.expansion
         turns = value.turns
         revision = editing.documentRevision
@@ -90,8 +85,6 @@ import WorldModel
     package private(set) var turns = 0
     package var rotation: GridOrientation { requested.orientation }
     package var isRunning: Bool { input.running || released }
-    package var canUndo: Bool { reference != nil && expansion == nil && (cursor > 0 || requested != history[cursor]) }
-    package var canRedo: Bool { reference != nil && expansion == nil && requested == history[cursor] && cursor + 1 < history.count }
     package var active: Bool { reference != nil }
     package var canApply: Bool { !active || !isRunning && !failed && rendered == requested }
     package var isUnchanged: Bool { original?.source != nil && requested == .identity && expansion == nil && !isRunning }
@@ -168,7 +161,7 @@ import WorldModel
                 editing.statusModel.showActionError("The selection changed; start a new transform")
                 return false
             }
-            guard history.count < 257 || cursor < history.count - 1 else {
+            guard steps < 256 else {
                 editing.statusModel.showActionError("Apply or cancel this preview before adding more transform steps")
                 return false
             }
@@ -313,19 +306,10 @@ import WorldModel
     }
 
     private func recordStep() {
-        if requested != history[cursor] {
-            history.removeSubrange((cursor + 1)..<history.count)
-            history.append(requested)
-            cursor += 1
+        if requested != lastStep {
+            lastStep = requested
+            steps += 1
         }
-    }
-
-    @discardableResult package func navigate(_ offset: Int, in editing: EditingSession) -> Bool {
-        guard !editing.busy, !editing.retired, offset < 0 ? canUndo : canRedo else { return false }
-        freeze()
-        if requested == history[cursor] || offset > 0 { cursor += offset }
-        render(history[cursor], in: editing)
-        return true
     }
 
     package func freeze() {
@@ -346,8 +330,8 @@ import WorldModel
         candidate = nil
         rendered = nil
         requested = .identity
-        history = [.identity]
-        cursor = 0
+        steps = 0
+        lastStep = .identity
         turns = 0
         failed = false
         expansion = nil

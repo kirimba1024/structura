@@ -309,6 +309,10 @@ import XCTest
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         let source = try Data(contentsOf: fixture.file)
+        let support = BlockPosition(x: 5, y: 1, z: 5)
+        _ = try await editing.document.fill(BlockSelection(support, support), with: BlockCatalog.resolve("stone"), id: UUID())
+        await editing.refreshStatus()
+        editing.setApplyImmediately(true)
         editing.choosePointerTool(.paint)
         editing.brushModel.placeBlocks = true
         let ray = BlockRay(origin: SIMD3(8, 1.5, 5.5), direction: SIMD3(-1, 0, 0))
@@ -349,6 +353,7 @@ import XCTest
         defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
+        editing.setApplyImmediately(true)
         editing.choosePointerTool(.paint)
         editing.brushModel.placeBlocks = true
         editing.chooseMaterial("minecraft:amethyst_cluster")

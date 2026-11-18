@@ -14,3 +14,5 @@ Jigsaw не создаёт редактируемую часть и не ста�
 
 Проверки: ./dev test Workshop StructureCollectionWorkflowTests WorkshopTerrainActivityTests IsolatedStructureTests.
 Измерения 100/1000 и границы: docs/decisions/0277-structure-collection.md.
+
+New structure создаётся также с пустого старта без прежнего EditingSession; подготовка остаётся в памяти до первого Save и проверяет прежний контекст перед публикацией.

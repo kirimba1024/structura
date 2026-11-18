@@ -76,7 +76,7 @@ import XCTest
         XCTAssertEqual(
             restored.recentWorlds.map { URL(fileURLWithPath: $0).resolvingSymlinksInPath().path },
             [moved.appendingPathComponent("World").resolvingSymlinksInPath().path])
-        let shortcuts = WorldLocations.discover(recent: restored.recentWorlds)
+        let shortcuts = WorldLocations.discover(recent: restored.recentWorlds).shortcuts
         XCTAssertEqual(shortcuts.first?.url.resolvingSymlinksInPath().path, moved.appendingPathComponent("World").resolvingSymlinksInPath().path)
         XCTAssertEqual(shortcuts.first?.available, true)
         let clientData = try XCTUnwrap(defaults.data(forKey: WorkspacePreferences.keyPrefix + "client"))

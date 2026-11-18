@@ -735,7 +735,6 @@ import XCTest
                         }
                     },
                     afterLayout: {
-                        session.interactionHistory?.flush()
                         editing.statusModel.history = DocumentHistory(entries: entries, cursor: cursor, savedCursor: 72)
                         if cursor == 72 {
                             editing.statusModel.history.entries.append(.init(index: 81, label: "Place", changedBlocks: 1))
@@ -1336,14 +1335,21 @@ import XCTest
                     return view.subviews.flatMap(targets)
                 }
                 let hints = targets(host)
-                let create = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("New structure · ⌘N\n") == true })
-                let browse = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Open… · ⌘O\n") == true })
-                let first = create.convert(create.bounds, to: host)
-                let second = browse.convert(browse.bounds, to: host)
-                XCTAssertEqual(first.width, Appearance.controlHeight, accuracy: 1)
-                XCTAssertEqual(first.height, Appearance.controlHeight, accuracy: 1)
-                XCTAssertEqual(second.minX - first.maxX, Appearance.grid, accuracy: 1)
-                XCTAssertEqual(second.midY, first.midY, accuracy: 1)
+                let create = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("New structure\n") == true })
+                let creation = create.convert(create.bounds, to: host)
+                XCTAssertGreaterThan(creation.width, Appearance.controlHeight * 3)
+                XCTAssertEqual(creation.height, Appearance.controlHeight, accuracy: 1)
+                let opening = try ["Open world…", "Open structure…", "Open Jigsaw…"].map { title in
+                    let control = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true })
+                    return control.convert(control.bounds, to: host)
+                }
+                for (index, frame) in opening.enumerated() {
+                    XCTAssertTrue(host.bounds.contains(frame))
+                    XCTAssertGreaterThan(frame.width, Appearance.controlHeight * 3)
+                    XCTAssertEqual(frame.midY, opening[0].midY, accuracy: 1)
+                    if index > 0 { XCTAssertEqual(frame.minX - opening[index - 1].maxX, Appearance.grid, accuracy: 1) }
+                }
+                XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix("Structure collection") == true })
                 let actions = hints.filter { $0.accessibilityHelp()?.hasPrefix("Open Recent world ") == true }
                 XCTAssertEqual(actions.count, 6)
                 for action in actions {

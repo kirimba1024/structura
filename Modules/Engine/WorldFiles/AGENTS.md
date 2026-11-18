@@ -22,3 +22,5 @@ Native-конверсия Java NBT передаёт компактные blocks 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map WorldFiles`; тесты — `./dev test WorldFiles`.
 Подробности и открытые находки: [долг](../../../docs/debt.md).
+
+WorldLocations разрешает ярлыки через WorldDirectory/profileRoot и возвращает нормализованный порядок недавних миров; DIM и split-папки не создают дубли владельца. Поиск владельца заканчивается у корня пути, без ограничения глубины custom dimensions.

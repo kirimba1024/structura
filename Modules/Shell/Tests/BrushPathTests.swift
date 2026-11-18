@@ -203,6 +203,7 @@ import XCTest
         editing.exportMaterials = MaterialLibrary(
             textures: ["stone", "dirt"].map { TexturePixels(name: $0, rgba: [UInt8](repeating: 255, count: 1024)) }, layers: ["stone": 0, "dirt": 1])
         editing.brushModel.pointerTool = .paint
+        editing.brushModel.placeBlocks = false
         editing.materialModel.blockIdentifier = "minecraft:dirt"
     }
 

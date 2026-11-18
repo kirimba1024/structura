@@ -80,6 +80,8 @@ import XCTest
         let ceiling = BlockPosition(x: 9, y: 3, z: 2)
         let support = ceiling + SIMD3(0, 1, 0)
         _ = try await editing.document.fill(BlockSelection(support, support), with: BlockCatalog.resolve("stone"), id: UUID())
+        let soil = floor + SIMD3(0, -1, 0)
+        _ = try await editing.document.fill(BlockSelection(soil, soil), with: BlockCatalog.resolve("clay"), id: UUID())
         await editing.refreshStatus()
         editing.choosePointerTool(.paint)
         editing.brushModel.placeBlocks = true
@@ -101,7 +103,8 @@ import XCTest
             await session.inspection.waitUntilIdle()
             await editing.brushHoverWork.wait()
             await editing.previewWork.wait()
-            let hint = try XCTUnwrap(editing.placement.hint?.validatedEdits().first, identifier)
+            let hint = try XCTUnwrap(
+                editing.placement.hint?.validatedEdits().first, identifier + " · " + editing.previewDetail + " · " + editing.statusModel.message)
             let ghost = hint.pattern?.state(at: point, in: hint.selection) ?? hint.state
             XCTAssertEqual(hint.selection, BlockSelection(point, point), identifier)
             XCTAssertEqual(ghost.properties[property], expected, identifier)
@@ -114,6 +117,7 @@ import XCTest
             XCTAssertEqual(preview.pattern?.state(at: point, in: preview.selection) ?? preview.state, ghost, identifier)
             let unchanged = try await editing.document.column(point.column)
             XCTAssertEqual(unchanged?.sections[point.section]?.state(point.x, point.y, point.z), .air)
+            XCTAssertTrue(editing.canApplyPreview, identifier + " · " + editing.previewDetail)
             editing.apply()
             await editing.waitForAction()
             let applied = try await editing.document.column(point.column)

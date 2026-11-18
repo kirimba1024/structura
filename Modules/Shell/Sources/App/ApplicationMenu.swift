@@ -136,8 +136,10 @@ import Voxel
             add("New variation", to: menu, enabled: session.application.jigsaw.generationUnavailable == nil) { session.generateJigsawAssembly() }
             return
         }
-        add("Open…", to: menu, key: "o", allowInCollection: true) { session.chooseWorld() }
-        add("New structure…", to: menu, key: "n", allowInCollection: true) { rootSession.workshop.createEmpty() }
+        add("Open world…", to: menu, key: "o", allowInCollection: true) { session.chooseWorld() }
+        add("Open structure…", to: menu, allowInCollection: true) { rootSession.workshop.openFile() }
+        add("Open Jigsaw…", to: menu, allowInCollection: true) { rootSession.openJigsawProject() }
+        add("New structure", to: menu, key: "n", allowInCollection: true) { rootSession.workshop.createEmpty() }
         let editing = session.editing
         let ready = { editing != nil && editing?.busy == false && editing?.fileBusy == false }
         command(.save, to: menu, key: "s")
@@ -178,10 +180,10 @@ import Voxel
         } else {
             let editing = session.editing
             let ready = { editing != nil && editing?.busy == false }
-            let primary = EditorCommand.primary(in: session)
             let origin = session
-            command(primary, to: menu, title: primary == .cancel ? "Cancel preview" : nil, key: "z")
+            command(.undo, to: menu, key: "z")
             command(.redo, to: menu, key: "Z")
+            if EditorCommand.cancel.enabled(in: session) { command(.cancel, to: menu, title: "Cancel preview") }
             if session.commandContext == .jigsaw { return }
             menu.addItem(.separator())
             add("Copy selection", to: menu, key: "c", enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) {

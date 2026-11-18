@@ -445,7 +445,7 @@
 | 0443 | [Доступный старт Jigsaw и команды графа](0443-unobstructed-jigsaw-start.md) | — |
 | 0444 | [Видимый полёт и доступные подробности](0444-visible-flight-and-accessible-details.md) | — |
 | 0445 | [Непрозрачные и выровненные параметры инструментов](0445-opaque-and-aligned-tool-contexts.md) | — |
-| 0446 | [Дискретные действия редактора в общей истории](0446-discrete-editor-actions-in-history.md) | — |
+| 0446 | [Дискретные действия редактора в общей истории](0446-discrete-editor-actions-in-history.md) | широкая история UI и восстановление Preview заменены \[0610\](0610-history-records-document-changes.md). Ниже — прежнее решение и его проверки. |
 | 0447 | [Ввод принадлежит текущему виду сцены](0447-viewport-input-ownership.md) | — |
 | 0448 | [Jigsaw открывает готовую сборку](0448-jigsaw-result-first-workflow.md) | JIG07 реализован и проверен headless; редакторский маршрут заменён решением 0481 от 08.11.2026. |
 | 0449 | [Компактный выбор из двух состояний](0449-compact-binary-mode-controls.md) | — |
@@ -602,8 +602,8 @@
 | 0605 | [Каталог Paint перед изменяемыми параметрами](0605-paint-catalog-before-variable-controls.md) | — |
 | 0606 | [Назначение чисел и ограничения владельца](0606-numeric-purpose-and-owned-property-ranges.md) | принято; 24 Debug-сценария. |
 | 0607 | [Отмена масок Preview и повторный показ положения](0607-cancellable-preview-masks-and-placement-reuse.md) | принято; 37 Debug-сценариев, общий аудит продолжается. |
-| 0609 | [Главный экран, общий toolbar и непрерывный Paint](0609-home-toolbar-and-paint-default.md) | направление принято; причины дефектов и реализация открыты. |
-| 0610 | [History содержит принятые правки документа](0610-history-records-document-changes.md) | направление принято; реализация и причины наблюдаемого Undo открыты. |
+| 0609 | [Главный экран, общий toolbar и непрерывный Paint](0609-home-toolbar-and-paint-default.md) | старт, исходный Place и первый меш исправлены; toolbar и остальные вспышки открыты. |
+| 0610 | [History содержит принятые правки документа](0610-history-records-document-changes.md) | реализовано; целевые Debug и 54/54 ASan пройдены. |
 | 0611 | [Точная цель Wiki и одна оболочка справки](0611-resource-centered-wiki-and-single-reference-shell.md) | направление принято; общий аудит и реализация открыты. |
 | 0612 | [Единое Info показывает выбранный экземпляр и его анализ](0612-selection-information-is-world-instance-data.md) | направление принято; аудит потребителей и реализация открыты. |
 | 0613 | [Одна цель Select для единичной и массовой правки сущностей](0613-one-selection-scope-for-entity-editing.md) | направление принято; аудит маршрутов и реализация открыты. |

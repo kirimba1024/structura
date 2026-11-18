@@ -74,7 +74,6 @@ import WorldModel
             lhs.id == rhs.id && lhs.blocks == rhs.blocks && lhs.creatures == rhs.creatures && lhs.followsCursor == rhs.followsCursor
                 && lhs.pinnedCopy == rhs.pinnedCopy
         }
-        package var estimatedBytes: Int { stamp.map { editorClipboardBytes($0.clipboard) } ?? 0 }
     }
     package var historyState: HistoryState {
         HistoryState(id: stampID, stamp: stampValue, blocks: blocks, creatures: creatures, followsCursor: followsCursor, pinnedCopy: pinnedCopy)

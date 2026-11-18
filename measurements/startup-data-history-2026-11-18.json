@@ -1,0 +1,283 @@
+{
+  "date": "2026-11-18",
+  "scope": [
+    "Welcome, New structure, distinct open routes, canonical world shortcuts and Locate",
+    "Paint begins with Place; explicit Replace persists",
+    "Document History records accepted world/player data only; native text Undo remains local"
+  ],
+  "base_commit": "922e32f2ba86de1f6621ae6a587f45af6862b15a",
+  "final_asan_source_sha256": "b038f565082923ae2ad0159bc550935e5c9e97565d9d742d5f85f952388ca705",
+  "source_files_sha256": {
+    "Modules/Engine/WorldFiles/Sources/WorldDirectory.swift": "68586adaabfc51b7147d8821ec80982e7037d26224b7c0a9d82ce8d4c4f1ee09",
+    "Modules/Engine/WorldFiles/Sources/WorldLocations.swift": "d274718c82b6221518a001bca3d9c216e5157d0699e704fee600820edf77b94f",
+    "Modules/Engine/WorldFiles/Tests/WorldLocationsTests.swift": "bdf00119a6f7e35a228e93719e772f48f1597f5904c30d27a83d0e7c3a68c45f",
+    "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "04c4873cdc1b0448e17ca4d471304f989ba743e1654cefa59f8dd540dd7de857",
+    "Modules/Features/Editing/Sources/BlockTransformSession.swift": "16fe4e0d75a61f96125adb1d1f4956e5f5e844828fa1e4282720768a0ddda6b3",
+    "Modules/Features/Editing/Sources/EditingBrushModel.swift": "9ad83e0bdbf288492a8c9e943e8e2f516197c4354ad56551a732d42056bf5796",
+    "Modules/Features/Editing/Sources/EditingHistory.swift": "6a6bedf7aec3736b0fcec6a5dcf869b4b7cd0ee1803e1802c049e1c2435e7cb0",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "785c64bb6bbdb1a693ebcc190c35a096dfb26bee8962cd2f286a83bf7329f231",
+    "Modules/Features/Editing/Sources/EditorHistoryReadiness.swift": "18341df0137b9e4275f0b26bae3c573420cc42698d1eccf43e085c561d4fc80d",
+    "Modules/Features/Editing/Sources/EditorHistoryState.swift": "a213c9ae3acee2654b47bc26400e10d2d9f4c85e8f2d196e826125a63f2e303f",
+    "Modules/Features/Editing/Sources/PlacementSession.swift": "2a7f1e773e2c6721589944e4d4077eba28a93f9629aa6442677034573aed8a60",
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "6a4ecb8e5dab7861cba3fa2f86729856897de52f0d470818b4898d832aa404ae",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "356f084efe117528d01fb97a7343a788acdb82273c44ef29e0fa71e868c05207",
+    "Modules/Shell/Sources/App/DocumentCatalog.swift": "e11e410dca67eb2048af4cd9bc847df21782738cc54c493589ccae7ebdff020b",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "3313eb3f6d370842dc64e9cca5452833d468d81face58edcc245036bafc81b3a",
+    "Modules/Shell/Sources/App/EditorCommand.swift": "b33efc8c11fde26fbfb4430f0bdec4aab5f2ea377deb20ddee491d04e8d19c74",
+    "Modules/Shell/Sources/App/EditorHistoryContext.swift": "6d1b110661e7181a0e3e6c203922cba286c4a71b22719ff65d4a4755c1016e6e",
+    "Modules/Shell/Sources/App/WelcomeScreen.swift": "816695aee805e5ba901f9a656095c590c6e7e1405c14ee6d1f01ee52d1207805",
+    "Modules/Shell/Tests/BlockRotationWorkflowTests.swift": "887f156ebc8b9a933035ae524b83d835191c290e4f8b2f36625ca14bd16ddde0",
+    "Modules/Shell/Tests/BrushPathTests.swift": "976a3d37570a370ed8994983186d2bb30f3dece00741a13091cce1e0d6a30633",
+    "Modules/Shell/Tests/CurrentPlacementTests.swift": "a70dfb2d08f5996fd532286cf30fd2b52353ea00be4a7813d7e7a250a3c945b3",
+    "Modules/Shell/Tests/EditingHistoryRetentionTests.swift": "456ecf66a191d0cdc76548dd4aaf48d4d04e8ebd4d91804321c607ce2c600c3c",
+    "Modules/Shell/Tests/EditorFeedbackTests.swift": "dde2c972879e6eee71b5b2877f4d7e5590abfc515ad5b818199548dd9f773138",
+    "Modules/Shell/Tests/EditorHistoryBoundaryTests.swift": "325ff0d6c8166a5f5c0c74604d03fb1a4e2284acea81373134cf11599555ac60",
+    "Modules/Shell/Tests/EditorInteractionHistoryTests.swift": "b6efeadd553eba737fd3d162206cdad6a46b3ee678655a264020329853b0cd58",
+    "Modules/Shell/Tests/EntityGroupWorkflowTests.swift": "83dc261a1e600cc050027e298e8d4218fde50ab86a976c3eecb06a9f831f886c",
+    "Modules/Shell/Tests/HistoryInspectionTests.swift": "41b2df08929c667f7ca61d077c801bdae802e7db319a5bedea3cd7c48fbda671",
+    "Modules/Shell/Tests/InterfaceTests.swift": "5742a9bc22a19d0466fdda90f7aaa497f8460d8b777414a18b1edf32d0727e87",
+    "Modules/Shell/Tests/IsolatedStructureTests.swift": "7147831dbaaead20b1f1743b2f3c172422e58d7ec6587785968a974d4d5531b7",
+    "Modules/Shell/Tests/MemoryLifecycleMeasurementsTests.swift": "22721222230eb5fe5db8e7ccf730c1067989547a5d4ef1627e153b202f26d1c4",
+    "Modules/Shell/Tests/NativeEditorHistoryTests.swift": "63a2a67c9e24e70eed00190ba61646b93342eab8c437b9f48a833acb9eead5a6",
+    "Modules/Shell/Tests/ObservationBoundaryTests.swift": "467559df20271c0815ca36b2d120b3f1138e873e3eafe10984710df2b25a279e",
+    "Modules/Shell/Tests/PaintPlacementWorkflowTests.swift": "af2e31bd1c94a508fa7db91e9cc5567807bfbbd0f7286b89ee79d02ac128da3c",
+    "Modules/Shell/Tests/PlayerCloseTests.swift": "738b2b9cb026ad94ee721155df2eae02d1a06cc2509f857d96a47aaa56594b46",
+    "Modules/Shell/Tests/PreferencesTests.swift": "54f3b26d585f70c35907c49d483f137c19e99c594d456094c13fafa1c8187173",
+    "Modules/Shell/Tests/StartupWorkflowTests.swift": "3ed9eb42b96c68a02a3f1fbeac14b16e456d605d5edbaf11eeedc10e20399faf",
+    "Modules/Shell/Tests/SurfacePlacementWorkflowTests.swift": "9cd1c0f1a5039a7728a9809674ecd3d7f7c7a5b15bd8a28aaffc763b2d0a39aa",
+    "Modules/Shell/Tests/TransformPreviewTests.swift": "91669e3290103a690a1bc97f87d1c9d46f821ca540953cf593ee793fcf92df5a",
+    "Modules/Shell/Tests/WorkbenchRegressionTests.swift": "950f2c05ffac9b5141b141bdaaa84db346b20340b00b296bedb7a0cec32cab33"
+  },
+  "validation": {
+    "package_debug": 5,
+    "hosted_debug_distinct_across_main_and_followup": 120,
+    "asan_final_snapshot": 54,
+    "skipped": 0,
+    "runs": [
+      {
+        "run": "20261118T083956.762060Z-58252a",
+        "status": "interrupted",
+        "retention": "Old raw run pruned by the common runner; correction retained below."
+      },
+      {
+        "run": "20261118T084845.958358Z-7bacd9",
+        "status": "failed",
+        "retention": "Old raw run pruned by the common runner; correction retained below."
+      },
+      {
+        "command": "test WorldLocationsTests StartupWorkflowTests PreferencesTests OpeningTests/testResourceFailureKeepsThePreviousDocumentAndItsUnsavedHistory UserJourneyTests/testNewStructureFirstSaveRetainsIdentityUndoRedoAndNewFileOnReopen InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting WorkbenchRegressionTests/testNativeMenuHasAllWorkspaceCommandsWithoutAnInnerFileMenu EditingToolStateTests PaintPlacementWorkflowTests SurfacePlacementWorkflowTests BrushPathTests ApplyGestureQueueTests",
+        "pid": 28232,
+        "head": "922e32f2ba86de1f6621ae6a587f45af6862b15a",
+        "source_sha256": "ba70052dbc4b9d3be195db4c43a715b78f5e60197f2d92b5ccf1c1a34fa56ccd",
+        "status": "failed",
+        "sources_unchanged": true,
+        "seconds": 92.643,
+        "exit_code": 65,
+        "run": "20261118T084900.735929Z-dd6223",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "storage": {
+              "free_bytes": 237440954368,
+              "build_bytes": 5672300544,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 28242,
+            "seconds": 14.915,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 5,
+              "passedTests": 5,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0
+            }
+          },
+          {
+            "name": "tests",
+            "status": "failed",
+            "storage": {
+              "free_bytes": 237437845504,
+              "build_bytes": 5672361984,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 28720,
+            "seconds": 77.368,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 55,
+              "passedTests": 51,
+              "failedTests": 4,
+              "skippedTests": 0
+            }
+          }
+        ]
+      },
+      {
+        "command": "test WorldLocationsTests StartupWorkflowTests PreferencesTests OpeningTests/testResourceFailureKeepsThePreviousDocumentAndItsUnsavedHistory UserJourneyTests/testNewStructureFirstSaveRetainsIdentityUndoRedoAndNewFileOnReopen InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting EditingToolStateTests PaintPlacementWorkflowTests SurfacePlacementWorkflowTests BrushPathTests ApplyGestureQueueTests WorkbenchRegressionTests EditorInteractionHistoryTests EditorHistoryBoundaryTests EditingHistoryRetentionTests NativeEditorHistoryTests TransformPreviewTests CurrentPlacementTests HistoryInspectionTests EditorFeedbackTests PatternExpansionTests/testSingleChestExpandsAlongEverySignedAxisWithOneUndoRedo PatternExpansionTests/testEntityCopiesKeepTypedDataAndUniqueStableUUIDs PatternExpansionTests/testOneBlockDragsOnALargeSelectionAddOnlyTheRequestedLayerWithOneUndo BlockRotationWorkflowTests/testLogRotationWithTheWorkspaceMountedKeepsPreviewApplyAndUndoAlive BlockRotationWorkflowTests/testImmediateRingRotationAndFourQuarterTurnsDoNotLoseBlocksOrCreateExtraUndoSteps GestureCompletionTests/testDuplicateAllowsUndoAndRedoThroughTheSharedCommands EntityGroupWorkflowTests/testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep",
+        "pid": 29426,
+        "head": "922e32f2ba86de1f6621ae6a587f45af6862b15a",
+        "source_sha256": "6dcaeafeb513e9bff1f5c8832c385e8c44239a871b00a3cb4e612b65a8864135",
+        "status": "failed",
+        "sources_unchanged": true,
+        "seconds": 84.545,
+        "exit_code": 65,
+        "run": "20261118T090625.070036Z-331d4e",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "storage": {
+              "free_bytes": 238522949632,
+              "build_bytes": 5673349120,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 29436,
+            "seconds": 35.698,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 5,
+              "passedTests": 5,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0
+            }
+          },
+          {
+            "name": "tests",
+            "status": "failed",
+            "storage": {
+              "free_bytes": 238505783296,
+              "build_bytes": 5697806336,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 29689,
+            "seconds": 48.525,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0
+            }
+          }
+        ]
+      },
+      {
+        "command": "test StartupWorkflowTests PreferencesTests OpeningTests/testResourceFailureKeepsThePreviousDocumentAndItsUnsavedHistory UserJourneyTests/testNewStructureFirstSaveRetainsIdentityUndoRedoAndNewFileOnReopen InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting EditingToolStateTests PaintPlacementWorkflowTests SurfacePlacementWorkflowTests BrushPathTests ApplyGestureQueueTests WorkbenchRegressionTests EditorInteractionHistoryTests EditorHistoryBoundaryTests EditingHistoryRetentionTests NativeEditorHistoryTests TransformPreviewTests CurrentPlacementTests HistoryInspectionTests EditorFeedbackTests PatternExpansionTests/testSingleChestExpandsAlongEverySignedAxisWithOneUndoRedo PatternExpansionTests/testEntityCopiesKeepTypedDataAndUniqueStableUUIDs PatternExpansionTests/testOneBlockDragsOnALargeSelectionAddOnlyTheRequestedLayerWithOneUndo BlockRotationWorkflowTests/testLogRotationWithTheWorkspaceMountedKeepsPreviewApplyAndUndoAlive BlockRotationWorkflowTests/testImmediateRingRotationAndFourQuarterTurnsDoNotLoseBlocksOrCreateExtraUndoSteps GestureCompletionTests/testDuplicateAllowsUndoAndRedoThroughTheSharedCommands EntityGroupWorkflowTests/testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep",
+        "pid": 29823,
+        "head": "922e32f2ba86de1f6621ae6a587f45af6862b15a",
+        "source_sha256": "f45a72aeb923d9cfebc1d58069d14b784fee8bc5ad9e7bbf619fafd43dd3cea9",
+        "status": "failed",
+        "sources_unchanged": true,
+        "seconds": 100.93,
+        "exit_code": 65,
+        "run": "20261118T090813.337244Z-60b19d",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "storage": {
+              "free_bytes": 238486110208,
+              "build_bytes": 5699964928,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 29833,
+            "seconds": 100.578,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 117,
+              "passedTests": 113,
+              "failedTests": 4,
+              "skippedTests": 0
+            }
+          }
+        ]
+      },
+      {
+        "command": "test PaintPlacementWorkflowTests/testCorrectedPlacementStatesAgreeFromHoverThroughApplyUndoAndRedo WorkbenchRegressionTests/testEditMenuUndoesAndRedoesAcceptedBlocksWhileDiscardingTheStalePreview EditingHistoryRetentionTests/testRejectedOversizedSelectionKeepsTheAcceptedActionAndPreviousAttachment SurfacePlacementWorkflowTests/testWallPlacementUsesTheSameStateInHoverPaintAndUndo EntityGroupWorkflowTests/testGroupLimitAmbiguousPassengersAndCancelledMoveCannotChangeTheDocument PlayerCloseTests/testAppliedPlayerPoseParticipatesInCloseCancelAndSave ObservationBoundaryTests/testButtonsAndKeysUseTheSameCommandAvailability NativeEditorHistoryTests/testNativeSelectionAndPreviewStayOutsideTheSingleAcceptedDataAction",
+        "pid": 30016,
+        "head": "922e32f2ba86de1f6621ae6a587f45af6862b15a",
+        "source_sha256": "b038f565082923ae2ad0159bc550935e5c9e97565d9d742d5f85f952388ca705",
+        "status": "passed",
+        "sources_unchanged": true,
+        "seconds": 28.995,
+        "exit_code": 0,
+        "run": "20261118T091311.191578Z-7e7ae2",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "storage": {
+              "free_bytes": 238219735040,
+              "build_bytes": 5774479360,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 30026,
+            "seconds": 28.673,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 8,
+              "passedTests": 8,
+              "failedTests": 0,
+              "skippedTests": 0
+            }
+          }
+        ]
+      },
+      {
+        "command": "test EditorInteractionHistoryTests EditorHistoryBoundaryTests EditingHistoryRetentionTests NativeEditorHistoryTests TransformPreviewTests StartupWorkflowTests WorkbenchRegressionTests/testEditMenuUndoesAndRedoesAcceptedBlocksWhileDiscardingTheStalePreview CurrentPlacementTests/testConsecutiveMovesAndHistoryBranchRestoreTheSelectionAndGizmoWithTheWorld PatternExpansionTests/testSingleChestExpandsAlongEverySignedAxisWithOneUndoRedo PatternExpansionTests/testEntityCopiesKeepTypedDataAndUniqueStableUUIDs EntityGroupWorkflowTests/testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep EntityGroupWorkflowTests/testGroupLimitAmbiguousPassengersAndCancelledMoveCannotChangeTheDocument PlayerCloseTests/testAppliedPlayerPoseParticipatesInCloseCancelAndSave ObservationBoundaryTests/testButtonsAndKeysUseTheSameCommandAvailability PaintPlacementWorkflowTests SurfacePlacementWorkflowTests/testWallPlacementUsesTheSameStateInHoverPaintAndUndo SurfacePlacementWorkflowTests/testOneStrokeAcrossTwoWallsKeepsBothOrientationsAndOneUndo EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo EditorFeedbackTests/testTerrainBrushPreviewImmediateAndOneUndoKeepEntitiesAndNBT EditorFeedbackTests/testCreateEntitiesAndItemsKeepsExistingDataWithGhostImmediateUndoAndSave EditorFeedbackTests/testStructureWorkshopRetainsParentAndExportsAllEditedContents --asan",
+        "pid": 30117,
+        "head": "922e32f2ba86de1f6621ae6a587f45af6862b15a",
+        "source_sha256": "b038f565082923ae2ad0159bc550935e5c9e97565d9d742d5f85f952388ca705",
+        "status": "passed",
+        "sources_unchanged": true,
+        "seconds": 286.613,
+        "exit_code": 0,
+        "run": "20261118T091422.901272Z-27715a",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "storage": {
+              "free_bytes": 238217195520,
+              "build_bytes": 5775085568,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 30127,
+            "seconds": 286.278,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 54,
+              "passedTests": 54,
+              "failedTests": 0,
+              "skippedTests": 0
+            }
+          }
+        ]
+      }
+    ],
+    "debug_count_basis": "113 passing cases from the 117-case main run, its 4 corrected cases, and 3 additional command cases = 120 hosted; plus 5 package cases."
+  },
+  "corrections": {
+    "interrupted_package": "Parent traversal compared URL identity at filesystem root. Normalize parents and stop on equal paths. Runner PID 26504 and orphan xctest PID 27019 were stopped after 387.789 s.",
+    "sandbox": "Sandbox could not write the existing compiler cache; retry used the same cache with escalation.",
+    "compile": "Immutable weak test probes changed from var to let; tests had not run.",
+    "main_debug": "113/117 passed. Corrected Cmd-Z routing, clay support for dripleaf, solid wall support for torches, and attachment input exceeding 256 MiB. All four cases passed in the 8-case followup and final ASan."
+  },
+  "limits": [
+    "Headless/offscreen only; physical focus, mouse and native sheets remain unverified.",
+    "Other UX11 findings remain open: next cursor Preview/body handoff, flashes, Erase lighting, toolbar, Wiki/Info and Material mixture.",
+    "Existing 0572 WIP is outside this commit, including its one entity-data hint string in tested EditingSession.swift. Deferred broad layout checks were not resumed.",
+    "Debug results span the main snapshot and documented targeted corrections; final ASan sources were unchanged."
+  ],
+  "retention": "One common useful build cache. No source-tree copies, successful xcresult bundles or new binary archives."
+}
