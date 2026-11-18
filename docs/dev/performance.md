@@ -99,6 +99,12 @@ CPU/GPU остаётся неизвестной. Повторы имеют пр�
 и не замена нагруженному пользовательскому миру. CPU-энергия суммируется по непересекающимся
 фазам; подготовка одного тела, повторённая в строках циклов, считается один раз.
 
+Короткая проверка отказов без нагрузочного прогона:
+`./dev test PreviewAllocationFailureTests PreviewHandoffRenderingTests`.
+Она отказывает выделению маски/opaque/BLEND и загрузке второй terrain-колонки,
+проверяет прежний кадр, освобождение частичных буферов и успешный retry. Использует
+синтетические тела и offscreen 160×120, без клиента/окна и без исчерпания памяти ОС.
+
 `./dev perf run --suite <opening|streaming|editing|interaction|all> --output <новая-папка> --derived build/dev/derived/performance`
 запускает существующий Release-харнесс; для R512 streaming нужен `--extended`.
 Готовое сравнение: `./dev perf compare <baseline> <candidate>`.

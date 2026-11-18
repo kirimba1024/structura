@@ -2887,5 +2887,150 @@
   },
   "verified_head": "4e0bb908d04192bbb801bd2819b3720db4c034ca",
   "working_tree_scope": "Shared main working tree with other chat changes; actual source inventory saved; no isolated copy; absolute measurements, not clean-baseline comparison",
-  "release_raw_sha256": "f0baefc80eb8060e69e622ddd46e493d344064f7ae2feab7ee38eebc9f58d118"
+  "release_raw_sha256": "f0baefc80eb8060e69e622ddd46e493d344064f7ae2feab7ee38eebc9f58d118",
+  "allocation_failure_followup": {
+    "status": "verified",
+    "scope": "Controlled allocator failures and recovery; existing renderer behavior; no artificial OS memory pressure or live presentation",
+    "configuration": "Debug",
+    "viewport_pixels": [
+      160,
+      120
+    ],
+    "client_resources_required": false,
+    "new_tests": 2,
+    "total_tests": 11,
+    "failure_points": [
+      "Preview mask buffer",
+      "Opaque Preview body after mask",
+      "BLEND Preview body after opaque body",
+      "Second terrain column after first replacement prepared"
+    ],
+    "assertions": [
+      "Previous Preview remains resolvable and its pixels unchanged",
+      "Partial buffer weak references released",
+      "Both installed columns remain unchanged on a failed replacement batch",
+      "Accepted Preview dependencies remain pending after failure",
+      "Retry publishes the complete Preview or terrain batch and retires the handoff"
+    ],
+    "source_files_sha256": {
+      "Modules/Shell/Tests/PreviewAllocationFailureTests.swift": "7977749d22121a283b97c2245d8869d56311e3d7fb04d534ae858c4a50b77c14",
+      "Modules/Shell/Tests/PreviewHandoffRenderingTests.swift": "4d3a12fed1259ea659d66fcb0df8180cb5624b3d3a47848f13f6a9c6bf2f4187",
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "b12b039e4fc6f2cb42bcd6bb649b4a191733f39f4942ed23d9f5264962e205c1",
+      "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "5f7d63f27ba4d3477d02f3f8d647c96900fe849a8d391676e8678470aa5329d7"
+    },
+    "verification": {
+      "command": "test PreviewAllocationFailureTests PreviewHandoffRenderingTests",
+      "status": "passed",
+      "pid": 32908,
+      "source_sha256": "a34546eef38b49717fdb26e73f322025a266cdf12bfb866c2216839d54b2004f",
+      "sources_unchanged": true,
+      "seconds": 8.757,
+      "run": "build/dev/runs/20261118T092534.736833Z-f05140",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 32919,
+          "seconds": 8.427,
+          "log": "<PROJECT>/build/dev/runs/20261118T092534.736833Z-f05140/tests.log",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "compile_retries": [
+      {
+        "command": "test PreviewAllocationFailureTests",
+        "status": "failed",
+        "pid": 31563,
+        "source_sha256": "da91bde31dafa02a26abb7586a7cc149f22b921d8acb5c6254a054ece0675436",
+        "sources_unchanged": true,
+        "seconds": 5.079,
+        "run": "build/dev/runs/20261118T092320.102094Z-fe0025",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 31573,
+            "seconds": 4.763,
+            "log": "<PROJECT>/build/dev/runs/20261118T092320.102094Z-fe0025/tests.log",
+            "status": "failed",
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test PreviewAllocationFailureTests PreviewHandoffRenderingTests",
+        "status": "failed",
+        "pid": 31778,
+        "source_sha256": "712344fddacb345cc94d77449cd77d3c21f537f46d2db7bf7f378f8f8964d868",
+        "sources_unchanged": true,
+        "seconds": 5.383,
+        "run": "build/dev/runs/20261118T092429.543390Z-2a4af5",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 31787,
+            "seconds": 5.065,
+            "log": "<PROJECT>/build/dev/runs/20261118T092429.543390Z-2a4af5/tests.log",
+            "status": "failed",
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      }
+    ],
+    "compile_retry_reasons": [
+      "Async preview result evaluated before the synchronous XCTUnwrap autoclosure",
+      "Metal buffer allocation/return moved outside the probe mutex; mutex only tracks counters and weak references"
+    ]
+  },
+  "neighbor_editor_feedback_followup": {
+    "status": "fixed and verified by the other chat",
+    "scope": "The four previously observed failures, within the peer run of 54 ASan tests; original failures remain historical observations",
+    "verification": {
+      "command": "test EditorInteractionHistoryTests EditorHistoryBoundaryTests EditingHistoryRetentionTests NativeEditorHistoryTests TransformPreviewTests StartupWorkflowTests WorkbenchRegressionTests/testEditMenuUndoesAndRedoesAcceptedBlocksWhileDiscardingTheStalePreview CurrentPlacementTests/testConsecutiveMovesAndHistoryBranchRestoreTheSelectionAndGizmoWithTheWorld PatternExpansionTests/testSingleChestExpandsAlongEverySignedAxisWithOneUndoRedo PatternExpansionTests/testEntityCopiesKeepTypedDataAndUniqueStableUUIDs EntityGroupWorkflowTests/testGroupToggleAndImmediateMoveKeepLatestCoordinatesInOneHistoryStep EntityGroupWorkflowTests/testGroupLimitAmbiguousPassengersAndCancelledMoveCannotChangeTheDocument PlayerCloseTests/testAppliedPlayerPoseParticipatesInCloseCancelAndSave ObservationBoundaryTests/testButtonsAndKeysUseTheSameCommandAvailability PaintPlacementWorkflowTests SurfacePlacementWorkflowTests/testWallPlacementUsesTheSameStateInHoverPaintAndUndo SurfacePlacementWorkflowTests/testOneStrokeAcrossTwoWallsKeepsBothOrientationsAndOneUndo EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo EditorFeedbackTests/testTerrainBrushPreviewImmediateAndOneUndoKeepEntitiesAndNBT EditorFeedbackTests/testCreateEntitiesAndItemsKeepsExistingDataWithGhostImmediateUndoAndSave EditorFeedbackTests/testStructureWorkshopRetainsParentAndExportsAllEditedContents --asan",
+      "status": "passed",
+      "pid": 30117,
+      "source_sha256": "b038f565082923ae2ad0159bc550935e5c9e97565d9d742d5f85f952388ca705",
+      "sources_unchanged": true,
+      "seconds": 286.613,
+      "run": "build/dev/runs/20261118T091422.901272Z-27715a",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 30127,
+          "seconds": 286.278,
+          "log": "<PROJECT>/build/dev/runs/20261118T091422.901272Z-27715a/tests.log",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 54,
+            "passedTests": 54,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  }
 }

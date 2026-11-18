@@ -216,7 +216,10 @@ import simd
     let allocations = PlacementBodyProbe()
     let focus: SIMD3<Double>
 
-    init(focus: SIMD3<Double> = SIMD3(4, 0.5, 0.5)) async throws {
+    init(
+        focus: SIMD3<Double> = SIMD3(4, 0.5, 0.5),
+        geometryAllocator: (@Sendable (UnsafeRawBufferPointer) -> (any MTLBuffer)?)? = nil
+    ) async throws {
         self.focus = focus
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let allocations = allocations
@@ -225,6 +228,7 @@ import simd
             device: device, materials: materials, openedAt: 0,
             geometryAllocator: { data in
                 allocations.allocate(data.count)
+                if let geometryAllocator { return geometryAllocator(data) }
                 return device.makeBuffer(bytes: data.baseAddress!, length: data.count, options: .storageModeShared)
             })
         self.renderer = renderer
