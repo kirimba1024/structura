@@ -20,6 +20,7 @@ extension EditingSession {
             requestFile({ .importStructure }, current: { self.clipboardTicket == ticket }) { self.importStructure(from: $0, acceptPlacement: acceptPlacement) }
             return
         }
+        clipboardWillCopy?()
         let ticket = beginClipboardRead()
         fileAction("Reading structure…", kind: .preparation) {
             let value = try await self.files.runCancellable { check in
@@ -34,6 +35,7 @@ extension EditingSession {
             self.showVirtual(value, name: file.deletingPathExtension().lastPathComponent)
             self.clipboardAnchor = value.isEntityOnly ? .zero : BlockPosition(x: value.size.x / 2, y: 0, z: value.size.z / 2)
             self.paste(stamping: true)
+            self.clipboardCopied?(value)
             self.statusModel.fileMessage = "Imported \(file.lastPathComponent) · choose a position in the scene"
         }
     }

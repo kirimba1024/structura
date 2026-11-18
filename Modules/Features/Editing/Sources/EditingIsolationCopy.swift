@@ -39,7 +39,9 @@ extension EditingSession {
         return objectModel.drafts.matches(expected)
     }
 
-    package func readIsolationCopy(_ request: SelectionRequest) async throws -> (value: BlockClipboard, draft: NBTDraftSession.Snapshot?) {
+    package func readIsolationCopy(_ request: SelectionRequest) async throws -> (
+        value: BlockClipboard, draft: NBTDraftSession.Snapshot?, dependencies: DocumentDependencies
+    ) {
         guard selectionRequest == request, isolationCopyUnavailable == nil else {
             throw WorldError.invalid(isolationCopyUnavailable ?? "The selection changed; copy it again")
         }
@@ -57,9 +59,9 @@ extension EditingSession {
             value = request.entity == nil && request.selection.volume == 1 ? captured.value.withoutEntities : captured.value
         }
         try Task.checkCancellation()
-        guard !retired, selectionRequest == request, await document.revision == captured.revision,
+        guard !retired, selectionRequest == request, await document.matches(captured.dependencies, in: request.dependencyBounds),
             matchesIsolationCopyDraft(input?.draft)
         else { throw WorldError.invalid("The source data changed. Copy to Isolate again to include the latest input.") }
-        return (value, input?.draft)
+        return (value, input?.draft, captured.dependencies)
     }
 }

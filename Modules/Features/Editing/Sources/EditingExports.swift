@@ -28,20 +28,24 @@ package struct SelectionMaterialAmount: Identifiable, Sendable {
 extension EditingSession {
     package func copyProtectedSpace(_ space: PlacementSpace) {
         guard let selection else { return }
+        clipboardWillCopy?()
         prepareClipboard("Preparing " + space.rawValue) { source, check in
             try space.prepare(source, check: check)
         } receive: { result in
             self.retainClipboard(result.value, origin: selection.lower + result.offset)
+            self.clipboardCopied?(result.value)
             self.statusModel.message = space.rawValue + " copied with explicit protected air. Paste to review before Apply, or export it."
         }
     }
 
     package func preparePlacementClipboard(trimOnly: Bool) {
+        clipboardWillCopy?()
         prepareClipboard(trimOnly ? "Trimming" : "Preparing placement") { value, check in
             let result = try trimOnly ? PlacementCleanup.trim(value, check: check) : PlacementCleanup.cleanup(value, check: check)
             return result.value
         } receive: { clipboard in
             self.retainClipboard(clipboard)
+            self.clipboardCopied?(clipboard)
             self.statusModel.message =
                 trimOnly
                 ? "Trimmed clipboard; choose a destination and Paste, or export it"

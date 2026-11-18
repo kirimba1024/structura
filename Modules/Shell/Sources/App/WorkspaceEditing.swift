@@ -23,8 +23,9 @@ extension DocumentSession {
     }
 
     func pasteClipboard(usingOptions: Bool = false, atOriginalPosition: Bool = false) {
-        guard canChangeEditorMode, let editing, let clipboard = editing.clipboard else { return }
-        if atOriginalPosition, editing.originalPasteUnavailable != nil { return }
+        guard canChangeEditorMode, let editing, let clipboard = availableClipboard else { return }
+        if atOriginalPosition, originalClipboardPasteUnavailable != nil { return }
+        adoptClipboard()
         guard beginPaintPlacement(.init(clipboard: clipboard)) else { return }
         if atOriginalPosition {
             editing.pasteAtOriginalPosition()
@@ -45,7 +46,7 @@ extension DocumentSession {
     }
 
     func restoreCopiedSelection() {
-        guard canChangeEditorMode, editing?.canRestoreCopiedSelection == true else { return }
+        guard canChangeEditorMode, canRestoreCopiedSelection else { return }
         choosePointerTool(.select)
         editing?.restoreCopiedSelection()
     }

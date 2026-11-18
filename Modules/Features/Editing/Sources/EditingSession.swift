@@ -264,6 +264,8 @@ package enum CopyIntent { case copy, move, duplicate }
             search.issues = issues
         }
     }
+    @ObservationIgnored package var clipboardWillCopy: (@MainActor () -> Void)?
+    @ObservationIgnored package var clipboardCopied: (@MainActor (BlockClipboard) -> Void)?
     package private(set) var clipboard: BlockClipboard? {
         didSet {
             clipboardTicket &+= 1
@@ -936,6 +938,7 @@ package enum CopyIntent { case copy, move, duplicate }
         }
         placement.freezeStamping()
         placement.freezePlacement()
+        clipboardWillCopy?()
         let ticket = beginClipboardRead()
         let files = files
         prepareAction("Copy") { document, id in
@@ -958,6 +961,7 @@ package enum CopyIntent { case copy, move, duplicate }
     }
 
     private func copyVirtualStructure(_ virtual: VirtualStructure, intent: CopyIntent) throws {
+        clipboardWillCopy?()
         let options = pasteOptions
         retainClipboard(virtual.value, origin: virtual.origin)
         switch intent {
@@ -966,6 +970,7 @@ package enum CopyIntent { case copy, move, duplicate }
         case .duplicate:
             try preparePlacement(stamping: true, followCursor: true, options: options, label: "Duplicate")
         }
+        clipboardCopied?(virtual.value)
     }
 
     private func receiveCopy(_ value: BlockClipboard, request: SelectionRequest, sourceCells: Set<BlockPosition>?, intent: CopyIntent) throws {
@@ -995,6 +1000,7 @@ package enum CopyIntent { case copy, move, duplicate }
             placement.followsCursor = true
             try preparePlacement(stamping: true, followCursor: true, options: pasteOptions, label: "Duplicate")
         }
+        clipboardCopied?(value)
     }
 
     package func paste(stamping: Bool = false, followCursor: Bool = true, usingOptions: Bool = false, label: String? = nil) {

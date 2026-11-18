@@ -181,7 +181,7 @@ import WorldModel
                 copy.isolationTracksSelection = false
                 copy.isolation = copy.documentBounds
                 copy.clear()
-                copy.retainClipboard(clipboard)
+                if application?.clipboard == nil { copy.retainClipboard(clipboard) }
                 child.startSelecting()
                 await copy.isolationWork.wait()
             } catch is CancellationError {} catch { if !source.closing { source.issues.report("Unable to create structure: " + error.localizedDescription) } }
@@ -193,14 +193,10 @@ import WorldModel
         let request = editing.selectionRequest
         let virtual = editing.virtualStructure
         guard request != nil || virtual != nil else { return }
-        let navigation = source.workspaceRevision
-        let revision = editing.documentRevision
-        let context = source.activeDataContext?.id
         let returningToJigsaw = isJigsawRoom
         choosing = true
         capturingIsolation = true
         source.releaseInput(preservingPreview: true)
-        let preview = editing.previewGeneration
         let initialDraft = editing.isolationCopyDraft
         creation = Task {
             defer {
@@ -214,30 +210,37 @@ import WorldModel
                 }
                 let value: BlockClipboard
                 let draft: NBTDraftSession.Snapshot?
+                let dependencies: DocumentDependencies?
                 if let virtual {
                     value = virtual.value
                     draft = nil
+                    dependencies = nil
                 } else if let request {
                     let copy = try await editing.readIsolationCopy(request)
                     value = copy.value
                     draft = copy.draft
+                    dependencies = copy.dependencies
                 } else {
                     return
                 }
                 try Task.checkCancellation()
-                let current: @MainActor @Sendable () -> Bool = {
-                    !source.closing && source.editing === editing && source.workspaceRevision == navigation && editing.documentRevision == revision
-                        && source.activeDataContext?.id == context && editing.selectionRequest == request && editing.virtualStructure?.id == virtual?.id
-                        && editing.previewGeneration == preview && editing.isolationCopyUnavailable == nil && editing.matchesIsolationCopyDraft(draft)
+                let current: @MainActor @Sendable () async -> Bool = {
+                    guard !source.closing, source.editing === editing, editing.selectionRequest == request,
+                        editing.virtualStructure?.id == virtual?.id, editing.isolationCopyUnavailable == nil, editing.matchesIsolationCopyDraft(draft)
+                    else { return false }
+                    if let dependencies, let request {
+                        return await editing.document.matches(dependencies, in: request.dependencyBounds)
+                    }
+                    return true
                 }
-                guard current() else { throw WorldError.invalid("The source data changed. Copy to Isolate again to include the latest input.") }
+                guard await current() else { throw WorldError.invalid("The source data changed. Copy to Isolate again to include the latest input.") }
                 let location = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString)
                     .appendingPathComponent("Isolated selection.nbt")
                 let previous = parent?.isolatedDocument
                 try await create(value, to: location, origin: source, returnToJigsaw: returningToJigsaw, stillCurrent: current)
                 try Task.checkCancellation()
                 guard let child = activeEditor, child !== previous, child.isIsolatedWorkspace, let copy = child.editing else {
-                    guard current() else { throw WorldError.invalid("The source data changed. Copy to Isolate again to include the latest input.") }
+                    guard await current() else { throw WorldError.invalid("The source data changed. Copy to Isolate again to include the latest input.") }
                     return
                 }
                 copy.isolationTracksSelection = false
@@ -266,7 +269,7 @@ import WorldModel
     }
 
     func create(
-        _ value: BlockClipboard, to file: URL, origin: DocumentSession? = nil, returnToJigsaw: Bool = false, stillCurrent: (@MainActor () -> Bool)? = nil
+        _ value: BlockClipboard, to file: URL, origin: DocumentSession? = nil, returnToJigsaw: Bool = false, stillCurrent: (@MainActor () async -> Bool)? = nil
     ) async throws {
         let source = try await files.run { try StructureSource(value: IsolateSpace.preparing(value), file: file) }
         try await replace(with: file, structure: source, origin: origin, returnToJigsaw: returnToJigsaw, stillCurrent: stillCurrent)
@@ -274,7 +277,7 @@ import WorldModel
 
     private func replace(
         with file: URL, structure: StructureSource? = nil, origin: DocumentSession? = nil, returnToJigsaw: Bool = false,
-        stillCurrent: (@MainActor () -> Bool)? = nil
+        stillCurrent: (@MainActor () async -> Bool)? = nil
     ) async throws {
         guard !busy, let parent, !parent.closing, !parent.exit.busy else { return }
         busy = true
@@ -289,17 +292,17 @@ import WorldModel
         let originRevision = originEditing?.documentRevision
         let selection = originEditing?.selectionRequest
         let virtual = originEditing?.virtualStructure?.id
-        func isCurrent() -> Bool {
-            let current = parent.isolatedDocument
-            return stillCurrent?() != false && !parent.closing && !parent.exit.busy && current === previous && parent.editing === document
-                && parent.workspaceRevision == navigation && previous?.editing === previousEditing && previous?.workspaceRevision == previousNavigation
-                && !Task.isCancelled && origin?.closing != true && origin?.editing === originEditing && origin?.workspaceRevision == originNavigation
-                && originEditing?.documentRevision == originRevision && originEditing?.selectionRequest == selection
-                && originEditing?.virtualStructure?.id == virtual
+        func isCurrent() async -> Bool {
+            guard !parent.closing, !parent.exit.busy, parent.editing === document, parent.isolatedDocument === previous,
+                previous?.editing === previousEditing, !Task.isCancelled, origin?.closing != true, origin?.editing === originEditing
+            else { return false }
+            if let stillCurrent { return await stillCurrent() }
+            return parent.workspaceRevision == navigation && previous?.workspaceRevision == previousNavigation
+                && origin?.workspaceRevision == originNavigation && originEditing?.documentRevision == originRevision
+                && originEditing?.selectionRequest == selection && originEditing?.virtualStructure?.id == virtual
         }
-        guard isCurrent() else { return }
-        let child = DocumentSession(options: parent.options, application: parent.application, role: .isolate)
-        child.dialogs.window = parent.dialogs.window
+        guard await isCurrent() else { return }
+        let child = DocumentSession(options: parent.options, dialogs: parent.dialogs.child(), application: parent.application, role: .isolate)
         opening = child
         defer { opening = nil }
         child.open(file, preparedMaterials: parent.editing?.exportMaterials, newStructure: structure != nil, preparedStructure: structure)
@@ -309,13 +312,13 @@ import WorldModel
             } onCancel: {
                 Task { @MainActor in child.cancelOpening() }
             }
-            guard opening === child, isCurrent() else { throw CancellationError() }
+            guard opening === child, await isCurrent() else { throw CancellationError() }
             guard child.editing != nil else {
                 guard child.openingFailure != nil else { throw CancellationError() }
                 throw WorldError.invalid(child.details)
             }
-            if let previous, !(await previous.confirmClose()) { throw CancellationError() }
-            guard opening === child, isCurrent() else { throw CancellationError() }
+            if let previous, !(await previous.confirmClose(replacing: true)) { throw CancellationError() }
+            guard opening === child, await isCurrent() else { throw CancellationError() }
             parent.isolatedDocument = child
             isolationSource = origin ?? parent
             isolationReturnsToJigsaw = returnToJigsaw

@@ -107,8 +107,9 @@ extension DocumentSession {
     func openCopyOptions() {
         guard canChangeEditorMode, let editing, !editing.brushModel.strokeActive,
             editing.preview == nil || editing.preview?.isPlacement == true,
-            editing.paintClipboard != nil || editing.clipboard != nil || editing.preview?.placement != nil
+            editing.paintClipboard != nil || availableClipboard != nil || editing.preview?.placement != nil
         else { return }
+        if editing.preview == nil, !editing.isStamping { adoptClipboard() }
         if !showsScene || toolWorkspace != nil { showScene(preservingPreview: true) }
         invalidateSceneInput()
         replacementShown = false

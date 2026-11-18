@@ -1,0 +1,297 @@
+{
+  "task": "0616: independent Isolate transfer and application structural clipboard",
+  "date": "2026-11-18",
+  "status": "57 distinct hosted Debug ASan tests passed; live dialogs/input remain open",
+  "base_commit": "72330e93b8fb5b9efab1342e55965ec60c09329a",
+  "runs": [
+    {
+      "command": "test --asan IsolateTransferWorkflowTests IsolateCaptureFreshnessTests IsolateDataCopyTests CopyToIsolateDiscoveryTests IsolateIndependenceTests EmptyIsolateTests InteractionRegressionTests OperationIssueTests/testMoveReadFailuresAreVisibleButCancelledAndAbandonedInputStayQuiet OperationIssueTests/testPressAndReleaseWithoutDraggingDoNotStartMoveReads PointerLifetimeTests/testClearRejectsThePendingEntityDragActivation ToolGestureCancellationTests/testEscapeRestoresThePreviousMovePreviewBeforeLateRelease GestureCompletionTests/testMouseUpIncludesTheBlockTargetAndPreservesTypedNBT GestureCompletionTests/testMouseUpIncludesTheFractionalEntityTargetAcrossColumns GestureCompletionTests/testShiftClickExtendsBlocksFromTheAnchorWithoutStartingAMove EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo EditorFeedbackTests/testFocusLossCancelsQueuedEntityDragWithoutChangingDocument ClipboardLifetimeTests",
+      "pid": 46321,
+      "source_sha256": "5f01ab7a9499d9b56f11844608a2e9b7117090b401c185b3559bfa8918508093",
+      "sources_unchanged": true,
+      "seconds": 130.919,
+      "status": "failed",
+      "directory": "build/dev/runs/20261118T111950.400999Z-988642",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 46331,
+          "seconds": 130.577,
+          "exit_code": 65,
+          "storage": {
+            "free_bytes": 235759226880,
+            "build_bytes": 7623176192,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 57,
+            "passedTests": 46,
+            "failedTests": 11,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertNotNil failed - The world has no level.dat",
+                "targetName": "StructuraTests",
+                "testIdentifier": 45,
+                "testIdentifierString": "IsolateTransferWorkflowTests/testCancelKeepsThePreviousRoomAndSource()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateTransferWorkflowTests/testCancelKeepsThePreviousRoomAndSource",
+                "testName": "testCancelKeepsThePreviousRoomAndSource()"
+              },
+              {
+                "failureText": "XCTAssertNotNil failed - The world has no level.dat",
+                "targetName": "StructuraTests",
+                "testIdentifier": 46,
+                "testIdentifierString": "IsolateTransferWorkflowTests/testCancelSavePathKeepsThePreviousRoomAndSource()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateTransferWorkflowTests/testCancelSavePathKeepsThePreviousRoomAndSource",
+                "testName": "testCancelSavePathKeepsThePreviousRoomAndSource()"
+              },
+              {
+                "failureText": "XCTAssertNotNil failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 9,
+                "testIdentifierString": "EmptyIsolateTests/testClipboardAndImportUseTheEmptyRoomWithoutChangingTheirSources()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EmptyIsolateTests/testClipboardAndImportUseTheEmptyRoomWithoutChangingTheirSources",
+                "testName": "testClipboardAndImportUseTheEmptyRoomWithoutChangingTheirSources()"
+              },
+              {
+                "failureText": "XCTAssertNotNil failed - The world has no level.dat",
+                "targetName": "StructuraTests",
+                "testIdentifier": 47,
+                "testIdentifierString": "IsolateTransferWorkflowTests/testDirtyWorldCopiesItsFullLargeSelectionWithoutASavePrompt()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateTransferWorkflowTests/testDirtyWorldCopiesItsFullLargeSelectionWithoutASavePrompt",
+                "testName": "testDirtyWorldCopiesItsFullLargeSelectionWithoutASavePrompt()"
+              },
+              {
+                "failureText": "XCTAssertNotNil failed - The world has no level.dat",
+                "targetName": "StructuraTests",
+                "testIdentifier": 48,
+                "testIdentifierString": "IsolateTransferWorkflowTests/testDontSaveReplacesOnlyTheNamedRoomAndKeepsTheDirtyWorld()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateTransferWorkflowTests/testDontSaveReplacesOnlyTheNamedRoomAndKeepsTheDirtyWorld",
+                "testName": "testDontSaveReplacesOnlyTheNamedRoomAndKeepsTheDirtyWorld()"
+              },
+              {
+                "failureText": "XCTAssertNil failed: \"Shell.DocumentSession\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 10,
+                "testIdentifierString": "EmptyIsolateTests/testEmptyEntryBuildUndoAndReturnKeepBothDocumentsAndCameras()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EmptyIsolateTests/testEmptyEntryBuildUndoAndReturnKeepBothDocumentsAndCameras",
+                "testName": "testEmptyEntryBuildUndoAndReturnKeepBothDocumentsAndCameras()"
+              },
+              {
+                "failureText": "XCTAssertNotNil failed - The world has no level.dat",
+                "targetName": "StructuraTests",
+                "testIdentifier": 49,
+                "testIdentifierString": "IsolateTransferWorkflowTests/testNativeCopyAndPasteKeepAnIndependentTypedSnapshotAcrossSourceReplacement()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateTransferWorkflowTests/testNativeCopyAndPasteKeepAnIndependentTypedSnapshotAcrossSourceReplacement",
+                "testName": "testNativeCopyAndPasteKeepAnIndependentTypedSnapshotAcrossSourceReplacement()"
+              },
+              {
+                "failureText": "XCTAssertNotNil failed - The world has no level.dat",
+                "targetName": "StructuraTests",
+                "testIdentifier": 50,
+                "testIdentifierString": "IsolateTransferWorkflowTests/testNavigationDuringConfirmationDoesNotInvalidateTheCapturedData()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateTransferWorkflowTests/testNavigationDuringConfirmationDoesNotInvalidateTheCapturedData",
+                "testName": "testNavigationDuringConfirmationDoesNotInvalidateTheCapturedData()"
+              },
+              {
+                "failureText": "XCTAssertNotNil failed - The world has no level.dat",
+                "targetName": "StructuraTests",
+                "testIdentifier": 51,
+                "testIdentifierString": "IsolateTransferWorkflowTests/testSaveFinishesRoomReplacementAndWritesOnlyThePreviousIsolate()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateTransferWorkflowTests/testSaveFinishesRoomReplacementAndWritesOnlyThePreviousIsolate",
+                "testName": "testSaveFinishesRoomReplacementAndWritesOnlyThePreviousIsolate()"
+              },
+              {
+                "failureText": "XCTAssertNotNil failed - The world has no level.dat",
+                "targetName": "StructuraTests",
+                "testIdentifier": 52,
+                "testIdentifierString": "IsolateTransferWorkflowTests/testSelectedDataChangesRefuseReplacementWithoutDiscardingThePreviousRoom()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateTransferWorkflowTests/testSelectedDataChangesRefuseReplacementWithoutDiscardingThePreviousRoom",
+                "testName": "testSelectedDataChangesRefuseReplacementWithoutDiscardingThePreviousRoom()"
+              },
+              {
+                "failureText": "XCTAssertNotNil failed - The world has no level.dat",
+                "targetName": "StructuraTests",
+                "testIdentifier": 53,
+                "testIdentifierString": "IsolateTransferWorkflowTests/testUnrelatedSourceColumnChangesDoNotInvalidateTheCapturedData()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateTransferWorkflowTests/testUnrelatedSourceColumnChangesDoNotInvalidateTheCapturedData",
+                "testName": "testUnrelatedSourceColumnChangesDoNotInvalidateTheCapturedData()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261118T111950.400999Z-988642/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test --asan IsolateTransferWorkflowTests/testCancelKeepsThePreviousRoomAndSource IsolateTransferWorkflowTests/testCancelSavePathKeepsThePreviousRoomAndSource IsolateTransferWorkflowTests/testDirtyWorldCopiesItsFullLargeSelectionWithoutASavePrompt IsolateTransferWorkflowTests/testDontSaveReplacesOnlyTheNamedRoomAndKeepsTheDirtyWorld IsolateTransferWorkflowTests/testNativeCopyAndPasteKeepAnIndependentTypedSnapshotAcrossSourceReplacement IsolateTransferWorkflowTests/testNavigationDuringConfirmationDoesNotInvalidateTheCapturedData IsolateTransferWorkflowTests/testSaveFinishesRoomReplacementAndWritesOnlyThePreviousIsolate IsolateTransferWorkflowTests/testSelectedDataChangesRefuseReplacementWithoutDiscardingThePreviousRoom IsolateTransferWorkflowTests/testUnrelatedSourceColumnChangesDoNotInvalidateTheCapturedData EmptyIsolateTests/testClipboardAndImportUseTheEmptyRoomWithoutChangingTheirSources EmptyIsolateTests/testEmptyEntryBuildUndoAndReturnKeepBothDocumentsAndCameras",
+      "pid": 46998,
+      "source_sha256": "e6634cd108b9acc1eaa58bec0701d3d90cee28eac7ffa64763bfb5f00bc5bb3e",
+      "sources_unchanged": true,
+      "seconds": 45.323,
+      "status": "failed",
+      "directory": "build/dev/runs/20261118T112519.530895Z-3a6380",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 47008,
+          "seconds": 44.993,
+          "exit_code": 65,
+          "storage": {
+            "free_bytes": 235493109760,
+            "build_bytes": 7704952832,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 11,
+            "passedTests": 10,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"2\") is not equal to (\"1\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 9,
+                "testIdentifierString": "IsolateTransferWorkflowTests/testSaveFinishesRoomReplacementAndWritesOnlyThePreviousIsolate()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateTransferWorkflowTests/testSaveFinishesRoomReplacementAndWritesOnlyThePreviousIsolate",
+                "testName": "testSaveFinishesRoomReplacementAndWritesOnlyThePreviousIsolate()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261118T112519.530895Z-3a6380/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test --asan IsolateTransferWorkflowTests/testSaveFinishesRoomReplacementAndWritesOnlyThePreviousIsolate",
+      "pid": 47557,
+      "source_sha256": "8937ec3ef044a1c35341cb75766cf54faa8f5cabdd480fb3528e9d3d3c47914c",
+      "sources_unchanged": true,
+      "seconds": 30.216,
+      "status": "failed",
+      "directory": "build/dev/runs/20261118T112852.945621Z-3e68e7",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 47567,
+          "seconds": 29.886,
+          "exit_code": 65,
+          "storage": {
+            "free_bytes": 235233099776,
+            "build_bytes": 7778304000,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional(file://<LOCAL>/attachment-5e31a648955a\") is not equal to (\"Optional(file://<LOCAL>/structura-native-local-id-22892228cb63/previous-isolate.nbt)\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "IsolateTransferWorkflowTests/testSaveFinishesRoomReplacementAndWritesOnlyThePreviousIsolate()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateTransferWorkflowTests/testSaveFinishesRoomReplacementAndWritesOnlyThePreviousIsolate",
+                "testName": "testSaveFinishesRoomReplacementAndWritesOnlyThePreviousIsolate()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261118T112852.945621Z-3e68e7/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test --asan IsolateTransferWorkflowTests/testSaveFinishesRoomReplacementAndWritesOnlyThePreviousIsolate",
+      "pid": 47706,
+      "source_sha256": "c12341b927b6ff3b7f42e744c0719576bb940a9a3e03c7748b58c99d17f13ddf",
+      "sources_unchanged": true,
+      "seconds": 22.533,
+      "status": "passed",
+      "directory": "build/dev/runs/20261118T113022.011136Z-a4881d",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 47716,
+          "seconds": 22.211,
+          "exit_code": 0,
+          "storage": {
+            "free_bytes": 235052773376,
+            "build_bytes": 7776915456,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261118T113022.011136Z-a4881d/tests.log"
+        }
+      ]
+    }
+  ],
+  "acceptance": {
+    "hosted_debug_asan_distinct_passed": 57,
+    "final_failures": 0,
+    "final_skips": 0,
+    "production_unchanged_after_main_asan": true
+  },
+  "corrections": [
+    "Nine new workflow tests originally lacked the level.dat required by the app. Added minimal metadata only to temporary test worlds.",
+    "Two existing EmptyIsolate tests expected outdated Escape/Paste behavior; updated return to the explicit World action and Paste/Import to persistent Stamp semantics.",
+    "The headless NSSavePanel presenter did not adopt an injected URL. The Save case now saves a real temporary Isolate first, dirties it, then verifies confirmation writes that existing file. First-save path cancellation remains covered. Production code was unchanged across all retries."
+  ],
+  "behavior": [
+    "One application ClipboardSnapshot with value and anchor; request ownership rejects late older copies. Other document Paint/Preview changes only on explicit Paste.",
+    "Copy to Isolate checks consumed Document dependencies and exact draft/target; UI navigation and other source columns do not invalidate it. Selected data changes reject publication.",
+    "Replacement names the previous Isolate. Don't Save retains old data until the new room is ready; Cancel/path cancellation preserve both documents.",
+    "Click without drag performs no Move reads. A failed drag start reports once and ends the gesture."
+  ],
+  "limits": [
+    "Native NSMenu actions, text selectors and confirmation presenters were exercised headlessly. Physical keys, focus, mouse, real sheets and successful first-save file picking were not tested.",
+    "No user-world writes, visible windows, Release, downloads, servers or previously deferred broad layout tests.",
+    "Foreign 0572 changes remain outside this commit and are included in the actual tested source hash."
+  ],
+  "tested_source_files": {
+    "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+    "Modules/Features/Editing/Composition/EntityDragSession.swift": "c63a9358a79d66ad07c76928cec655880bd1b90718a97dabbdd2aa95a6b324d6",
+    "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+    "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+    "Modules/Features/Editing/Sources/EditingExports.swift": "e0557849f48b933dfc0fbc9bd97a00e69be3943d1d21b29e976138017cffb753",
+    "Modules/Features/Editing/Sources/EditingFileOperations.swift": "a4ae44db37d7dc1c62c9df9095845a4b45e63a77f1a57640e1d71cc12a70c174",
+    "Modules/Features/Editing/Sources/EditingFragments.swift": "7b80c5024ab53366ce92f8d0b2ac9140cd6fe5012abc753618aa067cdcffb96e",
+    "Modules/Features/Editing/Sources/EditingIsolationCopy.swift": "594aa5f41d1c64b99b69c950e3619728b332600ee21f0732b436a75fc6022fd9",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "4187429b67121f22ec8c554c2b04cb6ac5442cc619908cd2f1be1864885aaf84",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "5ae44a96e26efbff521393f0b55ebeb57864bef093105658eb14d45d3c859ef2",
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "af3feca4d9bb2c2f3c4d2624353ceb959b5f74c3ae4343431f1e3249056b64ba",
+    "Modules/Shell/Sources/App/AppSession.swift": "1ff7a4c273055151eb5feb26df2301c2c8c909f7cb2111702ba3beb7e47d8584",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "eb7a4a5dcefaf251fae4a3ce0256745a369b9fb61a940013d1b2de5c78b1d2e1",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "226223155a9f6b7e38cef34b48af06b522faa1ba4b7b76cf9692e98c5c2d382c",
+    "Modules/Shell/Sources/App/WindowDialogs.swift": "aa33daaf05f5bd1e4619c9466b6133b3adc8e85a63383e75676d2f60335139f3",
+    "Modules/Shell/Sources/App/WorkspaceEditing.swift": "a8d262ee5074da4dba4961656e2c34cb7400d970dd4c079d74a13fe281ba35f3",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "685c6a0e23a7cdb5b750a75f3dcb720c9a2a90c019a6356a04ee12adffc32c0d",
+    "Modules/Shell/Tests/EmptyIsolateTests.swift": "935f232f3e9980fc849cde7ff9a8b6d70c2cecfee6552fbf647e4e656dcc9c73",
+    "Modules/Shell/Tests/InteractionRegressionTests.swift": "c2366643c526b67ee8b756f6db2ccc2ef3c9c00303dbaafe19773b95dac50d60",
+    "Modules/Shell/Tests/OperationIssueTests.swift": "ca9a83e397083ec84cc2524e6b59c1e407d7289eaaa5c5421114d7fb92493894",
+    "Modules/Shell/Tests/PointerLifetimeTests.swift": "b92f39799d87f0665c31aab5c6a7a05edb3a83ab55ca4a3cdb0e02d14ca2df98",
+    "Modules/Shell/Tests/IsolateTransferWorkflowTests.swift": "04378b467119b4c142f2ccc7a3003087439afd983dbfa21b385a738d1a1e772b"
+  },
+  "final_storage": {
+    "free_bytes": 234700800000,
+    "build_bytes": 7776649216
+  }
+}

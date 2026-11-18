@@ -32,14 +32,20 @@ import simd
             let unavailable = fixture.ray(1024.5)
             if starting {
                 session.entityDrag.begin(unavailable, editing: editing, session: session)
-            } else {
-                let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
-                session.entityDrag.begin(fixture.ray(entity.position.x), editing: editing, session: session)
                 await session.entityDrag.waitUntilIdle()
                 XCTAssertTrue(issues.issues.isEmpty)
                 session.entityDrag.move(unavailable)
+            } else {
+                let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
+                session.entityDrag.begin(fixture.ray(entity.position.x), editing: editing, session: session)
+                session.entityDrag.move(unavailable)
+
             }
             await session.entityDrag.waitUntilIdle()
+            if starting {
+                session.entityDrag.move(unavailable)
+                await session.entityDrag.waitUntilIdle()
+            }
             let error = try XCTUnwrap(editing.statusModel.actionError)
             XCTAssertTrue(error.hasPrefix(starting ? "Unable to start moving selection:" : "Unable to move selection:"), error)
             XCTAssertTrue(error.contains("unavailable column"), error)

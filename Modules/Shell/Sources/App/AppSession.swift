@@ -3,6 +3,13 @@ import Foundation
 import Jigsaw
 import Observation
 import Rendering
+import WorldModel
+
+struct ClipboardSnapshot: Sendable {
+    let id = UUID()
+    let value: BlockClipboard
+    let anchor: BlockPosition
+}
 
 @Observable @MainActor final class AppSession {
     let options: LaunchOptions
@@ -11,6 +18,8 @@ import Rendering
     let catalog: DocumentCatalog
     var resourcePacks: [URL]
     var chosenClient: URL?
+    var clipboard: ClipboardSnapshot?
+    @ObservationIgnored private(set) var clipboardRequest: UUID?
     private let installedClient = MinecraftClient.automatic()
     var documentSessions: [DocumentSession] { [document].compactMap { $0 } + workshop.documents }
     var client: URL? { options.assets ?? chosenClient ?? installedClient }
@@ -24,6 +33,12 @@ import Rendering
     let jigsaw: JigsawWorkspace
     var jigsawCommandBusy = false
     @ObservationIgnored var jigsawCommandTask: Task<Void, Never>?
+
+    func beginClipboardCopy() -> UUID {
+        let request = UUID()
+        clipboardRequest = request
+        return request
+    }
 
     init(options: LaunchOptions, preferences: WorkspacePreferences, issues: IssueLog?) {
         self.options = options

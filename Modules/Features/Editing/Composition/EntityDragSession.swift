@@ -19,10 +19,11 @@ import simd
     private var entitySource = false
     private var entityTarget: WorldEntity?
     private var previewSource = false
+    private var pendingStart: BlockRay?
     private var moving = false
     private var released = false
     var isDragging: Bool { moving || released }
-    var isActive: Bool { isDragging || work.running || plan != nil || blockSource != nil || entitySource || previewSource }
+    var isActive: Bool { isDragging || work.running || plan != nil || blockSource != nil || entitySource || previewSource || pendingStart != nil }
     private var restore: (() -> Void)?
     private var immediate = false
     private weak var session: DocumentSession?
@@ -72,6 +73,10 @@ import simd
             cancel()
             return
         }
+        pendingStart = ray
+    }
+
+    private func prepareSource(_ ray: BlockRay, editing: EditingSession, session: DocumentSession?) {
         work.start { [self] ticket in
             do {
                 let target = try await ray.target { try await editing.document.column($0) }
@@ -80,24 +85,31 @@ import simd
                     blockSource = hit.position
                     return
                 }
-                guard case .entity(let entity) = target else { return }
+                guard case .entity(let entity) = target else {
+                    cancel()
+                    return
+                }
                 entitySource = true
                 if session != nil {
                     entityTarget = entity
                     return
                 }
-                guard entity.id != "minecraft:player" else { return }
+                guard entity.id != "minecraft:player" else {
+                    cancel()
+                    return
+                }
                 let point = try EntityTree.block(entity.data)
                 let request = SelectionRequest(selection: BlockSelection(point, point), entity: entity)
                 let captured = try await editing.document.readSelection(request)
                 guard work.accepts(ticket), editing.brushModel.pointerTool == .select, !editing.busy else { return }
                 plan = PlacementPlan(clipboard: captured.value, origin: point, source: request, blocks: false, creatures: true)
             } catch {
-                guard work.accepts(ticket), self.editing === editing, !editing.retired, !editing.busy,
-                    editing.brushModel.pointerTool == .select, !(error is CancellationError)
-                else { return }
-                if let session, session.editing !== editing || session.closing { return }
-                editing.fail(error, "Unable to start moving selection")
+                guard work.accepts(ticket), self.editing === editing else { return }
+                let report =
+                    !editing.retired && !editing.busy && editing.brushModel.pointerTool == .select && !(error is CancellationError)
+                    && (session == nil || session?.editing === editing && session?.closing == false)
+                cancel()
+                if report { editing.fail(error, "Unable to start moving selection") }
             }
         }
     }
@@ -110,6 +122,10 @@ import simd
 
     func move(_ ray: BlockRay) {
         guard let editing, editing.brushModel.pointerTool == .select, !editing.busy, !released else { return }
+        if let initial = pendingStart {
+            pendingStart = nil
+            prepareSource(initial, editing: editing, session: session)
+        }
         moving = true
         input.send(ray) { [self] ray, _, ticket in
             await work.wait()
@@ -226,6 +242,7 @@ import simd
         entitySource = false
         entityTarget = nil
         previewSource = false
+        pendingStart = nil
         blockAnchor = .zero
         moving = false
         released = false

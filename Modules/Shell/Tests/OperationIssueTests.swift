@@ -85,6 +85,28 @@ import XCTest
         await editing.finish()
     }
 
+    func testPressAndReleaseWithoutDraggingDoNotStartMoveReads() async {
+        let reads = MoveReadCount()
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/press-without-drag")) { _ in
+            await reads.record()
+            return nil
+        }
+        let editing = EditingSession(document: document) { _ in XCTFail("A click changed the document") }
+        let issues = IssueLog(directory: nil, mode: .off)
+        editing.issues = issues
+        let drag = EntityDragSession()
+        drag.begin(BlockRay(origin: SIMD3(1.5, 5, 1.5), direction: SIMD3(0, -1, 0)), editing: editing)
+        drag.release()
+        await drag.waitUntilIdle()
+        let count = await reads.value
+        XCTAssertEqual(count, 0)
+        XCTAssertTrue(issues.issues.isEmpty)
+        XCTAssertFalse(drag.isActive)
+        let history = await document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        await editing.finish()
+    }
+
     func testMoveReadFailuresAreVisibleButCancelledAndAbandonedInputStayQuiet() async {
         for mode in 0..<3 {
             let gate = ExecutionGate()
@@ -99,7 +121,9 @@ import XCTest
             let issues = IssueLog(directory: nil, mode: .off)
             editing.issues = issues
             let drag = EntityDragSession()
-            drag.begin(BlockRay(origin: SIMD3(1.5, 5, 1.5), direction: SIMD3(0, -1, 0)), editing: editing)
+            let ray = BlockRay(origin: SIMD3(1.5, 5, 1.5), direction: SIMD3(0, -1, 0))
+            drag.begin(ray, editing: editing)
+            drag.move(ray)
             await fulfillment(of: [started], timeout: 5)
             if mode == 2 { editing.restorePointerTool(.paint) }
             await gate.release()
@@ -119,4 +143,9 @@ import XCTest
             await editing.finish()
         }
     }
+}
+
+private actor MoveReadCount {
+    var value = 0
+    func record() { value += 1 }
 }

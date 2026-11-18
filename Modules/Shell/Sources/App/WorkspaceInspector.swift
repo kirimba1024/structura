@@ -462,7 +462,7 @@ struct SelectionActions: View {
             button(
                 "doc.on.clipboard", title: "Paste · ⌘V",
                 detail: "Place the clipboard contents with a cursor preview. The same copy can be pasted more than once.",
-                reason: editing.clipboard == nil ? "Copy a selection or import a structure first" : nil
+                reason: session.availableClipboard == nil ? "Copy a selection or import a structure first" : nil
             ) { session.pasteClipboard() }
         case .nbt:
             button(

@@ -190,7 +190,7 @@ import Voxel
                 origin.copySelection()
             }
             add("Move selection…", to: menu, key: "x", enabled: ready() && editing?.selection != nil) { origin.copySelection(.move) }
-            add("Paste", to: menu, key: "v", enabled: ready() && editing?.clipboard != nil) { origin.pasteClipboard() }
+            add("Paste", to: menu, key: "v", enabled: ready() && origin.availableClipboard != nil) { origin.pasteClipboard() }
             command(.delete, to: menu, key: "\u{8}")
             let deselect = add("Deselect", to: menu, key: "a", enabled: ready() && origin.hasSelection) { origin.clearSelection() }
             deselect.keyEquivalentModifierMask = [.command, .shift]

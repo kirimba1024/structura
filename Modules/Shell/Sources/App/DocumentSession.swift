@@ -62,6 +62,10 @@ struct TerrainRequestGate {
             historyContext = nil
             paletteBrowsers = [:]
             oldValue?.isolationChanged = nil
+            oldValue?.clipboardWillCopy = nil
+            oldValue?.clipboardCopied = nil
+            clipboardID = nil
+            clipboardCopyRequest = nil
             editing?.isolationChanged = { [weak self] in
                 guard let self else { return }
                 if editing?.isolation == nil, let saved = isolationCamera {
@@ -71,6 +75,18 @@ struct TerrainRequestGate {
                 updateTerrainDemand()
             }
             if let editing {
+                editing.clipboardWillCopy = { [weak self, weak editing] in
+                    guard let self, self.editing === editing, self.closing == false else { return }
+                    self.clipboardCopyRequest = self.application.beginClipboardCopy()
+                }
+                editing.clipboardCopied = { [weak self, weak editing] value in
+                    guard let self, let editing, self.editing === editing, !editing.retired, !self.closing,
+                        let request = self.clipboardCopyRequest, self.application.clipboardRequest == request
+                    else { return }
+                    let snapshot = ClipboardSnapshot(value: value, anchor: editing.clipboardAnchor)
+                    self.application.clipboard = snapshot
+                    self.clipboardID = snapshot.id
+                }
                 preparePaletteBrowsers()
                 historyContext = EditorHistoryContext(session: self, editing: editing)
             }
@@ -225,7 +241,8 @@ struct TerrainRequestGate {
     @ObservationIgnored private var terrainRequests = TerrainRequestGate()
     @ObservationIgnored private var terrainActive = true
     @ObservationIgnored let terrainDemand = LatestTask()
-    @ObservationIgnored private var clipboard: BlockClipboard?
+    private var clipboardID: UUID?
+    @ObservationIgnored private var clipboardCopyRequest: UUID?
 
     init(
         options: LaunchOptions, preferences: WorkspacePreferences = WorkspacePreferences(), issues: IssueLog? = nil,
@@ -297,7 +314,7 @@ struct TerrainRequestGate {
         }
         let activity = issues.beginActivity(command: "Open", screen: "Open", revision: editing?.documentRevision)
         let world = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
-        clipboard = editing?.clipboard ?? clipboard
+        let clipboard = application.clipboard
         let previousOpening = opening?.cancel()
         if let loading, loading.finish(.cancelled) { issues.loading(loading) }
         generation += 1
@@ -364,7 +381,7 @@ struct TerrainRequestGate {
                     return
                 }
                 prepared = workspace
-                try await workspace.connect(clipboard: clipboard)
+                try await workspace.connect(clipboard: clipboard?.value)
                 guard ticket == generation, !Task.isCancelled else {
                     await workspace.retire().value
                     return
@@ -397,6 +414,8 @@ struct TerrainRequestGate {
                 let editing = workspace.editing
                 let document = workspace.document
                 self.editing = editing
+                clipboardID = clipboard?.id
+                if let clipboard { editing.clipboardAnchor = clipboard.anchor }
                 if let structure {
                     editing.brushModel.placeBlocks = true
                     editing.brushModel.planeY = structure.bounds.lower.y
@@ -1489,7 +1508,30 @@ struct TerrainRequestGate {
         diagnostics.cancel()
     }
 
-    func confirmClose() async -> Bool {
+    var availableClipboard: BlockClipboard? {
+        if let shared = application.clipboard, clipboardID != shared.id { return shared.value }
+        return editing?.clipboard ?? application.clipboard?.value
+    }
+
+    var originalClipboardPasteUnavailable: String? {
+        if let shared = application.clipboard, clipboardID != shared.id { return "Choose a destination for the copy from another document" }
+        guard let editing else { return "Open a document first" }
+        return editing.originalPasteUnavailable
+    }
+
+    var canRestoreCopiedSelection: Bool {
+        if let shared = application.clipboard, clipboardID != shared.id { return false }
+        return editing?.canRestoreCopiedSelection == true
+    }
+
+    func adoptClipboard() {
+        guard let editing, let shared = application.clipboard, clipboardID != shared.id else { return }
+        editing.retainClipboard(shared.value)
+        editing.clipboardAnchor = shared.anchor
+        clipboardID = shared.id
+    }
+
+    func confirmClose(replacing: Bool = false) async -> Bool {
         guard !closing, !exit.busy, !Task.isCancelled else { return false }
         if isJigsawWorkspace { return true }
         guard let editing else { return true }
@@ -1502,8 +1544,11 @@ struct TerrainRequestGate {
         guard state.isDirty || editing.objectModel.drafts.isDirty || editing.isNewStructure || players.hasUnsavedChanges else { return true }
         releaseInput()
         let alert = NSAlert()
-        alert.messageText = "Save changes before closing?"
-        alert.informativeText = "Save writes your edits. Don't Save discards unsaved changes."
+        alert.messageText = replacing ? "Save changes to \(title) before replacing it?" : "Save changes before closing?"
+        alert.informativeText =
+            replacing
+            ? "This replaces the Isolate document. Save writes its edits; Don't Save replaces it without writing. Your source document stays open."
+            : "Save writes your edits. Don't Save discards unsaved changes."
         alert.addButton(withTitle: "Save")
         alert.addButton(withTitle: "Don't Save")
         alert.addButton(withTitle: "Cancel")
@@ -1529,9 +1574,15 @@ struct TerrainRequestGate {
             do {
                 guard players.revision == playerRevision, !players.busy else { throw WorldError.invalid("Player data changed while the confirmation was open") }
                 guard editing.objectModel.drafts.revision == nbtRevision else { throw WorldError.invalid("NBT drafts changed while the confirmation was open") }
-                try await editing.document.discardUnsavedChanges(expectedRevision: state.revision)
-                try players.discardChanges(expectedRevision: playerRevision)
-                editing.objectModel.drafts.discard()
+                if replacing {
+                    guard await editing.document.revision == state.revision else {
+                        throw WorldError.invalid("The Isolate changed while the confirmation was open")
+                    }
+                } else {
+                    try await editing.document.discardUnsavedChanges(expectedRevision: state.revision)
+                    try players.discardChanges(expectedRevision: playerRevision)
+                    editing.objectModel.drafts.discard()
+                }
                 return ticket == generation && !closing && !exit.busy
             } catch is CancellationError {
                 return false

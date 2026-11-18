@@ -117,6 +117,7 @@ import XCTest
             return nil
         }
         session.entityDrag.begin(ray, editing: editing, session: session)
+        session.entityDrag.move(ray)
         await fulfillment(of: [began], timeout: 3)
         session.clearSelection()
         await gate.release()

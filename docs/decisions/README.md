@@ -609,7 +609,7 @@
 | 0613 | [Одна цель Select для единичной и массовой правки сущностей](0613-one-selection-scope-for-entity-editing.md) | направление принято; аудит маршрутов и реализация открыты. |
 | 0614 | [Компактный Replace, понятные условия и устойчивые hints](0614-compact-replace-and-reliable-control-hints.md) | Replace и условия проверены; причина физического hover остаётся открытой. |
 | 0615 | [Один материал и законченные действия над выделением](0615-simple-materials-and-complete-selection-actions.md) | принято; один материал и Extend layer проверены 18.11.2026. |
-| 0616 | [Простой перенос выделения в Isolate](0616-lightweight-selection-copy-to-isolate.md) | целевой маршрут уточнён; причины пустой комнаты и отказы открыты. |
+| 0616 | [Простой перенос выделения в Isolate](0616-lightweight-selection-copy-to-isolate.md) | перенос и общий clipboard проверены Debug ASan; живые диалоги не проверены. |
 | 0617 | [Выбор без побочного движения и имя над головой](0617-passive-selection-and-head-anchored-names.md) | поведение уточнено; причины вздрагивания и отрыва подписи открыты. |
 | 0618 | [Отменяемая сборка Preview и проверка цены локального ремешинга](0618-cancellable-preview-assembly-and-bounded-audit.md) | принято; 33 целевые Debug-проверки и 15 соседних проверок передачи Preview. Общий R7/S4 остаётся открытым. |
 | 0619 | [Принадлежность правки фактически показанному кадру](0619-edit-content-in-presented-frame-diagnostics.md) | диагностика и Release/offscreen проверены; live заблокирован экраном, полная энергия и давление памяти открыты. |

@@ -13,6 +13,7 @@ extension EditingSession {
             statusModel.fileMessage = restriction
             return
         }
+        clipboardWillCopy?()
         let ticket = clipboardTicket
         let origin = clipboardOrigin
         let anchor = clipboardAnchor
@@ -29,6 +30,7 @@ extension EditingSession {
             self.retainClipboard(upgraded.value, origin: origin)
             self.clipboardAnchor = anchor
             self.pasteOptions = options
+            self.clipboardCopied?(upgraded.value)
             self.statusModel.fileMessage = "Clipboard upgraded to Java \(MinecraftTarget.name)"
         }
     }
@@ -56,6 +58,7 @@ extension EditingSession {
     }
 
     package func loadFragment(_ item: FragmentItem) {
+        clipboardWillCopy?()
         let ticket = clipboardTicket
         fileAction("Loading fragment…", kind: .preparation) {
             let record = try await self.files.runCancellable { check in
@@ -68,6 +71,7 @@ extension EditingSession {
             }
             self.retainClipboard(record.clipboard)
             self.clipboardAnchor = record.anchor
+            self.clipboardCopied?(record.clipboard)
             self.statusModel.fileMessage = "Fragment loaded; select its anchor destination, then Paste"
         }
     }

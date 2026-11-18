@@ -31,6 +31,12 @@ import Voxel
 
     init(parentPresenter: @escaping ParentPresenter) { presenter = parentPresenter }
 
+    func child() -> WindowDialogs {
+        let result = presenter.map { WindowDialogs(parentPresenter: $0) } ?? WindowDialogs()
+        result.window = window
+        return result
+    }
+
     static func waitForDismissedSheets(in windows: [NSWindow], timeout: Duration = .seconds(3)) async throws -> Bool {
         try Task.checkCancellation()
         guard windows.contains(where: { $0.attachedSheet != nil }) else { return true }

@@ -31,7 +31,7 @@ struct ClipboardPanel: View {
                     IconActionButton(
                         "doc.on.clipboard", title: "Paste · ⌘V",
                         detail: "Place an independent clipboard copy with a cursor preview. Apply accepts it; Undo reverses placement.",
-                        enabled: editing.clipboard != nil
+                        enabled: session.availableClipboard != nil
                     ) { session.pasteClipboard() }
                     IconActionButton(
                         "square.and.arrow.down", title: "Import structure",
@@ -47,11 +47,11 @@ struct ClipboardPanel: View {
                             "selection.pin.in.out", title: "Restore selection",
                             detail: "Select the original copied area again. This does not paste or change blocks."
                         ) { session.restoreCopiedSelection() }
-                        .disabled(!editing.canRestoreCopiedSelection)
+                        .disabled(!session.canRestoreCopiedSelection)
                         IconActionButton(
                             "doc.on.clipboard", title: "Paste at original position",
                             detail: "Preview a complete clipboard copy at its original lower corner. Apply accepts it; the original contents stay unchanged.",
-                            disabledReason: editing.originalPasteUnavailable
+                            disabledReason: session.originalClipboardPasteUnavailable
                         ) { session.pasteClipboard(atOriginalPosition: true) }
                         if clipboard.dataVersion < MinecraftTarget.dataVersion {
                             let restriction = JavaTranslation.upgradeRestriction(clipboard)
