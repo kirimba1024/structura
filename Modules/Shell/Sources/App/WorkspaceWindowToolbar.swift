@@ -277,6 +277,7 @@ final class WorkspaceToolbarAnchor: NSView {
                     let host = hosted(palette.control(part).padding(.vertical, Appearance.grid / 2))
                     host.heightAnchor.constraint(equalToConstant: Appearance.controlHeight + Appearance.grid).isActive = true
                     item.view = host
+                    item.isBordered = false
                     item.visibilityPriority = part == .editing ? .high : .standard
                     hosts[part] = host
                     items[part] = item

@@ -1,6 +1,7 @@
 # Shell
 
 AppSession/DocumentSession, окно, ввод, меню, связывание возможностей. Тяжёлые операции остаются у владельцев.
+WorkspaceWindowToolbar отключает общую подложку custom items через isBordered; отдельные контролы и системный overflow сохраняются.
 MetalViewport передаёт кадру generation и наличие подготовленной команды именно разрешённого Preview; History и временный trackpad-поворот не наследуют метки другой правки.
 EditorHistoryContext проверяет готовность ввода без записи UI; нативный мост оставляет Undo текста полю. EditorCommand владеет разрешением и причиной отказа; меню, кнопки и клавиши идут через DocumentSession.
 EditorSaveFeedback вычисляет несохранённое, прогресс и предупреждение для текущего saveOwner; Preview не становится dirty документа, а Save player не получает состояние записи мира.

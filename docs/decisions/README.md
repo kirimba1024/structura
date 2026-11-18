@@ -602,7 +602,7 @@
 | 0605 | [Каталог Paint перед изменяемыми параметрами](0605-paint-catalog-before-variable-controls.md) | — |
 | 0606 | [Назначение чисел и ограничения владельца](0606-numeric-purpose-and-owned-property-ranges.md) | принято; 24 Debug-сценария. |
 | 0607 | [Отмена масок Preview и повторный показ положения](0607-cancellable-preview-masks-and-placement-reuse.md) | принято; 37 Debug-сценариев, общий аудит продолжается. |
-| 0609 | [Главный экран, общий toolbar и непрерывный Paint](0609-home-toolbar-and-paint-default.md) | старт, исходный Place и первый меш исправлены; toolbar и остальные вспышки открыты. |
+| 0609 | [Главный экран, общий toolbar и непрерывный Paint](0609-home-toolbar-and-paint-default.md) | старт, исходный Place, toolbar и первый меш проверены offscreen; остальные вспышки открыты. |
 | 0610 | [History содержит принятые правки документа](0610-history-records-document-changes.md) | реализовано; целевые Debug и 54/54 ASan пройдены. |
 | 0611 | [Точная цель Wiki и одна оболочка справки](0611-resource-centered-wiki-and-single-reference-shell.md) | направление принято; общий аудит и реализация открыты. |
 | 0612 | [Единое Info показывает выбранный экземпляр и его анализ](0612-selection-information-is-world-instance-data.md) | направление принято; аудит потребителей и реализация открыты. |

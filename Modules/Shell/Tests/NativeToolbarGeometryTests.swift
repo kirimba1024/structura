@@ -11,7 +11,7 @@ import XCTest
 @testable import Shell
 
 @MainActor final class NativeToolbarGeometryTests: XCTestCase {
-    func testSaveAndApplyModeKeepTheirNativePositionsWhenAcceptanceAndProgressChange() async throws {
+    func testSaveAndApplyModeKeepTheirPositionsWithinTheNativeGroupWhenAcceptanceAndProgressChange() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -39,7 +39,8 @@ import XCTest
             let save = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Save structure") == true })
             let mode = try XCTUnwrap(
                 hints.first { $0.accessibilityHelp()?.hasPrefix(editing.brushModel.applyImmediately ? "Apply immediately\n" : "Preview\n") == true })
-            let rectangles = [mode, save].map { $0.convert($0.bounds, to: frame) }
+            let group = try XCTUnwrap(controller.toolbar.items.first { $0.itemIdentifier.rawValue == "editing" }?.view)
+            let rectangles = [mode, save].map { $0.convert($0.bounds, to: group) }
             if let before { XCTAssertEqual(rectangles, before) } else { before = rectangles }
             XCTAssertTrue([mode, save].allSatisfy { $0.visibleRect.height >= Appearance.controlHeight - 0.5 })
         }
@@ -71,7 +72,6 @@ import XCTest
             let window = NSWindow(
                 contentRect: CGRect(x: 0, y: 0, width: 1440, height: 320), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: true)
             window.isReleasedWhenClosed = false
-            window.appearance = NSAppearance(named: .darkAqua)
             window.title = session.title
             let host = NSHostingView(rootView: Color.clear)
             window.contentView = host
@@ -83,25 +83,28 @@ import XCTest
                 window.close()
             }
             let frame = try XCTUnwrap(window.contentView?.superview)
-            for width in [1040.0, 1440] {
-                window.setContentSize(CGSize(width: width, height: 320))
-                for immediate in [true, false] {
-                    editing.setApplyImmediately(immediate)
-                    for saving in [false, true] {
-                        editing.statusModel.saveProgress =
-                            saving ? LoadingProgress(name: "Save", step: LoadingStep(title: "Writing chunks", completed: 50, total: 100)) : nil
-                        controller.refresh()
-                        await waitForLayout(frame)
-                        records.append(try inspect(window, scene: host, kind: kind, width: width, immediate: immediate, saving: saving))
-                        if kind == "world", width == 1440, !immediate, !saving { try capture(frame) }
+            for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+                window.appearance = NSAppearance(named: appearance)
+                for width in [1040.0, 1440] {
+                    window.setContentSize(CGSize(width: width, height: 320))
+                    for immediate in [true, false] {
+                        editing.setApplyImmediately(immediate)
+                        for saving in [false, true] {
+                            editing.statusModel.saveProgress =
+                                saving ? LoadingProgress(name: "Save", step: LoadingStep(title: "Writing chunks", completed: 50, total: 100)) : nil
+                            controller.refresh()
+                            await waitForLayout(frame)
+                            records.append(try inspect(window, scene: host, kind: kind, width: width, immediate: immediate, saving: saving))
+                            if kind == "world", width == 1440, !immediate, !saving { try capture(frame, appearance: appearance) }
+                        }
                     }
                 }
             }
             editing.statusModel.saveProgress = nil
             await fixture.session.shutdown()
         }
-        XCTAssertEqual(records.count, 32)
-        if let directory = ProcessInfo.processInfo.environment["STRUCTURA_TOOLBAR_CAPTURE"] {
+        XCTAssertEqual(records.count, 64)
+        if let directory = captureDirectory {
             try JSONSerialization.data(withJSONObject: records, options: [.sortedKeys]).write(
                 to: URL(fileURLWithPath: directory).appendingPathComponent("geometry.json"))
         }
@@ -144,19 +147,33 @@ import XCTest
         }
         let centers = visible.map { $0.convert($0.bounds, to: frame).midY }
         XCTAssertLessThanOrEqual((centers.max() ?? 0) - (centers.min() ?? 0), 1)
-        return ["kind": kind, "width": width, "immediate": immediate, "saving": saving, "cells": cells, "visible_items": toolbar.visibleItems?.count ?? 0]
+        return [
+            "kind": kind, "width": width, "immediate": immediate, "saving": saving, "appearance": window.effectiveAppearance.name.rawValue,
+            "backing_scale": window.backingScaleFactor, "cells": cells, "visible_items": toolbar.visibleItems?.count ?? 0,
+        ]
     }
 
     private func targets(_ view: NSView) -> [HoverHintTarget] {
         (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(targets)
     }
 
-    private func capture(_ view: NSView) throws {
-        guard let directory = ProcessInfo.processInfo.environment["STRUCTURA_TOOLBAR_CAPTURE"] else { return }
+    private var captureDirectory: String? {
+        ProcessInfo.processInfo.environment["STRUCTURA_TOOLBAR_CAPTURE"] ?? ProcessInfo.processInfo.environment["TEST_RUNNER_STRUCTURA_TOOLBAR_CAPTURE"]
+    }
+
+    private func capture(_ view: NSView, appearance: NSAppearance.Name) throws {
+        guard let directory = captureDirectory else { return }
         let rect = NSRect(x: view.bounds.minX, y: view.bounds.maxY - 64, width: view.bounds.width, height: 64)
-        let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: rect))
-        view.cacheDisplay(in: rect, to: bitmap)
-        try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
-            to: URL(fileURLWithPath: directory).appendingPathComponent("header.png"))
+        for scale in [1, 2] {
+            let bitmap = try XCTUnwrap(
+                NSBitmapImageRep(
+                    bitmapDataPlanes: nil, pixelsWide: Int(rect.width) * scale, pixelsHigh: Int(rect.height) * scale,
+                    bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                    colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+            bitmap.size = rect.size
+            view.cacheDisplay(in: rect, to: bitmap)
+            try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                to: URL(fileURLWithPath: directory).appendingPathComponent("header-\(appearance.rawValue)-\(scale)x.png"))
+        }
     }
 }
