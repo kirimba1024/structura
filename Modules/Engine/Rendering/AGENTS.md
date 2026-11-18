@@ -13,6 +13,7 @@ RenderMaterialStore держит слабые ссылки на неизменя
 Модель готовится через prepareModel и передаётся явно в drawModel; renderer не хранит текущую модель или её ревизию. Тесты используют тот же путь.
 До установки мешей нужной ревизии принятые копии сохраняют ограниченный набор границ; новые команды не накапливают прежние GPU-тела. Принятое тело ждёт также первый меш видимой колонки из affected/remeshColumns; наличие прежней geometry не определяет зависимости. History скрывает текущие отметки.
 GeometryPass и BlendSource именуют проходы и источники прозрачности внутри renderer. При равной глубине/адресе сохраняется прежний ранг rawValue; reuse сортировки разрешён только terrain.
+Подготовка BlendOrder проверяет отмену также внутри сортировки вторичных ключей. Upload Preview проверяет её между буферами и в расчёте bounds, не продолжая новые выделения после отмены.
 cameraFrame получает готовый DrawableFrame по borrowing и возвращает uniform-значение; проекция, Clip/Isolate и volume section не меняют Metal-состояние.
 sceneCamera/prepareSceneGeometry готовят камеру, видимость и позы; scenePass/bindSceneEncoder сохраняют общий pass и viewport до и после объёмов. Маска сущностей применяется до чтения geometry.
 drawWeather кодирует погоду, drawVolumeOverlay возвращает продолжение encoder, encodeCapture добавляет blit. draw резервирует слот и вызывает encoded; submitFrame связывает present/completion, completed возвращает слот после GPU.

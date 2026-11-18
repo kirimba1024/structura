@@ -57,14 +57,15 @@ package struct EntityPreview: Sendable {
             var geometry = try build(before: entity, after: after.isEmpty ? entity : after[index], materials: materials, check: check).geometry
             if after.isEmpty {
                 geometry = PreviewGeometry(
-                    vertices: geometry.vertices.map {
-                        var texture = $0.texture
+                    vertices: try geometry.vertices.enumerated().map { index, vertex in
+                        if index & 4095 == 0 { try check() }
+                        var texture = vertex.texture
                         texture.w = Float(UInt32(texture.w) & ~RenderPreviewModeMask | RenderPreviewRemoved)
-                        return PreviewVertex(position: $0.position, texture: texture, color: $0.color)
+                        return PreviewVertex(position: vertex.position, texture: texture, color: vertex.color)
                     }, origin: geometry.origin, changedCells: 1, replacedEntities: geometry.replacedEntities, motions: geometry.motions)
             }
-            try builder.append(geometry)
+            try builder.append(geometry, check: check)
         }
-        return builder.geometry
+        return try builder.geometry(check: check)
     }
 }

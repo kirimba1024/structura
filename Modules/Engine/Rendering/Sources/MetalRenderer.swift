@@ -1012,16 +1012,28 @@ package actor MetalRenderer: TerrainDestination {
         guard let maskBuffer = mask.slots.withUnsafeBytes(allocateGeometryBuffer) else {
             throw WorldError.invalid("Metal preview mask allocation failed")
         }
-        var result = try RenderPreview(
-            geometry: geometryBuffer(vertices), overlays: geometryBuffer(overlays), origin: geometry.origin, entities: geometry.replacedEntities,
+        try check()
+        let body = try geometryBuffer(vertices)
+        try check()
+        let overlay = try geometryBuffer(overlays)
+        try check()
+        var result = RenderPreview(
+            geometry: body, overlays: overlay, origin: geometry.origin, entities: geometry.replacedEntities,
             maskedColumns: Set(geometry.replacedBlocks.map(\.column)).union(geometry.sourceMask?.blocks.map(\.column) ?? []),
             mask: (maskBuffer, UInt32(mask.slots.count), mask.origin), effects: geometry.effects, remeshColumns: geometry.remeshColumns,
             sourceMaskOrigin: mask.sourceOrigin, sourceMaskedColumns: Set(geometry.sourceMask?.blocks.map(\.column) ?? []))
+        try check()
         result.translucent = try geometryBuffer(blended)
+        try check()
         result.motions = try EntityMotionBuffers.prepare(geometry.motions, slots: RenderingResources.frameSlots, device: device)
-        result.bounds = [geometry.replacedBlocks, geometry.sourceMask?.blocks ?? []].compactMap { points in
+        result.bounds = try [geometry.replacedBlocks, geometry.sourceMask?.blocks ?? []].compactMap { points in
             guard let first = points.first else { return nil }
-            return points.dropFirst().reduce(BlockSelection(first, first)) { $0.union(BlockSelection($1, $1)) }
+            var visited = 0
+            return try points.dropFirst().reduce(BlockSelection(first, first)) {
+                if visited & 4095 == 0 { try check() }
+                visited += 1
+                return $0.union(BlockSelection($1, $1))
+            }
         }
         if let translucent = result.translucent {
             result.blendOrder = try BlendOrder.preview(

@@ -169,7 +169,8 @@ extension EditingSession {
                 let geometry = try await previewPool.runCancellable { check in
                     var geometry = try EditPreview.geometry(groups, before: prepared.before, after: prepared.after, materials: materials, check: check)
                     geometry.remeshColumns = prepared.edit.remeshColumns
-                    return proposal.showsRemovals ? geometry : geometry.destinationOnly
+                    if proposal.showsRemovals { return geometry }
+                    return try geometry.destinationOnly(check: check)
                 }
                 let inspection = try await previewPool.runCancellable { check -> BlockClipboard? in
                     guard proposal.displayedEntity == nil, proposal.extent.volume <= SelectionModel.cellLimit,

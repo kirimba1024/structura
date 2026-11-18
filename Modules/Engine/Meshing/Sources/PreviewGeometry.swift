@@ -35,9 +35,15 @@ package struct PreviewGeometry: Sendable {
     package var remeshColumns: Set<ColumnAddress> = []
     package var sourceMask: SourceMask?
     package var motions: [EntityPartMotion] = []
-    package var destinationOnly: Self {
+    package func destinationOnly(check: @Sendable () throws -> Void = {}) throws -> Self {
+        try check()
+        var displayed: [PreviewVertex] = []
+        for (index, vertex) in vertices.enumerated() {
+            if index & 4095 == 0 { try check() }
+            if RenderPreviewMode(UInt32(vertex.texture.w)) != RenderPreviewRemoved { displayed.append(vertex) }
+        }
         var result = Self(
-            vertices: vertices.filter { RenderPreviewMode(UInt32($0.texture.w)) != RenderPreviewRemoved }, origin: origin, changedCells: changedCells,
+            vertices: displayed, origin: origin, changedCells: changedCells,
             replacedBlocks: replacedBlocks, replacedEntities: replacedEntities, effects: effects, remeshColumns: remeshColumns)
         result.sourceMask = sourceMask
         result.motions = motions
@@ -61,7 +67,8 @@ package struct PreviewGeometry: Sendable {
         guard value.indices.count <= faceLimit else { throw WorldError.invalid("Large rotation preview: bounds only above 131,072 cells") }
         let empty = BlockClipboard(
             dataVersion: value.dataVersion, size: value.size, palette: [.air], indices: [UInt32](repeating: 0, count: value.indices.count), objects: [])
-        var geometry = try build(before: empty, after: value, origin: origin, materials: materials, repairNeighbors: false, check: check).destinationOnly
+        var geometry = try build(before: empty, after: value, origin: origin, materials: materials, repairNeighbors: false, check: check)
+            .destinationOnly(check: check)
         if let source, let sourceOrigin {
             for index in source.indices.indices {
                 if index & 4095 == 0 { try check() }
@@ -89,7 +96,8 @@ package struct PreviewGeometry: Sendable {
 
         package init(origin: BlockPosition) { self.origin = origin }
 
-        package mutating func append(_ part: PreviewGeometry) throws {
+        package mutating func append(_ part: PreviewGeometry, check: @Sendable () throws -> Void = {}) throws {
+            try check()
             guard part.vertices.count % Int(RenderPreviewVertexCount) == 0 else { throw WorldError.invalid("Invalid preview faces") }
             let offset = SIMD3<Float>(part.origin.vector - origin.vector)
             guard motions.count + part.motions.count <= Int(RenderMotionLimit) else { throw WorldError.invalid("Preview exceeds its display transform budget") }
@@ -98,13 +106,14 @@ package struct PreviewGeometry: Sendable {
                 throw WorldError.invalid("Detailed preview exceeds 131,072 faces; bounds are shown")
             }
             motions += part.motions.map { $0.translated(offset) }
-            vertices += part.vertices.map {
-                var texture = $0.texture
+            for (index, vertex) in part.vertices.enumerated() {
+                if index & 4095 == 0 { try check() }
+                var texture = vertex.texture
                 let reference = UInt32(texture.w)
                 let motion = RenderPreviewMotion(reference)
                 texture.w = Float(
                     RenderPackPreviewReference(RenderPreviewMetadata(reference), motion == 0 ? 0 : firstMotion + motion, RenderPreviewLightSample(reference)))
-                return PreviewVertex(position: $0.position + SIMD4(offset, 0), texture: texture, color: $0.color)
+                vertices.append(PreviewVertex(position: vertex.position + SIMD4(offset, 0), texture: texture, color: vertex.color))
             }
             replacedBlocks += part.replacedBlocks
             replacedBlocks += part.sourceMask?.blocks ?? []
@@ -114,10 +123,23 @@ package struct PreviewGeometry: Sendable {
             remeshColumns.formUnion(part.remeshColumns)
         }
 
-        package var geometry: PreviewGeometry {
-            PreviewGeometry(
+        package func geometry(check: @Sendable () throws -> Void = {}) throws -> PreviewGeometry {
+            try check()
+            var cells = Set<BlockPosition>()
+            cells.reserveCapacity(replacedBlocks.count)
+            for (index, point) in replacedBlocks.enumerated() {
+                if index & 4095 == 0 { try check() }
+                cells.insert(point)
+            }
+            var comparisons = 0
+            let sorted = try cells.sorted {
+                if comparisons & 4095 == 0 { try check() }
+                comparisons += 1
+                return ($0.x, $0.y, $0.z) < ($1.x, $1.y, $1.z)
+            }
+            return PreviewGeometry(
                 vertices: vertices, origin: origin, changedCells: changedCells,
-                replacedBlocks: Set(replacedBlocks).sorted { ($0.x, $0.y, $0.z) < ($1.x, $1.y, $1.z) }, replacedEntities: replacedEntities, effects: effects,
+                replacedBlocks: sorted, replacedEntities: replacedEntities, effects: effects,
                 remeshColumns: remeshColumns, motions: motions)
         }
     }
@@ -195,9 +217,9 @@ package struct PreviewGeometry: Sendable {
         let geometry = Self(vertices: vertices, origin: origin, changedCells: count, replacedBlocks: replaced, effects: effects, motions: motions)
         guard repairNeighbors, let context, !replaced.isEmpty else { return geometry }
         var builder = Builder(origin: origin)
-        try builder.append(geometry)
-        try builder.append(PreviewBlocks.build(changed: replaced, columns: context, origin: origin, materials: materials, check: check))
-        return builder.geometry
+        try builder.append(geometry, check: check)
+        try builder.append(PreviewBlocks.build(changed: replaced, columns: context, origin: origin, materials: materials, check: check), check: check)
+        return try builder.geometry(check: check)
     }
     package init(
         vertices: [PreviewVertex], origin: BlockPosition, changedCells: Int, replacedBlocks: [BlockPosition] = [], replacedEntities: Set<Data> = [],

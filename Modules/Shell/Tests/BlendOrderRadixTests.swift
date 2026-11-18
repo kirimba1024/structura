@@ -1,12 +1,64 @@
+import Concurrency
 import Meshing
 import Metal
 import RenderStyle
+import Synchronization
 import WorldModel
 import XCTest
 
 @testable import Rendering
 
 @MainActor final class BlendOrderRadixTests: XCTestCase {
+    func testCancellingPreparationDuringSecondarySortReleasesTheWorker() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let count = 65_536
+        let pool = WorkPool(name: "Transparency preparation cancellation", count: 1)
+        let entered = expectation(description: "Secondary order sorting entered")
+        let stopped = expectation(description: "Secondary sort worker released")
+        let release = DispatchSemaphore(value: 0)
+        let calls = Mutex(0)
+        defer { release.signal() }
+        let task = Task {
+            try await pool.runCancellable { check in
+                defer { stopped.fulfill() }
+                let geometry = try XCTUnwrap(device.makeBuffer(length: count * 4, options: .storageModeShared))
+                let words = geometry.contents().assumingMemoryBound(to: UInt32.self)
+                let centers = (0..<count).map { index -> SIMD4<Float> in
+                    words[index] = UInt32(index)
+                    let value = index * 4051 % count
+                    return .init(Float(value % 257), Float(value / 257 % 17), Float(value / 4369), 0)
+                }
+                defer {
+                    withExtendedLifetime(geometry) {
+                        XCTAssertTrue((0..<count).allSatisfy { words[$0] == UInt32($0) })
+                    }
+                }
+                return try BlendOrder.prepare(
+                    centers: centers, sources: (0..<count).map(UInt32.init), geometry: geometry, stride: 4, slots: 3, device: device
+                ) {
+                    if calls.withLock({
+                        $0 += 1
+                        return $0 == 64
+                    }) {
+                        entered.fulfill()
+                        release.wait()
+                    }
+                    try check()
+                }
+            }
+        }
+        await fulfillment(of: [entered], timeout: 3)
+        task.cancel()
+        release.signal()
+        do {
+            _ = try await task.value
+            XCTFail("Cancelled transparency preparation returned an order")
+        } catch is CancellationError {}
+        await fulfillment(of: [stopped], timeout: 3)
+        let next = try await pool.run { 42 }
+        XCTAssertEqual(next, 42)
+    }
+
     func testLargeOrderMatchesComparisonForTiesHurtVisibilityMotionAndRotation() throws {
         for count in [256, 32_768] { try verifyOrder(count: count) }
     }

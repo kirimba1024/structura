@@ -74,7 +74,7 @@ package enum EditPreview {
             try builder.append(
                 PreviewGeometry.build(
                     before: before, after: after, origin: group.bounds.lower, materials: materials,
-                    context: prepared, repairNeighbors: false, check: check))
+                    context: prepared, repairNeighbors: false, check: check), check: check)
         }
         var changed = Set(builder.replacedBlocks)
         for (address, column) in prepared {
@@ -96,9 +96,10 @@ package enum EditPreview {
             }
         }
         if !changed.isEmpty {
-            try builder.append(PreviewBlocks.build(changed: Array(changed), columns: prepared, origin: origin, materials: materials, check: check))
+            try builder.append(
+                PreviewBlocks.build(changed: Array(changed), columns: prepared, origin: origin, materials: materials, check: check), check: check)
         }
-        var geometry = builder.geometry
+        var geometry = try builder.geometry(check: check)
         for address in addresses {
             try check()
             let old = columns[address]?.entities.map { EntityTree.renderNode($0.data) } ?? []

@@ -70,11 +70,17 @@ struct BlendOrder: @unchecked Sendable {
         }
         let words = geometry.contents().assumingMemoryBound(to: UInt32.self)
         let width = stride / 4
-        let stableOrder =
-            sources.count >= radixThreshold
-            ? sources.indices.map(UInt32.init).sorted {
-                precedes(Int($0), Int($1), centers: centers, sources: sources, words: words, width: width, hurt: nil)
-            } : []
+        let stableOrder: [UInt32]
+        if sources.count >= radixThreshold {
+            var comparisons = 0
+            stableOrder = try sources.indices.map(UInt32.init).sorted {
+                if comparisons & 4095 == 0 { try check() }
+                comparisons += 1
+                return precedes(Int($0), Int($1), centers: centers, sources: sources, words: words, width: width, hurt: nil)
+            }
+        } else {
+            stableOrder = []
+        }
         try check()
         return Self(
             centers: centers, sources: sources, geometry: geometry, stride: stride, buffers: buffers, motionCount: animated ? motions.count : 0,

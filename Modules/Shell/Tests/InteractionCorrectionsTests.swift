@@ -218,6 +218,25 @@ import simd
         let point = BlockPosition(x: 15, y: 1, z: 1)
         let value = BlockClipboard(dataVersion: 3955, size: SIMD3(32, 4, 4), palette: [stone], indices: Array(repeating: 0, count: 512), objects: [])
         let columns = try ClipboardColumns.build(value, at: .zero)
+        func faceCells(_ points: [SIMD3<Float>], texture: Float) -> [[Int]] {
+            let lower = points.reduce(points[0], min)
+            let upper = points.reduce(points[0], max)
+            let normal = simd_normalize(simd_cross(points[1] - points[0], points[2] - points[0]))
+            let axis = (0..<3).max { abs(normal[$0]) < abs(normal[$1]) }!
+            XCTAssertEqual(abs(normal[axis]), 1)
+            XCTAssertTrue(points.allSatisfy { point in (0..<3).allSatisfy { point[$0].rounded() == point[$0] } })
+            let tangents = (0..<3).filter { $0 != axis }
+            var result: [[Int]] = []
+            for v in Int(lower[tangents[1]])..<Int(upper[tangents[1]]) {
+                for u in Int(lower[tangents[0]])..<Int(upper[tangents[0]]) {
+                    var center = lower
+                    center[tangents[0]] = Float(u) + 0.5
+                    center[tangents[1]] = Float(v) + 0.5
+                    result.append([Int(center.x * 2), Int(center.y * 2), Int(center.z * 2), axis * 2 + (normal[axis] > 0 ? 1 : 0), Int(texture)])
+                }
+            }
+            return result
+        }
         for state in [
             BlockState(name: "minecraft:black_glazed_terracotta", properties: [:]), .air, BlockState(name: "minecraft:cave_air", properties: [:]),
             BlockState(name: "minecraft:void_air", properties: [:]),
@@ -229,7 +248,7 @@ import simd
             }
             let prepared = try await document.prepareEdit([edit], label: "Reference", context: Set(columns.keys))
             let cells = Set(geometry.replacedBlocks)
-            var expected: [[Float]] = []
+            var expected: [[Int]: Int] = [:]
             for column in prepared.after.values {
                 let neighbors = Dictionary(uniqueKeysWithValues: column.address.neighbors.compactMap { a in prepared.after[a].map { (a, $0) } })
                 let packet = TerrainMesher.build(column, neighbors: neighbors, materials: materials, merge: false)
@@ -240,30 +259,30 @@ import simd
                     let offset = SIMD3<Float>(
                         Float(column.address.x * 16 - geometry.origin.x), Float(-geometry.origin.y), Float(column.address.z * 16 - geometry.origin.z))
                     let face = try SurfaceMesh.unpack(quad, offset: offset, models: [])
-                    expected += [0, 1, 2, 0, 2, 3].map { [face.points[$0].x, face.points[$0].y, face.points[$0].z, Float(face.texture)] }
+                    for cell in faceCells(Array(face.points), texture: Float(face.texture)) { expected[cell, default: 0] += 1 }
                 }
             }
-            let vertices = geometry.destinationOnly.vertices
+            let vertices = try geometry.destinationOnly().vertices
             let future = RenderBlock(state: state, materials: materials)
-            var actual: [[Float]] = []
+            var actual: [[Int]: Int] = [:]
             var hidden = 0
             for index in stride(from: 0, to: vertices.count, by: 6) {
                 let face = Array(vertices[index..<index + 6])
                 let points = face.map { SIMD3($0.position.x, $0.position.y, $0.position.z) }
-                let lower = points.reduce(points[0], min)
-                let upper = points.reduce(points[0], max)
                 let normal = simd_normalize(simd_cross(points[1] - points[0], points[2] - points[0]))
-                let sample = (lower + upper) / 2 + SIMD3<Float>(Float(geometry.origin.x), Float(geometry.origin.y), Float(geometry.origin.z)) + normal * 0.01
-                let outside = BlockPosition(x: Int(floor(sample.x)), y: Int(floor(sample.y)), z: Int(floor(sample.z)))
-                if outside == point, Int(face[0].texture.w) % 4 == 2, future.kind == .opaque, future.occlusion.allSatisfy({ $0 == .full }) {
-                    hidden += face.count
-                    continue
+                for cell in faceCells(points, texture: face[0].texture.z) {
+                    let center = SIMD3<Float>(Float(cell[0]) / 2, Float(cell[1]) / 2, Float(cell[2]) / 2)
+                    let sample = center + SIMD3<Float>(geometry.origin.vector) + normal * 0.01
+                    let outside = BlockPosition(x: Int(floor(sample.x)), y: Int(floor(sample.y)), z: Int(floor(sample.z)))
+                    if outside == point, Int(face[0].texture.w) % 4 == 2, future.kind == .opaque, future.occlusion.allSatisfy({ $0 == .full }) {
+                        hidden += 6
+                        continue
+                    }
+                    actual[cell, default: 0] += 1
                 }
-                actual += face.map { [$0.position.x, $0.position.y, $0.position.z, $0.texture.z] }
             }
             XCTAssertLessThanOrEqual(hidden, 36, state.name)
-            XCTAssertEqual(actual.count, expected.count, state.name)
-            XCTAssertEqual(Set(actual), Set(expected), state.name)
+            XCTAssertEqual(actual, expected, state.name)
             XCTAssertTrue(cells.contains { $0.column.x == 1 }, state.name)
         }
     }

@@ -1,0 +1,1407 @@
+{
+  "date": "2026-11-18",
+  "scope": "R7/S4 only: preview cancellation, large bodies and local remesh scaling",
+  "status": "headless-block-passed; R7/S4 remains open",
+  "configuration": "Debug",
+  "verification": {
+    "unique_tests": 48,
+    "skipped_tests": 0,
+    "shared_run_passed": 47,
+    "corrected_oracle_narrow_passed": 1,
+    "changed_sources_between_shared_and_final_narrow": [
+      "Modules/Shell/Tests/LargePreviewAuditTests.swift"
+    ],
+    "repeats": [
+      "Build stopped before tests on weak MTLBuffer reference isolation; weak reference value explicitly declared Sendable under its mutex.",
+      "Shared run: one new surface oracle failed on exact equality; narrow diagnostics found native rotated coordinates differing by less than 1e-7.",
+      "Only the new oracle changed: plane tolerance is 4 Float ULPs scaled by extent; area tolerance 0.01, below one voxel face. Final narrow test passed."
+    ],
+    "runs": [
+      {
+        "command": "test PreviewGeometryWorkTests BlendOrderRadixTests EntityPreviewTests LargePreviewAuditTests LocalRemeshingAuditTests PreviewPlacementReuseTests PreviewHandoffRenderingTests PreviewHandoffBoundsTests InteractionCorrectionsTests",
+        "status": "failed",
+        "pid": 17449,
+        "head": "7ac9835769049b8e8b5f1744ab9049fd4de4c534",
+        "source_sha256": "1f6e3123b8da78d21869f58142e774829fdc1b4767f793efb452fb8d8caf1efd",
+        "sources_unchanged": true,
+        "seconds": 210.548,
+        "run": "build/dev/runs/20261118T071602.483144Z-39cf18",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 17457,
+            "seconds": 142.282,
+            "log": "<PROJECT>/build/dev/runs/20261118T071602.483144Z-39cf18/package-tests.log",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 3,
+              "passedTests": 3,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 18916,
+            "seconds": 67.524,
+            "log": "<PROJECT>/build/dev/runs/20261118T071602.483144Z-39cf18/tests.log",
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 45,
+              "passedTests": 44,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertTrue failed",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 27,
+                  "testIdentifierString": "LargePreviewAuditTests/testLargeBodiesWithTransparencyAndEntitiesKeepTheirFramesAndReleaseTheirHandles()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/LargePreviewAuditTests/testLargeBodiesWithTransparencyAndEntitiesKeepTheirFramesAndReleaseTheirHandles",
+                  "testName": "testLargeBodiesWithTransparencyAndEntitiesKeepTheirFramesAndReleaseTheirHandles()"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "command": "test LargePreviewAuditTests/testLargeBodiesWithTransparencyAndEntitiesKeepTheirFramesAndReleaseTheirHandles",
+        "status": "failed",
+        "pid": 19094,
+        "head": "7ac9835769049b8e8b5f1744ab9049fd4de4c534",
+        "source_sha256": "bcfc4d3ba0658faca638bb844d0c99c2804295059ad6e6dd51f6c2a9ca84c8e4",
+        "sources_unchanged": true,
+        "seconds": 20.774,
+        "run": "build/dev/runs/20261118T072251.039743Z-c17633",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 19103,
+            "seconds": 20.442,
+            "log": "<PROJECT>/build/dev/runs/20261118T072251.039743Z-c17633/tests.log",
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertTrue failed - Dense body has interior triangles: [[SIMD3<Float>(1.9999999, 0.0, -5.9604645e-08), SIMD3<Float>(0.99999994, 0.0, 8.940697e-08), SIMD3<Float>(0.99999994, 1.0, 8.940697e-08)], [SIMD3<Float>(1.9999999, 0.0, -5.9604645e-08), SIMD3<Float>(0.99999994, 1.0, 8.940697e-08), SIMD3<Float>(1.9999999, 1.0, -5.9604645e-08)], [SIMD3<Float>(4.0, 0.0, -5.9604645e-08), SIMD3<Float>(3.0, 0.0, 8.940697e-08), SIMD3<Float>(3.0, 1.0, 8.940697e-08)], [SIMD3<Float>(4.0, 0.0, -5.9604645e-08), SIMD3<Float>(3.0, 1.0, 8.940697e-08), SIMD3<Float>(4.0, 1.0, -5.9604645e-08)], [SIMD3<Float>(6.0, 0.0, -5.9604645e-08), SIMD3<Float>(5.0, 0.0, 8.940697e-08), SIMD3<Float>(5.0, 1.0, 8.940697e-08)], [SIMD3<Float>(6.0, 0.0, -5.9604645e-08), SIMD3<Float>(5.0, 1.0, 8.940697e-08), SIMD3<Float>(6.0, 1.0, -5.9604645e-08)], [SIMD3<Float>(10.0, 0.0, -5.9604645e-08), SIMD3<Float>(9.0, 0.0, 8.940697e-08), SIMD3<Float>(9.0, 1.0, 8.940697e-08)], [SIMD3<Float>(10.0, 0.0, -5.9604645e-08), SIMD3<Float>(9.0, 1.0, 8.940697e-08), SIMD3<Float>(10.0, 1.0, -5.9604645e-08)]]",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "LargePreviewAuditTests/testLargeBodiesWithTransparencyAndEntitiesKeepTheirFramesAndReleaseTheirHandles()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/LargePreviewAuditTests/testLargeBodiesWithTransparencyAndEntitiesKeepTheirFramesAndReleaseTheirHandles",
+                  "testName": "testLargeBodiesWithTransparencyAndEntitiesKeepTheirFramesAndReleaseTheirHandles()"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "command": "test LargePreviewAuditTests/testLargeBodiesWithTransparencyAndEntitiesKeepTheirFramesAndReleaseTheirHandles",
+        "status": "passed",
+        "pid": 19182,
+        "head": "7ac9835769049b8e8b5f1744ab9049fd4de4c534",
+        "source_sha256": "c5f3685174c546b390cb34af91f463346a0df48dc8dc399c74d5535d308a1932",
+        "sources_unchanged": true,
+        "seconds": 15.913,
+        "run": "build/dev/runs/20261118T072407.310961Z-c2b255",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 19192,
+            "seconds": 15.593,
+            "log": "<PROJECT>/build/dev/runs/20261118T072407.310961Z-c2b255/tests.log",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "source_files_sha256": {
+    "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "5f7d63f27ba4d3477d02f3f8d647c96900fe849a8d391676e8678470aa5329d7",
+    "Modules/Engine/Meshing/Sources/EditPreview.swift": "12e1f589987ffb80d6f666c7062e1a3c00f43ea33a12d0e8bf3a363443a5deb5",
+    "Modules/Engine/Meshing/Sources/EntityPreview.swift": "ec7fd5b440e7a9d7180407732e874754071096a381cef333cd21c4cf455056bd",
+    "Modules/Engine/Meshing/Tests/PreviewGeometryWorkTests.swift": "4ee07bd95920a95659507b832aa12f9ef79b84bb82da3e749f97d986fedee06d",
+    "Modules/Engine/Rendering/Sources/BlendOrder.swift": "f7e6668ad30003888380abca0a74dd6a863aa2852d33a39f50482fc78bd12b97",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "b35f4ca96827bea29ce0900bca834f7234b127c490fd1d8de8ab9521975bebc4",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "4187429b67121f22ec8c554c2b04cb6ac5442cc619908cd2f1be1864885aaf84",
+    "Modules/Shell/Tests/BlendOrderRadixTests.swift": "a7775dc70049b9d34faa568689bc305551792ecabe55fad9db70bed9e3192625",
+    "Modules/Shell/Tests/EntityPreviewTests.swift": "c3eec7a88188f50064ec9d887e5b47c3389f173c0abd6783eee839c78d85342f",
+    "Modules/Shell/Tests/InteractionCorrectionsTests.swift": "942e4e2fd26c9ca3230c7fb0950b1ed0f569f4ccf793ac1c24f65b7a337f60d7",
+    "Modules/Shell/Tests/LargePreviewAuditTests.swift": "5099e9f66ba0db914bb9317cf41fdb47475ddfa850b21ffa4cb94940198f865f",
+    "Modules/Shell/Tests/LocalRemeshingAuditTests.swift": "a157f7b04ff8af33babcd6d9b0777423ac68beeabdb4fe525e7406677e131966"
+  },
+  "summary": {
+    "local_operations": 24,
+    "loaded_columns": [
+      21,
+      69
+    ],
+    "meshes_per_edit": [
+      9
+    ],
+    "new_reads_per_edit": [
+      0
+    ],
+    "new_decodes_per_edit": [
+      0
+    ],
+    "large_cycles": 9,
+    "fresh_upload_frame_comparisons": 27,
+    "frame_byte_differences": 0,
+    "live_handles_after_finish": 0,
+    "maximum_live_body_mask_buffers_after_cycle": 0,
+    "kernel_new_peak_rss_bytes": 310673408,
+    "max_sampled_footprint_bytes": 361088032,
+    "memory_scope": "Isolated headless test process including resource loading and two renderers; not a populated application/world peak. A new RSS lifetime maximum occurred within this test interval.",
+    "energy_scope": "Kernel-accounted process CPU energy, no GPU/display/system energy. Body preparation includes clipboard creation; each measured GPU cycle includes two uploads, nine frames and readback/assertions."
+  },
+  "large_preview": {
+    "cases": [
+      {
+        "block_entities": 0,
+        "body_preparation_cpu_energy_joules": 2.387406123,
+        "body_preparation_process_cpu_ms": 297.4299999999994,
+        "body_preparation_wall_ms": 296.80529166944325,
+        "byte_differences_to_fresh_preview": [
+          0,
+          0,
+          0
+        ],
+        "cells": 131072,
+        "cycle": 0,
+        "cycle_cpu_energy_joules": 1.269721604,
+        "cycle_process_cpu_ms": 171.45700000000033,
+        "device_allocated_bytes_after_cycle": 82247680,
+        "device_allocated_bytes_before": 81608704,
+        "device_allocated_bytes_ready": 98516992,
+        "entity_roots": 0,
+        "entity_vertices": 0,
+        "extent": [
+          64,
+          32,
+          64
+        ],
+        "frame_gpu_ms": [
+          0.28899998869746923,
+          0.28970833227504045,
+          0.3169999981764704
+        ],
+        "frame_gpu_summary_ms": {
+          "maximum": 0.3169999981764704,
+          "p50": 0.28970833227504045,
+          "p95": 0.28970833227504045
+        },
+        "frame_wall_ms": [
+          1.3517499901354313,
+          0.6024583271937445,
+          0.594291661400348
+        ],
+        "frame_wall_summary_ms": {
+          "maximum": 1.3517499901354313,
+          "p50": 0.6024583271937445,
+          "p95": 0.6024583271937445
+        },
+        "kind": "dense",
+        "live_body_and_mask_buffers_after_cycle": 0,
+        "live_handles_after_cycle": 0,
+        "memory_after_cycle": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 302661632,
+          "physical_footprint_bytes": 344720416,
+          "rss_bytes": 294289408,
+          "virtual_bytes": 500971749376
+        },
+        "preview_bytes": 8085184,
+        "transparent_vertices": 0,
+        "upload_ms": 68.85170833265875,
+        "vertex_count": 81060,
+        "viewport": [
+          128,
+          96
+        ]
+      },
+      {
+        "block_entities": 0,
+        "body_preparation_cpu_energy_joules": 2.387406123,
+        "body_preparation_process_cpu_ms": 297.4299999999994,
+        "body_preparation_wall_ms": 296.80529166944325,
+        "byte_differences_to_fresh_preview": [
+          0,
+          0,
+          0
+        ],
+        "cells": 131072,
+        "cycle": 1,
+        "cycle_cpu_energy_joules": 1.626626173,
+        "cycle_process_cpu_ms": 199.80299999999988,
+        "device_allocated_bytes_after_cycle": 82411520,
+        "device_allocated_bytes_before": 82247680,
+        "device_allocated_bytes_ready": 98762752,
+        "entity_roots": 0,
+        "entity_vertices": 0,
+        "extent": [
+          64,
+          32,
+          64
+        ],
+        "frame_gpu_ms": [
+          0.454249995527789,
+          0.414624999393709,
+          0.48295833403244615
+        ],
+        "frame_gpu_summary_ms": {
+          "maximum": 0.48295833403244615,
+          "p50": 0.454249995527789,
+          "p95": 0.454249995527789
+        },
+        "frame_wall_ms": [
+          0.9754583443282172,
+          0.7374166598310694,
+          0.9400416747666895
+        ],
+        "frame_wall_summary_ms": {
+          "maximum": 0.9754583443282172,
+          "p50": 0.9400416747666895,
+          "p95": 0.9400416747666895
+        },
+        "kind": "dense",
+        "live_body_and_mask_buffers_after_cycle": 0,
+        "live_handles_after_cycle": 0,
+        "memory_after_cycle": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 310673408,
+          "physical_footprint_bytes": 345146400,
+          "rss_bytes": 294551552,
+          "virtual_bytes": 500971831296
+        },
+        "preview_bytes": 8085184,
+        "transparent_vertices": 0,
+        "upload_ms": 67.77183333178982,
+        "vertex_count": 81060,
+        "viewport": [
+          192,
+          144
+        ]
+      },
+      {
+        "block_entities": 0,
+        "body_preparation_cpu_energy_joules": 2.387406123,
+        "body_preparation_process_cpu_ms": 297.4299999999994,
+        "body_preparation_wall_ms": 296.80529166944325,
+        "byte_differences_to_fresh_preview": [
+          0,
+          0,
+          0
+        ],
+        "cells": 131072,
+        "cycle": 2,
+        "cycle_cpu_energy_joules": 1.342825771,
+        "cycle_process_cpu_ms": 167.19900000000052,
+        "device_allocated_bytes_after_cycle": 82247680,
+        "device_allocated_bytes_before": 82411520,
+        "device_allocated_bytes_ready": 98516992,
+        "entity_roots": 0,
+        "entity_vertices": 0,
+        "extent": [
+          64,
+          32,
+          64
+        ],
+        "frame_gpu_ms": [
+          0.29329166864044964,
+          0.2883749984903261,
+          0.3169583360431716
+        ],
+        "frame_gpu_summary_ms": {
+          "maximum": 0.3169583360431716,
+          "p50": 0.29329166864044964,
+          "p95": 0.29329166864044964
+        },
+        "frame_wall_ms": [
+          0.6848333432571962,
+          0.5930833431193605,
+          0.6348750030156225
+        ],
+        "frame_wall_summary_ms": {
+          "maximum": 0.6848333432571962,
+          "p50": 0.6348750030156225,
+          "p95": 0.6348750030156225
+        },
+        "kind": "dense",
+        "live_body_and_mask_buffers_after_cycle": 0,
+        "live_handles_after_cycle": 0,
+        "memory_after_cycle": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 310673408,
+          "physical_footprint_bytes": 344884256,
+          "rss_bytes": 294469632,
+          "virtual_bytes": 500971749376
+        },
+        "preview_bytes": 8085184,
+        "transparent_vertices": 0,
+        "upload_ms": 69.23370833101217,
+        "vertex_count": 81060,
+        "viewport": [
+          128,
+          96
+        ]
+      },
+      {
+        "block_entities": 1,
+        "body_preparation_cpu_energy_joules": 1.310496078,
+        "body_preparation_process_cpu_ms": 155.85599999999977,
+        "body_preparation_wall_ms": 155.55295832746197,
+        "byte_differences_to_fresh_preview": [
+          0,
+          0,
+          0
+        ],
+        "cells": 73728,
+        "cycle": 0,
+        "cycle_cpu_energy_joules": 0.390557705,
+        "cycle_process_cpu_ms": 55.00800000000072,
+        "device_allocated_bytes_after_cycle": 82247680,
+        "device_allocated_bytes_before": 82247680,
+        "device_allocated_bytes_ready": 86851584,
+        "entity_roots": 2,
+        "entity_vertices": 516,
+        "extent": [
+          48,
+          32,
+          48
+        ],
+        "frame_gpu_ms": [
+          0.2083750005112961,
+          0.21762499818578362,
+          0.24283333914354444
+        ],
+        "frame_gpu_summary_ms": {
+          "maximum": 0.24283333914354444,
+          "p50": 0.21762499818578362,
+          "p95": 0.21762499818578362
+        },
+        "frame_wall_ms": [
+          1.6055833402788267,
+          1.4654583355877548,
+          1.4873750042170286
+        ],
+        "frame_wall_summary_ms": {
+          "maximum": 1.6055833402788267,
+          "p50": 1.4873750042170286,
+          "p95": 1.4873750042170286
+        },
+        "kind": "mixed",
+        "live_body_and_mask_buffers_after_cycle": 0,
+        "live_handles_after_cycle": 0,
+        "memory_after_cycle": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 310673408,
+          "physical_footprint_bytes": 345949216,
+          "rss_bytes": 296452096,
+          "virtual_bytes": 500967424000
+        },
+        "preview_bytes": 2291456,
+        "transparent_vertices": 6336,
+        "upload_ms": 9.941166659700684,
+        "vertex_count": 35808,
+        "viewport": [
+          128,
+          96
+        ]
+      },
+      {
+        "block_entities": 1,
+        "body_preparation_cpu_energy_joules": 1.310496078,
+        "body_preparation_process_cpu_ms": 155.85599999999977,
+        "body_preparation_wall_ms": 155.55295832746197,
+        "byte_differences_to_fresh_preview": [
+          0,
+          0,
+          0
+        ],
+        "cells": 73728,
+        "cycle": 1,
+        "cycle_cpu_energy_joules": 0.74034225,
+        "cycle_process_cpu_ms": 88.7460000000001,
+        "device_allocated_bytes_after_cycle": 82411520,
+        "device_allocated_bytes_before": 82247680,
+        "device_allocated_bytes_ready": 87097344,
+        "entity_roots": 2,
+        "entity_vertices": 516,
+        "extent": [
+          48,
+          32,
+          48
+        ],
+        "frame_gpu_ms": [
+          0.2656249998835847,
+          0.24900000425986946,
+          0.3048750077141449
+        ],
+        "frame_gpu_summary_ms": {
+          "maximum": 0.3048750077141449,
+          "p50": 0.2656249998835847,
+          "p95": 0.2656249998835847
+        },
+        "frame_wall_ms": [
+          1.5583750064251944,
+          1.5525000053457916,
+          1.9547500123735517
+        ],
+        "frame_wall_summary_ms": {
+          "maximum": 1.9547500123735517,
+          "p50": 1.5583750064251944,
+          "p95": 1.5583750064251944
+        },
+        "kind": "mixed",
+        "live_body_and_mask_buffers_after_cycle": 0,
+        "live_handles_after_cycle": 0,
+        "memory_after_cycle": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 310673408,
+          "physical_footprint_bytes": 346080288,
+          "rss_bytes": 296534016,
+          "virtual_bytes": 500967505920
+        },
+        "preview_bytes": 2291456,
+        "transparent_vertices": 6336,
+        "upload_ms": 10.056833329144865,
+        "vertex_count": 35808,
+        "viewport": [
+          192,
+          144
+        ]
+      },
+      {
+        "block_entities": 1,
+        "body_preparation_cpu_energy_joules": 1.310496078,
+        "body_preparation_process_cpu_ms": 155.85599999999977,
+        "body_preparation_wall_ms": 155.55295832746197,
+        "byte_differences_to_fresh_preview": [
+          0,
+          0,
+          0
+        ],
+        "cells": 73728,
+        "cycle": 2,
+        "cycle_cpu_energy_joules": 0.378635657,
+        "cycle_process_cpu_ms": 54.952000000000226,
+        "device_allocated_bytes_after_cycle": 82247680,
+        "device_allocated_bytes_before": 82411520,
+        "device_allocated_bytes_ready": 86851584,
+        "entity_roots": 2,
+        "entity_vertices": 516,
+        "extent": [
+          48,
+          32,
+          48
+        ],
+        "frame_gpu_ms": [
+          0.21275000472087413,
+          0.22591666493099183,
+          0.24937500711530447
+        ],
+        "frame_gpu_summary_ms": {
+          "maximum": 0.24937500711530447,
+          "p50": 0.22591666493099183,
+          "p95": 0.22591666493099183
+        },
+        "frame_wall_ms": [
+          1.9052083371207118,
+          1.8977500003529713,
+          1.8882916629081592
+        ],
+        "frame_wall_summary_ms": {
+          "maximum": 1.9052083371207118,
+          "p50": 1.8977500003529713,
+          "p95": 1.8977500003529713
+        },
+        "kind": "mixed",
+        "live_body_and_mask_buffers_after_cycle": 0,
+        "live_handles_after_cycle": 0,
+        "memory_after_cycle": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 310673408,
+          "physical_footprint_bytes": 345834528,
+          "rss_bytes": 296452096,
+          "virtual_bytes": 500967424000
+        },
+        "preview_bytes": 2291456,
+        "transparent_vertices": 6336,
+        "upload_ms": 10.246958321658894,
+        "vertex_count": 35808,
+        "viewport": [
+          128,
+          96
+        ]
+      },
+      {
+        "block_entities": 0,
+        "body_preparation_cpu_energy_joules": 2.000242724,
+        "body_preparation_process_cpu_ms": 244.71299999999974,
+        "body_preparation_wall_ms": 244.0797083254438,
+        "byte_differences_to_fresh_preview": [
+          0,
+          0,
+          0
+        ],
+        "cells": 65536,
+        "cycle": 0,
+        "cycle_cpu_energy_joules": 1.436255236,
+        "cycle_process_cpu_ms": 172.84900000000016,
+        "device_allocated_bytes_after_cycle": 82247680,
+        "device_allocated_bytes_before": 82247680,
+        "device_allocated_bytes_ready": 90849280,
+        "entity_roots": 0,
+        "entity_vertices": 0,
+        "extent": [
+          64,
+          16,
+          64
+        ],
+        "frame_gpu_ms": [
+          0.20466666319407523,
+          0.19266665913164616,
+          0.2015416685026139
+        ],
+        "frame_gpu_summary_ms": {
+          "maximum": 0.20466666319407523,
+          "p50": 0.2015416685026139,
+          "p95": 0.2015416685026139
+        },
+        "frame_wall_ms": [
+          6.6862916719401255,
+          6.563999995705672,
+          6.434291673940606
+        ],
+        "frame_wall_summary_ms": {
+          "maximum": 6.6862916719401255,
+          "p50": 6.563999995705672,
+          "p95": 6.563999995705672
+        },
+        "kind": "transparent",
+        "live_body_and_mask_buffers_after_cycle": 0,
+        "live_handles_after_cycle": 0,
+        "memory_after_cycle": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 310673408,
+          "physical_footprint_bytes": 347751456,
+          "rss_bytes": 298369024,
+          "virtual_bytes": 500968144896
+        },
+        "preview_bytes": 4497152,
+        "transparent_vertices": 43008,
+        "upload_ms": 55.29437500808854,
+        "vertex_count": 43176,
+        "viewport": [
+          128,
+          96
+        ]
+      },
+      {
+        "block_entities": 0,
+        "body_preparation_cpu_energy_joules": 2.000242724,
+        "body_preparation_process_cpu_ms": 244.71299999999974,
+        "body_preparation_wall_ms": 244.0797083254438,
+        "byte_differences_to_fresh_preview": [
+          0,
+          0,
+          0
+        ],
+        "cells": 65536,
+        "cycle": 1,
+        "cycle_cpu_energy_joules": 1.691841756,
+        "cycle_process_cpu_ms": 204.78499999999985,
+        "device_allocated_bytes_after_cycle": 82411520,
+        "device_allocated_bytes_before": 82247680,
+        "device_allocated_bytes_ready": 91095040,
+        "entity_roots": 0,
+        "entity_vertices": 0,
+        "extent": [
+          64,
+          16,
+          64
+        ],
+        "frame_gpu_ms": [
+          0.2531249920139089,
+          0.22445833019446582,
+          0.24483333982061595
+        ],
+        "frame_gpu_summary_ms": {
+          "maximum": 0.2531249920139089,
+          "p50": 0.24483333982061595,
+          "p95": 0.24483333982061595
+        },
+        "frame_wall_ms": [
+          6.758333329344168,
+          6.853208338725381,
+          6.665125009021722
+        ],
+        "frame_wall_summary_ms": {
+          "maximum": 6.853208338725381,
+          "p50": 6.758333329344168,
+          "p95": 6.758333329344168
+        },
+        "kind": "transparent",
+        "live_body_and_mask_buffers_after_cycle": 0,
+        "live_handles_after_cycle": 0,
+        "memory_after_cycle": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 310673408,
+          "physical_footprint_bytes": 348062752,
+          "rss_bytes": 298516480,
+          "virtual_bytes": 500968226816
+        },
+        "preview_bytes": 4497152,
+        "transparent_vertices": 43008,
+        "upload_ms": 55.05004165752325,
+        "vertex_count": 43176,
+        "viewport": [
+          192,
+          144
+        ]
+      },
+      {
+        "block_entities": 0,
+        "body_preparation_cpu_energy_joules": 2.000242724,
+        "body_preparation_process_cpu_ms": 244.71299999999974,
+        "body_preparation_wall_ms": 244.0797083254438,
+        "byte_differences_to_fresh_preview": [
+          0,
+          0,
+          0
+        ],
+        "cells": 65536,
+        "cycle": 2,
+        "cycle_cpu_energy_joules": 1.437666141,
+        "cycle_process_cpu_ms": 172.07999999999993,
+        "device_allocated_bytes_after_cycle": 82247680,
+        "device_allocated_bytes_before": 82411520,
+        "device_allocated_bytes_ready": 90849280,
+        "entity_roots": 0,
+        "entity_vertices": 0,
+        "extent": [
+          64,
+          16,
+          64
+        ],
+        "frame_gpu_ms": [
+          0.20758333266712725,
+          0.19562500528991222,
+          0.20216665870975703
+        ],
+        "frame_gpu_summary_ms": {
+          "maximum": 0.20758333266712725,
+          "p50": 0.20216665870975703,
+          "p95": 0.20216665870975703
+        },
+        "frame_wall_ms": [
+          6.591625002329238,
+          6.866124997031875,
+          6.4276666671503335
+        ],
+        "frame_wall_summary_ms": {
+          "maximum": 6.866124997031875,
+          "p50": 6.591625002329238,
+          "p95": 6.591625002329238
+        },
+        "kind": "transparent",
+        "live_body_and_mask_buffers_after_cycle": 0,
+        "live_handles_after_cycle": 0,
+        "memory_after_cycle": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 310673408,
+          "physical_footprint_bytes": 347833376,
+          "rss_bytes": 298450944,
+          "virtual_bytes": 500968144896
+        },
+        "preview_bytes": 4497152,
+        "transparent_vertices": 43008,
+        "upload_ms": 55.34595833159983,
+        "vertex_count": 43176,
+        "viewport": [
+          128,
+          96
+        ]
+      }
+    ],
+    "device_allocated_bytes_after_finish": 82247680,
+    "energy_scope": "Kernel-accounted process CPU energy from RUSAGE_INFO_V6; excludes GPU, display and other processes",
+    "live_handles_after_finish": 0,
+    "memory": {
+      "after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 310673408,
+        "physical_footprint_bytes": 331088928,
+        "rss_bytes": 291766272,
+        "virtual_bytes": 500957757440
+      },
+      "attempted_samples": 514,
+      "before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 39370752,
+        "physical_footprint_bytes": 11666176,
+        "rss_bytes": 39370752,
+        "virtual_bytes": 500757118976
+      },
+      "elapsed_ms": 7458.825125009753,
+      "interval_ms": 10,
+      "max_gap_ms": 15.108791660168208,
+      "max_observed_compressed_bytes": 0,
+      "max_observed_footprint_bytes": 361088032,
+      "max_observed_rss_bytes": 310657024,
+      "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+      "sampling_cancelled": false,
+      "unavailable_samples": 0,
+      "unobserved_intervals_lower_bound": 0
+    },
+    "memory_after_finish": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 310673408,
+      "physical_footprint_bytes": 347833376,
+      "rss_bytes": 298483712,
+      "virtual_bytes": 500968144896
+    },
+    "native_input_to_present_ms": null,
+    "pid": 19221,
+    "scope": "Debug headless preparation and completed 128x96/192x144 frames; sampled process memory, not exact peak or hardware input-to-present",
+    "status": "complete",
+    "whole_system_energy_joules": null
+  },
+  "local_remeshing": {
+    "cases": [
+      {
+        "accepted_ms": 2.4752500030444935,
+        "cpu_energy_joules": 0.282426509,
+        "cpu_publication_ready_ms": 23.268624994670972,
+        "loaded_columns": 21,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336725264,
+          "rss_bytes": 472104960,
+          "virtual_bytes": 501189132288
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Erase",
+        "process_cpu_ms": 81.47000000000116,
+        "radius": 32
+      },
+      {
+        "accepted_ms": 0.0826666655484587,
+        "cpu_energy_joules": 0.27032982,
+        "cpu_publication_ready_ms": 22.011374996509403,
+        "loaded_columns": 21,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336741648,
+          "rss_bytes": 472121344,
+          "virtual_bytes": 501189132288
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Undo",
+        "process_cpu_ms": 82.39600000000064,
+        "radius": 32
+      },
+      {
+        "accepted_ms": 0.09058332943823189,
+        "cpu_energy_joules": 0.260628457,
+        "cpu_publication_ready_ms": 20.444041656446643,
+        "loaded_columns": 21,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336741648,
+          "rss_bytes": 472121344,
+          "virtual_bytes": 501189132288
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Redo",
+        "process_cpu_ms": 76.34699999999793,
+        "radius": 32
+      },
+      {
+        "accepted_ms": 0.06299999949987978,
+        "cpu_energy_joules": 0.251671175,
+        "cpu_publication_ready_ms": 20.117458334425464,
+        "loaded_columns": 21,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336741648,
+          "rss_bytes": 472121344,
+          "virtual_bytes": 501189132288
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Undo",
+        "process_cpu_ms": 75.45700000000215,
+        "radius": 32
+      },
+      {
+        "accepted_ms": 0.09312501060776412,
+        "cpu_energy_joules": 0.264486533,
+        "cpu_publication_ready_ms": 20.422250003321096,
+        "loaded_columns": 21,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336643344,
+          "rss_bytes": 472023040,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Redo",
+        "process_cpu_ms": 76.60900000000038,
+        "radius": 32
+      },
+      {
+        "accepted_ms": 0.06316666258499026,
+        "cpu_energy_joules": 0.281579058,
+        "cpu_publication_ready_ms": 23.44962500501424,
+        "loaded_columns": 21,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336643344,
+          "rss_bytes": 472023040,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Undo",
+        "process_cpu_ms": 89.02299999999741,
+        "radius": 32
+      },
+      {
+        "accepted_ms": 0.08695833093952388,
+        "cpu_energy_joules": 0.264570851,
+        "cpu_publication_ready_ms": 20.684541668742895,
+        "loaded_columns": 21,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336643344,
+          "rss_bytes": 472023040,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Redo",
+        "process_cpu_ms": 77.67799999999988,
+        "radius": 32
+      },
+      {
+        "accepted_ms": 0.05954166408628225,
+        "cpu_energy_joules": 0.263354525,
+        "cpu_publication_ready_ms": 20.935624997946434,
+        "loaded_columns": 21,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336643344,
+          "rss_bytes": 472023040,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Undo",
+        "process_cpu_ms": 79.22200000000157,
+        "radius": 32
+      },
+      {
+        "accepted_ms": 0.0875000114319846,
+        "cpu_energy_joules": 0.255703372,
+        "cpu_publication_ready_ms": 20.358458335977048,
+        "loaded_columns": 21,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336643344,
+          "rss_bytes": 472023040,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Redo",
+        "process_cpu_ms": 75.54400000000169,
+        "radius": 32
+      },
+      {
+        "accepted_ms": 0.062208346207626164,
+        "cpu_energy_joules": 0.273633737,
+        "cpu_publication_ready_ms": 21.527958335354924,
+        "loaded_columns": 21,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336643344,
+          "rss_bytes": 472023040,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Undo",
+        "process_cpu_ms": 84.80799999999726,
+        "radius": 32
+      },
+      {
+        "accepted_ms": 0.0884583278093487,
+        "cpu_energy_joules": 0.268545053,
+        "cpu_publication_ready_ms": 21.43954165512696,
+        "loaded_columns": 21,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336643344,
+          "rss_bytes": 472023040,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Redo",
+        "process_cpu_ms": 83.86099999999715,
+        "radius": 32
+      },
+      {
+        "accepted_ms": 0.06662499799858779,
+        "cpu_energy_joules": 0.241351964,
+        "cpu_publication_ready_ms": 17.193000006955117,
+        "loaded_columns": 21,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336643344,
+          "rss_bytes": 472023040,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Undo",
+        "process_cpu_ms": 63.876000000000204,
+        "radius": 32
+      },
+      {
+        "accepted_ms": 2.134666661731899,
+        "cpu_energy_joules": 0.275427907,
+        "cpu_publication_ready_ms": 22.796708333771676,
+        "loaded_columns": 69,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336659728,
+          "rss_bytes": 472039424,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Erase",
+        "process_cpu_ms": 76.97200000000157,
+        "radius": 64
+      },
+      {
+        "accepted_ms": 0.06649999704677612,
+        "cpu_energy_joules": 0.25754648,
+        "cpu_publication_ready_ms": 19.47587500035297,
+        "loaded_columns": 69,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336676112,
+          "rss_bytes": 472055808,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Undo",
+        "process_cpu_ms": 75.9509999999973,
+        "radius": 64
+      },
+      {
+        "accepted_ms": 0.08970833732746542,
+        "cpu_energy_joules": 0.264020085,
+        "cpu_publication_ready_ms": 20.282750003389083,
+        "loaded_columns": 69,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336676112,
+          "rss_bytes": 472055808,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Redo",
+        "process_cpu_ms": 78.03600000000006,
+        "radius": 64
+      },
+      {
+        "accepted_ms": 0.06674999895039946,
+        "cpu_energy_joules": 0.257535513,
+        "cpu_publication_ready_ms": 19.89970833528787,
+        "loaded_columns": 69,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336676112,
+          "rss_bytes": 472055808,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Undo",
+        "process_cpu_ms": 74.1130000000012,
+        "radius": 64
+      },
+      {
+        "accepted_ms": 0.08487499144393951,
+        "cpu_energy_joules": 0.26071047,
+        "cpu_publication_ready_ms": 19.539291664841585,
+        "loaded_columns": 69,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336676112,
+          "rss_bytes": 472055808,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Redo",
+        "process_cpu_ms": 76.16800000000148,
+        "radius": 64
+      },
+      {
+        "accepted_ms": 0.061666680267080665,
+        "cpu_energy_joules": 0.255589921,
+        "cpu_publication_ready_ms": 19.330000010086223,
+        "loaded_columns": 69,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336676112,
+          "rss_bytes": 472055808,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Undo",
+        "process_cpu_ms": 75.43600000000151,
+        "radius": 64
+      },
+      {
+        "accepted_ms": 0.07958333299029619,
+        "cpu_energy_joules": 0.269689434,
+        "cpu_publication_ready_ms": 21.5663749986561,
+        "loaded_columns": 69,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336676112,
+          "rss_bytes": 472055808,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Redo",
+        "process_cpu_ms": 84.59499999999753,
+        "radius": 64
+      },
+      {
+        "accepted_ms": 0.05654165579471737,
+        "cpu_energy_joules": 0.257434157,
+        "cpu_publication_ready_ms": 19.551791658159345,
+        "loaded_columns": 69,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336676112,
+          "rss_bytes": 472055808,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Undo",
+        "process_cpu_ms": 76.13099999999758,
+        "radius": 64
+      },
+      {
+        "accepted_ms": 0.08766667451709509,
+        "cpu_energy_joules": 0.269753127,
+        "cpu_publication_ready_ms": 21.618666665744968,
+        "loaded_columns": 69,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336676112,
+          "rss_bytes": 472055808,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Redo",
+        "process_cpu_ms": 84.94999999999709,
+        "radius": 64
+      },
+      {
+        "accepted_ms": 0.05499999679159373,
+        "cpu_energy_joules": 0.263566866,
+        "cpu_publication_ready_ms": 21.091541668283753,
+        "loaded_columns": 69,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336676112,
+          "rss_bytes": 472055808,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Undo",
+        "process_cpu_ms": 80.22000000000116,
+        "radius": 64
+      },
+      {
+        "accepted_ms": 0.0869583454914391,
+        "cpu_energy_joules": 0.270590906,
+        "cpu_publication_ready_ms": 21.98329167731572,
+        "loaded_columns": 69,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336676112,
+          "rss_bytes": 472055808,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Redo",
+        "process_cpu_ms": 80.08200000000215,
+        "radius": 64
+      },
+      {
+        "accepted_ms": 0.0547916570212692,
+        "cpu_energy_joules": 0.258268167,
+        "cpu_publication_ready_ms": 19.971374989836477,
+        "loaded_columns": 69,
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 811941888,
+          "physical_footprint_bytes": 336676112,
+          "rss_bytes": 472055808,
+          "virtual_bytes": 501188558848
+        },
+        "meshes_rebuilt": 9,
+        "new_decodes": 0,
+        "new_source_reads": 0,
+        "operation": "Undo",
+        "process_cpu_ms": 77.09400000000096,
+        "radius": 64
+      }
+    ],
+    "energy_scope": "Kernel-accounted process CPU energy; excludes GPU, display and other processes",
+    "memory_scope": "Boundary snapshots; no operation peak",
+    "native_input_to_present_ms": null,
+    "process_id": 19001,
+    "scope": "Debug synthetic world; one cell at negative chunk/section boundaries, CPU preparation/publication and Undo/Redo; no GPU or native input",
+    "summaries": [
+      {
+        "accepted_ms": {
+          "maximum": 2.4752500030444935,
+          "p50": 0.0826666655484587,
+          "p95": 0.09312501060776412
+        },
+        "cpu_publication_ready_ms": {
+          "maximum": 23.44962500501424,
+          "p50": 20.684541668742895,
+          "p95": 23.268624994670972
+        },
+        "process_cpu_ms": {
+          "maximum": 89.02299999999741,
+          "p50": 77.67799999999988,
+          "p95": 84.80799999999726
+        },
+        "radius": 32,
+        "samples": 12
+      },
+      {
+        "accepted_ms": {
+          "maximum": 2.134666661731899,
+          "p50": 0.06674999895039946,
+          "p95": 0.08970833732746542
+        },
+        "cpu_publication_ready_ms": {
+          "maximum": 22.796708333771676,
+          "p50": 19.971374989836477,
+          "p95": 21.98329167731572
+        },
+        "process_cpu_ms": {
+          "maximum": 84.94999999999709,
+          "p50": 76.97200000000157,
+          "p95": 84.59499999999753
+        },
+        "radius": 64,
+        "samples": 12
+      }
+    ],
+    "thermal_state": 0
+  },
+  "placement_resolution": {
+    "cases": [
+      {
+        "columns": 1,
+        "extent": [
+          1,
+          1,
+          1
+        ],
+        "samples_per_mode": 24,
+        "stationary_resolution": {
+          "maximum_ms": 0.002333326847292483,
+          "p50_ms": 0.0009583309292793274,
+          "p95_ms": 0.0012499949662014842
+        },
+        "uncached_placement": {
+          "maximum_ms": 0.0037916615838184953,
+          "p50_ms": 0.0025833287509158254,
+          "p95_ms": 0.0032083335099741817
+        }
+      },
+      {
+        "columns": 2,
+        "extent": [
+          16,
+          16,
+          16
+        ],
+        "samples_per_mode": 24,
+        "stationary_resolution": {
+          "maximum_ms": 0.0013333337847143412,
+          "p50_ms": 0.0009166687959805131,
+          "p95_ms": 0.0012916570995002985
+        },
+        "uncached_placement": {
+          "maximum_ms": 0.0035833363654091954,
+          "p50_ms": 0.00241666566580534,
+          "p95_ms": 0.0034999975468963385
+        }
+      },
+      {
+        "columns": 20,
+        "extent": [
+          64,
+          64,
+          64
+        ],
+        "samples_per_mode": 24,
+        "stationary_resolution": {
+          "maximum_ms": 0.0010833318810909986,
+          "p50_ms": 0.0009166687959805131,
+          "p95_ms": 0.0009999930625781417
+        },
+        "uncached_placement": {
+          "maximum_ms": 0.007374997949227691,
+          "p50_ms": 0.00583333894610405,
+          "p95_ms": 0.006000002031214535
+        }
+      },
+      {
+        "columns": 272,
+        "extent": [
+          256,
+          1,
+          256
+        ],
+        "samples_per_mode": 24,
+        "stationary_resolution": {
+          "maximum_ms": 0.0010416697477921844,
+          "p50_ms": 0.0009166687959805131,
+          "p95_ms": 0.00100000761449337
+        },
+        "uncached_placement": {
+          "maximum_ms": 0.0457499991171062,
+          "p50_ms": 0.04187499871477485,
+          "p95_ms": 0.04429166438058019
+        }
+      },
+      {
+        "columns": 4096,
+        "extent": [
+          1,
+          1,
+          65536
+        ],
+        "samples_per_mode": 24,
+        "stationary_resolution": {
+          "maximum_ms": 0.0015416735550388694,
+          "p50_ms": 0.0010833318810909986,
+          "p95_ms": 0.00120833283290267
+        },
+        "uncached_placement": {
+          "maximum_ms": 2.0824999955948442,
+          "p50_ms": 2.06883333157748,
+          "p95_ms": 2.0816666656173766
+        }
+      }
+    ],
+    "pid": 19001,
+    "scope": "Interleaved Debug CPU placement resolution, one resource and one cached pose; not full frame time or live input-to-present"
+  },
+  "limitations": [
+    "Single-process descriptive Debug samples; no before/after speedup claim.",
+    "Frame completion at 128x96/192x144 is not live input-to-present, full viewport FPS or a physical-input measurement.",
+    "Physical footprint maximum is sampled at 10 ms; no exact footprint peak claim.",
+    "Lifetime checks cover weak preview handles and allocator-produced body/mask buffers; persistent material resources remain live with the renderers.",
+    "Nine repeated cycles are not memory-pressure testing; full application peak and pressure scenario remain open.",
+    "CPU energy excludes GPU, display and other processes. Whole-system energy remains open.",
+    "Visible window permission was requested and has not been granted; no windows or Computer Use were launched.",
+    "UX11 first-terrain-install handoff belongs to the other chat; its 15 tests are included in the shared run.",
+    "The shared working tree contained other existing WIP; run hashes identify actual tested sources, not an independently clean checkout."
+  ]
+}

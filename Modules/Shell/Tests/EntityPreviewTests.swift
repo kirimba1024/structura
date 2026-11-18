@@ -158,7 +158,7 @@ import simd
                             entities: address == (try? EntityTree.block(source.data).column) ? [source] : [])
                     )
                 })
-            let expected = try await PreviewGeometryFixture.build(plan.edits(), columns: columns, materials: materials).destinationOnly
+            let expected = try await PreviewGeometryFixture.build(plan.edits(), columns: columns, materials: materials).destinationOnly()
             let actual = try EntityPreview.build(before: plan.before, after: plan.after, materials: materials)
             XCTAssertEqual(actual.geometry.vertices.count, expected.vertices.count)
             for (a, b) in zip(actual.geometry.vertices, expected.vertices) {
@@ -171,7 +171,7 @@ import simd
             }
             for _ in 0..<10 {
                 let start = ProcessInfo.processInfo.systemUptime
-                _ = try await PreviewGeometryFixture.build(plan.edits(), columns: columns, materials: materials).destinationOnly
+                _ = try await PreviewGeometryFixture.build(plan.edits(), columns: columns, materials: materials).destinationOnly()
                 _ = try EntityShape.build(moved, materials: materials)
                 let middle = ProcessInfo.processInfo.systemUptime
                 _ = try EntityPreview.build(before: plan.before, after: plan.after, materials: materials)
@@ -342,7 +342,7 @@ import simd
         let edit = RegionEdit(selection: clipboard.selection(at: point), pasting: clipboard)
         let proposal = EditProposal.edit(edit, label: "Raise terrain", brush: true)
         XCTAssertFalse(proposal.showsRemovals)
-        let geometry = try await PreviewGeometryFixture.build([edit], columns: [address: column], materials: materials).destinationOnly
+        let geometry = try await PreviewGeometryFixture.build([edit], columns: [address: column], materials: materials).destinationOnly()
         XCTAssertTrue(geometry.vertices.allSatisfy { $0.texture.w != 1 })
         var faces: [TerrainQuad] = []
         var kept: [TerrainQuad] = []
@@ -415,7 +415,7 @@ import simd
         let after = ChunkColumn(
             address: address, dataVersion: 3955, sections: [0: SectionPage(y: 0, palette: [.air, stone], indices: indices)], sourceBytes: 0, fingerprint: 0)
         let edit = RegionEdit(selection: BlockSelection(point, point), state: .air)
-        let geometry = try await PreviewGeometryFixture.build([edit], columns: [address: before], materials: materials).destinationOnly
+        let geometry = try await PreviewGeometryFixture.build([edit], columns: [address: before], materials: materials).destinationOnly()
         XCTAssertTrue(geometry.vertices.contains { $0.texture.w == 2 })
         XCTAssertTrue(geometry.replacedBlocks.contains(point + SIMD3(0, -1, 0)))
         let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
