@@ -50,7 +50,7 @@ extension EditingSession {
             submit(.edit(edit, label: "Delete entity"), immediately: brushModel.applyImmediately)
             return
         }
-        let erase = BlockPattern(entries: [.init(state: .air, weight: 1, retainsWater: true)], seed: 0)
+        let erase = BlockPattern(.init(state: .air, retainsWater: true))
         let edit = RegionEdit(
             selection: request.selection, state: BlockState.air, shape: selectionModel.shape, pattern: erase, cells: selectedCells,
             removeEntities: true, thickness: selectionModel.thickness)

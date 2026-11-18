@@ -75,7 +75,7 @@ enum PlantSupportRule {
         read: (BlockPosition) throws -> BlockState
     ) throws -> BlockState? {
         func removed() throws -> BlockState {
-            try SurfacePlacement.waterState(.init(state: .air, weight: 1, retainsWater: true), replacing: plant, dataVersion: dataVersion)
+            try SurfacePlacement.waterState(.init(state: .air, retainsWater: true), replacing: plant, dataVersion: dataVersion)
         }
         switch self {
         case .multiface, .vine:
@@ -190,7 +190,7 @@ enum PlantSupportRule {
             properties[direction.rawValue] = attached ? "true" : "false"
         }
         guard BlockDirection.faces.contains(where: { properties[$0.rawValue] == "true" }) else {
-            return try SurfacePlacement.waterState(.init(state: .air, weight: 1, retainsWater: true), replacing: plant, dataVersion: dataVersion)
+            return try SurfacePlacement.waterState(.init(state: .air, retainsWater: true), replacing: plant, dataVersion: dataVersion)
         }
         let result = BlockState(name: plant.name, properties: properties)
         return result == plant ? nil : result

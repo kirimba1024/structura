@@ -299,7 +299,7 @@ import Voxel
         add("Selection shape and connectivity…", to: menu, enabled: blocks) {
             session.openTools(.selection)
         }
-        add("Extrude and nudge…", to: menu, enabled: blocks) { session.openTools(.extrusion) }
+        add("Extend layer…", to: menu, enabled: blocks) { session.openTools(.extrusion) }
         add("Ground and dome…", to: menu, enabled: blocks) { session.openTools(.generation) }
         add(session.isIsolatedWorkspace ? "Structure cleanup…" : "Clean a copy in Isolate…", to: menu, enabled: blocks) { session.openTools(.cleanup) }
         menu.addItem(.separator())

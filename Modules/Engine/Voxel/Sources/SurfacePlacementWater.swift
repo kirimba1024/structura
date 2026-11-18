@@ -15,7 +15,7 @@ extension SurfacePlacement {
         let retainsWater = state.properties["waterlogged"] != nil && explicit.properties["waterlogged"] == nil && !doubleSlab
         let connections = BlockDirection.horizontal.map(\.rawValue) + ["up", "shape"] + (JavaChestConnections.kinds.contains(state.name) ? ["type"] : [])
         return BlockPattern.Entry(
-            state: state, weight: 1, retainsWater: retainsWater, fixedConnections: Set(explicit.properties.keys).intersection(connections))
+            state: state, retainsWater: retainsWater, fixedConnections: Set(explicit.properties.keys).intersection(connections))
     }
 
     package static func waterState(_ choice: BlockPattern.Entry, replacing source: BlockState, dataVersion: Int) throws -> BlockState {

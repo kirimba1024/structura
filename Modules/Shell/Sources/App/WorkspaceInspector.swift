@@ -396,8 +396,8 @@ struct SelectionActions: View {
             ) { session.openTools(.selection) }
         case .extrude:
             button(
-                "square.3.layers.3d", title: "Extrude and nudge",
-                detail: "Repeat a thin block selection or move its contents by one block. Each accepted edit can be undone.",
+                "square.3.layers.3d", title: "Extend layer",
+                detail: "Repeat a one-block-thick layer in a chosen direction. The original stays; one Undo restores the blocks and selection.",
                 reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : nil
             ) { session.openTools(.extrusion) }
         case .fill:

@@ -83,26 +83,4 @@ package enum BlockExpression {
         return result
     }
 
-    package static func pattern(_ text: String, seed: UInt64, gradient: BlockAxis?, manual: Bool = false) throws -> BlockPattern? {
-        guard text.utf8.count <= inputByteLimit else { throw WorldError.invalid("Block mixture exceeds 64 KiB") }
-        if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return nil }
-        let items = text.split(separator: ";", maxSplits: 64, omittingEmptySubsequences: false)
-        guard (1...64).contains(items.count) else { throw WorldError.invalid("Choose 1…64 mixture entries") }
-        let entries = try items.map { item -> BlockPattern.Entry in
-            let parts = item.split(separator: "*", maxSplits: 1, omittingEmptySubsequences: false)
-                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            let weight: UInt64
-            if parts.count == 2 {
-                guard let n = UInt64(parts[0]), (1...1_000_000).contains(n) else { throw WorldError.invalid("Mixture weights must be 1…1,000,000") }
-                weight = n
-            } else {
-                weight = 1
-            }
-            guard let state = parts.last, !state.isEmpty else { throw WorldError.invalid("Empty mixture") }
-            let choice = try manual ? SurfacePlacement.choice(state) : BlockPattern.Entry(state: BlockCatalog.resolve(state), weight: 1)
-            return BlockPattern.Entry(state: choice.state, weight: weight, retainsWater: choice.retainsWater, fixedConnections: choice.fixedConnections)
-        }
-        return BlockPattern(entries: entries, seed: seed, gradient: gradient)
-    }
-
 }

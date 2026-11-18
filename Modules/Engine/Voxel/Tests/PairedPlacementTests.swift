@@ -40,8 +40,8 @@ final class PairedPlacementTests: XCTestCase {
             let other = point + offset
             XCTAssertEqual(edit.cells, [point, other])
             XCTAssertEqual(edit.pairedPlacement, [point: other])
-            XCTAssertEqual(edit.pattern?.state(at: point, in: edit.selection), original.state)
-            XCTAssertEqual(edit.pattern?.state(at: other, in: edit.selection), try BlockCatalog.resolve(expected))
+            XCTAssertEqual(edit.pattern?.state(at: point), original.state)
+            XCTAssertEqual(edit.pattern?.state(at: other), try BlockCatalog.resolve(expected))
             XCTAssertEqual(original.cells, [point])
             let objects = try Set(edit.cells!.map(\.column)).flatMap { address in
                 let source = ChunkColumn(address: address, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0)
@@ -63,20 +63,21 @@ final class PairedPlacementTests: XCTestCase {
         }
     }
 
-    func testSparseMixtureKeepsTheOriginalGradientAfterAddingCompanions() throws {
+    func testSparsePerCellStatesStayFixedAfterAddingCompanions() throws {
         let bed = try BlockCatalog.resolve("red_bed[facing=west]")
         let stone = try BlockCatalog.resolve("stone")
         let points = [0, 2, 3].map { BlockPosition(x: $0, y: 5, z: 0) }
         let selection = BlockSelection(points[0], points[2])
-        let pattern = BlockPattern(entries: [.init(state: bed, weight: 3), .init(state: stone, weight: 2)], seed: 7, gradient: .x)
+        var pattern = BlockPattern(.init(state: stone))
+        pattern.overrides = [points[0]: .init(state: bed), points[1]: .init(state: bed)]
         let original = RegionEdit(selection: selection, state: stone, pattern: pattern, cells: Set(points))
         let expanded = try SurfacePlacement.addingPairs(to: original)
         XCTAssertEqual(expanded.cells?.count, 5)
         XCTAssertEqual(expanded.selection.lower.x, -1)
         for point in points {
-            XCTAssertEqual(expanded.pattern?.state(at: point, in: expanded.selection), pattern.state(at: point, in: selection))
+            XCTAssertEqual(expanded.pattern?.state(at: point), pattern.state(at: point))
         }
-        XCTAssertEqual(expanded.pattern?.state(at: points[1], in: expanded.selection), bed)
+        XCTAssertEqual(expanded.pattern?.state(at: points[1]), bed)
     }
 
     func testAllTerrestrialDoublePlantsUseBothHalvesWithoutInferringOtherFamilies() throws {
@@ -93,9 +94,9 @@ final class PairedPlacementTests: XCTestCase {
                 let other = point + SIMD3(0, half == "lower" ? 1 : -1, 0)
                 XCTAssertEqual(edit.cells, [point, other])
                 XCTAssertEqual(edit.pairedPlacement, [point: other])
-                XCTAssertEqual(edit.pattern?.state(at: point, in: edit.selection), original.state)
+                XCTAssertEqual(edit.pattern?.state(at: point), original.state)
                 XCTAssertEqual(
-                    edit.pattern?.state(at: other, in: edit.selection),
+                    edit.pattern?.state(at: other),
                     try BlockCatalog.resolve(name + "[half=" + (half == "lower" ? "upper" : "lower") + "]"))
                 let source = ChunkColumn(address: point.column, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0)
                 XCTAssertTrue(try BlockFill.changes(in: source, edit: edit).flatMap(\.addedObjects).isEmpty)
@@ -118,7 +119,7 @@ final class PairedPlacementTests: XCTestCase {
             let edit = try SurfacePlacement.addingPairs(to: paint(identifier, at: point))
             let other = point + SIMD3(0, 1, 0)
             XCTAssertEqual(edit.cells, [point, other])
-            let upper = try XCTUnwrap(edit.pattern?.state(at: other, in: edit.selection))
+            let upper = try XCTUnwrap(edit.pattern?.state(at: other))
             var expected = try BlockCatalog.resolve(identifier).properties
             expected["half"] = "upper"
             XCTAssertEqual(upper.properties, expected)
@@ -215,7 +216,7 @@ final class PairedPlacementTests: XCTestCase {
                 XCTAssertEqual(edit.pairedPlacement.count, (count + 1) / 2, identifier)
                 for (anchor, other) in edit.pairedPlacement {
                     XCTAssertEqual(other, anchor + offset)
-                    XCTAssertEqual(edit.pattern?.state(at: anchor, in: edit.selection), input.state)
+                    XCTAssertEqual(edit.pattern?.state(at: anchor), input.state)
                 }
                 input = try input.selecting(input.selection, shape: input.shape, cells: Set(points.reversed()), thickness: input.thickness)
                 let reversed = try SurfacePlacement.addingPairs(to: input)
@@ -231,11 +232,11 @@ final class PairedPlacementTests: XCTestCase {
         let original = try paint("oak_door", at: point)
         XCTAssertThrowsError(try SurfacePlacement.addingPairs(to: original, allowed: { $0 != other }))
         var overlapping = try original.selecting(BlockSelection(point, other), shape: original.shape, cells: [point, other], thickness: original.thickness)
-        var conflictingPattern = BlockPattern(entries: [.init(state: original.state, weight: 1)], seed: 0)
-        conflictingPattern.overrides = [other: .init(state: try BlockCatalog.resolve("stone"), weight: 1)]
+        var conflictingPattern = BlockPattern(.init(state: original.state))
+        conflictingPattern.overrides = [other: .init(state: try BlockCatalog.resolve("stone"))]
         overlapping = try overlapping.settingPattern(conflictingPattern)
         XCTAssertThrowsError(try SurfacePlacement.addingPairs(to: overlapping))
-        conflictingPattern.overrides = [other: .init(state: try BlockCatalog.resolve("oak_door[facing=east]"), weight: 1)]
+        conflictingPattern.overrides = [other: .init(state: try BlockCatalog.resolve("oak_door[facing=east]"))]
         overlapping = try overlapping.settingPattern(conflictingPattern)
         XCTAssertThrowsError(try SurfacePlacement.addingPairs(to: overlapping))
         XCTAssertThrowsError(try SurfacePlacement.addingPairs(to: original, check: { throw CancellationError() }))

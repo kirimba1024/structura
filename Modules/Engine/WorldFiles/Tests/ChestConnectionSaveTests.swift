@@ -69,8 +69,8 @@ final class ChestConnectionSaveTests: XCTestCase {
         return fixture
     }
     private func prepare(_ document: WorldDocument, identifier: String) async throws -> DocumentEditPreparation {
-        let choice = try identifier == "air" ? BlockPattern.Entry(state: .air, weight: 1, retainsWater: true) : SurfacePlacement.choice(identifier)
-        let edit = RegionEdit(selection: BlockSelection(point, point), state: choice.state, pattern: BlockPattern(entries: [choice], seed: 0), cells: [point])
+        let choice = try identifier == "air" ? BlockPattern.Entry(state: .air, retainsWater: true) : SurfacePlacement.choice(identifier)
+        let edit = RegionEdit(selection: BlockSelection(point, point), state: choice.state, pattern: BlockPattern(choice), cells: [point])
         return try await document.prepareEdit(EditProposal.edit(edit, brush: true).validatedEdits(), label: "Chest at region seam", context: [])
     }
 

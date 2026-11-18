@@ -90,15 +90,15 @@ final class PalettePredicateTests: XCTestCase {
         XCTAssertEqual(second.page.state(1, 0, 0), BlockState.air)
     }
 
-    func testStateConditionsDoNotCacheGradientOrSeededPatternResults() throws {
+    func testStateConditionsKeepPerCellPlacementResults() throws {
         let source = column([0: page(0, palette: [stone])])
         let bounds = BlockSelection(BlockPosition(x: -16, y: 0, z: 32), BlockPosition(x: -1, y: 0, z: 32))
-        let entries = [BlockPattern.Entry(state: stone, weight: 1), BlockPattern.Entry(state: glass, weight: 1)]
-        let cases: [(BlockPattern, [Int])] = [
-            (BlockPattern(entries: entries, seed: 17, gradient: .x), Array(8..<16)),
-            (BlockPattern(entries: entries, seed: 17), [0, 1, 2, 5, 6, 7, 10]),
-        ]
-        for (pattern, expected) in cases {
+        for expected in [Array(8..<16), [0, 1, 2, 5, 6, 7, 10]] {
+            var pattern = BlockPattern(.init(state: stone))
+            pattern.overrides = Dictionary(
+                uniqueKeysWithValues: expected.map { x in
+                    (BlockPosition(x: bounds.lower.x + x, y: 0, z: 32), .init(state: glass))
+                })
             let changes = try BlockFill.changes(in: source, edit: RegionEdit(selection: bounds, state: glass, predicate: .solid, pattern: pattern))
             let result = try XCTUnwrap(changes.first)
             XCTAssertEqual(result.changedCells, Set(expected))

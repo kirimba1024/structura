@@ -46,7 +46,7 @@ extension WorldOracle {
             let selection = BlockSelection(start, end)
             if request.paint {
                 let choice = try SurfacePlacement.choice(request.block)
-                let edit = RegionEdit(selection: selection, state: choice.state, pattern: BlockPattern(entries: [choice], seed: 0), cells: [start])
+                let edit = RegionEdit(selection: selection, state: choice.state, pattern: BlockPattern(choice), cells: [start])
                 let paired = try SurfacePlacement.addingPairs(to: edit) { point in
                     (-64...319).contains(point.y) && scenario.columns.contains([point.column.x, point.column.z])
                 }

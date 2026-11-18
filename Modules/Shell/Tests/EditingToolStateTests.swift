@@ -12,7 +12,7 @@ import XCTest
 @testable import Shell
 
 @MainActor final class EditingToolStateTests: XCTestCase {
-    func testEraseIgnoresPaintMaterialMixtureFilterAndPlaceModeAndOpensTheNeighborFace() async throws {
+    func testEraseIgnoresPaintMaterialAndFilterAndPlaceModeAndOpensTheNeighborFace() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -22,7 +22,7 @@ import XCTest
         await editing.refreshStatus()
         editing.chooseMaterial("minecraft:short_grass")
         editing.materialModel.filterExpression = "minecraft:diamond_block"
-        editing.materialModel.mixture = "invalid["
+        editing.materialModel.blockIdentifier = "invalid["
         editing.choosePointerTool(.erase)
         editing.setApplyImmediately(true)
         let region = BlockSelection(.init(x: 8, y: 0, z: 2), .init(x: 10, y: 1, z: 2))

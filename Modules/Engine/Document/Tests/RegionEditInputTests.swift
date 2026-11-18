@@ -220,7 +220,7 @@ final class RegionEditInputTests: XCTestCase {
         ])
     }
 
-    func testClipboardAndMixtureCannotSilentlyChooseOneSource() throws {
+    func testClipboardAndPerCellPlacementCannotSilentlyChooseOneSource() throws {
         let clipboard = try clipboard()
         let pattern = try pattern()
         let original = RegionEdit(selection: clipboard.selection(at: point), pasting: clipboard)
@@ -271,7 +271,7 @@ final class RegionEditInputTests: XCTestCase {
         }
     }
 
-    func testClipboardFilteringAndMixtureRemainSeparateValidRoutes() throws {
+    func testClipboardFilteringAndPerCellPlacementRemainSeparateValidRoutes() throws {
         let source = try column()
         let pasted = RegionEdit(
             selection: BlockSelection(point, point), pasting: try clipboard(), predicate: .name("minecraft:stone"), includeAir: false, cells: [point])
@@ -289,7 +289,7 @@ final class RegionEditInputTests: XCTestCase {
     }
 
     private func pattern() throws -> BlockPattern {
-        BlockPattern(entries: [.init(state: try BlockCatalog.resolve("dirt"), weight: 1)], seed: 0)
+        BlockPattern(.init(state: try BlockCatalog.resolve("dirt")))
     }
 
     private func column() throws -> ChunkColumn {

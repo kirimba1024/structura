@@ -56,7 +56,7 @@ package enum BlockFill {
         let validatesPlantSoil =
             edit.updatesConnections && edit.clipboard == nil && edit.materialReplacement == nil
             && (SurfacePlacement.plantSoil(edit.state) != nil
-                || edit.pattern?.entries.contains(where: { SurfacePlacement.plantSoil($0.state) != nil }) == true
+                || edit.pattern.map({ SurfacePlacement.plantSoil($0.base.state) != nil }) == true
                 || edit.pattern?.overrides?.values.contains(where: { SurfacePlacement.plantSoil($0.state) != nil }) == true)
         let registry: JavaBlockRegistry.Schema?
         if edit.materialReplacement != nil {
@@ -89,7 +89,7 @@ package enum BlockFill {
             Dictionary(uniqueKeysWithValues: $0.map { ($0.position, $0) })
         }
         let retainsWater =
-            edit.pattern?.entries.contains(where: \.retainsWater) == true || edit.pattern?.overrides?.values.contains(where: \.retainsWater) == true
+            edit.pattern?.base.retainsWater == true || edit.pattern?.overrides?.values.contains(where: \.retainsWater) == true
         let records = (column.quarantined ?? []).filter {
             $0.folder == "region" && $0.path.last != "Entities"
         }
@@ -168,7 +168,7 @@ package enum BlockFill {
                         } else {
                             let choice =
                                 edit.shape == .hollow && !SelectionShape.shell.contains(p, in: selection, thickness: edit.thickness)
-                                ? BlockPattern.Entry(state: .air, weight: 1) : edit.pattern?.entry(at: p, in: selection) ?? .init(state: edit.state, weight: 1)
+                                ? BlockPattern.Entry(state: .air) : edit.pattern?.entry(at: p) ?? .init(state: edit.state)
                             state = try SurfacePlacement.waterState(choice, replacing: old, dataVersion: column.dataVersion)
                             if state != choice.state, unknownWaterRecord || protected.contains(p) {
                                 throw WorldError.invalid("A quarantined block record may contain this water. Review it in Issues before changing the cell")

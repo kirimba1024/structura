@@ -6,7 +6,7 @@ import SwiftUI
 enum ToolSection: String, CaseIterable {
     case blocks = "Blocks"
     case selection = "Selection"
-    case extrusion = "Extrude"
+    case extrusion = "Extend layer"
     case generation = "Ground and dome"
     case cleanup = "Cleanup"
     case objects = "Objects"
@@ -27,6 +27,7 @@ extension DocumentSession {
             openCleanupCopy()
             return
         }
+        if section == .extrusion { editing?.prepareExtrusion() }
         showWorkspace(.tools(section), preservingPreview: section == .generation || section == .cleanup || section == .files)
     }
 

@@ -11,7 +11,7 @@ import XCTest
 @testable import Shell
 
 @MainActor final class ReplacementFormInterfaceTests: XCTestCase {
-    func testReplaceOriginAndPrepareStayFixedAcrossPropertiesMixturePreviewAndInvalidInput() async throws {
+    func testReplaceOriginAndPrepareStayFixedAcrossSingleMaterialsPreviewAndInvalidInput() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -27,6 +27,8 @@ import XCTest
             let before = try target("Preview replacement\n", in: form.host)
             let original = before.convert(before.bounds, to: form.host)
             XCTAssertTrue(form.host.bounds.contains(original))
+            let help = descendants(form.host).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }
+            XCTAssertFalse(help.contains { $0.hasPrefix("Material mixture") || $0.hasPrefix("One material") })
             let context = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
             XCTAssertEqual(context.minX, 48, accuracy: 1)
             XCTAssertEqual(context.minY, 52, accuracy: 1)
@@ -36,7 +38,7 @@ import XCTest
             for state in 0..<4 {
                 switch state {
                 case 0: editing.chooseReplacementSource("minecraft:stone")
-                case 1: editing.materialModel.replacement.mixture = "3 * dirt; 1 * glass"
+                case 1: editing.materialModel.replacement.blockIdentifier = "minecraft:oak_stairs[facing=east]"
                 case 2: editing.materialModel.replacement.filterExpression = "solid &"
                 default: editing.materialModel.replacement.filterExpression = "solid & y=0..0"
                 }
@@ -73,7 +75,7 @@ import XCTest
         for state in 0..<3 {
             editing.brushModel.brushShape = state == 0 ? .sphere : .cylinder
             session.inspectorBrushSettingsShown = state == 2
-            editing.materialModel.mixture = state == 2 ? "3 * stone; 1 * dirt" : ""
+            editing.materialModel.blockIdentifier = state == 2 ? "minecraft:dirt" : "minecraft:stone"
             await waitForLayout(form.host)
             let current = try target("Place blocks\n", in: form.host)
             XCTAssertEqual(current.convert(current.bounds, to: form.host), mode)
@@ -89,25 +91,44 @@ import XCTest
         await session.shutdown()
     }
 
+    func testExtendLayerKeepsTheSelectionSceneAndItsCommandVisibleInTheSmallViewport() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        editing.select(.init(.init(x: 8, y: 0, z: 3), .init(x: 10, y: 0, z: 4)))
+        session.openTools(.extrusion)
+        for size in [CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
+            let form = FormHost(WorkspaceToolDock(session: session, editing: editing).workspaceToolLayout(in: session), size: size)
+            defer { form.close() }
+            for immediate in [false, true] {
+                editing.setApplyImmediately(immediate)
+                await waitForLayout(form.host)
+                let command = try target(immediate ? "Extend blocks\n" : "Preview extension\n", in: form.host)
+                XCTAssertTrue(form.host.bounds.contains(command.convert(command.bounds, to: form.host)))
+                XCTAssertEqual(command.visibleRect.height, command.bounds.height, accuracy: 1)
+                let hints = descendants(form.host).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }
+                XCTAssertTrue(hints.contains { $0.hasPrefix("Extension direction") })
+                XCTAssertFalse(hints.contains { $0.hasPrefix("Nudge") })
+                XCTAssertTrue(session.canPickScene)
+                XCTAssertNotNil(editing.overlay)
+            }
+        }
+        await session.shutdown()
+    }
+
     func testUnsupportedAndInvalidExpressionsRemainByteExactWhenFormsAreShownAgain() async throws {
         let value = Expressions()
         let condition = Array(value.condition.utf8)
-        let mixture = Array(value.mixture.utf8)
         for _ in 0..<2 {
             let form = FormHost(
-                VStack {
-                    BlockConditionsPanel(expression: Binding(get: { value.condition }, set: { value.condition = $0 }), materials: nil, height: -64...319)
-                    BlockMixturePanel(
-                        identifier: Binding(get: { value.identifier }, set: { value.identifier = $0 }),
-                        expression: Binding(get: { value.mixture }, set: { value.mixture = $0 }), seed: .constant(17), gradient: .constant("Random"),
-                        materials: nil)
-                }, size: CGSize(width: 320, height: 440))
+                BlockConditionsPanel(expression: Binding(get: { value.condition }, set: { value.condition = $0 }), materials: nil, height: -64...319),
+                size: CGSize(width: 320, height: 440))
             defer { form.close() }
             for _ in 0..<4 { await waitForLayout(form.host) }
             XCTAssertEqual(Array(value.condition.utf8), condition)
-            XCTAssertEqual(Array(value.mixture.utf8), mixture)
             XCTAssertNotNil(try target("Exact block condition\n", in: form.host))
-            XCTAssertNotNil(try target("Mixture expression\nExample:", in: form.host))
         }
     }
 
@@ -159,13 +180,11 @@ import XCTest
         let identifier = editing.materialModel.blockIdentifier
         session.choosePointerTool(.select)
         editing.brushModel.placeBlocks = false
-        editing.materialModel.mixture = "3 * dirt; 1 * stone"
         session.pickSceneMaterial(fixture.ray(1.5))
         await editing.waitForAction()
         XCTAssertEqual(session.selectedPointerTool, .paint)
         XCTAssertTrue(editing.brushModel.placeBlocks)
         XCTAssertEqual(editing.materialModel.blockIdentifier, identifier)
-        XCTAssertTrue(editing.materialModel.mixture.isEmpty)
         editing.retainClipboard(fixture.value)
         editing.paste(stamping: true)
         await editing.waitForDataChange()
@@ -191,8 +210,6 @@ import XCTest
 
     @Observable fileprivate final class Expressions {
         var condition = "nbt.Custom=\"é | &\" & y=0..64"
-        var mixture = "3 * stone; 1 *"
-        var identifier = "minecraft:stone"
     }
 }
 

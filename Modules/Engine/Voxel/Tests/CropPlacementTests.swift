@@ -163,8 +163,8 @@ final class CropPlacementTests: XCTestCase {
         ] {
             let ground = try BlockCatalog.resolve(soil)
             let crop = try BlockCatalog.resolve(plant)
-            var pattern = BlockPattern(entries: [.init(state: ground, weight: 1)], seed: 0)
-            pattern.overrides = [below: .init(state: ground, weight: 1), point: .init(state: crop, weight: 1)]
+            var pattern = BlockPattern(.init(state: ground))
+            pattern.overrides = [below: .init(state: ground), point: .init(state: crop)]
             var edit = RegionEdit(selection: BlockSelection(below, point), state: ground, pattern: pattern, cells: [below, point])
             edit = try edit.updatingConnections(true)
             let source = try column([below: BlockCatalog.resolve("stone")])

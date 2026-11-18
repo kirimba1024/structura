@@ -80,20 +80,12 @@ final class EditorToolsTests: XCTestCase {
         XCTAssertEqual(turned.state(BlockPosition(x: 2, y: 0, z: 0))?.properties["facing"], "east")
     }
 
-    func testConditionsAndWeightedPatternsHaveStableWorldCoordinates() throws {
+    func testConditionsUseWorldCoordinates() throws {
         let p = BlockPosition(x: -17, y: 7, z: 20)
         let rule = try BlockExpression.predicate("stone & y=0..10 | @axis=y & !air")
         XCTAssertTrue(rule.matches(stone, at: p, object: nil))
         XCTAssertFalse(rule.matches(dirt, at: p, object: nil))
         XCTAssertFalse(BlockPredicate.solid.matches(.omitted, at: p, object: nil))
-        let mix = try XCTUnwrap(BlockExpression.pattern("3*stone; 1*dirt", seed: 17, gradient: nil))
-        let a = BlockSelection(BlockPosition(x: -32, y: 0, z: 0), BlockPosition(x: 31, y: 15, z: 31))
-        let b = BlockSelection(p, BlockPosition(x: -1, y: 9, z: 31))
-        XCTAssertEqual(mix.state(at: p, in: a), mix.state(at: p, in: b))
-        let gradient = try XCTUnwrap(BlockExpression.pattern("stone; dirt", seed: 17, gradient: .y))
-        XCTAssertEqual(gradient.state(at: a.lower, in: a), stone)
-        XCTAssertEqual(gradient.state(at: a.upper, in: a), dirt)
-        XCTAssertThrowsError(try BlockExpression.pattern("0*stone", seed: 0, gradient: nil))
     }
 
     func testConnectedSelectionAndShapesOperateOnExactCells() throws {

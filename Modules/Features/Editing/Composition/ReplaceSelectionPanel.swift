@@ -29,6 +29,7 @@ struct ReplaceSelectionPanel: View {
     @Bindable var editing: EditingSession
     var maximumHeight: CGFloat = 420
     @State private var sourceProperties = false
+    @State private var destinationProperties = false
     @State private var textShown = false
 
     private struct Request: Equatable {
@@ -68,13 +69,18 @@ struct ReplaceSelectionPanel: View {
                             .hoverHint("Air\nClear matching blocks in the selected area.").accessibilityLabel("Replace with Air")
                             .accessibilityAddTraits(replacesWithAir ? .isSelected : [])
                     }
-                    BlockMixturePanel(
-                        identifier: $editing[dynamicMember: \.materialModel.replacement.blockIdentifier],
-                        expression: $editing[dynamicMember: \.materialModel.replacement.mixture],
-                        seed: $editing[dynamicMember: \.materialModel.replacement.mixtureSeed],
-                        gradient: $editing[dynamicMember: \.materialModel.replacement.gradient], materials: editing.exportMaterials,
-                        mixtureUnavailable: !editing.materialModel.replaceAll && editing.materialModel.replaceMatch == .material
-                            ? "Material replacement preserves source properties and requires one destination material" : nil)
+                    HStack(spacing: Appearance.grid) {
+                        ResourcePicker(
+                            identifier: $editing[dynamicMember: \.materialModel.replacement.blockIdentifier],
+                            materials: editing.exportMaterials, kind: "block", catalogFirst: true, showsIdentifier: false)
+                        IconActionButton(
+                            "slider.horizontal.3", title: "Destination properties", detail: "Choose saved properties for the replacement block.",
+                            selected: destinationProperties
+                        ) { destinationProperties.toggle() }
+                    }
+                    if destinationProperties {
+                        BlockStateFields(identifier: $editing[dynamicMember: \.materialModel.replacement.blockIdentifier], materials: editing.exportMaterials)
+                    }
                     BlockConditionsPanel(
                         expression: $editing[dynamicMember: \.materialModel.replacement.filterExpression], materials: editing.exportMaterials,
                         height: editing.height.minimum...editing.height.maximum - 1,
@@ -88,7 +94,7 @@ struct ReplaceSelectionPanel: View {
                             .modifier(
                                 PixelTextFieldAppearance(
                                     title: "Destination block expression",
-                                    detail: "Exact block ID and optional properties. A material mixture uses its own rows."))
+                                    detail: "Exact block ID and optional saved properties."))
                     }
                     if let result = editing.replacementResult {
                         PanelNote(result.message).foregroundStyle(result.isFailure ? .red : Appearance.ink)
@@ -149,7 +155,7 @@ struct ReplaceSelectionPanel: View {
     }
 
     private var replacesWithAir: Bool {
-        editing.materialModel.replacement.blockIdentifier == "minecraft:air" && editing.materialModel.replacement.mixture.isEmpty
+        editing.materialModel.replacement.blockIdentifier == "minecraft:air"
     }
 
     private var matchSummary: String {

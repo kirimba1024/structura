@@ -70,41 +70,54 @@ struct ExtrusionPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Appearance.grid * 2) {
+            if let selection = editing.selection {
+                let size = selection.dimensions
+                Text("Selected layer \(size.x) × \(size.y) × \(size.z) blocks").font(Appearance.note)
+            }
+            Text("Repeat the selected blocks. The original layer stays in place.")
+                .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: Appearance.grid) {
-                PixelPicker(title: "Extrusion axis", selection: $editing.transformAxis, values: BlockAxis.allCases)
+                Text("Direction").font(Appearance.note)
+                PixelPicker(
+                    title: "Extension direction", selection: $editing[dynamicMember: \.brushModel.extrudeDirection],
+                    values: [.up, .down, .north, .south, .east, .west], label: directionName)
+            }
+            HStack(spacing: Appearance.grid) {
+                Text("Extend by").font(Appearance.note)
                 PixelIntegerField(
-                    "Extrusion distance", value: $editing[dynamicMember: \.brushModel.extrudeDistance], range: -128...128,
-                    detail: "Repeat a one-block-thick selection along the chosen axis. Negative values extend backwards."
-                ).frame(width: 64)
+                    "Extension distance", value: $editing[dynamicMember: \.brushModel.extrudeDistance], range: 1...128,
+                    detail: "Number of additional one-block layers. The selected layer is kept."
+                ).frame(width: 72)
                 Text("blocks").font(Appearance.note)
-                IconActionButton(
-                    "square.3.layers.3d", title: "Extrude selection",
-                    detail: "Repeat this one-block-thick selection. Preview waits for Apply; Immediate accepts the edit. Undo restores the document."
-                ) { editing.proposeExtrude() }
             }
-            HStack(spacing: Appearance.grid * 2) {
-                ForEach(BlockAxis.allCases, id: \.self) { axis in
-                    HStack(spacing: Appearance.grid) {
-                        Text(axis.rawValue).font(Appearance.note)
-                        IconActionButton(
-                            "minus", title: "Nudge −1 on " + axis.rawValue,
-                            detail: "Move the selected contents one block backwards along " + axis.rawValue + ". Undo restores the previous position.",
-                            borderColor: Appearance.axes[axis.index]
-                        ) { editing.nudge(axis, amount: -1) }
-                        IconActionButton(
-                            "plus", title: "Nudge +1 on " + axis.rawValue,
-                            detail: "Move the selected contents one block forwards along " + axis.rawValue + ". Undo restores the previous position.",
-                            borderColor: Appearance.axes[axis.index]
-                        ) { editing.nudge(axis, amount: 1) }
-                    }
-                }
+            if let target = editing.extrusionTarget {
+                let size = target.dimensions
+                Text("Result \(size.x) × \(size.y) × \(size.z) blocks").font(Appearance.note)
+            } else {
+                Text("Choose a one-block-thick layer perpendicular to the direction.")
+                    .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
             }
+            TextActionButton(
+                editing.brushModel.applyImmediately ? "Extend blocks" : "Preview extension", symbol: "square.3.layers.3d",
+                detail: editing.brushModel.applyImmediately
+                    ? "Extend this layer in memory. Save writes the result; one Undo restores the blocks and selection."
+                    : "Show the repeated layer in the scene. Apply accepts the result; Cancel keeps the original.",
+                disabledReason: editing.extrusionUnavailable
+            ) { editing.proposeExtrude() }
         }.disabled(
             reason: editing.busy || editing.fileBusy
-                ? "Wait for the current operation to finish"
-                : editing.preview != nil
-                    ? "Apply or cancel the current preview first"
-                    : editing.selection == nil || editing.selectedEntity != nil ? "Select blocks or a region first" : nil)
+                ? "Wait for the current operation to finish" : editing.preview != nil ? "Apply or cancel the current preview first" : nil)
+    }
+
+    private func directionName(_ direction: BlockDirection) -> String {
+        switch direction {
+        case .up: "Up (+Y)"
+        case .down: "Down (−Y)"
+        case .north: "North (−Z)"
+        case .south: "South (+Z)"
+        case .east: "East (+X)"
+        case .west: "West (−X)"
+        }
     }
 }
 

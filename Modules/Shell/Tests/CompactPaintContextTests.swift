@@ -167,7 +167,6 @@ import XCTest
         }
         editing.brushModel.brushShape = .cylinder
         editing.materialModel.filterExpression = "minecraft:air"
-        editing.materialModel.mixture = "minecraft:stone"
         session.inspectorBrushSettingsShown = true
         await settle(host, session: session)
         let catalog = try XCTUnwrap(session.sceneOverlayFrames["overlay.context.catalog"])
@@ -179,7 +178,7 @@ import XCTest
         XCTAssertEqual(browser.content?.choices.first?.identifier, first)
         XCTAssertGreaterThan(catalog.height, Appearance.controlHeight * 2)
         XCTAssertNotNil(hints(host).first { $0.accessibilityHelp()?.hasPrefix("Clear Paint conditions\n") == true })
-        XCTAssertNotNil(hints(host).first { $0.accessibilityHelp()?.hasPrefix("Paint material mixture\n") == true })
+        XCTAssertNotNil(hints(host).first { $0.accessibilityHelp()?.hasPrefix("Paint material\n") == true })
         let panel = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
         XCTAssertTrue(panel.insetBy(dx: -0.5, dy: -0.5).contains(try controlFrame("Brush height", in: host)))
         try capture(host, name: "conditions")

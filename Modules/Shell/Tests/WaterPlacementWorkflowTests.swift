@@ -44,7 +44,7 @@ import XCTest
         await fixture.session.shutdown()
     }
 
-    func testUnderwaterPaintMixtureAndEraseUseTheExactPreviewAndOneUndo() async throws {
+    func testUnderwaterSingleMaterialPaintAndEraseUseTheExactPreviewAndOneUndo() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -58,14 +58,12 @@ import XCTest
         editing.choosePointerTool(.paint)
         editing.brushModel.placeBlocks = true
         editing.brushModel.applyImmediately = false
-        for (identifier, mixture, spansTwo, expectedWet) in [
-            ("oak_stairs", "", false, true),
-            ("oak_slab[waterlogged=false]", "", false, false),
-            ("oak_stairs", "oak_stairs; oak_stairs[waterlogged=false]", true, true),
+        for (identifier, spansTwo, expectedWet) in [
+            ("oak_stairs", false, true),
+            ("oak_slab[waterlogged=false]", false, false),
+            ("oak_stairs", true, true),
         ] {
             editing.chooseMaterial(identifier)
-            editing.materialModel.mixture = mixture
-            editing.materialModel.gradient = "X"
             editing.hoverBrush(at: first, surface: .init(normal: .up))
             await editing.brushHoverWork.wait()
             await editing.previewWork.wait()
@@ -78,6 +76,7 @@ import XCTest
                 await editing.waitForStroke()
             }
             editing.releaseStroke()
+            await editing.waitForStroke()
             await editing.previewWork.wait()
             let prepared = try XCTUnwrap(editing.presentedPreview?.edit, editing.previewDetail)
             editing.apply()
@@ -87,7 +86,7 @@ import XCTest
             XCTAssertEqual(history.entries.count, 2)
             XCTAssertEqual(history.entries.last?.commandID, prepared.command.identifier)
             XCTAssertEqual(column?.sections[0]?.state(9, 1, 2).properties["waterlogged"], expectedWet ? "true" : "false")
-            if spansTwo { XCTAssertEqual(column?.sections[0]?.state(10, 1, 2).properties["waterlogged"], "false") }
+            if spansTwo { XCTAssertEqual(column?.sections[0]?.state(10, 1, 2).properties["waterlogged"], expectedWet ? "true" : "false") }
             editing.undo()
             await editing.waitForAction()
             let undone = try await editing.document.column(first.column)
@@ -106,7 +105,6 @@ import XCTest
         let fence = try BlockCatalog.resolve("oak_fence[waterlogged=true]")
         _ = try await editing.document.fill(BlockSelection(first, first), with: fence, id: UUID())
         await editing.refreshStatus()
-        editing.materialModel.mixture = ""
         editing.choosePointerTool(.erase)
         XCTAssertEqual(editing.brushModel.pointerTool, .erase)
         editing.hoverBrush(at: first)

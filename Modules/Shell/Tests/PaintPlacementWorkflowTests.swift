@@ -34,7 +34,7 @@ import XCTest
             await editing.brushHoverWork.wait()
             await editing.previewWork.wait()
             let hint = try XCTUnwrap(editing.placement.hint?.validatedEdits().first)
-            let ghost = hint.pattern?.state(at: point, in: hint.selection) ?? hint.state
+            let ghost = hint.pattern?.state(at: point) ?? hint.state
             XCTAssertEqual(hint.selection, BlockSelection(point, point))
             XCTAssertEqual(ghost.properties["vertical_direction"], y > 0 ? "down" : "up")
             XCTAssertEqual(editing.documentRevision, revision)
@@ -48,7 +48,7 @@ import XCTest
         await editing.waitForStroke()
         await editing.previewWork.wait()
         let preview = try XCTUnwrap(editing.preview?.validatedEdits().first, editing.previewDetail)
-        XCTAssertEqual(preview.pattern?.state(at: point, in: preview.selection) ?? preview.state, ghost)
+        XCTAssertEqual(preview.pattern?.state(at: point) ?? preview.state, ghost)
         let unchanged = try await editing.document.column(point.column)
         XCTAssertEqual(unchanged?.sections[point.section]?.state(point.x, point.y, point.z), .air)
         editing.apply()
@@ -105,7 +105,7 @@ import XCTest
             await editing.previewWork.wait()
             let hint = try XCTUnwrap(
                 editing.placement.hint?.validatedEdits().first, identifier + " · " + editing.previewDetail + " · " + editing.statusModel.message)
-            let ghost = hint.pattern?.state(at: point, in: hint.selection) ?? hint.state
+            let ghost = hint.pattern?.state(at: point) ?? hint.state
             XCTAssertEqual(hint.selection, BlockSelection(point, point), identifier)
             XCTAssertEqual(ghost.properties[property], expected, identifier)
             let before = await editing.document.history()
@@ -114,7 +114,7 @@ import XCTest
             await editing.waitForStroke()
             await editing.previewWork.wait()
             let preview = try XCTUnwrap(editing.preview?.validatedEdits().first, editing.previewDetail)
-            XCTAssertEqual(preview.pattern?.state(at: point, in: preview.selection) ?? preview.state, ghost, identifier)
+            XCTAssertEqual(preview.pattern?.state(at: point) ?? preview.state, ghost, identifier)
             let unchanged = try await editing.document.column(point.column)
             XCTAssertEqual(unchanged?.sections[point.section]?.state(point.x, point.y, point.z), .air)
             XCTAssertTrue(editing.canApplyPreview, identifier + " · " + editing.previewDetail)

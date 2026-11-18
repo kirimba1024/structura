@@ -18,7 +18,7 @@ extension SurfacePlacement {
                 || type == "minecraft:pitcher_crop" && (Int(state.properties["age"] ?? "0") ?? 0) >= 3
         }
         guard
-            isPaired(input.state) || input.pattern?.entries.contains(where: { isPaired($0.state) }) == true
+            isPaired(input.state) || input.pattern.map({ isPaired($0.base.state) }) == true
                 || input.pattern?.overrides?.values.contains(where: { isPaired($0.state) }) == true
         else { return input }
         guard input.changesBlocks, input.clipboard == nil, input.materialReplacement == nil, input.shape == .box, let anchors = input.cells,
@@ -31,7 +31,7 @@ extension SurfacePlacement {
         let requests = try anchors.map { point in
             try check()
             guard input.selection.contains(point), allowed(point) else { throw WorldError.invalid("Keep both halves inside the editable area") }
-            let choice = input.pattern?.entry(at: point, in: input.selection) ?? .init(state: input.state, weight: 1)
+            let choice = input.pattern?.entry(at: point) ?? .init(state: input.state)
             let partner = try companion(of: choice.state, at: point, catalog: catalog)
             let offset = partner.map { SIMD3($0.0.x - point.x, $0.0.y - point.y, $0.0.z - point.z) } ?? .zero
             return (point: point, choice: choice, partner: partner, order: point.x * offset.x + point.y * offset.y + point.z * offset.z)
@@ -63,12 +63,12 @@ extension SurfacePlacement {
             }
             guard states[other] == nil else { throw overlap }
             pairs[point] = other
-            states[other] = .init(state: partner, weight: 1, retainsWater: choice.retainsWater)
+            states[other] = .init(state: partner, retainsWater: choice.retainsWater)
             selection = selection.union(BlockSelection(other, other))
         }
         guard !pairs.isEmpty else { return input }
         let edit = try input.selecting(selection, shape: input.shape, cells: Set(states.keys), thickness: input.thickness)
-        var pattern = input.pattern ?? BlockPattern(entries: [.init(state: input.state, weight: 1)], seed: 0)
+        var pattern = input.pattern ?? BlockPattern(.init(state: input.state))
         pattern.overrides = states
         return try edit.placingPairs(pairs, pattern: pattern)
     }
@@ -89,14 +89,14 @@ extension SurfacePlacement {
             else {
                 throw WorldError.invalid("Both halves must be included in the Paint preview")
             }
-            let state = edit.pattern?.state(at: anchor, in: edit.selection) ?? edit.state
+            let state = edit.pattern?.state(at: anchor) ?? edit.state
             guard let expected = try companion(of: state, at: anchor, catalog: catalog), expected.0 == other,
-                edit.pattern?.state(at: other, in: edit.selection) == expected.1
+                edit.pattern?.state(at: other) == expected.1
             else {
                 throw WorldError.invalid("The paired block states do not match")
             }
             for point in [anchor, other] where point.column == column.address {
-                let target = edit.pattern?.state(at: point, in: edit.selection) ?? edit.state
+                let target = edit.pattern?.state(at: point) ?? edit.state
                 if let reason = registry.restriction(target) { throw WorldError.invalid(reason) }
                 guard !unknown, !protected.contains(point) else {
                     throw WorldError.invalid("A quarantined block record may occupy this position. Review it in Issues before placing both halves")

@@ -20,7 +20,7 @@ final class SurfacePlacementTests: XCTestCase {
             let edit = RegionEdit(selection: BlockSelection(lower, lower), state: try BlockCatalog.resolve("stone"), cells: [lower])
             let complete = try SurfacePlacement.clearingReplacedPlants(edit, columns: [address: column], allowed: { _ in true })
             XCTAssertEqual(complete.cells, [lower, upper])
-            XCTAssertEqual(complete.pattern?.state(at: upper, in: complete.selection).name, name == "tall_seagrass" ? "minecraft:water" : "minecraft:air")
+            XCTAssertEqual(complete.pattern?.state(at: upper).name, name == "tall_seagrass" ? "minecraft:water" : "minecraft:air")
             XCTAssertThrowsError(try SurfacePlacement.clearingReplacedPlants(edit, columns: [address: column], allowed: { $0 != upper }))
             var protected = column
             protected.blockEntities = [BlockEntity(position: upper, data: .compound(["id": .string("example:keep"), "foreign": .long(99)]))]

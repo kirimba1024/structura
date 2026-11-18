@@ -132,7 +132,7 @@ import XCTest
             for position in [point, other] {
                 XCTAssertEqual(
                     column?.sections[0]?.state(position.x, position.y, position.z),
-                    hint.pattern?.state(at: position, in: hint.selection))
+                    hint.pattern?.state(at: position))
             }
             XCTAssertEqual(column?.blockEntities.filter { $0.data["id"]?.text == "minecraft:bed" }.count, identifier.contains("_bed") ? 2 : 0)
             let history = await editing.document.history()
@@ -242,14 +242,12 @@ import XCTest
         editing.choosePointerTool(.paint)
         editing.brushModel.applyImmediately = false
         let ray = fixture.ray(9.5)
-        for (identifier, mixture, place) in [
-            ("oak_leaves", "", true),
-            ("cherry_leaves", "", false),
-            ("mangrove_leaves[persistent=false,distance=2,waterlogged=true]", "", true),
-            ("stone", "2 * oak_leaves; 1 * cherry_leaves[persistent=false,distance=3]", true),
+        for (identifier, place) in [
+            ("oak_leaves", true),
+            ("cherry_leaves", false),
+            ("mangrove_leaves[persistent=false,distance=2,waterlogged=true]", true),
         ] {
             editing.chooseMaterial(identifier)
-            editing.materialModel.mixture = mixture
             editing.brushModel.placeBlocks = place
             let point = BlockPosition(x: 9, y: place ? 1 : 0, z: 2)
             let before = try await editing.document.column(point.column)
@@ -258,20 +256,14 @@ import XCTest
             await editing.brushHoverWork.wait()
             await editing.previewWork.wait()
             let hint = try XCTUnwrap(editing.placement.hint?.validatedEdits().first)
-            if !mixture.isEmpty, let entries = hint.pattern?.entries {
-                XCTAssertEqual(entries.map { $0.state.properties["persistent"] }, ["true", "false"])
-                XCTAssertEqual(entries.last?.state.properties["distance"], "3")
-                XCTAssertEqual(entries.map(\.weight), [2, 1])
-            } else {
-                XCTAssertEqual(hint.state.properties["persistent"], identifier.contains("false") ? "false" : "true")
-            }
-            let expected = hint.pattern?.state(at: point, in: hint.selection) ?? hint.state
+            XCTAssertEqual(hint.state.properties["persistent"], identifier.contains("false") ? "false" : "true")
+            let expected = hint.pattern?.state(at: point) ?? hint.state
             editing.beginStroke(ray)
             editing.releaseStroke(ray)
             await editing.waitForStroke()
             await editing.previewWork.wait()
             let preview = try XCTUnwrap(editing.preview?.validatedEdits().first)
-            XCTAssertEqual(preview.pattern?.state(at: point, in: preview.selection) ?? preview.state, expected)
+            XCTAssertEqual(preview.pattern?.state(at: point) ?? preview.state, expected)
             let unmodified = try await editing.document.column(point.column)
             XCTAssertEqual(unmodified?.sections[0]?.state(point.x, point.y, point.z), original)
             XCTAssertNotNil(editing.presentedPreview?.edit)
@@ -292,7 +284,6 @@ import XCTest
             editing.undo()
             await editing.waitForAction()
         }
-        editing.materialModel.mixture = ""
         editing.materialModel.blockIdentifier = "oak_leaves"
         let point = BlockPosition(x: 9, y: 1, z: 2)
         editing.select(BlockSelection(point, point))

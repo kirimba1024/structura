@@ -5,22 +5,20 @@ import WorldModel
 import XCTest
 
 final class BlockExpressionTests: XCTestCase {
-    func testWeightedPaintMixturesKeepExplicitConnectionsAndWaterChoices() throws {
+    func testSinglePaintChoicesKeepExplicitConnectionsAndWaterChoices() throws {
         let identifiers = ["oak_fence[north=true]", "oak_stairs[shape=inner_left,waterlogged=false]", "chest[type=single]", "redstone_wire[east=none]"]
-        let text = identifiers.enumerated().map { "\($0.offset + 2)*\($0.element)" }.joined(separator: ";")
-        let pattern = try XCTUnwrap(BlockExpression.pattern(text, seed: 7, gradient: .x, manual: true))
-        XCTAssertEqual(pattern.entries.map(\.weight), [2, 3, 4, 5])
-        XCTAssertEqual(pattern.entries.map(\.fixedConnections), [["north"], ["shape"], ["type"], ["east"]])
-        XCTAssertFalse(pattern.entries[1].retainsWater)
-        XCTAssertTrue(pattern.entries[0].retainsWater)
-        XCTAssertTrue(pattern.entries[2].retainsWater)
+        let choices = try identifiers.map { try SurfacePlacement.choice($0) }
+        XCTAssertEqual(choices.map(\.fixedConnections), [["north"], ["shape"], ["type"], ["east"]])
+        XCTAssertFalse(choices[1].retainsWater)
+        XCTAssertTrue(choices[0].retainsWater)
+        XCTAssertTrue(choices[2].retainsWater)
     }
 
     func testExplicitFenceConnectionSurvivesAutomaticNeighbourCorrections() throws {
         let point = BlockPosition(x: 8, y: 8, z: 8)
         let address = point.column
-        let pattern = try XCTUnwrap(BlockExpression.pattern("2*oak_fence[north=true]", seed: 0, gradient: nil, manual: true))
-        var edit = RegionEdit(selection: BlockSelection(point, point), state: pattern.entries[0].state, pattern: pattern, cells: [point])
+        let pattern = BlockPattern(try SurfacePlacement.choice("oak_fence[north=true]"))
+        var edit = RegionEdit(selection: BlockSelection(point, point), state: pattern.base.state, pattern: pattern, cells: [point])
         edit = try edit.updatingConnections(true)
         let before = ChunkColumn(
             address: address, dataVersion: 3955, sections: [0: SectionPage(y: 0, palette: [.air], indices: Array(repeating: 0, count: 4096))],
@@ -35,7 +33,7 @@ final class BlockExpressionTests: XCTestCase {
         XCTAssertEqual(after.sections[0]?.state(8, 8, 8).properties["north"], "true")
         var finalState = change.page.state(8, 8, 8)
         for correction in corrections.edits where correction.cells?.contains(point) == true {
-            finalState = correction.pattern?.state(at: point, in: correction.selection) ?? correction.state
+            finalState = correction.pattern?.state(at: point) ?? correction.state
         }
         XCTAssertEqual(finalState.properties["north"], "true")
     }
@@ -59,17 +57,4 @@ final class BlockExpressionTests: XCTestCase {
         XCTAssertFalse(try BlockExpression.predicate("! *").matches(.air, at: .zero, object: nil))
     }
 
-    func testMixtureLimitsAreCheckedBeforeResolvingIndividualMaterials() throws {
-        let oversized = Array(repeating: "[", count: 65).joined(separator: ";")
-        XCTAssertThrowsError(try BlockExpression.pattern(oversized, seed: 0, gradient: nil)) {
-            XCTAssertEqual($0.localizedDescription, "Choose 1…64 mixture entries")
-        }
-        XCTAssertThrowsError(try BlockExpression.pattern(String(repeating: " ", count: 65_537), seed: 0, gradient: nil)) {
-            XCTAssertEqual($0.localizedDescription, "Block mixture exceeds 64 KiB")
-        }
-        let largest = Array(repeating: "stone", count: 64).joined(separator: ";")
-        XCTAssertEqual(try BlockExpression.pattern(largest, seed: 0, gradient: nil)?.entries.count, 64)
-        let byteBoundary = "stone" + String(repeating: " ", count: 65_536 - 5)
-        XCTAssertEqual(try BlockExpression.pattern(byteBoundary, seed: 0, gradient: nil)?.entries.count, 1)
-    }
 }

@@ -33,7 +33,7 @@ final class WallPlacementDocumentTests: XCTestCase {
         let choice = try SurfacePlacement.choice(identifier)
         let edit = RegionEdit(
             selection: BlockSelection(point, point), state: choice.state,
-            pattern: BlockPattern(entries: [choice], seed: 0), cells: [point])
+            pattern: BlockPattern(choice), cells: [point])
         return try EditProposal.edit(edit, brush: true).validatedEdits()
     }
 
@@ -184,12 +184,12 @@ final class WallPlacementDocumentTests: XCTestCase {
         let point = BlockPosition(x: 1, y: 0, z: 5)
         for above in [
             BlockState.omitted, BlockState(name: "test:cap", properties: [:]), try BlockCatalog.resolve("shulker_box"),
-            try BlockCatalog.resolve("bamboo"), try BlockCatalog.resolve("pointed_dripstone"),
+            try BlockCatalog.resolve("pointed_dripstone"),
         ] {
             let doc = document([point + BlockDirection.up.vector: above])
             do {
                 _ = try await doc.prepareEdit(paint("cobblestone_wall", at: point), label: "Unknown cap", context: [])
-                XCTFail("Unknown wall cap was guessed")
+                XCTFail("Unknown wall cap was guessed: \(above.name)")
             } catch {}
             let status = await doc.status()
             XCTAssertFalse(status.isDirty)
@@ -199,6 +199,32 @@ final class WallPlacementDocumentTests: XCTestCase {
         let identifier = "cobblestone_wall[north=none,east=low,south=none,west=none,up=false]"
         let prepared = try await fixed.prepareEdit(paint(identifier, at: point), label: "Explicit wall shape", context: [])
         XCTAssertEqual(try value(prepared, at: point), try BlockCatalog.resolve(identifier))
+    }
+
+    func testWallUsesAirAfterDependentBambooIsRemovedInTheSameCommand() async throws {
+        let point = BlockPosition(x: 1, y: 0, z: 5)
+        let above = point + BlockDirection.up.vector
+        let clay = try BlockCatalog.resolve("clay")
+        let bamboo = try BlockCatalog.resolve("bamboo")
+        let wall = try BlockCatalog.resolve("cobblestone_wall")
+        let doc = document([point: clay, above: bamboo])
+        let prepared = try await doc.prepareEdit(paint("cobblestone_wall", at: point), label: "Replace bamboo support", context: [])
+        XCTAssertEqual(try value(prepared, at: point), wall)
+        XCTAssertEqual(try value(prepared, at: above), .air)
+        XCTAssertEqual(prepared.edit.command.changedBlocks, 2)
+        let untouched = await doc.status()
+        XCTAssertFalse(untouched.isDirty)
+        _ = try await doc.apply(prepared.edit, id: UUID())
+        let history = await doc.history()
+        XCTAssertEqual(history.entries.count, 1)
+        _ = try await doc.undo(id: UUID())
+        let restored = try await doc.column(point.column)
+        XCTAssertEqual(restored?.sections[0]?.state(1, 0, 5), clay)
+        XCTAssertEqual(restored?.sections[0]?.state(1, 1, 5), bamboo)
+        _ = try await doc.redo(id: UUID())
+        let redone = try await doc.column(point.column)
+        XCTAssertEqual(redone?.sections[0]?.state(1, 0, 5), wall)
+        XCTAssertEqual(redone?.sections[0]?.state(1, 1, 5), .air)
     }
 
     func testStructureBoundaryAndWaterArePreservedForTheWholeWallStroke() async throws {
@@ -214,7 +240,7 @@ final class WallPlacementDocumentTests: XCTestCase {
             EditProposal.edit(
                 RegionEdit(
                     selection: bounds, state: .air,
-                    pattern: BlockPattern(entries: [.init(state: .air, weight: 1, retainsWater: true)], seed: 0)), brush: true
+                    pattern: BlockPattern(.init(state: .air, retainsWater: true))), brush: true
             ).validatedEdits(), label: "Erase wall", context: [])
         XCTAssertEqual(try value(removed, at: point), try BlockCatalog.resolve("water"))
     }

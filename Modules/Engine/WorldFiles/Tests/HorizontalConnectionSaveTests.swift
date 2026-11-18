@@ -55,7 +55,7 @@ final class HorizontalConnectionSaveTests: XCTestCase {
 
     private func prepareStair(_ document: WorldDocument) async throws -> DocumentEditPreparation {
         let choice = try SurfacePlacement.choice("oak_stairs[facing=east]")
-        let edit = RegionEdit(selection: BlockSelection(point, point), state: choice.state, pattern: BlockPattern(entries: [choice], seed: 0))
+        let edit = RegionEdit(selection: BlockSelection(point, point), state: choice.state, pattern: BlockPattern(choice))
         return try await document.prepareEdit(
             EditProposal.edit(edit, brush: true).validatedEdits(), label: "Stair corner at region seam", context: [point.column, support])
     }
@@ -70,6 +70,7 @@ final class HorizontalConnectionSaveTests: XCTestCase {
             let columns = try [point.column: fixture.root(point.column), support: fixture.root(support)]
             let expected = try BlockCatalog.resolve("oak_stairs[facing=east,shape=outer_left]")
             let prepared = try await prepareStair(document)
+            XCTAssertEqual(try Data(contentsOf: supportFile), supportBytes)
             XCTAssertEqual(prepared.after[point.column]?.sections[0]?.state(15, 0, 3), expected)
             XCTAssertEqual(prepared.edit.command.columns, [point.column])
             XCTAssertNotNil(prepared.edit.sources[support])
@@ -81,7 +82,7 @@ final class HorizontalConnectionSaveTests: XCTestCase {
                 let state = phase == 1 ? BlockState.air : expected
                 let saved = try XCTUnwrap(AnvilReader(world: fixture.world).read(point.column))
                 XCTAssertEqual(saved.sections[0]?.state(15, 0, 3) ?? .air, state)
-                XCTAssertEqual(try Data(contentsOf: supportFile), supportBytes)
+                XCTAssertEqual(try fixture.root(support), try fixture.relitNeighbor(XCTUnwrap(columns[support])))
                 try WorldEditNBTCheck.verify(fixture, states: [(point, state)], version: version, columns: columns)
             }
         }
@@ -118,7 +119,7 @@ final class HorizontalConnectionSaveTests: XCTestCase {
         let choice = try SurfacePlacement.choice(identifier)
         let edit = RegionEdit(
             selection: BlockSelection(point, point), state: choice.state,
-            pattern: BlockPattern(entries: [choice], seed: 0), cells: [point])
+            pattern: BlockPattern(choice), cells: [point])
         let prepared = try await document.prepareEdit(
             EditProposal.edit(edit, brush: true).validatedEdits(),
             label: "Connected block at region seam", context: [point.column, support])
@@ -220,7 +221,7 @@ final class HorizontalConnectionSaveTests: XCTestCase {
         }
     }
 
-    func testSaveAndUndoWriteConnectionsWithoutRewritingReadOnlySupport() async throws {
+    func testSaveAndUndoPreserveSupportDataWhileInvalidatingItsLight() async throws {
         for identifier in ["oak_fence", "glass_pane", "iron_bars", "cobblestone_wall"] {
             let fixture = try fixture()
             defer { fixture.remove() }
@@ -229,6 +230,7 @@ final class HorizontalConnectionSaveTests: XCTestCase {
             let original = try Data(contentsOf: externalFile)
             let columns = try [point.column: fixture.root(point.column), support: fixture.root(support)]
             let prepared = try await paint(document, identifier: identifier)
+            XCTAssertEqual(try Data(contentsOf: externalFile), original)
             _ = try await document.apply(prepared, id: UUID())
             for phase in 0..<3 {
                 if phase == 1 { _ = try await document.undo(id: UUID()) }
@@ -243,7 +245,7 @@ final class HorizontalConnectionSaveTests: XCTestCase {
                     XCTAssertEqual(state.properties["east"], identifier.hasSuffix("_wall") ? "low" : "true")
                 }
                 XCTAssertEqual(try fixture.root(point.column)["test:foreign"], SaveWorldFixture.typed)
-                XCTAssertEqual(try Data(contentsOf: externalFile), original)
+                XCTAssertEqual(try fixture.root(support), try fixture.relitNeighbor(XCTUnwrap(columns[support])))
                 let expected =
                     phase == 1 ? BlockState.air : try BlockCatalog.resolve(identifier + (identifier.hasSuffix("_wall") ? "[east=low]" : "[east=true]"))
                 try WorldEditNBTCheck.verify(fixture, states: [(point, expected)], version: 3955, columns: columns)

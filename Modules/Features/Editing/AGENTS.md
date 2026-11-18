@@ -5,14 +5,14 @@
 Sources компилируется Editing; Composition рядом компилируется Shell.
 Sources не зависят от Rendering или Metal. PreviewPresentation хранит PreparedPreview; буферы принадлежат renderer, перемещение тела переиспользует ту же ссылку.
 History хранит принятые данные и связанное выделение; UI/Preview шагов не создают. Выполняется через EditingOperations с kind history: общие busy, отмена и ожидание принятой записи; Save не ставится в очередь за Undo.
-SelectionAfterEdit задаёт одно намерение выделения после принятой правки; refreshStatus и запись выбора в историю сохраняют прежний порядок.
+SelectionAfterEdit задаёт одно намерение выделения после принятой правки; refreshStatus и запись выбора в историю сохраняют прежний порядок. Extend layer хранит собственное направление в EditingBrushModel; prepareExtrusion подбирает его по толщине. Результат идёт через PlacementPlan и существующую привязку выделения к одной команде Undo.
 EditingPreferences принадлежит Editing; общий applyMode передаётся явно, остальные модели и History создаются для документа. brushWidth — видимая ширина Paint/Erase/Terrain, brushRadius — внутренняя геометрия; второго смысла размера нет. PointerTool имеет внутренний setter; restorePointerTool сохраняет Preview и Terrain, отменяет старые pick/hover и отклоняет retirement. Sources не зависят от GUI; гизмо — в Composition.
 Числовые операции — в Engine; связывание DocumentSession — в Composition.
 Путь первого Save выбирает Shell; Editing получает URL и проверяет источник перед записью.
 Import/Export получают явный URL или EditingFileRequest через chooseFile; нативных диалогов здесь нет.
 Поздний выбор сверяется с clipboard/выделением; принятая запись завершается после retirement.
 Replace mode добавляет явный Material; исходный target сохраняет явные свойства до defaults, Exact state остаётся начальным режимом.
-Paint и Replace хранят отдельные назначения, условия и смеси; Paste использует собственный predicate. Выбор одного блока Paint очищает только его смесь. MaterialEditInput задаёт удаления при создании; фильтры/pattern и геометрия с ростом меняются проверяемыми методами RegionEdit. История сохраняется.
+Paint и Replace хранят отдельные материалы и условия; Paste использует собственный predicate. MaterialEditInput задаёт удаления при создании; фильтры/pattern и геометрия с ростом меняются проверяемыми методами RegionEdit. История сохраняется.
 Cleanup хранит операцию, материал Expand и расстояние в EditingGroundModel; Shrink не читает материал Paint или неиспользуемый fill. Remove ground в Isolate — правка документа, копия сохраняет явный asCopy. Свежесть генерации проверяет выбранный генератор, seed и applicable-профиль; параметры остаются у генератора без шага истории.
 Hover и мазок готовят пару двери/кровати в существующем previewPool; после ожидания проверяется тот же ticket ввода.
 Явные направления соединений Paint проходят через BlockPattern.Entry в ту же подготовку Document; hover и Apply не пересчитывают соседей разными операциями.

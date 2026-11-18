@@ -101,7 +101,6 @@ import XCTest
                 XCTAssertTrue(hints.contains { $0.hasPrefix("Air\n") })
                 XCTAssertTrue(hints.contains { $0.hasPrefix(editing.brushModel.applyImmediately ? "Replace selected blocks\n" : "Preview replacement\n") })
                 XCTAssertFalse(hints.contains { $0.hasPrefix("Preview fill\n") })
-                XCTAssertFalse(hints.contains { $0.hasPrefix("Mixture seed\n") })
                 XCTAssertFalse(hints.contains { $0.hasPrefix("Extrude\n") })
             })
         XCTAssertEqual(session.editorMode, .select)

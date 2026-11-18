@@ -1,0 +1,453 @@
+{
+  "task": "0615: one material and Extend layer",
+  "date": "2026-11-18",
+  "status": "passed",
+  "base_commit": "7f066d236af54bf9ff0641862d5e0aff85ef477f",
+  "runs": [
+    {
+      "directory": "build/dev/runs/20261118T095230.543126Z-4e8acf",
+      "command": "test Voxel HorizontalPlacementDocumentTests ChestPlacementDocumentTests WallPlacementDocumentTests CircuitPlacementDocumentTests RegionEditInputTests WaterPlacementWorldTests ChestConnectionSaveTests HorizontalConnectionSaveTests CircuitConnectionSaveTests WorldOracle EditorToolsTests BrushPreviewWorkflowTests WaterPlacementWorkflowTests SurfacePlacementWorkflowTests PaintPlacementWorkflowTests ReplaceSelectionTests ReplacementFormWorkflowTests ReplacementFormInterfaceTests CompactPaintContextTests NamedModeControlTests/testTwoModeChoiceDrawsBothNamesAndKeepsItsWidthWhenUnavailable PreparedPreviewInspectionTests PointerLifetimeTests EditingToolStateTests/testEraseIgnoresPaintMaterialAndFilterAndPlaceModeAndOpensTheNeighborFace",
+      "pid": 35603,
+      "source_sha256": "a0f734ccb39076b692ef6dab2276971117f2d30c5569a8a807ace7f821779011",
+      "sources_unchanged": true,
+      "seconds": 243.881,
+      "status": "failed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261118T095230.543126Z-4e8acf/package-tests.log",
+          "storage": {
+            "free_bytes": 236194471936,
+            "build_bytes": 7500034048,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 35613,
+          "seconds": 243.605,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 265,
+            "passedTests": 259,
+            "failedTests": 5,
+            "skippedTests": 1,
+            "assertionFailures": 29,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[WorldFilesTests.HorizontalConnectionSaveTests testSaveAndUndoWriteConnectionsWithoutRewritingReadOnlySupport]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[WorldFilesTests.HorizontalConnectionSaveTests testStairCornersSaveUndoRedoAcrossRegionsWithIndependentTypedNBT]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[WorldFilesTests.WaterPlacementWorldTests testRemoving117AquaticPlantsPreservesWaterThroughPreviewApplyUndoRedoAndSave]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[WorldFilesTests.WaterPlacementWorldTests testWaterStatesSurviveExactPreviewApplyUndoRedoAndIndependentSaveRead]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[DocumentTests.WallPlacementDocumentTests testUnknownOrDynamicCapRefusesBeforeChangingTheDocument]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "directory": "build/dev/runs/20261118T100251.440043Z-ca0547",
+      "command": "test WallPlacementDocumentTests HorizontalConnectionSaveTests/testSaveAndUndoPreserveSupportDataWhileInvalidatingItsLight HorizontalConnectionSaveTests/testStairCornersSaveUndoRedoAcrossRegionsWithIndependentTypedNBT WaterPlacementWorldTests/testRemoving117AquaticPlantsPreservesWaterThroughPreviewApplyUndoRedoAndSave WaterPlacementWorldTests/testWaterStatesSurviveExactPreviewApplyUndoRedoAndIndependentSaveRead EditorToolsTests BrushPreviewWorkflowTests WaterPlacementWorkflowTests SurfacePlacementWorkflowTests PaintPlacementWorkflowTests ReplaceSelectionTests ReplacementFormWorkflowTests ReplacementFormInterfaceTests CompactPaintContextTests NamedModeControlTests/testTwoModeChoiceDrawsBothNamesAndKeepsItsWidthWhenUnavailable PreparedPreviewInspectionTests PointerLifetimeTests EditingToolStateTests/testEraseIgnoresPaintMaterialAndFilterAndPlaceModeAndOpensTheNeighborFace",
+      "pid": 36969,
+      "source_sha256": "ceb2b72f0b85ea7ed5f156fd0a4bc35bd70a90222cab7e32318f30c0c00141c2",
+      "sources_unchanged": true,
+      "seconds": 3.987,
+      "status": "failed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261118T100251.440043Z-ca0547/package-tests.log",
+          "storage": {
+            "free_bytes": 236129869824,
+            "build_bytes": 7530901504,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 36979,
+          "seconds": 3.713,
+          "exit_code": 1
+        }
+      ]
+    },
+    {
+      "directory": "build/dev/runs/20261118T100325.358513Z-f8b728",
+      "command": "test WallPlacementDocumentTests HorizontalConnectionSaveTests/testSaveAndUndoPreserveSupportDataWhileInvalidatingItsLight HorizontalConnectionSaveTests/testStairCornersSaveUndoRedoAcrossRegionsWithIndependentTypedNBT WaterPlacementWorldTests/testRemoving117AquaticPlantsPreservesWaterThroughPreviewApplyUndoRedoAndSave WaterPlacementWorldTests/testWaterStatesSurviveExactPreviewApplyUndoRedoAndIndependentSaveRead EditorToolsTests BrushPreviewWorkflowTests WaterPlacementWorkflowTests SurfacePlacementWorkflowTests PaintPlacementWorkflowTests ReplaceSelectionTests ReplacementFormWorkflowTests ReplacementFormInterfaceTests CompactPaintContextTests NamedModeControlTests/testTwoModeChoiceDrawsBothNamesAndKeepsItsWidthWhenUnavailable PreparedPreviewInspectionTests PointerLifetimeTests EditingToolStateTests/testEraseIgnoresPaintMaterialAndFilterAndPlaceModeAndOpensTheNeighborFace",
+      "pid": 37083,
+      "source_sha256": "9951b32ada2f2d353c39bdb2005054b1ae06172f63aa7935df004ec7ea2a5ae5",
+      "sources_unchanged": true,
+      "seconds": 148.212,
+      "status": "failed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261118T100325.358513Z-f8b728/package-tests.log",
+          "storage": {
+            "free_bytes": 236204015616,
+            "build_bytes": 7458082816,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 37093,
+          "seconds": 10.117,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261118T100325.358513Z-f8b728/tests.log",
+          "storage": {
+            "free_bytes": 236203589632,
+            "build_bytes": 7458177024,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 37270,
+          "seconds": 137.748,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 68,
+            "passedTests": 66,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"Fill\")\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 41,
+                "testIdentifierString": "PreparedPreviewInspectionTests/testFillAndEveryReplaceModeShowThePreparedMaterialAndRestoreOnCancelUndoAndRedo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreparedPreviewInspectionTests/testFillAndEveryReplaceModeShowThePreparedMaterialAndRestoreOnCancelUndoAndRedo",
+                "testName": "testFillAndEveryReplaceModeShowThePreparedMaterialAndRestoreOnCancelUndoAndRedo()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional(\"No blocks would change. Cancel this preview to adjust the operation.\")\") is not equal to (\"nil\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 8,
+                "testIdentifierString": "BrushPreviewWorkflowTests/testReplacePreviewCountsPreparedChangesAndMatchesHistoryWithoutRenderMaterials()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BrushPreviewWorkflowTests/testReplacePreviewCountsPreparedChangesAndMatchesHistoryWithoutRenderMaterials",
+                "testName": "testReplacePreviewCountsPreparedChangesAndMatchesHistoryWithoutRenderMaterials()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "directory": "build/dev/runs/20261118T101441.465390Z-ccda88",
+      "command": "check --quick",
+      "pid": 39106,
+      "source_sha256": "aebd7e72732202a7115fb566147a974839dc515b6bf6f5792f7e82e8734d809c",
+      "sources_unchanged": true,
+      "seconds": 8.893,
+      "status": "failed",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261118T101441.465390Z-ccda88/repository-policy.log",
+          "pid": 39122,
+          "seconds": 0.033,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261118T101441.465390Z-ccda88/source-format.log",
+          "pid": 39126,
+          "seconds": 1.877,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261118T101441.465390Z-ccda88/architecture.log",
+          "pid": 39227,
+          "seconds": 6.638,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261118T101441.465390Z-ccda88/module-map.log",
+          "pid": 39230,
+          "seconds": 0.148,
+          "exit_code": 1,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "directory": "build/dev/runs/20261118T101455.571319Z-018094",
+      "command": "test --asan EditorToolsTests BrushPreviewWorkflowTests WaterPlacementWorkflowTests SurfacePlacementWorkflowTests PaintPlacementWorkflowTests ReplaceSelectionTests ReplacementFormWorkflowTests ReplacementFormInterfaceTests CompactPaintContextTests NamedModeControlTests/testTwoModeChoiceDrawsBothNamesAndKeepsItsWidthWhenUnavailable PreparedPreviewInspectionTests PointerLifetimeTests EditingToolStateTests/testEraseIgnoresPaintMaterialAndFilterAndPlaceModeAndOpensTheNeighborFace ExtrusionWorkflowTests",
+      "pid": 39237,
+      "source_sha256": "aebd7e72732202a7115fb566147a974839dc515b6bf6f5792f7e82e8734d809c",
+      "sources_unchanged": true,
+      "seconds": 36.21,
+      "status": "failed",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261118T101455.571319Z-018094/tests.log",
+          "storage": {
+            "free_bytes": 236020338688,
+            "build_bytes": 7535853568,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 39247,
+          "seconds": 35.887,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "directory": "build/dev/runs/20261118T101630.931817Z-91f590",
+      "command": "check --quick",
+      "pid": 39579,
+      "source_sha256": "acd836c0dc491c52862b9b2a8298c7b74b025951381b2bad6da538632f4ed1d1",
+      "sources_unchanged": true,
+      "seconds": 30.59,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261118T101630.931817Z-91f590/repository-policy.log",
+          "pid": 39592,
+          "seconds": 0.033,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261118T101630.931817Z-91f590/source-format.log",
+          "pid": 39596,
+          "seconds": 1.88,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261118T101630.931817Z-91f590/architecture.log",
+          "pid": 39701,
+          "seconds": 6.828,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261118T101630.931817Z-91f590/module-map.log",
+          "pid": 39702,
+          "seconds": 0.151,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261118T101630.931817Z-91f590/tool-tests.log",
+          "pid": 39705,
+          "seconds": 21.5,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "directory": "build/dev/runs/20261118T101713.317635Z-ba7311",
+      "command": "test --asan EditorToolsTests BrushPreviewWorkflowTests WaterPlacementWorkflowTests SurfacePlacementWorkflowTests PaintPlacementWorkflowTests ReplaceSelectionTests ReplacementFormWorkflowTests ReplacementFormInterfaceTests CompactPaintContextTests NamedModeControlTests/testTwoModeChoiceDrawsBothNamesAndKeepsItsWidthWhenUnavailable PreparedPreviewInspectionTests PointerLifetimeTests EditingToolStateTests/testEraseIgnoresPaintMaterialAndFilterAndPlaceModeAndOpensTheNeighborFace ExtrusionWorkflowTests",
+      "pid": 40503,
+      "source_sha256": "acd836c0dc491c52862b9b2a8298c7b74b025951381b2bad6da538632f4ed1d1",
+      "sources_unchanged": true,
+      "seconds": 152.561,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261118T101713.317635Z-ba7311/tests.log",
+          "storage": {
+            "free_bytes": 235997970432,
+            "build_bytes": 7555260416,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 40513,
+          "seconds": 152.222,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 72,
+            "passedTests": 72,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "initial_production_hashes": {
+    "Modules/Engine/Voxel/Sources/BlockExpression.swift": "f05079ce7ba64dc2cec3e4fad09ee6cd4ca38d0a9a686a58166c081debc7e3d9",
+    "Modules/Engine/Voxel/Sources/BlockFill.swift": "a64b08dfe952cfd55a0b877460997f9a1d679deff482e6eea2b6c3214aced65e",
+    "Modules/Engine/Voxel/Sources/BlockPattern.swift": "f2b0d95a70ead9fac92121fd6a6245ddcee218f736f50f0f81fd4e51131d58f9",
+    "Modules/Engine/Voxel/Sources/FoliageCleanup.swift": "a9b6796d4eeed73d8b560add9842413b17d1f0a69ec63d7ce9c54648b94b4c20",
+    "Modules/Engine/Voxel/Sources/HorizontalConnections.swift": "cfcec1827df16dc924a06ed7f13d2b49430696a39038c27da7ee419409a77445",
+    "Modules/Engine/Voxel/Sources/PlantSupportRule.swift": "86a7e40a3460fe40f800847fb0465821dbf59f64cd027482a84677ed26d4ba98",
+    "Modules/Engine/Voxel/Sources/RegionEdit.swift": "d236004239975336ae9faa7c5809f0f3350638386775ef6f6c754e47070ca68e",
+    "Modules/Engine/Voxel/Sources/SurfacePlacement.swift": "9fa348175345f09a53bf05791fe91e7f6a7a5819ac57c3029ceef885f3d6607e",
+    "Modules/Engine/Voxel/Sources/SurfacePlacementPairs.swift": "660c914242eddff3a369c3162d8853f21a102753141248decbbafb0e7ea39398",
+    "Modules/Engine/Voxel/Sources/SurfacePlacementWater.swift": "ef100405fbd10e4f47ee385c7fb36d5b8f2ad424102cf3ee516affb57f9a99d9",
+    "Modules/Features/Editing/Sources/BrushHover.swift": "99a056180985770398975583ada890ad9ae456295365ce08b3369b1029d7f885",
+    "Modules/Features/Editing/Sources/EditingBrush.swift": "7c177cb1164ff389e19b75439f0e36795358a2c114ea2d4c9e2bb3b8a959c748",
+    "Modules/Features/Editing/Sources/EditingBrushModel.swift": "9ad83e0bdbf288492a8c9e943e8e2f516197c4354ad56551a732d42056bf5796",
+    "Modules/Features/Editing/Sources/EditingMaterialModel.swift": "270e65f6c8f128d8fd6dbb6d967fcdc6409c2be101884cbc6306f1553e146b5f",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "4187429b67121f22ec8c554c2b04cb6ac5442cc619908cd2f1be1864885aaf84",
+    "Modules/Features/Editing/Sources/EditingSelection.swift": "18fb1e7e6d14cafda39f830756dbfa9371ff5ac747d887d04054f64ab217dcd8",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "7e1a76b5790bd92d0f2090ff8ec79f8cd4be9ea58994b31c042ba5667ff76989",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "356f084efe117528d01fb97a7343a788acdb82273c44ef29e0fa71e868c05207",
+    "Modules/Shell/Sources/App/PaintWorkspace.swift": "8b760e03f043a451705486ad63e50de0c271a303264d6545dba67afdb6f7f188",
+    "Modules/Shell/Sources/App/ScenePalette.swift": "1074f31fa803d60cf35b99db6e1bc92ace7784934247b62f629bf2a0b6545a5d",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "e2622dda72c4ae6c8417fb7614791ef5d22b670f0142e788ec297c63b09ab7a2",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "ab48e8dd91e83193160ee1ca1e5daeeb6eb3f5fb176d1f369395cdb6a07f40f3",
+    "Modules/Tools/WorldOracle/Sources/OracleBlockEdits.swift": "f40f850af3ffcf493bf193679f6c32bb97a140cb0f716617d2c792463abfba74"
+  },
+  "corrections": [
+    "Four Save test expectations predated decision 0495. They now assert exact original NBT with only isLightOn and section light arrays invalidated, using the existing relitNeighbor fixture helper. Independent typed-NBT checks remain.",
+    "Bamboo is removed after replacing its support before wall shape calculation. Kept unknown/dynamic-cap refusal and added atomic bamboo removal/Undo/Redo coverage.",
+    "A misplaced test-only preservation assertion caused one compile failure; corrected its method before rerunning.",
+    "No-change preview is valid with Apply unavailable and no failure. Undo returns actual data and inspection without recreating the old preview, per 0610. Updated stale assertions.",
+    "New extrusion code needed a Document import and bounded integer SIMD wrapping multiplication; fixed compiler failures before final run.",
+    "Editing owner card exceeded 40 lines; merged its extrusion ownership into the existing selection-history paragraph."
+  ],
+  "scope": [
+    "Removed mixture UI, in-memory fields, weights, seed/gradient, parser and calculation. No serialized mixture input exists in workspace/editing preferences, batch or Oracle.",
+    "BlockPattern has one base Entry and explicit per-cell overrides for water, pairs, orientation and connections.",
+    "Extrusion remains in the Select scene, uses its own direction, positive additional-layer distance and the existing PlacementPlan selection/history path.",
+    "Foreign 0572 changes remain outside this work; their current source bytes are part of actual runner snapshots."
+  ],
+  "limits": [
+    "No visible windows or Computer Use.",
+    "No Release, full matrix, server, downloads or user-world writes.",
+    "Live focus/mouse and the two previously deferred broad layout ASan tests remain outside this block."
+  ],
+  "final_acceptance": {
+    "package_debug_distinct_passed": 265,
+    "package_debug_optional_skipped": 1,
+    "hosted_debug_asan_passed": 72,
+    "hosted_debug_asan_failed": 0,
+    "sources_unchanged": true,
+    "quick": "passed",
+    "optional_skip": "PlantSupportMeasurementsTests/testMeasure256SoilChangesWithAndWithoutPlants is an opt-in Release measurement, outside this task."
+  },
+  "tested_source_files": {
+    "Modules/Engine/Document/Tests/ChestPlacementDocumentTests.swift": "1bb6f23f799b0b591dd05bb9205fa54edf43db57e45378caa872c1cb536ee2b4",
+    "Modules/Engine/Document/Tests/CircuitPlacementDocumentTests.swift": "b7b4d16ddebc6307fc1241867da892e33924a3ec0f88b3cfa319eba82a99b2e8",
+    "Modules/Engine/Document/Tests/HorizontalPlacementDocumentTests.swift": "1f08ad4529503e16e084ed2514e63e7257a3c7309b62ec908c0a82ce8769b500",
+    "Modules/Engine/Document/Tests/RegionEditInputTests.swift": "5ac65b8b2a746ffe469529e2a358aa73eba6fa03ea96d7155c509c9605449503",
+    "Modules/Engine/Document/Tests/WallPlacementDocumentTests.swift": "1fba91b676526ee28ab42fc0610620c6b5fec02d8c4fc8c4866d0a5e76bc4bb8",
+    "Modules/Engine/Voxel/Sources/BlockExpression.swift": "f05079ce7ba64dc2cec3e4fad09ee6cd4ca38d0a9a686a58166c081debc7e3d9",
+    "Modules/Engine/Voxel/Sources/BlockFill.swift": "a64b08dfe952cfd55a0b877460997f9a1d679deff482e6eea2b6c3214aced65e",
+    "Modules/Engine/Voxel/Sources/BlockMixture.swift": null,
+    "Modules/Engine/Voxel/Sources/BlockPattern.swift": "f2b0d95a70ead9fac92121fd6a6245ddcee218f736f50f0f81fd4e51131d58f9",
+    "Modules/Engine/Voxel/Sources/FoliageCleanup.swift": "a9b6796d4eeed73d8b560add9842413b17d1f0a69ec63d7ce9c54648b94b4c20",
+    "Modules/Engine/Voxel/Sources/HorizontalConnections.swift": "cfcec1827df16dc924a06ed7f13d2b49430696a39038c27da7ee419409a77445",
+    "Modules/Engine/Voxel/Sources/PlantSupportRule.swift": "86a7e40a3460fe40f800847fb0465821dbf59f64cd027482a84677ed26d4ba98",
+    "Modules/Engine/Voxel/Sources/RegionEdit.swift": "d236004239975336ae9faa7c5809f0f3350638386775ef6f6c754e47070ca68e",
+    "Modules/Engine/Voxel/Sources/SurfacePlacement.swift": "9fa348175345f09a53bf05791fe91e7f6a7a5819ac57c3029ceef885f3d6607e",
+    "Modules/Engine/Voxel/Sources/SurfacePlacementPairs.swift": "660c914242eddff3a369c3162d8853f21a102753141248decbbafb0e7ea39398",
+    "Modules/Engine/Voxel/Sources/SurfacePlacementWater.swift": "ef100405fbd10e4f47ee385c7fb36d5b8f2ad424102cf3ee516affb57f9a99d9",
+    "Modules/Engine/Voxel/Tests/BlockConditionSetTests.swift": "54c4094eca8d0b9aabb6ab9e338455c185c85d056a36a5d595a8a5fefd2d91b4",
+    "Modules/Engine/Voxel/Tests/BlockExpressionTests.swift": "bdce796f577a48e480c50910ed0391c064c3eeac1562efa4d4490ae70d8a77cf",
+    "Modules/Engine/Voxel/Tests/BrushMaskTests.swift": "865a53ba4be1d063fec3f2b71ab5b12af05140abc7b1dc7d128a83c4da1aba36",
+    "Modules/Engine/Voxel/Tests/CropPlacementTests.swift": "69fc0f42b307719a6a182105a9bf6532fb8ac365b181cb1055a74163f476710e",
+    "Modules/Engine/Voxel/Tests/DefaultBlockEntityFillTests.swift": "a67ce1dde6f0dbc4b7d633845c02f1df7789891e9c03ff224fb048b18261d928",
+    "Modules/Engine/Voxel/Tests/MaterialFillTests.swift": "fb3fee862949d9df1f03e980a7d0c615fab898e600cfddde83805d809290a0c0",
+    "Modules/Engine/Voxel/Tests/PairedPlacementTests.swift": "163d38f110464e8b9779db1f1f1575dcab9716df067dc74476d20f883210c2e5",
+    "Modules/Engine/Voxel/Tests/PalettePredicateTests.swift": "c3e6bb758435f9ef4dfcbf90ef2edecc45208346d6ffd210bb838b2347f87f29",
+    "Modules/Engine/Voxel/Tests/PlantSupportTests.swift": "bbf9bfc1796d2a74b879d354d759fd4c145a160e6e5f084bcf6c78475a72d432",
+    "Modules/Engine/Voxel/Tests/SurfacePlacementTests.swift": "380bceea5b78431ff142e9b03a43679f05af65f2c6703b138d3a51aa7f6903cb",
+    "Modules/Engine/Voxel/Tests/WaterPlacementTests.swift": "db5250d8bc826ca6c86c817797f61b6c82e86119e15f1dac8ff20e0125764a2c",
+    "Modules/Engine/WorldFiles/Tests/ChestConnectionSaveTests.swift": "f5854ecad482cd5cf454a2faf1f1880defe85d94b3aad273af96d1d67724c856",
+    "Modules/Engine/WorldFiles/Tests/CircuitConnectionSaveTests.swift": "8519af503911da185826ee825a1dc17c259210f903be8eb72e42703e97664cc7",
+    "Modules/Engine/WorldFiles/Tests/HorizontalConnectionSaveTests.swift": "1af886a92e5a870e80979ec1fb72b82699517d71c1ca571c02ced0356625d783",
+    "Modules/Engine/WorldFiles/Tests/WaterPlacementWorldTests.swift": "6555083712b3dd894c7088c22f71f24a89fb772376e847779e07c90235f00bc4",
+    "Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift": "ae084339736affdc2044d50216659313670b41b8a0f07b2bb67cc3bbf27307ea",
+    "Modules/Features/Editing/Composition/SelectionEditor.swift": "ef4749041ee7ffc8644925c8c6c95c2d77057fcbdb92c2bfc773f9af4294370a",
+    "Modules/Features/Editing/Composition/ToolWorkspace.swift": "36718c0ec83bab58828a996102134400dad7f7327b2780706850f6631b6c9221",
+    "Modules/Features/Editing/Sources/BrushHover.swift": "99a056180985770398975583ada890ad9ae456295365ce08b3369b1029d7f885",
+    "Modules/Features/Editing/Sources/EditingBrush.swift": "089c0a622aa54d91f1016997a95fd6de80ef44cb2995c9ed7ab23c3edba6d393",
+    "Modules/Features/Editing/Sources/EditingBrushModel.swift": "9d26b7cee05235545faa2dc8ea8a9124038c32f9c0ba6378cadbf5d7ecf1a874",
+    "Modules/Features/Editing/Sources/EditingMaterialModel.swift": "270e65f6c8f128d8fd6dbb6d967fcdc6409c2be101884cbc6306f1553e146b5f",
+    "Modules/Features/Editing/Sources/EditingSelection.swift": "18fb1e7e6d14cafda39f830756dbfa9371ff5ac747d887d04054f64ab217dcd8",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "7e1a76b5790bd92d0f2090ff8ec79f8cd4be9ea58994b31c042ba5667ff76989",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "55cd7e62bea49c4c83005d81e49734349b2612b673d33ce18aac4e88a5f35c0d",
+    "Modules/Shell/Sources/App/PaintWorkspace.swift": "8b760e03f043a451705486ad63e50de0c271a303264d6545dba67afdb6f7f188",
+    "Modules/Shell/Sources/App/ScenePalette.swift": "1074f31fa803d60cf35b99db6e1bc92ace7784934247b62f629bf2a0b6545a5d",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "fdfd7ca6c3db67f84c24fe67ac78d25351c6a6d1a098492ca324d6b456ddfe03",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "5e5843d6457523f691a83aee5ab3d1ec2e6838a653fc28bb4e953bb6e22fd262",
+    "Modules/Shell/Tests/BrushPreviewWorkflowTests.swift": "1f20d3b7111170e51106f83a7225d963e5ea698c06cb18f7b8b8ec608e488f3c",
+    "Modules/Shell/Tests/CompactPaintContextTests.swift": "01dae9039159efcae919c7e3fe16df1d49b7e7ff0e18b9d852c96c56753d6bd1",
+    "Modules/Shell/Tests/EditingToolStateTests.swift": "e9abae1ae3021374b70119ef7517de8cf3dc49883c9346c7f301e1edc119d942",
+    "Modules/Shell/Tests/EditorToolsTests.swift": "4542d63a0f0f69748cd75444c967b5488e2e15d92970cb96590653217aa353c7",
+    "Modules/Shell/Tests/ExtrusionWorkflowTests.swift": "5e256a7ab35c002dd015a874bfd2ededc06f37962cd60f0c880169acf73b0997",
+    "Modules/Shell/Tests/InterfaceTests.swift": "d75e4d683acdc171f3d2d55ce9eff0d8d8453af0d300cb177ec41512b580b0b6",
+    "Modules/Shell/Tests/NamedModeControlTests.swift": "6d8d02d162099a114328076f3d9bcbe6425480556497f3faa96a847cec431c0b",
+    "Modules/Shell/Tests/NumericParameterContextTests.swift": "107fa1e20ae19c5f90ee1a91421f31373bc1fb10a684a83324cdf090f542e6ee",
+    "Modules/Shell/Tests/PaintPlacementWorkflowTests.swift": "1f7258930e17e1aa18e871761e5d7b10bfc474aef108253be14109a5680d1fc8",
+    "Modules/Shell/Tests/PointerLifetimeTests.swift": "99d3a06d828c1c4b0b102a0190fe15b6e16fd76fd288e202c419555761eda728",
+    "Modules/Shell/Tests/PreparedPreviewInspectionTests.swift": "fc6526d3e6d6aaaeefe3905f7ed7630a7cb06193fdbd2907d537a0d9d7dd8608",
+    "Modules/Shell/Tests/ReplaceSelectionTests.swift": "e4d4e0c272c52660ec8ddb7d1589e3564284f88f6ce173977c254adb483e1888",
+    "Modules/Shell/Tests/ReplacementFormInterfaceTests.swift": "77a7fc05ba1f064894687e0aa23e525e960e7e0bad970a9c0421c90aa4a8ea03",
+    "Modules/Shell/Tests/ReplacementFormWorkflowTests.swift": "f41331db243c4eb4abc93602b6db175e6ec0998764bcf5c2420233b26e709139",
+    "Modules/Shell/Tests/SurfacePlacementWorkflowTests.swift": "a3f8ae2ac7ad8d0afe40b62058b3f536acb45eb8c1f8d2e51f0cb27704e21245",
+    "Modules/Shell/Tests/WaterPlacementWorkflowTests.swift": "3e0d577f9b569c001fd169f03a3371aa6da48350625b05346a40e9133b8ac587",
+    "Modules/Tools/WorldOracle/Sources/OracleBlockEdits.swift": "f40f850af3ffcf493bf193679f6c32bb97a140cb0f716617d2c792463abfba74",
+    "Modules/UI/DataUI/Sources/BlockMixturePanel.swift": null
+  },
+  "foreign_editing_session_note": "The tested EditingSession SHA includes the pre-existing Properties-in-Selection hint line. Only mixture removal and the replacement label are staged here.",
+  "final_storage": {
+    "free_bytes": 235929600000,
+    "build_bytes": 7576453120
+  }
+}

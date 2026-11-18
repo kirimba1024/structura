@@ -115,7 +115,7 @@ package enum HorizontalConnections {
             guard let original = state(point), let column = columns[point.column] else { continue }
             dependencies.insert(point.column)
             if let source = stroke(at: point, state: original, column: column),
-                source.pattern?.entry(at: point, in: source.selection).fixedConnections.contains("shape") == true
+                source.pattern?.entry(at: point).fixedConnections.contains("shape") == true
             {
                 continue
             }
@@ -145,7 +145,7 @@ package enum HorizontalConnections {
                     }
                     if let source = stroke(at: candidate, state: value, column: column) {
                         if wasChanged(candidate) { placed.insert(candidate) }
-                        if source.pattern?.entry(at: candidate, in: source.selection).fixedConnections.contains("type") == true { fixed.insert(candidate) }
+                        if source.pattern?.entry(at: candidate).fixedConnections.contains("type") == true { fixed.insert(candidate) }
                     }
                 }
             }
@@ -200,7 +200,7 @@ package enum HorizontalConnections {
                 let changedHere = wasChanged(point)
                 let source = stroke(at: point, state: original, column: column)
                 let fixed: Set<String>
-                if let source { fixed = source.pattern?.entry(at: point, in: source.selection).fixedConnections ?? [] } else { fixed = [] }
+                if let source { fixed = source.pattern?.entry(at: point).fixedConnections ?? [] } else { fixed = [] }
                 var properties = original.properties
                 var connections = Set(sides.filter { original.properties[$0.rawValue].map { $0 != "none" } ?? false })
                 for side in sides where !fixed.contains(side.rawValue) {
@@ -269,7 +269,7 @@ package enum HorizontalConnections {
             }
             func fixed(_ point: BlockPosition, _ value: BlockState, _ column: ChunkColumn) -> Set<String> {
                 guard let source = stroke(at: point, state: value, column: column) else { return [] }
-                return source.pattern?.entry(at: point, in: source.selection).fixedConnections ?? []
+                return source.pattern?.entry(at: point).fixedConnections ?? []
             }
             let ordered = circuits.sorted {
                 if wasChanged($0) != wasChanged($1) { return wasChanged($0) }
@@ -326,8 +326,8 @@ package enum HorizontalConnections {
             let points = Array(values.keys)
             let first = points[0]
             let selection = points.dropFirst().reduce(BlockSelection(first, first)) { $0.union(BlockSelection($1, $1)) }
-            var pattern = BlockPattern(entries: [.init(state: values[first]!, weight: 1)], seed: 0)
-            pattern.overrides = values.mapValues { .init(state: $0, weight: 1) }
+            var pattern = BlockPattern(.init(state: values[first]!))
+            pattern.overrides = values.mapValues { .init(state: $0) }
             return RegionEdit(selection: selection, state: values[first]!, pattern: pattern, cells: Set(points))
         }
         return Update(

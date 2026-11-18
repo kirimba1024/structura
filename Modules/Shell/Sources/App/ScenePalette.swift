@@ -67,7 +67,7 @@ struct ScenePalette: View {
             if let browser = session.paletteBrowsers[tab] {
                 ResourceBrowser(
                     browser: browser,
-                    selected: tab == .blocks && session.editing?.paintClipboard == nil && session.editing?.materialModel.mixture.isEmpty == true
+                    selected: tab == .blocks && session.editing?.paintClipboard == nil
                         ? (session.editing?.materialModel.blockIdentifier ?? "").components(separatedBy: "[")[0] : "",
                     showsHeader: false, embedded: embedded, canChoose: session.canChoosePalette,
                     types: [.block, .item, .entity, .worldEffect],

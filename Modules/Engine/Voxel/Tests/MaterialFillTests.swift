@@ -26,7 +26,7 @@ final class MaterialFillTests: XCTestCase {
 
     func testMaterialConstructionRejectsConflictingInputsAndKeepsTheOriginalEdit() throws {
         let target = try BlockState(identifier: "glass")
-        let pattern = BlockPattern(entries: [.init(state: target, weight: 1)], seed: 0)
+        let pattern = BlockPattern(.init(state: target))
         let clipboard = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: [])
         let invalid = [
             RegionEdit(selection: bounds, state: .air),

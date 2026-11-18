@@ -156,7 +156,7 @@ final class HorizontalPlacementDocumentTests: XCTestCase {
         let choice = try SurfacePlacement.choice(identifier)
         let edit = RegionEdit(
             selection: BlockSelection(point, point), state: choice.state,
-            pattern: BlockPattern(entries: [choice], seed: 0), cells: [point])
+            pattern: BlockPattern(choice), cells: [point])
         return try EditProposal.edit(edit, label: "Paint", brush: true).validatedEdits()
     }
 
@@ -368,7 +368,7 @@ final class HorizontalPlacementDocumentTests: XCTestCase {
         let choice = try SurfacePlacement.choice("oak_fence")
         let edit = RegionEdit(
             selection: BlockSelection(first, last), state: choice.state,
-            pattern: BlockPattern(entries: [choice], seed: 0))
+            pattern: BlockPattern(choice))
         let doc = document([:])
         let prepared = try await doc.prepareEdit(EditProposal.edit(edit, brush: true).validatedEdits(), label: "Fence line")
         XCTAssertEqual(prepared.edit.command.changedBlocks, 64)
@@ -426,7 +426,7 @@ final class HorizontalPlacementDocumentTests: XCTestCase {
             _ = try await document.apply(prepared.edit, id: UUID())
             let erase = RegionEdit(
                 selection: BlockSelection(first, first), state: .air,
-                pattern: BlockPattern(entries: [.init(state: .air, weight: 1, retainsWater: true)], seed: 0), cells: [first])
+                pattern: BlockPattern(.init(state: .air, retainsWater: true)), cells: [first])
             let removed = try await document.prepareEdit(
                 EditProposal.edit(erase, brush: true).validatedEdits(), label: "Erase pane", context: [first.column, second.column])
             XCTAssertEqual(removed.after[first.column]?.sections[-1]?.state(15, 15, 3).name, "minecraft:water")

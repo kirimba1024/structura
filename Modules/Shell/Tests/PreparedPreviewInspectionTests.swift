@@ -60,7 +60,7 @@ import XCTest
         await fixture.session.shutdown()
     }
 
-    func testReplacementMixtureNamesAndInspectsTheActualPattern() async throws {
+    func testReplacementNamesAndInspectsTheSinglePreparedMaterial() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -70,16 +70,15 @@ import XCTest
         await editing.waitForSelection()
         editing.projections.shown = true
         editing.materialModel.replaceIdentifier = "stone"
-        editing.materialModel.replacement.blockIdentifier = "glass"
-        editing.materialModel.replacement.mixture = "1 * dirt; 1 * gold_block"
+        editing.materialModel.replacement.blockIdentifier = "dirt"
         editing.materialModel.replaceMatch = .exactState
         editing.propose(erase: false, replace: true)
         await editing.previewWork.wait()
         await editing.projections.waitUntilIdle()
-        XCTAssertEqual(editing.preview?.label, "Replace Stone → 1 × Dirt; 1 × Gold Block · Exact state")
+        XCTAssertEqual(editing.preview?.label, "Replace Stone → Dirt · Exact state")
         let preview = try XCTUnwrap(editing.presentedPreview?.inspection, editing.previewDetail)
         let names = Set(preview.indices.map { preview.palette[Int($0)].name })
-        XCTAssertEqual(names, ["minecraft:dirt", "minecraft:gold_block"])
+        XCTAssertEqual(names, ["minecraft:dirt"])
         XCTAssertEqual(Set(editing.projections.composition?.materials.map(\.id) ?? []), names)
         editing.cancel()
         await editing.previewWork.wait()
@@ -150,8 +149,8 @@ import XCTest
                 await editing.waitForAction()
                 await editing.previewWork.wait()
                 await editing.projections.waitUntilIdle()
-                XCTAssertEqual(editing.preview?.label, label)
-                XCTAssertEqual(editing.projections.composition?.materials.map(\.id), ["minecraft:gold_block"])
+                XCTAssertNil(editing.preview)
+                XCTAssertEqual(editing.projections.composition?.materials.map(\.id), ["minecraft:stone"])
                 let undone = AsyncTestCheckpoint(try await editing.document.readSelection(selection))
                 XCTAssertEqual(undone.value.state(.zero)?.name, "minecraft:stone")
                 editing.redo()

@@ -242,7 +242,7 @@ package struct RegionEdit: Sendable {
             }
         }
         if clipboard != nil, pattern != nil {
-            throw WorldError.invalid("Clipboard placement cannot use a material mixture")
+            throw WorldError.invalid("Clipboard placement cannot use per-cell block states")
         }
         if !pairedPlacement.isEmpty {
             guard changesBlocks, materialReplacement == nil, clipboard == nil, shape == .box else {
@@ -256,7 +256,7 @@ package struct RegionEdit: Sendable {
         }
         if let target = materialReplacement {
             guard target.name == state.name, clipboard == nil, pattern == nil, shape != .hollow, changesBlocks else {
-                throw WorldError.invalid("Material replacement uses one target block without a mixture, clipboard or hollow fill")
+                throw WorldError.invalid("Material replacement uses one target block without per-cell placement, clipboard or hollow fill")
             }
         }
         try selection.validateEdit()

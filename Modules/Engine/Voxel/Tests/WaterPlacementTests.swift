@@ -14,7 +14,7 @@ final class WaterPlacementTests: XCTestCase {
     }
 
     private func edit(_ choice: BlockPattern.Entry) -> RegionEdit {
-        RegionEdit(selection: BlockSelection(point, point), state: choice.state, pattern: BlockPattern(entries: [choice], seed: 0), cells: [point])
+        RegionEdit(selection: BlockSelection(point, point), state: choice.state, pattern: BlockPattern(choice), cells: [point])
     }
 
     func testPaintRetainsDestinationWaterAndExplicitPropertiesAlwaysWin() throws {
@@ -110,20 +110,24 @@ final class WaterPlacementTests: XCTestCase {
         XCTAssertThrowsError(try SurfacePlacement.waterState(automatic, replacing: .air, dataVersion: 3465))
     }
 
-    func testIdenticalMixtureStatesKeepDistinctExplicitWaterChoices() throws {
-        let mixture = try XCTUnwrap(BlockExpression.pattern("oak_stairs; oak_stairs[waterlogged=false]", seed: 7, gradient: .x, manual: true))
-        XCTAssertEqual(mixture.entries[0].state, mixture.entries[1].state)
-        XCTAssertEqual(mixture.entries.map(\.retainsWater), [true, false])
+    func testIdenticalPerCellStatesKeepDistinctExplicitWaterChoices() throws {
+        let automatic = try SurfacePlacement.choice("oak_stairs")
+        let explicit = try SurfacePlacement.choice("oak_stairs[waterlogged=false]")
+        XCTAssertEqual(automatic.state, explicit.state)
+        XCTAssertTrue(automatic.retainsWater)
+        XCTAssertFalse(explicit.retainsWater)
         let selection = BlockSelection(BlockPosition(x: -16, y: -1, z: -1), point)
-        let edit = RegionEdit(selection: selection, state: mixture.entries[0].state, pattern: mixture)
+        var pattern = BlockPattern(automatic)
+        pattern.overrides = Dictionary(uniqueKeysWithValues: (-8...(-1)).map { (BlockPosition(x: $0, y: -1, z: -1), explicit) })
+        let edit = RegionEdit(selection: selection, state: automatic.state, pattern: pattern)
         let change = try XCTUnwrap(BlockFill.changes(in: column(try BlockCatalog.resolve("water")), edit: edit).first)
         for x in 0..<16 { XCTAssertEqual(change.page.state(x, 15, 15).properties["waterlogged"], x < 8 ? "true" : "false") }
-        let exact = try XCTUnwrap(BlockExpression.pattern("oak_stairs", seed: 0, gradient: nil))
-        XCTAssertFalse(exact.entries[0].retainsWater)
+        let exact = BlockPattern.Entry(state: try BlockCatalog.resolve("oak_stairs"))
+        XCTAssertFalse(exact.retainsWater)
     }
 
     func testEraseRestoresOnlyWaterContainedInTheRemovedBlock() throws {
-        let choice = BlockPattern.Entry(state: .air, weight: 1, retainsWater: true)
+        let choice = BlockPattern.Entry(state: .air, retainsWater: true)
         for identifier in [
             "oak_fence[waterlogged=true]", "oak_slab[waterlogged=true]", "oak_stairs[waterlogged=true]", "seagrass", "tall_seagrass[half=lower]",
             "tall_seagrass[half=upper]", "kelp[age=7]", "kelp_plant",
@@ -137,12 +141,12 @@ final class WaterPlacementTests: XCTestCase {
             let change = try XCTUnwrap(BlockFill.changes(in: column(source), edit: edit(choice)).first)
             XCTAssertEqual(change.page.state(15, 15, 15), .air)
         }
-        let exact = BlockPattern.Entry(state: .air, weight: 1)
+        let exact = BlockPattern.Entry(state: .air)
         XCTAssertEqual(try SurfacePlacement.waterState(exact, replacing: try BlockCatalog.resolve("oak_fence[waterlogged=true]"), dataVersion: 3955), .air)
     }
 
     func testQuarantineUnknownVersionsAndMalformedFluidStatesCannotBecomeEmpty() throws {
-        let choice = BlockPattern.Entry(state: .air, weight: 1, retainsWater: true)
+        let choice = BlockPattern.Entry(state: .air, retainsWater: true)
         let source = try BlockCatalog.resolve("oak_fence[waterlogged=true]")
         for position in [nil, point.vector] {
             let record = QuarantinedRecord(
@@ -161,20 +165,21 @@ final class WaterPlacementTests: XCTestCase {
         }
         let flowing = try BlockCatalog.resolve("water[level=1]")
         XCTAssertThrowsError(try BlockFill.changes(in: column(flowing, version: 3465), edit: edit(fill)))
-        let unknown = BlockPattern.Entry(state: BlockState(name: "test:stairs", properties: ["waterlogged": "false"]), weight: 1, retainsWater: true)
+        let unknown = BlockPattern.Entry(state: BlockState(name: "test:stairs", properties: ["waterlogged": "false"]), retainsWater: true)
         XCTAssertThrowsError(try SurfacePlacement.waterState(unknown, replacing: flowing, dataVersion: 3955))
     }
 
     func testPairExpansionKeepsWaterMetadataAndPasteKeepsItsExactAirPolicy() throws {
         let first = BlockPosition(x: 0, y: 1, z: 0)
         let last = BlockPosition(x: 3, y: 1, z: 0)
-        let pattern = try XCTUnwrap(BlockExpression.pattern("oak_stairs; red_bed[facing=east]", seed: 0, gradient: .x, manual: true))
+        var pattern = BlockPattern(try SurfacePlacement.choice("oak_stairs"))
+        pattern.overrides = [last: try SurfacePlacement.choice("red_bed[facing=east]")]
         let expanded = try SurfacePlacement.addingPairs(
             to: RegionEdit(
                 selection: BlockSelection(first, last),
-                state: pattern.entries[0].state, pattern: pattern, cells: [first, last]))
-        XCTAssertEqual(expanded.pattern?.entry(at: first, in: expanded.selection).retainsWater, true)
-        XCTAssertEqual(expanded.pattern?.entry(at: last, in: expanded.selection).retainsWater, false)
+                state: pattern.base.state, pattern: pattern, cells: [first, last]))
+        XCTAssertEqual(expanded.pattern?.entry(at: first).retainsWater, true)
+        XCTAssertEqual(expanded.pattern?.entry(at: last).retainsWater, false)
         let water = try BlockCatalog.resolve("water")
         let clipboard = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: [])
         for includeAir in [true, false] {

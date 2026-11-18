@@ -34,7 +34,7 @@ final class CircuitPlacementDocumentTests: XCTestCase {
     }
     private func paint(_ identifier: String, at point: BlockPosition) throws -> [RegionEdit] {
         let choice = try SurfacePlacement.choice(identifier)
-        let edit = RegionEdit(selection: BlockSelection(point, point), state: choice.state, pattern: BlockPattern(entries: [choice], seed: 0), cells: [point])
+        let edit = RegionEdit(selection: BlockSelection(point, point), state: choice.state, pattern: BlockPattern(choice), cells: [point])
         return try EditProposal.edit(edit, brush: true).validatedEdits()
     }
     private func state(_ prepared: DocumentEditPreparation, at point: BlockPosition) throws -> BlockState {

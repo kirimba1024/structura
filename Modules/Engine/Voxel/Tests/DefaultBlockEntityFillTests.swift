@@ -67,7 +67,7 @@ final class DefaultBlockEntityFillTests: XCTestCase {
         }
     }
 
-    func testHollowAndMixedFillsDoNotAttachBlockDataToAirOrOrdinaryBlocks() throws {
+    func testHollowAndPerCellFillsDoNotAttachBlockDataToAirOrOrdinaryBlocks() throws {
         let chest = try BlockCatalog.resolve("chest")
         let stone = try BlockCatalog.resolve("stone")
         let selection = BlockSelection(.init(x: -3, y: -3, z: -3), point)
@@ -75,13 +75,14 @@ final class DefaultBlockEntityFillTests: XCTestCase {
         let changes = try BlockFill.changes(in: column(), edit: hollow)
         XCTAssertEqual(objects(changes).count, 26)
         XCTAssertNil(objects(changes)[.init(x: -2, y: -2, z: -2)])
-        let pattern = BlockPattern(entries: [.init(state: chest, weight: 2), .init(state: stone, weight: 1)], seed: 42)
-        let mixed = RegionEdit(selection: selection, state: chest, pattern: pattern)
-        let result = try BlockFill.changes(in: column(), edit: mixed)
         let expected = Set(
             (0..<27).map { BlockPosition(x: -3 + $0 % 3, y: -3 + $0 / 9, z: -3 + ($0 / 3) % 3) }.filter {
-                pattern.state(at: $0, in: selection).name == "minecraft:chest"
+                ($0.x + $0.y + $0.z).isMultiple(of: 2)
             })
+        var pattern = BlockPattern(.init(state: stone))
+        pattern.overrides = Dictionary(uniqueKeysWithValues: expected.map { ($0, .init(state: chest)) })
+        let perCell = RegionEdit(selection: selection, state: chest, pattern: pattern)
+        let result = try BlockFill.changes(in: column(), edit: perCell)
         XCTAssertFalse(expected.isEmpty)
         XCTAssertLessThan(expected.count, 27)
         XCTAssertEqual(Set(objects(result).keys), expected)

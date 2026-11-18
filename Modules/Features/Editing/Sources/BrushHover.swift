@@ -17,11 +17,6 @@ package struct BrushEditInput: Equatable, Sendable {
     var clipsToIsolation: Bool { erase || !place }
     package var targetsEntities: Bool { erase && (eraseCreatures || eraseItems) }
     var placementNames: Set<String> {
-        if let pattern = try? BlockExpression.pattern(
-            material.mixture, seed: UInt64(bitPattern: Int64(material.seed)), gradient: BlockAxis(rawValue: material.gradient), manual: true)
-        {
-            return Set(pattern.entries.map { $0.state.name })
-        }
         return (try? BlockState(identifier: material.identifier)).map { Set([$0.name]) } ?? []
     }
 
@@ -43,13 +38,13 @@ package struct BrushEditInput: Equatable, Sendable {
             return RegionEdit(selection: bounds, removingEntities: false, cells: cells, removeCreatures: eraseCreatures, removeItems: eraseItems)
         }
         var edit = try material.edit(
-            in: bounds, erase: erase, manual: true, surface: place && material.mixture.isEmpty ? surface : nil,
+            in: bounds, erase: erase, manual: true, surface: place ? surface : nil,
             removeCreatures: erase && eraseCreatures, removeItems: erase && eraseItems)
         if !overrides.isEmpty {
-            var pattern = edit.pattern ?? BlockPattern(entries: [.init(state: edit.state, weight: 1)], seed: 0)
-            let retainsWater = pattern.entries.first?.retainsWater ?? false
-            let fixedConnections = pattern.entries.first?.fixedConnections ?? []
-            pattern.overrides = overrides.mapValues { .init(state: $0, weight: 1, retainsWater: retainsWater, fixedConnections: fixedConnections) }
+            var pattern = edit.pattern ?? BlockPattern(.init(state: edit.state))
+            let retainsWater = pattern.base.retainsWater
+            let fixedConnections = pattern.base.fixedConnections
+            pattern.overrides = overrides.mapValues { .init(state: $0, retainsWater: retainsWater, fixedConnections: fixedConnections) }
             edit = try edit.settingPattern(pattern)
         }
         edit = try edit.selecting(bounds, shape: edit.shape, cells: cells, thickness: edit.thickness).expandingStructure(!erase && place)

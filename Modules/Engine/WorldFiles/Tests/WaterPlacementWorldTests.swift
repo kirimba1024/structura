@@ -32,7 +32,7 @@ final class WaterPlacementWorldTests: XCTestCase {
     }
 
     private func edit(_ choice: BlockPattern.Entry, at point: BlockPosition) -> RegionEdit {
-        RegionEdit(selection: BlockSelection(point, point), state: choice.state, pattern: BlockPattern(entries: [choice], seed: 0), cells: [point])
+        RegionEdit(selection: BlockSelection(point, point), state: choice.state, pattern: BlockPattern(choice), cells: [point])
     }
 
     func testRemoving117AquaticPlantsPreservesWaterThroughPreviewApplyUndoRedoAndSave() async throws {
@@ -67,7 +67,7 @@ final class WaterPlacementWorldTests: XCTestCase {
             let states = Array(zip(points, step == 1 ? plants : [BlockState](repeating: water, count: 117)))
             let saved = try XCTUnwrap(AnvilReader(world: fixture.world).read(SaveWorldFixture.first))
             for (point, state) in states { XCTAssertEqual(saved.sections[0]?.state(point.x, point.y, point.z), state) }
-            XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))), fixture.neighborPayload)
+            XCTAssertEqual(try fixture.root(SaveWorldFixture.neighbor), try fixture.relitNeighbor())
             XCTAssertEqual(try Data(contentsOf: fixture.profile), fixture.profileBytes)
             try WorldEditNBTCheck.verify(fixture, states: states, version: 3955)
         }
@@ -85,7 +85,7 @@ final class WaterPlacementWorldTests: XCTestCase {
             try SurfacePlacement.choice("oak_slab"),
             try SurfacePlacement.choice("oak_stairs"),
             try SurfacePlacement.choice("oak_stairs[waterlogged=false]"),
-            BlockPattern.Entry(state: .air, weight: 1, retainsWater: true),
+            BlockPattern.Entry(state: .air, retainsWater: true),
             try SurfacePlacement.choice("sea_pickle"),
         ]
         let expected = [
@@ -118,7 +118,7 @@ final class WaterPlacementWorldTests: XCTestCase {
                 let states = Array(zip(points, step == 1 ? source : expected))
                 let saved = try XCTUnwrap(AnvilReader(world: fixture.world).read(SaveWorldFixture.first))
                 for (point, state) in states { XCTAssertEqual(saved.sections[0]?.state(point.x, point.y, point.z), state) }
-                XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))), fixture.neighborPayload)
+                XCTAssertEqual(try fixture.root(SaveWorldFixture.neighbor), try fixture.relitNeighbor())
                 XCTAssertEqual(try Data(contentsOf: fixture.profile), fixture.profileBytes)
                 try WorldEditNBTCheck.verify(fixture, states: states, version: version)
             }

@@ -42,7 +42,7 @@ private actor StairPreviewCapture {
         editing.exportMaterials = try TestResources.java1211Materials()
         let choice = try SurfacePlacement.choice("rail")
         let edit = RegionEdit(
-            selection: BlockSelection(origin, origin), state: choice.state, pattern: BlockPattern(entries: [choice], seed: 0), cells: [origin])
+            selection: BlockSelection(origin, origin), state: choice.state, pattern: BlockPattern(choice), cells: [origin])
         editing.replacePreview(.edit(edit, brush: true), accepting: editing.pendingNBTDraft)
         await editing.previewWork.wait()
         XCTAssertNil(editing.previewFailure, editing.previewDetail)
@@ -95,7 +95,7 @@ private actor StairPreviewCapture {
         editing.exportMaterials = try TestResources.java1211Materials()
         let choice = try SurfacePlacement.choice("brick_stairs[facing=west]")
         let edit = RegionEdit(
-            selection: BlockSelection(target, target), state: choice.state, pattern: BlockPattern(entries: [choice], seed: 0), cells: [target])
+            selection: BlockSelection(target, target), state: choice.state, pattern: BlockPattern(choice), cells: [target])
         editing.replacePreview(.edit(edit, brush: true), accepting: editing.pendingNBTDraft)
         await editing.previewWork.wait()
         XCTAssertNil(editing.previewFailure, editing.previewDetail)
@@ -149,7 +149,7 @@ private actor StairPreviewCapture {
             let expected = count == 0 ? "No changes" : "Replace Stone → Glass · Exact state · \(count) block\(count == 1 ? "" : "s")"
             if count == 0 {
                 XCTAssertTrue(editing.previewDetail.contains("No blocks would change"), editing.previewDetail)
-                XCTAssertEqual(editing.previewDetail, editing.previewFailure)
+                XCTAssertNil(editing.previewFailure)
                 XCTAssertFalse(editing.canApplyPreview)
             } else {
                 XCTAssertEqual(editing.previewDetail, expected)
@@ -238,7 +238,7 @@ private actor StairPreviewCapture {
         XCTAssertEqual(Set(geometry.replacedBlocks), points)
     }
 
-    func testSparseGradientKeepsItsGlobalCoordinatesAcrossPages() async throws {
+    func testSparsePerCellStatesKeepTheirGlobalCoordinatesAcrossPages() async throws {
         let low = BlockPosition(x: 1, y: 1, z: 1)
         let high = BlockPosition(x: 61, y: 61, z: 61)
         let stone = BlockState(name: "minecraft:stone", properties: [:])
@@ -252,7 +252,8 @@ private actor StairPreviewCapture {
                     })
                 return (address, ChunkColumn(address: address, dataVersion: 3955, sections: sections, sourceBytes: 0, fingerprint: 0))
             })
-        let pattern = BlockPattern(entries: [.init(state: stone, weight: 1), .init(state: dirt, weight: 1)], seed: 0, gradient: .y)
+        var pattern = BlockPattern(.init(state: stone))
+        pattern.overrides = [high: .init(state: dirt)]
         let edit = RegionEdit(selection: BlockSelection(low, high), state: stone, pattern: pattern, cells: [low, high])
         let materials = MaterialLibrary(
             textures: [

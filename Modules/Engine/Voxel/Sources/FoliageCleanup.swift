@@ -17,7 +17,7 @@ package struct FoliageCleanup: Sendable {
         let protectedCells = Set(source.objects.map { $0.position.x + $0.position.z * source.size.x + $0.position.y * source.size.x * source.size.z })
         var palette = source.palette
         var replacements: [UInt32: UInt32] = [:]
-        let erase = BlockPattern.Entry(state: .air, weight: 1, retainsWater: true)
+        let erase = BlockPattern.Entry(state: .air, retainsWater: true)
         var indices = source.indices
         var removed = 0
         var protected = 0

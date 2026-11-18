@@ -132,7 +132,7 @@ import XCTest
         XCTAssertNotNil(editing.replacementFailure)
         XCTAssertEqual(editing.materialModel.replacement.filterExpression, "solid &")
         editing.materialModel.replacement.filterExpression = "solid & y=1..1"
-        editing.materialModel.replacement.mixture = "3 * dirt; 1 * glass"
+        editing.materialModel.replacement.blockIdentifier = "minecraft:glass"
         editing.refreshReplacement()
         await editing.previewWork.wait()
         XCTAssertTrue(editing.isReplacementPreview)
@@ -184,7 +184,6 @@ import XCTest
         let document = try await fixture.document()
         let editing = configured(document)
         editing.materialModel.blockIdentifier = "minecraft:gold_block"
-        editing.materialModel.mixture = "2 * stone; 1 * dirt"
         editing.materialModel.filterExpression = "y=0..0"
         editing.chooseReplacementSource("minecraft:stone")
         XCTAssertEqual(editing.materialModel.replaceMatch, .exactState)
@@ -206,7 +205,6 @@ import XCTest
         await editing.waitForAction()
         XCTAssertEqual(editing.statusModel.history.entries.count, 2)
         XCTAssertEqual(editing.materialModel.blockIdentifier, "minecraft:gold_block")
-        XCTAssertEqual(editing.materialModel.mixture, "2 * stone; 1 * dirt")
         XCTAssertEqual(editing.materialModel.filterExpression, "y=0..0")
         await editing.finish()
     }

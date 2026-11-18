@@ -17,24 +17,25 @@ import XCTest
         host.appearance = NSAppearance(named: .aqua)
         host.frame.size = CGSize(width: 320, height: 28)
         await waitForLayout(host)
-        let before = try frame("One material\n", in: host)
+        let before = try frame("Recent issues\n", in: host)
         XCTAssertGreaterThan(before.width, 60)
         XCTAssertLessThanOrEqual(before.width, host.bounds.width)
         XCTAssertGreaterThan(try captionPixels(in: host, frame: before), 30)
-        values.mixture = true
-        await waitForLayout(host, when: { values.mixture && self.hint("Material mixture\n", in: host) != nil })
-        XCTAssertEqual(try frame("Material mixture\n", in: host), before)
+        values.recordsShown = true
+        await waitForLayout(host, when: { values.recordsShown && self.hint("Unreadable records\n", in: host) != nil })
+        XCTAssertEqual(try frame("Unreadable records\n", in: host), before)
         XCTAssertGreaterThan(try captionPixels(in: host, frame: before), 30)
-        XCTAssertTrue(try XCTUnwrap(hint("Material mixture\n", in: host)?.accessibilityHelp()).contains("Click for One material."))
+        XCTAssertTrue(try XCTUnwrap(hint("Unreadable records\n", in: host)?.accessibilityHelp()).contains("Click for Recent issues."))
         values.enabled = false
-        await waitForLayout(host, when: { self.hint("Material mixture\n", in: host)?.accessibilityHelp()?.hasSuffix("Unavailable: Wait for the edit") == true })
-        XCTAssertEqual(try frame("Material mixture\n", in: host), before)
+        await waitForLayout(
+            host, when: { self.hint("Unreadable records\n", in: host)?.accessibilityHelp()?.hasSuffix("Unavailable: Wait for the edit") == true })
+        XCTAssertEqual(try frame("Unreadable records\n", in: host), before)
         XCTAssertGreaterThan(try captionPixels(in: host, frame: before), 30)
         values.enabled = true
-        await waitForLayout(host, when: { self.hint("Material mixture\n", in: host)?.accessibilityHelp()?.contains("Unavailable:") == false })
-        values.mixture = false
-        await waitForLayout(host, when: { !values.mixture })
-        XCTAssertEqual(try frame("One material\n", in: host), before)
+        await waitForLayout(host, when: { self.hint("Unreadable records\n", in: host)?.accessibilityHelp()?.contains("Unavailable:") == false })
+        values.recordsShown = false
+        await waitForLayout(host, when: { !values.recordsShown })
+        XCTAssertEqual(try frame("Recent issues\n", in: host), before)
     }
 
     func testNativeListsAndSegmentsExposeTheirPurposeAndDirectNamedChoices() async throws {
@@ -135,7 +136,7 @@ import XCTest
 }
 
 @MainActor @Observable private final class ModeValues {
-    var mixture = false
+    var recordsShown = false
     var enabled = true
     var detail = "Low"
     var kind = "Blocks"
@@ -145,8 +146,8 @@ private struct CaptionModeHost: View {
     @Bindable var values: ModeValues
     var body: some View {
         PixelChoiceToggle(
-            selection: $values.mixture, values: (false, true), symbol: { $0 ? "square.grid.3x3.fill" : "cube" },
-            title: { $0 ? "Material mixture" : "One material" }, detail: { $0 ? "Choose relative shares." : "Use one material." }
+            selection: $values.recordsShown, values: (false, true), symbol: { $0 ? "exclamationmark.triangle" : "list.bullet" },
+            title: { $0 ? "Unreadable records" : "Recent issues" }, detail: { $0 ? "Review unreadable records." : "Show recent issues." }
         ).disabled(reason: values.enabled ? nil : "Wait for the edit")
             .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -10,7 +10,7 @@ import XCTest
 @testable import Shell
 
 @MainActor final class ReplaceSelectionTests: XCTestCase {
-    func testReplacementConditionsAndMixturesDoNotLeakIntoPaintAndBothToolsKeepTheirSettings() async throws {
+    func testReplacementConditionsAndMaterialDoNotLeakIntoPaintAndBothToolsKeepTheirSettings() async throws {
         try await independentPaintAndReplacement()
     }
 
@@ -24,15 +24,9 @@ import XCTest
         let source = try Data(contentsOf: fixture.file)
         let replacement = editing.materialModel.replacement
         replacement.filterExpression = "y=0..0"
-        replacement.mixture = "1*gold_block;1*diamond_block"
-        replacement.mixtureSeed = 37
-        replacement.gradient = "X"
         replacement.blockIdentifier = "minecraft:dirt"
-        editing.materialModel.mixture = "1*stone;1*dirt"
         editing.chooseMaterial("minecraft:glass")
-        XCTAssertEqual(editing.materialModel.mixture, "")
         XCTAssertEqual(editing.materialModel.filterExpression, "")
-        XCTAssertEqual(replacement.mixture, "1*gold_block;1*diamond_block")
         editing.choosePointerTool(.paint)
         editing.brushModel.placeBlocks = false
         editing.setApplyImmediately(true)
@@ -55,12 +49,10 @@ import XCTest
         editing.proposeReplacement()
         await editing.waitForAction()
         let replaced = try await editing.document.readSelection(region)
-        XCTAssertTrue(["minecraft:gold_block", "minecraft:diamond_block"].contains(replaced.state(.zero)?.name ?? ""))
+        XCTAssertEqual(replaced.state(.zero)?.name, "minecraft:dirt")
         XCTAssertEqual(replaced.state(BlockPosition(x: 0, y: 1, z: 0)), .air)
         XCTAssertEqual(editing.materialModel.blockIdentifier, "minecraft:glass")
         XCTAssertEqual(replacement.filterExpression, "y=0..0")
-        XCTAssertEqual(replacement.mixtureSeed, 37)
-        XCTAssertEqual(replacement.gradient, "X")
         XCTAssertEqual(try Data(contentsOf: fixture.file), source)
         await fixture.session.shutdown()
     }

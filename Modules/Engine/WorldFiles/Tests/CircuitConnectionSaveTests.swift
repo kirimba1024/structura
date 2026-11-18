@@ -61,7 +61,7 @@ final class CircuitConnectionSaveTests: XCTestCase {
     private func prepare(_ document: WorldDocument, wire: Bool, partnerChanges: Bool) async throws -> DocumentEditPreparation {
         let identifier = wire ? "redstone_wire[power=5]" : partnerChanges ? "rail[waterlogged=true]" : "powered_rail[powered=true,waterlogged=true]"
         let choice = try SurfacePlacement.choice(identifier)
-        let edit = RegionEdit(selection: BlockSelection(point, point), state: choice.state, pattern: BlockPattern(entries: [choice], seed: 0), cells: [point])
+        let edit = RegionEdit(selection: BlockSelection(point, point), state: choice.state, pattern: BlockPattern(choice), cells: [point])
         return try await document.prepareEdit(EditProposal.edit(edit, brush: true).validatedEdits(), label: "Circuit at region seam", context: [])
     }
     func testRailAndWireSaveReopenUndoRedoPreserveTypedForeignDataAcrossRegions() async throws {

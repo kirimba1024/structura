@@ -55,9 +55,6 @@ import XCTest
             { editing.brushModel.eraseCreatures = true },
             { editing.brushModel.eraseItems = true },
             { editing.materialModel.filterExpression = "solid" },
-            { editing.materialModel.mixture = "stone;gold_block" },
-            { editing.materialModel.mixtureSeed += 1 },
-            { editing.materialModel.gradient = "X" },
         ]
         for change in changes {
             let before = key()

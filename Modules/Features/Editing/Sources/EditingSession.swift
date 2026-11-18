@@ -138,12 +138,10 @@ package enum CopyIntent { case copy, move, duplicate }
         clipboardTicket &+= 1
         if preview != nil { replacePreview(nil, accepting: nil) }
         materialModel.blockIdentifier = name
-        materialModel.mixture = ""
         hoverBrush(at: brushHoverPoint, surface: brushHoverSurface)
     }
     package func chooseReplacementMaterial(_ name: String) {
         materialModel.replacement.blockIdentifier = name
-        materialModel.replacement.mixture = ""
     }
     package let brushHoverWork = LatestTask()
     @ObservationIgnored package var brushHoverPoint: BlockPosition?
@@ -608,8 +606,7 @@ package enum CopyIntent { case copy, move, duplicate }
                     materialModel.replaceMatch == .exactState
                     ? try BlockState(identifier: materialModel.replaceIdentifier) : BlockState(name: match.name, properties: [:])
                 let target = try BlockState(identifier: material.identifier)
-                let destination = edit.pattern.map { $0.entries.map { "\($0.weight) × " + name($0.state) }.joined(separator: "; ") } ?? name(target)
-                label = "Replace \(name(source)) → \(destination) · \(materialModel.replaceMatch.rawValue)"
+                label = "Replace \(name(source)) → \(name(target)) · \(materialModel.replaceMatch.rawValue)"
             }
             let proposal = EditProposal.edit(edit, label: label)
             _ = try proposal.validatedEdits()

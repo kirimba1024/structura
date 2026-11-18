@@ -121,7 +121,7 @@ extension DocumentSession {
         guard workshop.documentCommandRestriction == nil else { return false }
         if workshop.isJigsawRoom, workshop.activeEditor == nil { return false }
         switch destination {
-        case .scene, .tools(.wiki), .tools(.search), .tools(.generation), .tools(.cleanup): return true
+        case .scene, .tools(.wiki), .tools(.search), .tools(.generation), .tools(.cleanup), .tools(.extrusion): return true
         default: return false
         }
     }
@@ -150,7 +150,7 @@ extension DocumentSession {
 
     var selectedPointerTool: PointerTool? {
         switch destination {
-        case .scene, .tools(.wiki), .tools(.search): editing?.brushModel.pointerTool
+        case .scene, .tools(.wiki), .tools(.search), .tools(.extrusion): editing?.brushModel.pointerTool
         default: nil
         }
     }

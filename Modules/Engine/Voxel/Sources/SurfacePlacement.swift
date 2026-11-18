@@ -86,7 +86,7 @@ package enum SurfacePlacement {
             try check()
             guard let column = columns[point.column] else { throw WorldError.invalid("The Paint preview reaches an unavailable column") }
             let old = column.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15) ?? .air
-            let target = input.pattern?.state(at: point, in: input.selection) ?? input.state
+            let target = input.pattern?.state(at: point) ?? input.state
             guard try canReplace(old, with: [target.name]) else { continue }
             let records = (column.quarantined ?? []).filter { $0.folder == "region" && $0.path.last != "Entities" }
             guard !column.blockEntities.contains(where: { $0.position == point }),
@@ -107,14 +107,14 @@ package enum SurfacePlacement {
             else {
                 throw WorldError.invalid("The replaced plant's other half contains block data. Review it before painting")
             }
-            extra[other] = .init(state: FluidKind.of(partner) == 1 ? BlockState(name: "minecraft:water", properties: ["level": "0"]) : .air, weight: 1)
+            extra[other] = .init(state: FluidKind.of(partner) == 1 ? BlockState(name: "minecraft:water", properties: ["level": "0"]) : .air)
             selection = selection.union(BlockSelection(other, other))
         }
         guard !extra.isEmpty else { return input }
         let edit = try input.selecting(selection, shape: input.shape, cells: cells.union(extra.keys), thickness: input.thickness)
-        var pattern = input.pattern ?? BlockPattern(entries: [.init(state: input.state, weight: 1)], seed: 0)
+        var pattern = input.pattern ?? BlockPattern(.init(state: input.state))
         var overrides = pattern.overrides ?? [:]
-        for point in cells where overrides[point] == nil { overrides[point] = pattern.entry(at: point, in: input.selection) }
+        for point in cells where overrides[point] == nil { overrides[point] = pattern.entry(at: point) }
         overrides.merge(extra) { original, _ in original }
         pattern.overrides = overrides
         return try edit.settingPattern(pattern)

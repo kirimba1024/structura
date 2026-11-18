@@ -20,7 +20,7 @@ final class PlantSupportTests: XCTestCase {
                 let result = try corrections(source)
                 XCTAssertEqual(result.edits.count, 1)
                 XCTAssertEqual(result.edits.first?.cells, [point])
-                XCTAssertEqual(result.edits.first?.pattern?.state(at: point, in: result.edits[0].selection), .air)
+                XCTAssertEqual(result.edits.first?.pattern?.state(at: point), .air)
                 XCTAssertEqual(result.dependencies, [point.column])
                 XCTAssertTrue(result.blocks.contains(point))
             }

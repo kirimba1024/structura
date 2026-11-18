@@ -37,8 +37,8 @@ final class ChestPlacementDocumentTests: XCTestCase {
     private func paint(_ identifier: String, at points: Set<BlockPosition>) throws -> [RegionEdit] {
         let first = try XCTUnwrap(points.first)
         let selection = points.reduce(BlockSelection(first, first)) { $0.union(BlockSelection($1, $1)) }
-        let choice = try identifier == "air" ? BlockPattern.Entry(state: .air, weight: 1, retainsWater: true) : SurfacePlacement.choice(identifier)
-        let edit = RegionEdit(selection: selection, state: choice.state, pattern: BlockPattern(entries: [choice], seed: 0), cells: points)
+        let choice = try identifier == "air" ? BlockPattern.Entry(state: .air, retainsWater: true) : SurfacePlacement.choice(identifier)
+        let edit = RegionEdit(selection: selection, state: choice.state, pattern: BlockPattern(choice), cells: points)
         return try EditProposal.edit(edit, brush: true).validatedEdits()
     }
     private func state(_ value: DocumentEditPreparation, _ point: BlockPosition) throws -> BlockState {

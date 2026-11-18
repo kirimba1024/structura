@@ -42,7 +42,7 @@ struct PaintWorkspace: View {
                         Text("blocks").font(Appearance.note)
                         IconActionButton(
                             "slider.horizontal.3", title: "Paint material and conditions",
-                            detail: "Show or hide the mixture, block properties, build plane and destination conditions below the catalog.",
+                            detail: "Show or hide block properties, the build plane and destination conditions below the catalog.",
                             selected: session.inspectorBrushSettingsShown
                         ) {
                             session.inspectorBrushSettingsShown.toggle()
@@ -66,16 +66,10 @@ struct PaintWorkspace: View {
 
     private var paintMaterial: some View {
         HStack(spacing: Appearance.grid) {
-            if editing.materialModel.mixture.isEmpty {
-                let identifier = editing.materialModel.blockIdentifier
-                ResourceIcon(identifier, kind: "block", materials: editing.exportMaterials, side: Appearance.controlHeight)
-                Text(ObjectNames.display(identifier.components(separatedBy: "[")[0])).font(Appearance.note).lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading).hoverHint("Paint material\n" + identifier)
-            } else {
-                ActionIcon("square.grid.3x3.fill").frame(width: Appearance.controlHeight, height: Appearance.controlHeight)
-                Text("Material mixture").font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-                    .hoverHint("Paint material mixture\n" + editing.materialModel.mixture)
-            }
+            let identifier = editing.materialModel.blockIdentifier
+            ResourceIcon(identifier, kind: "block", materials: editing.exportMaterials, side: Appearance.controlHeight)
+            Text(ObjectNames.display(identifier.components(separatedBy: "[")[0])).font(Appearance.note).lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading).hoverHint("Paint material\n" + identifier)
             if !editing.materialModel.filterExpression.isEmpty {
                 IconActionButton(
                     "xmark", title: "Clear Paint conditions",
@@ -88,10 +82,7 @@ struct PaintWorkspace: View {
 
     private var paintSettings: some View {
         VStack(alignment: .leading, spacing: Appearance.grid * 2) {
-            BlockMixturePanel(
-                identifier: $editing[dynamicMember: \.materialModel.blockIdentifier], expression: $editing[dynamicMember: \.materialModel.mixture],
-                seed: $editing[dynamicMember: \.materialModel.mixtureSeed], gradient: $editing[dynamicMember: \.materialModel.gradient],
-                materials: editing.exportMaterials)
+            BlockStateFields(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier], materials: editing.exportMaterials)
             HStack(spacing: Appearance.grid) {
                 Text("Build plane Y").font(Appearance.note)
                 PixelIntegerField(

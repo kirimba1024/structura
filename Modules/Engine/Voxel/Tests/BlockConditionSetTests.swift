@@ -50,29 +50,6 @@ final class BlockConditionSetTests: XCTestCase {
         }
     }
 
-    func testMixtureRowsProduceTheSameRandomAndAxisDistributionsAsExactText() throws {
-        let input = "3 * stone; 1 * dirt"
-        let form = try XCTUnwrap(BlockMixture(expression: input))
-        XCTAssertEqual(form.entries.map(\.weight), [3, 1])
-        let area = BlockSelection(.zero, .init(x: 7, y: 7, z: 7))
-        for axis: BlockAxis? in [nil, .x, .y, .z] {
-            let before = try XCTUnwrap(BlockExpression.pattern(input, seed: 42, gradient: axis))
-            let after = try XCTUnwrap(BlockExpression.pattern(form.expression, seed: 42, gradient: axis))
-            for y in 0..<8 {
-                for z in 0..<8 {
-                    for x in 0..<8 {
-                        let point = BlockPosition(x: x, y: y, z: z)
-                        XCTAssertEqual(before.state(at: point, in: area), after.state(at: point, in: area))
-                    }
-                }
-            }
-        }
-        for text in ["0*stone", "-1*stone", "1.5*stone", "1000001*stone", "stone;", ";dirt", "[", Array(repeating: "stone", count: 65).joined(separator: ";")] {
-            XCTAssertNil(BlockMixture(expression: text), text)
-        }
-        XCTAssertEqual(BlockMixture(expression: "")?.entries, [])
-    }
-
     private func equivalent(_ first: String, _ second: String, states: [BlockState]) throws {
         let a = try BlockExpression.predicate(first)
         let b = try BlockExpression.predicate(second)

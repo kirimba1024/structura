@@ -2,6 +2,7 @@ import Analysis
 import Concurrency
 import DataEditing
 import Diagnostics
+import Document
 import Formats
 import Foundation
 import Meshing
@@ -144,7 +145,7 @@ extension EditingSession {
                 let repeated = point == next.last
                 let additions = try next.append(point, check: check)
                 changed = changed || !additions.isEmpty
-                if input.place, !input.erase, input.material.mixture.isEmpty, let placement {
+                if input.place, !input.erase, let placement {
                     let base = try SurfacePlacement.state(input.material.identifier)
                     let state = try SurfacePlacement.state(input.material.identifier, on: placement)
                     if state != base || !states.isEmpty {
@@ -279,21 +280,50 @@ extension EditingSession {
         submitPreview(immediately: brushModel.applyImmediately)
     }
 
+    package func prepareExtrusion() {
+        guard let selection, selection.dimensions[brushModel.extrudeAxis.index] != 1,
+            let axis = BlockAxis.allCases.first(where: { selection.dimensions[$0.index] == 1 })
+        else { return }
+        switch axis {
+        case .x: brushModel.extrudeDirection = .east
+        case .y: brushModel.extrudeDirection = .up
+        case .z: brushModel.extrudeDirection = .south
+        }
+    }
+
+    package var extrusionTarget: BlockSelection? {
+        guard let selection, selection.dimensions[brushModel.extrudeAxis.index] == 1,
+            (1...128).contains(brushModel.extrudeDistance)
+        else { return nil }
+        let delta = brushModel.extrudeDirection.vector &* SIMD3(repeating: brushModel.extrudeDistance)
+        return selection.union(BlockSelection(selection.lower + delta, selection.upper + delta))
+    }
+
+    package var extrusionUnavailable: String? {
+        if busy || fileBusy { return "Wait for the current operation to finish" }
+        if preview != nil { return "Apply or cancel the current preview first" }
+        if selection == nil || selectedEntity != nil || selectedGroup != nil || virtualStructure != nil { return "Select a layer of existing blocks first" }
+        if !(1...128).contains(brushModel.extrudeDistance) { return "Choose an extension distance of 1–128 blocks" }
+        guard let target = extrusionTarget else { return "Select a one-block-thick layer perpendicular to this direction" }
+        do { try target.validateEdit() } catch { return error.localizedDescription }
+        return nil
+    }
+
     package func proposeExtrude() {
-        guard !busy, let selection else { return }
-        let axis = transformAxis
-        let distance = brushModel.extrudeDistance
+        guard extrusionUnavailable == nil, let selection else { return }
+        let axis = brushModel.extrudeAxis
+        let distance = brushModel.extrudeDistance * brushModel.extrudeDirection.vector[axis.index]
         let shape = selectionModel.shape
         let cells = selectedCells
         let thickness = selectionModel.thickness
-        prepareProposal("Extrude") { value, check in
+        prepareProposal("Extend layer") { value, check in
             let filtered = try value.filtered(in: selection, shape: shape, cells: cells, thickness: thickness, check: check)
             let result = try filtered.extruded(axis: axis, distance: distance, check: check)
             var origin = SIMD3(selection.lower.x, selection.lower.y, selection.lower.z)
             origin[axis.index] += min(0, distance)
             let target = result.selection(at: BlockPosition(x: origin.x, y: origin.y, z: origin.z))
             try target.validateEdit()
-            return .edit(RegionEdit(selection: target, pasting: result), label: "Extrude")
+            return .placement(PlacementPlan(clipboard: result, origin: target.lower, label: "Extend layer"))
         }
     }
 

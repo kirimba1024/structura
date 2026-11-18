@@ -21,10 +21,10 @@ RegionEdit.replacingMaterial(with:) проверяет совместимост�
 RegionEdit проверяет границы и размер clipboard при уточнении и до I/O; EditLimits добавляет суммарные лимиты команды. Маска обрезается областью, прежняя семантика thickness сохранена; полная проверка payload остаётся в Document.
 SurfacePlacement задаёт новым листьям Paint persistent=true до defaults, сохраняя явные значения; Fill/Replace/Paste не меняются.
 SurfacePlacementPairs расширяет Paint дверей/кроватей и наземных double_plant/tall_flower; BlockFill проверяет обе клетки до атомарного принятия Document; новые данные всех подтверждённых BE берёт у Formats.JavaBlockEntityDefaults в общей ветке секции.
-BlockPattern.Entry сохраняет выбор автоматической воды до defaults; SurfacePlacementWater применяет его к исходной клетке для Paint/Erase и очистки foliage, точные операции не заливает.
+BlockPattern хранит базовое состояние и явные поправки клеток без весов/seed/градиента. Entry сохраняет выбор автоматической воды до defaults; SurfacePlacementWater применяет его к исходной клетке для Paint/Erase и очистки foliage, точные операции не заливает.
 
 BrushStroke сохраняет первую принятую точку и последнюю; Terrain использует первую как слой всего жеста. BrushStrokeOutline различает поверхность Terrain и объём Paint/Erase, хранит признак удаления; общие рёбра — BrushFootprint, большой след ограничен явными bounds.
-BlockConditionSet и BlockMixture — чистые значения простых форм над прежним BlockExpression. Непредставимые условия возвращают nil; общие ограничения альтернатив распределяются без нового синтаксиса и изменения смысла.
+BlockConditionSet — чистое значение простой формы над BlockExpression. Непредставимые условия возвращают nil; общие ограничения альтернатив распределяются без нового синтаксиса и изменения смысла.
 GenerationProfile.applicable(to:) сначала исключает Ground из Dome и gap одного слоя, затем проверяет потребляемый профиль для GUI/batch. Исходные параметры сохраняются. GroundSeparation различает копию с omitted и правку с air; Morphology не требует fill для Shrink.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
