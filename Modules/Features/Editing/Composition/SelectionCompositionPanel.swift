@@ -1,43 +1,64 @@
-import Analysis
 import Assets
 import DataUI
 import Document
 import PixelUI
 import SwiftUI
+import Voxel
+import WorldModel
 
 struct SelectionCompositionPanel: View {
-    @Bindable var projections: ProjectionSession
+    let value: SelectionComposition
     let materials: MaterialLibrary?
+    var openResource: ((WikiSchema.Resource) -> Void)? = nil
+
     var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 4)], spacing: 4) {
+                count("Blocks", value.blocks)
+                count("Air cells", value.air)
+                if value.excluded > 0 { count("Excluded cells", value.excluded) }
+                count("Entities", value.entities)
+                count("Block data", value.blockData)
+                ReferenceFactRow("DataVersion") { Text(String(value.dataVersion)) }
+            }
+            materialList
+        }
+    }
+
+    private func count(_ title: String, _ count: Int) -> some View {
+        ReferenceFactRow(title) { Text(count.formatted()).monospacedDigit() }
+    }
+
+    private var materialList: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let value = projections.composition {
-                LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 4) {
-                    Text("\(value.blocks.formatted()) blocks")
-                    Text("\(value.entities.formatted()) entities")
-                    Text("\(value.materials.count.formatted()) materials")
-                    Text("\(value.blockData.formatted()) blocks with data")
-                }.monospacedDigit()
-                Text("\(value.air.formatted()) air cells")
-                if value.excluded > 0 { Text("\(value.excluded.formatted()) cells excluded by shape") }
-                ContentSizedScrollView(maximumHeight: 224) {
-                    VStack(spacing: 4) {
-                        ForEach(value.materials) { part in
+            Text("Materials · \(value.materials.count)").font(Appearance.body).hoverHint(
+                "Selection materials\nCounts belong to this same selection and document revision.")
+            LazyVStack(alignment: .leading, spacing: 8) {
+                ForEach(value.materials) { part in
+                    let fraction = Double(part.count) / Double(max(1, value.blocks))
+                    HStack(spacing: 6) {
+                        ResourceIcon(part.id, kind: "block", materials: materials)
+                        VStack(alignment: .leading, spacing: 3) {
                             HStack(spacing: 4) {
-                                ResourceIcon(part.id, kind: "block", materials: materials)
-                                Text(ObjectNames.display(part.id)).lineLimit(1).hoverHint(part.id + " · \(part.count.formatted()) blocks")
+                                Text(ObjectNames.display(part.id)).lineLimit(1)
                                 Spacer(minLength: 4)
                                 Text(part.count.formatted()).monospacedDigit()
-                                if let entry = materials?.guide?.entry(part.id), let wiki = entry.wiki {
-                                    Link(destination: wiki) { ActionIcon("book") }.hoverHint("Read about " + entry.name).accessibilityLabel(
-                                        "Wiki: " + entry.name)
-                                }
+                            }
+                            GeometryReader { proxy in
+                                Rectangle().fill(Appearance.accent.opacity(0.12))
+                                    .overlay(alignment: .leading) { Rectangle().fill(Appearance.accent).frame(width: proxy.size.width * fraction) }
+                            }.frame(height: 3)
+                        }
+                        Text(fraction.formatted(.percent.precision(.fractionLength(1)))).monospacedDigit().frame(width: 45, alignment: .trailing)
+                        if let openResource {
+                            IconActionButton("book", title: "Wiki: " + ObjectNames.display(part.id), detail: "Read the block article for " + part.id) {
+                                openResource(.init(resourceID: part.id, kind: .block))
                             }
                         }
-                    }
-                }.hoverHint("Selection materials\nDataVersion \(value.dataVersion). Every material is listed; scroll for more.")
-            } else {
-                Text(projections.running ? "Reading selection…" : "Select an area to inspect its contents")
+                    }.font(Appearance.note).hoverHint(part.id + " · \(part.count.formatted()) blocks")
+                }
             }
-        }.font(Appearance.note).frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
+
 }

@@ -10,29 +10,23 @@ import WorldModel
 struct SelectionAnalysisPanel: View {
     let result: SelectionAnalysisSnapshot
     let materials: MaterialLibrary?
+    var openResource: ((WikiSchema.Resource) -> Void)? = nil
     private var summary: StructureSummary { result.analysis.structure }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                ActionLabel("Selection analysis", symbol: "chart.bar").lineLimit(1)
-                let size = result.request.selection.dimensions
-                Text("Bounds \(size.x) × \(size.y) × \(size.z) · \(result.request.selection.volume.formatted()) cells")
-                    .font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
-            }
+            SelectionCompositionPanel(value: result.composition, materials: materials, openResource: openResource)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 128), spacing: 4)], spacing: 4) {
-                metric("Blocks", summary.occupiedCells, symbol: "cube.fill")
-                metric("Materials", result.materials.count, symbol: "square.grid.2x2")
                 metric("Block groups", result.analysis.connectedComponents, symbol: "square.3.layers.3d")
                     .hoverHint("Block groups\nBlocks joined through their faces form one group. Edge and corner contact do not connect groups.")
                 metric("Enclosed spaces", result.analysis.enclosedAirSpaces, symbol: "square.dashed")
             }
-            HStack(spacing: 12) {
-                ActionLabel("\(summary.floorCount) " + (summary.floorCount == 1 ? "floor" : "floors"), symbol: "square.3.layers.3d")
-                ActionLabel("\(summary.doorCount) " + (summary.doorCount == 1 ? "door" : "doors"), symbol: "door.left.hand.closed")
-                ActionLabel("\(result.analysis.entityRoots) " + (result.analysis.entityRoots == 1 ? "entity" : "entities"), symbol: "pawprint")
-            }.font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
-            materialList
+            if summary.occupiedCells > 0 {
+                HStack(spacing: 12) {
+                    ActionLabel("\(summary.floorCount) " + (summary.floorCount == 1 ? "floor" : "floors"), symbol: "square.3.layers.3d")
+                    ActionLabel("\(summary.doorCount) " + (summary.doorCount == 1 ? "door" : "doors"), symbol: "door.left.hand.closed")
+                }.font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
+            }
             if !summary.findings.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     ActionLabel("Review selection · \(summary.findings.count)", symbol: "exclamationmark.triangle")
@@ -61,7 +55,7 @@ struct SelectionAnalysisPanel: View {
                     )
                 }
             }.font(Appearance.note)
-        }.padding(8).background(Appearance.input).border(Appearance.muted).frame(maxWidth: .infinity, alignment: .leading)
+        }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func metric(_ title: String, _ value: Int, symbol: String) -> some View {
@@ -69,32 +63,6 @@ struct SelectionAnalysisPanel: View {
             Text(value.formatted()).font(.system(size: 23, weight: .semibold, design: .rounded)).foregroundStyle(Appearance.accent)
             ActionLabel(title, symbol: symbol).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
         }.frame(maxWidth: .infinity, alignment: .leading).padding(8).background(Appearance.paper)
-    }
-
-    private var materialList: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Materials").font(Appearance.body)
-            LazyVStack(alignment: .leading, spacing: 8) {
-                ForEach(result.materials) { part in
-                    let fraction = Double(part.count) / Double(max(1, summary.occupiedCells))
-                    HStack(spacing: 6) {
-                        ResourceIcon(part.id, kind: "block", materials: materials)
-                        VStack(alignment: .leading, spacing: 3) {
-                            HStack(spacing: 4) {
-                                Text(ObjectNames.display(part.id)).lineLimit(1)
-                                Spacer(minLength: 4)
-                                Text(part.count.formatted()).monospacedDigit()
-                            }
-                            GeometryReader { proxy in
-                                Rectangle().fill(Appearance.accent.opacity(0.12))
-                                    .overlay(alignment: .leading) { Rectangle().fill(Appearance.accent).frame(width: proxy.size.width * fraction) }
-                            }.frame(height: 3)
-                        }
-                        Text(fraction.formatted(.percent.precision(.fractionLength(1)))).monospacedDigit().frame(width: 45, alignment: .trailing)
-                    }.font(Appearance.note).hoverHint(ObjectNames.display(part.id) + "\n" + part.id + " · \(part.count.formatted()) blocks")
-                }
-            }
-        }
     }
 
     private func detail(_ title: String, value: String, hint: String) -> some View {

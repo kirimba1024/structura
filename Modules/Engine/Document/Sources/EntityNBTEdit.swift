@@ -28,7 +28,7 @@ package final class EntityNBTEdit: Sendable {
     ) throws {
         let selection = request.selection
         let existing =
-            request.entity == nil
+            !request.isEntityTarget
             ? entities
             : try EntityTree.translated(entities, by: selection.lower.vector, dataVersion: dataVersion, scope: .entity)
         let previous = NBT.compound(["Entities": .list(type: 10, existing)])
@@ -43,7 +43,33 @@ package final class EntityNBTEdit: Sendable {
         let nodes = try list.compounds("Creatures")
         let validated = try WorldEntity.validateRoots(nodes, dataVersion: dataVersion)
         try check()
-        if let entity = request.entity {
+        if let group = request.group {
+            let original = try WorldEntity.validateRoots(existing, dataVersion: dataVersion)
+            guard existing.count == group.entities.count else { throw WorldError.invalid("The selected entity group changed") }
+            let before = try EntitySelection(
+                zip(existing, group.entities).map { root, owner in
+                    guard let identity = EntityIdentity(root), identity == EntityIdentity(owner.data),
+                        let value = original.first(where: { EntityIdentity($0.data) == identity })
+                    else { throw WorldError.invalid("A selected entity changed; select it again") }
+                    return WorldEntity(id: value.id, position: value.position, yaw: value.yaw, data: value.data, containerColumn: owner.containerColumn)
+                })
+            if remove {
+                proposal = .entityGroup(EntityGroupEdit(before: before, after: nil))
+            } else {
+                let expected = before.entities.compactMap { EntityIdentity($0.data) }
+                let byID = EntityIdentity.indexed(nodes)
+                guard nodes.count == before.entities.count, let byID, Set(byID.keys) == Set(expected) else {
+                    throw WorldError.invalid("Keep the selected entities and their UUIDs. Select a different group in the scene to change the scope.")
+                }
+                let after = try before.entities.map { owner -> WorldEntity in
+                    guard let identity = EntityIdentity(owner.data), let value = validated.first(where: { EntityIdentity($0.data) == identity }) else {
+                        throw WorldError.invalid("A selected entity is unavailable")
+                    }
+                    return WorldEntity(id: value.id, position: value.position, yaw: value.yaw, data: value.data, containerColumn: owner.containerColumn)
+                }
+                proposal = .entityGroup(EntityGroupEdit(before: before, after: try EntitySelection(after), label: "Edit selected entity data"))
+            }
+        } else if let entity = request.entity {
             guard nodes.count <= 1 else { throw WorldError.invalid("Keep one selected entity; use Add to create another") }
             if let after = validated.first {
                 let plan = EntityTransformPlan(before: entity, after: after, label: "Edit entity data")

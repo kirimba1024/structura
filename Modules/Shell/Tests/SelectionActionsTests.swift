@@ -174,7 +174,7 @@ import XCTest
                 XCTAssertFalse(zip(menu.items, menu.items.dropFirst()).contains { $0.0.isSeparatorItem && $0.1.isSeparatorItem })
                 XCTAssertEqual(groups.last, ["delete"])
                 if kind == "group" {
-                    XCTAssertEqual(groups, [["position"], ["frame", "deselect"], ["delete"]])
+                    XCTAssertEqual(groups, [["information"], ["properties", "nbt"], ["position"], ["frame", "deselect"], ["delete"]])
                 } else {
                     XCTAssertEqual(groups[groups.count - 2], ["exportStructure", "exportModel"])
                     let data = try XCTUnwrap(groups.first { $0.contains("nbt") })
@@ -195,7 +195,7 @@ import XCTest
                 }
                 if kind == "entity" { XCTAssertTrue(titles.contains("Equipment…")) }
                 if kind == "container" { XCTAssertTrue(titles.contains("Inventory…")) }
-                if kind == "region" { XCTAssertTrue(titles.contains("Properties of block at A…")) }
+                if kind == "region" { XCTAssertTrue(titles.contains("Entity properties in selection…")) }
                 if kind == "group" {
                     XCTAssertFalse(titles.contains("Equipment…") || titles.contains("Properties and data…"))
                 } else {

@@ -203,7 +203,7 @@ import WorldModel
         return drafts.first { $0.target == target }?.text ?? ""
     }
 
-    private func update(_ target: Target?, to text: String) {
+    package func update(_ target: Target?, to text: String) {
         guard let target, let index = drafts.firstIndex(where: { $0.target == target }) else { return }
         drafts[index].text = text
         revision &+= 1

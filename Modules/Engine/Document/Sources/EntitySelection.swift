@@ -52,11 +52,13 @@ package struct EntitySelection: Equatable, Sendable {
 package struct EntityGroupEdit: Sendable {
     package let before: EntitySelection
     package let after: EntitySelection?
-    package init(before: EntitySelection, after: EntitySelection?) {
+    private let customLabel: String?
+    package init(before: EntitySelection, after: EntitySelection?, label: String? = nil) {
         self.before = before
         self.after = after
+        customLabel = label
     }
-    package var label: String { "\(after == nil ? "Delete" : "Move") \(before.entities.count) entities" }
+    package var label: String { customLabel ?? "\(after == nil ? "Delete" : "Move") \(before.entities.count) entities" }
     package var selection: BlockSelection { after.map { before.storageBounds.union($0.storageBounds) } ?? before.storageBounds }
 
     package func edits() throws -> [RegionEdit] {

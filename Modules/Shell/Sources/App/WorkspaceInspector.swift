@@ -156,7 +156,7 @@ struct WorkspaceInspector: View {
     }
 
     private var showsSelectionComposition: Bool {
-        editing.selectedEntity == nil && session.scenePlayer.selected == nil && (editing.selection?.volume ?? 0) > 1
+        editing.selectedEntity == nil && editing.selectedGroup == nil && session.scenePlayer.selected == nil && (editing.selection?.volume ?? 0) > 1
     }
 
     private var hasFrameInContent: Bool {
@@ -202,13 +202,13 @@ struct WorkspaceInspector: View {
                 }
             }
             if !externalModel, !regionSelected, activePage != .model, let identity = session.selectionIdentity {
-                let instance = InspectedInstance(in: session)
+                let target = SelectionInspectorTarget(editing: editing, player: session.scenePlayer.selected?.id)
                 inspectorSurface("identity") {
                     ObjectIdentityHeader(
                         identity: identity, compact: true, identifier: inspectedEntity?.referenceIdentifier ?? editing.inspectionState?.name,
                         materials: editing.exportMaterials, entity: inspectedEntity,
-                        activate: instance.map { target in { frame in session.activateInstance(target, frame: frame) } },
-                        unavailable: instance?.unavailable ?? (instance == nil ? "This preview has no placed instance." : nil))
+                        activate: { frame in session.activateSelectionInformation(target, frame: frame) },
+                        activationDetail: "Click to read this selection’s current data. Double-click to frame it.")
                 }
             }
             switch activePage {
@@ -221,25 +221,7 @@ struct WorkspaceInspector: View {
                         export: session.exportTexture)
                 }
             case .info:
-                if showsSelectionComposition {
-                    inspectorSurface("composition") { SelectionCompositionPanel(projections: editing.projections, materials: editing.exportMaterials) }
-                    inspectorSurface("information") { SelectionInformationPanel(editing: editing, session: session) }
-                } else if let entry = editing.exportMaterials?.guide?.entry(inspectedEntity?.referenceIdentifier ?? editing.inspectionState?.name ?? "") {
-                    inspectorSurface("reference") {
-                        ResourceReference(
-                            entry: entry, materials: editing.exportMaterials, embedded: true, entity: inspectedEntity, failed: { editing.fail($0) },
-                            selectedDetails: AnyView(
-                                SelectionInformationPanel(
-                                    editing: editing, session: session, showsIdentifier: false, showsKnownFacts: false, showsActions: false)),
-                            selectedActions: AnyView(SelectionInformationPanel(editing: editing, session: session).actions))
-                    }
-                } else {
-                    inspectorSurface("information") { SelectionInformationPanel(editing: editing, session: session) }
-                }
-            case .analysis:
-                if let result = editing.currentAnalysis {
-                    inspectorSurface("analysis") { SelectionAnalysisPanel(result: result, materials: editing.exportMaterials) }
-                }
+                inspectorSurface("information") { SelectionInformationPanel(editing: editing, session: session) }
             case .generation:
                 inspectorSurface("generation") { StructureGenerationPanel(editing: editing) }
             case .cleanup:
@@ -247,7 +229,6 @@ struct WorkspaceInspector: View {
             }
         }.onChange(of: activePage, initial: true) { _, value in
             if value == .model { editing.projections.mode = .model }
-            if value == .analysis, editing.currentAnalysis == nil { editing.analyzeSelection() }
         }
     }
 
@@ -267,13 +248,13 @@ struct WorkspaceInspector: View {
 
     private var previewCaption: AnyView? {
         guard !externalModel, !regionSelected, let identity = session.selectionIdentity else { return nil }
-        let instance = InspectedInstance(in: session)
+        let target = SelectionInspectorTarget(editing: editing, player: session.scenePlayer.selected?.id)
         return AnyView(
             ObjectIdentityHeader(
                 identity: identity, source: session.documentContextTitle, compact: true, showsSource: true,
                 identifier: inspectedEntity?.referenceIdentifier ?? editing.inspectionState?.name, materials: editing.exportMaterials, entity: inspectedEntity,
-                activate: instance.map { target in { frame in session.activateInstance(target, frame: frame) } },
-                unavailable: instance?.unavailable ?? (instance == nil ? "This preview has no placed instance." : nil)))
+                activate: { frame in session.activateSelectionInformation(target, frame: frame) },
+                activationDetail: "Click to read this selection’s current data. Double-click to frame it."))
     }
 
     private var inspectedEntity: WorldEntity? { editing.preview?.displayedEntity ?? session.scenePlayer.selectedEntity ?? editing.selectedEntity }

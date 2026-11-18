@@ -41,7 +41,7 @@ struct WorkspaceSceneControls: View {
             let hasSelection = WorkspaceSelectionOverlay.hasSelection(in: session, editing: editing)
             let selectionAvailable = hasSelection && session.sidePanelsShown && session.showsScene && !session.maps.shown && !session.atlasShown
             let selectionShown = selectionAvailable && !session.paintCatalogShown
-            let layout = WorkspaceSelectionLayout(size: geometry.size, rightInset: 0)
+            let layout = WorkspaceSelectionLayout(size: geometry.size, rightInset: 0, compactGroup: editing.selectedGroup != nil)
             let selectionArea = selectionShown ? layout.model : nil
             ZStack {
                 if session.lookMode, !session.isLocalWorkspace { Crosshair().allowsHitTesting(false) }

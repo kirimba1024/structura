@@ -605,8 +605,8 @@
 | 0609 | [Главный экран, общий toolbar и непрерывный Paint](0609-home-toolbar-and-paint-default.md) | старт, исходный Place, toolbar и первый меш проверены offscreen; остальные вспышки открыты. |
 | 0610 | [History содержит принятые правки документа](0610-history-records-document-changes.md) | реализовано; целевые Debug и 54/54 ASan пройдены. |
 | 0611 | [Точная цель Wiki и одна оболочка справки](0611-resource-centered-wiki-and-single-reference-shell.md) | оболочка, точные цели и общий 3D проверены Debug/ASan/Release; редактура и справочные картинки остаются открыты. |
-| 0612 | [Единое Info показывает выбранный экземпляр и его анализ](0612-selection-information-is-world-instance-data.md) | направление принято; аудит потребителей и реализация открыты. |
-| 0613 | [Одна цель Select для единичной и массовой правки сущностей](0613-one-selection-scope-for-entity-editing.md) | направление принято; аудит маршрутов и реализация открыты. |
+| 0612 | [Единое Info показывает выбранный экземпляр и его анализ](0612-selection-information-is-world-instance-data.md) | принято; реализация и целевые Debug/ASan-проверки завершены. \[Результаты\](../../measurements/selection-information-and-data-2026-11-18.json). |
+| 0613 | [Одна цель Select для единичной и массовой правки сущностей](0613-one-selection-scope-for-entity-editing.md) | принято; реализация и целевые Debug/ASan-проверки завершены. \[Результаты\](../../measurements/selection-information-and-data-2026-11-18.json). |
 | 0614 | [Компактный Replace, понятные условия и устойчивые hints](0614-compact-replace-and-reliable-control-hints.md) | Replace и условия проверены; причина физического hover остаётся открытой. |
 | 0615 | [Один материал и законченные действия над выделением](0615-simple-materials-and-complete-selection-actions.md) | принято; один материал и Extend layer проверены 18.11.2026. |
 | 0616 | [Простой перенос выделения в Isolate](0616-lightweight-selection-copy-to-isolate.md) | перенос и общий clipboard проверены Debug ASan; живые диалоги не проверены. |

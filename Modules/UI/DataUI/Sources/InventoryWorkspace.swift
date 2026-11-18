@@ -20,6 +20,7 @@ package struct InventoryWorkspace: View {
     package var acceptance = InventoryGridPanel.documentAcceptance
     package var properties: NBTPropertiesInputSession? = nil
     package var tree: NBTTreeInput? = nil
+    package var selectedObject = false
     @State private var targets: [InventoryTarget] = []
     @State private var names: [String: String] = [:]
     @State private var chosen = ""
@@ -30,6 +31,7 @@ package struct InventoryWorkspace: View {
         let text: NBTString
         let owner: ObjectIdentifier
         let entities: Bool
+        let selectedObject: Bool
     }
 
     package var body: some View {
@@ -48,12 +50,15 @@ package struct InventoryWorkspace: View {
             } else {
                 PanelNote(message.isEmpty ? "This object has no supported inventory. Fields and Raw NBT keep all of its stored data available." : message)
             }
-        }.task(id: Request(text: NBTString(text), owner: ObjectIdentifier(roots), entities: entities)) {
+        }.task(id: Request(text: NBTString(text), owner: ObjectIdentifier(roots), entities: entities, selectedObject: selectedObject)) {
             let source = text
             do {
                 let root = try await roots.read(source, worker: worker)
                 let values = try await worker.runCancellable { check in
-                    let values = try InventoryTargets.read(root, entities: entities, includeEquipment: true, check: check)
+                    guard !selectedObject || !entities || root["Entities"]?.items.count == 1 else {
+                        throw WorldError.invalid("Select one entity in the scene to edit its inventory")
+                    }
+                    let values = try InventoryTargets.read(root, entities: entities, includeEquipment: true, includingPassengers: !selectedObject, check: check)
                     return (values, Self.targetNames(values))
                 }
                 guard !Task.isCancelled, text.utf8.elementsEqual(source.utf8) else { return }
@@ -86,7 +91,7 @@ package struct InventoryWorkspace: View {
         text: Binding<String>, entities: Bool, dataVersion: Int, materials: MaterialLibrary?, worker: WorkPool,
         copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil,
         input: InventoryInputSession? = nil, acceptance: String = InventoryGridPanel.documentAcceptance, properties: NBTPropertiesInputSession? = nil,
-        tree: NBTTreeInput? = nil
+        tree: NBTTreeInput? = nil, selectedObject: Bool = false
     ) {
         self._text = text
         self.entities = entities
@@ -99,5 +104,6 @@ package struct InventoryWorkspace: View {
         self.acceptance = acceptance
         self.properties = properties
         self.tree = tree
+        self.selectedObject = selectedObject
     }
 }

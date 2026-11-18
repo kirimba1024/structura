@@ -1,5 +1,6 @@
 import DataEditing
 import DataUI
+import Document
 import Editing
 import Meshing
 import Minecraft
@@ -26,9 +27,13 @@ struct DataEditorContext: Equatable {
     var focusPath: [NBTPath.Component]? = nil
     var tab: DataEditorTab = .properties
     var inventoryKey = "Inventory"
-    init(
+    let request: SelectionRequest?
+    let editor: ObjectIdentifier?
+    let selectionVersion: UInt64?
+    let sourceRevision: UInt64?
+    @MainActor init(
         target: Target, title: String, playerID: String? = nil, focusPath: [NBTPath.Component]? = nil, tab: DataEditorTab = .properties,
-        inventoryKey: String = "Inventory"
+        inventoryKey: String = "Inventory", editing: EditingSession? = nil
     ) {
         self.target = target
         self.title = title
@@ -36,6 +41,30 @@ struct DataEditorContext: Equatable {
         self.focusPath = focusPath
         self.tab = focusPath == nil ? tab : .fields
         self.inventoryKey = inventoryKey
+        request = target == .entities ? editing?.entityDataRequest : editing?.selectionRequest
+        editor = editing.map(ObjectIdentifier.init)
+        selectionVersion = editing?.selectionModel.targetVersion
+        sourceRevision = editing?.documentRevision
+    }
+
+    var bulkEntities: Bool { target == .entities && request?.entity == nil && request?.group?.entities.count != 1 }
+
+    @MainActor func matches(in editing: EditingSession) -> Bool {
+        (editor == nil || editor == ObjectIdentifier(editing))
+            && (target == .player || selectionVersion == nil || selectionVersion == editing.selectionModel.targetVersion)
+    }
+
+    @MainActor func sameSelection(in editing: EditingSession) -> Bool {
+        guard let request else { return true }
+        let current = target == .entities ? editing.entityDataRequest : editing.selectionRequest
+        guard let current else { return false }
+        if let group = request.group, let next = current.group {
+            return Set(group.entities.compactMap { EntityIdentity($0.data) }) == Set(next.entities.compactMap { EntityIdentity($0.data) })
+        }
+        if let entity = request.entity, let next = current.entity {
+            return EntityIdentity(entity.data).map { $0 == EntityIdentity(next.data) } ?? (entity == next)
+        }
+        return !current.isEntityTarget && !request.isEntityTarget && request == current
     }
 
     @MainActor func identity(in session: DocumentSession) -> SelectionIdentity {
@@ -46,12 +75,19 @@ struct DataEditorContext: Equatable {
         }
         guard let editing = session.editing else { return SelectionIdentity(title: title, kind: "Object", detail: "This object's saved data.") }
         if target == .entities {
-            if editing.selectedEntity != nil, let identity = editing.selectionIdentity { return identity }
+            if let entity = request?.entity ?? (request == nil ? editing.selectedEntity : nil) {
+                return SelectionIdentity(
+                    title: ObjectNames.label(entity), kind: entity.id == "minecraft:item" ? "Dropped item" : "Entity",
+                    detail: "Only this selected entity’s data is edited here.")
+            }
             return SelectionIdentity(
-                title: "Entities in selection", kind: "Entity group",
+                title: (request?.group ?? (request == nil ? editing.selectedGroup : nil)).map { "\($0.entities.count) selected entities" }
+                    ?? "Entities in selection", kind: "Entity group",
                 detail: "Edit the entities inside the selected region, including items and effects. Terrain blocks stay unchanged.")
         }
-        guard let point = editing.cornerA else { return SelectionIdentity(title: title, kind: "Block", detail: "The block's saved properties and NBT data.") }
+        guard let point = request?.selection.lower ?? editing.cornerA else {
+            return SelectionIdentity(title: title, kind: "Block", detail: "The block's saved properties and NBT data.")
+        }
         let inspected = editing.blockInspection?.point == point && editing.blockInspection?.revision == editing.documentRevision
         let state = inspected ? try? BlockState(identifier: editing.objectModel.inspectedState) : editing.selectionModel.selectionState
         let identity = editing.blockIdentity(state: state, at: point, unavailable: editing.selectionModel.informationUnavailable || !inspected && !editing.busy)
@@ -70,8 +106,8 @@ struct DataEditorContext: Equatable {
 
     @MainActor func draft(in editing: EditingSession) -> NBTDraftSession.Draft? {
         switch target {
-        case .block: editing.cornerA.flatMap { editing.objectModel.drafts.current(.block($0)) }
-        case .entities: editing.selectionRequest.flatMap { editing.objectModel.drafts.current(.entities($0)) }
+        case .block: (request?.selection.lower ?? editing.cornerA).flatMap { editing.objectModel.drafts.current(.block($0)) }
+        case .entities: (request ?? editing.entityDataRequest).flatMap { editing.objectModel.drafts.current(.entities($0)) }
         case .player: nil
         }
     }
@@ -80,18 +116,21 @@ struct DataEditorContext: Equatable {
 extension DocumentSession {
     func openDataEditor(entities: Bool = false, focusPath: [NBTPath.Component]? = nil, tab: DataEditorTab = .properties) {
         guard WorkspaceCommand.editEntities.enabled(in: self), let editing else { return }
-        let creatures = editing.selectedEntity != nil || entities
+        let creatures = editing.selectedEntity != nil || editing.selectedGroup != nil || entities || (editing.selection?.volume ?? 0) > 1
         showWorkspace(
             .data(
                 DataEditorContext(
-                    target: creatures ? .entities : .block, title: editing.selectionIdentity?.title ?? editing.selectionName, focusPath: focusPath, tab: tab)))
+                    target: creatures ? .entities : .block, title: editing.selectionIdentity?.title ?? editing.selectionName, focusPath: focusPath, tab: tab,
+                    editing: editing)))
         if creatures { editing.inspectEntities(reload: false) } else { editing.inspectBlock(reload: false) }
     }
 
     func openPlayerDataEditor(focusPath: [NBTPath.Component]? = nil, tab: DataEditorTab = .properties, inventoryKey: String = "Inventory") {
         guard canNavigateWorkspace, let player = players.selected, !players.busy else { return }
         showWorkspace(
-            .data(DataEditorContext(target: .player, title: player.name, playerID: player.id, focusPath: focusPath, tab: tab, inventoryKey: inventoryKey)))
+            .data(
+                DataEditorContext(
+                    target: .player, title: player.name, playerID: player.id, focusPath: focusPath, tab: tab, inventoryKey: inventoryKey, editing: editing)))
     }
 
     var activeDataContext: DataEditorContext? {
@@ -105,7 +144,7 @@ extension DocumentSession {
 
     func refreshDataPreview(_ context: DataEditorContext) {
         guard !templateFieldsShown, !dataWork.accepting, !workshop.capturingIsolation,
-            activeDataContext?.id == context.id, context.target != .player, let editing,
+            activeDataContext?.id == context.id, context.target != .player, let editing, context.matches(in: editing),
             !editing.retired, !editing.busy, !editing.fileBusy
         else { return }
         cancelDataPreview()
@@ -117,14 +156,14 @@ extension DocumentSession {
         dataWork.preview.start { [weak self, weak editing] ticket in
             do { try await Task.sleep(for: .milliseconds(180)) } catch { return }
             guard let self, let editing else { return }
-            guard dataWork.acceptsPreview(ticket), self.editing === editing, !closing, !editing.retired,
+            guard dataWork.acceptsPreview(ticket), self.editing === editing, !closing, !editing.retired, context.matches(in: editing),
                 workspaceRevision == navigation, activeDataContext?.id == context.id, !editing.busy, !editing.fileBusy,
                 editing.objectModel.drafts.revision == revision, context.draft(in: editing)?.id == draft.id
             else { return }
             let accepts: @MainActor () -> Bool = { [weak self, weak editing] in
                 guard let self, let editing else { return false }
                 return self.dataWork.acceptsPreview(ticket) && self.editing === editing && !self.closing && self.workspaceRevision == navigation
-                    && self.activeDataContext?.id == context.id
+                    && self.activeDataContext?.id == context.id && context.matches(in: editing)
             }
             if context.target == .entities { editing.proposeEntities(acceptPreview: accepts) } else { editing.proposeNBT(acceptPreview: accepts) }
             await editing.waitForDataChange()
@@ -135,20 +174,20 @@ extension DocumentSession {
     func waitForDataPreview() async { await dataWork.preview.wait() }
 
     func applyDataEditorChanges(_ context: DataEditorContext) {
-        guard !dataWork.accepting, activeDataContext?.id == context.id, context.target != .player, let editing,
+        guard !dataWork.accepting, activeDataContext?.id == context.id, context.target != .player, let editing, context.matches(in: editing),
             !editing.retired, !editing.busy, !editing.fileBusy, editing.preview == nil
         else { return }
         cancelDataPreview()
         let navigation = workspaceRevision
         dataWork.accept { [weak self] ticket in
             guard let self else { return }
-            guard dataWork.acceptsAcceptance(ticket), self.editing === editing, !closing, !editing.retired,
+            guard dataWork.acceptsAcceptance(ticket), self.editing === editing, !closing, !editing.retired, context.matches(in: editing),
                 workspaceRevision == navigation, activeDataContext?.id == context.id
             else { return }
             do {
                 try await editing.acceptObjectData(entities: context.target == .entities)
             } catch is CancellationError {} catch {
-                guard dataWork.acceptsAcceptance(ticket), self.editing === editing, !closing, !editing.retired,
+                guard dataWork.acceptsAcceptance(ticket), self.editing === editing, !closing, !editing.retired, context.matches(in: editing),
                     workspaceRevision == navigation, activeDataContext?.id == context.id
                 else { return }
                 editing.statusModel.showDataError(error.localizedDescription)
@@ -161,25 +200,26 @@ extension DocumentSession {
 
     func previewDataRemoval(_ context: DataEditorContext) {
         guard canNavigateWorkspace, sheet == nil, activeDataContext?.id == context.id, context.target != .player, !dataWork.accepting,
-            let editing, !editing.retired, !editing.busy, !editing.fileBusy, editing.preview == nil
+            let editing, context.matches(in: editing), !editing.retired, !editing.busy, !editing.fileBusy, editing.preview == nil
         else { return }
         cancelDataPreview()
         if context.target == .entities { editing.proposeEntities(remove: true) } else { editing.proposeNBT(remove: true) }
     }
 
     func rejectDataEditorChanges(_ context: DataEditorContext) {
-        guard !dataWork.accepting, activeDataContext?.id == context.id, context.target != .player, let editing, !editing.retired else { return }
+        guard !dataWork.accepting, activeDataContext?.id == context.id, context.target != .player, let editing, context.matches(in: editing), !editing.retired
+        else { return }
         cancelDataPreview()
         let navigation = workspaceRevision
         let draft = context.draft(in: editing)?.snapshot()
         dataWork.accept { [weak self] ticket in
             guard let self else { return }
-            guard dataWork.acceptsAcceptance(ticket), self.editing === editing, !editing.retired, !closing,
+            guard dataWork.acceptsAcceptance(ticket), self.editing === editing, !editing.retired, !closing, context.matches(in: editing),
                 workspaceRevision == navigation, activeDataContext?.id == context.id
             else { return }
             editing.cancel()
             await editing.waitForDataChange()
-            guard dataWork.acceptsAcceptance(ticket), self.editing === editing, !closing, !editing.busy,
+            guard dataWork.acceptsAcceptance(ticket), self.editing === editing, !closing, !editing.busy, context.matches(in: editing),
                 workspaceRevision == navigation, activeDataContext?.id == context.id
             else { return }
             if let draft {
@@ -198,6 +238,16 @@ extension DocumentSession {
             if context.target == .entities { editing.inspectEntities(reload: true) } else { editing.inspectBlock(reload: true) }
             await editing.waitForDataChange()
         }
+    }
+
+    func replaceDataContext(_ context: DataEditorContext, editing: EditingSession) {
+        guard dataEditor?.id == context.id, self.editing === editing else { return }
+        showWorkspace(
+            .data(
+                DataEditorContext(
+                    target: context.target, title: context.title, playerID: context.playerID, focusPath: context.focusPath, tab: context.tab,
+                    inventoryKey: context.inventoryKey, editing: editing)))
+        if context.target == .entities { editing.inspectEntities(reload: false) }
     }
 
     func closeDataEditor() {
@@ -244,6 +294,7 @@ struct DataWorkspace: View {
 
     var body: some View {
         panel.task(id: PreviewRequest(revision: editing.objectModel.drafts.revision, ready: !busy)) {
+            guard context.matches(in: editing) else { return }
             let requested = text.wrappedValue
             if context.target == .player {
                 await sections.refresh(requested, entities: false, worker: players.worker, roots: players.treeInput(for: context.playerID).roots)
@@ -251,9 +302,11 @@ struct DataWorkspace: View {
             }
             session.refreshDataPreview(context)
         }
-        .onChange(of: editing.documentRevision) { _, _ in refreshAcceptedValues() }
-        .onChange(of: editing.busy) { _, _ in refreshAcceptedValues() }
-        .onChange(of: editing.fileBusy) { _, _ in refreshAcceptedValues() }
+        .onChange(of: editing.documentRevision) { _, _ in reconcileSelection() }
+        .onChange(of: editing.selectionModel.targetVersion) { _, _ in reconcileSelection() }
+        .onChange(of: editing.busy) { _, _ in reconcileSelection() }
+        .onChange(of: editing.fileBusy) { _, _ in reconcileSelection() }
+        .onChange(of: session.dataWork.accepting) { _, _ in reconcileSelection() }
     }
 
     private var fitsContent: Bool { tab.wrappedValue.fitsContent }
@@ -280,9 +333,14 @@ struct DataWorkspace: View {
                             if context.target == .block, text.wrappedValue.isEmpty {
                                 PanelNote("This block has no block-entity data.")
                             } else if let input = propertyInput {
+                                if context.bulkEntities {
+                                    PanelNote(
+                                        "Shared actions apply to the selected root entities. Mixed values stay unchanged until you choose On or Off. Passenger data stays in Fields / Raw NBT."
+                                    )
+                                }
                                 NBTPropertiesPanel(
                                     text: text, input: input, entities: context.target == .entities, player: context.target == .player,
-                                    dataVersion: dataVersion, scrolls: false
+                                    dataVersion: dataVersion, scrolls: false, sharedEntities: context.bulkEntities
                                 )
                                 .id(ObjectIdentifier(input))
                             } else {
@@ -373,10 +431,13 @@ struct DataWorkspace: View {
                 ) {
                     if let id = context.playerID { session.restorePlayerInventory(id: id, enderChest: inventoryKey == .ender) }
                 }.frame(width: Appearance.controlHeight)
+            } else if context.bulkEntities {
+                PanelNote("Select one entity in the scene to edit its inventory. Properties, Fields and Raw NBT keep the same selected set.")
             } else {
                 InventoryWorkspace(
                     text: text, entities: context.target == .entities, dataVersion: dataVersion, materials: editing.exportMaterials,
-                    worker: editing.files, copyBaseline: itemCopyBaseline, copyItem: copyItem, input: inventoryInput, properties: propertyInput, tree: treeInput
+                    worker: editing.files, copyBaseline: itemCopyBaseline, copyItem: copyItem, input: inventoryInput, properties: propertyInput,
+                    tree: treeInput, selectedObject: true
                 )
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
@@ -416,7 +477,7 @@ struct DataWorkspace: View {
     }
 
     private var busy: Bool {
-        session.templateFieldsShown || session.dataWork.accepting || session.workshop.capturingIsolation || editing.busy
+        !context.matches(in: editing) || session.templateFieldsShown || session.dataWork.accepting || session.workshop.capturingIsolation || editing.busy
             || (context.target == .player ? players.busy || context.playerID != nil && players.chosen != context.playerID : editing.fileBusy)
     }
     private var dataVersion: Int {
@@ -425,16 +486,14 @@ struct DataWorkspace: View {
     private var propertyInput: NBTPropertiesInputSession? {
         switch context.target {
         case .player: players.propertyInput(for: context.playerID ?? players.chosen)
-        case .block: editing.cornerA.flatMap { editing.objectModel.drafts.current(.block($0))?.properties }
-        case .entities: editing.selectionRequest.flatMap { editing.objectModel.drafts.current(.entities($0))?.properties }
+        case .block, .entities: context.draft(in: editing)?.properties
         }
     }
 
     private var inventoryInput: InventoryInputSession? {
         switch context.target {
         case .player: players.inventoryInput(for: context.playerID ?? players.chosen)
-        case .block: editing.cornerA.flatMap { editing.objectModel.drafts.current(.block($0))?.inventory }
-        case .entities: editing.selectionRequest.flatMap { editing.objectModel.drafts.current(.entities($0))?.inventory }
+        case .block, .entities: context.draft(in: editing)?.inventory
         }
     }
     private var treeInput: NBTTreeInput? {
@@ -445,14 +504,24 @@ struct DataWorkspace: View {
     }
     var text: Binding<String> {
         switch context.target {
-        case .block: return $editing[dynamicMember: \.objectModel.objectNBT]
-        case .entities: return $editing[dynamicMember: \.objectModel.entitiesNBT]
+        case .block, .entities:
+            let draft = context.draft(in: editing)
+            return Binding(
+                get: { draft.flatMap { editing.objectModel.drafts.current($0.target)?.text } ?? "" },
+                set: { value in
+                    guard session.editing === editing, session.activeDataContext?.id == context.id, context.matches(in: editing),
+                        let draft, editing.objectModel.drafts.current(draft.target)?.id == draft.id
+                    else { return }
+                    editing.objectModel.drafts.update(draft.target, to: value)
+                })
         case .player:
             let id = context.playerID ?? players.chosen
             return Binding(
                 get: { id.flatMap { players.draftText(for: $0) } ?? "" },
                 set: { value in
-                    guard session.editing === editing, players.chosen == id else { return }
+                    guard session.editing === editing, session.activeDataContext?.id == context.id, context.matches(in: editing), players.chosen == id else {
+                        return
+                    }
                     players.text = value
                 })
         }
@@ -475,11 +544,24 @@ struct DataWorkspace: View {
     }
     private var coordinateNote: String {
         let origin = editing.selection.map { "\($0.lower.x), \($0.lower.y), \($0.lower.z)" } ?? ""
-        return editing.selectedEntity == nil ? "Positions are relative to selection origin (\(origin))." : "Positions use document coordinates."
+        return context.request?.isEntityTarget == true ? "Positions use document coordinates." : "Positions are relative to selection origin (\(origin))."
     }
     private func reload(discard: Bool = true) {
         if context.target == .entities { editing.inspectEntities(reload: discard) } else { editing.inspectBlock(reload: discard) }
     }
+    private func reconcileSelection() {
+        guard session.dataEditor?.id == context.id, !editing.busy, !editing.fileBusy, !session.dataWork.accepting else { return }
+        if !context.matches(in: editing) {
+            if context.sourceRevision != editing.documentRevision, context.sameSelection(in: editing) {
+                session.replaceDataContext(context, editing: editing)
+            } else {
+                session.closeDataEditor()
+            }
+            return
+        }
+        refreshAcceptedValues()
+    }
+
     private func refreshAcceptedValues() {
         guard context.target != .player, !editing.busy, !editing.fileBusy, editing.preview == nil, refreshedRevision != editing.documentRevision else { return }
         refreshedRevision = editing.documentRevision

@@ -175,21 +175,21 @@ import XCTest
                 XCTAssertNil(editing.preview)
             }
             let host = try await layout(
-                VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
                     ActionBar(session: session)
-                    DataWorkspace(session: session, editing: editing, players: session.players, context: context)
-                }, size: CGSize(width: 320, height: 400),
+                    DataWorkspace(session: session, editing: editing, players: session.players, context: context).frame(width: 320)
+                }, size: CGSize(width: max(320, ActionBar.width), height: 400),
                 name: "data-actions-fixed-\(phase)")
             var frames: [String: CGRect] = [:]
             for hint in hints(in: host) {
                 let help = hint.accessibilityHelp() ?? ""
                 let title = String(help.split(separator: "\n").first ?? "")
-                let key = title.hasPrefix("Apply") ? "Apply" : title
+                let key = ["Apply", "Apply · Return"].contains(title) ? "Apply" : title
                 guard ["Apply", "Cancel preview · Esc"].contains(key) else { continue }
                 XCTAssertTrue(help.contains("\n"))
                 let frame = hint.convert(hint.bounds, to: host)
                 XCTAssertTrue(host.bounds.contains(frame), key)
-                XCTAssertEqual(frame.width, Appearance.controlHeight, accuracy: 0.5, key)
+                XCTAssertGreaterThanOrEqual(frame.width, Appearance.controlHeight, key)
                 XCTAssertEqual(frame.height, Appearance.controlHeight, accuracy: 0.5, key)
                 frames[key] = frame
             }
@@ -381,12 +381,21 @@ import XCTest
         individual.place(in: session)
         await individual.waitUntilIdle()
         XCTAssertNil(session.toolWorkspace)
-        let copy = try XCTUnwrap(editing.preview?.placement?.clipboard.entities?.first)
+        XCTAssertTrue(editing.isStamping)
+        XCTAssertNil(editing.preview)
+        let copy = try XCTUnwrap(editing.paintClipboard?.entities?.first)
         XCTAssertEqual(copy["Foreign"], .long(84))
         XCTAssertEqual(copy["Item"]?["count"], .int(7))
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
-        XCTAssertTrue(editing.moveEntityPreview(to: SIMD3(8.5, 2, 8.5)))
+        editing.brushModel.applyImmediately = false
+        let ray = fixture.ray(8.5)
+        XCTAssertTrue(editing.beginStructureStroke(ray))
+        editing.releaseStructureStroke(ray)
+        await editing.placement.waitForStamping()
+        await editing.previewWork.wait()
+        XCTAssertNotNil(editing.preview?.placement)
+        XCTAssertTrue(editing.moveEntityPreview(to: SIMD3(8.5, 2, 3.5)))
         editing.apply()
         await editing.waitForAction()
         XCTAssertEqual(editing.statusModel.history.entries.count, 1)

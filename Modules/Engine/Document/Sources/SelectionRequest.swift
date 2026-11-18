@@ -16,18 +16,24 @@ package struct SelectionRequest: Equatable, Sendable {
     package var cells: Set<BlockPosition>? = nil
     package var thickness = 1
     private var target: SelectionEntity?
+    package var group: EntitySelection?
+    package var isEntityTarget: Bool { entity != nil || group != nil }
     package var entity: WorldEntity? {
         get { target?.value }
         set { target = newValue.map(SelectionEntity.init) }
     }
-    package var dependencyBounds: BlockSelection { entity?.storageBounds(for: selection) ?? selection }
+    package var dependencyBounds: BlockSelection { group?.storageBounds ?? entity?.storageBounds(for: selection) ?? selection }
 
-    package init(selection: BlockSelection, shape: SelectionShape = .box, cells: Set<BlockPosition>? = nil, thickness: Int = 1, entity: WorldEntity? = nil) {
+    package init(
+        selection: BlockSelection, shape: SelectionShape = .box, cells: Set<BlockPosition>? = nil, thickness: Int = 1, entity: WorldEntity? = nil,
+        group: EntitySelection? = nil
+    ) {
         self.selection = selection
         self.shape = shape
         self.cells = cells
         self.thickness = thickness
         target = entity.map(SelectionEntity.init)
+        self.group = group
     }
 }
 
@@ -61,10 +67,11 @@ package final class CapturedEntities: Sendable {
 
 extension WorldDocument {
     package func readSelection(_ request: SelectionRequest) async throws -> CapturedSelection {
+        try request.selection.validateEdit()
         let revision = view.revision
         let dependencies = view.dependencies(in: request.dependencyBounds)
         let value: BlockClipboard
-        if request.entity != nil {
+        if request.isEntityTarget {
             let captured = try await readEntities(request)
             value = BlockClipboard(
                 dataVersion: captured.dataVersion, size: request.selection.dimensions, palette: [BlockState.air],

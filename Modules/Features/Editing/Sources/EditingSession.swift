@@ -169,13 +169,24 @@ package enum CopyIntent { case copy, move, duplicate }
     @ObservationIgnored package private(set) var pendingNBTDraft: NBTDraftSession.Snapshot?
     package var hasUnsavedChanges: Bool { statusModel.isDirty || objectModel.drafts.isDirty || isNewStructure }
     package private(set) var documentRevision: UInt64 = 0
+    var selectionComposition: SelectionCompositionSnapshot?
+    package var currentSelectionComposition: SelectionCompositionSnapshot? {
+        guard !retired, let result = selectionComposition else { return nil }
+        if let virtualStructure { return result.virtualID == virtualStructure.id ? result : nil }
+        return result.virtualID == nil && result.request == selectionRequest && result.revision == documentRevision ? result : nil
+    }
     var selectionAnalysis: SelectionAnalysisSnapshot?
     package var currentAnalysis: SelectionAnalysisSnapshot? {
-        guard !retired, let result = selectionAnalysis, result.request == selectionRequest, result.revision == documentRevision,
-            result.materialsFingerprint == exportMaterials?.fingerprint
-        else { return nil }
+        guard !retired, let result = selectionAnalysis, result.materialsFingerprint == exportMaterials?.fingerprint else { return nil }
+        if let virtualStructure { return result.virtualID == virtualStructure.id ? result : nil }
+        guard result.virtualID == nil, result.request == selectionRequest, result.revision == documentRevision else { return nil }
         return result
     }
+    var analysisAttempt: SelectionAnalysisInput?
+    var analysisInProgress = false
+    var analysisFailure: String?
+    package var currentAnalysisFailure: String? { analysisAttempt == analysisInput ? analysisFailure : nil }
+    package var analyzingSelection: Bool { analysisAttempt == analysisInput && analysisInProgress }
     @ObservationIgnored package private(set) var documentBounds: BlockSelection?
     @ObservationIgnored package private(set) var currentView = DocumentView()
     @ObservationIgnored package var isolationBaseline: DocumentView?
@@ -703,7 +714,7 @@ package enum CopyIntent { case copy, move, duplicate }
         case .entity(let plan):
             perform(label: proposal.label, selecting: .entity(plan.after), accepting: draft, work)
         case .entityGroup(let plan):
-            perform(label: proposal.label, selecting: plan.after.map(SelectionAfterEdit.group) ?? .clear, work)
+            perform(label: proposal.label, selecting: plan.after.map(SelectionAfterEdit.group) ?? .clear, accepting: draft, work)
         case .placement(let plan):
             let retained =
                 !placement.pinnedCopy && paintClipboard != nil && brushModel.pointerTool == .paint && !usesTerrainBrush && plan.source == nil
@@ -1239,8 +1250,8 @@ package enum CopyIntent { case copy, move, duplicate }
     }
 
     package func fileAction(
-        _ text: String, kind: EditingOperations.FileKind = .write, afterChange: Bool = false, updatesStatus: Bool = true,
-        work: @escaping @MainActor () async throws -> Void
+        _ text: String, kind: EditingOperations.FileKind = .write, afterChange: Bool = false, updatesStatus: Bool = true, reportsFailure: Bool = true,
+        completed: @escaping @MainActor (Error?) -> Void = { _ in }, work: @escaping @MainActor () async throws -> Void
     ) {
         guard !fileBusy, !busy || afterChange && canQueueSave else { return }
         if updatesStatus { statusModel.fileMessage = text }
@@ -1251,19 +1262,21 @@ package enum CopyIntent { case copy, move, duplicate }
         ) { [self] error in
             if let error {
                 if error is CancellationError {
-                    statusModel.fileMessage = "File operation cancelled"
+                    if updatesStatus { statusModel.fileMessage = "File operation cancelled" }
                     issues?.action(text, status: "Cancelled", started: started, details: ["operation_id": operations.diagnosticID ?? ""])
                 } else {
-                    statusModel.fileMessage = error.localizedDescription
+                    let message = error.localizedDescription
+                    if reportsFailure { statusModel.fileMessage = message }
                     issues?.report(
-                        "\(text.replacingOccurrences(of: "…",with: "")) failed: \(statusModel.fileMessage)", code: "file.failed",
+                        "\(text.replacingOccurrences(of: "…",with: "")) failed: \(message)", code: "file.failed",
                         operation: operations.diagnosticID)
                     issues?.action(
-                        text, status: "Failed", started: started, details: ["operation_id": operations.diagnosticID ?? "", "error": statusModel.fileMessage])
+                        text, status: "Failed", started: started, details: ["operation_id": operations.diagnosticID ?? "", "error": message])
                 }
             } else {
                 issues?.action(text, status: "Done", started: started, details: ["operation_id": operations.diagnosticID ?? ""])
             }
+            completed(error)
         }
     }
 

@@ -12,12 +12,14 @@ package struct NBTPropertiesPanel: View {
     package var dataVersion: Int
     package var focusPath: [NBTPath.Component]?
     package var scrolls = true
+    package var sharedEntities = false
     private struct Request: Equatable {
         let text: NBTString
         let entities: Bool
         let player: Bool
         let version: Int
         let path: [NBTPath.Component]?
+        let sharedEntities: Bool
     }
     private var groups: [String] { input.fields.reduce(into: []) { if !$0.contains($1.group) { $0.append($1.group) } } }
 
@@ -25,17 +27,16 @@ package struct NBTPropertiesPanel: View {
         Group {
             if scrolls { ScrollView { content } } else { content }
         }.disabled(input.busy)
-            .task(id: Request(text: NBTString(text), entities: entities, player: player, version: dataVersion, path: focusPath)) {
-                await input.refresh(text, entities: entities, player: player, dataVersion: dataVersion, focusPath: focusPath)
-            }
+            .task(id: Request(text: NBTString(text), entities: entities, player: player, version: dataVersion, path: focusPath, sharedEntities: sharedEntities))
+        {
+            await input.refresh(text, entities: entities, player: player, dataVersion: dataVersion, focusPath: focusPath, sharedEntities: sharedEntities)
+        }
     }
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 8) {
             if input.fields.isEmpty {
-                PanelNote(
-                    input.message.isEmpty
-                        ? "No common properties are stored for this object. Inventory and Advanced keep the rest of its data available." : input.message)
+                PanelNote(emptyMessage)
             }
             ForEach(groups, id: \.self) { group in
                 let all = input.fields.filter { $0.group == group }
@@ -77,6 +78,12 @@ package struct NBTPropertiesPanel: View {
             }
             if !input.message.isEmpty, !input.fields.isEmpty { PanelNote(input.message) }
         }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var emptyMessage: String {
+        if !input.message.isEmpty { return input.message }
+        if sharedEntities { return "No shared property action is supported by every selected entity. Fields and Raw NBT keep this exact set available." }
+        return "No common properties are stored for this object. Inventory and Fields / Raw NBT keep the rest of its data available."
     }
 
     private func positionFields(_ fields: [NBTProperty]) -> [NBTProperty] {
@@ -127,7 +134,7 @@ package struct NBTPropertiesPanel: View {
 
     package init(
         text: Binding<String>, input: NBTPropertiesInputSession, entities: Bool = false, player: Bool = false, dataVersion: Int,
-        focusPath: [NBTPath.Component]? = nil, scrolls: Bool = true
+        focusPath: [NBTPath.Component]? = nil, scrolls: Bool = true, sharedEntities: Bool = false
     ) {
         _text = text
         self.input = input
@@ -136,6 +143,7 @@ package struct NBTPropertiesPanel: View {
         self.dataVersion = dataVersion
         self.focusPath = focusPath
         self.scrolls = scrolls
+        self.sharedEntities = sharedEntities
     }
 }
 

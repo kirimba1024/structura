@@ -9,7 +9,7 @@ extension EditingSession {
         guard !retired, !busy, !fileBusy, preview == nil else { throw WorldError.invalid("Finish the current edit first") }
         let target: NBTDraftSession.Target
         if entities {
-            guard let request = selectionRequest else { throw WorldError.invalid("Select the object to edit") }
+            guard let request = entityDataRequest else { throw WorldError.invalid("Select the object to edit") }
             target = .entities(request)
         } else {
             guard let point = cornerA else { throw WorldError.invalid("Select the block to edit") }

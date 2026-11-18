@@ -26,6 +26,11 @@ extension EditingSession {
     }
 
     package var selectionIdentity: SelectionIdentity? {
+        if let group = selectedGroup {
+            return SelectionIdentity(
+                title: "\(group.entities.count) selected entities", kind: "Entity group",
+                detail: "Only these selected entities are included. Read their current data or edit supported shared properties.")
+        }
         if let entity = preview?.displayedEntity ?? selectedEntity {
             let kind = entity.id == "minecraft:item" ? "Dropped item" : EntityEffect.supports(entity.id) ? "Effect" : "Entity"
             let fallback =
@@ -34,10 +39,9 @@ extension EditingSession {
                 : kind == "Effect"
                     ? "A saved effect with an approximate visual preview. The editor does not simulate gameplay."
                     : "A saved entity in the scene. Inspect its properties, position and equipment."
-            let entry = exportMaterials?.guide?.entry(entity.referenceIdentifier)
             let name = ObjectNames.label(entity) + (entity.referenceIdentifier.hasPrefix("minecraft:") ? "" : " · " + entity.referenceIdentifier)
             return SelectionIdentity(
-                title: name, kind: kind, detail: entry.flatMap { $0.description.isEmpty ? $0.groupDescription : $0.description } ?? fallback)
+                title: name, kind: kind, detail: fallback)
         }
         if let virtualStructure {
             let size = virtualStructure.value.size
@@ -82,10 +86,9 @@ extension EditingSession {
         let name = state.name.hasPrefix("minecraft:") ? entry?.name ?? ObjectNames.display(state.name) : state.name
         return SelectionIdentity(
             title: name, kind: "Block",
-            detail: entry.flatMap { $0.description.isEmpty ? $0.groupDescription : $0.description }
-                ?? (state.isAir
-                    ? "An empty terrain cell. Painting with air removes solid blocks and reveals their neighbours."
-                    : "One terrain block. Inspect its states and saved data, or move, duplicate and replace it."))
+            detail: (state.isAir
+                ? "An empty terrain cell. Painting with air removes solid blocks and reveals their neighbours."
+                : "One terrain block. Inspect its states and saved data, or move, duplicate and replace it."))
     }
 
     package var selectionName: String {

@@ -495,9 +495,12 @@ import XCTest
         editing.projections.mode = .model
         editing.projections.shown = true
         await editing.projections.waitUntilIdle()
-        metrics["material_count"] = Double(try XCTUnwrap(editing.projections.composition).materials.count)
+        editing.analyzeSelection(reportStatus: false)
+        await editing.waitForDataChange()
+        let composition = try XCTUnwrap(editing.currentAnalysis)
+        metrics["material_count"] = Double(composition.composition.materials.count)
         _ = try await loadedLayout(
-            SelectionCompositionPanel(projections: editing.projections, materials: editing.exportMaterials).padding(8).background(Appearance.paper),
+            SelectionAnalysisPanel(result: composition, materials: editing.exportMaterials).padding(8).background(Appearance.paper),
             size: CGSize(width: 320, height: 320), name: "audit-selection-materials",
             inspect: { host in
                 for part in editing.projections.composition?.materials ?? [] {
@@ -505,14 +508,19 @@ import XCTest
                 }
             })
         let palette = (0..<24).map { BlockState(name: "mod:material_\($0)", properties: [:]) }
-        editing.projections.showVirtual(
-            BlockClipboard(dataVersion: 3955, size: SIMD3(24, 1, 1), palette: palette, indices: (0..<24).map(UInt32.init), objects: []))
+        editing.showVirtual(
+            BlockClipboard(dataVersion: 3955, size: SIMD3(24, 1, 1), palette: palette, indices: (0..<24).map(UInt32.init), objects: []), name: "Materials")
+        editing.analyzeSelection(reportStatus: false)
+        await editing.waitForDataChange()
+        let manyMaterials = try XCTUnwrap(editing.currentAnalysis)
         _ = try await loadedLayout(
-            SelectionCompositionPanel(projections: editing.projections, materials: editing.exportMaterials).padding(8).background(Appearance.paper),
+            ContentSizedScrollView(maximumHeight: 320) { SelectionAnalysisPanel(result: manyMaterials, materials: editing.exportMaterials).padding(8) }
+                .background(Appearance.paper),
             size: CGSize(width: 320, height: 320), name: "audit-selection-materials-many",
             inspect: { host in
                 let hints = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp() }
-                for state in palette { XCTAssertTrue(hints.contains { $0.hasPrefix(state.name + " · ") }, state.name) }
+                XCTAssertEqual(Set(manyMaterials.composition.materials.map(\.id)), Set(palette.map(\.name)))
+                XCTAssertTrue(hints.contains { $0.hasPrefix("Selection materials\n") })
             })
         _ = try await loadedLayout(
             EntityCreationPanel(
@@ -1597,7 +1605,7 @@ import XCTest
         XCTAssertTrue(try XCTUnwrap(editing.currentAnalysis).summary.contains("stone 8"))
         var host: NSView?
         _ = try await loadedLayout(
-            WorkspaceInspector(session: session, editing: editing, height: size.height, initialPage: .analysis).hoverHints(),
+            WorkspaceInspector(session: session, editing: editing, height: size.height, initialPage: .info).hoverHints(),
             size: size, name: "analyze-a-eight-stone",
             inspect: { view in
                 host = view
@@ -1661,7 +1669,7 @@ import XCTest
                 })
         }
         _ = try await loadedLayout(
-            WorkspaceInspector(session: session, editing: editing, height: size.height, initialPage: .analysis).hoverHints(), size: size,
+            WorkspaceInspector(session: session, editing: editing, height: size.height, initialPage: .info).hoverHints(), size: size,
             name: "select-analysis-without-selected-blocks",
             inspect: { host in
                 let targets = self.reviewHintTargets(host)
@@ -1672,11 +1680,9 @@ import XCTest
                 XCTAssertFalse(titles.contains("Keep largest part"))
                 XCTAssertFalse(titles.contains("Structure cleanup"))
                 let info = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("About this selection\n") == true })
-                let analysis = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Detailed analysis\n") == true })
-                let a = info.convert(info.bounds, to: host)
-                let b = analysis.convert(analysis.bounds, to: host)
-                XCTAssertEqual(a.minY, b.minY, accuracy: 0.5)
-                XCTAssertEqual(a.maxX + 4, b.minX, accuracy: 0.5)
+                XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("Detailed analysis\n") == true })
+                XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix("About this selection\n") == true }.count, 1)
+                XCTAssertEqual(info.bounds.height, Appearance.controlHeight, accuracy: 0.5)
             })
         await editing.waitForDataChange()
         await editing.waitForSelection()
@@ -1722,7 +1728,7 @@ import XCTest
         editing.select(try XCTUnwrap(editing.documentBounds))
         editing.projections.mode = .sides
         _ = try await loadedLayout(
-            WorkspaceInspector(session: session, editing: editing, height: size.height, initialPage: .analysis).hoverHints(), size: size,
+            WorkspaceInspector(session: session, editing: editing, height: size.height, initialPage: .info).hoverHints(), size: size,
             name: "inspector-page-fallback",
             afterLayout: {
                 editing.select(entity)

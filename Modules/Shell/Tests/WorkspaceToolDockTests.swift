@@ -576,7 +576,7 @@ private struct CapturedWorkspaceControls: View {
             let model = canvas.convert(canvas.bounds, to: host)
             let reset = try target("Reset view", in: host)
             let pause = try target("Pause preview rotation", in: host)
-            let details = try ["Original textures", "About this selection", "Detailed analysis"].map { try target($0, in: host) }
+            let details = try ["Original textures", "About this selection"].map { try target($0, in: host) }
             let resetFrame = reset.convert(reset.bounds, to: host)
             for control in [reset, pause] + details {
                 let frame = control.convert(control.bounds, to: host)
@@ -869,7 +869,7 @@ private struct CapturedWorkspaceControls: View {
             await settle(host)
             let camera = session.cameraPresentation
             XCTAssertNil(session.sceneOverlayFrames["overlay.context"])
-            for page in [InspectorPage.info, .textures, .analysis] {
+            for page in [InspectorPage.textures, .info] {
                 session.openSelectionInspector(page)
                 await settle(host)
                 await editing.waitForDataChange()
@@ -878,10 +878,9 @@ private struct CapturedWorkspaceControls: View {
                 XCTAssertEqual(details.midX, session.sceneViewportSize.width / 2, accuracy: 1)
                 XCTAssertEqual(details.midY, session.sceneViewportSize.height / 2, accuracy: 1)
                 XCTAssertLessThanOrEqual(details.height, size.height - 16 + 1)
-                XCTAssertEqual(details.width, page == .analysis ? 640 : Appearance.panelWidth, accuracy: 1)
+                XCTAssertEqual(details.width, page == .info ? 640 : 800, accuracy: 1)
                 XCTAssertNil(session.sceneOverlayFrames["overlay.context"])
-                if page == .info { XCTAssertLessThan(details.height, 300) }
-                if page == .analysis {
+                if page == .info {
                     XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Analyze selection\n") == true })
                     if size.height >= 800 {
                         let lastDetail = try target("Light proximity", in: host)
@@ -903,7 +902,7 @@ private struct CapturedWorkspaceControls: View {
                 for scale in [1, 2] { try snapshot(host, name: "selection-details-\(page)-\(Int(size.width))-\(scale)x", scale: scale) }
             }
             session.closeToolControls()
-            XCTAssertEqual(session.selectionInspectorPage, .analysis)
+            XCTAssertEqual(session.selectionInspectorPage, .info)
             session.escapeWorkspace()
             await settle(host)
             XCTAssertEqual(session.selectionInspectorPage, .model)

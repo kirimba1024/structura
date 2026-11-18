@@ -1,5 +1,6 @@
 import DataEditing
 import Document
+import Editing
 import Meshing
 import PixelUI
 import SwiftUI
@@ -30,7 +31,13 @@ extension DocumentSession {
             editing.choose(point, extending: false)
             openDataEditor()
         case .entities(let request):
-            if let entity = request.entity { editing.select(entity) } else { editing.select(request.selection) }
+            if let group = request.group {
+                editing.selectionModel.selected = EditingSelectionState(group: group)
+            } else if let entity = request.entity {
+                editing.select(entity)
+            } else {
+                editing.select(request.selection)
+            }
             editing.selectionModel.shape = request.shape
             editing.selectionModel.thickness = request.thickness
             editing.selectedCells = request.cells
@@ -158,6 +165,7 @@ struct PendingNBTDraftsPanel: View {
         case .block(let point): return "Block · \(point.x), \(point.y), \(point.z)"
         case .entities(let request):
             let point = request.selection.lower
+            if let group = request.group { return "\(group.entities.count) selected entities" }
             if let entity = request.entity { return ObjectNames.label(entity) + " · \(point.x), \(point.y), \(point.z)" }
             let upper = request.selection.upper
             return "Entities · \(point.x), \(point.y), \(point.z) → \(upper.x), \(upper.y), \(upper.z)"

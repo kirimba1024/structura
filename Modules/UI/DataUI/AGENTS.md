@@ -3,6 +3,7 @@
 Повторно используемые формы. Данные, Binding и действия передаются явно; нет зависимостей на оболочку.
 
 Исходники: `Modules/UI/DataUI/Sources`.
+InventoryWorkspace при selectedObject держит одного владельца без пассажирского выбора; NBTPropertiesPanel показывает общие действия и Mixed без индивидуальной агрегации.
 InventoryWorkspace/InventoryGridPanel — формы; состояние ввода принадлежит DataEditing.
 NBTOutlineView получает полный root и раскрывает ветви по запросу; NBTFieldSession.rows передаётся только для непустого поиска.
 SaveFormat сохраняет порядок и названия пунктов UI; расширения структур берёт из StructureFileFormat владельца Formats.

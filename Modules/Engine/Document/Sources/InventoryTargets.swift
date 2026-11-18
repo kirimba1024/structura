@@ -18,7 +18,9 @@ package struct InventoryTarget: Identifiable, Equatable, Sendable {
 }
 
 package enum InventoryTargets {
-    package static func read(_ root: NBT, entities: Bool, includeEquipment: Bool = false, check: () throws -> Void = {}) throws -> [InventoryTarget] {
+    package static func read(_ root: NBT, entities: Bool, includeEquipment: Bool = false, includingPassengers: Bool = true, check: () throws -> Void = {})
+        throws -> [InventoryTarget]
+    {
         var result: [InventoryTarget] = []
         func visit(_ node: NBT, path: [NBTPath.Component], owner: String) throws {
             try check()
@@ -31,13 +33,15 @@ package enum InventoryTargets {
             if keys.isEmpty, InventoryEditing.containsInventory(node) {
                 result.append(InventoryTarget(path: path, key: "Items", owner: owner))
             }
-            for (index, passenger) in (node["Passengers"]?.items ?? []).enumerated() {
+            for (index, passenger) in (includingPassengers ? node["Passengers"]?.items ?? [] : []).enumerated() {
                 try visit(passenger, path: path + [.key("Passengers"), .index(index)], owner: "\(passenger["id"]?.text ?? "Passenger") #\(index+1)")
             }
         }
         if entities {
-            for (index, node) in (root["Entities"]?.items ?? []).enumerated() {
-                try visit(node, path: [.key("Entities"), .index(index)], owner: "\(node["id"]?.text ?? "Entity") #\(index+1)")
+            let nodes = root["Entities"]?.items ?? []
+            for (index, node) in nodes.enumerated() {
+                let name = node["id"]?.text ?? "Entity"
+                try visit(node, path: [.key("Entities"), .index(index)], owner: nodes.count == 1 ? name : "\(name) #\(index+1)")
             }
         } else {
             try visit(root, path: [], owner: root["id"]?.text ?? "Block")

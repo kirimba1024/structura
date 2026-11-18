@@ -13,16 +13,13 @@ extension EditingSession {
             guard let self, !retired, objectModel.drafts.current(target)?.id == draft.id else { return "" }
             switch target {
             case .block(let point): guard cornerA == point else { return "" }
-            case .entities(let request): guard selectionRequest == request else { return "" }
+            case .entities(let request): guard entityDataRequest == request else { return "" }
             }
             return objectModel.drafts.current(target)?.text ?? ""
         }
         let accept: @MainActor (String) -> Void = { [weak self] value in
             guard let self, current() != "" else { return }
-            switch target {
-            case .block: objectModel.objectNBT = value
-            case .entities: objectModel.entitiesNBT = value
-            }
+            objectModel.drafts.update(target, to: value)
         }
         try await draft.tree.acceptAll(worker: files, current: current, accept: accept)
         try await draft.properties.acceptAll(current: current, accept: accept)

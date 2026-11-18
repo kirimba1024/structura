@@ -17,6 +17,8 @@ package struct NBTProperty: Identifiable, Equatable, Sendable {
     package let control: Control
     package let original: NBT?
     package var defaultValue: NBT? = nil
+    package var sharedTargets: [NBTProperty] = []
+    package var mixed = false
     package var minimum: Double? = nil
     package var maximum: Double? = nil
     package var maximumExclusive = false
@@ -50,8 +52,12 @@ package struct NBTProperty: Identifiable, Equatable, Sendable {
         if let unit { lines.append("Unit: " + unit + ".") }
         return lines.joined(separator: "\n")
     }
-    package var id: String { NBTOutline.row(.compound([:]), path: path).pathText }
+    package var id: String {
+        if !sharedTargets.isEmpty, case .key(let key)? = path.last { return "selection." + key }
+        return NBTOutline.row(.compound([:]), path: path).pathText
+    }
     package var text: String {
+        if mixed { return "" }
         guard let original = original ?? defaultValue else { return "" }
         if control == .toggle { return original.number == 1 ? "1" : "0" }
         if control == .component { return NBTProperties.componentText(original.text ?? "") ?? "" }
@@ -218,7 +224,38 @@ package enum NBTProperties {
         return result
     }
 
+    package static func sharedEntityFlags(_ root: NBT, dataVersion: Int) throws -> [NBTProperty] {
+        guard let list = root["Entities"] else { throw WorldError.invalid("The selected entity set is unavailable") }
+        let nodes = try list.compounds("Selected entities")
+        guard nodes.count <= 4096 else { throw WorldError.invalid("The selected entity set is too large for shared property actions") }
+        guard !nodes.isEmpty else { return [] }
+        let supported = ["Invulnerable", "NoAI", "NoGravity", "Glowing", "Silent", "PersistenceRequired", "CustomNameVisible"]
+        let values = nodes.indices.map { index in
+            read(root, entities: true, dataVersion: dataVersion, focusPath: [.key("Entities"), .index(index)]).filter {
+                $0.control == .toggle && $0.path.count == 3
+            }
+        }
+        return supported.compactMap { key in
+            let targets = values.compactMap { fields in fields.first { $0.path.last == .key(key) } }
+            guard targets.count == nodes.count, let first = targets.first else { return nil }
+            let mixed = Set(targets.map(\.text)).count > 1
+            var property = NBTProperty(
+                path: first.path, title: first.title, group: "Selected entities",
+                control: .choice(
+                    (mixed ? [.init(value: "", title: "Mixed · Keep unchanged")] : []) + [.init(value: "1", title: "On"), .init(value: "0", title: "Off")]),
+                original: mixed ? nil : first.original, defaultValue: mixed ? nil : first.defaultValue)
+            property.sharedTargets = targets
+            property.mixed = mixed
+            return property
+        }
+    }
+
     package static func replacing(_ root: NBT, property: NBTProperty, text: String) throws -> NBT {
+        if !property.sharedTargets.isEmpty {
+            guard !text.isEmpty else { return root }
+            guard ["0", "1"].contains(text) else { throw WorldError.invalid("Choose on, off or keep unchanged for the selected entities") }
+            return try property.sharedTargets.reduce(root) { try replacing($0, property: $1, text: text) }
+        }
         let path = NBTPath(components: property.path)
         guard path.value(in: root) == property.original else {
             throw WorldError.invalid("\(property.title) changed elsewhere. Review the current value before trying again.")

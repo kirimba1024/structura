@@ -50,8 +50,13 @@ extension EditingSession {
         }
     }
 
+    package var entityDataRequest: SelectionRequest? {
+        if let group = selectedGroup { return SelectionRequest(selection: group.bounds, group: group) }
+        return selectionRequest
+    }
+
     package func inspectEntities(reload: Bool = true) {
-        guard let request = selectionRequest else { return }
+        guard let request = entityDataRequest else { return }
         if !reload, entityInspection?.request == request, entityInspection?.revision == documentRevision { return }
         fileAction("Finding creatures in the selection…", kind: .preparation, updatesStatus: reload) {
             let value = try await self.document.readEntities(request)
@@ -60,19 +65,20 @@ extension EditingSession {
             let text = try await self.files.runCancellable { check in
                 try check()
                 let displayed =
-                    request.entity == nil
+                    !request.isEntityTarget
                     ? nodes : try EntityTree.translated(nodes, by: request.selection.lower.vector, dataVersion: value.dataVersion, scope: .entity)
                 return try SNBT.encode(.compound(["Entities": .list(type: 10, displayed)]))
             }
             guard await self.document.matches(value.dependencies, in: request.dependencyBounds) else {
                 throw WorldError.invalid("The document changed; find creatures again")
             }
-            guard !self.retired, !Task.isCancelled, self.selectionRequest == request else { throw CancellationError() }
+            guard !self.retired, !Task.isCancelled, self.entityDataRequest == request else { throw CancellationError() }
             _ = self.objectModel.drafts.install(.entities(request), revision: revision, text: text, reload: reload)
             self.entityInspection = (request, revision)
             self.objectModel.inspectedDataVersion = value.dataVersion
             self.objectModel.entitySummary =
-                request.entity.map { "Selected \(ObjectNames.label($0)) · positions use document coordinates" }
+                request.group.map { "\($0.entities.count) selected root entities · positions use document coordinates" }
+                ?? request.entity.map { "Selected \(ObjectNames.label($0)) · positions use document coordinates" }
                 ?? "\(nodes.count) root entities · positions are relative to the selection"
             if reload { self.statusModel.fileMessage = "Entity data ready · Edits preview automatically" }
         }
@@ -82,7 +88,7 @@ extension EditingSession {
         guard let inspection = entityInspection else { return }
         let immediately = immediately ?? brushModel.applyImmediately
         fileAction("Preparing creature changes…", kind: .preparation) {
-            guard self.selectionRequest == inspection.request else {
+            guard self.entityDataRequest == inspection.request else {
                 throw WorldError.invalid("The document or selection changed; find creatures again before editing")
             }
             let input = try await self.acceptInventoryInput(for: .entities(inspection.request))
@@ -92,7 +98,7 @@ extension EditingSession {
                     original: captured, request: inspection.request, text: input.text, baseline: input.baseline, remove: remove, check: check)
             }
             try Task.checkCancellation()
-            guard await self.document.matches(captured.dependencies, in: inspection.request.dependencyBounds), self.selectionRequest == inspection.request
+            guard await self.document.matches(captured.dependencies, in: inspection.request.dependencyBounds), self.entityDataRequest == inspection.request
             else {
                 throw WorldError.invalid("The document or selection changed; find creatures again")
             }

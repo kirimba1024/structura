@@ -1,16 +1,16 @@
 import PixelUI
 import SwiftUI
 
-struct ReferenceFactRow<Value: View>: View {
+package struct ReferenceFactRow<Value: View>: View {
     let title: String
     private let value: Value
 
-    init(_ title: String, @ViewBuilder value: () -> Value) {
+    package init(_ title: String, @ViewBuilder value: () -> Value) {
         self.title = title
         self.value = value()
     }
 
-    var body: some View {
+    package var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(title).foregroundStyle(Appearance.secondaryInk).fixedSize()

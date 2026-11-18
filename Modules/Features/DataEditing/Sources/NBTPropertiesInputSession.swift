@@ -61,13 +61,16 @@ import WorldModel
         changed?()
     }
 
-    package func refresh(_ text: String, entities: Bool = false, player: Bool = false, dataVersion: Int, focusPath: [NBTPath.Component]? = nil) async {
+    package func refresh(
+        _ text: String, entities: Bool = false, player: Bool = false, dataVersion: Int, focusPath: [NBTPath.Component]? = nil, sharedEntities: Bool = false
+    ) async {
         generation &+= 1
         let ticket = generation
         do {
             let root = try await roots.read(text, worker: worker)
             let fields = try await worker.runCancellable { check in
                 try check()
+                if sharedEntities { return try NBTProperties.sharedEntityFlags(root, dataVersion: dataVersion) }
                 return NBTProperties.read(
                     root, entities: entities, player: player, dataVersion: dataVersion, focusPath: focusPath)
             }

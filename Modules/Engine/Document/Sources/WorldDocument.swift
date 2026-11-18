@@ -81,12 +81,15 @@ package actor WorldDocument {
     }
 
     package func readEntities(_ request: SelectionRequest) async throws -> CapturedEntities {
-        try request.selection.validateEdit()
+        guard request.entity == nil || request.group == nil else { throw WorldError.invalid("Choose one entity target") }
+        if request.group == nil { try request.selection.validateEdit() } else { try request.selection.validateRange() }
         let snapshot = view
         let bounds = request.dependencyBounds
         let dependencies = snapshot.dependencies(in: bounds)
         let addresses: [ColumnAddress]
-        if let entity = request.entity {
+        if let group = request.group {
+            addresses = try Array(Set(group.entities.map { try $0.containerColumn ?? EntityTree.block($0.data).column })).sorted()
+        } else if let entity = request.entity {
             addresses = [try entity.containerColumn ?? EntityTree.block(entity.data).column]
         } else {
             addresses = request.selection.columns
@@ -99,15 +102,25 @@ package actor WorldDocument {
             columns[address] = snapshot.column(source.column)
         }
         let captured = columns
-        let result = try await compute.runCancellable { check in
-            try EntityCapture.read(
+        let result = try await compute.runCancellable { check -> (dataVersion: Int, entities: [NBT]) in
+            if let group = request.group {
+                var nodes: [NBT] = []
+                var version = 0
+                for entity in group.entities {
+                    let value = try EntityCapture.read(request.selection, columns: captured, selected: entity, check: check)
+                    version = value.dataVersion
+                    nodes += value.entities
+                }
+                return (version, nodes)
+            }
+            return try EntityCapture.read(
                 request.selection, columns: captured, shape: request.shape, cells: request.cells, thickness: request.thickness,
                 selected: request.entity, check: check)
         }
         try checkReading(nil, selection: bounds, dependencies: dependencies)
         return CapturedEntities(
             revision: snapshot.revision, dataVersion: result.dataVersion, entities: result.entities,
-            anchorScope: request.entity == nil ? .structure : .entity, dependencies: dependencies)
+            anchorScope: request.isEntityTarget ? .entity : .structure, dependencies: dependencies)
     }
 
     private func capture(_ selection: BlockSelection, operation id: UUID?, check additionalCheck: @escaping @Sendable () throws -> Void = {}) async throws

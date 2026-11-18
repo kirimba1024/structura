@@ -72,7 +72,29 @@ import Voxel
                 session.selectionActions = controls
             }
         }
+        section {
+            add(
+                "information", "About this selection…", hint: InspectorPage.info.detail,
+                reason: { session.canChangeEditorMode ? nil : "Finish the current operation first" }
+            ) {
+                session.activateSelectionInformation(SelectionInspectorTarget(editing: editing, player: session.scenePlayer.selected?.id))
+            }
+        }
         if editing.selectedGroup != nil {
+            section {
+                add(
+                    "properties", "Shared entity properties…", hint: WorkspaceCommand.editData.hint,
+                    reason: { WorkspaceCommand.editData.disabledReason(in: session) }
+                ) {
+                    session.openDataEditor(entities: true)
+                }
+                add(
+                    "nbt", "Selected entity NBT…", hint: "Edit the same selected entities in Fields or Raw NBT.",
+                    reason: { WorkspaceCommand.editData.disabledReason(in: session) }
+                ) {
+                    session.openDataEditor(entities: true, tab: .nbt)
+                }
+            }
             section { position() }
             section {
                 add("frame", "Frame entity group", hint: commands.command(.frame).detail) { session.frameSelection() }
@@ -126,7 +148,7 @@ import Voxel
                 for action in [SelectionActions.Action.frame, .inventory] where commands.actions.contains(action) { add(action) }
                 let region = editing.selectedEntity == nil && (editing.selection?.volume ?? 0) > 1
                 add(
-                    "properties", region ? "Properties of block at A…" : "Properties and data…", hint: WorkspaceCommand.editData.hint,
+                    "properties", region ? "Entity properties in selection…" : "Properties and data…", hint: WorkspaceCommand.editData.hint,
                     reason: {
                         WorkspaceCommand.editData.disabledReason(in: session)
                     }
@@ -137,14 +159,6 @@ import Voxel
                         reason: { WorkspaceCommand.editEntities.disabledReason(in: session) }
                     ) {
                         session.openDataEditor(entities: true, tab: .inventory)
-                    }
-                }
-                if region {
-                    add(
-                        "entities", "Entities in selection…", hint: WorkspaceCommand.editEntities.hint,
-                        reason: { WorkspaceCommand.editEntities.disabledReason(in: session) }
-                    ) {
-                        WorkspaceCommand.editEntities.perform(in: session)
                     }
                 }
                 add(.nbt)

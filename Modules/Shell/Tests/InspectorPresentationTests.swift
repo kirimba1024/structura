@@ -136,7 +136,7 @@ import XCTest
         let session = scenario.fixture.session
         let editing = try XCTUnwrap(session.editing)
         editing.select(try XCTUnwrap(editing.documentBounds))
-        let host = makeHost(WorkspaceInspector(session: session, editing: editing, height: 1100, initialPage: .analysis), height: 1100)
+        let host = makeHost(WorkspaceInspector(session: session, editing: editing, height: 1100, initialPage: .info), height: 1100)
         try await settle(host)
         XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Analyze selection\n") == true })
         let clipboard = try frame("Copy trimmed", in: host)

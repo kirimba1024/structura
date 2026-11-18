@@ -8,6 +8,18 @@ import WorldModel
 import XCTest
 
 @MainActor final class PlayerSupportSnapshotTests: XCTestCase {
+    func testStoredInformationSourceDoesNotFollowRawOrTypedPlayerPreviewInput() async throws {
+        let (session, id) = try await playerSession()
+        let original = try XCTUnwrap(session.storedProfile(for: id))
+        let text = "{Pos:[99d,80d,9d],Health:3f,Foreign:99L}"
+        let typed = try SNBT.decode(text)
+        XCTAssertTrue(session.replaceDraft(id, expected: session.text, text: text, typeSource: typed))
+        XCTAssertNotEqual(session.selected?.player, original.player)
+        XCTAssertEqual(session.storedProfile(for: id)?.player, original.player)
+        session.world = nil
+        XCTAssertNil(session.storedProfile(for: id))
+    }
+
     func testSummaryUsesTheCurrentDraftAndPreservesTypedInput() async throws {
         let (session, id) = try await playerSession()
         session.text =

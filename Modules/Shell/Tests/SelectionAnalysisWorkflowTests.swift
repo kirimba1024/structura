@@ -8,6 +8,30 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SelectionAnalysisWorkflowTests: XCTestCase {
+    func testAutomaticInfoAnalysisKeepsItsFailureLocalAndRetriesOnlyForANewInput() async throws {
+        let scenario = try SelectionAnalysisScenario()
+        defer { scenario.fixture.remove() }
+        await scenario.fixture.open()
+        let editing = try XCTUnwrap(scenario.fixture.session.editing)
+        editing.select(scenario.a)
+        editing.statusModel.fileMessage = "Current document status"
+        editing.exportMaterials = MaterialLibrary(textures: [], layers: [:], blockCatalog: .failure(WorldError.invalid("Info analysis refused")))
+        editing.analyzeSelection(reportStatus: false, automatically: true)
+        await editing.waitForDataChange()
+        XCTAssertTrue(editing.currentAnalysisFailure?.contains("Info analysis refused") == true)
+        XCTAssertEqual(editing.currentSelectionComposition?.value.blocks, 8)
+        XCTAssertEqual(editing.statusModel.fileMessage, "Current document status")
+        editing.analyzeSelection(reportStatus: false, automatically: true)
+        XCTAssertFalse(editing.fileBusy)
+        editing.exportMaterials = MaterialLibrary(textures: [], layers: [:])
+        editing.analyzeSelection(reportStatus: false, automatically: true)
+        await editing.waitForDataChange()
+        XCTAssertNotNil(editing.currentAnalysis)
+        XCTAssertNil(editing.currentAnalysisFailure)
+        XCTAssertEqual(editing.statusModel.fileMessage, "Current document status")
+        await scenario.fixture.session.shutdown()
+    }
+
     func testLateCatalogFailureCannotReportIntoAnotherTargetOrMaterialOwner() async throws {
         for change in 0..<4 {
             let scenario = try SelectionAnalysisScenario()

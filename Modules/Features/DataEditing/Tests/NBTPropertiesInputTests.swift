@@ -6,6 +6,31 @@ import WorldModel
 import XCTest
 
 @MainActor final class NBTPropertiesInputTests: XCTestCase {
+    func testMixedSharedInputAcceptsOnceAndPreservesLaterRawConflicts() async throws {
+        let input = NBTPropertiesInputSession()
+        var text = "{Entities:[{id:'minecraft:horse',Pos:[0d,0d,0d],Silent:1b,Foreign:9L},{id:'minecraft:horse',Pos:[1d,0d,0d],Silent:0s,Foreign:10L}]}"
+        await input.refresh(text, entities: true, dataVersion: 3955, sharedEntities: true)
+        let silent = try XCTUnwrap(input.fields.first { $0.path.last == .key("Silent") })
+        XCTAssertEqual(input.text(for: silent), "")
+        input.edit("1", property: silent)
+        try await input.acceptAll(current: { text }, accept: { text = $0 })
+        let root = try SNBT.decode(text)
+        XCTAssertEqual(root["Entities"]?.items[0]["Silent"], .byte(1))
+        XCTAssertEqual(root["Entities"]?.items[1]["Silent"], .short(1))
+        XCTAssertEqual(root["Entities"]?.items[1]["Foreign"], .long(10))
+        XCTAssertFalse(input.hasChanges)
+        await input.refresh(text, entities: true, dataVersion: 3955, sharedEntities: true)
+        let current = try XCTUnwrap(input.fields.first { $0.path.last == .key("Silent") })
+        input.edit("0", property: current)
+        text += " "
+        do {
+            try await input.acceptAll(current: { text }, accept: { text = $0 })
+            XCTFail("Later Raw input was overwritten")
+        } catch {}
+        XCTAssertTrue(text.hasSuffix(" "))
+        XCTAssertTrue(input.hasChanges)
+    }
+
     func testViewingDefaultPropertiesAndReturningAToggleToOffKeepTheDraftClean() async throws {
         let drafts = NBTDraftSession()
         let source = "{id:'minecraft:cow',Pos:[0d,0d,0d],Foreign:99L}"

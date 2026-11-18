@@ -2,12 +2,12 @@ import Editing
 import Foundation
 
 enum InspectorPage: CaseIterable {
-    case model, textures, info, analysis, generation, cleanup
+    case model, textures, info, generation, cleanup
     var isOperation: Bool { self == .generation || self == .cleanup }
     @MainActor static func available(in session: DocumentSession, editing: EditingSession) -> [Self] {
+        if editing.selectedGroup != nil { return [.model, .info] }
         var pages: [Self] = [.model, .textures, .info]
         if editing.selectedEntity == nil, editing.selectedGroup == nil, session.scenePlayer.selected == nil, editing.virtualStructure == nil {
-            pages.append(.analysis)
             pages.append(.generation)
             if session.isIsolatedWorkspace { pages.append(.cleanup) }
         }
@@ -18,7 +18,6 @@ enum InspectorPage: CaseIterable {
         case .model: "cube"
         case .textures: "square.grid.2x2"
         case .info: "info.circle"
-        case .analysis: "chart.bar"
         case .generation: "oval.tophalf.filled"
         case .cleanup: "wand.and.stars"
         }
@@ -28,7 +27,6 @@ enum InspectorPage: CaseIterable {
         case .model: "3D preview"
         case .textures: "Original textures"
         case .info: "About this selection"
-        case .analysis: "Detailed analysis"
         case .generation: "Ground and dome"
         case .cleanup: "Structure cleanup"
         }
@@ -37,8 +35,7 @@ enum InspectorPage: CaseIterable {
         switch self {
         case .model: "Inspect the model. Drag to turn it; scroll or pinch to zoom. Preview controls do not change the saved object."
         case .textures: "Inspect the original texture images from the selected client and resource packs, without rendering the object from six sides."
-        case .info: "Read a description, inspect appearance settings and open the Minecraft Wiki. Regions show their material counts here."
-        case .analysis: "Inspect material counts, connected parts and enclosed spaces. Analysis never changes blocks."
+        case .info: "Read this selection’s current data, material counts and analysis. Open Wiki for information about its type."
         case .generation: "Choose ground or a dome, set its parameters and review the generated result before Apply."
         case .cleanup:
             "Process this isolated structure: remove unwanted parts, prepare a clean copy or reshape its occupied blocks. Review the preview before Apply."
@@ -77,6 +74,13 @@ extension DocumentSession {
         }
         let next = selectionInspectorPage == page ? InspectorPage.model : page
         selectionInspector = (SelectionInspectorTarget(editing: editing, player: scenePlayer.selected?.id), next)
+    }
+
+    func activateSelectionInformation(_ target: SelectionInspectorTarget, frame: Bool = false) {
+        guard canChangeEditorMode, let editing, target == SelectionInspectorTarget(editing: editing, player: scenePlayer.selected?.id),
+            WorkspaceSelectionOverlay.hasSelection(in: self, editing: editing)
+        else { return }
+        if frame { frameSelection() } else { selectionInspector = (target, .info) }
     }
 
     func closeSelectionInspector() { selectionInspector = nil }

@@ -10,9 +10,18 @@ import Voxel
 import WorldFiles
 import WorldModel
 
+package struct SelectionCompositionSnapshot: Sendable {
+    package let request: SelectionRequest
+    package let revision: UInt64
+    package let virtualID: UUID?
+    package let value: SelectionComposition
+}
+
 package struct SelectionAnalysisSnapshot: Sendable {
     package let request: SelectionRequest
     package let revision: UInt64
+    package let composition: SelectionComposition
+    package var virtualID: UUID? = nil
     let materialsFingerprint: Data?
     package let summary: String
     package let usedMaterials: [String]
@@ -25,7 +34,31 @@ package struct SelectionMaterialAmount: Identifiable, Sendable {
     package let count: Int
 }
 
+struct SelectionAnalysisInput: Equatable {
+    let request: SelectionRequest
+    let revision: UInt64
+    let version: UInt64
+    let virtualID: UUID?
+    let materials: UUID?
+    let fingerprint: Data?
+
+    func sameContent(as other: Self?) -> Bool {
+        guard let other else { return false }
+        return request == other.request && revision == other.revision && version == other.version && virtualID == other.virtualID
+            && fingerprint == other.fingerprint
+    }
+}
+
 extension EditingSession {
+    var analysisInput: SelectionAnalysisInput? {
+        let request = virtualStructure.map { SelectionRequest(selection: $0.value.selection(at: .zero)) } ?? selectionRequest
+        return request.map {
+            SelectionAnalysisInput(
+                request: $0, revision: virtualStructure == nil ? documentRevision : 0, version: selectionModel.targetVersion, virtualID: virtualStructure?.id,
+                materials: exportMaterials?.identity, fingerprint: exportMaterials?.fingerprint)
+        }
+    }
+
     package func copyProtectedSpace(_ space: PlacementSpace) {
         guard let selection else { return }
         clipboardWillCopy?()
@@ -81,18 +114,40 @@ extension EditingSession {
         }
     }
 
-    package func analyzeSelection() {
-        guard !retired, let request = selectionRequest, currentAnalysis == nil else { return }
+    package func analyzeSelection(reportStatus: Bool = true, automatically: Bool = false) {
+        guard !retired, !busy, !fileBusy, let input = analysisInput, currentAnalysis == nil else { return }
+        if automatically, analysisAttempt == input { return }
+        let request = input.request
+        let virtual = virtualStructure
         let materials = exportMaterials
-        let version = selectionModel.targetVersion
         let fingerprint = materials?.fingerprint
-        fileAction("Analyzing selection…", kind: .preparation) {
-            guard !self.retired, !Task.isCancelled, self.selectionModel.targetVersion == version, self.selectionRequest == request else {
-                throw CancellationError()
+        analysisAttempt = input
+        analysisFailure = nil
+        analysisInProgress = true
+        fileAction(
+            "Analyzing selection…", kind: .preparation, updatesStatus: reportStatus, reportsFailure: reportStatus,
+            completed: { [weak self] error in
+                guard let self, self.analysisAttempt == input else { return }
+                self.analysisInProgress = false
+                self.analysisFailure = error is CancellationError ? nil : error?.localizedDescription
             }
-            let capture = try await self.document.readSelection(request)
+        ) {
+            guard !self.retired, !Task.isCancelled, input.sameContent(as: self.analysisInput) else { throw CancellationError() }
+            var captured: CapturedSelection?
             let result: SelectionAnalysisSnapshot
             do {
+                let capture: CapturedSelection
+                if let virtual {
+                    capture = CapturedSelection(revision: 0, value: virtual.value, dependencies: self.currentView.dependencies(in: request.dependencyBounds))
+                } else {
+                    capture = try await self.document.readSelection(request)
+                }
+                captured = capture
+                let composition = try await self.files.runCancellable { check in try SelectionComposition(capture.value, check: check) }
+                guard !self.retired, !Task.isCancelled, input.sameContent(as: self.analysisInput) else { throw CancellationError() }
+                if virtual == nil, !(await self.document.matches(capture.dependencies, in: request.dependencyBounds)) { throw CancellationError() }
+                self.selectionComposition = SelectionCompositionSnapshot(
+                    request: request, revision: capture.revision, virtualID: virtual?.id, value: composition)
                 result = try await self.files.runCancellable { check in
                     let value = capture.value
                     let analysis = try SelectionAnalysis.summary(
@@ -108,23 +163,22 @@ extension EditingSession {
                         + (names.isEmpty ? [] : ["Most used: " + names.joined(separator: " · ")])
                         + analysis.structure.warnings.map { "Warning: " + $0 }
                     return SelectionAnalysisSnapshot(
-                        request: request, revision: capture.revision, materialsFingerprint: fingerprint,
+                        request: request, revision: capture.revision, composition: composition, virtualID: virtual?.id, materialsFingerprint: fingerprint,
                         summary: lines.joined(separator: "\n"), usedMaterials: ranked.prefix(24).map(\.key), analysis: analysis,
                         materials: ranked.map { SelectionMaterialAmount(id: $0.key, count: $0.value) })
                 }
             } catch {
-                guard await self.document.matches(capture.dependencies, in: request.dependencyBounds), !self.retired, !Task.isCancelled,
-                    self.selectionModel.targetVersion == version, self.selectionRequest == request, self.documentRevision == capture.revision,
-                    self.exportMaterials?.identity == materials?.identity
-                else { throw CancellationError() }
+                guard !self.retired, !Task.isCancelled, self.analysisInput == input else { throw CancellationError() }
+                if virtual == nil, let captured, !(await self.document.matches(captured.dependencies, in: request.dependencyBounds)) {
+                    throw CancellationError()
+                }
                 throw error
             }
-            guard await self.document.matches(capture.dependencies, in: request.dependencyBounds), !self.retired, !Task.isCancelled,
-                self.selectionModel.targetVersion == version, self.selectionRequest == request, self.documentRevision == capture.revision,
-                self.exportMaterials?.fingerprint == result.materialsFingerprint
+            guard !self.retired, !Task.isCancelled, input.sameContent(as: self.analysisInput), self.exportMaterials?.fingerprint == result.materialsFingerprint
             else { throw CancellationError() }
+            if virtual == nil, let captured, !(await self.document.matches(captured.dependencies, in: request.dependencyBounds)) { throw CancellationError() }
             self.selectionAnalysis = result
-            self.statusModel.fileMessage = "Analysis complete; enclosed air spaces use six face neighbors"
+            if reportStatus { self.statusModel.fileMessage = "Analysis complete; enclosed air spaces use six face neighbors" }
         }
     }
 

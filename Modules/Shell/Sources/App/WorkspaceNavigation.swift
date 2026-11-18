@@ -29,7 +29,7 @@ enum WorkspaceCommand: CaseIterable, Hashable {
             "Saved players\nChoose a saved player profile to inspect its position, inventory and equipment. Players are separate from placeable entities."
         case .diagnostics: "Inspect crash report\nRead a Minecraft crash report to locate and inspect the affected world data."
         case .editData:
-            "Edit selected data\nEdit the selected entity or player. For blocks, this opens the block at corner A; it does not edit every block in a region."
+            "Edit selected data\nEdit the selected block, entity or player. A region or entity group keeps one shared entity scope across all data tabs."
         case .editEntities:
             "Edit entities in selection\nEdit all saved entities inside the selected region, including dropped items and effects. Terrain blocks stay unchanged."
         case .studySelection: "Study selection\nInspect the selected object or region without changing its saved contents."
@@ -58,13 +58,12 @@ enum WorkspaceCommand: CaseIterable, Hashable {
         case .studySelection:
             return editing.selection != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil ? nil : "Select an object or region first"
         case .individual, .editData, .editEntities:
-            if editing.selectedGroup != nil { return "Choose one entity or a block region to edit its data" }
             if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
             if editing.preview != nil || session.entityTransform.hasPlayerPreview { return "Apply or cancel the current preview first" }
             if editing.brushModel.strokeActive { return "Finish or cancel the brush stroke first" }
             if self == .individual, !session.hasIndividualSelection { return "Select one block, entity or saved player first" }
             if editing.virtualStructure != nil { return "Place the virtual structure before editing its saved data" }
-            if editing.selection != nil { return nil }
+            if editing.selection != nil || editing.selectedGroup != nil { return nil }
             if self != .editEntities, session.scenePlayer.selected != nil {
                 return session.players.busy ? "Wait for the player profile to finish loading" : nil
             }

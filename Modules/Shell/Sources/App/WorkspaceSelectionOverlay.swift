@@ -8,11 +8,11 @@ import WorldModel
     static let hudWidth: CGFloat = 160
     let model: CGRect
 
-    init(size: CGSize, rightInset: CGFloat) {
+    init(size: CGSize, rightInset: CGFloat, compactGroup: Bool = false) {
         let right = max(8, size.width - rightInset - 8)
         let available = right - Self.hudWidth - 24
         let width = min(240, max(36, max(min(164, available), available - 720)))
-        model = CGRect(x: right - Self.hudWidth - 8 - width, y: 8, width: width, height: min(180, max(96, width * 0.85)))
+        model = CGRect(x: right - Self.hudWidth - 8 - width, y: 8, width: width, height: compactGroup ? 44 : min(180, max(96, width * 0.85)))
     }
 }
 
@@ -24,10 +24,30 @@ struct WorkspaceSelectionOverlay: View {
 
     static func hasSelection(in session: DocumentSession, editing: EditingSession) -> Bool {
         if editing.isStamping || editing.preview?.isPlacement == true && editing.preview?.placement?.source == nil { return false }
-        return editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil
+        return editing.selectedGroup != nil || editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil
     }
 
     var body: some View {
+        Group {
+            if editing.selectedGroup != nil {
+                HStack(spacing: Appearance.grid) {
+                    identity
+                    IconActionButton(
+                        "info.circle", title: InspectorPage.info.title, detail: InspectorPage.info.detail, enabled: session.canChangeEditorMode,
+                        selected: session.selectionInspectorPage == .info
+                    ) {
+                        session.openSelectionInspector(.info)
+                    }
+                }.padding(Appearance.grid).frame(width: modelSize.width, height: modelSize.height).modifier(HUDSurface())
+                    .workspaceToolFrame("overlay.selection.model")
+            } else {
+                model
+            }
+        }.allowsHitTesting(!session.isFlying)
+            .environment(\.pixelOverlayControls, true).environment(\.workspaceToolFrameScope, "overlay.selection.controls.")
+    }
+
+    private var model: some View {
         ZStack {
             if projections.model != nil {
                 SelectionModelView(session: session, projections: projections, transparentBackground: true)
@@ -67,22 +87,22 @@ struct WorkspaceSelectionOverlay: View {
                 }.fixedSize().workspaceToolFrame("preview").padding(.vertical, Appearance.grid)
             }
             .overlay(alignment: .bottomLeading) {
-                if let identity = session.selectionIdentity {
-                    let entity = editing.preview?.displayedEntity ?? session.scenePlayer.selectedEntity ?? editing.selectedEntity
-                    let instance = InspectedInstance(in: session)
-                    ObjectIdentityHeader(
-                        identity: identity, compact: true,
-                        identifier: entity?.referenceIdentifier ?? (editing.selection?.volume == 1 ? editing.inspectionState?.name : nil),
-                        materials: editing.exportMaterials, entity: entity,
-                        activate: instance.map { target in { frame in session.activateInstance(target, frame: frame) } },
-                        unavailable: instance?.unavailable ?? (instance == nil ? "This preview has no placed instance." : nil)
-                    ).foregroundStyle(.white).shadow(color: .black.opacity(0.8), radius: 1, y: 1)
-                        .padding(Appearance.panelPadding).workspaceToolFrame("overlay.selection.identity")
-                }
+                identity.foregroundStyle(.white).shadow(color: .black.opacity(0.8), radius: 1, y: 1)
+                    .padding(Appearance.panelPadding).workspaceToolFrame("overlay.selection.identity")
             }
-            .allowsHitTesting(!session.isFlying)
-            .environment(\.pixelOverlayControls, true).environment(\.workspaceToolFrameScope, "overlay.selection.controls.")
             .onAppear { projections.mode = .model }
+    }
+    @ViewBuilder private var identity: some View {
+        if let identity = session.selectionIdentity {
+            let entity = editing.preview?.displayedEntity ?? session.scenePlayer.selectedEntity ?? editing.selectedEntity
+            let target = SelectionInspectorTarget(editing: editing, player: session.scenePlayer.selected?.id)
+            ObjectIdentityHeader(
+                identity: identity, compact: true,
+                identifier: entity?.referenceIdentifier ?? (editing.selection?.volume == 1 ? editing.inspectionState?.name : nil),
+                materials: editing.exportMaterials, entity: entity,
+                activate: { frame in session.activateSelectionInformation(target, frame: frame) },
+                activationDetail: "Click to read this selection’s current data. Double-click to frame it.")
+        }
     }
 }
 
@@ -95,7 +115,10 @@ struct WorkspaceSelectionDetails: View {
         let preferred: CGFloat
         switch session.selectionInspectorPage {
         case .textures: preferred = 800
-        case .analysis: preferred = 640
+        case .info:
+            preferred =
+                editing.selectedEntity == nil && editing.selectedGroup == nil && session.scenePlayer.selected == nil
+                    && (editing.virtualStructure != nil || (editing.selection?.volume ?? 0) > 1) ? 640 : Appearance.panelWidth
         default: preferred = Appearance.panelWidth
         }
         return min(preferred, maximumSize.width)

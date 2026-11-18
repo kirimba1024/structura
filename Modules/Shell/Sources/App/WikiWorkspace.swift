@@ -2,6 +2,7 @@ import AppKit
 import Assets
 import Concurrency
 import DataUI
+import Document
 import Editing
 import Observation
 import PixelUI
@@ -105,8 +106,10 @@ import SwiftUI
     }
 
     func open(_ resource: WikiSchema.Resource) {
-        guard let record = library?.manifest.record(resource) else { return }
-        navigate(to: Page(id: resource.resourceID, title: record.name, kind: resource.kind.rawValue))
+        navigate(
+            to: Page(
+                id: resource.resourceID, title: library?.manifest.record(resource)?.name ?? ObjectNames.display(resource.resourceID),
+                kind: resource.kind.rawValue))
     }
 
     func showIndex() {
@@ -244,6 +247,16 @@ extension DocumentSession {
             openTools(.wiki)
         }
         if let identifier, let entry = editing.exportMaterials?.guide?.entry(identifier) { wiki.open(entry) }
+    }
+
+    func openWiki(_ resource: WikiSchema.Resource) {
+        if let source = leaveIsolatedWorkspaceForMainMode() {
+            source.openWiki(resource)
+            return
+        }
+        guard canChangeEditorMode, editing != nil else { return }
+        openWiki()
+        wiki.open(resource)
     }
 
     @discardableResult func openWikiURL(_ url: URL) -> Bool {

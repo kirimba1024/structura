@@ -17,6 +17,7 @@ struct ObjectIdentityHeader: View {
     var entity: WorldEntity? = nil
     var activate: ((Bool) -> Void)? = nil
     var unavailable: String? = nil
+    var activationDetail: String? = nil
     private var symbol: String {
         switch identity.kind {
         case "Entity", "Creature": "pawprint"
@@ -32,7 +33,7 @@ struct ObjectIdentityHeader: View {
         if let activate {
             let hint =
                 identity.help + (source.map { "\nSource: " + $0 } ?? "") + "\n"
-                + (unavailable ?? "Click to select this instance. Double-click to frame it in its source document.")
+                + (unavailable ?? activationDetail ?? "Click to select this instance. Double-click to frame it in its source document.")
             content.accessibilityHidden(true)
                 .overlay { InstanceIdentityInput(name: identity.title, hint: hint, activate: activate) }
                 .hoverHint(hint)

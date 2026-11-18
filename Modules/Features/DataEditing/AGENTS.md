@@ -1,6 +1,7 @@
 # DataEditing
 
 NBT/инвентари/игроки: drafts, InventoryInputSession/InventorySlotSession и PlayerSession.
+PlayerSession.storedProfile возвращает исходный загруженный профиль для Info, отдельно от typed/raw черновика. NBTPropertiesInputSession принимает общие флажки через тот же NBTProperties и снимок.
 NBTFieldSession/NBTTreeInput готовят типизированные поля без View и Metal; DataUI передаёт ввод и показывает результат.
 NBTRootSession — одно чтение точного текста текущего владельца для Properties/Inventory/Fields/разделов; смена цели освобождает root. Типизированный результат переиспользуется, снимки и история его не удерживают. InventoryGridData готовит слоты отдельно от изображений.
 Quantity, Preview и Place предмета используют этот же root; новое количество и соответствующий root принимаются вместе после проверок свежести. Неизменное количество сохраняет точный Raw без повторной сериализации.
