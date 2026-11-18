@@ -139,7 +139,7 @@ package enum CopyIntent { case copy, move, duplicate }
         clipboardTicket &+= 1
         if preview != nil { replacePreview(nil, accepting: nil) }
         materialModel.blockIdentifier = name
-        hoverBrush(at: brushHoverPoint, surface: brushHoverSurface)
+        hoverBrush(at: nil)
     }
     package func chooseReplacementMaterial(_ name: String) {
         materialModel.replacement.blockIdentifier = name
@@ -755,7 +755,7 @@ package enum CopyIntent { case copy, move, duplicate }
     }
 
     package var canApplyPreview: Bool {
-        guard replacementIsCurrent else { return false }
+        guard !brushModel.strokeActive, replacementIsCurrent else { return false }
         if hasGenerationPreview {
             guard generationModel.isCurrent, preparedEdit(generation: previewGeneration) != nil else { return false }
         }
@@ -1405,6 +1405,7 @@ package enum CopyIntent { case copy, move, duplicate }
     }
 
     package func waitForAction() async {
+        if strokeState.released { await waitForReleasedStroke() }
         await groupMoveWork.wait()
         await groupMoveFinish?.value
         await blockTransform.waitUntilIdle()
@@ -1412,6 +1413,7 @@ package enum CopyIntent { case copy, move, duplicate }
     }
 
     package func pauseBackgroundWork() {
+        cancelActiveStroke()
         gestureQueue.cancel()
         cancelGroupMovement()
         strokeOutline = nil

@@ -1,7 +1,7 @@
 import Foundation
 import WorldModel
 
-package struct IsolationMask: Sendable {
+package struct IsolationMask: Equatable, Sendable {
     package let source: BlockSelection
     package let additions: Set<BlockPosition>
     package let entity: WorldEntity?

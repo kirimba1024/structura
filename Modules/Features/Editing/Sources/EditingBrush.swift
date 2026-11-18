@@ -10,12 +10,14 @@ import Voxel
 import WorldModel
 
 struct EditingStrokeState {
+    enum Release: Equatable { case preview, immediate }
+    var release: Release?
+    var released: Bool { release != nil }
     var brush: BrushStroke?
     var states: [BlockPosition: BlockState] = [:]
     var surface: SurfacePlacement.Surface?
     var tool = PointerTool.paint
     var terrain: TerrainBrushSettings?
-    var released = false
     var previewDirty = false
 }
 
@@ -32,6 +34,7 @@ extension EditingSession {
     package func choosePointerTool(_ tool: PointerTool, terrain: Bool = false, keepingSelection: Bool = false, keepingPreview: Bool = false) {
         closeHistoryInspection()
         guard !busy, preview == nil || keepingPreview else { return }
+        let sameTargetMode = tool == brushModel.pointerTool && (tool != .paint || terrain == usesTerrainBrush)
         selectionModel.picking.cancel()
         if !keepingPreview { cancelStroke() }
         placement.freezeStamping()
@@ -39,7 +42,7 @@ extension EditingSession {
         if brushModel.brushOperation != .paint { brushModel.lastTerrainOperation = brushModel.brushOperation }
         if tool == .paint { brushModel.brushOperation = terrain ? brushModel.lastTerrainOperation : .paint }
         brushModel.pointerTool = tool
-        if !keepingPreview { hoverBrush(at: brushHoverPoint, surface: brushHoverSurface) }
+        if !keepingPreview { hoverBrush(at: sameTargetMode ? brushHoverPoint : nil, surface: brushHoverSurface) }
     }
 
     package func beginStroke(_ ray: BlockRay) {
@@ -48,9 +51,13 @@ extension EditingSession {
         guard !busy, brushModel.pointerTool != .select, preview == nil else { return }
         selectionModel.picking.cancel()
         cancelStroke(preservingQueued: true)
+        let hover = presentedPreview?.brushHover
+        let preservesHover =
+            hover != nil && hover == currentBrushHoverRequest && presentedPreview?.render != nil
+            && presentedPreview?.generation == previewGeneration
         brushHoverWork.cancel()
         brushHoverKey = nil
-        placement.hint = nil
+        if preservesHover { _ = placement.takeHint() } else { placement.hint = nil }
         let terrain: TerrainBrushSettings?
         do {
             terrain = usesTerrainBrush ? try terrainSettings() : nil
@@ -127,6 +134,10 @@ extension EditingSession {
             }
             guard strokeInput.accepts(ticket) else { return }
             if let point { hits.append((point, surface, input)) }
+        }
+        if current.first == nil, let hover = presentedPreview?.brushHover {
+            let first = hits.first.map { brushHoverRequest(at: $0.0, surface: $0.1) }
+            if first != hover { presentPreview(nil) }
         }
         guard !hits.isEmpty else { return }
         let previousStates = strokeState.states
@@ -216,7 +227,7 @@ extension EditingSession {
         if enqueueBrushSample(ray, releasing: true) { return }
         guard brushModel.strokeActive, !strokeState.released else { return }
         if let ray { sampleStroke(ray) }
-        strokeState.released = true
+        strokeState.release = brushModel.applyImmediately ? .immediate : .preview
         if !strokeInput.running, !strokePreviewWork.running { updateStrokePreview() }
     }
 
@@ -250,6 +261,11 @@ extension EditingSession {
         }
     }
 
+    func waitForReleasedStroke() async {
+        await waitForStroke()
+        if strokeState.released { await previewWork.wait() }
+    }
+
     private func prepareStrokePreview(
         _ stroke: BrushStroke, overrides: [BlockPosition: BlockState], input: BrushEditInput, limit: BlockSelection?, mask: IsolationMask?
     ) async throws -> RegionEdit? {
@@ -268,6 +284,15 @@ extension EditingSession {
     }
 
     private func finishStrokePreview() {
+        let immediately = strokeState.release == .immediate
+        if strokeState.terrain == nil, previewWork.running, !immediately || presentedPreview?.render != nil {
+            statusModel.message = "Preparing \(strokeState.tool.rawValue) preview…"
+            return
+        }
+        finishPreparedStroke()
+    }
+
+    func finishPreparedStroke() {
         let current = strokeState
         strokeSamples = BrushStrokeSamples()
         strokeState = EditingStrokeState()
@@ -276,8 +301,12 @@ extension EditingSession {
             prepareTerrainStroke(stroke, settings: settings)
             return
         }
-        statusModel.message = preview == nil ? "No blocks under the brush" : "\(current.tool == .erase ? "Erase" : "Paint") preview · Apply or Cancel"
-        submitPreview(immediately: brushModel.applyImmediately)
+        if let failure = previewFailure {
+            statusModel.message = "\(current.tool.rawValue) preview unavailable · " + failure
+        } else {
+            statusModel.message = preview == nil ? "No blocks under the brush" : "\(current.tool == .erase ? "Erase" : "Paint") preview · Apply or Cancel"
+        }
+        if current.release == .immediate { apply() }
     }
 
     package func prepareExtrusion() {

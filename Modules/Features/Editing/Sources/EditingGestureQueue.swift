@@ -60,8 +60,9 @@ extension EditingSession {
     var defersBrushGesture: Bool {
         !gestureQueue.replaying && !retired
             && (operations.active?.kind == .change || gestureQueue.pending
+                || strokeState.release == .immediate
                 || brushModel.applyImmediately
-                    && (strokeState.released || placement.releasingStructureStroke || preparing && usesTerrainBrush && strokeOutline != nil))
+                    && (placement.releasingStructureStroke || preparing && usesTerrainBrush && strokeOutline != nil))
     }
 
     package var pendingBrushGestures: Int { gestureQueue.gestures.count }
@@ -107,7 +108,7 @@ extension EditingSession {
         guard !queue.work.running else { return }
         queue.work.start { [self] ticket in
             while queue.work.accepts(ticket), queue.pending {
-                await waitForStroke()
+                await waitForReleasedStroke()
                 await placement.waitForStamping()
                 await operations.waitForAction()
                 guard queue.work.accepts(ticket), !retired else { return }
@@ -139,7 +140,7 @@ extension EditingSession {
 
     package func waitForBrushGestures() async {
         await gestureQueue.work.wait()
-        await waitForStroke()
+        await waitForReleasedStroke()
         await placement.waitForStamping()
         await operations.waitForAction()
     }

@@ -22,6 +22,7 @@ extension EditingSession {
         }
         let generation = beginPreviewPreparation()
         let proposal = preview ?? placement.hint
+        let brushHover = preview == nil && proposal?.brush == true ? brushHoverKey : nil
         let document = document
         let materials = exportMaterials
         let show = showPreview
@@ -159,7 +160,8 @@ extension EditingSession {
                 guard let materials, !groups.isEmpty else {
                     guard
                         publishPreview(
-                            PreviewPresentation(proposal: proposal, shape: nil, render: nil, pivot: pivot, edit: prepared.edit, generation: generation),
+                            PreviewPresentation(
+                                proposal: proposal, shape: nil, render: nil, pivot: pivot, edit: prepared.edit, generation: generation, brushHover: brushHover),
                             detail: [prepared.edit.summary, grouped.1].compactMap { $0 }.joined(separator: " · "), request: request)
                     else { return }
                     projections.preparePreview(grouped.1 ?? "Preview textures are unavailable")
@@ -189,7 +191,8 @@ extension EditingSession {
                 guard await document.matches(prepared.edit),
                     publishPreview(
                         PreviewPresentation(
-                            proposal: proposal, shape: shape, render: render, pivot: pivot, edit: prepared.edit, generation: generation, inspection: inspection),
+                            proposal: proposal, shape: shape, render: render, pivot: pivot, edit: prepared.edit, generation: generation, inspection: inspection,
+                            brushHover: brushHover),
                         detail: prepared.edit.summary + (proposal.showsRemovals ? " · red marks removal" : " · destination preview"), request: request)
                 else { return }
                 if inspection == nil, proposal.displayedEntity == nil { projections.preparePreview("Preview model is unavailable for this selection") }
@@ -204,6 +207,7 @@ extension EditingSession {
                             edit: retainedCommand, generation: generation, isPlacementBody: presentedPreview?.isPlacementBody == true),
                         detail: error.localizedDescription, failure: error.localizedDescription, request: request)
                 else { return }
+                issues?.report("Unable to prepare the preview: " + error.localizedDescription, code: "preview.prepare", operation: operations.diagnosticID)
                 projections.preparePreview(error.localizedDescription)
             }
         }
@@ -212,7 +216,11 @@ extension EditingSession {
     @discardableResult
     func publishPreview(_ presentation: PreviewPresentation, detail: String, failure: String? = nil, request: LatestTask.Ticket) -> Bool {
         guard !retired, previewWork.accepts(request), presentation.generation == previewGeneration else { return false }
+        if let hover = presentation.brushHover {
+            guard preview == nil, !brushModel.strokeActive, hover == brushHoverKey, hover == currentBrushHoverRequest else { return false }
+        }
         presentPreview(presentation, detail: detail, failure: failure)
+        if presentation.proposal.brush, brushModel.strokeActive, strokeState.released, strokeState.terrain == nil { finishPreparedStroke() }
         return true
     }
 }

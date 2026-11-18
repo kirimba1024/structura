@@ -52,12 +52,16 @@ package struct BrushEditInput: Equatable, Sendable {
     }
 }
 
-package struct BrushHoverKey: Equatable {
+package struct BrushHoverKey: Equatable, Sendable {
     let point: BlockPosition
     let settings: BrushSettings
     let bounds: BlockSelection?
     let input: BrushEditInput
     let revision: UInt64
+    let materials: UUID?
+    let mask: IsolationMask?
+    let terrain: Bool
+    let plane: Int?
 }
 
 extension EditingSession {
@@ -67,10 +71,32 @@ extension EditingSession {
             eraseBlocks: brushModel.eraseBlocks, eraseCreatures: brushModel.eraseCreatures, eraseItems: brushModel.eraseItems)
     }
 
+    func brushHoverRequest(at point: BlockPosition, surface: SurfacePlacement.Surface?) -> BrushHoverKey {
+        var input = brushEditInput(for: brushModel.pointerTool)
+        input.surface = input.place && !input.erase && !usesTerrainBrush ? surface : nil
+        return BrushHoverKey(
+            point: point, settings: brushSettings, bounds: brushBounds, input: input, revision: currentView.revision,
+            materials: exportMaterials?.identity, mask: usesTerrainBrush || input.clipsToIsolation ? isolationMask : nil, terrain: usesTerrainBrush,
+            plane: brushModel.pointerTool == .paint && !usesTerrainBrush ? buildPlaneY : nil)
+    }
+
+    var currentBrushHoverRequest: BrushHoverKey? {
+        brushHoverPoint.map { brushHoverRequest(at: $0, surface: brushHoverSurface) }
+    }
+
+    package var brushCursorTarget: BlockPosition? {
+        guard !busy, !brushModel.strokeActive, preview == nil, let key = brushHoverKey, key == currentBrushHoverRequest else { return nil }
+        if brushModel.pointerTool == .paint, !usesTerrainBrush {
+            guard previewFailure == nil, presentedPreview?.brushHover == key, presentedPreview?.generation == previewGeneration else { return nil }
+        }
+        return key.point
+    }
+
     package func hoverBrush(at point: BlockPosition?, surface: SurfacePlacement.Surface? = nil) {
+        let previous = brushHoverKey
         brushHoverPoint = point
         brushHoverSurface = surface
-        guard !retired, !busy, preview == nil, !brushModel.strokeActive, !isStamping, !usesTerrainBrush,
+        guard !retired, !busy, preview == nil, !brushModel.strokeActive, !isStamping,
             brushModel.pointerTool != .select, let point
         else {
             brushHoverWork.cancel()
@@ -80,11 +106,14 @@ extension EditingSession {
             }
             return
         }
-        var input = brushEditInput(for: brushModel.pointerTool)
-        input.surface = surface
-        let key = BrushHoverKey(point: point, settings: brushSettings, bounds: brushBounds, input: input, revision: currentView.revision)
-        guard key != brushHoverKey else { return }
+        let key = brushHoverRequest(at: point, surface: surface)
         brushHoverKey = key
+        if usesTerrainBrush {
+            brushHoverWork.cancel()
+            if placement.hint?.brush == true { placement.hint = nil }
+            return
+        }
+        guard key != previous else { return }
         let height = height
         let pool = previewPool
         let mask = isolationMask

@@ -26,7 +26,7 @@ Follow cursor может показывать временную позу на �
 Показанный Preview меняется только через presentPreview у EditingSession; awaitingSurface входит в готовое неизменяемое значение до публикации. Проверки свежести остаются у publishPreview и подготовки.
 preview доступен только для чтения; replacePreview(_:accepting:) явно получает NBT-снимок, nil снимает правку и снимок. beginPreviewPreparation и describePreview сохраняют своих владельцев; generation, detail и failure имеют закрытые setters.
 
-EditingStrokeState хранит значения одного мазка и сбрасывается целиком. Контроллеры LatestTask остаются у EditingSession.
+EditingStrokeState хранит значения одного мазка и сбрасывается целиком. Контроллеры LatestTask остаются у EditingSession. BrushHoverKey связывает точный hover с ревизией, материалами и применимыми ограничениями; готовый Preview несёт этот запрос. takeHint передаёт показ жесту без очистки. Release хранит режим Paint/Erase; publishPreview завершает ожидающий мазок перед общим Apply. waitForStroke ждёт CPU, waitForReleasedStroke — также публикацию. brushCursorTarget выдаёт только актуальный контур; пауза отменяет незавершённый жест.
 Analyze получает каталог материалов; поздний отказ проверяет цель, зависимости и владельца материалов, успешный результат — семантический fingerprint.
 
 strokeOutline хранит намерение мазка до точного Preview: объём Paint/Erase либо поверхность Terrain с захваченным признаком удаления. Тот же признак передаётся с принятой операцией в acceptPreview/acceptBounds; следующий курсор не меняет вид принятой правки.

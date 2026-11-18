@@ -913,7 +913,7 @@ private struct SceneBackdropState: Equatable {
 
     private var brushCursor: BrushCursor? {
         guard session.cursorMode, session.canBrushScene, let editing = session.editing, !editing.isStamping,
-            editing.preview == nil || editing.brushModel.strokeActive, let center = editing.brushHoverPoint
+            let center = editing.brushCursorTarget
         else { return nil }
         return BrushCursor(
             center: center, settings: editing.brushSettings,

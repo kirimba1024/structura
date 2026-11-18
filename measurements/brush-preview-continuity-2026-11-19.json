@@ -1,0 +1,313 @@
+{
+  "schema": 1,
+  "date": "2026-11-19",
+  "objective": "PAINT14-02/03: continuous Paint/Erase hover-to-stroke and accepted-preview handoff",
+  "base_commit": "3506223f7dfb22f47a907bf93df4b32f0eaaf4e6",
+  "result": "Implemented and verified for the selected offscreen scenarios; the full Structura plan remains open.",
+  "implementation": [
+    "Transfer a ready hover presentation into a gesture without publishing an empty hint.",
+    "Reject an old hover on a different first hit, miss, cancellation, pause, or changed request.",
+    "Tie hover publication and brush cursor to point, inputs, revision, material identity, applicable isolation mask and build plane.",
+    "Capture Paint/Erase apply mode at Release; publish a replacement body before accepting its prepared command when a body was already shown.",
+    "Keep CPU stroke waiting separate from GPU publication; queue the next Immediate gesture until publication and acceptance finish.",
+    "Keep a ready Preview without a duplicate Release preparation; use the existing cheap Immediate path when no body was shown.",
+    "Keep a failed shown-body replacement unaccepted, with Preview failure and an Issue."
+  ],
+  "verification": {
+    "debug_asan_distinct_successful_methods": 64,
+    "coverage_basis": "56 neighboring methods passed in the initial set; all 8 BrushPreviewContinuityTests passed on the final test source. All 12 modified production Swift files, including three pre-existing Composition changes, stayed byte-identical across these runs.",
+    "classes": {
+      "AcceptedPreviewHandoffTests": 4,
+      "BrushFootprintTests": 6,
+      "BrushPathTests": 5,
+      "BrushPreviewContinuityTests": 8,
+      "BrushPreviewWorkflowTests": 11,
+      "EditorFeedbackTests": 2,
+      "EraseIceLightingTests": 1,
+      "PreviewCommandFailureTests": 3,
+      "PreviewHandoffRenderingTests": 9,
+      "SavedLightBoundaryTests": 2,
+      "TerrainStrokeFeedbackTests": 5,
+      "WorldLightingStabilityTests": 8
+    },
+    "successful_method_identifiers": [
+      "AcceptedPreviewHandoffTests/testErasePreservesItsIntentWithAndWithoutThePreparedGPUPreview()",
+      "AcceptedPreviewHandoffTests/testOnlyTheActualAcceptedCommandIsPublishedBeforeStatusRefresh()",
+      "AcceptedPreviewHandoffTests/testRepreparedStaleAndNoChangeCommandsNeverPublishAnOldFrame()",
+      "AcceptedPreviewHandoffTests/testUnrelatedImmediateSubmissionDoesNotPublishTheOldVisiblePreview()",
+      "BrushFootprintTests/testBrushStrokeAndCursorShareDiscreteSphereBoxCylinderAndDiskFootprints()",
+      "BrushFootprintTests/testStrokeVolumeHasVisibleVerticalEdgesAndKeepsItsCapturedRemovalColor()",
+      "BrushFootprintTests/testSurfaceSamplesStayWithinBudgetAcrossR32WaterColumnsAndRejectCorruption()",
+      "BrushFootprintTests/testTerrainHoverReachesTheFrameAsAGroundFootprintAndNeverAPaintEdit()",
+      "BrushFootprintTests/testVisibleSizeOnePaintsExactlyOneCellForEveryShape()",
+      "BrushFootprintTests/testVisibleWidthMatchesTheFootprintAcrossPaintEraseAndTerrainShapes()",
+      "BrushPathTests/testBlockedReadKeepsEveryTurnAndTheReleasePointWithOneUndo()",
+      "BrushPathTests/testCancelAndRestartRejectTheOldReadAndQueuedTurns()",
+      "BrushPathTests/testInputOverflowCancelsTheWholeUnacceptedStroke()",
+      "BrushPathTests/testSampleBatchesAreBoundedAndPreserveTheirOrderAfterCompaction()",
+      "BrushPathTests/testTheFootprintMovesWhileExactPreviewUploadIsHeld()",
+      "BrushPreviewContinuityTests/testAChangedHoverRequestRejectsItsLateUploadAndHidesTheUnreadyPaintCursor()",
+      "BrushPreviewContinuityTests/testDifferentFirstHitAndCancelNeverPublishOrAcceptThePreviousHover()",
+      "BrushPreviewContinuityTests/testFailedReplacementOfAShownImmediateBodyKeepsTheEditUnacceptedUntilRetry()",
+      "BrushPreviewContinuityTests/testMissDropsTheHeldHoverWithoutCreatingAStrokeOrHistoryEntry()",
+      "BrushPreviewContinuityTests/testPausingAnUnfinishedReadyStrokeRejectsItsHeldUpload()",
+      "BrushPreviewContinuityTests/testReadyHoverSurvivesFirstAndRepeatedStrokesThroughBothApplyModes()",
+      "BrushPreviewContinuityTests/testReleasedImmediateStrokeKeepsItsModeAndQueuesTheNextGestureWhileUploadIsHeld()",
+      "BrushPreviewContinuityTests/testVersionedBrushCursorLookupCostWithSharedIsolationMask()",
+      "BrushPreviewWorkflowTests/testAdjacentPaintCellsAcrossChunkSeamShareNoInternalGhostFace()",
+      "BrushPreviewWorkflowTests/testBoundsOnlyPreviewKeepsExactCountAndFailedPreparationDisablesApply()",
+      "BrushPreviewWorkflowTests/testCompassAlignmentKeepsPositionAndFiniteCameraBasisForBothEnds()",
+      "BrushPreviewWorkflowTests/testLargeSolidRegionKeepsItsCaptureLimit()",
+      "BrushPreviewWorkflowTests/testMissDuringHeldStrokePreservesMotionExactPreviewApplyAndOneUndo()",
+      "BrushPreviewWorkflowTests/testNativeStairCornerAndSupportAreVisibleBeforeApply()",
+      "BrushPreviewWorkflowTests/testRailContextAcrossTheChunkSeamIsVisibleBeforeApply()",
+      "BrushPreviewWorkflowTests/testReplacePreviewCountsPreparedChangesAndMatchesHistoryWithoutRenderMaterials()",
+      "BrushPreviewWorkflowTests/testSparsePerCellStatesKeepTheirGlobalCoordinatesAcrossPages()",
+      "BrushPreviewWorkflowTests/testSparseStrokeHasExactGhostBeyondTheOldBoundingVolumeLimit()",
+      "BrushPreviewWorkflowTests/testUnknownStrokeColumnCannotBecomeAirInAnExactPreview()",
+      "EditorFeedbackTests/testPaintCannotSelectAnEntityAndEscapeCancelsItsGhost()",
+      "EditorFeedbackTests/testTerrainBrushPreviewImmediateAndOneUndoKeepEntitiesAndNBT()",
+      "EraseIceLightingTests/testExposedNativeIceKeepsItsSavedLightAcrossPreviewAcceptanceAndSectionAndChunkSeams()",
+      "PreviewCommandFailureTests/testClearingAnEmptyPreviewCanStillReportAnActualDisplayFailure()",
+      "PreviewCommandFailureTests/testDisplayFailureKeepsThePreparedCommandWithoutAllowingAnUnshownApply()",
+      "PreviewCommandFailureTests/testEntityGeometryFailureKeepsThePreparedCommandWithoutAllowingAnUnshownApply()",
+      "PreviewHandoffRenderingTests/testAcceptedBodyWaitsForAnUninstalledRemeshColumnAfterOtherColumnsAreReady()",
+      "PreviewHandoffRenderingTests/testAcceptedBodyWaitsForItsFirstTerrainMeshAndRejectsAnOlderInstallation()",
+      "PreviewHandoffRenderingTests/testAcceptedBoundsWithoutAPreparedPreviewRemainUntilTheirRevisionIsInstalled()",
+      "PreviewHandoffRenderingTests/testAcceptedEntityPreviewNeverFlashesABlockBoundsMarker()",
+      "PreviewHandoffRenderingTests/testAcceptedEraseKeepsARedMarkerWhileAnotherCursorPreviewIsVisible()",
+      "PreviewHandoffRenderingTests/testChangingRetentionAndFinishingReleaseAllAcceptedBounds()",
+      "PreviewHandoffRenderingTests/testEarlierCopiesStayVisibleAsBoundsWhileTheNextCopyIsActive()",
+      "PreviewHandoffRenderingTests/testLeavingAnUninstalledColumnReleasesItsAcceptedBody()",
+      "PreviewHandoffRenderingTests/testStrokeBoundsAreVisibleBeforeThereIsAnyDetailedPreview()",
+      "SavedLightBoundaryTests/testEndSavedLightHasTheSameBrightnessAtTheSectionBoundary()",
+      "SavedLightBoundaryTests/testReadyDarkSectionsAndEmptyNeighborColumnsKeepKnownZeroLight()",
+      "TerrainStrokeFeedbackTests/testAllOperationsAccumulateTheWholeGestureAndKeepOneUndo()",
+      "TerrainStrokeFeedbackTests/testCancelFocusLossAndToolChangeRejectLateOutlinesAndTerrainResults()",
+      "TerrainStrokeFeedbackTests/testFootprintRemainsDuringTerrainAndExactPreviewPreparation()",
+      "TerrainStrokeFeedbackTests/testNoOpProtectedColumnsAndErrorsClearTheIntentWithoutClaimingAnEdit()",
+      "TerrainStrokeFeedbackTests/testOffscreenFramesShowTheOldFootprintAndUploadEachRevisionOnce()",
+      "WorldLightingStabilityTests/testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths()",
+      "WorldLightingStabilityTests/testClippedPreviewKeepsFourLightSamplesAfterSortingAndInOverlays()",
+      "WorldLightingStabilityTests/testIncompleteLightWarningDoesNotChangeHealthyFaces()",
+      "WorldLightingStabilityTests/testLavaKeepsItsOwnBrightnessAtNightWithAndWithoutSavedLight()",
+      "WorldLightingStabilityTests/testPendingAndAcceptedEditsDoNotReplaceSavedChunkLightWithEditorLight()",
+      "WorldLightingStabilityTests/testPreviewRejectsIncompleteFacesAndInconsistentMetadataBeforeUpload()",
+      "WorldLightingStabilityTests/testUnavailableSavedLightUsesEditorLightingAcrossTimesAndTerrainPaths()",
+      "WorldLightingStabilityTests/testUnknownDimensionFallsBackToEditorWhileExplicitTimePreviewStillDims()"
+    ],
+    "release_cursor_lookup": {
+      "mask_additions": 10000,
+      "ms_per_lookup_median": 0.001532500027678907,
+      "ms_per_lookup_p95": 0.0016037499881349504,
+      "samples": 300,
+      "meaning": "Absolute CPU cost per lookup on the shared immutable 10,000-addition mask; 100 lookups/sample, 20 warmup batches, 300 measured batches. Not GPU, FPS, input-to-present, or changed-mask latency."
+    },
+    "runs": [
+      {
+        "directory": "build/dev/runs/20261118T204910.828996Z-e3822a",
+        "command": "test --asan BrushPreviewContinuityTests EraseIceLightingTests BrushPathTests BrushFootprintTests BrushPreviewWorkflowTests AcceptedPreviewHandoffTests PreviewHandoffRenderingTests TerrainStrokeFeedbackTests WorldLightingStabilityTests SavedLightBoundaryTests PreviewCommandFailureTests EditorFeedbackTests/testTerrainBrushPreviewImmediateAndOneUndoKeepEntitiesAndNBT EditorFeedbackTests/testPaintCannotSelectAnEntityAndEscapeCancelsItsGhost",
+        "status": "failed",
+        "runner_pid": 65872,
+        "worker_pid": 65882,
+        "seconds": 126.752,
+        "source_sha256": "f1fc73e83f894f341c8ff11b8157c23eef15b16b649114443bf70d652932ca9a",
+        "sources_unchanged": true,
+        "storage": {
+          "free_bytes": 231378587648,
+          "build_bytes": 9674166272,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "tests": {
+          "total": 64,
+          "passed": 62,
+          "failed": 2,
+          "skipped": 0
+        },
+        "reason_for_next_run": "Correct test input: the external air-to-air edit did not advance revision. Correct Erase oracle: the red removal ghost must disappear after acceptance."
+      },
+      {
+        "directory": "build/dev/runs/20261118T205400.933248Z-8148f9",
+        "command": "test --asan BrushPreviewContinuityTests/testAChangedHoverRequestRejectsItsLateUploadAndHidesTheUnreadyPaintCursor BrushPreviewContinuityTests/testReadyHoverSurvivesFirstAndRepeatedStrokesThroughBothApplyModes",
+        "status": "failed",
+        "runner_pid": 66214,
+        "worker_pid": 66224,
+        "seconds": 19.923,
+        "source_sha256": "d21af29740e90a5fa66afb573bc3e2b0e68b033c33fe3d2e506b41bbed121c3d",
+        "sources_unchanged": true,
+        "storage": {
+          "free_bytes": 231089942528,
+          "build_bytes": 9757216768,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "tests": {
+          "total": 2,
+          "passed": 1,
+          "failed": 1,
+          "skipped": 0
+        },
+        "reason_for_next_run": "Diagnose the remaining one-pixel difference against a freshly tessellated terrain frame."
+      },
+      {
+        "directory": "build/dev/runs/20261118T205553.001679Z-88ce55",
+        "command": "test --asan BrushPreviewContinuityTests/testReadyHoverSurvivesFirstAndRepeatedStrokesThroughBothApplyModes",
+        "status": "failed",
+        "runner_pid": 66308,
+        "worker_pid": 66318,
+        "seconds": 19.488,
+        "source_sha256": "d23137a4576fa1846fb1d736365d68c93c967a62c7ef740b6275be4b5376ecc6",
+        "sources_unchanged": true,
+        "storage": {
+          "free_bytes": 230907662336,
+          "build_bytes": 9757065216,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "tests": {
+          "total": 1,
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0
+        },
+        "reason_for_next_run": "The differing pixel was at the outer ground edge; expand the fixture without changing camera or comparison threshold."
+      },
+      {
+        "directory": "build/dev/runs/20261118T205948.264072Z-91b8b3",
+        "command": "test --asan BrushPreviewContinuityTests",
+        "status": "failed",
+        "runner_pid": 66416,
+        "worker_pid": 66426,
+        "seconds": 20.858,
+        "source_sha256": "e3a5b405332d9161fd51f407dbe3490cee2bdc874bc6cff8647db952e3a87600",
+        "sources_unchanged": true,
+        "storage": {
+          "free_bytes": 230661169152,
+          "build_bytes": 9829605376,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "tests": {
+          "total": 8,
+          "passed": 7,
+          "failed": 1,
+          "skipped": 0
+        },
+        "reason_for_next_run": "The expanded fixture exposed a distant internal greedy-grid edge. Keep exact same-body handoff checks and classify only analytically verified distant grid edges within 1/256 pixel for the different-tessellation comparison."
+      },
+      {
+        "directory": "build/dev/runs/20261118T210611.167838Z-b8c423",
+        "command": "test --asan BrushPreviewContinuityTests",
+        "status": "passed",
+        "runner_pid": 66567,
+        "worker_pid": 66577,
+        "seconds": 11.83,
+        "source_sha256": "f28ae1bdd6f7c41d4790ad41dbc6c938e9b346ac195051db19b7bfe4d51201d3",
+        "sources_unchanged": true,
+        "storage": {
+          "free_bytes": 230394081280,
+          "build_bytes": 9902223360,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "tests": {
+          "total": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        "reason_for_next_run": "Persist the lookup result as one tiny temporary JSON so the optimized measurement can be retained after successful xcresult removal."
+      },
+      {
+        "directory": "build/dev/runs/20261118T210830.954413Z-01c59d",
+        "command": "test --configuration Release BrushPreviewContinuityTests/testVersionedBrushCursorLookupCostWithSharedIsolationMask",
+        "status": "passed",
+        "runner_pid": 66668,
+        "worker_pid": 66678,
+        "seconds": 349.294,
+        "source_sha256": "00274b705d8941f42ed9c9ce1b33224109f947ee2ab823dd777629edb2566973",
+        "sources_unchanged": true,
+        "storage": {
+          "free_bytes": 230390767616,
+          "build_bytes": 9902206976,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "tests": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "reason_for_next_run": "Final Debug ASan coverage of the test file after adding the compact measurement receipt."
+      },
+      {
+        "directory": "build/dev/runs/20261118T211443.798942Z-825f22",
+        "command": "test --asan BrushPreviewContinuityTests",
+        "status": "passed",
+        "runner_pid": 66899,
+        "worker_pid": 66909,
+        "seconds": 13.158,
+        "source_sha256": "00274b705d8941f42ed9c9ce1b33224109f947ee2ab823dd777629edb2566973",
+        "sources_unchanged": true,
+        "storage": {
+          "free_bytes": 230466781184,
+          "build_bytes": 9838977024,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "tests": {
+          "total": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    ],
+    "tested_working_tree_swift_sha256": {
+      "Modules/Engine/Meshing/Sources/IsolationMask.swift": "2fba8e8473468ae4808c83ca420af98005a97054566a1728e74915f3b981716d",
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+      "Modules/Features/Editing/Sources/BrushHover.swift": "ea4055a65c1da7bdfb32a7961dea908536f2676f277fe44a85ff4e6193a75032",
+      "Modules/Features/Editing/Sources/EditingBrush.swift": "6e642ca6d4768c5c53782242f06f452f723a352abaffd82c652a21836f3f1bfd",
+      "Modules/Features/Editing/Sources/EditingGestureQueue.swift": "d6fbfc59a5c39cb3b17be86f6508625f75feb64e03d96c8dc33d788b8e70a593",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "56efaf06d33bbcbbb1645e96c2947840d7ec7a79ab2b9ff5a24764e67cd44eb9",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+      "Modules/Features/Editing/Sources/PlacementSession.swift": "56c3a14ca234385ef44c56c7df024ab13794da71f06a5fa89a63a5420beda925",
+      "Modules/Features/Editing/Sources/PreviewPresentation.swift": "548ed57ecf8c4fd827a40b2778f123ea24476eedfa4d8d3f2c0a0b29ba504481",
+      "Modules/Shell/Sources/App/MetalViewport.swift": "56eff75576149ecc4f317862c8f465bdaabac5df3a929c18e2544c17c94eb39e",
+      "Modules/Shell/Tests/BrushPreviewContinuityTests.swift": "794754871a52257bdf4a710727f9f59fcddb66c81a032900bed26db8b01fc0ec",
+      "Modules/Shell/Tests/EraseIceLightingTests.swift": "4347cb4acf708e64352855e2c6a19eb3b2052c9f71b601fe3ce0e246f92ba8f3"
+    }
+  },
+  "scenarios": {
+    "brush": "Real Metal renderer at 160x120; 16x16 one-layer stone ground; Paint/Erase, Preview/Immediate, two successive strokes each. Hold replacement upload and accepted-change delivery; verify body identity, command identity, images, cursor, Apply availability, one Undo entry, data, terrain installation, Undo/Redo.",
+    "stale_requests": [
+      "point",
+      "material identity",
+      "applicable isolation mask",
+      "build plane",
+      "document revision"
+    ],
+    "cancellation_and_failure": [
+      "different first hit",
+      "miss",
+      "Cancel",
+      "pause",
+      "late upload",
+      "shown-body upload error and subsequent retry",
+      "captured mode with a queued next gesture"
+    ],
+    "ice_saved_light": "Installed Java 1.21.1 resources; native ice at x=15/16, y=15, stone removed at y=16; nine context columns, known sky 15 and known zero, block light zero; 96x96 frames with saved lighting, optimized/reference terrain paths. Preview destination, acceptance and installed terrain compared with a fresh renderer; saved samples and one Undo entry preserved."
+  },
+  "limits": [
+    "Headless/offscreen only; physical pointer/focus/dialog and live input-to-present were not exercised.",
+    "The ice scene proves saved-light continuity for its input. The original black-ice report was not reproduced and its cause is still open; this is not a relight implementation or an independent Minecraft lighting oracle.",
+    "Same-presentation handoff comparisons keep a zero differing-pixel threshold (>8 channel units). Erase versus a different final tessellation also requires exact agreement in the edited cell and its one-cell neighborhood. Only distant pixel centers within 1/256 screen pixel of an analytic ground grid edge are classified separately; all other differences fail.",
+    "A distant one-pixel grid/tessellation edge was observed after two Erases: pixel (75,84), old/accepted white [255,255,255], fresh terrain sky [239,227,199], top-plane ray (7.9999667674,1,12.2789374801), with removals at (4,0,4) and (8,0,4). General greedy edge/T-junction correctness remains part of the open geometry work; it is not claimed fixed here.",
+    "Tests include pre-existing changes in ClipboardPanel, PlacementSettings, TerrainBrushPanel, the no-change replacement message in EditingPreview and the Selection Properties hint in EditingSession. Those changes are outside this commit's authorship.",
+    "UX11, broader VISUAL14, Erase lighting diagnosis, physical hover and dialogs, and the other queue directions remain open."
+  ]
+}
