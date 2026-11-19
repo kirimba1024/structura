@@ -67,6 +67,11 @@ package struct BlockRenderRules: Sendable {
         return try? JavaBlockSupport.isSolid(state, dataVersion: MinecraftTarget.dataVersion)
     }
 
+    package func renderProperties(_ state: BlockState) -> (solid: Bool, luminance: UInt8)? {
+        guard version == "1.21.1" else { return nil }
+        return try? JavaBlockSupport.renderProperties(state, dataVersion: MinecraftTarget.dataVersion)
+    }
+
     package func unsupportedModels(_ ids: some Sequence<String>) -> [String] {
         let entityModels: Set<String> = ["minecraft:item_frame", "minecraft:glow_item_frame"]
         return ids.filter { rules[$0] == nil && !entityModels.contains($0) }.sorted()

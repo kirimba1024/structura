@@ -1,5 +1,6 @@
 import MapsCore
 import Meshing
+import RenderStyle
 import TestSupport
 import Voxel
 import XCTest
@@ -75,6 +76,27 @@ final class QuadMergeTests: XCTestCase {
         let reversed = QuadMerge.merge(Array(input.reversed()))
         XCTAssertEqual(result.map { [$0.position, $0.surface, $0.tint, $0.shape] }, reversed.map { [$0.position, $0.surface, $0.tint, $0.shape] })
         XCTAssertEqual(units(QuadMerge.merge(result)), units(input))
+    }
+
+    func testSavedLightFinishesTheOrderOnBothSidesOfTheRadixThreshold() throws {
+        for count in [32_768, 32_770] {
+            let input = (0..<count).map { index in
+                TerrainQuad(
+                    position: RenderPackPosition(UInt32(index / 2 & 15), Int32(index / 512), UInt32(index / 32 & 15)), surface: 3 << RenderTerrainFaceShift,
+                    tint: .max, shape: 2, light: index % 2 == 0 ? 0xe0e0_e0e0 : 0x1010_1010)
+            }
+            let forward = QuadMerge.merge(input)
+            let reversed = QuadMerge.merge(Array(input.reversed()))
+            XCTAssertEqual(forward.count, count)
+            XCTAssertEqual(
+                forward.map { [$0.position, $0.surface, $0.shape, $0.tint, $0.light] },
+                reversed.map { [$0.position, $0.surface, $0.shape, $0.tint, $0.light] })
+            for pair in stride(from: 0, to: count, by: 2) {
+                XCTAssertEqual(forward[pair].light, 0x1010_1010)
+                XCTAssertEqual(forward[pair + 1].light, 0xe0e0_e0e0)
+            }
+            XCTAssertEqual(Set(forward.map(\.light)), [0x1010_1010, 0xe0e0_e0e0])
+        }
     }
 
 }

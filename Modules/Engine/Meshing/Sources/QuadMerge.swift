@@ -18,6 +18,14 @@ package enum QuadMerge {
         let location: UInt32
     }
 
+    private static func precedes(_ a: TerrainQuad, _ b: TerrainQuad) -> Bool {
+        if a.position != b.position { return a.position < b.position }
+        if a.surface != b.surface { return a.surface < b.surface }
+        if a.shape != b.shape { return a.shape < b.shape }
+        if a.tint != b.tint { return a.tint < b.tint }
+        return a.light < b.light
+    }
+
     package static func merge(_ input: [TerrainQuad]) -> [TerrainQuad] { merge(input, check: {}) }
 
     package static func merge(_ input: [TerrainQuad], check: @Sendable () throws -> Void) rethrows -> [TerrainQuad] {
@@ -79,12 +87,7 @@ package enum QuadMerge {
         groups = [:]
         guard output.count > 32768 else {
             try check()
-            return output.sorted(by: { a, b in
-                if a.position != b.position { return a.position < b.position }
-                if a.surface != b.surface { return a.surface < b.surface }
-                if a.shape != b.shape { return a.shape < b.shape }
-                return a.tint < b.tint
-            })
+            return output.sorted(by: precedes)
         }
         var counts = [Int](repeating: 0, count: Int(RenderPositionLocalMask) + 1)
         for index in output.indices {
@@ -116,12 +119,7 @@ package enum QuadMerge {
             try check()
             let range = starts[z]..<counts[z]
             var slice = ordered[range]
-            slice.sort(by: { a, b in
-                if a.position != b.position { return a.position < b.position }
-                if a.surface != b.surface { return a.surface < b.surface }
-                if a.shape != b.shape { return a.shape < b.shape }
-                return a.tint < b.tint
-            })
+            slice.sort(by: precedes)
             ordered.replaceSubrange(range, with: slice)
         }
         return ordered

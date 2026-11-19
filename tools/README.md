@@ -391,3 +391,15 @@ JVM ограничена 256 МиБ и двумя CPU; временные classe
 игрового tick и скачиваний. Итоговый JSON переносится в единственный fixture
 Meshing/Tests/Fixtures/NativeFluidCorners1211.json; сборка его не перегенерирует.
 Запуск должен занимать общий runner и проходить обычный бюджет 30/20 ГиБ.
+
+## Native-свет частичных моделей
+
+`python3 tools/minecraft/extract-model-lighting.py --output build/dev/native-model-lighting`
+вызывает настоящие getQuadDimensions и AO 1.21.1 на заданных плоскостях полублока:
+bottom/top, SkyLight/BlockLight, Y/Z-градиент и постоянное поле. Результат в шкале
+lightmap 0…240 сохраняется один раз в Meshing/Tests/Fixtures/NativeModelLighting1211.json.
+Порядок четырёх углов native отличается от ModelGeometry; тест учитывает его явно.
+Ограничения установки, SHA, Java, памяти, окна и отсутствия копии JAR те же,
+что у native-углов жидкости. Источник native luminance для всех состояний —
+`extract-block-support.py --java-bin /usr/bin --output Modules/Engine/Formats/Sources/JavaBlockSupport.json.gz`;
+используются только уже установленные клиенты.

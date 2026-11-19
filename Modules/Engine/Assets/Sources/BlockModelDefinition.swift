@@ -132,6 +132,7 @@ package struct ModelDefinition: Decodable, Sendable {
         case elements
         case display
         case guiLight = "gui_light"
+        case ambientOcclusion = "ambientocclusion"
     }
 
     package let parent: String?
@@ -139,6 +140,7 @@ package struct ModelDefinition: Decodable, Sendable {
     package var elements: [ModelElement]?
     package var display: [String: ItemGUITransform]?
     package var guiLight: String?
+    package var ambientOcclusion: Bool?
     package init(parent: String?, textures: [String: ModelTexture]? = nil, elements: [ModelElement]? = nil) {
         self.parent = parent
         self.textures = textures

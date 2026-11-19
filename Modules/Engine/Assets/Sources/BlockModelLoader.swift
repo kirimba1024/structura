@@ -74,11 +74,7 @@ package final class BlockModelLoader {
             let name = identifier.identifier
             if let variants = state.variants {
                 guard state.multipart == nil else { throw WorldError.invalid("Blockstate has both variants and multipart") }
-                rules[name] = try variants.keys.sorted {
-                    let a = $0.split(separator: ",").count
-                    let b = $1.split(separator: ",").count
-                    return a == b ? $0 < $1 : a > b
-                }.map { key in
+                rules[name] = try variants.keys.sorted().map { key in
                     let condition = try key.split(separator: ",").map { pair -> ModelCondition in
                         let parts = pair.split(separator: "=", maxSplits: 1)
                         guard parts.count == 2 else { throw WorldError.invalid("Invalid blockstate selector") }
@@ -137,6 +133,7 @@ package final class BlockModelLoader {
             let inherited = try definition(parent, ancestors: ancestors.union([path]))
             value.textures = (inherited.textures ?? [:]).merging(value.textures ?? [:]) { _, child in child }
             if value.elements == nil { value.elements = inherited.elements }
+            if value.ambientOcclusion == nil { value.ambientOcclusion = inherited.ambientOcclusion }
         }
         definitions[path] = value
         return value
@@ -170,6 +167,7 @@ package final class BlockModelLoader {
         var occlusion = boundary
         var facePoints: [[SIMD3<Float>]] = []
         var opaqueFaces = Set<[SIMD3<Float>]>()
+        var approximateLighting = false
         for element in source.elements ?? [] {
             guard element.from.count == 3, element.to.count == 3,
                 (element.from + element.to).allSatisfy({ $0.isFinite && (-16...32).contains($0) })
@@ -245,13 +243,28 @@ package final class BlockModelLoader {
                 let cull = input.cullface.flatMap { ModelGeometry.names.firstIndex(of: $0) }.map {
                     ModelGeometry.direction(ModelGeometry.turn(ModelGeometry.normals[$0], x: x, y: y, z: z))
                 }
-                let ambientCorners = points.map { point in UInt8(canonical.firstIndex { simd_length_squared($0 - point) < 0.000001 } ?? 0) }
+                let exactCorners = points.map { point in canonical.firstIndex { simd_length_squared($0 - point) < 0.000001 } }
+                let ambientCorners = exactCorners.map { UInt8($0 ?? 0) }
+                var lightCoordinates: [SIMD2<Float>]?
+                if exactCorners.contains(nil) {
+                    let axis = direction / 2
+                    if points.allSatisfy({ abs($0[axis] - points[0][axis]) < 0.0001 && $0.min() >= -0.0001 && $0.max() <= 1.0001 }) {
+                        let u = canonical[1] - canonical[0]
+                        let v = canonical[3] - canonical[0]
+                        lightCoordinates = points.map { point in
+                            SIMD2(simd_clamp(simd_dot(point - canonical[0], u), 0, 1), simd_clamp(simd_dot(point - canonical[0], v), 0, 1))
+                        }
+                    } else {
+                        approximateLighting = true
+                    }
+                }
                 faces.append(
                     ModelFace(
                         shape: shape, texture: layer, direction: direction, cull: cull == direction && !coverage.isEmpty ? cull : nil,
                         coverage: coverage, tinted: (input.tintindex ?? -1) >= 0,
                         doubleSided: !solid && (hi - lo).min() > 0.0001, translucent: resolved.translucent,
-                        ambientCorners: SIMD4(ambientCorners[0], ambientCorners[1], ambientCorners[2], ambientCorners[3]), forceTranslucent: resolved.forced))
+                        ambientCorners: SIMD4(ambientCorners[0], ambientCorners[1], ambientCorners[2], ambientCorners[3]), forceTranslucent: resolved.forced,
+                        lightCoordinates: lightCoordinates))
                 facePoints.append(points)
                 if solid { opaqueFaces.insert(points) }
             }
@@ -270,7 +283,8 @@ package final class BlockModelLoader {
         }
         let result = BakedModel(
             faces: faces, boundary: boundary, occlusion: occlusion,
-            missing: (faces.isEmpty && source.elements == nil) || faces.contains { $0.texture == 0 }, contained: contained, nativeOcclusion: nativeOcclusion)
+            missing: (faces.isEmpty && source.elements == nil) || faces.contains { $0.texture == 0 }, contained: contained, nativeOcclusion: nativeOcclusion,
+            ambientOcclusion: source.ambientOcclusion ?? true, approximateLighting: approximateLighting)
         baked[key] = result
         return result
     }

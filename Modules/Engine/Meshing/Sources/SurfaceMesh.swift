@@ -34,6 +34,7 @@ package struct SurfaceFace: Sendable {
     package let points: Corners<SIMD3<Float>>
     package let uv: Corners<SIMD2<Float>>
     package var texture: Int
+    package var savedLight: UInt8?
     package let color: SIMD4<Float>
     package let ambient: SIMD4<Float>?
     package var overlay = false
@@ -116,7 +117,8 @@ package struct SurfaceMesh: Sendable {
             let neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { a in columns[a].map { (a, $0) } })
             var packet = try TerrainMesher.build(column, neighbors: neighbors, materials: materials, check: check)
             if let objects = materials.objects {
-                packet = try ObjectMesher(library: objects, materials: materials).attach(to: packet, column: column, animate: value.isEntityOnly, check: check)
+                packet = try ObjectMesher(library: objects, materials: materials).attach(
+                    to: packet, column: column, neighbors: neighbors, animate: value.isEntityOnly, check: check)
             }
             let added = packet.opaque.count + packet.translucent.count + packet.overlays.count + packet.objects.count
             guard added <= maximumFaces - faces.count - animationFaces.count else {
@@ -139,7 +141,10 @@ package struct SurfaceMesh: Sendable {
         return Self(faces: faces, limitations: limitations.sorted(), animationFaces: animationFaces)
     }
 
-    package static func build(entity: WorldEntity, materials: MaterialLibrary, bed: BlockState? = nil, check: @Sendable () throws -> Void = {}) throws -> Self {
+    package static func build(
+        entity: WorldEntity, materials: MaterialLibrary, bed: BlockState? = nil, columns: [ColumnAddress: ChunkColumn] = [:],
+        check: @Sendable () throws -> Void = {}
+    ) throws -> Self {
         try check()
         guard let models = materials.objects else { throw WorldError.invalid("Entity models are still loading") }
         let origin = try EntityTree.block(entity.data)
@@ -150,11 +155,17 @@ package struct SurfaceMesh: Sendable {
             indices[point.index] = 1
             sections[point.section] = SectionPage(y: point.section, palette: [.air, bed], indices: indices)
         }
-        let column = ChunkColumn(
-            address: address, dataVersion: MinecraftTarget.dataVersion, sections: sections, sourceBytes: 0, fingerprint: 0,
-            entities: try WorldEntity.read(.list(type: 10, [entity.data])))
+        let entities = try WorldEntity.read(.list(type: 10, [entity.data]))
+        var column =
+            columns[address]
+            ?? ChunkColumn(
+                address: address, dataVersion: MinecraftTarget.dataVersion, sections: sections, sourceBytes: 0, fingerprint: 0,
+                entities: entities)
+        column.entities = entities
+        let neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { point in columns[point].map { (point, $0) } })
         let empty = TerrainPacket(address: address, opaque: [], translucent: [], minimumY: 0, maximumY: 0, sourceFingerprint: 0, approximateStates: [])
-        let packet = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, cells: [], animate: true, check: check)
+        let packet = try ObjectMesher(library: models, materials: materials).attach(
+            to: empty, column: column, neighbors: neighbors, cells: [], animate: true, check: check)
         let offset = SIMD3<Float>(Float(address.x * 16 - origin.x), -Float(origin.y), Float(address.z * 16 - origin.z))
         let faces = try packet.objects.map { object in
             try check()
@@ -242,6 +253,7 @@ package struct SurfaceMesh: Sendable {
             texture: object.texture ?? -1, color: color(object.material.x, shade: object.surface.shaded ? g.p0.w : 1, alpha: object.opacity),
             material: object.surface)
         face.layer = object.surfaceLayer
+        if object.material.z & RenderObjectSavedLight != 0 { face.savedLight = UInt8(object.material.x >> 24) }
         if object.motionIndex > 0, motions.indices.contains(Int(object.motionIndex) - 1) {
             face.motion = motions[Int(object.motionIndex) - 1].translated(offset)
         }

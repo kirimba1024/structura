@@ -71,7 +71,7 @@ package actor TerrainProducts {
             let packet = try await cpu.runCancellable { check in
                 let terrain = try TerrainMesher.build(column, neighbors: halo, materials: materials, blocks: blocks, check: check)
                 guard let objects = materials.objects else { return terrain }
-                return try ObjectMesher(library: objects, materials: materials).attach(to: terrain, column: column, check: check)
+                return try ObjectMesher(library: objects, materials: materials).attach(to: terrain, column: column, neighbors: halo, check: check)
             }
             return PreparedTerrain(
                 packet: packet, readMilliseconds: 0, meshMilliseconds: (CACurrentMediaTime() - started) * 1000, reused: false, documentRevision: view.revision)
@@ -99,7 +99,7 @@ package actor TerrainProducts {
         let packet = try await cpu.runCancellable { check in
             let terrain = try TerrainMesher.build(column, neighbors: meshNeighbors, materials: materials, blocks: blocks, check: check)
             guard let objects = materials.objects else { return terrain }
-            return try ObjectMesher(library: objects, materials: materials).attach(to: terrain, column: column, check: check)
+            return try ObjectMesher(library: objects, materials: materials).attach(to: terrain, column: column, neighbors: meshNeighbors, check: check)
         }
         try Task.checkCancellation()
         let meshTime = (CACurrentMediaTime() - meshStart) * 1000

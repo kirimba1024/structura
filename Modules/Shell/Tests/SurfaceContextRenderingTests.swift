@@ -1,5 +1,6 @@
 import Assets
 import Document
+import Editing
 import Formats
 import Meshing
 import Metal
@@ -165,6 +166,178 @@ import simd
         }
     }
 
+    func testPartialFaceGradientsMatchPhysicalCornersThroughPreviewApplyAndIsolate() async throws {
+        let materials = try TestResources.java1211Materials()
+        for (state, point, vertical, sky) in [
+            (try BlockCatalog.resolve("stone_slab[type=bottom]"), BlockPosition(x: 15, y: 15, z: 15), false, true),
+            (try BlockCatalog.resolve("snow[layers=3]"), BlockPosition(x: -1, y: -1, z: -1), true, false),
+        ] {
+            let originals = MeshColumnsFixture.columns([:], around: point) { sample in
+                let high = vertical ? sample.y == point.y + 1 : sample.z == point.z + 1
+                return sample.x == point.x + 1 && high ? (sky ? 0xf0 : 0x0f) : 0
+            }
+            let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/partial-face-" + UUID().uuidString)) {
+                originals[$0].map { DocumentSource(column: $0, digest: Data([1])) }
+            }
+            let edit = RegionEdit(selection: BlockSelection(point, point), state: state)
+            let preparation = try await document.prepareEdit([edit], label: "Place partial block", context: Set(originals.keys))
+            let after = preparation.after
+            let packets = after.keys.sorted().map { TerrainMesher.build(after[$0]!, neighbors: after, materials: materials, merge: false) }
+            let expected = try packets.map { packet -> TerrainPacket in
+                guard packet.address == point.column else { return packet }
+                let quads = try packet.opaque.map { quad -> TerrainQuad in
+                    guard quad.surface >> RenderTerrainFaceShift & RenderTerrainFaceMask == 1 else { return quad }
+                    let face = try SurfaceMesh.unpack(quad, offset: .zero, models: materials.models?.quads ?? [])
+                    var light: UInt32 = 0
+                    for vertex in 0..<4 {
+                        let coordinate = vertical ? face.points[vertex].y - Float(point.y) : face.points[vertex].z - Float(point.z & 15)
+                        let value = UInt32((8 * coordinate).rounded()) << (sky ? 4 : 0)
+                        light |= value << (RenderTerrainCorner(quad.surface, UInt32(vertex)) * 8)
+                    }
+                    return TerrainQuad(position: quad.position, surface: quad.surface, tint: quad.tint, shape: quad.shape, light: light)
+                }
+                return TerrainPacket(
+                    address: packet.address, opaque: quads, translucent: packet.translucent, minimumY: packet.minimumY, maximumY: packet.maximumY,
+                    sourceFingerprint: packet.sourceFingerprint, approximateStates: packet.approximateStates)
+            }
+            var geometry = try EditPreview.geometry(try EditPreview.groups([edit]), before: preparation.before, after: after, materials: materials)
+                .destinationOnly()
+            geometry.remeshColumns = preparation.edit.remeshColumns
+            let bounds = BlockSelection(point, point)
+            let isolated = try IsolationMesher.prepare(
+                in: bounds, entity: nil, changes: Set(after.keys), columns: after, previous: after, materials: materials, faceLimit: 1000)
+            let gpu = try SurfaceRenderFixture(materials: materials)
+            let reference = try MetalRenderer(device: gpu.texture.device, materials: materials, openedAt: 0)
+            _ = await gpu.renderer.retain(Set(after.keys), revision: 1)
+            _ = await reference.retain(Set(after.keys), revision: 1)
+            _ = try await reference.install(expected, documentRevision: 1)
+            _ = try await gpu.renderer.install(packets, documentRevision: 0)
+            let preview = try await gpu.renderer.preparePreview(geometry)
+            let isolate = try await gpu.renderer.prepareIsolation(isolated.packets)
+            let camera = gpu.camera(point: point, face: 1)
+            for path in [false, true] {
+                for ambient in [false, true] {
+                    let oracle = await gpu.pixels(renderer: reference, camera: camera, reference: path, ambient: ambient)
+                    let world = await gpu.pixels(camera: camera, reference: path, ambient: ambient)
+                    let shown = await gpu.pixels(camera: camera, reference: path, preview: preview, ambient: ambient)
+                    let isolatedPixels = await gpu.pixels(camera: camera, reference: path, isolation: bounds, isolated: isolate, ambient: ambient)
+                    XCTAssertEqual(gpu.difference(world, oracle), 0, state.identifier)
+                    XCTAssertEqual(gpu.difference(shown, oracle), 0, "Preview " + state.identifier)
+                    XCTAssertEqual(gpu.difference(isolatedPixels, oracle), 0, "Isolate " + state.identifier)
+                }
+            }
+            let applied = try await document.apply(preparation.edit, id: UUID())
+            let change = try XCTUnwrap(applied)
+            await gpu.renderer.invalidate(change.affected, documentRevision: change.revision)
+            await gpu.renderer.commitPreview(try XCTUnwrap(preview), revision: change.revision, addresses: change.affected)
+            let accepted = await gpu.pixels(camera: camera, reference: false)
+            let oracle = await gpu.pixels(renderer: reference, camera: camera, reference: false)
+            XCTAssertEqual(gpu.difference(accepted, oracle), 0)
+            _ = try await gpu.renderer.install(packets, documentRevision: change.revision)
+            let installed = await gpu.pixels(camera: camera, reference: false)
+            XCTAssertEqual(gpu.difference(installed, oracle), 0)
+            await gpu.renderer.finish()
+            await reference.finish()
+        }
+    }
+
+    func testCoincidentOpaqueFacesShowTheLightChosenByTheirReproducibleOrder() async throws {
+        let materials = try TestResources.java1211Materials()
+        let point = BlockPosition(x: 8, y: 8, z: 8)
+        let layer = try XCTUnwrap(materials.layers["stone"])
+        let pair: [TerrainQuad] = [0xf0f0_f0f0, 0x1010_1010].map { light in
+            TerrainQuad(position: RenderPackPosition(8, 8, 8), surface: UInt32(layer) | 1 << RenderTerrainFaceShift, tint: .max, shape: 0, light: light)
+        }
+        let gpu = try SurfaceRenderFixture(materials: materials)
+        _ = await gpu.renderer.retain([point.column], revision: 1)
+        func packet(_ quads: [TerrainQuad]) -> TerrainPacket {
+            TerrainPacket(address: point.column, opaque: quads, translucent: [], minimumY: 8, maximumY: 9, sourceFingerprint: 0, approximateStates: [])
+        }
+        let camera = gpu.camera(point: point, face: 1)
+        _ = try await gpu.renderer.install([packet([pair[0]])], documentRevision: 0)
+        let bright = await gpu.pixels(camera: camera, reference: false)
+        _ = try await gpu.renderer.install([packet([pair[1]])], documentRevision: 0)
+        let dark = await gpu.pixels(camera: camera, reference: false)
+        XCTAssertGreaterThan(gpu.difference(bright, dark), 100)
+        for input in [pair, Array(pair.reversed())] {
+            let quads = QuadMerge.merge(input)
+            XCTAssertEqual(quads.map(\.light), [0x1010_1010, 0xf0f0_f0f0])
+            _ = try await gpu.renderer.install([packet(quads)], documentRevision: 0)
+            for path in [false, true] {
+                let pixels = await gpu.pixels(camera: camera, reference: path)
+                XCTAssertEqual(gpu.difference(pixels, bright), 0)
+            }
+        }
+        await gpu.renderer.finish()
+    }
+
+    private actor EntityPreviewCapture {
+        var geometry: PreviewGeometry?
+        func accept(_ geometry: PreviewGeometry?) { self.geometry = geometry }
+    }
+
+    func testCrossColumnPassengerWorldPreviewAndIsolateUseThePhysicalSavedLight() async throws {
+        let materials = try TestResources.java1211Materials()
+        for x in [16.25, -0.25] {
+            let fixture = try EntityLightFixture(passengerX: x, ownerLight: 0x20, neighborLight: 0xd0)
+            let column = try XCTUnwrap(fixture.columns[fixture.owner])
+            let root = try XCTUnwrap(fixture.entities.first)
+            let models = try XCTUnwrap(materials.objects)
+            let empty = TerrainPacket(
+                address: fixture.owner, opaque: [], translucent: [], minimumY: 14, maximumY: 18, sourceFingerprint: 0, approximateStates: [])
+            let packet = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, neighbors: fixture.columns)
+            var expected = packet
+            for (index, range) in packet.entityRanges.enumerated() {
+                for quad in range.quads { expected.objects[quad] = packet.objects[quad].lit(index == 0 ? 0x20 : 0xd0) }
+            }
+            let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/entity-light-" + UUID().uuidString)) {
+                fixture.columns[$0].map { DocumentSource(column: $0, digest: Data([1])) }
+            }
+            let capture = EntityPreviewCapture()
+            let editing = EditingSession(
+                document: document,
+                showPreview: { geometry in
+                    await capture.accept(geometry)
+                    return nil
+                }, changed: { _ in })
+            editing.exportMaterials = materials
+            await editing.previewWork.wait()
+            editing.replacePreview(.entity(EntityTransformPlan(before: root, after: root, label: "Inspect entity light")), accepting: nil)
+            await editing.previewWork.wait()
+            XCTAssertNil(editing.previewFailure)
+            let captured = await capture.geometry
+            let geometry = try XCTUnwrap(captured).destinationOnly()
+            XCTAssertTrue(geometry.vertices.allSatisfy { RenderPreviewHasLight(UInt32($0.position.w)) != 0 })
+            let gpu = try SurfaceRenderFixture(materials: materials)
+            let reference = try MetalRenderer(device: gpu.texture.device, materials: materials, openedAt: 0)
+            _ = await gpu.renderer.retain([fixture.owner], revision: 1)
+            _ = await reference.retain([fixture.owner], revision: 1)
+            _ = try await gpu.renderer.install([packet], documentRevision: 0)
+            _ = try await reference.install([expected], documentRevision: 0)
+            let preview = try await gpu.renderer.preparePreview(geometry)
+            let bounds = BlockSelection(.init(x: -1, y: 14, z: 7), .init(x: 17, y: 19, z: 9))
+            let isolation = try IsolationMesher.prepare(
+                in: bounds, entity: root, changes: Set(fixture.columns.keys), columns: fixture.columns, previous: fixture.columns,
+                materials: materials, faceLimit: 20000)
+            let isolated = try await gpu.renderer.prepareIsolation(isolation.packets)
+            let focus = SIMD3(x, 16.25, 8.25)
+            let eye = focus + SIMD3(0, 0.1, 5)
+            let camera = CameraSnapshot(position: eye, forward: simd_normalize(SIMD3<Float>(focus - eye)), aspect: 1, inputAt: nil, orthographicSpan: 3)
+            for path in [false, true] {
+                let oracle = await gpu.pixels(renderer: reference, camera: camera, reference: path)
+                let world = await gpu.pixels(camera: camera, reference: path)
+                let shown = await gpu.pixels(camera: camera, reference: path, preview: preview)
+                let isolate = await gpu.pixels(camera: camera, reference: path, isolation: bounds, isolated: isolated)
+                XCTAssertEqual(gpu.difference(world, oracle), 0)
+                XCTAssertEqual(gpu.difference(shown, oracle), 0)
+                XCTAssertEqual(gpu.difference(isolate, oracle), 0)
+            }
+            editing.retire()
+            await gpu.renderer.finish()
+            await reference.finish()
+        }
+    }
+
     nonisolated private static func replacingFluidShape(_ packets: [TerrainPacket], at point: BlockPosition, corners: [UInt32]) -> [TerrainPacket] {
         let shape = UInt32(RenderFluidShape) | corners.enumerated().reduce(UInt32(0)) { $0 | $1.element << ($1.offset * 7) }
         return packets.map { packet in
@@ -205,7 +378,7 @@ import simd
     }
     func pixels(
         renderer target: MetalRenderer? = nil, camera: CameraSnapshot, reference: Bool, preview: RenderPreview? = nil,
-        isolation: BlockSelection? = nil, isolated: IsolatedTerrain? = nil
+        isolation: BlockSelection? = nil, isolated: IsolatedTerrain? = nil, ambient: Bool = true
     ) async -> [UInt8] {
         let renderer = target ?? self.renderer
         var frame = DrawableFrame(texture: texture, camera: camera, preview: preview)
@@ -216,6 +389,7 @@ import simd
         frame.time = 0
         frame.effectTime = 0
         frame.view.savedLighting = true
+        frame.view.ambientOcclusion = ambient
         frame.view.dayTime = 6000
         frame.view.animatedTextures = false
         frame.view.clouds = false

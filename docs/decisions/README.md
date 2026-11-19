@@ -615,3 +615,4 @@
 | 0619 | [Принадлежность правки фактически показанному кадру](0619-edit-content-in-presented-frame-diagnostics.md) | диагностика и Release/offscreen проверены; live заблокирован экраном, полная энергия и давление памяти открыты. |
 | 0620 | [Непрерывная передача hover-превью в мазок](0620-continuous-brush-preview-handoff.md) | принято; 64 разных Debug/ASan-сценария и целевой Release-замер проверены. |
 | 0621 | [Native solid жидкости и единое окружение света Preview](0621-native-fluid-solidity-and-preview-light-context.md) | принято; LGM18-01/02 закрыты в проверенных сценариях — 43 native-случая, 72 различных Debug/ASan-сценария и ограниченный Release-замер. |
+| 0622 | [Физическая точка света и однозначные модели](0622-physical-saved-light-and-unambiguous-models.md) | принято; LGM18-03/04/05/06/07 закрыты — 105 Debug/ASan-сценариев, 12 native-эталонов и ограниченный Release-замер. |

@@ -15,7 +15,7 @@ package enum JavaBlockSupport {
         var profiles: [Int: [String: Rule]] = [:]
         for (key, rules) in decoded {
             guard let version = Int(key), !rules.isEmpty,
-                rules.values.allSatisfy({ (0...0xFF_FFFF_FFFF).contains($0.mask) && $0.variants.values.allSatisfy { (0...0xFF_FFFF_FFFF).contains($0) } })
+                rules.values.allSatisfy({ (0...0x1FFF_FFFF_FFFF).contains($0.mask) && $0.variants.values.allSatisfy { (0...0x1FFF_FFFF_FFFF).contains($0) } })
             else { throw WorldError.invalid("Verified block support data are invalid") }
             profiles[version] = rules
         }
@@ -45,6 +45,12 @@ package enum JavaBlockSupport {
 
     package static func isSolid(_ block: BlockState, dataVersion: Int) throws -> Bool { try mask(block, dataVersion: dataVersion) & (1 << 6) != 0 }
     package static func isLiquid(_ block: BlockState, dataVersion: Int) throws -> Bool { try mask(block, dataVersion: dataVersion) & (1 << 7) != 0 }
+
+    package static func renderProperties(_ block: BlockState, dataVersion: Int) throws -> (solid: Bool, luminance: UInt8) {
+        let value = try mask(block, dataVersion: dataVersion)
+        guard value & (1 << 44) != 0 else { throw WorldError.invalid("Verified luminance is unavailable for \(block.name)") }
+        return (value & (1 << 6) != 0, UInt8(value >> 40 & 15))
+    }
 
     package static func isOpaque(_ block: BlockState, dataVersion: Int) throws -> Bool {
         let mask = try mask(block, dataVersion: dataVersion)

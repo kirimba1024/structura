@@ -26,6 +26,23 @@ final class JavaBlockSupportTests: XCTestCase {
         }
     }
 
+    func testNativeLuminanceDependsOnTheCompleteStateAndSharesTheSupportProfile() throws {
+        for version in [3700, 3837, 3955] {
+            for (input, expected) in [
+                ("stone", 0), ("sea_lantern", 15), ("redstone_lamp[lit=false]", 0), ("redstone_lamp[lit=true]", 15),
+                ("redstone_torch[lit=false]", 0), ("redstone_torch[lit=true]", 7), ("light[level=3]", 3), ("light[level=12]", 12),
+            ] {
+                let state = try BlockCatalog.resolve(input)
+                let properties = try JavaBlockSupport.renderProperties(state, dataVersion: version)
+                XCTAssertEqual(Int(properties.luminance), expected, "\(version) \(input)")
+                XCTAssertEqual(properties.solid, try JavaBlockSupport.isSolid(state, dataVersion: version))
+            }
+        }
+        XCTAssertThrowsError(try JavaBlockSupport.renderProperties(BlockState(name: "example:stone", properties: [:]), dataVersion: 3955))
+        XCTAssertThrowsError(try JavaBlockSupport.renderProperties(BlockCatalog.resolve("light[level=16]"), dataVersion: 3955))
+        XCTAssertThrowsError(try JavaBlockSupport.renderProperties(BlockCatalog.resolve("stone"), dataVersion: 1))
+    }
+
     func testUnknownVersionsBlocksAndPropertiesCannotBecomeAnEmptySupport() throws {
         for state in [BlockState(name: "example:unknown", properties: [:]), BlockState(name: "minecraft:stone", properties: ["unexpected": "true"])] {
             XCTAssertThrowsError(try JavaBlockSupport.supports(state, face: .up, dataVersion: 3955))

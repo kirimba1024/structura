@@ -12,7 +12,8 @@ package struct ObjectMesher {
     package var materials: MaterialLibrary? = nil
 
     package func attach(
-        to source: TerrainPacket, column: ChunkColumn, cells: Set<BlockPosition>? = nil, animate: Bool = false, check: @Sendable () throws -> Void = {}
+        to source: TerrainPacket, column: ChunkColumn, neighbors: [ColumnAddress: ChunkColumn] = [:], cells: Set<BlockPosition>? = nil,
+        animate: Bool = false, check: @Sendable () throws -> Void = {}
     ) throws -> TerrainPacket {
         try check()
         var packet = source
@@ -44,7 +45,16 @@ package struct ObjectMesher {
                 throw WorldError.invalid("Object geometry exceeds the per-column budget")
             }
             let point = SIMD3(Int(floor(offset.x)), Int(floor(offset.y + (creatures ? 1 : 0))), Int(floor(offset.z)))
-            let light = lightOverride ?? column.savedLight(x: point.x, y: point.y, z: point.z)
+            let light: UInt8?
+            if let lightOverride {
+                light = lightOverride
+            } else if (0..<16).contains(point.x), (0..<16).contains(point.z) {
+                light = column.savedLight(x: point.x, y: point.y, z: point.z)
+            } else {
+                let address = column.address.offset(floorDiv(point.x, 16), floorDiv(point.z, 16))
+                light = neighbors[address]?.savedLight(x: point.x, y: point.y, z: point.z)
+            }
+            if light == nil, !part.isEmpty, column.sourceBytes > 0 { packet.issues.insert(TerrainPacket.missingSavedLightIssue) }
             quads.append(
                 contentsOf: part.map {
                     (creatures ? $0.translated(offset).creature() : $0.translated(offset).block(at: SIMD3(Int(offset.x), Int(offset.y), Int(offset.z)))).lit(

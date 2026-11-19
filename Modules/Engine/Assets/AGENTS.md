@@ -18,3 +18,4 @@ WikiLibrary читает типизированные статьи Bundle вне
 Подробности и открытые находки: [долг](../../../docs/debt.md).
 
 RenderBlock хранит native solid для жидкости отдельно от occlusion, включая блоки без обычного terrain-меша; RenderBlockCache переиспользует готовое значение. Неподтверждённый sample отмечает потребляющий TerrainPacket, исходные данные сохраняются.
+Тот же lookup JavaBlockSupport готовит luminance; ambientocclusion наследуется по model parent. Координаты света частичных осевых граней готовятся из геометрии, без зависимости от UV. Пересекающиеся variants дают approximate-результат с явной причиной; weighted choices и multipart сохраняются.

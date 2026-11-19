@@ -24,6 +24,7 @@ JavaBlockRegistry.Schema валидирует новые свойства для
 те же определения используются в JavaTranslation.upgrade, включая waterlogged.
 Неизменные чужие свойства сохраняются, неполные старые схемы не считаются строгими.
 JavaBlockEntityDefaults владеет точными versioned NBT defaults из локальных клиентов; BlockFill создаёт их до Preview/Apply, Paste сохраняет явные данные.
+JavaBlockSupport хранит native luminance в той же versioned маске, что solid и опоры; renderProperties возвращает два свойства одним lookup. Неподтверждённое состояние не становится нулевым источником.
 JavaHorizontalConnections хранит native-маски заборов/панелей/решёток/стен по версии и форме опоры; стены учитывают верхний блок и стойку. Неизвестный или зависимый от контекста результат даёт явный отказ.
 JavaStairConnections задаёт native inner/outer углы по facing/half и нужным соседям, сохраняя остальные свойства; неизвестный тип опоры даёт отказ.
 JavaCircuitConnections/JavaRailConnections задают native side/up/none, концы/кривые/подъёмы и развилки по сохранённому сигналу для 3700/3837/3955; power/powered сохраняются, неизвестный контекст даёт отказ.

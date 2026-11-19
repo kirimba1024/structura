@@ -49,19 +49,21 @@ package enum TerrainLighting {
     }
 
     package static func packed(
-        face: Int, center: Int, light: [UInt16], halo: [UInt32], solid: [Bool], boundary: Bool = true, corners: SIMD4<UInt8> = SIMD4(0, 1, 2, 3)
+        face: Int, center: Int, light: [UInt16], halo: [UInt32], solid: [Bool], boundary: Bool = true,
+        corners: SIMD4<UInt8> = SIMD4(0, 1, 2, 3), coordinates: [SIMD2<Float>]? = nil, smooth: Bool = true
     ) -> UInt32? {
         guard !light.isEmpty else { return nil }
         let outside = face < 6 && boundary ? center + normals[face] : center
         var base = light[outside]
         guard base & 256 != 0 else { return nil }
+        guard smooth else { return RenderUniformCornerLight(UInt32(base)) }
         if light[center] & 256 != 0 {
             base = 256 | max(base >> 4 & 15, light[center] >> 4 & 15) << 4 | max(base & 15, light[center] & 15)
         }
-        guard face < 6, boundary else { return RenderUniformCornerLight(UInt32(base)) }
+        guard face < 6, boundary || coordinates != nil else { return RenderUniformCornerLight(UInt32(base)) }
         var result: UInt32 = 0
         for corner in 0..<4 {
-            let offsets = samples[face][Int(corners[corner])]
+            let offsets = samples[face][coordinates == nil ? Int(corners[corner]) : corner]
             let a = outside + offsets.x
             let b = outside + offsets.y
             let c = outside + offsets.z
@@ -75,7 +77,21 @@ package enum TerrainLighting {
             let block = ((base & 15) + (first & 15) + (second & 15) + (diagonal & 15) + count / 2) / count
             result |= RenderPackCornerLight(UInt32(sky << 4 | block), UInt32(corner))
         }
-        return result
+        guard let coordinates else { return result }
+        var interpolated: UInt32 = 0
+        for corner in 0..<4 {
+            let point = coordinates[corner]
+            let weights = SIMD4((1 - point.x) * (1 - point.y), point.x * (1 - point.y), point.x * point.y, (1 - point.x) * point.y)
+            var sky: Float = 0
+            var block: Float = 0
+            for sample in 0..<4 {
+                let value = result >> (sample * 8)
+                sky += Float(value >> 4 & 15) * weights[sample]
+                block += Float(value & 15) * weights[sample]
+            }
+            interpolated |= RenderPackCornerLight(UInt32(sky.rounded()) << 4 | UInt32(block.rounded()), UInt32(corner))
+        }
+        return interpolated
     }
 
     package static func uniform(_ value: UInt32) -> Bool { value == RenderUniformCornerLight(value) }

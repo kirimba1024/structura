@@ -39,20 +39,22 @@ package struct FaceMask: Sendable, Equatable {
 }
 
 package struct ModelFace: Sendable {
-    package let shape: UInt32
-    package let texture: UInt16
-    package let direction: Int
-    package let cull: Int?
     package let coverage: FaceMask
+    package let direction: Int
+    package let lightCoordinates: [SIMD2<Float>]?
+    package let cull: Int?
+    package let shape: UInt32
+    package var ambientCorners = SIMD4<UInt8>(0, 1, 2, 3)
+    package let texture: UInt16
     package let tinted: Bool
     package var doubleSided = false
     package var translucent = false
     package var forceTranslucent = false
     package var overlay = false
-    package var ambientCorners = SIMD4<UInt8>(0, 1, 2, 3)
     package init(
         shape: UInt32, texture: UInt16, direction: Int, cull: Int?, coverage: FaceMask, tinted: Bool, doubleSided: Bool = false, translucent: Bool = false,
-        overlay: Bool = false, ambientCorners: SIMD4<UInt8> = SIMD4<UInt8>(0, 1, 2, 3), forceTranslucent: Bool? = nil
+        overlay: Bool = false, ambientCorners: SIMD4<UInt8> = SIMD4<UInt8>(0, 1, 2, 3), forceTranslucent: Bool? = nil,
+        lightCoordinates: [SIMD2<Float>]? = nil
     ) {
         self.shape = shape
         self.texture = texture
@@ -65,6 +67,7 @@ package struct ModelFace: Sendable {
         self.forceTranslucent = forceTranslucent ?? translucent
         self.overlay = overlay
         self.ambientCorners = ambientCorners
+        self.lightCoordinates = lightCoordinates
     }
 }
 
@@ -75,13 +78,20 @@ package struct BakedModel: Sendable {
     package let missing: Bool
     package let contained: Bool
     package let nativeOcclusion: [FaceMask]?
-    package init(faces: [ModelFace], boundary: [FaceMask], occlusion: [FaceMask], missing: Bool, contained: Bool, nativeOcclusion: [FaceMask]? = nil) {
+    package let ambientOcclusion: Bool
+    package let approximateLighting: Bool
+    package init(
+        faces: [ModelFace], boundary: [FaceMask], occlusion: [FaceMask], missing: Bool, contained: Bool, nativeOcclusion: [FaceMask]? = nil,
+        ambientOcclusion: Bool = true, approximateLighting: Bool = false
+    ) {
         self.faces = faces
         self.boundary = boundary
         self.occlusion = occlusion
         self.missing = missing
         self.contained = contained
         self.nativeOcclusion = nativeOcclusion
+        self.ambientOcclusion = ambientOcclusion
+        self.approximateLighting = approximateLighting
     }
 }
 
@@ -142,10 +152,14 @@ package struct BlockModels: Sendable {
     package let fingerprint: Data
 
     package func groups(for state: BlockState) -> [ModelGroup]? {
-        guard let entries = rules[state.name] else { return nil }
+        resolution(for: state).groups
+    }
+
+    package func resolution(for state: BlockState) -> (groups: [ModelGroup]?, ambiguous: Bool) {
+        guard let entries = rules[state.name] else { return (nil, false) }
         let matches = entries.filter { $0.condition.matches(state.properties) }.map(\.group)
-        if multipart.contains(state.name) { return matches }
-        return matches.first.map { [$0] }
+        if multipart.contains(state.name) { return (matches, false) }
+        return (matches.count == 1 ? matches : nil, matches.count > 1)
     }
     package init(rules: [String: [ModelRule]], multipart: Set<String>, quads: [ModelQuad], fingerprint: Data) {
         self.rules = rules
@@ -170,6 +184,8 @@ package struct RenderBlock: Sendable {
     package let surface: BlockSurface
     package let joinDirections: UInt8
     package private(set) var fluidSolid: Bool?
+    package private(set) var luminance: UInt8?
+    package private(set) var ambiguousModel = false
     package var isAir: Bool { groups.isEmpty && fallback == nil }
 
     package static let air = RenderBlock(
@@ -179,13 +195,16 @@ package struct RenderBlock: Sendable {
     package init(state: BlockState, materials: MaterialLibrary) {
         let display = LegacyBlockContext.displayState(state)
         let state = display ?? state
-        let fluidSolid: Bool? = state.isAir ? false : materials.surfaceRules?.fluidSolid(state)
+        let properties = state.isAir ? (solid: false, luminance: UInt8(0)) : materials.surfaceRules?.renderProperties(state)
+        let fluidSolid = properties?.solid
         if state.isAir || state.isOmitted || (materials.objects?.block(state) != nil && state.name != "minecraft:bell") {
             self = .air
             self.fluidSolid = fluidSolid
+            self.luminance = properties?.luminance
             return
         }
-        let modelGroups = materials.models?.groups(for: state)
+        let resolution = materials.models?.resolution(for: state)
+        let modelGroups = resolution?.groups
         let emptyPlant =
             state.name == "minecraft:pitcher_crop" && state.properties["half"] == "upper" && ["0", "1", "2"].contains(state.properties["age"] ?? "")
         if !["minecraft:water", "minecraft:bubble_column", "minecraft:lava"].contains(state.name), let modelGroups,
@@ -193,9 +212,12 @@ package struct RenderBlock: Sendable {
         {
             self = .air
             self.fluidSolid = fluidSolid
+            self.luminance = properties?.luminance
             return
         }
         self.fluidSolid = fluidSolid
+        self.luminance = properties?.luminance
+        self.ambiguousModel = resolution?.ambiguous ?? false
         let material = materials.material(state)
         let rule = materials.surfaceRules?.rules[state.name]
         surfaceRule = rule
@@ -259,6 +281,7 @@ package struct RenderBlock: Sendable {
         self.surface = .legacy(kind)
         self.joinDirections = 0
         self.fluidSolid = false
+        self.luminance = 0
         self.groups = groups
         self.occlusion = occlusion
         self.boundary = boundary

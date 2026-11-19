@@ -28,6 +28,8 @@ package struct TerrainPacket: Sendable {
         + "These blocks use editor lighting; Structura never calculates light."
     package static let unverifiedFluidSolidityIssue =
         "Fluid heights use approximate block solidity because native state properties are unavailable for these resources."
+    package static let unverifiedLightingIssue =
+        "Some block models use approximate lighting because native state properties or axis-aligned geometry are unavailable."
     package let address: ColumnAddress
     package let opaque: [TerrainQuad]
     package let translucent: [TerrainQuad]
@@ -115,6 +117,8 @@ package enum TerrainMesher {
         var overlays: [TerrainQuad] = []
         var approximations = Set<String>()
         var usesApproximateFluidSolidity = false
+        var usesApproximateLighting = false
+        var ambiguousModels = Set<String>()
         opaque.reserveCapacity(16384)
         var joins: [UInt32] = [0]
         var fluids: [String: UInt32] = [:]
@@ -150,6 +154,7 @@ package enum TerrainMesher {
                         }
                     }
                     if input.address == column.address && blocks[Int(id)].approximate { approximations.insert(state.name) }
+                    if input.address == column.address && blocks[Int(id)].ambiguousModel { ambiguousModels.insert(state.identifier) }
                     return id
                 }
             }
@@ -250,9 +255,13 @@ package enum TerrainMesher {
                         return value
                     }
                     let position = RenderPackPosition(UInt32(x), Int32(y), UInt32(z))
-                    func light(_ face: Int, boundary: Bool = true, corners: SIMD4<UInt8> = SIMD4(0, 1, 2, 3)) -> UInt32? {
+                    func light(
+                        _ face: Int, boundary: Bool = true, corners: SIMD4<UInt8> = SIMD4(0, 1, 2, 3),
+                        coordinates: [SIMD2<Float>]? = nil, smooth: Bool = true
+                    ) -> UInt32? {
                         TerrainLighting.packed(
-                            face: face, center: center, light: savedLight, halo: surfaceHalo, solid: occludes, boundary: boundary, corners: corners)
+                            face: face, center: center, light: savedLight, halo: surfaceHalo, solid: occludes, boundary: boundary, corners: corners,
+                            coordinates: coordinates, smooth: smooth)
                     }
                     func hidden(_ face: Int, _ coverage: FaceMask) -> Bool {
                         let otherID = halo[center + offsets[face]]
@@ -310,9 +319,10 @@ package enum TerrainMesher {
                         if pure { continue }
                     }
                     func ambient(_ face: Int, corners: SIMD4<UInt8> = SIMD4(0, 1, 2, 3)) -> UInt32 {
-                        block.kind != .translucent
+                        block.kind != .translucent && (block.luminance ?? 0) == 0
                             ? AmbientOcclusion.packed(face: face, center: center, halo: surfaceHalo, solid: occludes, corners: corners) : 0
                     }
+                    if block.luminance == nil { usesApproximateLighting = true }
                     if let material = block.fallback {
                         if material.isCross {
                             for face in 6...7 {
@@ -335,7 +345,7 @@ package enum TerrainMesher {
                                 surface: UInt32(material.faces[face]) | UInt32(face) << RenderTerrainFaceShift | block.surface.rawValue
                                     << RenderTerrainKindShift | ambient(face),
                                 tint: material.faces[face] == grassLayer || blockStates[Int(id)].name != "minecraft:grass_block"
-                                    ? tinted(tint, kind: tintKinds[Int(id)]) : tint, shape: shape, light: light(face))
+                                    ? tinted(tint, kind: tintKinds[Int(id)]) : tint, shape: shape, light: light(face, smooth: (block.luminance ?? 0) == 0))
                             if block.kind == .translucent {
                                 translucent.append(quad)
                             } else {
@@ -347,16 +357,21 @@ package enum TerrainMesher {
                         let seed = seed(x: column.address.x * ChunkLayout.side + x, y: y, z: column.address.z * ChunkLayout.side + z)
                         for (part, group) in block.groups.enumerated() {
                             let model = group.choose(seed &+ UInt64(part) &* 0x9e37_79b9_7f4a_7c15)
+                            let smooth = model.ambientOcclusion && (block.luminance ?? 0) == 0
+                            if model.approximateLighting { usesApproximateLighting = true }
                             for face in model.faces {
                                 if let side = face.cull, hidden(side, face.coverage) { continue }
-                                let lighting = face.coverage == .full && occludes[Int(id)] ? ambient(face.direction, corners: face.ambientCorners) : 0
+                                let lighting =
+                                    smooth && face.coverage == .full && occludes[Int(id)] ? ambient(face.direction, corners: face.ambientCorners) : 0
                                 let surface = block.surface(for: face)
                                 let quad = TerrainQuad(
                                     position: position,
                                     surface: UInt32(face.texture) | UInt32(face.direction) << RenderTerrainFaceShift | surface.rawValue
                                         << RenderTerrainKindShift | lighting,
                                     tint: face.tinted ? tinted(block.tint, kind: tintKinds[Int(id)]) : 0xffff_ffff, shape: face.shape,
-                                    light: light(face.direction, boundary: face.cull != nil, corners: face.ambientCorners))
+                                    light: light(
+                                        face.direction, boundary: face.cull != nil, corners: face.ambientCorners,
+                                        coordinates: face.lightCoordinates, smooth: smooth))
                                 if face.overlay {
                                     overlays.append(quad)
                                 } else if surface.material.alpha == .blend {
@@ -400,6 +415,10 @@ package enum TerrainMesher {
         packet.weather = try WeatherColumns.build(column, materials: materials, check: check)
         packet.issues.formUnion(column.lightIssues ?? [])
         if usesApproximateFluidSolidity { packet.issues.insert(TerrainPacket.unverifiedFluidSolidityIssue) }
+        if usesApproximateLighting { packet.issues.insert(TerrainPacket.unverifiedLightingIssue) }
+        for state in ambiguousModels {
+            packet.issues.insert("Ambiguous block model for \(state). Showing approximate geometry; the original data and resources are preserved.")
+        }
         if column.sourceBytes > 0
             && (column.light == nil || [mergedOpaque, mergedTranslucent, mergedOverlays].contains(where: { $0.contains { $0.savedLight == nil } }))
         {

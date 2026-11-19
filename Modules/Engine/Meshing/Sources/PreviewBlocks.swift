@@ -82,7 +82,8 @@ package enum PreviewBlocks {
                 var packet = try TerrainMesher.build(
                     column, neighbors: neighbors, materials: materials, cells: selected, surfaceContext: repairing ? columns : nil, check: check)
                 if let objects = materials.objects {
-                    packet = try ObjectMesher(library: objects, materials: materials).attach(to: packet, column: column, cells: selected, check: check)
+                    packet = try ObjectMesher(library: objects, materials: materials).attach(
+                        to: packet, column: column, neighbors: neighbors, cells: selected, check: check)
                 }
                 let offset = SIMD3<Float>(Float(address.x * 16 - origin.x), Float(-origin.y), Float(address.z * 16 - origin.z))
                 func owner(_ packed: UInt32) -> BlockPosition {

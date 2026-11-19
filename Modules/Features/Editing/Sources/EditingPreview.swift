@@ -86,13 +86,16 @@ extension EditingSession {
                     return
                 }
                 if case .entityGroup(let plan) = proposal {
-                    let edit = try await document.prepareEdit(edits, label: proposal.label).edit
+                    let context = try await previewPool.run { try EntityPreview.lightColumns(for: plan.after?.entities ?? plan.before.entities) }
+                    let prepared = try await document.prepareEdit(edits, label: proposal.label, context: context)
+                    let edit = prepared.edit
                     guard await document.matches(edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
                     preparedCommand = edit
                     var geometry: PreviewGeometry?
                     if let materials {
                         geometry = try await previewPool.runCancellable { check in
-                            try EntityPreview.group(before: plan.before.entities, after: plan.after?.entities ?? [], materials: materials, check: check)
+                            try EntityPreview.group(
+                                before: plan.before.entities, after: plan.after?.entities ?? [], materials: materials, columns: prepared.after, check: check)
                         }
                     }
                     guard await document.matches(edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
@@ -104,7 +107,9 @@ extension EditingSession {
                     return
                 }
                 if case .entity(let plan) = proposal {
-                    let edit = try await document.prepareEdit(edits, label: proposal.label).edit
+                    let context = try await previewPool.run { try EntityPreview.lightColumns(for: [plan.after]) }
+                    let preparation = try await document.prepareEdit(edits, label: proposal.label, context: context)
+                    let edit = preparation.edit
                     guard await document.matches(edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
                     preparedCommand = edit
                     guard let materials else {
@@ -121,7 +126,8 @@ extension EditingSession {
                         bed = try await document.column(position.column).flatMap { LivingRootPose.bed(at: position, in: $0) }
                     }
                     let prepared = try await previewPool.runCancellable { [bed] check in
-                        try EntityPreview.build(before: plan.before, after: plan.after, materials: materials, bed: bed, check: check)
+                        try EntityPreview.build(
+                            before: plan.before, after: plan.after, materials: materials, bed: bed, columns: preparation.after, check: check)
                     }
                     guard await document.matches(edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
                     let render = try await show(prepared.geometry)
