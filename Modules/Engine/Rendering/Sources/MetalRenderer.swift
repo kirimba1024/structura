@@ -1649,7 +1649,7 @@ package actor MetalRenderer: TerrainDestination {
             let objects = blend.source != .terrain
             encoder.setDepthStencilState(blendDepthRead)
             encoder.setDepthBias(0, slopeScale: 0, clamp: 0)
-            encoder.setCullMode(objects ? .none : .back)
+            encoder.setCullMode(.none)
             encoder.setFragmentTexture(objects ? objectTexture : texture, index: 0)
             encoder.setFragmentTexture(texture, index: 1)
             let buffer: any MTLBuffer

@@ -26,6 +26,8 @@ package struct TerrainPacket: Sendable {
     package static let missingSavedLightIssue =
         "Saved lighting is unavailable or invalidated in some chunks. "
         + "These blocks use editor lighting; Structura never calculates light."
+    package static let unverifiedFluidSolidityIssue =
+        "Fluid heights use approximate block solidity because native state properties are unavailable for these resources."
     package let address: ColumnAddress
     package let opaque: [TerrainQuad]
     package let translucent: [TerrainQuad]
@@ -112,6 +114,7 @@ package enum TerrainMesher {
         var translucent: [TerrainQuad] = []
         var overlays: [TerrainQuad] = []
         var approximations = Set<String>()
+        var usesApproximateFluidSolidity = false
         opaque.reserveCapacity(16384)
         var joins: [UInt32] = [0]
         var fluids: [String: UInt32] = [:]
@@ -248,7 +251,8 @@ package enum TerrainMesher {
                     }
                     let position = RenderPackPosition(UInt32(x), Int32(y), UInt32(z))
                     func light(_ face: Int, boundary: Bool = true, corners: SIMD4<UInt8> = SIMD4(0, 1, 2, 3)) -> UInt32? {
-                        TerrainLighting.packed(face: face, center: center, light: savedLight, halo: halo, solid: occludes, boundary: boundary, corners: corners)
+                        TerrainLighting.packed(
+                            face: face, center: center, light: savedLight, halo: surfaceHalo, solid: occludes, boundary: boundary, corners: corners)
                     }
                     func hidden(_ face: Int, _ coverage: FaceMask) -> Bool {
                         let otherID = halo[center + offsets[face]]
@@ -283,7 +287,11 @@ package enum TerrainMesher {
                         }
                         if faces != 0 {
                             let material = fluidMaterials[fluid - 1]!
-                            let shape = FluidSurface.shape(at: center, kind: fluid, halo: halo, kinds: fluidKinds, heights: fluidHeights, solid: occludes)
+                            let shape = FluidSurface.shape(at: center, kind: fluid, halo: surfaceHalo, kinds: fluidKinds, heights: fluidHeights) { sampleID in
+                                if let solid = blocks[sampleID].fluidSolid { return solid }
+                                usesApproximateFluidSolidity = true
+                                return occludes[sampleID]
+                            }
                             let tint = tinted(material.tint, kind: fluidTintKinds[fluid - 1])
                             for face in 0..<6 where faces & (1 << face) != 0 {
                                 if face == 3, blocks[Int(halo[center + SectionHalo.layer])].occlusion[2] == .full,
@@ -391,6 +399,7 @@ package enum TerrainMesher {
         packet.overlays = mergedOverlays
         packet.weather = try WeatherColumns.build(column, materials: materials, check: check)
         packet.issues.formUnion(column.lightIssues ?? [])
+        if usesApproximateFluidSolidity { packet.issues.insert(TerrainPacket.unverifiedFluidSolidityIssue) }
         if column.sourceBytes > 0
             && (column.light == nil || [mergedOpaque, mergedTranslucent, mergedOverlays].contains(where: { $0.contains { $0.savedLight == nil } }))
         {

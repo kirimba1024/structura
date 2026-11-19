@@ -169,6 +169,7 @@ package struct RenderBlock: Sendable {
     package let surfaceRule: BlockRenderRule?
     package let surface: BlockSurface
     package let joinDirections: UInt8
+    package private(set) var fluidSolid: Bool?
     package var isAir: Bool { groups.isEmpty && fallback == nil }
 
     package static let air = RenderBlock(
@@ -178,8 +179,10 @@ package struct RenderBlock: Sendable {
     package init(state: BlockState, materials: MaterialLibrary) {
         let display = LegacyBlockContext.displayState(state)
         let state = display ?? state
+        let fluidSolid: Bool? = state.isAir ? false : materials.surfaceRules?.fluidSolid(state)
         if state.isAir || state.isOmitted || (materials.objects?.block(state) != nil && state.name != "minecraft:bell") {
             self = .air
+            self.fluidSolid = fluidSolid
             return
         }
         let modelGroups = materials.models?.groups(for: state)
@@ -189,8 +192,10 @@ package struct RenderBlock: Sendable {
             modelGroups.allSatisfy({ $0.choices.allSatisfy { $0.model.faces.isEmpty && (!$0.model.missing || emptyPlant) } })
         {
             self = .air
+            self.fluidSolid = fluidSolid
             return
         }
+        self.fluidSolid = fluidSolid
         let material = materials.material(state)
         let rule = materials.surfaceRules?.rules[state.name]
         surfaceRule = rule
@@ -253,6 +258,7 @@ package struct RenderBlock: Sendable {
         self.surfaceRule = nil
         self.surface = .legacy(kind)
         self.joinDirections = 0
+        self.fluidSolid = false
         self.groups = groups
         self.occlusion = occlusion
         self.boundary = boundary

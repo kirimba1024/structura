@@ -59,7 +59,7 @@ final class MeshingWorkTests: XCTestCase {
         XCTAssertFalse(selected.translucent.isEmpty)
         let merged = TerrainMesher.build(source, neighbors: neighbors, materials: materials, cells: cells)
         XCTAssertEqual(values(merged.opaque), values(QuadMerge.merge(selected.opaque)))
-        XCTAssertEqual(values(merged.translucent), values(QuadMerge.merge(selected.translucent)))
+        XCTAssertEqual(values(merged.translucent), values(selected.translucent))
     }
 
     func testSelectionInAnotherColumnOrMissingSectionProducesNoGeometry() {

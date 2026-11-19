@@ -897,10 +897,12 @@ fragment float4 previewFragment(PreviewFragment in [[stage_in]], bool frontFacin
     }
     float4 color;
     bool portal = false;
+    bool unlit = false;
     if (in.layer < 0) {
         color = objects.sample(pixelSampler, in.uv);
     } else {
         uint4 frames = animation[in.layer];
+        unlit = frames.w != 0;
         portal = frames.w == RenderPortalTexture || frames.w == RenderGatewayTexture;
         bool mipmapped = (in.surfaceFlags & RenderSurfaceMipmap) != 0;
         color = portal      ? portalColor(in.position.xy, camera, frames, portalSky, portalSurface)
@@ -915,7 +917,7 @@ fragment float4 previewFragment(PreviewFragment in [[stage_in]], bool frontFacin
     if (color.a < RenderSurfaceAlphaCutoff(in.surfaceFlags)) {
         discard_fragment();
     }
-    if (!portal) {
+    if (!unlit) {
         color.rgb *= in.color.rgb;
     }
     color.a = RenderSurfaceOpacity(color.a, in.surfaceFlags);

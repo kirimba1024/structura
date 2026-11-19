@@ -1,5 +1,7 @@
 import CryptoKit
+import Formats
 import Foundation
+import Minecraft
 import WorldModel
 
 package struct BlockRenderRule: Sendable {
@@ -59,6 +61,11 @@ package struct BlockRenderRules: Sendable {
     package let version: String
     package let rules: [String: BlockRenderRule]
     package let fingerprint: Data
+
+    package func fluidSolid(_ state: BlockState) -> Bool? {
+        guard version == "1.21.1" else { return nil }
+        return try? JavaBlockSupport.isSolid(state, dataVersion: MinecraftTarget.dataVersion)
+    }
 
     package func unsupportedModels(_ ids: some Sequence<String>) -> [String] {
         let entityModels: Set<String> = ["minecraft:item_frame", "minecraft:glow_item_frame"]

@@ -14,7 +14,7 @@
 Необходимую защиту добавлять вместе с исправлением. Новые возможности — по выбору пользователя; [IDEA06-01…20](proposals/2026-11-06-deferred-ideas.md) отложены, реализация не выбрана.
 Поручение 09.11: проходить открытую очередь без задач, требующих модов и их ресурсов.
 
-## Очередь — уточнено 14.11
+## Очередь — уточнено 19.11
 
 Сначала открытые отказы данных и ввода из [замечаний живого редактора 10.11](research/2026-11-10-live-editor-fixes.md); остальные UI-замечания входят в связанные этапы UX11.
 Приняты [объёмы Isolate](decisions/0576-independent-isolate-volume-publication.md) и [этапы кадра K5](decisions/0577-named-scene-preparation-and-submission.md); живой клик не проверен.
@@ -22,7 +22,7 @@
 
 **UX11 — в работе:** [упрощение инструментов и меню](research/2026-11-11-editor-simplification.md): независимость настроек и границы задач → понятное размещение окон и устойчивые контролы → Replace без формул → кисти и привычки Minecraft → инвентарь/данные → поиск и остальные контексты.
 Вариант: [лёгкое управление у 3D](research/2026-11-11-editor-simplification.md#рекомендуемое-устройство-рабочего-места), компактная форма текущей задачи и действия у объекта.
-[Terrain](decisions/0600-natural-terrain-and-stable-editing-controls.md); [объём кисти](decisions/0601-volumetric-brush-stroke-outlines.md); [seed](decisions/0602-generation-freshness-follows-effective-inputs.md); [Move](decisions/0603-one-duplicate-cycle-and-owned-transfer-contents.md); [старт](decisions/0609-home-toolbar-and-paint-default.md); [History](decisions/0610-history-records-document-changes.md); [Extend](decisions/0615-simple-materials-and-complete-selection-actions.md); [Isolate](decisions/0616-lightweight-selection-copy-to-isolate.md); [Wiki](decisions/0611-resource-centered-wiki-and-single-reference-shell.md); [Info](decisions/0612-selection-information-is-world-instance-data.md); [Data](decisions/0613-one-selection-scope-for-entity-editing.md). [имя](decisions/0617-passive-selection-and-head-anchored-names.md). [Paint](decisions/0620-continuous-brush-preview-handoff.md). VISUAL14, свет Erase, hover и живые диалоги открыты.
+Принятые этапы UX11 — [решения 0600–0620](decisions/README.md). VISUAL14, свет Erase, hover и живые диалоги открыты.
 В [0553](decisions/0553-persistent-replacement-and-structured-block-input.md) принят Paint/Replace/Paste; [0561](decisions/0561-selection-inventory-menus-and-brush-width.md) — Select/Inventory, меню, кисти и Search. [0565](decisions/0565-catalog-keyboard-and-selection-context.md) — клавиатура и адресат каталога; [0583](decisions/0583-native-text-and-composition-keep-keyboard-input.md) — native-ввод; [0587](decisions/0587-escape-closes-context-before-preview.md) — уровни Escape; [0566](decisions/0566-classic-controls-in-the-3d-workspace.md) — классические контролы. В [0562](decisions/0562-operation-forms-and-stable-context-actions.md) внесены формы операций; два широких ASan-теста компоновки открыты. Незакрытые требования — в связанных карточках. [Требования](decisions/0548-predictable-tool-panels-and-simple-input.md).
 
 1. **CLEAN03 — в работе:** [очистка и надёжность](research/2026-11-03-claude-cleanup-and-strength.md),
@@ -30,6 +30,7 @@
    Каталоги — [0534–0536](debt.md#queue-maintenance); [проверки точки ST4](decisions/0584-optional-world-point-to-cell-conversion.md) и [K3](decisions/0579-checked-region-geometry.md) закрыты. Далее — конкретные отказы и измеренные структурные улучшения; горячий код — по отдельному замеру.
    [ST3: native UI](decisions/0586-native-input-waits-for-layout-and-history.md): три паузы заменены ожиданием готовности; остальные загрузки открыты.
    [Стержень 06.11](proposals/2026-11-06-core-strengthening.md): далее — конкретные разрывы двух равноправных маршрутов.
+   **LGM18 — приоритет пользователя:** [01/02 закрыты](decisions/0621-native-fluid-solidity-and-preview-light-context.md); 03/05/06, затем 04/07 открыты.
 2. **Запись и игровая семантика — остатки:** непокрытые случаи роста и версии вне 1.21.1. [0589](decisions/0589-native-bone-meal-through-saved-plants.md)/[0590](decisions/0590-native-bone-meal-plant-and-tree-families.md): 54 случая bone meal через диспенсеры; применение игроком, остальные варианты и кораллы открыты. [0585](decisions/0585-native-trees-and-ecosystem-growth.md): 20 случаев деревьев/распространения/созревания; [0582](decisions/0582-column-fruit-growth-and-explicit-limits.md): 10 случаев роста и пять остановленных состояний. Снятие опор 19 видов и рост восьми культур в темноте проверены после Undo/Redo и Save/reopen — [11.11](../measurements/reliability-semantics-maps-final-2026-11-11.json). Пары, культуры и жидкости — [0530](decisions/0530-paired-plant-supports-and-native-growth.md), [границы](debt.md#owner-work).
 3. **Качество:** [кандидаты читаемости](debt.md#queue-readability), [оставшаяся уборка](debt.md#queue-maintenance).
    Сохранять пересечения внутри одного блока; Claude-1 требует отдельного продуктового решения.

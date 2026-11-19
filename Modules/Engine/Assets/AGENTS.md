@@ -16,3 +16,5 @@ WikiLibrary читает типизированные статьи Bundle вне
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Assets`; тесты — `./dev test Assets`.
 Подробности и открытые находки: [долг](../../../docs/debt.md).
+
+RenderBlock хранит native solid для жидкости отдельно от occlusion, включая блоки без обычного terrain-меша; RenderBlockCache переиспользует готовое значение. Неподтверждённый sample отмечает потребляющий TerrainPacket, исходные данные сохраняются.

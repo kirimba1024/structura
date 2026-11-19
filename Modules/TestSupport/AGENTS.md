@@ -6,3 +6,5 @@ EntityRegionMoveFixture и FileInstallFault — UUID/пассажиры межд
 Перед изменением: [контракт](../../docs/product/README.md), [проверки](../../docs/dev.md).
 Из корня: `./dev map TestSupport`; тесты — `./dev test all`.
 Подробности и открытые находки: [долг](../../docs/debt.md).
+
+MeshColumnsFixture создаёт небольшие общие in-memory колонки с заданными saved-light samples; замена блоков переиспользует свет. NativeFluidOracle читает один сохранённый expected из установленного клиента; tests не генерируют его.

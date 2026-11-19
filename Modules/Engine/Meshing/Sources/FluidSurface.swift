@@ -15,10 +15,10 @@ package enum FluidSurface {
         let first = shape & RenderFluidCornerMask
         return (1..<4).allSatisfy({ shape >> ($0 * Int(RenderFluidCornerBits)) & RenderFluidCornerMask == first }) ? first : nil
     }
-    package static func shape(at center: Int, kind: Int, halo: [UInt32], kinds: [Int], heights: [Float], solid: [Bool]) -> UInt32 {
+    package static func shape(at center: Int, kind: Int, halo: [UInt32], kinds: [Int], heights: [Float], solid: (Int) -> Bool) -> UInt32 {
         func height(_ index: Int) -> Float {
             let id = Int(halo[index])
-            if kinds[id] != kind { return solid[id] ? -1 : 0 }
+            if kinds[id] != kind { return solid(id) ? -1 : 0 }
             if kinds[Int(halo[index + SectionHalo.layer])] == kind { return 1 }
             return heights[id]
         }

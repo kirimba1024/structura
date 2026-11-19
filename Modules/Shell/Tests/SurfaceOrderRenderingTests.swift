@@ -32,6 +32,42 @@ import simd
         await renderer.finish()
     }
 
+    func testLegacyWaterBackfacesMatchPreviewWhileNativeBlendStillCulls() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let materials = library()
+        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+        let target = try target(device)
+        let empty = try await renderer.prepareIsolation([])
+        for surface in [BlockSurface.legacyTranslucent, .translucent] {
+            let q = quad(texture: 0, z: 0, surface: surface)
+            let terrain = try await renderer.prepareIsolation([packet(opaque: [], blend: [q])])
+            let face = try SurfaceMesh.unpack(q, offset: .zero, models: [])
+            let selection = try SelectionModel.build(.init(faces: [face], limitations: []), materials: materials)
+            let ready = try await renderer.preparePreview(.init(vertices: selection.translucent, origin: .zero, changedCells: 1))
+            let preview = try XCTUnwrap(ready)
+            for back in [false, true] {
+                for reference in [false, true] {
+                    var scene = frame(target, terrain: empty, eye: .init(0.5, 0.5, back ? 2 : -2), center: .init(0.5, 0.5, 0), span: 2)
+                    scene.referenceTerrain = reference
+                    scene.view.faceShading = true
+                    let sky = await pixels(renderer, scene)
+                    scene.isolatedTerrain = terrain
+                    let world = await pixels(renderer, scene)
+                    scene.isolatedTerrain = empty
+                    scene.preview = preview
+                    let review = await pixels(renderer, scene)
+                    XCTAssertEqual(changed(world, review), 0, "\(surface) back=\(back) reference=\(reference)")
+                    if back && surface == .translucent {
+                        XCTAssertEqual(changed(world, sky), 0)
+                    } else {
+                        XCTAssertGreaterThan(changed(world, sky), 0)
+                    }
+                }
+            }
+        }
+        await renderer.finish()
+    }
+
     func testTransparentPreviewBetweenWorldFacesMatchesAppliedTerrain() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let materials = library()

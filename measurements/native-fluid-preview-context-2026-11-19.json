@@ -1,0 +1,984 @@
+{
+  "schema": 1,
+  "date": "2026-11-19",
+  "objective": "LGM18-01/02: native fluid solidity and final Preview surface-light context",
+  "base_commit": "672e35bb1705210e025a84142add9a64f5bad32e",
+  "result": "Implemented and verified for the stated native, CPU and offscreen scenarios. LGM18-03/04/05/06/07 and the full Structura plan remain open.",
+  "implementation": [
+    "RenderBlock prepares native Java 1.21.1/3955 isSolid independently of face occlusion, including entity-only and empty terrain models. The existing Formats table and RenderBlockCache are reused.",
+    "Fluid corners, AO and saved-light sample classification use final surfaceHalo; cutout still exposes neighbor front faces. Saved samples are not recalculated.",
+    "Unavailable native solidity keeps the prior geometry approximation and an explicit packet Issue. Known light zero stays distinct from missing light.",
+    "Terrain recipe 32 excludes old derived packets without changing packet layout or the 20-byte TerrainQuad.",
+    "The blended terrain pass honors two-sided water; native single-sided materials still cull in fragment. Preview honors terrain's existing unlit lava-texture marker."
+  ],
+  "native_oracle": {
+    "command": "python3 tools/minecraft/extract-fluid-corners.py --output build/dev/native-fluid-corners",
+    "minecraft": "1.21.1",
+    "data_version": 3955,
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "source_sha256": {
+      "ExtractBlockSupport.java": "8dd29754dc55622574f971d83916e456983ba450b43986bf2c2ab6c2799458aa",
+      "ExtractFluidCorners.java": "68fc3d2d61b869758fc937aac6f05ac406669f3834fd1bb8caf0b64bd495ba79"
+    },
+    "fixture": {
+      "path": "Modules/Engine/Meshing/Tests/Fixtures/NativeFluidCorners1211.json",
+      "sha256": "3fca9104602ea61ecb4632c52120f2ca353d885d0d88676366c88d5c618aa478",
+      "bytes": 8445,
+      "rows": 43
+    },
+    "processes": [
+      {
+        "program": "/usr/bin/javac",
+        "pid": 69257,
+        "exit_code": 0,
+        "arguments_without_classpath": [
+          "/usr/bin/javac",
+          "-J-Xmx256m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-d",
+          "<PROJECT>/build/dev/native-fluid-eas7s9_b",
+          "<PROJECT>/tools/minecraft/ExtractBlockSupport.java",
+          "<PROJECT>/tools/minecraft/ExtractFluidCorners.java"
+        ]
+      },
+      {
+        "program": "/usr/bin/java",
+        "pid": 69259,
+        "exit_code": 0,
+        "arguments_without_classpath": [
+          "/usr/bin/java",
+          "-Xmx256m",
+          "-XX:ActiveProcessorCount=2",
+          "-Djava.awt.headless=true",
+          "dev.structura.tools.ExtractFluidCorners"
+        ]
+      }
+    ],
+    "native_logs": {
+      "capture.log": {
+        "bytes": 8775,
+        "sha256": "f0c9b11bdd4a3aa3bd3867eee8e1cbf40752e6416f865f09a40cc16c20d03a2b"
+      },
+      "compile.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "extra_sources": {
+      "tools/minecraft/extract-fluid-corners.py": "9b2a7b68551b392dea9666b614269e13f3c65700e94bf3fc138474a52fda77bc",
+      "tools/minecraft/client_probe.py": "289da08d75e96804b81c0be1505e4715174394363a29aa13f016b09f94918327",
+      "Modules/Engine/Meshing/Tests/Fixtures/NativeFluidCorners1211.json": "3fca9104602ea61ecb4632c52120f2ca353d885d0d88676366c88d5c618aa478"
+    },
+    "scope": "Actual private gfu height/weighted-corner methods on native states and an in-memory BlockAndTintGetter. No world, window, tick, network access or client JAR copy. Xmx256m, 2 processors."
+  },
+  "verification": {
+    "debug_asan_distinct_successful_methods": 72,
+    "successful_method_identifiers": [
+      "BlockRenderRulesTests/testAll1060AssignmentsMatchTheIndependentNativeCapture",
+      "BlockRenderRulesTests/testNeighborRulesKeepTheNativeDirectionAndStateConditions",
+      "BlockRenderRulesTests/testOcclusionAndUnsupportedResourcesAreExplicit",
+      "EraseIceLightingTests/testExposedNativeIceKeepsItsSavedLightAcrossPreviewAcceptanceAndSectionAndChunkSeams",
+      "FluidOcclusionTests/testCeilingOnlyHidesAFluidSurfaceThatReachesItAtEveryCorner",
+      "FluidOcclusionTests/testDefaultMeshingKeepsTransparentFacesIndividuallySortable",
+      "FluidOcclusionTests/testSameFluidColumnsAndOpaqueSideOrBottomStillCullInternalFaces",
+      "FluidOcclusionTests/testSourceFlowAndFallingFluidKeepTheirSurfaceUnderAnOverhangAcrossBoundaries",
+      "FluidShoreRenderingTests/testSourceFlowAndFallingFluidMatchClosedShoreSurfacesOffscreen",
+      "FluidSolidityTests/testAFluidAboveStillMakesTheLowerCornersReachFullHeight",
+      "FluidSolidityTests/testAnUnverifiedProfileKeepsTheModelAndExplicitlyReportsApproximateFluidHeight",
+      "FluidSolidityTests/testNativeFluidCornersRemainCorrectAcrossPositiveNegativeAndSectionSeams",
+      "FluidSolidityTests/testNativeFluidSolidityIsIndependentOfTransparencyCoverageAndModelGeometry",
+      "FluidSolidityTests/testRepairedPreviewUsesTheFinalFluidShapeBesideNewSolidWalls",
+      "GrassEditRenderingTests/testRepeatedExpansionAndMoveKeepWorldLightingAcrossPreviewAcceptanceAndInstallation",
+      "JavaBlockSupportTests/testNativeSupportFacesKeepSlabFenceAndGlassSemanticsAcrossSchemas",
+      "JavaBlockSupportTests/testUnknownVersionsBlocksAndPropertiesCannotBecomeAnEmptySupport",
+      "MeshingWorkTests/testCancellationReachesObjectSectionsAndEntities",
+      "MeshingWorkTests/testCancellationReachesPalettePreparationMeshingMergeAndWeather",
+      "MeshingWorkTests/testMergePreservesEncodedPositionAndDistinguishesMissingAndSavedLight",
+      "MeshingWorkTests/testSelectedCellsMatchFullGeometryAcrossSectionChunkFluidAndLightBoundaries",
+      "MeshingWorkTests/testSelectionInAnotherColumnOrMissingSectionProducesNoGeometry",
+      "MeshingWorkTests/testSparseBlocksAtBatchEdgesRemainVisibleWithEitherPaletteOrder",
+      "PreviewSurfaceContextTests/testCutoutKeepsExposedFrontsButUsesFinalBackCoverageAcrossAChunkSeam",
+      "PreviewSurfaceContextTests/testUnchangedSolidUsesFinalCornerOcclusionWithIndependentPaletteIDs",
+      "PreviewSurfaceLightTests/testFinalSolidSampleClassificationAgreesAcrossAllPhysicalCornersAndBothLightChannels",
+      "PreviewSurfaceLightTests/testGlassSolidityDoesNotReplaceTheIndependentLightOcclusionRule",
+      "PreviewSurfaceLightTests/testKnownZeroAndUnavailableLightRemainDistinctInRepairedPreview",
+      "SavedLightBoundaryTests/testEndSavedLightHasTheSameBrightnessAtTheSectionBoundary",
+      "SavedLightBoundaryTests/testReadyDarkSectionsAndEmptyNeighborColumnsKeepKnownZeroLight",
+      "SavedLightingMeshTests/testBlockPreviewPreservesSavedZeroAndKeepsUnknownLightSeparate",
+      "SavedLightingMeshTests/testBoundaryFacesReadSavedNeighborLightAcrossNegativeChunksAndSections",
+      "SavedLightingMeshTests/testClippedLightUVMatchesTerrainForEverySideAndCornerPermutation",
+      "SavedLightingMeshTests/testGreedyFacesMergeOnlyWhenAllFourSavedLightValuesMatch",
+      "SavedLightingMeshTests/testMissingSavedLightMetadataDistinguishesWorldChunksFromStandaloneStructures",
+      "SavedLightingMeshTests/testPrecipitationUsesTheSavedRoofAndBiomeAndSkipsDryAndUnknownBiomes",
+      "SavedLightingMeshTests/testSharedFaceCornersKeepTheSameSavedLightBesideAnOpaqueStep",
+      "SavedLightingMeshTests/testUnknownNeighborLightIsNotReplacedWithTheOpaqueBlocksSavedZero",
+      "SurfaceContextMeasurementsTests/testColumnAndPreviewPreparationCostForNativeFluidAndSavedLightContext",
+      "SurfaceContextRenderingTests/testGradientNeighborsMatchFinalTerrainAcrossAcceptancePartialInstallationAndHistory",
+      "SurfaceContextRenderingTests/testNativeReservoirHeightMatchesWorldPreviewAndIsolateWithAnIndependentCornerOracle",
+      "SurfaceCornerTests/testEveryAmbientPatternKeepsItsPhysicalCornersAndOccludedDiagonal",
+      "SurfaceCornerTests/testLegacyWaterIsTwoSidedWhileNativeBlockSurfacesCull",
+      "SurfaceCornerTests/testSixOrthographicDirectionsKeepTheirOwnFrontFace",
+      "SurfaceMaterialFlowTests/testExistingClothingOrderIsExplicitInSurfaceAndCard",
+      "SurfaceMaterialFlowTests/testNativeBlendKeepsFullTintAlphaThroughCardPreviewAndBlockItems",
+      "SurfaceMaterialFlowTests/testPotUsesNativeSolidGeometryAndKeepsEachSherdOnItsSide",
+      "SurfaceMaterialFlowTests/testRasterMinificationUsesNativeMipmapPolicy",
+      "SurfaceMaterialFlowTests/testRasterUsesMaterialRatherThanTintOrTextureSource",
+      "SurfaceOrderRenderingTests/testBlendPreviewBehindWorldBlendMatchesAppliedTerrain",
+      "SurfaceOrderRenderingTests/testColumnPartitionOrderIsTransitiveAcrossNegativeAndPositiveCoordinates",
+      "SurfaceOrderRenderingTests/testFrameSlotsKeepIndependentOrdersAndAnimatedCentersFollowTheRenderedMotion",
+      "SurfaceOrderRenderingTests/testLargeMergedFacesAtHighYKeepTheSamePerspectiveAndOrthographicOrdering",
+      "SurfaceOrderRenderingTests/testLegacyWaterBackfacesMatchPreviewWhileNativeBlendStillCulls",
+      "SurfaceOrderRenderingTests/testObjectsCardsAndPreviewsSortDepthAndKeepCoincidentLayersWithoutRebuildingGeometry",
+      "SurfaceOrderRenderingTests/testOffscreenFacesCannotReverseTransparentColumnOrder",
+      "SurfaceOrderRenderingTests/testOpaquePreviewWritesDepthBeforeExistingWorldBlendAndMatchesAppliedTerrain",
+      "SurfaceOrderRenderingTests/testReplacementMaskExcludesCoveredTerrainFromTheSubmittedBlendWork",
+      "SurfaceOrderRenderingTests/testTransparencyAllocationIsBudgetedAndTheOrderBuffersAreReusedAcrossFrameSlots",
+      "SurfaceOrderRenderingTests/testTransparentPreviewBetweenWorldFacesMatchesAppliedTerrain",
+      "TerrainLightingLookupTests/testHaloMatchesTheOriginalSamplerAcrossSectionsAndChunkBorders",
+      "TerrainLightingLookupTests/testMissingNeighborLightStaysUnknownAndSavedZeroStaysKnown",
+      "TerrainLightingLookupTests/testPointSamplesPreserveMissingLightAndNearestUpperSectionRules",
+      "TerrainRecipeLightingTests/testPreviousFluidAndLightingRecipeCannotSupplyTheCurrentDiskPacket",
+      "WorldLightingStabilityTests/testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths",
+      "WorldLightingStabilityTests/testClippedPreviewKeepsFourLightSamplesAfterSortingAndInOverlays",
+      "WorldLightingStabilityTests/testIncompleteLightWarningDoesNotChangeHealthyFaces",
+      "WorldLightingStabilityTests/testLavaKeepsItsOwnBrightnessAtNightWithAndWithoutSavedLight",
+      "WorldLightingStabilityTests/testPendingAndAcceptedEditsDoNotReplaceSavedChunkLightWithEditorLight",
+      "WorldLightingStabilityTests/testPreviewRejectsIncompleteFacesAndInconsistentMetadataBeforeUpload",
+      "WorldLightingStabilityTests/testUnavailableSavedLightUsesEditorLightingAcrossTimesAndTerrainPaths",
+      "WorldLightingStabilityTests/testUnknownDimensionFallsBackToEditorWhileExplicitTimePreviewStillDims"
+    ],
+    "classes": {
+      "BlockRenderRulesTests": 3,
+      "EraseIceLightingTests": 1,
+      "FluidOcclusionTests": 4,
+      "FluidShoreRenderingTests": 1,
+      "FluidSolidityTests": 5,
+      "GrassEditRenderingTests": 1,
+      "JavaBlockSupportTests": 2,
+      "MeshingWorkTests": 6,
+      "PreviewSurfaceContextTests": 2,
+      "PreviewSurfaceLightTests": 3,
+      "SavedLightBoundaryTests": 2,
+      "SavedLightingMeshTests": 8,
+      "SurfaceContextMeasurementsTests": 1,
+      "SurfaceContextRenderingTests": 2,
+      "SurfaceCornerTests": 3,
+      "SurfaceMaterialFlowTests": 5,
+      "SurfaceOrderRenderingTests": 11,
+      "TerrainLightingLookupTests": 3,
+      "TerrainRecipeLightingTests": 1,
+      "WorldLightingStabilityTests": 8
+    },
+    "coverage_basis": "36 initial Core methods, the corrected MeshingWork method, 8 Core plus 26 hosted methods on the main final snapshot, and the post-format ASan driver check. Only test DTO naming changed before the serialization check. The last production change replaces literal 3955 with the existing MinecraftTarget.dataVersion, also 3955; the final profile-validation ASan run passes all selected native/profile methods. Other production files are unchanged from their successful functional/Release runs.",
+    "optional_skipped": [
+      "MeshingTests.TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation: existing opt-in benchmark, not enabled. No functional skips in the final ASan set."
+    ],
+    "pixel_criterion": "Zero pixels exceeding 8 in any RGB channel; neither threshold nor zero-pixel requirement was weakened.",
+    "coverage": [
+      "43 independent native rows: water/lava, levels 0/5/8, glass/ice/stone/bottom slab/snow layers 1 and 8/chest, plus fluid above.",
+      "Positive/negative chunk and section seams and a 511 seam; native corners are independent expected values for terrain, Preview and Isolate.",
+      "All six physical faces, separate sky/block gradients, insertion/Erase, final-solid exclusion, glass-light independence and known zero versus missing.",
+      "Actual Document prepare/apply, Preview, partial mesh installation, full remesh, Undo and Redo; saved light stays unchanged.",
+      "Offscreen water/lava reservoirs in both terrain paths, native-corner oracle and a deliberately wrong lowered-height sensitivity control.",
+      "Water front/back visibility versus native blend culling, transparency order, shore/grass/ice and saved-light boundaries."
+    ],
+    "initial_core": {
+      "run": {
+        "directory": "<PROJECT>/build/dev/runs/20261119T015651.998349Z-a43204",
+        "command": "test --asan BlockRenderRulesTests JavaBlockSupportTests FluidSolidityTests FluidOcclusionTests PreviewSurfaceLightTests PreviewSurfaceContextTests SavedLightingMeshTests TerrainLightingLookupTests MeshingWorkTests TerrainRecipeLightingTests SurfaceContextRenderingTests WorldLightingStabilityTests SavedLightBoundaryTests EraseIceLightingTests FluidShoreRenderingTests GrassEditRenderingTests",
+        "status": "failed",
+        "pid": 69862,
+        "source_sha256": "1da38c17e77d526325a8cff308e06ade35d7b7496814d61b8cec2b324664b63c",
+        "sources_unchanged": true,
+        "seconds": 189.457,
+        "head": "672e35bb1705210e025a84142add9a64f5bad32e"
+      },
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 69872,
+          "seconds": 189.169,
+          "storage": {
+            "free_bytes": 230683451392,
+            "build_bytes": 9625649152,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 38,
+            "passedTests": 36,
+            "failedTests": 1,
+            "skippedTests": 1,
+            "assertionFailures": 1,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[MeshingTests.MeshingWorkTests testSelectedCellsMatchFullGeometryAcrossSectionChunkFluidAndLightBoundaries]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "corrected_core": {
+      "run": {
+        "owner": "Structura dev runner",
+        "command": "test --asan MeshingWorkTests/testSelectedCellsMatchFullGeometryAcrossSectionChunkFluidAndLightBoundaries SurfaceContextRenderingTests WorldLightingStabilityTests SavedLightBoundaryTests EraseIceLightingTests FluidShoreRenderingTests GrassEditRenderingTests",
+        "status": "failed",
+        "pid": 71366,
+        "started_utc": "20261119T020210.659841Z",
+        "source_sha256": "2cfef58ff11b7f70a1f692368c9a35f3fcb0747e38a8f4aeda32a8df55541b32",
+        "directory": "<PROJECT>/build/dev/runs/20261119T020210.659841Z-32bce5",
+        "head": "672e35bb1705210e025a84142add9a64f5bad32e",
+        "sources_unchanged": true,
+        "seconds": 134.384,
+        "exit_code": 65,
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 71376,
+            "status": "passed",
+            "seconds": 10.696,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "pid": 71524,
+            "status": "failed",
+            "seconds": 123.347,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 15,
+              "passedTests": 14,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"630\") is not equal to (\"0\") - Preview water level=0",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 7,
+                  "testIdentifierString": "SurfaceContextRenderingTests/testNativeReservoirHeightMatchesWorldPreviewAndIsolateWithAnIndependentCornerOracle()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SurfaceContextRenderingTests/testNativeReservoirHeightMatchesWorldPreviewAndIsolateWithAnIndependentCornerOracle",
+                  "testName": "testNativeReservoirHeightMatchesWorldPreviewAndIsolateWithAnIndependentCornerOracle()"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "test": {
+        "corrected_test_source": {
+          "Modules/Engine/Meshing/Tests/MeshingWorkTests.swift": "0864f84bcb3dbc8956fffe4baae8c997d26ab39de818efc926bb5a4e9457baf5"
+        },
+        "passed_test": "MeshingTests.MeshingWorkTests/testSelectedCellsMatchFullGeometryAcrossSectionChunkFluidAndLightBoundaries"
+      }
+    },
+    "final_debug": {
+      "directory": "<PROJECT>/build/dev/runs/20261119T022224.276243Z-dfc5b8",
+      "command": "test --asan SurfaceCornerTests SurfaceMaterialFlowTests SurfaceContextRenderingTests SurfaceOrderRenderingTests WorldLightingStabilityTests SavedLightBoundaryTests EraseIceLightingTests FluidShoreRenderingTests GrassEditRenderingTests",
+      "status": "passed",
+      "pid": 72580,
+      "started_utc": "20261119T022224.276243Z",
+      "source_sha256": "1a5e884579ba4aaa787a200759306d1a37cef3b9d7fb904ff0b7333290eb97d4",
+      "sources_unchanged": true,
+      "seconds": 67.414,
+      "head": "672e35bb1705210e025a84142add9a64f5bad32e",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 72605,
+          "status": "passed",
+          "seconds": 24.01,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 227124285440,
+            "build_bytes": 12556521472,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 72740,
+          "status": "passed",
+          "seconds": 43.074,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 26,
+            "passedTests": 26,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 227123003392,
+            "build_bytes": 12556943360,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    "final_tested_changed_source_sha256": {
+      "Modules/Engine/Assets/Sources/BlockModels.swift": "8710a5bfcff6c60219e3d3d6b1501166a19202c48e1242091d540dee05c39ca7",
+      "Modules/Engine/Assets/Sources/BlockRenderRules.swift": "7b24394fe544d39a11d30e5359f5f27371ca3141a51e240e132bc8e3a74533fc",
+      "Modules/Engine/Meshing/Sources/FluidSurface.swift": "989470186acaf6697cfd444df97eed47ae38c055130df381868d82e5fc5b9ec5",
+      "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "c53fa3e9b81e7b30c4589b6e28599aaf7b32c1bbeed62263046cb39d899e2b1e",
+      "Modules/Engine/Meshing/Tests/FluidSolidityTests.swift": "8c721ce30b9604a546cddad81f72a1aa8fadf4310b78a1574515ee8b71b65811",
+      "Modules/Engine/Meshing/Tests/MeshingWorkTests.swift": "0864f84bcb3dbc8956fffe4baae8c997d26ab39de818efc926bb5a4e9457baf5",
+      "Modules/Engine/Meshing/Tests/PreviewSurfaceLightTests.swift": "1a9607ade7f064c351447a1233453a5dc528d1f3d0b49cbaa615bef99ee949a8",
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "df210d8542c2eb318ccaa5c69c992cba7ab542ec49155c09da8981f17b6e4838",
+      "Modules/Engine/Rendering/Sources/Terrain.metal": "d7f78cf8e18347e772cabdd6782e836123ba3b6e0de4aeb988c38ed57b35a66b",
+      "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift": "a335f0bf4c35cd931a01200acbd7cd32f5c8a1f194b88e1ab68cebfccd90d0bf",
+      "Modules/Engine/Streaming/Tests/TerrainRecipeLightingTests.swift": "8ca8a2d16dbaf3bfca1f0d547774f07bf5e1a73a1094b537f5227bc727dcb400",
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "56efaf06d33bbcbbb1645e96c2947840d7ec7a79ab2b9ff5a24764e67cd44eb9",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+      "Modules/Shell/Tests/SurfaceContextMeasurementsTests.swift": "2b080e3579786fd94a79648ffb6d365f2bf6048f9a0b7764711aa622fd5d9333",
+      "Modules/Shell/Tests/SurfaceContextRenderingTests.swift": "844199e8494dbec76d9d5f9e6217bd5ffd79b7cf000e128c0c9026a6c0ecdedf",
+      "Modules/Shell/Tests/SurfaceOrderRenderingTests.swift": "e7c35b56342e50a0170964a8fe6fb222e451fc4efcc1672ca82925bac47edfee",
+      "Modules/TestSupport/MeshColumnsFixture.swift": "b7006d296ada21b7abc94aff1f60938ad827aa891deb0e609f28793d1fd4a363",
+      "Modules/TestSupport/NativeFluidOracle.swift": "7ebd169584ae30077ee58f979f398971a61bb4576b9157e2c08445657a4e56db",
+      "tools/minecraft/ExtractFluidCorners.java": "68fc3d2d61b869758fc937aac6f05ac406669f3834fd1bb8caf0b64bd495ba79",
+      "tools/minecraft/extract-fluid-corners.py": "9b2a7b68551b392dea9666b614269e13f3c65700e94bf3fc138474a52fda77bc"
+    },
+    "initial_successful_swift_source_sha256": {
+      "Modules/Engine/Assets/Sources/BlockModels.swift": "8710a5bfcff6c60219e3d3d6b1501166a19202c48e1242091d540dee05c39ca7",
+      "Modules/Engine/Assets/Sources/BlockRenderRules.swift": "950fddc906fb210274b562a3f2f2a52d20093d94d88652b8a20e48a8013ab842",
+      "Modules/Engine/Meshing/Sources/FluidSurface.swift": "989470186acaf6697cfd444df97eed47ae38c055130df381868d82e5fc5b9ec5",
+      "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "c53fa3e9b81e7b30c4589b6e28599aaf7b32c1bbeed62263046cb39d899e2b1e",
+      "Modules/Engine/Meshing/Tests/FluidSolidityTests.swift": "8c721ce30b9604a546cddad81f72a1aa8fadf4310b78a1574515ee8b71b65811",
+      "Modules/Engine/Meshing/Tests/MeshingWorkTests.swift": "e7afc548e143118417e54e66196ad2cd3b23dad77862b16eacf30bcec028d3e7",
+      "Modules/Engine/Meshing/Tests/PreviewSurfaceLightTests.swift": "1a9607ade7f064c351447a1233453a5dc528d1f3d0b49cbaa615bef99ee949a8",
+      "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift": "a335f0bf4c35cd931a01200acbd7cd32f5c8a1f194b88e1ab68cebfccd90d0bf",
+      "Modules/Engine/Streaming/Tests/TerrainRecipeLightingTests.swift": "8ca8a2d16dbaf3bfca1f0d547774f07bf5e1a73a1094b537f5227bc727dcb400",
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "56efaf06d33bbcbbb1645e96c2947840d7ec7a79ab2b9ff5a24764e67cd44eb9",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+      "Modules/Shell/Tests/SurfaceContextMeasurementsTests.swift": "abbb58f2d70372f44fb9d0ce292159c50251ea8d7070b3e14f476071603bb4e0",
+      "Modules/Shell/Tests/SurfaceContextRenderingTests.swift": "844199e8494dbec76d9d5f9e6217bd5ffd79b7cf000e128c0c9026a6c0ecdedf",
+      "Modules/TestSupport/MeshColumnsFixture.swift": "b7006d296ada21b7abc94aff1f60938ad827aa891deb0e609f28793d1fd4a363",
+      "Modules/TestSupport/NativeFluidOracle.swift": "29127516e94c47dfc0872f81348d42748821aaa9667ef74ce2b4b1804fc42d13"
+    },
+    "post_format_compatibility": {
+      "run": {
+        "directory": "<PROJECT>/build/dev/runs/20261119T023925.098468Z-73d1d6",
+        "command": "test --asan FluidSolidityTests SurfaceContextMeasurementsTests/testColumnAndPreviewPreparationCostForNativeFluidAndSavedLightContext",
+        "status": "passed",
+        "pid": 73339,
+        "started_utc": "20261119T023925.098468Z",
+        "source_sha256": "9163c2b78c2625fa79ca9752756b17ac7487217e1092d5bcdc5fda3fd294e477",
+        "sources_unchanged": true,
+        "seconds": 58.338,
+        "head": "672e35bb1705210e025a84142add9a64f5bad32e",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 73349,
+            "status": "passed",
+            "seconds": 34.998,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 5,
+              "passedTests": 5,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "storage": {
+              "free_bytes": 227208843264,
+              "build_bytes": 12485050368,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            }
+          },
+          {
+            "name": "tests",
+            "pid": 73793,
+            "status": "passed",
+            "seconds": 23.014,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "storage": {
+              "free_bytes": 227187986432,
+              "build_bytes": 12486152192,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            }
+          }
+        ]
+      },
+      "changed_sources": {
+        "Modules/Engine/Assets/Sources/BlockModels.swift": "8710a5bfcff6c60219e3d3d6b1501166a19202c48e1242091d540dee05c39ca7",
+        "Modules/Engine/Assets/Sources/BlockRenderRules.swift": "950fddc906fb210274b562a3f2f2a52d20093d94d88652b8a20e48a8013ab842",
+        "Modules/Engine/Meshing/Sources/FluidSurface.swift": "989470186acaf6697cfd444df97eed47ae38c055130df381868d82e5fc5b9ec5",
+        "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "c53fa3e9b81e7b30c4589b6e28599aaf7b32c1bbeed62263046cb39d899e2b1e",
+        "Modules/Engine/Meshing/Tests/FluidSolidityTests.swift": "8c721ce30b9604a546cddad81f72a1aa8fadf4310b78a1574515ee8b71b65811",
+        "Modules/Engine/Meshing/Tests/MeshingWorkTests.swift": "0864f84bcb3dbc8956fffe4baae8c997d26ab39de818efc926bb5a4e9457baf5",
+        "Modules/Engine/Meshing/Tests/PreviewSurfaceLightTests.swift": "1a9607ade7f064c351447a1233453a5dc528d1f3d0b49cbaa615bef99ee949a8",
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "df210d8542c2eb318ccaa5c69c992cba7ab542ec49155c09da8981f17b6e4838",
+        "Modules/Engine/Rendering/Sources/Terrain.metal": "d7f78cf8e18347e772cabdd6782e836123ba3b6e0de4aeb988c38ed57b35a66b",
+        "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift": "a335f0bf4c35cd931a01200acbd7cd32f5c8a1f194b88e1ab68cebfccd90d0bf",
+        "Modules/Engine/Streaming/Tests/TerrainRecipeLightingTests.swift": "8ca8a2d16dbaf3bfca1f0d547774f07bf5e1a73a1094b537f5227bc727dcb400",
+        "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+        "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+        "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+        "Modules/Features/Editing/Sources/EditingPreview.swift": "56efaf06d33bbcbbb1645e96c2947840d7ec7a79ab2b9ff5a24764e67cd44eb9",
+        "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+        "Modules/Shell/Tests/SurfaceContextMeasurementsTests.swift": "2b080e3579786fd94a79648ffb6d365f2bf6048f9a0b7764711aa622fd5d9333",
+        "Modules/Shell/Tests/SurfaceContextRenderingTests.swift": "844199e8494dbec76d9d5f9e6217bd5ffd79b7cf000e128c0c9026a6c0ecdedf",
+        "Modules/Shell/Tests/SurfaceOrderRenderingTests.swift": "e7c35b56342e50a0170964a8fe6fb222e451fc4efcc1672ca82925bac47edfee",
+        "Modules/TestSupport/MeshColumnsFixture.swift": "b7006d296ada21b7abc94aff1f60938ad827aa891deb0e609f28793d1fd4a363",
+        "Modules/TestSupport/NativeFluidOracle.swift": "7ebd169584ae30077ee58f979f398971a61bb4576b9157e2c08445657a4e56db",
+        "tools/minecraft/ExtractFluidCorners.java": "68fc3d2d61b869758fc937aac6f05ac406669f3834fd1bb8caf0b64bd495ba79",
+        "tools/minecraft/extract-fluid-corners.py": "9b2a7b68551b392dea9666b614269e13f3c65700e94bf3fc138474a52fda77bc"
+      },
+      "metric_keys": [
+        "case_id",
+        "cold_column_ms",
+        "column_median_ms",
+        "column_p95_ms",
+        "column_samples_ms",
+        "context_columns",
+        "materials_sha256",
+        "on_main_thread",
+        "packet_bytes",
+        "packet_resident_bytes",
+        "preview_mask_cells",
+        "preview_median_ms",
+        "preview_p95_ms",
+        "preview_resident_vertex_bytes",
+        "preview_samples_ms",
+        "preview_vertex_bytes",
+        "preview_vertices",
+        "process_id",
+        "render_block_stride",
+        "state_cells",
+        "terrain_quad_stride"
+      ],
+      "stable_fields": {
+        "case_id": "native-fluid-room-and-diagonal-gradient-16x8",
+        "context_columns": 9,
+        "materials_sha256": "bc5e9e8ec2bcd51d05a3b538d6c2e82a081cd024af7eb667856bface72bf310b",
+        "on_main_thread": false,
+        "packet_bytes": 30160,
+        "preview_mask_cells": 2,
+        "preview_vertex_bytes": 3456,
+        "preview_vertices": 72,
+        "render_block_stride": 80,
+        "state_cells": 1342,
+        "terrain_quad_stride": 20
+      },
+      "note": "Metric keys and logical payload match Release. Resident array capacities differ between Debug/ASan and Release and are not compared across those configurations."
+    },
+    "snapshot_scope": "Tests ran on the recorded actual working-tree snapshots, including five pre-existing Editing Swift changes whose hashes are retained. Those changes are not included in this commit. No clean-HEAD verify-head claim is made.",
+    "final_profile_validation": {
+      "run": {
+        "directory": "<PROJECT>/build/dev/runs/20261119T024613.002379Z-8b2cd7",
+        "command": "test --asan BlockRenderRulesTests FluidSolidityTests",
+        "status": "passed",
+        "pid": 75031,
+        "started_utc": "20261119T024613.002379Z",
+        "source_sha256": "d460bebd89f0c4b1384510883046ea9c0e8916918b40e53f5ea0c79900b5672f",
+        "sources_unchanged": true,
+        "seconds": 91.934,
+        "head": "672e35bb1705210e025a84142add9a64f5bad32e",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 75041,
+            "status": "passed",
+            "seconds": 91.653,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 8,
+              "passedTests": 8,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "storage": {
+              "free_bytes": 227321544704,
+              "build_bytes": 12341379072,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            }
+          }
+        ]
+      },
+      "changed_sources": {
+        "Modules/Engine/Assets/Sources/BlockModels.swift": "8710a5bfcff6c60219e3d3d6b1501166a19202c48e1242091d540dee05c39ca7",
+        "Modules/Engine/Assets/Sources/BlockRenderRules.swift": "7b24394fe544d39a11d30e5359f5f27371ca3141a51e240e132bc8e3a74533fc",
+        "Modules/Engine/Meshing/Sources/FluidSurface.swift": "989470186acaf6697cfd444df97eed47ae38c055130df381868d82e5fc5b9ec5",
+        "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "c53fa3e9b81e7b30c4589b6e28599aaf7b32c1bbeed62263046cb39d899e2b1e",
+        "Modules/Engine/Meshing/Tests/FluidSolidityTests.swift": "8c721ce30b9604a546cddad81f72a1aa8fadf4310b78a1574515ee8b71b65811",
+        "Modules/Engine/Meshing/Tests/MeshingWorkTests.swift": "0864f84bcb3dbc8956fffe4baae8c997d26ab39de818efc926bb5a4e9457baf5",
+        "Modules/Engine/Meshing/Tests/PreviewSurfaceLightTests.swift": "1a9607ade7f064c351447a1233453a5dc528d1f3d0b49cbaa615bef99ee949a8",
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "df210d8542c2eb318ccaa5c69c992cba7ab542ec49155c09da8981f17b6e4838",
+        "Modules/Engine/Rendering/Sources/Terrain.metal": "d7f78cf8e18347e772cabdd6782e836123ba3b6e0de4aeb988c38ed57b35a66b",
+        "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift": "a335f0bf4c35cd931a01200acbd7cd32f5c8a1f194b88e1ab68cebfccd90d0bf",
+        "Modules/Engine/Streaming/Tests/TerrainRecipeLightingTests.swift": "8ca8a2d16dbaf3bfca1f0d547774f07bf5e1a73a1094b537f5227bc727dcb400",
+        "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+        "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+        "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+        "Modules/Features/Editing/Sources/EditingPreview.swift": "56efaf06d33bbcbbb1645e96c2947840d7ec7a79ab2b9ff5a24764e67cd44eb9",
+        "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+        "Modules/Shell/Tests/SurfaceContextMeasurementsTests.swift": "2b080e3579786fd94a79648ffb6d365f2bf6048f9a0b7764711aa622fd5d9333",
+        "Modules/Shell/Tests/SurfaceContextRenderingTests.swift": "844199e8494dbec76d9d5f9e6217bd5ffd79b7cf000e128c0c9026a6c0ecdedf",
+        "Modules/Shell/Tests/SurfaceOrderRenderingTests.swift": "e7c35b56342e50a0170964a8fe6fb222e451fc4efcc1672ca82925bac47edfee",
+        "Modules/TestSupport/MeshColumnsFixture.swift": "b7006d296ada21b7abc94aff1f60938ad827aa891deb0e609f28793d1fd4a363",
+        "Modules/TestSupport/NativeFluidOracle.swift": "7ebd169584ae30077ee58f979f398971a61bb4576b9157e2c08445657a4e56db",
+        "tools/minecraft/ExtractFluidCorners.java": "68fc3d2d61b869758fc937aac6f05ac406669f3834fd1bb8caf0b64bd495ba79",
+        "tools/minecraft/extract-fluid-corners.py": "9b2a7b68551b392dea9666b614269e13f3c65700e94bf3fc138474a52fda77bc"
+      },
+      "target_source_sha256": "f68af62bbd7fac3b2742f918c02491b3f38d273bf431baf1e1185676882897b0"
+    },
+    "quick_gates": "STRUCTURA_FORMAT_STAGED=1 ./dev check --quick passed in build/dev/runs/20261119T024510.168102Z-379397: repository-policy, source-format, architecture, module-map and tool-tests. The commit hook runs the required quick set again."
+  },
+  "measurements": {
+    "scope": "One bounded Release process before and after; native 16x8 fluid room, 1342 state cells, 9 context columns, identical material fingerprint. Full column and one diagonal Preview preparation off the main thread, 5 warmups and 40 measured samples. Descriptive samples, not GUI latency, FPS, total RSS or GPU energy.",
+    "baseline": {
+      "run": {
+        "directory": "<PROJECT>/build/dev/runs/20261119T015241.953141Z-45e1b1",
+        "command": "test --configuration Release SurfaceContextMeasurementsTests/testColumnAndPreviewPreparationCostForNativeFluidAndSavedLightContext",
+        "status": "passed",
+        "pid": 69739,
+        "source_sha256": "f16229ae680967f1a6ec59521f37f5632d2ff798238ca18be03d50bb101a44ca",
+        "sources_unchanged": true,
+        "seconds": 179.624,
+        "head": "672e35bb1705210e025a84142add9a64f5bad32e"
+      },
+      "metrics": {
+        "case_id": "native-fluid-room-and-diagonal-gradient-16x8",
+        "cold_column_ms": 0.7183749985415488,
+        "column_median_ms": 0.2951666829176247,
+        "column_p95_ms": 0.30495834653265774,
+        "column_samples_ms": [
+          0.29083332628943026,
+          0.29200001154094934,
+          0.29816667665727437,
+          0.3038749855477363,
+          0.30495834653265774,
+          0.2959583362098783,
+          0.2817499917000532,
+          0.2959583362098783,
+          0.2992916852235794,
+          0.3024583274964243,
+          0.301499996567145,
+          0.29404167435131967,
+          0.29279166483320296,
+          0.29674998950213194,
+          0.30399998649954796,
+          0.29066664865240455,
+          0.2927083114627749,
+          0.2951666829176247,
+          0.28345832834020257,
+          0.2892916672863066,
+          0.2907916787080467,
+          0.30254165176302195,
+          0.30483334558084607,
+          0.28337500407360494,
+          0.28574999305419624,
+          0.30729168793186545,
+          0.30537499696947634,
+          0.3008333151228726,
+          0.2961249847430736,
+          0.2999166608788073,
+          0.2938333200290799,
+          0.29408332193270326,
+          0.299000006634742,
+          0.2814999897964299,
+          0.2930416667368263,
+          0.288125011138618,
+          0.30466666794382036,
+          0.2907916787080467,
+          0.2787916746456176,
+          0.2809583384077996
+        ],
+        "context_columns": 9,
+        "materials_sha256": "bc5e9e8ec2bcd51d05a3b538d6c2e82a081cd024af7eb667856bface72bf310b",
+        "on_main_thread": false,
+        "packet_bytes": 30160,
+        "packet_resident_bytes": 37036,
+        "preview_mask_cells": 2,
+        "preview_median_ms": 0.3006249899044633,
+        "preview_p95_ms": 0.313083321088925,
+        "preview_resident_vertex_bytes": 3552,
+        "preview_samples_ms": [
+          0.31683334964327514,
+          0.3115833387710154,
+          0.3006249899044633,
+          0.2970416680909693,
+          0.29804164660163224,
+          0.30250000418163836,
+          0.31183334067463875,
+          0.2926666638813913,
+          0.2869583258870989,
+          0.2852916659321636,
+          0.296458340017125,
+          0.3091666440013796,
+          0.30279168277047575,
+          0.2891249896492809,
+          0.29275001725181937,
+          0.3104166826233268,
+          0.303333334159106,
+          0.310166651615873,
+          0.2839166554622352,
+          0.2816666674334556,
+          0.28425001073628664,
+          0.29024999821558595,
+          0.30270832940004766,
+          0.29608333716169,
+          0.3034999826923013,
+          0.28024998027831316,
+          0.2868750016205013,
+          0.29104168061167,
+          0.299000006634742,
+          0.29170833295211196,
+          0.300791667541489,
+          0.30066666658967733,
+          0.300791667541489,
+          0.3057916765101254,
+          0.299000006634742,
+          0.2936666423920542,
+          0.313083321088925,
+          0.3007083141710609,
+          0.316708319587633,
+          0.30370833701454103
+        ],
+        "preview_vertex_bytes": 3456,
+        "preview_vertices": 72,
+        "process_id": 69810,
+        "render_block_stride": 80,
+        "state_cells": 1342,
+        "terrain_quad_stride": 20
+      },
+      "source_snapshot": {
+        "head": "672e35bb1705210e025a84142add9a64f5bad32e",
+        "files": [
+          {
+            "path": "Modules/Engine/Assets/Sources/BlockRenderRules.swift",
+            "fixed_sha256": "950fddc906fb210274b562a3f2f2a52d20093d94d88652b8a20e48a8013ab842",
+            "baseline_sha256": "bd62ec8321b712cfcf137ee7f66958e9e9f129a65010f80157547f4f66bf9135",
+            "fixed_index_blob": "b4ef1b26435897f855c990716d25acc7c465344f"
+          },
+          {
+            "path": "Modules/Engine/Assets/Sources/BlockModels.swift",
+            "fixed_sha256": "8710a5bfcff6c60219e3d3d6b1501166a19202c48e1242091d540dee05c39ca7",
+            "baseline_sha256": "1a31592e38752761af0d76e75dc0b07dd44748bc4b9078a181d519fb5e26bc8f",
+            "fixed_index_blob": "87e81dbdf33f3611b23a6ea006f73ae31d5e0cf3"
+          },
+          {
+            "path": "Modules/Engine/Meshing/Sources/FluidSurface.swift",
+            "fixed_sha256": "989470186acaf6697cfd444df97eed47ae38c055130df381868d82e5fc5b9ec5",
+            "baseline_sha256": "a59057eb65d9449c8026db1377dcaad2f9e3eb6e9ab533e1073fa0a52d690dad",
+            "fixed_index_blob": "18f55b4febfb3cdbf64024ec916ec15a734fea0f"
+          },
+          {
+            "path": "Modules/Engine/Meshing/Sources/TerrainMesher.swift",
+            "fixed_sha256": "c53fa3e9b81e7b30c4589b6e28599aaf7b32c1bbeed62263046cb39d899e2b1e",
+            "baseline_sha256": "fd7eaf98cdff2d34b8452116a18a8921a6598ca67f15c54631cc5f86de669c40",
+            "fixed_index_blob": "2ea82a133a7325414af0524b2c701d95bf889f04"
+          },
+          {
+            "path": "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift",
+            "fixed_sha256": "a335f0bf4c35cd931a01200acbd7cd32f5c8a1f194b88e1ab68cebfccd90d0bf",
+            "baseline_sha256": "73b4cc1d051439f3fcc0f43f2d308ad8dd4028857c7325c9b2ed5d6c1efbbdd2",
+            "fixed_index_blob": "fc6c6153af5deab0235e21f5efb2b074288faac7"
+          }
+        ]
+      },
+      "scoped_source_sha256": {
+        "Modules/Engine/Assets/Sources/BlockModels.swift": "1a31592e38752761af0d76e75dc0b07dd44748bc4b9078a181d519fb5e26bc8f",
+        "Modules/Engine/Assets/Sources/BlockRenderRules.swift": "bd62ec8321b712cfcf137ee7f66958e9e9f129a65010f80157547f4f66bf9135",
+        "Modules/Engine/Meshing/Sources/FluidSurface.swift": "a59057eb65d9449c8026db1377dcaad2f9e3eb6e9ab533e1073fa0a52d690dad",
+        "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "fd7eaf98cdff2d34b8452116a18a8921a6598ca67f15c54631cc5f86de669c40",
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "b12b039e4fc6f2cb42bcd6bb649b4a191733f39f4942ed23d9f5264962e205c1",
+        "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift": "73b4cc1d051439f3fcc0f43f2d308ad8dd4028857c7325c9b2ed5d6c1efbbdd2",
+        "Modules/Shell/Tests/SurfaceContextMeasurementsTests.swift": "abbb58f2d70372f44fb9d0ce292159c50251ea8d7070b3e14f476071603bb4e0",
+        "Modules/Shell/Tests/SurfaceContextRenderingTests.swift": "844199e8494dbec76d9d5f9e6217bd5ffd79b7cf000e128c0c9026a6c0ecdedf",
+        "Modules/TestSupport/MeshColumnsFixture.swift": "b7006d296ada21b7abc94aff1f60938ad827aa891deb0e609f28793d1fd4a363",
+        "Modules/TestSupport/NativeFluidOracle.swift": "29127516e94c47dfc0872f81348d42748821aaa9667ef74ce2b4b1804fc42d13"
+      }
+    },
+    "fixed": {
+      "run": {
+        "directory": "<PROJECT>/build/dev/runs/20261119T022410.741145Z-d13a70",
+        "command": "test --configuration Release SurfaceContextMeasurementsTests/testColumnAndPreviewPreparationCostForNativeFluidAndSavedLightContext",
+        "status": "passed",
+        "pid": 72797,
+        "started_utc": "20261119T022410.741145Z",
+        "source_sha256": "1a5e884579ba4aaa787a200759306d1a37cef3b9d7fb904ff0b7333290eb97d4",
+        "sources_unchanged": true,
+        "seconds": 332.171,
+        "head": "672e35bb1705210e025a84142add9a64f5bad32e",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 72807,
+            "status": "passed",
+            "seconds": 331.709,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "storage": {
+              "free_bytes": 227118968832,
+              "build_bytes": 12557242368,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "case_id": "native-fluid-room-and-diagonal-gradient-16x8",
+        "cold_column_ms": 37.566249986412004,
+        "column_median_ms": 0.300416664686054,
+        "column_p95_ms": 0.30937499832361937,
+        "column_samples_ms": [
+          0.2978333504870534,
+          0.30633332789875567,
+          0.29579168767668307,
+          0.29504168196581304,
+          0.3027500060852617,
+          0.3023750032298267,
+          0.29608333716169,
+          0.3023750032298267,
+          0.3110833349637687,
+          0.30104166944511235,
+          0.30937499832361937,
+          0.30445834272541106,
+          0.3075833374168724,
+          0.29587498283945024,
+          0.3020833246409893,
+          0.31241666874848306,
+          0.297916674753651,
+          0.302250002278015,
+          0.30324998078867793,
+          0.29770832043141127,
+          0.29583333525806665,
+          0.29741667094640434,
+          0.29533333145081997,
+          0.295375008136034,
+          0.29654166428372264,
+          0.29491668101400137,
+          0.29520835960283875,
+          0.29641666333191097,
+          0.2952916547656059,
+          0.300416664686054,
+          0.3067500074394047,
+          0.3077916626352817,
+          0.30062501900829375,
+          0.3017916751559824,
+          0.29525000718422234,
+          0.3015833208337426,
+          0.29691666713915765,
+          0.2955833333544433,
+          0.2959583362098783,
+          0.3026249760296196
+        ],
+        "context_columns": 9,
+        "materials_sha256": "bc5e9e8ec2bcd51d05a3b538d6c2e82a081cd024af7eb667856bface72bf310b",
+        "on_main_thread": false,
+        "packet_bytes": 30160,
+        "packet_resident_bytes": 37036,
+        "preview_mask_cells": 2,
+        "preview_median_ms": 0.3121666668448597,
+        "preview_p95_ms": 0.32687498605810106,
+        "preview_resident_vertex_bytes": 3552,
+        "preview_samples_ms": [
+          0.315624987706542,
+          0.32616668613627553,
+          0.317416648613289,
+          0.32412499422207475,
+          0.3021666780114174,
+          0.32683333847671747,
+          0.32287498470395803,
+          0.306958332657814,
+          0.32333334092982113,
+          0.32766666845418513,
+          0.32658333657309413,
+          0.3087916411459446,
+          0.3101250040344894,
+          0.32725001801736653,
+          0.3097500011790544,
+          0.3243749961256981,
+          0.32687498605810106,
+          0.3110000106971711,
+          0.31958334147930145,
+          0.31562501681037247,
+          0.30112499371171,
+          0.30733333551324904,
+          0.30720833456143737,
+          0.3071666578762233,
+          0.30570835224352777,
+          0.3012083179783076,
+          0.31154166208580136,
+          0.30750001315027475,
+          0.3074166888836771,
+          0.3100416506640613,
+          0.308374990709126,
+          0.31975001911632717,
+          0.3121666668448597,
+          0.3172083233948797,
+          0.31112501164898276,
+          0.3085416683461517,
+          0.31391665106639266,
+          0.3221666847821325,
+          0.31333332299254835,
+          0.30766669078730047
+        ],
+        "preview_vertex_bytes": 3456,
+        "preview_vertices": 72,
+        "process_id": 73006,
+        "render_block_stride": 80,
+        "state_cells": 1342,
+        "terrain_quad_stride": 20
+      }
+    },
+    "cold_cost": "Single cold sample 0.718 -> 37.566 ms. The new first native support lookup reaches lazy schema/support resource initialization. Attribution to that initialization is inferred from code; individual loader time was not measured. This additional first-result cost is outside the GUI, not a per-column warm cost.",
+    "warm_cost": "Column median/p95 0.295/0.305 -> 0.300/0.309 ms; Preview 0.301/0.313 -> 0.312/0.327 ms. One process pair does not establish statistical significance.",
+    "layout": "RenderBlock 80 bytes, TerrainQuad 20 bytes; packet payload/resident 30160/37036 bytes, Preview 72 vertices, 3456 payload bytes and 3552 resident bytes, 2 mask cells: unchanged.",
+    "baseline_method": "Only 5 own production files were read from base Git HEAD for the baseline. Fixed versions stayed in the index, were restored, and SHA-256 verified before ASan. No tree copy or separate cache.",
+    "driver_post_measurement_change": "Only Swift DTO identifier spelling, an explicit native-fixture CodingKey, and metric encoder snake_case conversion changed after Release timing. The measured loop and all production code are unchanged. The 5 native methods and a Debug/ASan driver rerun verify input/JSON compatibility. Resident array capacities differ by build configuration; the price comparison uses only the recorded Release pair.",
+    "central_constant_after_measurement": "After timing, the architecture gate required using MinecraftTarget.dataVersion (3955) instead of the identical literal 3955. The final native/profile ASan set validates that adjustment; the measured fluid/light algorithms are unchanged."
+  },
+  "failures_and_repeats": [
+    {
+      "run": "<PROJECT>/build/dev/runs/20261119T015651.998349Z-a43204",
+      "reason": "One stale MeshingWork assertion expected translucent merging, contrary to existing recipe 31 behavior. Only that expectation changed; selected/full geometry comparisons passed."
+    },
+    {
+      "run": "<PROJECT>/build/dev/runs/20261119T020210.659841Z-32bce5",
+      "reason": "New independent reservoir case exposed 630/338 differing water pixels and 64/333 lava pixels per path. World/Isolate and gradient handoff passed."
+    },
+    {
+      "run": "<PROJECT>/build/dev/runs/20261119T020753.323044Z-167dea",
+      "reason": "Only the failed reservoir method was repeated to capture 96x96 diagnostic PNGs."
+    },
+    {
+      "run": "build/dev/runs/20261119T021651.964266Z-6bca47",
+      "summary": {
+        "command": "test --asan SurfaceContextRenderingTests/testNativeReservoirHeightMatchesWorldPreviewAndIsolateWithAnIndependentCornerOracle SurfaceOrderRenderingTests",
+        "pid": 72311,
+        "source_sha256": "9d27c7ef2b2f50c92c18f53e763d887683dcaa4434ee51b540dbdd6808cb21c5",
+        "status": "failed",
+        "seconds": 36.449,
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug-asan",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-enableAddressSanitizer",
+              "YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261119T021651.964266Z-6bca47/debug-asan.xcresult",
+              "-only-testing:StructuraTests/SurfaceContextRenderingTests/testNativeReservoirHeightMatchesWorldPreviewAndIsolateWithAnIndependentCornerOracle",
+              "-only-testing:StructuraTests/SurfaceOrderRenderingTests",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261119T021651.964266Z-6bca47/tests.log",
+            "storage": {
+              "free_bytes": 227403173888,
+              "build_bytes": 12483796992,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 72321,
+            "seconds": 36.115,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 11,
+              "passedTests": 10,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"64\") is not equal to (\"0\") - Preview lava level=0",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "SurfaceContextRenderingTests/testNativeReservoirHeightMatchesWorldPreviewAndIsolateWithAnIndependentCornerOracle()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SurfaceContextRenderingTests/testNativeReservoirHeightMatchesWorldPreviewAndIsolateWithAnIndependentCornerOracle",
+                  "testName": "testNativeReservoirHeightMatchesWorldPreviewAndIsolateWithAnIndependentCornerOracle()"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "reason": "Culling correction made water match; 10 existing SurfaceOrder methods passed. Geometry, flags, colors and saved samples matched between CPU paths; the remaining lava mismatch came from the unlit marker."
+    },
+    {
+      "run": "build/dev/runs/20261119T023753.184742Z-fdc131",
+      "reason": "Mandatory pre-commit formatting rejected 22 snake_case Swift DTO fields. They were renamed without changing the JSON contract. A targeted ASan repeat verified native decoding, driver compilation, identical 21 JSON keys and stable payload fields."
+    },
+    {
+      "run": "build/dev/runs/20261119T024343.734022Z-94b1e0",
+      "reason": "Architecture gate rejected a duplicated production DataVersion literal. It now uses MinecraftTarget.dataVersion, whose current value is 3955. Quick gates and targeted native/profile ASan validation passed."
+    }
+  ],
+  "limits": [
+    "No live window or Computer Use; no changes to world A or user source worlds. No downloads or dependency additions.",
+    "The earlier black-ice symptom is not independently reproduced or explained by this block.",
+    "Fluid flow/tick, relight, entity lighting, ambiguous variants, partial-face light weights, smooth/flat selection and deterministic quad-light ties remain open.",
+    "Full application memory pressure, input-to-present, sustained energy and FPS were not measured. Correct two-sided water can add fragment work; no GPU-energy improvement is claimed.",
+    "Stopped/deferred UI composition tests were not resumed."
+  ],
+  "resources": {
+    "runner": "One shared ./dev runner, xcodebuild -jobs 2, bounded shared cache. No full tree copies or per-chat caches.",
+    "successful_xcresult": "Removed by runner after summary extraction; successful logs bounded by the existing 256 KiB policy.",
+    "cleanup": "Own diagnostic PNG/geometry JSON, transient metric JSON and native capture directory removed after extracting this report. The single native expected fixture remains."
+  }
+}

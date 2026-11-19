@@ -614,3 +614,4 @@
 | 0618 | [Отменяемая сборка Preview и проверка цены локального ремешинга](0618-cancellable-preview-assembly-and-bounded-audit.md) | принято; 33 целевые Debug-проверки и 15 соседних проверок передачи Preview. Общий R7/S4 остаётся открытым. |
 | 0619 | [Принадлежность правки фактически показанному кадру](0619-edit-content-in-presented-frame-diagnostics.md) | диагностика и Release/offscreen проверены; live заблокирован экраном, полная энергия и давление памяти открыты. |
 | 0620 | [Непрерывная передача hover-превью в мазок](0620-continuous-brush-preview-handoff.md) | принято; 64 разных Debug/ASan-сценария и целевой Release-замер проверены. |
+| 0621 | [Native solid жидкости и единое окружение света Preview](0621-native-fluid-solidity-and-preview-light-context.md) | принято; LGM18-01/02 закрыты в проверенных сценариях — 43 native-случая, 72 различных Debug/ASan-сценария и ограниченный Release-замер. |
