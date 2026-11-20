@@ -166,7 +166,16 @@ final class ResourceLootReferenceTests: XCTestCase {
                 Set(["minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish", "minecraft:pufferfish"]).isSubset(of: Set(loot.drops.map(\.identifier))))
         }
         let sheep = try XCTUnwrap(source.loot(for: "minecraft:sheep/black", entity: true))
-        XCTAssertEqual(Set(sheep.drops.map(\.identifier)), ["minecraft:black_wool", "minecraft:mutton"])
+        XCTAssertEqual(Set(sheep.drops.map(\.identifier)), ["minecraft:black_wool", "minecraft:mutton", "minecraft:cooked_mutton"])
+        for (entity, raw) in [
+            ("cow", "beef"), ("pig", "porkchop"), ("chicken", "chicken"), ("rabbit", "rabbit"), ("cod", "cod"), ("salmon", "salmon"), ("sheep", "mutton"),
+        ] {
+            let loot = try XCTUnwrap(source.loot(for: "minecraft:" + entity, entity: true))
+            let uncooked = try XCTUnwrap(loot.drops.first { $0.identifier == "minecraft:" + raw })
+            let cooked = try XCTUnwrap(loot.drops.first { $0.identifier == "minecraft:cooked_" + raw })
+            XCTAssertTrue(uncooked.conditions.contains { $0.hasPrefix("Not: (Entity is on fire or Direct attacker main hand enchantment: Smelts Loot)") })
+            XCTAssertTrue(cooked.conditions.contains { $0 == "(Entity is on fire or Direct attacker main hand enchantment: Smelts Loot)" })
+        }
         print("NATIVE_LOOT_REFERENCES tables=\(paths.count) creeper=\(creeper.drops.count) discs=\(discs.count)")
     }
 

@@ -23,6 +23,7 @@ Isolate захватывает read-only снимок в самостоятел�
 ScenePlayerSession владеет подготовкой, публикацией и отменой модели игрока; DocumentSession передаёт текущий редактор и renderer.
 Move/Restore игрока принимается через DataEditorWork сеанса; форма хранит ввод и показывает результат, а смена источника отклоняет позднюю работу.
 WikiSession хранит типизированный адрес, историю и прокрутку без вложенного Details; чтение Assets идёт через WorkPool.inventory, смена документа отклоняет поздние ответы. WikiModelSession передаёт готовый SelectionModel общему canvas с отдельной орбитой; WikiResourceFacts читает тот же источник loot и открывает точный item.
+openReferenceItem закрывает только свой reference-sheet после общей проверки canChangeEditorMode(from:); предметный адрес идёт в прежний WikiSession. Поздняя команда другого sheet отклоняется ([0647](../../docs/decisions/0647-conditional-loot-and-shared-reference-card.md)).
 DocumentAtlas связывает Atlas с сохранённым миром, возвратом и проверяемой точкой; Launcher направляет worker до NSApplication.
 
 Перед изменением: [контракт](../../docs/product/README.md), [проверки](../../docs/dev.md).

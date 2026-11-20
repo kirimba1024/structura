@@ -1,0 +1,196 @@
+import AppKit
+import Assets
+import DataUI
+import Formats
+import Observation
+import PixelUI
+import SwiftUI
+import TestSupport
+import XCTest
+
+@testable import Shell
+
+@MainActor final class ResourceLootPresentationTests: XCTestCase {
+    func testWikiAndReferenceShowTheSameConditionalRawAndCookedItemsAtCompactWidths() async throws {
+        let materials = try TestResources.java1211Materials()
+        let guide = try XCTUnwrap(materials.guide)
+        let source = try XCTUnwrap(guide.recipes)
+        let loot = try XCTUnwrap(source.loot(for: "minecraft:cow", entity: true))
+        let library = try XCTUnwrap(WikiLibrary.bundled(clientVersion: "1.21.1"))
+        let expected = Dictionary(
+            uniqueKeysWithValues: loot.drops.map {
+                ($0.identifier, $0.conditions.isEmpty ? "No additional loot condition" : $0.conditions.joined(separator: " · "))
+            })
+        XCTAssertEqual(expected.count, 3)
+        for width in [CGFloat(304), 416] {
+            var actual: [[String: String]] = []
+            for reference in [false, true] {
+                let content: AnyView
+                if reference {
+                    content = AnyView(
+                        ResourceReference(
+                            entry: try XCTUnwrap(guide.entry("minecraft:cow")), materials: materials,
+                            failed: { XCTFail($0.localizedDescription) }, kind: "entity", openItem: { _ in }))
+                } else {
+                    content = AnyView(
+                        WikiResourceFacts(
+                            resource: .init(resourceID: "minecraft:cow", kind: .entity), library: library, materials: materials,
+                            open: { _ in }, failed: { XCTFail($0) }))
+                }
+                let host = host(content, width: width)
+                await waitForLayout(
+                    host,
+                    when: {
+                        self.conditions(host).count == expected.count
+                            && !self.hints(host).contains { $0.accessibilityHelp()?.contains("Type symbol.") == true }
+                    })
+                host.frame.size.height = ceil(host.fittingSize.height)
+                await waitForLayout(host)
+                let conditions = conditions(host)
+                XCTAssertEqual(conditions, expected)
+                actual.append(conditions)
+                let rows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot conditions · ") == true }
+                let buttons = hints(host).filter { $0.accessibilityHelp()?.hasSuffix("\nOpen the exact local item article.") == true }
+                XCTAssertEqual(buttons.count, expected.count)
+                for target in rows + buttons {
+                    let rect = target.convert(target.bounds, to: host)
+                    XCTAssertGreaterThan(rect.width, 0)
+                    XCTAssertGreaterThan(rect.height, 0)
+                    XCTAssertGreaterThanOrEqual(rect.minX, -0.5)
+                    XCTAssertLessThanOrEqual(rect.maxX, width + 0.5)
+                    XCTAssertGreaterThanOrEqual(rect.minY, -0.5)
+                    XCTAssertLessThanOrEqual(rect.maxY, host.bounds.height + 0.5)
+                }
+                if let folder = ProcessInfo.processInfo.environment["STRUCTURA_LOOT_CARD_OUTPUT"] {
+                    let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                    host.cacheDisplay(in: host.bounds, to: bitmap)
+                    try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                        to: URL(fileURLWithPath: folder).appendingPathComponent("loot-\(reference ? "reference" : "wiki")-\(Int(width)).png"))
+                }
+            }
+            XCTAssertEqual(actual[0], actual[1])
+        }
+    }
+
+    func testUnsupportedFunctionsRemainAnExplicitIncompleteResultInTheSharedCard() async throws {
+        let loot = try ResourceRecipes.loot([
+            "pools": [["entries": [["type": "minecraft:item", "name": "example:raw", "functions": [["function": "example:unknown"]]]]]]
+        ])
+        XCTAssertTrue(loot.drops.isEmpty)
+        XCTAssertFalse(loot.unresolved.isEmpty)
+        let host = host(AnyView(ResourceLootCard(.ready(loot))), width: 304)
+        await waitForLayout(host, when: { self.hints(host).contains { $0.accessibilityHelp() == "example:unknown · example:raw" } })
+        XCTAssertEqual(hints(host).filter { $0.accessibilityHelp()?.contains("example:unknown") == true }.count, 1)
+        XCTAssertTrue(conditions(host).isEmpty)
+    }
+
+    func testReferenceRefreshesLootWhenRecipeResourcesChangeWithoutChangingTextures() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let entries = [
+            ResourceGuide.Entry(id: "minecraft:cow", name: "Cow", kinds: ["entity"], description: "", tags: [], properties: [:]),
+            ResourceGuide.Entry(id: "minecraft:beef", name: "Raw Beef", kinds: ["item"], description: "", tags: [], properties: [:]),
+            ResourceGuide.Entry(id: "minecraft:cooked_beef", name: "Steak", kinds: ["item"], description: "", tags: [], properties: [:]),
+        ]
+        func materials(cooked: Bool) throws -> MaterialLibrary {
+            let value: [String: Any] = [
+                "pools": [
+                    [
+                        "entries": [
+                            [
+                                "type": "minecraft:item", "name": "minecraft:beef",
+                                "functions": cooked ? [["function": "minecraft:furnace_smelt"]] : [],
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+            let archive = try TestResources.archive([
+                ("data/minecraft/loot_table/entities/cow.json", JSONSerialization.data(withJSONObject: value)),
+                (
+                    "data/minecraft/recipe/cooked_beef.json",
+                    Data(#"{"type":"minecraft:smelting","ingredient":{"item":"minecraft:beef"},"result":{"id":"minecraft:cooked_beef"}}"#.utf8)
+                ),
+            ])
+            let url = root.appendingPathComponent(cooked ? "cooked.zip" : "raw.zip")
+            try archive.data.write(to: url)
+            let guide = ResourceGuide(entries: entries, recipes: ResourceRecipes(archives: [url], paths: []))
+            return MaterialLibrary(textures: [], layers: [:], guide: guide)
+        }
+        let raw = try materials(cooked: false)
+        let cooked = try materials(cooked: true)
+        XCTAssertEqual(raw.fingerprint, cooked.fingerprint)
+        XCTAssertNotEqual(raw.identity, cooked.identity)
+        let state = LootReferenceMaterials(raw)
+        let host = host(AnyView(LootReferenceHarness(state: state, entry: entries[0])), width: 416)
+        await waitForLayout(host, when: { self.conditions(host).keys.contains("minecraft:beef") })
+        state.materials = cooked
+        await waitForLayout(host, when: { self.conditions(host).keys.contains("minecraft:cooked_beef") })
+        XCTAssertEqual(Set(conditions(host).keys), ["minecraft:cooked_beef"])
+    }
+
+    func testReferenceItemOpensTheExactWikiTargetAndRejectsAStaleSheetAction() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let bytes = try Data(contentsOf: fixture.file)
+        let revision = await editing.document.revision
+        session.sheet = .reference
+        XCTAssertFalse(session.canChangeEditorMode)
+        session.openReferenceItem("minecraft:beef")
+        XCTAssertNil(session.sheet)
+        XCTAssertEqual(session.wiki.entryID, "minecraft:beef")
+        XCTAssertEqual(session.wiki.entryKind, "item")
+        session.sheet = .issues
+        session.openReferenceItem("minecraft:cooked_beef")
+        XCTAssertEqual(session.sheet, .issues)
+        XCTAssertEqual(session.wiki.entryID, "minecraft:beef")
+        let history = await editing.document.history()
+        let after = await editing.document.revision
+        XCTAssertTrue(history.entries.isEmpty)
+        XCTAssertEqual(after, revision)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        session.sheet = nil
+        await session.shutdown()
+    }
+
+    private func host(_ content: AnyView, width: CGFloat) -> NSHostingView<AnyView> {
+        let host = NSHostingView(
+            rootView: AnyView(
+                content.font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper).preferredColorScheme(.light)
+                    .frame(width: width, alignment: .leading).fixedSize(horizontal: false, vertical: true).hoverHints()))
+        host.frame = NSRect(x: 0, y: 0, width: width, height: 1600)
+        host.layoutSubtreeIfNeeded()
+        return host
+    }
+
+    private func hints(_ view: NSView) -> [HoverHintTarget] {
+        (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
+    }
+
+    private func conditions(_ view: NSView) -> [String: String] {
+        var result: [String: String] = [:]
+        for target in hints(view) {
+            guard let help = target.accessibilityHelp(), help.hasPrefix("Loot conditions · ") else { continue }
+            let lines = help.components(separatedBy: "\n")
+            result[String(lines[0].dropFirst("Loot conditions · ".count))] = lines.dropFirst().joined(separator: "\n")
+        }
+        return result
+    }
+}
+
+@MainActor @Observable private final class LootReferenceMaterials {
+    var materials: MaterialLibrary
+    init(_ materials: MaterialLibrary) { self.materials = materials }
+}
+
+@MainActor private struct LootReferenceHarness: View {
+    let state: LootReferenceMaterials
+    let entry: ResourceGuide.Entry
+    var body: some View {
+        ResourceReference(entry: entry, materials: state.materials, failed: { XCTFail($0.localizedDescription) }, kind: "entity", openItem: { _ in })
+    }
+}

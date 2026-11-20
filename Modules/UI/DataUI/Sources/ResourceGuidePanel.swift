@@ -13,6 +13,7 @@ package struct ResourceReference: View {
     package let entity: WorldEntity?
     package let failed: ((Error) -> Void)?
     package let export: ((ResourceTexture) -> Void)?
+    package let openItem: ((String) -> Void)?
     private let resourceKind: String?
     private var kind: String {
         resourceKind
@@ -23,23 +24,24 @@ package struct ResourceReference: View {
     @State private var preview = CatalogPreview()
     @State private var gallery = false
     @State private var recipes: [ResourceRecipes.Recipe] = []
-    @State private var drops: [String] = []
+    @State private var loot: ResourceLootCard.State?
     @State private var recipeError = ""
-    @State private var detailsFor: String?
+    @State private var detailsRequest = UUID()
     private struct Request: Equatable {
         let id: String
         let kind: String
         let entity: WorldEntity?
-        let materials: Data?
+        let materials: UUID?
     }
     private struct DetailsRequest: Equatable {
         let id: String
         let kind: String
-        let materials: Data?
+        let materials: UUID?
     }
     package init(
         entry: ResourceGuide.Entry, materials: MaterialLibrary?, embedded: Bool = false, entity: WorldEntity? = nil, failed: ((Error) -> Void)? = nil,
-        export: ((ResourceTexture) -> Void)? = nil, selectedDetails: AnyView? = nil, selectedActions: AnyView? = nil, kind: String? = nil
+        export: ((ResourceTexture) -> Void)? = nil, selectedDetails: AnyView? = nil, selectedActions: AnyView? = nil, kind: String? = nil,
+        openItem: ((String) -> Void)? = nil
     ) {
         self.entry = entry
         self.materials = materials
@@ -50,6 +52,7 @@ package struct ResourceReference: View {
         self.selectedDetails = selectedDetails
         self.selectedActions = selectedActions
         self.resourceKind = kind
+        self.openItem = openItem
     }
     package var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -78,49 +81,50 @@ package struct ResourceReference: View {
             }
             if !embedded, let entity { ResourceEntityFacts(entity: entity) }
             ResourceGuideCard(
-                entry: entry, showsSummary: false, recipes: recipes, drops: drops, materials: materials, showsLinks: false, showsBlockStates: !embedded)
-            if !recipeError.isEmpty { Text(recipeError).font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
+                entry: entry, showsSummary: false, recipes: recipes, loot: loot, materials: materials, showsLinks: false, showsBlockStates: !embedded,
+                openItem: openItem)
+            if !recipeError.isEmpty, case nil = loot { Text(recipeError).font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
 
         }.frame(maxWidth: .infinity, alignment: .leading)
-            .task(id: Request(id: entry.id, kind: kind, entity: entity, materials: materials?.fingerprint)) {
+            .task(id: Request(id: entry.id, kind: kind, entity: entity, materials: materials?.identity)) {
                 await preview.load(entry.id, kind: kind, materials: materials, motion: false, views: 1, entity: entity, side: 192)
             }
-            .task(id: DetailsRequest(id: entry.id, kind: kind, materials: materials?.fingerprint)) {
-                if detailsFor != kind + "|" + entry.id {
-                    recipes = []
-                    drops = []
-                    recipeError = ""
-                    detailsFor = kind + "|" + entry.id
-                }
+            .task(id: DetailsRequest(id: entry.id, kind: kind, materials: materials?.identity)) {
+                let ticket = UUID()
+                detailsRequest = ticket
+                recipes = []
+                loot = kind == "block" || kind == "entity" ? .loading : nil
+                recipeError = ""
                 guard !Task.isCancelled else { return }
                 guard kind != "effect", kind != "player" else {
                     recipes = []
-                    drops = []
+                    loot = nil
                     recipeError = ""
                     return
                 }
                 guard let source = materials?.guide?.recipes else {
                     recipes = []
-                    drops = []
+                    loot = kind == "block" || kind == "entity" ? .unavailable("Choose a Minecraft client to read loot tables.") : nil
                     recipeError = ""
                     return
                 }
                 do {
                     let id = entry.id
-                    let ready = try await WorkPool.inventory.runCancellable { check in try source.recipes(for: id, check: check) }
-                    guard !Task.isCancelled else { return }
-                    var nextDrops: [String] = []
-                    if kind == "entity" || kind == "block" {
-                        let entity = kind == "entity"
-                        let ready = try await WorkPool.inventory.runCancellable { check in try source.drops(for: id, entity: entity, check: check) }
-                        guard !Task.isCancelled else { return }
-                        nextDrops = ready
+                    let readsLoot = kind == "entity" || kind == "block"
+                    let entity = kind == "entity"
+                    let ready = try await WorkPool.inventory.runCancellable { check in
+                        let recipes = try source.recipes(for: id, check: check)
+                        let loot = try readsLoot ? source.loot(for: id, entity: entity, check: check) : nil
+                        return (recipes, loot)
                     }
-                    recipes = ready
-                    drops = nextDrops
+                    guard !Task.isCancelled, detailsRequest == ticket else { return }
+                    recipes = ready.0
+                    loot = ready.1.map(ResourceLootCard.State.ready)
                     recipeError = ""
                 } catch is CancellationError {} catch {
+                    guard !Task.isCancelled, detailsRequest == ticket else { return }
                     recipeError = "Resource details unavailable: " + error.localizedDescription
+                    if kind == "block" || kind == "entity" { loot = .failed(recipeError) }
                     failed?(error)
                 }
             }
@@ -155,8 +159,9 @@ package struct ResourceGuideCard: View {
     package let showsLinks: Bool
     package let showsBlockStates: Bool
     package let recipes: [ResourceRecipes.Recipe]
-    package let drops: [String]
+    package let loot: ResourceLootCard.State?
     package let materials: MaterialLibrary?
+    package let openItem: ((String) -> Void)?
 
     package var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -187,22 +192,30 @@ package struct ResourceGuideCard: View {
                     }
                 }.font(Appearance.note)
             }
-            if !drops.isEmpty { ResourceDropsCard(identifiers: drops, materials: materials) }
+            if let loot {
+                ResourceLootCard(
+                    loot, materials: materials,
+                    itemName: { id in
+                        guard let entry = materials?.guide?.entry(id), entry.kinds.contains("item") else { return nil }
+                        return entry.name(for: "item")
+                    }, open: openItem)
+            }
             if showsLinks { ResourceReferenceLinks(entry: entry) }
 
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
     package init(
-        entry: ResourceGuide.Entry, showsSummary: Bool = true, recipes: [ResourceRecipes.Recipe] = [], drops: [String] = [], materials: MaterialLibrary? = nil,
-        showsLinks: Bool = true, showsBlockStates: Bool = true
+        entry: ResourceGuide.Entry, showsSummary: Bool = true, recipes: [ResourceRecipes.Recipe] = [], loot: ResourceLootCard.State? = nil,
+        materials: MaterialLibrary? = nil, showsLinks: Bool = true, showsBlockStates: Bool = true, openItem: ((String) -> Void)? = nil
     ) {
         self.showsLinks = showsLinks
         self.showsBlockStates = showsBlockStates
         self.entry = entry
         self.showsSummary = showsSummary
         self.recipes = recipes
-        self.drops = drops
+        self.loot = loot
         self.materials = materials
+        self.openItem = openItem
     }
     private func propertyTitle(_ key: String) -> String {
         [
@@ -236,18 +249,20 @@ package struct ResourceGuidePanel: View {
     package let materials: MaterialLibrary?
     package let failed: ((Error) -> Void)?
     package let export: ((ResourceTexture) -> Void)?
+    package let openItem: ((String) -> Void)?
     @Environment(\.dismiss) private var dismiss
     @State private var selected: String?
     @State private var selectedKind: String?
     @State private var browser: ResourceBrowserSession
     package init(
         guide: ResourceGuide, selected: String? = nil, materials: MaterialLibrary? = nil, failed: ((Error) -> Void)? = nil,
-        export: ((ResourceTexture) -> Void)? = nil
+        export: ((ResourceTexture) -> Void)? = nil, openItem: ((String) -> Void)? = nil
     ) {
         self.guide = guide
         self.materials = materials
         self.failed = failed
         self.export = export
+        self.openItem = openItem
         _selected = State(initialValue: selected)
         _browser = State(initialValue: ResourceBrowserSession(materials: materials, kind: nil, guide: guide))
     }
@@ -268,7 +283,7 @@ package struct ResourceGuidePanel: View {
                 }.frame(width: 288)
                 ScrollView {
                     if let entry = guide.entry(selected ?? browser.content?.entries.first?.id ?? "") {
-                        ResourceReference(entry: entry, materials: materials, failed: failed, export: export, kind: selectedKind)
+                        ResourceReference(entry: entry, materials: materials, failed: failed, export: export, kind: selectedKind, openItem: openItem)
                     } else {
                         Text("No matching resources").font(Appearance.note)
                     }

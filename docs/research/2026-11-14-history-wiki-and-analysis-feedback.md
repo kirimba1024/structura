@@ -16,7 +16,7 @@
 |---|---|
 | HIST14-01/02 | [0610](../decisions/0610-history-records-document-changes.md): история принятых правок, один шаг операции, Undo/Redo до и после Save проверены. Не возвращать навигацию в историю и не брать это как отсутствующую реализацию. |
 | WIKI14-01/02 | [0611](../decisions/0611-resource-centered-wiki-and-single-reference-shell.md): точные адреса и честный family overview, шаблонные Related не выдаются за предметные связи. Полная редактура summary и содержательных Related открыта. |
-| WIKI14-03/06/07 | [0611](../decisions/0611-resource-centered-wiki-and-single-reference-shell.md): переходы drops/spawn eggs; [0646](../decisions/0646-local-loot-table-and-tag-references.md): ссылки, tags и корректные пустые таблицы проверены на всех 100 таблицах существ 1.21.1. Функции изменения предмета, добыча вне таблиц и полнота содержимого остаются открытыми; неизвестное не становится пустым. |
+| WIKI14-03/06/07 | [0611](../decisions/0611-resource-centered-wiki-and-single-reference-shell.md): переходы drops/spawn eggs; [0646](../decisions/0646-local-loot-table-and-tag-references.md): ссылки/tags/empty на 100 таблицах; [0647](../decisions/0647-conditional-loot-and-shared-reference-card.md): условный furnace_smelt и одна карточка Wiki/справочника. Количество, вероятности, компоненты, добыча вне таблиц и полнота содержимого открыты. |
 | WIKI14-04/05 | [0611](../decisions/0611-resource-centered-wiki-and-single-reference-shell.md): локальный Player, отдельная иконка и общий управляемый 3D проверены. Внешние справочные картинки ещё не поставлены; живые ввод/фокус отдельно не приняты. |
 | WIKI14-08, UI14-02/03 | [0611](../decisions/0611-resource-centered-wiki-and-single-reference-shell.md): одна страница без вложенного Details, один ряд команд и адаптивный Original textures проверены. |
 | INSPECT14-01…03, UI14-01 | [0612](../decisions/0612-selection-information-is-world-instance-data.md): единое Info читает выбранный экземпляр и его анализ; имя открывает ту же цель. |
@@ -31,6 +31,11 @@
 Наблюдения ниже сохранены как источник требований; они не переоткрывают закрытые
 части. 0572 и два широких layout-теста остаются отложенными пользователем.
 Остальные условия UX11 не объявляются выполненными; ручные проверки выбирает пользователь.
+
+Чтение book-route из reference-sheet при разборе 0647 указывает на отдельную
+блокировку: openWikiURL требует canChangeEditorMode без открытого sheet.
+Предметный переход через openReferenceItem проверен; общий book-route в этом
+контексте ещё не исправлен и не воспроизведён отдельным сценарием.
 
 ## HIST14-01 — история результата, не кликов интерфейса
 

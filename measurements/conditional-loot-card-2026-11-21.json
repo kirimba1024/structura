@@ -1,0 +1,359 @@
+{
+  "status": "accepted for conditional item-ID transformations and shared Wiki/reference loot presentation",
+  "baseline_commit": "d2464042606ffea5cb3b1195fc151de58ae8901b",
+  "problem": "Ignoring furnace_smelt lost cooked variants and the inverse condition on raw items. Wiki and resource reference used different loot widgets; resource identity changes with unchanged textures could leave stale facts.",
+  "fix": "Apply functions from the leaf through pools/tables/references; resolve furnace output from selected archive recipes and tags, retaining known failed-condition branches and explicit unknown outcomes. Use one ResourceLootCard, material identity/ticket freshness, and a typed item command owned by the expected reference sheet.",
+  "files_sha256": {
+    "Modules/Engine/Assets/Sources/ResourceRecipes.swift": "29d5951288e98202f585e57292d2d2f8450d4d0fd26e9c70b1fd62b16e4c4a51",
+    "Modules/UI/DataUI/Sources/ResourceLootCard.swift": "0ddb1559eeb0ed9b8fc81c0689ae0a342169b4c7bc9df2a692c7804d860f5c2a",
+    "Modules/UI/DataUI/Sources/ResourceGuidePanel.swift": "2937bcb5379cd06dc6295569a483d572a691a7079fd8c76676df0982ec75e8d4",
+    "Modules/UI/DataUI/Sources/ResourceRecipeCard.swift": "f8a8da64acd59695e683f91a9f384e1af6202c56195490ca4656ead39524efcc",
+    "Modules/Shell/Sources/App/WikiResourceFacts.swift": "571ff5ddfc0d70d2250a504c55ef9c30da3622c66ed841aeef229fd5e4abc181",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "1191574bcd4e4ed5ef05e1e0c2d22b43cd58c5c537793e9cdece95ae045ade44",
+    "Modules/Shell/Sources/App/WorkspaceSheetContent.swift": "f88a42c51d0e970a8760b3adf71466aa26a035ebcdcff0f98c2a739e1f59e9b5",
+    "Modules/Engine/Assets/Tests/ResourceLootFunctionTests.swift": "2d46bf609cab2f701fc077c0394e3b29057884c27d8ce6c2757b34bc02089012",
+    "Modules/Engine/Assets/Tests/ResourceLootReferenceTests.swift": "3fa48b618a61fbd1ad7ef8a862a3cddb1780898745af4577e1cc3dc5d588e846",
+    "Modules/Shell/Tests/ResourceLootPresentationTests.swift": "50a1d360b3f89cce5c8e8e89819954321595d5b6d5ebaac0946d6fc552022373",
+    "Modules/Engine/Assets/AGENTS.md": "2269055b2742f1cb833a0ba164a6c300ea4507f58eda90c98425e8ec7b1a86d5",
+    "Modules/UI/DataUI/AGENTS.md": "c848efd5a33226f9a705e6c2e0c1975224094ebfee18a37279333f7f8969577c",
+    "Modules/Shell/AGENTS.md": "656db42d7bd1713cbefc5b032a4bbbb7f5053766c3e43783b6173ceaa3f21e6a",
+    "docs/product/local-wiki.md": "868ab674968176a5c7e65cdf97321e01edb5c58e3b806466635b2f8ebb7547b7"
+  },
+  "production_diff_sha256": "530297bf3d712652d2c2571be8cc8238875a5504471588101a215d6c66dd0bcc",
+  "verification": {
+    "command": "TEST_RUNNER_STRUCTURA_LOOT_CARD_OUTPUT=/private/tmp/structura-loot-card-0647 ./dev test --asan ResourceLootFunctionTests ResourceLootReferenceTests ResourceRecipesTests ResourceTagIsolationTests WikiResourceIdentityTests ResourceLootPresentationTests ResourceRecipePresentationTests WikiArticleTests",
+    "runs": [
+      {
+        "id": "20261120T220250.449868Z-55264b",
+        "note": "Initial full block: 37 passed. Plain STRUCTURA_LOOT_CARD_OUTPUT was not forwarded by Xcode; no PNG files were produced.",
+        "status": "passed",
+        "pid": 77418,
+        "seconds": 184.842,
+        "source_sha256": "7ee8b4f98c85599c8fa242ed4c8afd7452ddc0c6308c60ab103bc1d399c9cfa8",
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 77426,
+            "seconds": 83.545,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 23,
+              "passedTests": 23,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T220250.449868Z-55264b/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 78046,
+            "seconds": 100.455,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 14,
+              "passedTests": 14,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T220250.449868Z-55264b/tests.log"
+          }
+        ]
+      },
+      {
+        "id": "20261120T220712.423979Z-982dc8",
+        "note": "Snapshot-only rerun of one UI method with TEST_RUNNER_ produced four images. Visual inspection found 32 pt icons inside a 28 pt button and an initial async placeholder.",
+        "status": "passed",
+        "pid": 78364,
+        "seconds": 28.121,
+        "source_sha256": "7ee8b4f98c85599c8fa242ed4c8afd7452ddc0c6308c60ab103bc1d399c9cfa8",
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 78374,
+            "seconds": 26.294,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T220712.423979Z-982dc8/tests.log"
+          }
+        ]
+      },
+      {
+        "id": "20261120T221151.470838Z-c24079",
+        "note": "After 24 pt icons and explicit image readiness, the full 37-test set passed with four reviewed PNGs.",
+        "status": "passed",
+        "pid": 78494,
+        "seconds": 69.771,
+        "source_sha256": "1d17072d076f41787252ceedbd8253b247d22f0f81441593b3986d0578a0dfc3",
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 78504,
+            "seconds": 33.511,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 23,
+              "passedTests": 23,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T221151.470838Z-c24079/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 78650,
+            "seconds": 35.481,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 14,
+              "passedTests": 14,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T221151.470838Z-c24079/tests.log"
+          }
+        ]
+      },
+      {
+        "id": "20261120T221516.314461Z-392793",
+        "note": "Final resource review made index limits incremental and added an early-stop test. Final 38 passed on unchanged code.",
+        "status": "passed",
+        "pid": 78903,
+        "seconds": 93.632,
+        "source_sha256": "c52c1e72dafeb59c8a96965411b41d4583de4d99650221639262a9dc4f751326",
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 78911,
+            "seconds": 53.705,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 24,
+              "passedTests": 24,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T221516.314461Z-392793/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 79403,
+            "seconds": 38.881,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 14,
+              "passedTests": 14,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T221516.314461Z-392793/tests.log"
+          }
+        ]
+      }
+    ],
+    "quick": "Repository pre-commit hook runs check --quick before accepting the commit."
+  },
+  "native_source": {
+    "path": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "byte_count": 26836906,
+    "jar_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "furnace_smelt_entity_entries": 19,
+    "entity_tables_checked": 100,
+    "recipe_index_observed_from_native_data": {
+      "recipes_scanned": 1290,
+      "recipe_json_bytes": 384622,
+      "smelting_recipes": 70,
+      "ingredient_keys": 124,
+      "mappings": 124,
+      "identifier_utf8_bytes": 5624,
+      "heap_overhead_measured": false
+    },
+    "read_only_class_sha256": {
+      "erw": "4fab060bba2bef2dc42b7a203cac379e77d79fa03393006925d7f7565c20a2ff",
+      "erv": "198a08fdd1add740d58d9b33546731c7b7679e298e72c2ade46e6aedf5d33f7c",
+      "esj": "ab886cd29f255d9d9def1f63af9d7590cbbaa50bc5ea016e3f8366e30cac9f34",
+      "esj$1": "e67914bde878aa3973b55726884073976b42c19bf20534b30a0cad683af8252f",
+      "etf": "ef19dc903efb4335600343884b6cdfe2fb1e8615548e2d254f206514bd5d38ed",
+      "eth": "f9852df7c23a3ddc9836334052869f177d8d1f964beb36faee97b083f3e43c23",
+      "eug": "ab3803d6b313c44b9acb7cc13a209275ddec863d4eda800ca32330357585b3c6"
+    },
+    "bytecode_checks": [
+      "erw wraps pool consumers with table functions",
+      "erv wraps entry consumers with pool functions",
+      "esj$1 wraps leaf output with entry functions",
+      "etf applies the function before the parent consumer",
+      "eth composes functions in list order",
+      "eug returns the original stack if no furnace recipe matches"
+    ],
+    "javap_commands": [
+      "javap -p -c -classpath <installed-1.21.1.jar> erw erv eug",
+      "javap -p -c -classpath <installed-1.21.1.jar> esj etf",
+      "javap -p -c -classpath <installed-1.21.1.jar> esj$1 eth"
+    ],
+    "client_executed": false,
+    "client_copied": false
+  },
+  "coverage": {
+    "new_test_methods": 11,
+    "final_package_tests": 24,
+    "final_app_tests": 14,
+    "native_raw_cooked_pairs": [
+      "beef",
+      "porkchop",
+      "chicken",
+      "rabbit",
+      "cod",
+      "salmon",
+      "mutton"
+    ],
+    "function_paths": [
+      "leaf/pool/table/reference order",
+      "nested item tag functions",
+      "positive and inverse conditions inherited with parent rules",
+      "known no-recipe keeps original ID",
+      "unknown result does not invent a source outcome",
+      "unsupported conditional function keeps only its known inactive branch",
+      "malformed/functions and outcome caps",
+      "cancellation",
+      "named/tagged recipes, pack overrides and furnace-only selection",
+      "broken/cancelled index is not cached",
+      "index identifier cap stops before a later malformed recipe"
+    ],
+    "ui": [
+      "same conditional items/criteria in Wiki and ResourceReference at 304/416 pt",
+      "ready item images and no out-of-bounds label/control rectangles",
+      "partial result remains explicit",
+      "changed recipe resources with the same texture fingerprint refresh facts",
+      "reference-sheet command opens exact item, leaves data/history/file unchanged and rejects a stale action from another sheet"
+    ],
+    "not_claimed": "Live input, actual native tooltip display, full component/quantity/probability evaluation or all game-coded drops."
+  },
+  "bounds": {
+    "recipe_files": 8192,
+    "recipe_json_bytes": 8388608,
+    "one_recipe_bytes": 1048576,
+    "index_ingredient_keys": 4096,
+    "index_identifier_utf8_bytes": 262144,
+    "index_limits_checked_before_insert": true,
+    "functions_per_path": 128,
+    "possible_outcomes": 4096,
+    "new_index": "one lazy bounded map per ResourceRecipes; no disk cache or extra worker",
+    "actual_index_identifier_bytes_on_client": 5624
+  },
+  "visual_qa": {
+    "scope": "four headless/offscreen native snapshots, 304/416 pt at 2x; conditions and complete icons inspected",
+    "snapshots": [
+      {
+        "name": "loot-reference-304.png",
+        "pixels": [
+          608,
+          588
+        ],
+        "bytes": 114997,
+        "sha256": "35c3eab1380ddb8f349028495ee798dee3ca959442b733a46aa823a9db3574a2"
+      },
+      {
+        "name": "loot-reference-416.png",
+        "pixels": [
+          832,
+          558
+        ],
+        "bytes": 119877,
+        "sha256": "c4f6686a32fb8b4d91542c8f5e7e843d1c73e56052b8364e9446cc77affd80a9"
+      },
+      {
+        "name": "loot-wiki-304.png",
+        "pixels": [
+          608,
+          330
+        ],
+        "bytes": 75298,
+        "sha256": "86900fa4b06b4385c99ed5bbcd91a07e8a0bdc916231cbdfaa066c61c07941c5"
+      },
+      {
+        "name": "loot-wiki-416.png",
+        "pixels": [
+          832,
+          300
+        ],
+        "bytes": 78109,
+        "sha256": "1491b5319de1a294d19bc5008b505f75a2bc8cb91977f54820d7440ff513a6f1"
+      }
+    ],
+    "total_bytes": 388281,
+    "all_four_viewed": true,
+    "retention": "temporary PNGs and raw javap output removed after extracting these metadata; no screenshots or JAR copies added to Git"
+  },
+  "resources": {
+    "preflight_available_kib": 234000000,
+    "preflight_build_kib": 12418212,
+    "pre_snapshot_available_kib": 225600000,
+    "pre_snapshot_build_kib": 12427832,
+    "parallel_build_jobs": 2,
+    "one_shared_runner": true,
+    "shared_caches": [
+      "build/dev/derived/swift-debug-asan",
+      "build/dev/derived/debug-asan"
+    ],
+    "windows_opened": false,
+    "computer_use": false,
+    "downloads": false,
+    "user_world_written": false,
+    "code_tree_copies": false
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/local-loot-references-2026-11-21.json",
+    "source_files_verified_against_prior_quick_snapshot": true,
+    "shared_plan_and_registry_normalized_hunks_verified": true,
+    "unrelated_unstaged_diff_sha256": "b2d31ed072a6b4afb17c8e8a9ae519670c6651e74e879074f8d93752cb8ee4bc",
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+      "docs/decisions/README.md": "3cfdf2c1316e5f4cc13df150049eeb55bd74941f6a3d5d789eebbc7bddaf1823",
+      "docs/plan.md": "a2fb05ff1750ecdb0fa0fb64ec90df2c378552e45a6618845015b2e5704da1a9",
+      "docs/product/editing.md": "49bdb5b6dbffc07a53029f79cf37e834ec946ce6726b8da4514f52f8cf20950a",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "370bd19e234690f6461e0ee2da92d6d348f2b47eaedc4a3931f72f9622669880",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true
+  },
+  "remaining": [
+    "Quantities, probabilities, item components and complete predicate interpretation.",
+    "Drops implemented outside loot tables; full WIKI14-07 remains open.",
+    "The general book-link route from a reference sheet has a separate apparent guard blockage; recorded for a dedicated reproduction/fix.",
+    "Other VISUAL14 transitions, World A black ice, physical hints and dialogs remain open; user permits no windows."
+  ]
+}

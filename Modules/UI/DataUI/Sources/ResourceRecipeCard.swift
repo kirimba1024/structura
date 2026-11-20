@@ -32,22 +32,6 @@ struct ResourceRecipeCard: View {
     private func name(_ identifier: String) -> String { materials?.guide?.entry(identifier)?.name(for: "item") ?? ObjectNames.display(identifier) }
 }
 
-struct ResourceDropsCard: View {
-    let identifiers: [String]
-    let materials: MaterialLibrary?
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Possible drops").font(Appearance.note).hoverHint("Tools, enchantments and conditions affect drops. Loaded world data packs may change them.")
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 44))], alignment: .leading, spacing: 6) {
-                ForEach(identifiers.prefix(24), id: \.self) { id in
-                    RecipeItemIcon(identifier: id, name: materials?.guide?.entry(id)?.name ?? id, count: 1, materials: materials)
-                        .hoverHint(materials?.guide?.entry(id)?.name ?? id)
-                }
-            }
-        }.padding(8).background(Appearance.highlight.opacity(0.35))
-    }
-}
-
 struct ResourceEntityFacts: View {
     let entity: WorldEntity
 

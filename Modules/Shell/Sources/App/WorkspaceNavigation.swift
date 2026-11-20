@@ -185,7 +185,10 @@ extension DocumentSession {
             && editing?.isStamping == false
     }
     var canChangeEditorMode: Bool {
-        commandContext == .document && canNavigateWorkspace && workshop.documentCommandRestriction == nil && sheet == nil && editing?.busy == false
+        canChangeEditorMode(from: nil)
+    }
+    func canChangeEditorMode(from expectedSheet: WorkspaceSheet?) -> Bool {
+        commandContext == .document && canNavigateWorkspace && workshop.documentCommandRestriction == nil && sheet == expectedSheet && editing?.busy == false
             && editing?.fileBusy == false
     }
 
