@@ -1,10 +1,12 @@
+import Formats
 import Foundation
 import WorldModel
 import simd
 
 enum EntityIdleMotion {
-    static let approximateKinds: Set<String> = ["squid", "glow_squid"]
+    static let approximateKinds: Set<String> = ["squid", "glow_squid", "witch"]
     static let squidPeriodTicks: Float = 48
+    static let witchNoseSpeed: Float = 0.05
     static let kinds: Set<String> = Set([
         "blaze", "ghast", "cod", "tropical_fish", "salmon", "tadpole", "pufferfish", "enderman", "zombie", "husk", "drowned",
         "zombie_villager", "giant", "skeleton", "stray", "bogged", "wither_skeleton", "piglin", "piglin_brute", "zombified_piglin", "player",
@@ -59,6 +61,22 @@ enum EntityIdleMotion {
             .init(component, offset: constant - rest[component], amplitude: amplitude, frequency: frequency, phase: phase, absolute: true)
         }
         switch kind {
+        case "witch":
+            guard name == "nose" else { return [] }
+            let item = EntityEquipment(data).hands.first
+            let holding =
+                item?["id"]?.text.map { !$0.isEmpty && $0 != "minecraft:air" } == true
+                && (ItemStackSchema.countTag(in: item)?.integer ?? 1) > 0
+            return [
+                wave(1, constant: holding ? 1 : -2, amplitude: 0, frequency: 0),
+                wave(2, constant: holding ? -1.5 : 0, amplitude: 0, frequency: 0),
+                .init(
+                    3, offset: (holding ? -0.9 : 0) - rest[3], amplitude: holding ? 0 : 4.5 * .pi / 180, frequency: witchNoseSpeed,
+                    waveform: EntityPartMotion.Channel.tickSine, absolute: true),
+                .init(
+                    5, offset: -rest[5], amplitude: 2.5 * .pi / 180, frequency: witchNoseSpeed, phase: .pi / 2,
+                    waveform: EntityPartMotion.Channel.tickSine, absolute: true),
+            ]
         case "squid", "glow_squid":
             guard name.hasPrefix("tentacle"), let index = Int(name.dropFirst(8)), (0..<8).contains(index) else { return [] }
             return [
@@ -196,6 +214,10 @@ enum EntityIdleMotion {
             ]
         case "zombie", "husk", "drowned", "zombie_villager", "giant", "skeleton", "stray", "bogged", "wither_skeleton", "piglin", "piglin_brute",
             "zombified_piglin", "player":
+            if ["piglin", "piglin_brute", "zombified_piglin"].contains(kind), name == "left_ear" || name == "right_ear" {
+                let left = name == "left_ear"
+                return [wave(5, constant: left ? -.pi / 6 : .pi / 6, amplitude: left ? -0.08 : 0.08, frequency: left ? 0.12 : 0.1, phase: .pi / 2)]
+            }
             guard ["left_arm", "right_arm", "left_sleeve", "right_sleeve"].contains(name), !EndermanPose.carrying(data) else { return [] }
             let sign: Float = name.hasPrefix("left") ? -1 : 1
             return [

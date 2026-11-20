@@ -7,6 +7,11 @@ package enum EntityAnimationClips {
         guard clip == .idle, let entity, entity.id.hasPrefix("minecraft:") else { return false }
         return EntityIdleMotion.approximateKinds.contains(entity.id.minecraftPath)
     }
+    package static func approximationNote(entity: WorldEntity?) -> String? {
+        guard approximate(.idle, entity: entity) else { return nil }
+        if entity?.id == "minecraft:witch" { return "The witch's runtime ID is not saved. Preview uses a representative nose speed." }
+        return "Saved data does not include the squid's animation timing."
+    }
     package static func available(_ entity: WorldEntity, models: ObjectModels) -> [EntityAnimationID] {
         if models.version == "1.21.1", ["minecraft:item", "minecraft:end_crystal"].contains(entity.id) { return [.still, .idle] }
         guard entity.id.hasPrefix("minecraft:"), models.creatures[entity.id.minecraftPath] != nil,
@@ -27,7 +32,9 @@ package enum EntityAnimationClips {
     }
 
     package static func duration(_ clip: EntityAnimationID, entity: WorldEntity?, models: ObjectModels?) -> Double {
-        if approximate(clip, entity: entity) { return Double(EntityIdleMotion.squidPeriodTicks) / 20 }
+        if clip == .idle, let entity, ["minecraft:squid", "minecraft:glow_squid"].contains(entity.id) {
+            return Double(EntityIdleMotion.squidPeriodTicks) / 20
+        }
         if let entity, let definition = models?.animations[entity.id.minecraftPath]?[clip.rawValue] { return max(0.05, definition.length) }
         if clip == .walk, let kind = entity?.id.minecraftPath {
             if kind == "iron_golem" { return 13 / 20 }

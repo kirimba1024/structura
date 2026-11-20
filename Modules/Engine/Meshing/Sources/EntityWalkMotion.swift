@@ -24,6 +24,14 @@ enum EntityWalkMotion {
         func fixed(_ component: Int, _ value: Float) -> EntityPartMotion.Channel {
             .init(component, offset: value - rest[component], amplitude: 0, frequency: 0, absolute: true)
         }
+        if ["piglin", "piglin_brute", "zombified_piglin"].contains(kind), name == "left_ear" || name == "right_ear" {
+            let left = name == "left_ear"
+            return [
+                .init(
+                    5, offset: (left ? -.pi / 6 : .pi / 6) - rest[5], amplitude: left ? -0.48 : 0.48, frequency: left ? 0.72 : 0.6,
+                    phase: .pi / 2, absolute: true)
+            ]
+        }
         if kind == "cat" || kind == "ocelot", name == "tail2" {
             return [.init(3, offset: 1.7278761 - rest[3], amplitude: .pi / 4, frequency: 1, phase: .pi / 2, absolute: true)]
         }

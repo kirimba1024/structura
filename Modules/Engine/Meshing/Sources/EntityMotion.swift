@@ -36,7 +36,8 @@ package enum EntityMotion {
             var rotation = track == nil || clip == .idle ? joint.rotation : SIMD3(rest[3], rest[4], rest[5])
             var scale = track == nil || clip == .idle ? joint.scale : SIMD3(rest[6], rest[7], rest[8])
             for channel in channels {
-                let clock = clip == .idle ? ticks : time * 20
+                let elapsed = clip == .idle ? ticks : time * 20
+                let clock = channel.waveform == EntityPartMotion.Channel.tickSine ? floor(elapsed) : elapsed
                 let angle = (clock * Double(channel.frequency) + Double(channel.phase)).truncatingRemainder(dividingBy: 2 * .pi)
                 let positive = angle < 0 ? angle + 2 * .pi : angle
                 let wave: Double

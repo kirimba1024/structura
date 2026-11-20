@@ -83,8 +83,7 @@ struct ModelPlaybackControls: View {
         if reduceMotion { return "Reduce Motion is on. The saved pose stays still. Animation previews are unavailable." }
         if available.count == 1 { return "This view has no supported creature animation. Still shows the saved pose." }
         return "Still shows the saved pose. Clips preview the selected creature without changing saved data."
-            + (idleAvailable && EntityAnimationClips.approximate(.idle, entity: editing.selectedEntity)
-                ? "\nApproximate idle: saved data does not include the squid's animation timing." : "")
+            + (idleAvailable ? EntityAnimationClips.approximationNote(entity: editing.selectedEntity).map { "\nApproximate idle: " + $0 } ?? "" : "")
             + (!idleAvailable ? "\nThis view has no supported idle animation." : "")
     }
     private var availabilityHint: String { "Animation\n" + availabilityText }

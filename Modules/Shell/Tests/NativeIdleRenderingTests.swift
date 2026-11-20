@@ -1,5 +1,6 @@
 import Analysis
 import Assets
+import Dispatch
 import Foundation
 import Meshing
 import Metal
@@ -21,19 +22,24 @@ final class NativeIdleRenderingTests: XCTestCase {
         descriptor.storageMode = .shared
         descriptor.usage = [.renderTarget, .shaderRead]
         let target = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
-        let kinds = ["blaze", "ghast", "salmon", "fox", "squid", "glow_squid"]
-        var gallery = [UInt8](repeating: 255, count: size * 3 * size * kinds.count * 4)
-        for (row, kind) in kinds.enumerated() {
+        let kinds = ["blaze", "ghast", "salmon", "fox", "squid", "glow_squid", "piglin", "piglin_brute", "zombified_piglin", "witch"]
+        let cases = kinds.map { (kind: $0, holding: false) } + [(kind: "witch", holding: true)]
+        var gallery = [UInt8](repeating: 255, count: size * 3 * size * cases.count * 4)
+        var measurements: [[String: Any]] = []
+        for (row, value) in cases.enumerated() {
+            let (kind, holding) = value
             var fields: [String: NBT] = [
                 "id": .string("minecraft:" + kind), "Pos": .list(type: 6, [.double(0), .double(0), .double(0)]), "Foreign": .long(42),
             ]
             if kind == "fox" { fields["Sleeping"] = .byte(1) }
+            if holding { fields["HandItems"] = .list(type: 10, [.compound(["id": .string("minecraft:potion"), "Count": .byte(1)])]) }
             let data = NBT.compound(fields)
             let entity = WorldEntity(id: "minecraft:" + kind, position: .zero, yaw: 0, data: data)
             let selection = try SelectionModel.build(SurfaceMesh.build(entity: entity, materials: materials), materials: materials)
             XCTAssertFalse(selection.motions.isEmpty, kind)
             let model = try await renderer.prepareModel(selection)
-            let eye = ModelOrbit().eye(center: selection.center, radius: selection.radius * 1.25, aspect: 1, projectionTangent: CameraSnapshot.tangent)
+            let orbit = ModelOrbit(azimuth: kind == "witch" ? 215 : 35)
+            let eye = orbit.eye(center: selection.center, radius: selection.radius * 1.25, aspect: 1, projectionTangent: CameraSnapshot.tangent)
             func image(_ time: Double, animated: Bool, model: RenderModel, entityTime: Double? = nil) async -> [UInt8] {
                 let frame = ModelFrame(
                     texture: target, eye: eye, center: selection.center, aspect: 1, animatedTextures: false, animatedEntities: animated, time: time,
@@ -43,10 +49,10 @@ final class NativeIdleRenderingTests: XCTestCase {
                 }
                 return pixels(target)
             }
-            let secondTime = kind == "fox" ? 5.0 : 0.7
+            let secondTime = kind == "fox" ? 5.0 : kind == "witch" ? 3.0 : 0.7
             let first = await image(0, animated: true, model: model)
             let second = await image(secondTime, animated: true, model: model)
-            XCTAssertNotEqual(first, second, kind)
+            XCTAssertTrue(first != second, "\(kind), holding \(holding): idle frames must differ")
             let paused = await image(secondTime, animated: true, model: model)
             XCTAssertEqual(second, paused, kind)
             let independent = await image(4, animated: true, model: model, entityTime: secondTime)
@@ -106,8 +112,22 @@ final class NativeIdleRenderingTests: XCTestCase {
             }
             let sceneFirst = await scene(0)
             let sceneSecond = await scene(secondTime)
-            XCTAssertNotEqual(sceneFirst, sceneSecond, kind)
+            XCTAssertTrue(sceneFirst != sceneSecond, "\(kind), holding \(holding): isolated frames must differ")
             XCTAssertEqual(entity.data, data)
+            if ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE"] == "1",
+                ["piglin", "piglin_brute", "zombified_piglin", "witch"].contains(kind)
+            {
+                var samples: [String: [Double]] = ["still_ms": [], "idle_ms": []]
+                for index in 0..<36 {
+                    for animated in index.isMultiple(of: 2) ? [false, true] : [true, false] {
+                        let start = DispatchTime.now().uptimeNanoseconds
+                        _ = await image(Double(index) / 20, animated: animated, model: model)
+                        let milliseconds = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+                        if index >= 4 { samples[animated ? "idle_ms" : "still_ms", default: []].append(milliseconds) }
+                    }
+                }
+                measurements.append(["kind": kind, "holding": holding, "samples": samples])
+            }
             for (col, pixels) in [first, second, still].enumerated() {
                 for y in 0..<size {
                     let source = y * size * 4
@@ -116,10 +136,22 @@ final class NativeIdleRenderingTests: XCTestCase {
                 }
             }
         }
-        if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+        if !measurements.isEmpty {
+            let data = try JSONSerialization.data(withJSONObject: ["side": size, "samples": measurements], options: [.sortedKeys])
+            if let output = ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE_OUTPUT"] {
+                let directory = URL(fileURLWithPath: output, isDirectory: true)
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                try data.write(to: directory.appendingPathComponent("humanoid-idle-frames.json"), options: .atomic)
+            }
+            print("STRUCTURA_HUMANOID_IDLE_FRAMES=" + String(decoding: data, as: UTF8.self))
+        }
+        if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"]
+            ?? ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE_OUTPUT"]
+        {
             var rgba = gallery
             for index in stride(from: 0, to: rgba.count, by: 4) { rgba.swapAt(index, index + 2) }
-            try ExportImages.png(rgba, width: size * 3, height: size * kinds.count).write(
+            try FileManager.default.createDirectory(at: URL(fileURLWithPath: directory), withIntermediateDirectories: true)
+            try ExportImages.png(rgba, width: size * 3, height: size * cases.count).write(
                 to: URL(fileURLWithPath: directory).appendingPathComponent("entity-idle.png"))
         }
         await renderer.finish()
