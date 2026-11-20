@@ -6,6 +6,7 @@ WorkScheduler/WorkPool ограничивают CPU/I/O и удержание в
 
 Данные документа, ресурсы, GPU и UI сюда не входят. WorkPool не создаёт отдельную
 очередь: он задаёт квоту общему scheduler. Отмена не означает успешное завершение.
+WorkMetrics хранит до восьми доменов/кодов ошибок на категорию и ограниченный последний пример; остаток считается отдельно. Описание вычисляется вне mutex и только при включённой диагностике. Старый отчёт без причин остаётся неизвестным.
 
 `./dev test Concurrency` — InputQueueTests/WorkSchedulerTests и
 LatestTaskCoalescingTests (текущий + один последний preview, Cancel), без Launcher. Связанные ExecutionTests/OperationLifecycleTests остаются в общем

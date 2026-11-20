@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "date": "2026-11-20",
+  "base_commit": "5e4a063996270b136bc673fce6e772dc98484175",
+  "objective": "Make new World reading and other WorkPool failures attributable in existing reports without unbounded histories or changing cancellation semantics",
+  "status": "verified_new_failure_diagnostics_historical_cause_still_open",
+  "distinct_debug_asan_methods": 25,
+  "skipped_methods": 0,
+  "verification": {
+    "run": {
+      "command": "test WorkFailureTests WorkSchedulerTests ExecutionTests ObservabilityTests MapIssueDeliveryTests --asan",
+      "status": "passed",
+      "pid": 19454,
+      "seconds": 186.554,
+      "source_sha256": "70af28836a3a86b12e6d4f8908757573b3f98cfe66622e889c8f3e756e4ba579",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261120T084254.768198Z-68e737",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 19462,
+          "seconds": 88.278,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261120T084254.768198Z-68e737/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 20342,
+          "seconds": 97.748,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261120T084254.768198Z-68e737/tests.log"
+        }
+      ]
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 20666,
+      "seconds": 29.604,
+      "source_sha256": "8a5b3569d20e620c4317386f2a19b2443c65973c76d98c7985458c965b94548c",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261120T085043.201902Z-fcfd97",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 20672,
+          "seconds": 0.03,
+          "log": "<PROJECT>/build/dev/runs/20261120T085043.201902Z-fcfd97/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 20674,
+          "seconds": 0.351,
+          "log": "<PROJECT>/build/dev/runs/20261120T085043.201902Z-fcfd97/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 20688,
+          "seconds": 6.754,
+          "log": "<PROJECT>/build/dev/runs/20261120T085043.201902Z-fcfd97/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 20691,
+          "seconds": 0.151,
+          "log": "<PROJECT>/build/dev/runs/20261120T085043.201902Z-fcfd97/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 20692,
+          "seconds": 22.114,
+          "log": "<PROJECT>/build/dev/runs/20261120T085043.201902Z-fcfd97/tool-tests.log"
+        }
+      ]
+    },
+    "repeat_count": 0,
+    "code_inventory": {
+      "sha256": "70af28836a3a86b12e6d4f8908757573b3f98cfe66622e889c8f3e756e4ba579",
+      "files": 2032,
+      "code_files_checked": 1703,
+      "current_code_matches": true
+    }
+  },
+  "owned_source_sha256": {
+    "Modules/Engine/Concurrency/Sources/WorkMetrics.swift": "60fc41a368e32d8826670f3b201ef4236631402a41affa715c99e3eec74a4bb5",
+    "Modules/Engine/Concurrency/Sources/WorkPool.swift": "a1f8d8238b9aad337647f4392ecb9d60048e23ecfa39ab130dd060d1f9bcd476",
+    "Modules/Engine/Concurrency/Sources/WorkScheduler.swift": "29805c8953f77a4d2dbb3465294365a2f305533bf4eb7ad2b348573e80a91957",
+    "Modules/Engine/Concurrency/Tests/WorkFailureTests.swift": "d8fcff8692ac82d52904f3f73e1c6ae0832380a157d0cc0af0b308dba7bdc2e2",
+    "Modules/Shell/Tests/MapIssueDeliveryTests.swift": "430e7884357465098e1023455fb1e221adf9e8bc27325613af492a1cb0424b41"
+  },
+  "bounds": {
+    "scheduler_categories": 64,
+    "reason_pairs_per_category": 8,
+    "domain_unicode_scalars": 128,
+    "message_unicode_scalars": 256,
+    "latest_example_only": true,
+    "overflow_counted_as_other_failures": true,
+    "truncation_explicit": true,
+    "additional_queues_caches_or_history_files": 0
+  },
+  "evidence": [
+    "Two errors with the same NSError domain/code aggregate under one reason and retain the latest example; CancellationError remains cancelled.",
+    "Thirteen failures with twelve distinct codes and an oversized domain retain eight bounded reasons and five other failures. A 10001-scalar single-grapheme sample is cut at 256 scalars with an explicit flag.",
+    "Off neither evaluates error descriptions nor retains failure details.",
+    "LocalizedError can synchronously inspect the scheduler while its description is captured, proving capture does not hold the scheduler mutex.",
+    "WorkReport round-trips reasons; decoding older JSON without the new fields retains failed counts and leaves reasons unknown.",
+    "A temporary r.2.0.mca with an invalid sector is read twice by the real World reading pool through map point resolution. Issues retain Map chunk 64, 0 and Invalid region sector; camera, selection and map visibility remain stable.",
+    "Existing SessionReport.encode exports the concrete World reading reason.",
+    "The same isolated WorldStore retries two raw region read failures and reads the original valid bytes after repair without being recreated.",
+    "Existing queue limits, priority sharing, profile durations, cancellation input release, journal bounds and late map issue rejection remain verified."
+  ],
+  "resources": {
+    "preflight_free_kib": 205600000,
+    "preflight_build_kib": 12178296,
+    "post_test_free_bytes": 210534400000,
+    "post_test_build_kib": 12213688,
+    "build_jobs": 2,
+    "shared_runner_and_caches": true,
+    "other_builds_or_app_processes_at_preflight": false
+  },
+  "limits": [
+    "The temporary invalid-sector case is not evidence for the cause of historical 4943 World reading failures. That investigation remains open.",
+    "Reason pairs classify NSError domain/code. The retained message is the latest example; counts represent attempts, not unique chunks.",
+    "Optional fields preserve old JSON decoding; old reports cannot acquire missing reasons retroactively.",
+    "No live UI, visible window, world A write, mod resource, dependency download, Release performance or CPU/GPU energy measurement.",
+    "Existing user WIP and deferred UX11/0572/broad layout tests remain outside this block."
+  ]
+}

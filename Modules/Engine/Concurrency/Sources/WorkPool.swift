@@ -67,7 +67,7 @@ private final class WorkResult<Value: Sendable>: Sendable {
             return .completed
         } catch {
             finish(.failure(error))
-            return error is CancellationError ? .cancelled : .failed
+            return error is CancellationError ? .cancelled : .failed(error)
         }
     }
 

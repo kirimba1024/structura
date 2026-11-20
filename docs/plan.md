@@ -48,7 +48,7 @@
     Разворот моделей из 0389 ждёт выбора пользователя; AN7/AN8 — отдельные решения. Парящие предметы и выбор клипа — [ITEM04/ANIM04](research/2026-11-04-claude-item-motion.md).
 10. **Поверхности:** [пересекающийся BLEND и остальные native-семейства](research/2026-10-28-render-surfaces/README.md).
     Общий путь мира/Preview открыт. OIT и массовое удаление совпадающих граней не приняты.
-11. **UX04:** [показ неизвестного покрытия закрыт](decisions/0626-unknown-map-coverage-stays-visible.md); [диагностика чтения открыта](research/2026-11-04-claude-digest.md#порядок).
+11. **UX04:** [сводка причин принята](decisions/0627-bounded-work-failure-reasons.md); [исторические отказы чтения открыты](research/2026-11-04-claude-digest.md#порядок).
     **LOG04; ICE04/FPS04-2:** [лёд и 30–60 FPS](research/2026-11-04-claude-ice-blend-fps.md), живые 120 FPS и высотный GPU-сценарий. ITEM04/ANIM04 ведутся в пункте анимаций.
 
 **Замечания 14.11:** [старт, History, Wiki, формы, hover, мерцание и Isolate](research/2026-11-14-workspace-feedback.md).

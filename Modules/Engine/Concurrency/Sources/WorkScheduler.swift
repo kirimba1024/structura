@@ -229,6 +229,10 @@ package final class WorkScheduler: Sendable {
     }
 
     private func finished(_ clientID: UUID, jobID: UUID, priority: WorkPriority, outcome: WorkOutcome, queuedAt: Double?, started: Double?, finished: Double?) {
+        var failure: WorkFailureReason?
+        if case .failed(let error) = outcome, state.withLock({ $0.mode != .off }) {
+            failure = WorkFailureReason(error)
+        }
         state.withLock { lockedState in
             if lockedState.mode != .off {
                 let categoryIndex = lockedState.clients[clientID]!.categoryIndex
@@ -237,7 +241,7 @@ package final class WorkScheduler: Sendable {
                 }
                 switch outcome {
                 case .completed: lockedState.metrics[categoryIndex].completed += 1
-                case .failed: lockedState.metrics[categoryIndex].failed += 1
+                case .failed: lockedState.metrics[categoryIndex].recordFailure(failure)
                 case .cancelled: lockedState.metrics[categoryIndex].cancelled += 1
                 }
                 if let queuedAt, let started, let finished {
