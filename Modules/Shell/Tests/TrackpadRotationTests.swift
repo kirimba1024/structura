@@ -10,6 +10,53 @@ import simd
 @testable import Shell
 
 @MainActor final class TrackpadRotationTests: XCTestCase {
+    func testContextReadFailureUsesTheActionErrorAndCannotOverwriteANewerSelection() async throws {
+        for changesTarget in [false, true] {
+            let entered = expectation(description: "Rotation neighbor read held")
+            let gate = RotationContextReadGate(entered)
+            defer { Task { await gate.release() } }
+            let point = BlockPosition(x: 15, y: 8, z: 8)
+            var indices = [UInt16](repeating: 0, count: 4096)
+            indices[point.index] = 1
+            let column = ChunkColumn(
+                address: point.column, dataVersion: 3955,
+                sections: [0: SectionPage(y: 0, palette: [.air, .init(name: "minecraft:stone", properties: [:])], indices: indices)],
+                sourceBytes: 0, fingerprint: 0)
+            let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/rotation-read-" + UUID().uuidString)) { address in
+                if address == ColumnAddress(x: 1, z: 0) {
+                    await gate.wait()
+                    throw WorldError.invalid("Controlled rotation context read failure")
+                }
+                return address == column.address ? DocumentSource(column: column, digest: Data([1])) : nil
+            }
+            let editing = EditingSession(document: document) { _ in }
+            editing.exportMaterials = ScenarioFixture.materials
+            editing.select(BlockSelection(point, point))
+            editing.rotationAxes = [.y]
+            let gesture = TrackpadRotationSession()
+            let camera = CameraSnapshot(position: SIMD3(15, 12, 1), forward: SIMD3(0, -0.5, 1), aspect: 1, inputAt: nil)
+            XCTAssertTrue(gesture.update(20, camera: camera, in: editing))
+            await fulfillment(of: [entered], timeout: 5)
+            if changesTarget {
+                editing.select(BlockSelection(.init(x: 3, y: 8, z: 8), .init(x: 3, y: 8, z: 8)))
+                editing.statusModel.message = "New selection remains current"
+            }
+            await gate.release()
+            await gesture.waitForPreview()
+            XCTAssertNil(gesture.preview)
+            if changesTarget {
+                XCTAssertEqual(editing.statusModel.message, "New selection remains current")
+            } else {
+                XCTAssertTrue(editing.statusModel.message.contains("Rotation preview"))
+                XCTAssertTrue(editing.statusModel.message.contains("Controlled rotation context read failure"))
+            }
+            _ = gesture.cancel()
+            let history = await document.history()
+            XCTAssertTrue(history.entries.isEmpty)
+            await editing.finish()
+        }
+    }
+
     func testContinuousRotationReusesOnePreviewAndReleaseMakesOneUndoableQuarterTurn() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -78,5 +125,23 @@ import simd
         XCTAssertNil(editing.preview)
         XCTAssertFalse(gesture.active)
         await fixture.session.shutdown()
+    }
+}
+
+private actor RotationContextReadGate {
+    private let entered: XCTestExpectation
+    private var released = false
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+    init(_ entered: XCTestExpectation) { self.entered = entered }
+    func wait() async {
+        guard !released else { return }
+        if waiting.isEmpty { entered.fulfill() }
+        await withCheckedContinuation { waiting.append($0) }
+    }
+    func release() {
+        released = true
+        let pending = waiting
+        waiting.removeAll()
+        for continuation in pending { continuation.resume() }
     }
 }

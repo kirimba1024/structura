@@ -1,4 +1,6 @@
 import Assets
+import Document
+import Editing
 import Meshing
 import Metal
 import RenderStyle
@@ -7,6 +9,84 @@ import WorldModel
 import XCTest
 
 @MainActor final class WorldLightingStabilityTests: XCTestCase {
+    func testTrackpadRotationKeepsSavedLightForSelectionsAndPreparedCopiesWithoutChangingTheDocument() async throws {
+        let point = BlockPosition(x: 8, y: 8, z: 8)
+        let stone = BlockState(name: "minecraft:stone", properties: [:])
+        let value = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [stone], indices: [0], objects: [])
+        for level: UInt8? in [0, 0x30, 0x09, 0xf0, nil] {
+            for copying in [false, true] {
+                let scene = try LightingStabilityScene(focus: point.vector + SIMD3(repeating: 0.5))
+                var indices = [UInt16](repeating: 0, count: 4096)
+                indices[point.index] = 1
+                let light = level.map {
+                    [0: SavedLightSection(sky: Data(repeating: ($0 >> 4) * 17, count: 2048), block: Data(repeating: ($0 & 15) * 17, count: 2048))]
+                }
+                let expected = ChunkColumn(
+                    address: point.column, dataVersion: 3955,
+                    sections: [0: SectionPage(y: 0, palette: [.air, stone], indices: indices)], sourceBytes: 1, fingerprint: 0, light: light)
+                try await scene.install(TerrainMesher.build(expected, neighbors: [point.column: expected], materials: scene.materials, merge: false))
+                var referencePixels: [[UInt8]] = []
+                for reference in [false, true] { for time in 0..<2 { referencePixels.append(try await scene.render(time, reference: reference)) } }
+                if copying { indices[point.index] = 0 }
+                let column = ChunkColumn(
+                    address: point.column, dataVersion: 3955,
+                    sections: [0: SectionPage(y: 0, palette: [.air, stone], indices: indices)], sourceBytes: 1, fingerprint: 0, light: light)
+                try await scene.install(TerrainMesher.build(column, neighbors: [point.column: column], materials: scene.materials, merge: false))
+                let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/rotation-light-" + UUID().uuidString)) { address in
+                    address == column.address ? DocumentSource(column: column, digest: Data([1])) : nil
+                }
+                let renderer = scene.renderer
+                let editing = EditingSession(document: document, showPreview: { try await renderer.prepareEditorPreview($0) }) { _ in }
+                editing.exportMaterials = scene.materials
+                editing.setApplyImmediately(false)
+                if copying {
+                    editing.replacePreview(.placement(PlacementPlan(clipboard: value, origin: point)), accepting: nil)
+                    await editing.previewWork.wait()
+                } else {
+                    editing.select(BlockSelection(point, point))
+                }
+                editing.rotationAxes = [.y]
+                _ = try await document.column(point.column)
+                let before = await document.snapshot().stateDigest
+                let gesture = TrackpadRotationSession()
+                let camera = CameraSnapshot(
+                    position: point.vector + SIMD3(0.5, 0.5, -3), forward: SIMD3(0, 0, 1), aspect: 1, inputAt: nil, orthographicSpan: 2)
+                XCTAssertTrue(gesture.update(0, camera: camera, counterclockwise: 1, in: editing))
+                await gesture.waitForPreview()
+                let preview = try XCTUnwrap(renderer.resolvePreview(gesture.preview))
+                let buffer = try XCTUnwrap(preview.geometry?.buffer)
+                for (index, reference) in [false, true].enumerated() {
+                    for time in 0..<2 {
+                        let actual = try await scene.render(time, reference: reference, preview: preview)
+                        XCTAssertEqual(actual, referencePixels[index * 2 + time])
+                    }
+                }
+                XCTAssertTrue(gesture.update(22, camera: camera, counterclockwise: 1, in: editing))
+                XCTAssertTrue(gesture.update(-22, camera: camera, counterclockwise: 1, in: editing))
+                XCTAssertTrue(renderer.resolvePreview(gesture.preview)?.geometry?.buffer === buffer)
+                let returned = try await scene.render(0, preview: renderer.resolvePreview(gesture.preview))
+                XCTAssertEqual(returned, referencePixels[0])
+                if level == 0 {
+                    let legacy = try PreviewGeometry.placement(value, at: point, materials: scene.materials)
+                    let old = try await renderer.preparePreview(legacy)
+                    let pixels = try await scene.render(0, preview: old)
+                    XCTAssertNotEqual(pixels, referencePixels[0])
+                    print("ROTATION_SAVED_LIGHT copying=\(copying) legacy=\(pixels) physical=\(referencePixels[0])")
+                }
+                XCTAssertTrue(gesture.cancel())
+                if copying { XCTAssertNotNil(editing.preview?.placement) } else { XCTAssertNil(editing.preview) }
+                let after = await document.snapshot().stateDigest
+                XCTAssertEqual(after, before)
+                let history = await document.history()
+                XCTAssertTrue(history.entries.isEmpty)
+                let retained = try await document.column(point.column)
+                XCTAssertEqual(retained?.light, column.light)
+                await editing.finish()
+                await scene.renderer.finish()
+            }
+        }
+    }
+
     func testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths() async throws {
         let point = BlockPosition(x: 8, y: 8, z: 8)
         let scene = try LightingStabilityScene(focus: point.vector + SIMD3(repeating: 0.5))

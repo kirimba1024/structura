@@ -6,42 +6,45 @@ import simd
 
 package enum PreviewBlocks {
     package static func build(
-        changed: [BlockPosition], columns: [ColumnAddress: ChunkColumn], origin: BlockPosition, materials: MaterialLibrary, check: @Sendable () throws -> Void
+        changed: [BlockPosition], columns: [ColumnAddress: ChunkColumn], origin: BlockPosition, materials: MaterialLibrary,
+        surfaceContext: [ColumnAddress: ChunkColumn]? = nil, repairNeighbors: Bool = true, check: @Sendable () throws -> Void
     ) throws -> PreviewGeometry {
         let changed = Set(changed)
         var cutout = columns
-        for (address, points) in Dictionary(grouping: changed, by: \.column) {
-            try check()
-            guard let column = columns[address] else { continue }
-            var sections = column.sections
-            for (y, selected) in Dictionary(grouping: points, by: \.section) {
-                try check()
-                guard let page = sections[y] else { continue }
-                var palette = page.palette
-                var indices = Array(page.indices)
-                let air = palette.firstIndex(where: \.isAir) ?? palette.count
-                if air == palette.count { palette.append(.air) }
-                for point in selected { indices[point.index] = UInt16(air) }
-                sections[y] = SectionPage(y: y, palette: palette, indices: indices)
-            }
-            cutout[address] = ChunkColumn(
-                address: address, dataVersion: column.dataVersion, sections: sections, sourceBytes: column.sourceBytes, fingerprint: column.fingerprint,
-                blockEntities: column.blockEntities.filter { !changed.contains($0.position) }, biomes: column.biomes,
-                generationStatus: column.generationStatus, quarantined: column.quarantined, light: column.light,
-                lightIssues: column.lightIssues, motionBlocking: column.motionBlocking
-            )
-        }
         var cells = changed
-        for point in changed {
-            try check()
-            for y in -1...1 {
-                for z in -1...1 {
-                    for x in -1...1 {
-                        let neighbor = point + SIMD3(x, y, z)
-                        if !cells.contains(neighbor), (-2048..<2048).contains(neighbor.y), let column = columns[neighbor.column],
-                            column.sections[neighbor.section]?.state(neighbor.x & 15, neighbor.y & 15, neighbor.z & 15).isAir == false
-                        {
-                            cells.insert(neighbor)
+        if repairNeighbors {
+            for (address, points) in Dictionary(grouping: changed, by: \.column) {
+                try check()
+                guard let column = columns[address] else { continue }
+                var sections = column.sections
+                for (y, selected) in Dictionary(grouping: points, by: \.section) {
+                    try check()
+                    guard let page = sections[y] else { continue }
+                    var palette = page.palette
+                    var indices = Array(page.indices)
+                    let air = palette.firstIndex(where: \.isAir) ?? palette.count
+                    if air == palette.count { palette.append(.air) }
+                    for point in selected { indices[point.index] = UInt16(air) }
+                    sections[y] = SectionPage(y: y, palette: palette, indices: indices)
+                }
+                cutout[address] = ChunkColumn(
+                    address: address, dataVersion: column.dataVersion, sections: sections, sourceBytes: column.sourceBytes, fingerprint: column.fingerprint,
+                    blockEntities: column.blockEntities.filter { !changed.contains($0.position) }, biomes: column.biomes,
+                    generationStatus: column.generationStatus, quarantined: column.quarantined, light: column.light,
+                    lightIssues: column.lightIssues, motionBlocking: column.motionBlocking
+                )
+            }
+            for point in changed {
+                try check()
+                for y in -1...1 {
+                    for z in -1...1 {
+                        for x in -1...1 {
+                            let neighbor = point + SIMD3(x, y, z)
+                            if !cells.contains(neighbor), (-2048..<2048).contains(neighbor.y), let column = columns[neighbor.column],
+                                column.sections[neighbor.section]?.state(neighbor.x & 15, neighbor.y & 15, neighbor.z & 15).isAir == false
+                            {
+                                cells.insert(neighbor)
+                            }
                         }
                     }
                 }
@@ -73,14 +76,16 @@ package enum PreviewBlocks {
                         color: face.color(at: i)))
             }
         }
-        for (context, selected, repairing) in [(columns, changed, false), (cutout, cells.subtracting(changed), true)] {
+        let groups = repairNeighbors ? [(columns, changed, false), (cutout, cells.subtracting(changed), true)] : [(columns, changed, false)]
+        for (context, selected, repairing) in groups {
             for address in Set(selected.map(\.column)).sorted() {
                 try check()
                 guard var column = context[address] else { continue }
                 column.entities = []
                 let neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { a in context[a].map { (a, $0) } })
                 var packet = try TerrainMesher.build(
-                    column, neighbors: neighbors, materials: materials, cells: selected, surfaceContext: repairing ? columns : nil, check: check)
+                    column, neighbors: neighbors, materials: materials, cells: selected, surfaceContext: surfaceContext ?? (repairing ? columns : nil),
+                    check: check)
                 if let objects = materials.objects {
                     packet = try ObjectMesher(library: objects, materials: materials).attach(
                         to: packet, column: column, neighbors: neighbors, cells: selected, check: check)

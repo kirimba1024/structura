@@ -1,0 +1,229 @@
+{
+  "status": "accepted for trackpad prepared-body World-light continuity",
+  "baseline_commit": "81c2211f186ae2123e2a8b201b458057304c7226",
+  "problem": "Temporary trackpad geometry came from clipboard data without saved-light markers and used editor fallback in World lighting.",
+  "fix": "Prepare physical context once through read-only Document preparation; build a separate visibility cutout with physical samples/biomes, metadata-only light neighbors, and the existing block/entity encoders. Reuse the body while changing angle.",
+  "files_sha256": {
+    "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "387085bef18b3bc34db4ca9e6dd36ca8c89c64b51071bbbfac559b6feb4c3cfd",
+    "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "3fe79fbf2071d3ae5528533d44c7cb13160810eac4c91ff144d9fbc7a6bde5cb",
+    "Modules/Features/Editing/Sources/TrackpadRotationSession.swift": "1373bd3a9769031d5dab866da56cad79d9631e9c64ee500fb543e9bee3f4b36f",
+    "Modules/Engine/Meshing/Tests/PlacementLightingContextTests.swift": "d4287d4040544b274e9be179621a73c1a0ac24be38894f8c84d747ed8ca815f6",
+    "Modules/Shell/Tests/WorldLightingStabilityTests.swift": "48cb3f7fbfda0af036dd9297528fa5215718a134a59696f835f3598bde148e90",
+    "Modules/Engine/Meshing/AGENTS.md": "95aa442243198d76472f07c064503c8dfec1d59bd98cae19a95c001ada8d7c35",
+    "Modules/Features/Editing/AGENTS.md": "71240b0ae2fccce92ac2d1eee61b969b9facbe38176303483918c19329e9867b",
+    "docs/ui/presentation.md": "0842887a2d9e3d5fc423bb3060c3412fb37956fcb28d65ff116d87ed1c3cadfe",
+    "Modules/Shell/Tests/TrackpadRotationTests.swift": "15d4608ccabf031f3fe0b6a1be84eec37f6edd3edabb2c6df45b134f22f49487"
+  },
+  "production_diff_sha256": "60bd3c8de91040b029c6e81b0135a2aae6d1761836fb4ba3abef99438225d083",
+  "verification": {
+    "command": "./dev test --asan PlacementLightingContextTests PreviewSurfaceLightTests PreviewSurfaceContextTests PlacementPreviewTests SurfaceMaterialFlowTests TrackpadRotationTests WorldLightingStabilityTests PreviewRotationTests",
+    "runs": [
+      {
+        "status": "failed",
+        "pid": 66826,
+        "source_sha256": "309ae229f3916237f845aa5d03360123a77bfb499750d8843fbe1119602b98bb",
+        "sources_unchanged": true,
+        "seconds": 18.793,
+        "id": "20261120T201249.001117Z-f949e7",
+        "reason": "Missing TestSupport import in the new package test; no tests ran.",
+        "steps": [
+          {
+            "name": "package-tests",
+            "seconds": 18.5,
+            "tests": null,
+            "log": "build/dev/runs/20261120T201249.001117Z-f949e7/package-tests.log"
+          }
+        ]
+      },
+      {
+        "status": "failed",
+        "pid": 67133,
+        "source_sha256": "1c1aebba235dacbe6afd1937629041022e540e9a7e839f01beb7027ee0950560",
+        "sources_unchanged": true,
+        "seconds": 56.987,
+        "id": "20261120T201332.973745Z-5c7c9f",
+        "reason": "14/15 package tests passed; new context body lost light from neighboring columns on seams. Added metadata-only neighbors; assertions unchanged.",
+        "steps": [
+          {
+            "name": "package-tests",
+            "seconds": 56.488,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 15,
+              "passedTests": 14,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 168,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[MeshingTests.PlacementLightingContextTests testPhysicalPlacementBodyKeepsSamplesAndAllItsFacesWithoutMovingNeighborRepairs]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            },
+            "log": "build/dev/runs/20261120T201332.973745Z-5c7c9f/package-tests.log"
+          }
+        ]
+      },
+      {
+        "status": "passed",
+        "pid": 67482,
+        "source_sha256": "3868b964a727684b9cb1c645482dfea35be096cccfb90f4cefeb96f419c00fc0",
+        "sources_unchanged": true,
+        "seconds": 99.143,
+        "id": "20261120T201715.665974Z-6df93b",
+        "reason": "Light block: 15 package plus 14 app tests passed before final error-ownership review.",
+        "steps": [
+          {
+            "name": "package-tests",
+            "seconds": 38.567,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 15,
+              "passedTests": 15,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T201715.665974Z-6df93b/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "seconds": 60.039,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 14,
+              "passedTests": 14,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T201715.665974Z-6df93b/tests.log"
+          }
+        ]
+      },
+      {
+        "status": "passed",
+        "pid": 68309,
+        "source_sha256": "6503af2685eb00df6232f341bac70a531b995f4d09f0065f75854980ec0f46d8",
+        "sources_unchanged": true,
+        "seconds": 62.677,
+        "id": "20261120T203432.526070Z-168824",
+        "reason": "Final error ownership added: 15 package plus 15 app tests passed, no skips.",
+        "steps": [
+          {
+            "name": "package-tests",
+            "seconds": 34.629,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 15,
+              "passedTests": 15,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T203432.526070Z-168824/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "seconds": 27.463,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 15,
+              "passedTests": 15,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T203432.526070Z-168824/tests.log"
+          }
+        ]
+      }
+    ],
+    "release": "not required: no shader, binary layout, optimized-code or performance claim"
+  },
+  "coverage": {
+    "cpu_context_cases": 15,
+    "cpu_coordinates": [
+      [
+        8,
+        8,
+        8
+      ],
+      [
+        15,
+        15,
+        15
+      ],
+      [
+        -1,
+        -1,
+        -1
+      ]
+    ],
+    "uniform_light_bytes": [
+      0,
+      48,
+      9,
+      240,
+      null
+    ],
+    "cpu_checks": [
+      "six standalone body faces",
+      "only body cells masked",
+      "saved-light marker and sample on every vertex",
+      "no neighbor repair geometry",
+      "source light arrays unchanged"
+    ],
+    "gpu_input_modes": [
+      "selected block",
+      "prepared single-block copy"
+    ],
+    "gpu_reference": "ordinary terrain; optimized and reference terrain paths, day and night",
+    "gpu_sample": "center BGRA pixel of a 128x128 offscreen target",
+    "gpu_reference_comparisons": 40,
+    "return_to_zero_angle_comparisons": 10,
+    "legacy_dark_cases_distinguished": 2,
+    "reuse_and_data": [
+      "same GPU buffer after angle changes",
+      "Cancel retains previous copy preview",
+      "document state digest and history unchanged",
+      "original light arrays unchanged"
+    ],
+    "existing": "Trackpad data/Undo and cancellation, Preview/light surface context, default placement/material flow, rotation shader and World lighting tests",
+    "error_ownership": [
+      "Current read failure uses shared action-error/Issues handler",
+      "Late read failure cannot replace the newer selection message",
+      "Neither failure creates document history"
+    ]
+  },
+  "resources": {
+    "preflight_available_kib": 141600000,
+    "preflight_build_kib": 12458708,
+    "parallel_build_jobs": 2,
+    "one_shared_runner": true,
+    "shared_caches": [
+      "build/dev/derived/swift-debug-asan",
+      "build/dev/derived/debug-asan"
+    ],
+    "windows_opened": false,
+    "system_pointer_moved": false,
+    "world_A_touched": false,
+    "new_persistent_cache": false
+  },
+  "foreign_work": {
+    "baseline": "measurements/zero-light-corners-2026-11-20.json",
+    "eight_files_and_normalized_shared_plan_registry_hunks_verified": true,
+    "deferred_animation_files_unchanged": true,
+    "0572_and_broad_layout_tests_not_resumed": true
+  },
+  "remaining": [
+    "Other VISUAL14 Select transitions",
+    "World A camera-dependent black ice bands",
+    "Cached placement hover bodies before exact Preview not assessed here",
+    "Multi-copy/tail and selective-content trackpad display parity not assessed here",
+    "Live native tooltip display; user selected no windows"
+  ]
+}

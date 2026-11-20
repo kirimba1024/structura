@@ -62,13 +62,19 @@ package struct PreviewGeometry: Sendable {
 
     package static func placement(
         _ value: BlockClipboard, at origin: BlockPosition, removing source: BlockClipboard? = nil,
-        from sourceOrigin: BlockPosition? = nil, materials: MaterialLibrary, check: @Sendable () throws -> Void = {}
+        from sourceOrigin: BlockPosition? = nil, materials: MaterialLibrary, context: [ColumnAddress: ChunkColumn]? = nil,
+        check: @Sendable () throws -> Void = {}
     ) throws -> Self {
         guard value.indices.count <= faceLimit else { throw WorldError.invalid("Large rotation preview: bounds only above 131,072 cells") }
-        let empty = BlockClipboard(
-            dataVersion: value.dataVersion, size: value.size, palette: [.air], indices: [UInt32](repeating: 0, count: value.indices.count), objects: [])
-        var geometry = try build(before: empty, after: value, origin: origin, materials: materials, repairNeighbors: false, check: check)
-            .destinationOnly(check: check)
+        var geometry: Self
+        if let context {
+            geometry = try placementBody(value, at: origin, materials: materials, context: context, check: check)
+        } else {
+            let empty = BlockClipboard(
+                dataVersion: value.dataVersion, size: value.size, palette: [.air], indices: [UInt32](repeating: 0, count: value.indices.count), objects: [])
+            geometry = try build(before: empty, after: value, origin: origin, materials: materials, repairNeighbors: false, check: check)
+                .destinationOnly(check: check)
+        }
         if let source, let sourceOrigin {
             for index in source.indices.indices {
                 if index & 4095 == 0 { try check() }
@@ -82,6 +88,49 @@ package struct PreviewGeometry: Sendable {
             geometry.replacedEntities.formUnion(try entities.map(EntityTree.renderKey))
         }
         return geometry
+    }
+
+    private static func placementBody(
+        _ value: BlockClipboard, at origin: BlockPosition, materials: MaterialLibrary, context: [ColumnAddress: ChunkColumn],
+        check: @Sendable () throws -> Void
+    ) throws -> Self {
+        var columns = try ClipboardColumns.build(value, at: origin)
+        for (address, column) in columns {
+            try check()
+            let source = context[address]
+            columns[address] = ChunkColumn(
+                address: address, dataVersion: column.dataVersion, sections: column.sections, sourceBytes: 0, fingerprint: 0,
+                entities: column.entities, blockEntities: column.blockEntities, biomes: source?.biomes ?? column.biomes,
+                light: source?.light, lightIssues: source?.lightIssues ?? [])
+        }
+        let occupied = Set(columns.keys)
+        let neighbors = Set(occupied.flatMap(\.neighbors)).subtracting(occupied)
+        for address in neighbors {
+            try check()
+            guard let source = context[address] else { continue }
+            columns[address] = ChunkColumn(
+                address: address, dataVersion: source.dataVersion, sections: [:], sourceBytes: 0, fingerprint: 0,
+                biomes: source.biomes, light: source.light, lightIssues: source.lightIssues)
+        }
+        var cells: [BlockPosition] = []
+        for index in value.indices.indices {
+            if index & 4095 == 0 { try check() }
+            let point = BlockPosition(x: index % value.size.x, y: index / (value.size.x * value.size.z), z: index / value.size.x % value.size.z)
+            if let state = value.state(point), !state.isAir, !state.isOmitted { cells.append(point + SIMD3(origin.x, origin.y, origin.z)) }
+        }
+        var builder = Builder(origin: origin)
+        try builder.append(
+            PreviewBlocks.build(
+                changed: cells, columns: columns, origin: origin, materials: materials, surfaceContext: context, repairNeighbors: false, check: check),
+            check: check)
+        for address in columns.keys.sorted() {
+            for entity in columns[address]?.entities ?? [] {
+                try check()
+                try builder.append(
+                    EntityPreview.build(before: entity, after: entity, materials: materials, columns: context, check: check).geometry, check: check)
+            }
+        }
+        return try builder.geometry(check: check)
     }
 
     package struct Builder {

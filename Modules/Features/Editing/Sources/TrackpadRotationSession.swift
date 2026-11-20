@@ -90,20 +90,41 @@ import WorldModel
                     await editing.document.revision == revision
                 else { return }
                 guard let value = placed?.clipboard ?? captured?.value, let origin = placed?.origin ?? request?.selection.lower else { return }
+                let plan = placed ?? PlacementPlan(clipboard: value, origin: origin, source: source)
+                let inputs = try await editing.previewPool.runCancellable { check in
+                    try check()
+                    guard value.indices.count <= PreviewGeometry.faceLimit else {
+                        throw WorldError.invalid("Large rotation preview: bounds only above 131,072 cells")
+                    }
+                    let bounds = value.selection(at: origin)
+                    let context = Set(BlockSelection(bounds.lower + SIMD3(repeating: -1), bounds.upper + SIMD3(repeating: 1)).columns)
+                    return (try EditProposal.placement(plan).validatedEdits(), context)
+                }
+                let prepared = try await editing.document.prepareEdit(inputs.0, label: "Rotation preview", context: inputs.1)
+                guard !Task.isCancelled, generation == ticket, active, !editing.retired, editing.selectionModel.targetVersion == version,
+                    await editing.document.revision == revision, await editing.document.matches(prepared.edit)
+                else { return }
                 let geometry = try await editing.previewPool.runCancellable { check in
                     try PreviewGeometry.placement(
-                        value, at: origin, removing: captured?.value, from: source?.selection.lower, materials: materials, check: check)
+                        value, at: origin, removing: captured?.value, from: source?.selection.lower, materials: materials, context: prepared.after, check: check
+                    )
                 }
                 guard !Task.isCancelled, generation == ticket, active, !editing.retired, editing.selectionModel.targetVersion == version,
                     await editing.document.revision == revision
                 else { return }
                 let render = try await editing.showPreview(geometry)
-                guard !Task.isCancelled, generation == ticket, active, !editing.retired, editing.selectionModel.targetVersion == version else { return }
+                guard !Task.isCancelled, generation == ticket, active, !editing.retired, editing.selectionModel.targetVersion == version,
+                    await editing.document.matches(prepared.edit)
+                else { return }
                 preview = render
                 invalidated?()
             } catch is CancellationError {
             } catch {
-                if generation == ticket, active { editing.statusModel.message = error.localizedDescription }
+                if generation == ticket, active, !editing.retired, editing.selectionModel.targetVersion == version,
+                    await editing.document.revision == revision
+                {
+                    editing.fail(error, "Rotation preview", selection: placed?.selection ?? request?.selection)
+                }
             }
         }
     }
