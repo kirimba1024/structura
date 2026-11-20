@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "date": "2026-11-20",
+  "base_commit": "ab7e50e6a6e0f933f65fe7e62296e32a5b48e0d8",
+  "objective": "Continue CLEAN03/ST3: wait for automatic Info analysis, moved data owner, focused Fields and current Inventory content",
+  "status": "verified_scoped_ST3_data_form_continuation",
+  "distinct_debug_methods": 16,
+  "skipped_methods": 0,
+  "verification": {
+    "runs": [
+      {
+        "command": "test UILayoutWaitTests InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes InterfaceTests/testInfoAutomaticallyAnalyzesTheCurrentSelectionWithoutKeepingThePreviousResult InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel InterfaceTests/testUnavailableDataDoesNotRestartInspectionAfterEveryFailure InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible InterfaceTests/testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT InterfaceTests/testInventoryFieldsFollowANewInputOwnerWithTheSameStoredText InterfaceTests/testSearchQueryAndResultActionsKeepTheirPositionsWhenChoosingAMatch InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid InterfaceTests/testSearchAndPlayerSupportFitTheSameNarrowInspector InterfaceTests/testNarrowDataEditorKeepsObjectIdentityAndPreviewAcceptanceVisible",
+        "status": "failed",
+        "pid": 13672,
+        "seconds": 5.686,
+        "source_sha256": "8132c81a92dd092c8b624d93b6bbacf61efb9ca989c7d634b2d8e098c38d30dc",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261120T075618.013847Z-19839a",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 13680,
+            "seconds": 5.361,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T075618.013847Z-19839a/tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test UILayoutWaitTests InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes InterfaceTests/testInfoAutomaticallyAnalyzesTheCurrentSelectionWithoutKeepingThePreviousResult InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel InterfaceTests/testUnavailableDataDoesNotRestartInspectionAfterEveryFailure InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible InterfaceTests/testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT InterfaceTests/testInventoryFieldsFollowANewInputOwnerWithTheSameStoredText InterfaceTests/testSearchQueryAndResultActionsKeepTheirPositionsWhenChoosingAMatch InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid InterfaceTests/testSearchAndPlayerSupportFitTheSameNarrowInspector InterfaceTests/testNarrowDataEditorKeepsObjectIdentityAndPreviewAcceptanceVisible",
+        "status": "failed",
+        "pid": 13712,
+        "seconds": 47.563,
+        "source_sha256": "e2e7808c3f7188a17dfc380e60b1757daab85257a73f0bc55b9bbb365f59dd19",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261120T075659.203991Z-7ba20f",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 13720,
+            "seconds": 47.223,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 16,
+              "passedTests": 15,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "failed - The rendered view did not reach the expected state",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 2,
+                  "testIdentifierString": "InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+                  "testName": "testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible()"
+                }
+              ]
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T075659.203991Z-7ba20f/tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+        "status": "passed",
+        "pid": 13796,
+        "seconds": 16.65,
+        "source_sha256": "3e7d9bf64af75f686a21bf3056ddbf4c0caa75cc1d5d44645a77dc3aa0dc57f2",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261120T075925.807912Z-6e6ce5",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 13804,
+            "seconds": 16.324,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T075925.807912Z-6e6ce5/tests.log"
+          }
+        ]
+      }
+    ],
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 13859,
+      "seconds": 29.207,
+      "source_sha256": "3e7d9bf64af75f686a21bf3056ddbf4c0caa75cc1d5d44645a77dc3aa0dc57f2",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261120T080210.108864Z-ec77e4",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 13865,
+          "seconds": 0.031,
+          "log": "<PROJECT>/build/dev/runs/20261120T080210.108864Z-ec77e4/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 13867,
+          "seconds": 0.552,
+          "log": "<PROJECT>/build/dev/runs/20261120T080210.108864Z-ec77e4/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 13877,
+          "seconds": 6.658,
+          "log": "<PROJECT>/build/dev/runs/20261120T080210.108864Z-ec77e4/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 13881,
+          "seconds": 0.149,
+          "log": "<PROJECT>/build/dev/runs/20261120T080210.108864Z-ec77e4/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 13882,
+          "seconds": 21.611,
+          "log": "<PROJECT>/build/dev/runs/20261120T080210.108864Z-ec77e4/tool-tests.log"
+        }
+      ]
+    },
+    "retry_reasons": [
+      {
+        "run": "20261120T075618.013847Z-19839a",
+        "reason": "Compilation stopped before tests: saveAnalysisLayout still had a Save-color caller; helper restored unchanged."
+      },
+      {
+        "run": "20261120T075659.203991Z-7ba20f",
+        "reason": "15/16 passed. New readiness condition incorrectly expected Inventory count 7 while the selected cow initially shows Equipment. Replaced only this condition with enabled Quantity of the displayed section; repeated only this one method."
+      }
+    ],
+    "full_to_targeted_source_delta": [
+      "Modules/Shell/Tests/InterfaceTests.swift"
+    ],
+    "reverse_condition_restores_full_run_file_sha256": "5a45e1fe4018226f9d21d323cc78f367d80835eff678eaab2d88e711749010ed",
+    "final_test_source_inventory": {
+      "sha256": "3e7d9bf64af75f686a21bf3056ddbf4c0caa75cc1d5d44645a77dc3aa0dc57f2",
+      "file_count": 2031,
+      "code_files_checked": 1702,
+      "code_sources_match_current": true
+    }
+  },
+  "owned_source_files": {
+    "Modules/Shell/Tests/InterfaceTests.swift": "5c1e053d2e6a5e30e3ba32a0e4bedd84489bf4cc24f3c2299b2699b1d45d6f64"
+  },
+  "static_counts": {
+    "InterfaceTests_Task_sleep_before": 13,
+    "InterfaceTests_Task_sleep_after": 4,
+    "removed_unconditional_sites": 4,
+    "removed_bounded_poll_sites": 5,
+    "suite_speed_measured": false
+  },
+  "scope": [
+    "Info automatically publishes analysis for 8 stone and then 27 gold_block in one mounted inspector; changing selection immediately rejects the old result.",
+    "loadedLayout accepts an explicit initial native/data readiness predicate and passes mounted host to afterLayout; unknown loading paths retain their previous 400/100 ms behavior.",
+    "Fields awaits NBT after Apply and focused native Count replacement 7 to 64; clean draft and moved coordinate assertions stay intact.",
+    "Inventory awaits the new input owner and shown count, preserves invalid seven in the native field, and waits for enabled Quantity of the actually displayed Equipment/Inventory section.",
+    "Unavailable block inspection checks bounded busy transitions after operation completion and real layout cycles.",
+    "Existing prepared paths, History/default loading, resource browser and player support serve as controls; no production source changes."
+  ],
+  "resources": {
+    "preflight_free_kib": 205600000,
+    "preflight_build_kib": 12196828,
+    "post_test_free_bytes": 210534400000,
+    "post_test_build_kib": 12199020,
+    "xcode_jobs": 2,
+    "shared_runner": true,
+    "shared_debug_cache": true,
+    "other_builds_or_app_processes_at_preflight": false
+  },
+  "limits": [
+    "16 distinct Debug methods cover this scope across 15 passing methods and one corrected targeted repeat; not a full InterfaceTests pass.",
+    "No ASan or Release selected for a test-only readiness change; no performance improvement measured.",
+    "Offscreen NSHostingView/deferred unshown NSWindow only; no live focus, mouse, native sheets or visible application window acceptance.",
+    "Other ST3 loading views and paused UX11/0572/broad layout tests remain open and were not resumed.",
+    "World A, user sources, installed resources, dependencies and caches were not modified by this block; existing user WIP remains outside the commit."
+  ]
+}

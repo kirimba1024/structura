@@ -59,6 +59,11 @@ Native-помощники также используют waitForLayout посл
 удерживает удалённый view. Явный contentReady без callback также ждёт layout
 после resize, сохраняя прежний путь неизвестной загрузки.
 [Продолжение ST3](../decisions/0624-native-layout-with-explicit-readiness.md).
+Для ещё загружаемого вида loadedLayout принимает явное начальное when и
+передаёт его тому же waitForLayout. afterLayout получает смонтированный host;
+действие внутри callback ожидает собственные данные/поле после изменения.
+Условие проверяет фактически выбранный раздел, а не содержимое соседнего
+Inventory/Equipment. [Формы данных ST3](../decisions/0625-data-forms-wait-for-owned-content.md).
 
 ## Стоимость проверки
 

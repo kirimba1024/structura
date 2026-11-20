@@ -684,6 +684,10 @@ import XCTest
 
     private func reviewDescendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(reviewDescendants) }
 
+    private func textFieldValues(_ view: NSView) -> [String] {
+        (view as? NSTextField).map { [$0.stringValue] } ?? view.subviews.flatMap(textFieldValues)
+    }
+
     private func reviewHintTargets(_ view: NSView) -> [HoverHintTarget] {
         if let target = view as? HoverHintTarget { return [target] }
         let chrome =
@@ -741,7 +745,7 @@ import XCTest
                             XCTAssertEqual(editing.documentRevision, revision)
                         }
                     },
-                    afterLayout: {
+                    afterLayout: { _ in
                         editing.statusModel.history = DocumentHistory(entries: entries, cursor: cursor, savedCursor: 72)
                         if cursor == 72 {
                             editing.statusModel.history.entries.append(.init(index: 81, label: "Place", changedBlocks: 1))
@@ -1011,7 +1015,7 @@ import XCTest
                         }
                         XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix("Save changes") == true })
                     },
-                    afterLayout: {
+                    afterLayout: { _ in
                         await session.waitForDataPreview()
                         await editing.waitForDataChange()
                         await editing.previewWork.wait()
@@ -1592,7 +1596,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testAnalyzeFollowsTheSelectionInItsOwnInspectorPage() async throws {
+    func testInfoAutomaticallyAnalyzesTheCurrentSelectionWithoutKeepingThePreviousResult() async throws {
         let scenario = try SelectionAnalysisScenario()
         defer { scenario.fixture.remove() }
         await scenario.fixture.open()
@@ -1600,33 +1604,24 @@ import XCTest
         let editing = try XCTUnwrap(session.editing)
         let size = CGSize(width: 320, height: 650)
         editing.select(scenario.a)
-        editing.analyzeSelection()
-        await editing.waitForDataChange()
-        XCTAssertTrue(try XCTUnwrap(editing.currentAnalysis).summary.contains("stone 8"))
-        var host: NSView?
+        await editing.waitForSelection()
+        XCTAssertNil(editing.currentAnalysis)
         _ = try await loadedLayout(
             WorkspaceInspector(session: session, editing: editing, height: size.height, initialPage: .info).hoverHints(),
-            size: size, name: "analyze-a-eight-stone",
-            inspect: { view in
-                host = view
-                XCTAssertFalse(self.reviewHintTargets(view).contains { $0.accessibilityHelp()?.hasPrefix("Analyze selection\n") == true })
-            })
-        let retained = try XCTUnwrap(host)
-        editing.select(scenario.b)
-        try await Task.sleep(for: .milliseconds(200))
-        retained.layoutSubtreeIfNeeded()
-        XCTAssertNil(editing.currentAnalysis)
-        try saveAnalysisLayout(retained, name: "analyze-b-before-analysis")
-        editing.analyzeSelection()
-        await editing.waitForDataChange()
-        try await Task.sleep(for: .milliseconds(200))
-        retained.layoutSubtreeIfNeeded()
-        let result = try XCTUnwrap(editing.currentAnalysis)
-        XCTAssertTrue(result.summary.contains("gold_block 27"), result.summary)
-        XCTAssertFalse(result.summary.contains("stone 8"), result.summary)
-        try saveAnalysisLayout(retained, name: "analyze-b-twenty-seven-gold")
+            size: size, name: "analyze-b-twenty-seven-gold",
+            afterLayout: { host in
+                XCTAssertTrue(try XCTUnwrap(editing.currentAnalysis).summary.contains("stone 8"))
+                XCTAssertFalse(self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.hasPrefix("Analyze selection\n") == true })
+                try self.saveAnalysisLayout(host, name: "analyze-a-eight-stone")
+                editing.select(scenario.b)
+                XCTAssertNil(editing.currentAnalysis)
+                await editing.waitForSelection()
+                await waitForLayout(host, when: { editing.currentAnalysis?.summary.contains("gold_block 27") == true })
+                let result = try XCTUnwrap(editing.currentAnalysis)
+                XCTAssertTrue(result.summary.contains("gold_block 27"), result.summary)
+                XCTAssertFalse(result.summary.contains("stone 8"), result.summary)
+            }, when: { _ in editing.currentAnalysis?.summary.contains("stone 8") == true })
         await session.shutdown()
-        withExtendedLifetime(retained) {}
     }
 
     private func saveAnalysisLayout(_ view: NSView, name: String) throws {
@@ -1734,7 +1729,7 @@ import XCTest
         _ = try await loadedLayout(
             WorkspaceInspector(session: session, editing: editing, height: size.height, initialPage: .info).hoverHints(), size: size,
             name: "inspector-page-fallback",
-            afterLayout: {
+            afterLayout: { _ in
                 editing.select(entity)
                 await editing.waitForSelection()
             }, contentReady: true)
@@ -1850,12 +1845,14 @@ import XCTest
             DataWorkspace(session: session, editing: editing, players: session.players, context: context)
                 .frame(width: size.width, height: size.height).onChange(of: editing.busy) { _, _ in changes += 1 },
             size: size, name: "unavailable-data-stable",
-            afterLayout: {
-                editing.inspectBlock(reload: false)
-                await editing.waitForAction()
-                try await Task.sleep(for: .milliseconds(200))
+            inspect: { _ in
                 XCTAssertFalse(editing.busy)
                 XCTAssertLessThanOrEqual(changes, 2)
+            },
+            afterLayout: { host in
+                editing.inspectBlock(reload: false)
+                await editing.waitForAction()
+                await waitForLayout(host)
             }, contentReady: true)
         XCTAssertEqual(result, size)
         XCTAssertEqual(context.identity(in: session).title, "Unavailable block")
@@ -2038,7 +2035,7 @@ import XCTest
         let pending = try await loadedLayout(
             WorkspaceView(session: session).frame(width: size.width, height: size.height),
             size: size, name: "inventory-chosen-item-before-save",
-            afterLayout: {
+            afterLayout: { _ in
                 await session.waitForDataPreview()
                 await editing.waitForDataChange()
                 await editing.previewWork.wait()
@@ -3266,7 +3263,7 @@ import XCTest
         let fieldSize = try await loadedLayout(
             WorkspaceView(session: session).frame(width: 1040, height: 480),
             size: CGSize(width: 1040, height: 480), name: "entity-data-fields-document-position",
-            afterLayout: {
+            afterLayout: { host in
                 let root = try SNBT.decode(editing.objectModel.entitiesNBT)
                 let path = NBTPath(components: [.key("Entities"), .index(0), .key("Pos"), .index(0)])
                 editing.objectModel.entitiesNBT = try SNBT.encode(path.replacing(in: root, with: .double(20.25)))
@@ -3275,7 +3272,7 @@ import XCTest
                 XCTAssertNotNil(editing.preview, editing.statusModel.fileMessage)
                 editing.apply()
                 await editing.waitForAction()
-                for _ in 0..<100 where editing.objectModel.entitiesNBT.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+                await waitForLayout(host, when: { !editing.objectModel.entitiesNBT.isEmpty })
                 await editing.settleCurrentAction()
                 XCTAssertFalse(editing.objectModel.entitiesNBT.isEmpty, "Fields must refresh after Apply moves their owner")
                 XCTAssertFalse(editing.objectModel.drafts.isDirty)
@@ -3291,7 +3288,13 @@ import XCTest
         editing.objectModel.entitiesNBT = try SNBT.encode(.compound(["Entities": .list(type: 10, nodes)]))
         session.openDataEditor(entities: true, tab: .inventory)
         let inventorySize = try await loadedLayout(
-            WorkspaceView(session: session).frame(width: 1040, height: 480), size: CGSize(width: 1040, height: 480), name: "entity-data-inventory-owner")
+            WorkspaceView(session: session).frame(width: 1040, height: 480), size: CGSize(width: 1040, height: 480), name: "entity-data-inventory-owner",
+            when: { host in
+                self.reviewHintTargets(host).contains {
+                    let help = $0.accessibilityHelp() ?? ""
+                    return help.hasPrefix("Quantity · 0…") && !help.contains("Unavailable:")
+                }
+            })
         XCTAssertEqual(inventorySize, CGSize(width: 1040, height: 480))
         let scenario = try PlayerSaveScenario(nested: false)
         defer { scenario.remove() }
@@ -3321,7 +3324,8 @@ import XCTest
 
     private func loadedLayout<V: View>(
         _ view: V, size: CGSize, name: String, nativeRouting: Bool = true, inspect: @MainActor (NSView) throws -> Void = { _ in },
-        afterLayout: (@MainActor () async throws -> Void)? = nil, contentReady: Bool = false
+        afterLayout: (@MainActor (NSView) async throws -> Void)? = nil, contentReady: Bool = false,
+        when contentIsReady: (@MainActor (NSView) -> Bool)? = nil
     ) async throws -> CGSize {
         let host = NSHostingView(
             rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).toggleStyle(
@@ -3338,16 +3342,16 @@ import XCTest
             window?.contentView = nil
             window?.close()
         }
-        if !contentReady {
-            try await Task.sleep(for: .milliseconds(400))
+        if contentReady || contentIsReady != nil {
+            await waitForLayout(host, when: { contentIsReady?(host) ?? true })
         } else {
-            await waitForLayout(host)
+            try await Task.sleep(for: .milliseconds(400))
         }
         window?.setContentSize(size)
         if let afterLayout {
-            try await afterLayout()
+            try await afterLayout(host)
             await waitForLayout(host)
-        } else if contentReady {
+        } else if contentReady || contentIsReady != nil {
             await waitForLayout(host)
         } else {
             try await Task.sleep(for: .milliseconds(100))
@@ -3404,24 +3408,14 @@ import XCTest
         let values = NBTFocusValues()
         let host = NSHostingView(rootView: NBTFocusView(values: values, text: values.text))
         host.frame = NSRect(x: 0, y: 0, width: 640, height: 420)
-        host.layoutSubtreeIfNeeded()
-        func fields(_ view: NSView) -> [String] {
-            (view as? NSTextField).map { [$0.stringValue] } ?? view.subviews.flatMap(fields)
-        }
-        for _ in 0..<100 where !fields(host).contains("7") {
-            try await Task.sleep(for: .milliseconds(10))
-            host.layoutSubtreeIfNeeded()
-        }
-        XCTAssertTrue(fields(host).contains("7"))
+        await waitForLayout(host, when: { self.textFieldValues(host).contains("7") })
+        XCTAssertTrue(textFieldValues(host).contains("7"))
         values.text = #"{Items:[{id:"minecraft:diamond",Count:64b}]}"#
         host.rootView = NBTFocusView(values: values, text: values.text)
-        for _ in 0..<100 where !fields(host).contains("64") || fields(host).contains("7") {
-            try await Task.sleep(for: .milliseconds(10))
-            host.layoutSubtreeIfNeeded()
-        }
+        await waitForLayout(host, when: { self.textFieldValues(host).contains("64") && !self.textFieldValues(host).contains("7") })
         XCTAssertEqual(values.input.field?.draft, "64")
-        XCTAssertTrue(fields(host).contains("64"), fields(host).description)
-        XCTAssertFalse(fields(host).contains("7"), fields(host).description)
+        XCTAssertTrue(textFieldValues(host).contains("64"), textFieldValues(host).description)
+        XCTAssertFalse(textFieldValues(host).contains("7"), textFieldValues(host).description)
     }
 
     func testInventoryFieldsFollowANewInputOwnerWithTheSameStoredText() async throws {
@@ -3430,25 +3424,18 @@ import XCTest
         let host = NSHostingView(rootView: InventoryGridPanel(text: .constant(text), dataVersion: 3955, input: first))
         host.frame = NSRect(x: 0, y: 0, width: 304, height: 500)
         let firstEditor = first.editor(key: "Items", path: [], dataVersion: 3955)
-        for _ in 0..<100 where firstEditor.item.isEmpty {
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        await waitForLayout(host, when: { !firstEditor.item.isEmpty && self.textFieldValues(host).contains("7") })
         XCTAssertEqual(firstEditor.item, "minecraft:diamond")
         XCTAssertEqual(firstEditor.count, 7)
         let second = InventoryInputSession()
         let secondEditor = second.editor(key: "Items", path: [], dataVersion: 3955)
         host.rootView = InventoryGridPanel(text: .constant(text), dataVersion: 3955, input: second)
-        for _ in 0..<100 where secondEditor.item.isEmpty {
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        await waitForLayout(host, when: { !secondEditor.item.isEmpty && self.textFieldValues(host).contains("7") })
         XCTAssertEqual(secondEditor.item, "minecraft:diamond")
         XCTAssertEqual(secondEditor.count, 7)
         secondEditor.countText = "seven"
         host.rootView = InventoryGridPanel(text: .constant(text), dataVersion: 3955, input: second)
-        host.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(100))
+        await waitForLayout(host, when: { self.textFieldValues(host).contains("seven") })
         XCTAssertEqual(secondEditor.countText, "seven")
         XCTAssertTrue(secondEditor.hasInputChanges)
     }

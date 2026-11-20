@@ -98,7 +98,9 @@ Quick и шесть Release-контрактов, Create/Check и негатив
 три native-помощника ожидают layout/состояние истории вместо фиксированных пауз;
 22 Debug/ASan-сценария. [0624](decisions/0624-native-layout-with-explicit-readiness.md)
 добавляет pane/split/toolbar, каталог и preview: 28 Debug-сценариев, ожидание
-native-состояния и освобождения контроллера. Готовность остальных загрузок открыта.
+native-состояния и освобождения контроллера. [0625](decisions/0625-data-forms-wait-for-owned-content.md)
+добавляет Info/Fields/Inventory: 16 разных Debug-сценариев; явное начальное условие,
+смена выбора/владельца, Apply и нативные поля. Готовность остальных загрузок открыта.
 
 <a id="queue-simplification"></a>
 
