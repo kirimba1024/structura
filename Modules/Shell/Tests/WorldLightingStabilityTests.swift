@@ -5,10 +5,169 @@ import Meshing
 import Metal
 import RenderStyle
 import Rendering
+import TestSupport
+import Voxel
 import WorldModel
 import XCTest
 
 @MainActor final class WorldLightingStabilityTests: XCTestCase {
+    func testMovingBodyKeepsPreparedWorldLightDuringTwoHundredPosesAndRefreshesAtTheDestination() async throws {
+        let began = expectation(description: "Lit destination read held")
+        let gate = PlacementBodyReadGate(began)
+        defer { Task { await gate.release() } }
+        let fixture = try PlacementLightingFixture(readGate: gate)
+        let editing = fixture.editing
+        let point = fixture.point
+        let dark = try await fixture.reference(0)
+        editing.replacePreview(.placement(PlacementPlan(clipboard: fixture.value, origin: point)), accepting: nil)
+        await editing.previewWork.wait()
+        let ready = try XCTUnwrap(fixture.scene.renderer.resolvePreview(editing.presentedPreview?.render))
+        try await fixture.assertPixels(ready, equalTo: dark)
+        XCTAssertTrue(editing.movePreview(to: .init(x: 80, y: 8, z: 8)))
+        await fulfillment(of: [began], timeout: 5)
+        let held = try XCTUnwrap(fixture.scene.renderer.resolvePreview(editing.presentedPreview?.render))
+        let preparations = fixture.probe.snapshot.preparations
+        try await fixture.assertPixels(held, equalTo: dark)
+        for x in 81...280 {
+            let target = BlockPosition(x: x, y: 8, z: 8)
+            XCTAssertTrue(editing.movePreview(to: target))
+            let presentation = try XCTUnwrap(editing.presentedPreview)
+            let render = try XCTUnwrap(fixture.scene.renderer.resolvePreview(presentation.render))
+            XCTAssertTrue(presentation.isPlacementBody)
+            XCTAssertEqual(presentation.proposal.placement?.origin, target)
+            XCTAssertEqual(render.origin, target)
+            XCTAssertEqual(render.mask.origin, target)
+            XCTAssertTrue(render.geometry?.buffer === held.geometry?.buffer)
+            XCTAssertTrue(render.mask.buffer === held.mask.buffer)
+            XCTAssertNil(presentation.edit)
+        }
+        XCTAssertEqual(fixture.probe.snapshot.preparations, preparations)
+        await gate.release()
+        await editing.previewWork.wait()
+        let lit = try await fixture.reference(0x09)
+        XCTAssertNotEqual(lit, dark)
+        let destination = try XCTUnwrap(fixture.scene.renderer.resolvePreview(editing.presentedPreview?.render))
+        try await fixture.assertPixels(destination, equalTo: lit)
+        let target = BlockPosition(x: 281, y: 8, z: 8)
+        XCTAssertTrue(editing.movePreview(to: target))
+        XCTAssertTrue(editing.presentedPreview?.isPlacementBody == true)
+        let moving = try XCTUnwrap(fixture.scene.renderer.resolvePreview(editing.presentedPreview?.render))
+        XCTAssertEqual(moving.origin, target)
+        XCTAssertEqual(moving.mask.origin, target)
+        try await fixture.assertPixels(moving, equalTo: lit)
+        await editing.previewWork.wait()
+        editing.apply()
+        await editing.waitForAction()
+        let selection = fixture.value.selection(at: target)
+        let pasted = try await editing.document.readSelection(selection)
+        XCTAssertEqual(pasted.state(.zero), fixture.value.state(.zero))
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count, 1)
+        editing.undo()
+        await editing.waitForAction()
+        let undone = try await editing.document.readSelection(selection)
+        XCTAssertTrue(undone.state(.zero)?.isAir == true)
+        editing.redo()
+        await editing.waitForAction()
+        let redone = try await editing.document.readSelection(selection)
+        XCTAssertEqual(redone.state(.zero), pasted.state(.zero))
+        let source = try await editing.document.column(point.column)
+        let saved = try await editing.document.column(target.column)
+        XCTAssertEqual(source?.light, PlacementLightingFixture.light(0))
+        XCTAssertEqual(saved?.light, PlacementLightingFixture.light(0x09))
+        XCTAssertNil(editing.previewFailure, editing.previewDetail)
+        await editing.finish()
+        await fixture.scene.renderer.finish()
+    }
+
+    func testImmediateAcceptanceKeepsTheWorldLitBodyWhileDetailedUploadIsHeld() async throws {
+        let uploading = expectation(description: "Detailed lit upload held")
+        let upload = PlacementBodyReadGate(uploading)
+        let accepted = expectation(description: "Lit body accepted before detailed upload")
+        defer { Task { await upload.release() } }
+        let fixture = try PlacementLightingFixture(uploadGate: upload, heldUpload: 3, changed: accepted)
+        let editing = fixture.editing
+        let dark = try await fixture.reference(0)
+        editing.replacePreview(.placement(PlacementPlan(clipboard: fixture.value, origin: fixture.point)), accepting: nil)
+        await fulfillment(of: [uploading], timeout: 5)
+        XCTAssertTrue(editing.presentedPreview?.isPlacementBody == true)
+        let body = try XCTUnwrap(fixture.scene.renderer.resolvePreview(editing.presentedPreview?.render))
+        try await fixture.assertPixels(body, equalTo: dark)
+        editing.apply()
+        await fulfillment(of: [accepted], timeout: 5)
+        let state = await editing.document.status()
+        XCTAssertEqual(state.revision, 1)
+        let probe = fixture.probe.snapshot
+        XCTAssertEqual(probe.accepted, [try XCTUnwrap(probe.change?.commandID)])
+        let render = try XCTUnwrap(probe.acceptedRender)
+        XCTAssertTrue(render.geometry?.buffer === body.geometry?.buffer)
+        XCTAssertFalse(render.remeshColumns.isEmpty)
+        try await fixture.assertPixels(render, equalTo: dark)
+        await upload.release()
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count, 1)
+        XCTAssertNil(editing.preview)
+        await editing.finish()
+        await fixture.scene.renderer.finish()
+    }
+
+    func testOldContextUploadCannotReplaceTheNextDestination() async throws {
+        let uploading = expectation(description: "Old context upload held")
+        let upload = PlacementBodyReadGate(uploading)
+        defer { Task { await upload.release() } }
+        let fixture = try PlacementLightingFixture(uploadGate: upload, heldUpload: 4)
+        let editing = fixture.editing
+        let dark = try await fixture.reference(0)
+        editing.replacePreview(.placement(PlacementPlan(clipboard: fixture.value, origin: fixture.point)), accepting: nil)
+        await editing.previewWork.wait()
+        XCTAssertTrue(editing.movePreview(to: .init(x: 80, y: 8, z: 8)))
+        await fulfillment(of: [uploading], timeout: 5)
+        let old = editing.placementBodyWork.task
+        XCTAssertTrue(editing.movePreview(to: fixture.point))
+        await editing.previewWork.wait()
+        let current = try XCTUnwrap(fixture.scene.renderer.resolvePreview(editing.presentedPreview?.render))
+        await upload.release()
+        await old?.value
+        let shown = try XCTUnwrap(fixture.scene.renderer.resolvePreview(editing.presentedPreview?.render))
+        XCTAssertEqual(shown.origin, fixture.point)
+        XCTAssertTrue(shown.geometry?.buffer === current.geometry?.buffer)
+        try await fixture.assertPixels(shown, equalTo: dark)
+        XCTAssertNil(editing.previewFailure, editing.previewDetail)
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        await editing.finish()
+        await fixture.scene.renderer.finish()
+    }
+
+    func testImmediateAcceptanceDoesNotWaitForTheFirstContextUpload() async throws {
+        let uploading = expectation(description: "First context upload held")
+        let upload = PlacementBodyReadGate(uploading)
+        let accepted = expectation(description: "Placement accepted before first context upload")
+        defer { Task { await upload.release() } }
+        let fixture = try PlacementLightingFixture(uploadGate: upload, heldUpload: 2, changed: accepted)
+        let editing = fixture.editing
+        editing.replacePreview(.placement(PlacementPlan(clipboard: fixture.value, origin: fixture.point)), accepting: nil)
+        await fulfillment(of: [uploading], timeout: 5)
+        let old = editing.placementBodyWork.task
+        let body = try XCTUnwrap(fixture.scene.renderer.resolvePreview(editing.presentedPreview?.render))
+        editing.apply()
+        await fulfillment(of: [accepted], timeout: 5)
+        let state = await editing.document.status()
+        XCTAssertEqual(state.revision, 1)
+        XCTAssertTrue(fixture.probe.snapshot.acceptedRender?.geometry?.buffer === body.geometry?.buffer)
+        await upload.release()
+        await old?.value
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        XCTAssertNil(editing.preview)
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count, 1)
+        await editing.finish()
+        await fixture.scene.renderer.finish()
+    }
+
     func testTrackpadRotationKeepsSavedLightForSelectionsAndPreparedCopiesWithoutChangingTheDocument() async throws {
         let point = BlockPosition(x: 8, y: 8, z: 8)
         let stone = BlockState(name: "minecraft:stone", properties: [:])
@@ -290,6 +449,71 @@ import XCTest
         let night = try await scene.render(1, dimension: dimension, savedLighting: false)
         XCTAssertLessThan(night[0], day[0])
         await scene.renderer.finish()
+    }
+}
+
+@MainActor private final class PlacementLightingFixture {
+    let point = BlockPosition(x: 8, y: 8, z: 8)
+    let scene: LightingStabilityScene
+    let editing: EditingSession
+    let value: BlockClipboard
+    let probe = PlacementBodyProbe()
+
+    init(readGate: PlacementBodyReadGate? = nil, uploadGate: PlacementBodyReadGate? = nil, heldUpload: Int = 0, changed: XCTestExpectation? = nil) throws {
+        let scene = try LightingStabilityScene(focus: point.vector + SIMD3(repeating: 0.5))
+        self.scene = scene
+        value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(repeating: 1), palette: [BlockState(name: "minecraft:stone", properties: [:])], indices: [0], objects: [])
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/placement-light-" + UUID().uuidString)) { address in
+            if address.x >= 4, let readGate { await readGate.wait() }
+            return DocumentSource(
+                column: ChunkColumn(
+                    address: address, dataVersion: 3955, sections: [:], sourceBytes: 1, fingerprint: 0,
+                    light: Self.light(address.x >= 4 ? 0x09 : 0)), digest: Data([1]))
+        }
+        let renderer = scene.renderer
+        let probe = probe
+        editing = EditingSession(
+            document: document,
+            showPreview: { geometry in
+                if geometry != nil, probe.prepare() == heldUpload, let uploadGate { await uploadGate.wait() }
+                return try await renderer.prepareEditorPreview(geometry)
+            },
+            acceptPreview: { render, change, _ in
+                if let ready = renderer.resolvePreview(render) { probe.accept(ready, change: change) }
+            }
+        ) { change in
+            probe.change(change)
+            changed?.fulfill()
+        }
+        editing.exportMaterials = scene.materials
+        editing.setApplyImmediately(false)
+    }
+
+    nonisolated static func light(_ level: UInt8) -> [Int: SavedLightSection] {
+        Dictionary(
+            uniqueKeysWithValues: (-1...1).map {
+                ($0, SavedLightSection(sky: Data(repeating: (level >> 4) * 17, count: 2048), block: Data(repeating: (level & 15) * 17, count: 2048)))
+            })
+    }
+
+    func reference(_ level: UInt8) async throws -> [[UInt8]] {
+        let columns = MeshColumnsFixture.columns([point: value.palette[0]], around: point) { _ in level }
+        let column = try XCTUnwrap(columns[point.column])
+        try await scene.install(TerrainMesher.build(column, neighbors: columns, materials: scene.materials, merge: false))
+        var pixels: [[UInt8]] = []
+        for reference in [false, true] { for time in 0..<2 { pixels.append(try await scene.render(time, reference: reference)) } }
+        return pixels
+    }
+
+    func assertPixels(_ render: RenderPreview, equalTo pixels: [[UInt8]], file: StaticString = #filePath, line: UInt = #line) async throws {
+        let placed = RenderPlacementBody(render, size: value.size).placed(at: point)
+        for (index, reference) in [false, true].enumerated() {
+            for time in 0..<2 {
+                let actual = try await scene.render(time, reference: reference, preview: placed)
+                XCTAssertEqual(actual, pixels[index * 2 + time], file: file, line: line)
+            }
+        }
     }
 }
 

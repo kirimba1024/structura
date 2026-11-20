@@ -11,15 +11,18 @@ package struct PlacementPreview: Sendable {
     package static func build(
         _ value: BlockClipboard, includeAir: Bool, creatures: Bool, source: BlockSelection? = nil,
         sourceCells: Set<BlockPosition>? = nil, sourceEntities: [NBT] = [], materials: MaterialLibrary,
+        origin: BlockPosition = .zero, context: [ColumnAddress: ChunkColumn]? = nil,
         check: @Sendable () throws -> Void = {}
     ) throws -> Self {
         let displayed = creatures ? value : value.withoutEntities
-        var geometry = try PreviewGeometry.placement(displayed, at: .zero, materials: materials, check: check)
+        var geometry = try PreviewGeometry.placement(displayed, at: origin, materials: materials, context: context, check: check)
         var blocks: [BlockPosition] = []
         for (index, palette) in value.indices.enumerated() {
             if index & 4095 == 0 { try check() }
             guard palette != BlockClipboard.omitted, includeAir || !value.palette[Int(palette)].isAir else { continue }
-            blocks.append(BlockPosition(x: index % value.size.x, y: index / (value.size.x * value.size.z), z: index / value.size.x % value.size.z))
+            blocks.append(
+                BlockPosition(x: index % value.size.x, y: index / (value.size.x * value.size.z), z: index / value.size.x % value.size.z)
+                    + SIMD3(origin.x, origin.y, origin.z))
         }
         geometry.replacedBlocks = blocks
         if let source {

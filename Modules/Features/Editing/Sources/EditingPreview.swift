@@ -193,6 +193,14 @@ extension EditingSession {
                 guard await document.matches(prepared.edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
                 let shape = if let entity = proposal.displayedEntity { try await entityShapes?.shape(entity) } else { nil as EntityShape? }
                 guard previewWork.accepts(request), previewGeneration == generation else { return }
+                do {
+                    try await refreshPlacementBody(prepared, generation: generation)
+                } catch is CancellationError {
+                    throw CancellationError()
+                } catch {
+                    issues?.report("Placement context body: " + error.localizedDescription, code: "preview.placement-body", operation: operations.diagnosticID)
+                }
+                guard await document.matches(prepared.edit), previewWork.accepts(request), previewGeneration == generation else { return }
                 let render = try await show(geometry)
                 guard await document.matches(prepared.edit),
                     publishPreview(

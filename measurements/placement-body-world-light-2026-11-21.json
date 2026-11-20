@@ -1,0 +1,214 @@
+{
+  "status": "accepted for prepared single-block-copy body World-light continuity",
+  "baseline_commit": "cbf80fc516db750a74226d765ad2eb1d7ec62931",
+  "problem": "A ready exact Preview carried saved light, but the next pose reused an old clipboard-only body with no light markers and returned to bright editor fallback.",
+  "fix": "Refresh the one cached body from DocumentEditPreparation.after through the existing placementBodyWork; move it with its last prepared light/biomes and replace that context when ready. Contextual structure entities use EntityPreview with physical coordinates; removals use sourceContext.",
+  "files_sha256": {
+    "Modules/Engine/Meshing/Sources/EditPreview.swift": "27dede741c765e1fb2d314cc623e348923594d3d39a5679244073c487137834f",
+    "Modules/Engine/Meshing/Sources/PlacementPreview.swift": "71963bc656c3b076d4cffdc3959e9293041da23638f74e7dad4facc86ce1d94d",
+    "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "46025f47f11d1779dce0401ae4510db6901e11bfffd7e595df7eca37a0544191",
+    "Modules/Features/Editing/Sources/EditingPlacementPreview.swift": "a1abfe67a5adb08c7dde9f62443d01703c6964e6274492e44b69fa7dec56793f",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+    "Modules/Engine/Meshing/Tests/PlacementLightingContextTests.swift": "e504c60348343e53eb1c0c2014ce1bcd7b61a9db193bf35ec1787ec25214e260",
+    "Modules/Shell/Tests/WorldLightingStabilityTests.swift": "7439e3d5b12d774c299317d1dfb13667e3314ec6a729f2f0429b061f6b8b144b",
+    "Modules/Engine/Meshing/AGENTS.md": "3383c75f8f28b671c50785860affe57731048fcc3745c30211396dbb81324a37",
+    "Modules/Features/Editing/AGENTS.md": "248a1d75ceee46c860c6283b0f0cfe8c7f690e048666516984b42cf73842e541",
+    "docs/ui/presentation.md": "70e13010e6e81ebcb3d0a8ef3d547a2d6f6ea50834a982c16b4694722d718fff",
+    "docs/product/editing.md": "49bdb5b6dbffc07a53029f79cf37e834ec946ce6726b8da4514f52f8cf20950a"
+  },
+  "owned_production_diff_sha256": "7176d88126b38baa60b7ab949c49df7c74c5b609ed6d1662a8d05ffa25fdfa9c",
+  "shared_staged_file_sha256": {
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "a88e6ba4995e8eb4a9aa70635df81bba352390ab09f97a183739519b731e123b",
+    "docs/product/editing.md": "0995f23ff9253e96aac104b096688361fb0be1ee01675df837172a555beb868d",
+    "docs/plan.md": "95e0916385b3375481e804f89edfff11388744a4df2ffda9d11ad89960e23195",
+    "docs/decisions/README.md": "cc4af5a70209285460e256b656e1e5234ae979d30e437620c3b08c8524759c43"
+  },
+  "verification": {
+    "command": "./dev test --asan PlacementLightingContextTests PreviewSurfaceLightTests PreviewSurfaceContextTests PlacementPreviewTests EntitySavedLightTests PreviewGeometryWorkTests SurfaceMaterialFlowTests PlacementBodyTests PlacementBodyRenderingTests PreviewPlacementReuseTests WorldLightingStabilityTests PreviewHandoffRenderingTests TrackpadRotationTests",
+    "runs": [
+      {
+        "id": "20261120T211523.631937Z-ec38e5",
+        "reason": "Compile stopped before tests: optional biomes was not unwrapped; corrected to biomes?.isEmpty == false.",
+        "status": "failed",
+        "pid": 70450,
+        "source_sha256": "58f506f14228fc560c6a7b2a6ca9ef5e55b2fe30478bb21a8c7fb34db168f8fd",
+        "sources_unchanged": true,
+        "seconds": 16.646,
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "failed",
+            "pid": 70458,
+            "seconds": 16.192,
+            "tests": null,
+            "log": "build/dev/runs/20261120T211523.631937Z-ec38e5/package-tests.log"
+          }
+        ]
+      },
+      {
+        "id": "20261120T211559.334096Z-04181d",
+        "reason": "22/23 package tests passed; 220 assertions at one new Float position comparison. Added 1e-5 block accuracy only for coordinates; exact lighting, mask, mode and NBT checks unchanged.",
+        "status": "failed",
+        "pid": 70696,
+        "source_sha256": "47262da005ac1c052430b41bbd4555c7588ff4f73f975e2309c6eddd171dbfa6",
+        "sources_unchanged": true,
+        "seconds": 76.511,
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "failed",
+            "pid": 70706,
+            "seconds": 75.969,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 23,
+              "passedTests": 22,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 220,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[MeshingTests.PlacementLightingContextTests testStructureEntitiesUseDestinationLightAndRemovalUsesTheSourceLightAcrossSeams]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            },
+            "log": "build/dev/runs/20261120T211559.334096Z-04181d/package-tests.log"
+          }
+        ]
+      },
+      {
+        "id": "20261120T211736.329806Z-168ec8",
+        "reason": "Final unchanged snapshot: 23 package + 38 app tests passed with no skips.",
+        "status": "passed",
+        "pid": 71143,
+        "source_sha256": "21a85a637190a5b5eb982cd27b6aefd34ac281aeac30a57a08f1883d11154c20",
+        "sources_unchanged": true,
+        "seconds": 120.318,
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 71154,
+            "seconds": 38.89,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 23,
+              "passedTests": 23,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T211736.329806Z-168ec8/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 71404,
+            "seconds": 80.827,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 38,
+              "passedTests": 38,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T211736.329806Z-168ec8/tests.log"
+          }
+        ]
+      }
+    ],
+    "quick": {
+      "command": "./dev check --quick (repository pre-commit hook)",
+      "first_run": "20261120T212315.876007Z-f1187f",
+      "first_result": "Module-map rejected two owner cards at 41 lines; merged the added guidance into their existing topic lines (40 lines each). Code and tests unchanged.",
+      "final_result": "The pre-commit hook runs the final check before accepting this commit."
+    }
+  },
+  "coverage": {
+    "new_test_methods": 5,
+    "entity_context_cases": 8,
+    "entity_context_axes": [
+      "positive/negative column seam",
+      "known/missing saved light",
+      "addition/removal with distinct after light"
+    ],
+    "entity_checks": [
+      "zero and 0xa7 samples on root/passenger",
+      "vehicle retained",
+      "world coordinates within 1e-5 block",
+      "exact masks and deletion mode",
+      "foreign typed NBT retained",
+      "source light arrays unchanged",
+      "unchanged entity count"
+    ],
+    "held_read_poses": 200,
+    "pose_checks": [
+      "latest origin and mask each pose",
+      "identical geometry and mask GPU buffers",
+      "zero new preview preparations during held read",
+      "no premature prepared edit"
+    ],
+    "gpu_sample": "RGBA center pixel of 128x128 offscreen render target",
+    "gpu_reference": "ordinary stone terrain, day/night and optimized/reference terrain paths",
+    "gpu_reference_comparisons": 28,
+    "gpu_pose_normalization": "Captured render is moved to the fixed reference camera for color comparison; actual live origin/mask are asserted separately.",
+    "app_checks": [
+      "ready dark body persists through held destination read",
+      "destination refresh changes to saved block light 9",
+      "next pose keeps that prepared light",
+      "Immediate accepts while detailed upload is held",
+      "Immediate accepts while first contextual upload is held",
+      "old contextual upload cannot overwrite the next destination",
+      "one Undo/Redo step and retained source/destination saved arrays"
+    ],
+    "existing": "Placement body cancellation and reuse, source masks, Preview handoff, trackpad rotation, physical entity light, surfaces and material flow."
+  },
+  "resources": {
+    "preflight_available_kib": 256800000,
+    "preflight_build_kib": 12393292,
+    "post_test_build_kib": 12399548,
+    "parallel_build_jobs": 2,
+    "one_shared_runner": true,
+    "shared_caches": [
+      "build/dev/derived/swift-debug-asan",
+      "build/dev/derived/debug-asan"
+    ],
+    "windows_opened": false,
+    "system_pointer_moved": false,
+    "world_A_touched": false,
+    "new_persistent_cache": false,
+    "images_or_code_copies_created": false
+  },
+  "foreign_work": {
+    "baseline": "measurements/zero-light-corners-2026-11-20.json",
+    "eight_files_and_normalized_shared_plan_registry_hunks_verified_before_final_docs": true,
+    "unrelated_unstaged_diff_sha256": "c88990a47eeae15b632b4e77488857f59d1b2431a962405fe63a888c30e53f25",
+    "unrelated_unstaged_paths": [
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift",
+      "Modules/Features/Editing/Sources/EditingPreview.swift",
+      "Modules/Features/Editing/Sources/EditingSession.swift",
+      "docs/decisions/README.md",
+      "docs/plan.md",
+      "docs/product/editing.md",
+      "docs/research/2026-11-11-editor-simplification.md",
+      "docs/ui/editing.md",
+      "tools/minecraft/extract-idle-families.py"
+    ],
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true
+  },
+  "remaining": [
+    "First cold body can use approximate lighting before its first context is ready. Acceptance deliberately does not wait for that GPU preparation.",
+    "Other VISUAL14 Select transitions and camera-dependent World A black ice bands.",
+    "Multi-copy, tail, selective and entity-only placement retain their existing body paths.",
+    "Physical native tooltip display and live dialogs: user selected no windows."
+  ]
+}

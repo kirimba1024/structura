@@ -74,7 +74,7 @@ package enum EditPreview {
             try builder.append(
                 PreviewGeometry.build(
                     before: before, after: after, origin: group.bounds.lower, materials: materials,
-                    context: prepared, repairNeighbors: false, check: check), check: check)
+                    context: prepared, sourceContext: columns, repairNeighbors: false, check: check), check: check)
         }
         var changed = Set(builder.replacedBlocks)
         for (address, column) in prepared {

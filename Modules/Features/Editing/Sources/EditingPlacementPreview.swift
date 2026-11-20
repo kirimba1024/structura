@@ -24,9 +24,17 @@ package struct PlacementBodyKey: Equatable {
 }
 
 package struct PlacementBodyState {
+    struct Context: Equatable {
+        let origin: BlockPosition
+        let revision: UInt64
+    }
     let key: PlacementBodyKey
     var body: (render: PreparedPreview, size: SIMD3<Int>)?
     var prepared = false
+    var context: Context?
+    var pendingContext: Context?
+    var contextFailure: (any Error)?
+    var usesContext = false
 }
 
 extension EditingSession {
@@ -44,6 +52,11 @@ extension EditingSession {
             return false
         }
         let reused = placementBody?.key == key
+        if reused, let pending = placementBody?.pendingContext, pending.origin != plan.origin {
+            placementBodyWork.cancel()
+            placementBody?.pendingContext = nil
+            placementBody?.contextFailure = nil
+        }
         if !reused {
             clearPlacementBody()
             placementBody = PlacementBodyState(key: key)
@@ -89,6 +102,52 @@ extension EditingSession {
     package func hasPlacementBody(generation: UInt64?) -> Bool {
         guard let generation, generation == previewGeneration else { return false }
         return presentedPreview?.isPlacementBody == true && presentedPreview?.generation == generation
+    }
+
+    package func refreshPlacementBody(_ preparation: DocumentEditPreparation, generation: UInt64?) async throws {
+        guard hasPlacementBody(generation: generation), let plan = (preview ?? placement.hint)?.placement,
+            let materials = exportMaterials, let key = PlacementBodyKey(plan, materials: materials), placementBody?.key == key
+        else { return }
+        let target = PlacementBodyState.Context(origin: plan.origin, revision: documentRevision)
+        guard await document.matches(preparation.edit), hasPlacementBody(generation: generation), documentRevision == target.revision else {
+            throw CancellationError()
+        }
+        if placementBody?.context == target { return }
+        let usesContext = preparation.after.values.contains { $0.light != nil || $0.biomes?.isEmpty == false }
+        if !usesContext, placementBody?.usesContext != true {
+            placementBody?.context = target
+            return
+        }
+        if placementBody?.pendingContext != target || !placementBodyWork.running {
+            placementBody?.pendingContext = target
+            placementBody?.contextFailure = nil
+            placementBodyWork.start { [self] ticket in
+                do {
+                    let ready = try await previewPool.runCancellable { check in
+                        try PlacementPreview.build(
+                            plan.clipboard, includeAir: plan.includeAir, creatures: plan.creatures, materials: materials,
+                            origin: plan.origin, context: preparation.after, check: check)
+                    }
+                    guard placementBodyWork.accepts(ticket), placementBody?.key == key, !retired else { return }
+                    let render = try await showPreview(ready.geometry)
+                    guard await document.matches(preparation.edit), placementBodyWork.accepts(ticket), placementBody?.key == key,
+                        documentRevision == target.revision, !retired, let current = (preview ?? placement.hint)?.placement, current.origin == target.origin
+                    else { return }
+                    placementBody?.body = render.map { ($0, ready.size) }
+                    placementBody?.prepared = true
+                    placementBody?.context = target
+                    placementBody?.pendingContext = nil
+                    placementBody?.usesContext = usesContext
+                    presentPlacementBody(current, generation: previewGeneration)
+                } catch is CancellationError {
+                } catch {
+                    if placementBodyWork.accepts(ticket), placementBody?.pendingContext == target { placementBody?.contextFailure = error }
+                }
+            }
+        }
+        try await placementBodyWork.waitCancellable()
+        if let error = placementBody?.contextFailure { throw error }
+        guard placementBody?.context == target else { throw CancellationError() }
     }
 
     package func bindPlacementBody(_ edit: PreparedDocumentEdit, generation: UInt64?) {

@@ -195,6 +195,7 @@ package struct PreviewGeometry: Sendable {
 
     package static func build(
         before: BlockClipboard, after: BlockClipboard, origin: BlockPosition, materials: MaterialLibrary, context: [ColumnAddress: ChunkColumn]? = nil,
+        sourceContext: [ColumnAddress: ChunkColumn]? = nil,
         repairNeighbors: Bool = true, check: @Sendable () throws -> Void = {}
     ) throws -> Self {
         try check()
@@ -233,18 +234,34 @@ package struct PreviewGeometry: Sendable {
             objects: before.objects.filter { removedIndices[index($0.position)] != BlockClipboard.omitted }, entities: difference.removed.map(\.data))
         var vertices: [PreviewVertex] = []
         var motions: [EntityPartMotion] = []
+        var entityParts: [PreviewGeometry] = []
         for (value, erase) in [(additions, false), (removals, true)] {
-            let displayed =
+            let entities = erase ? difference.removed : difference.added
+            if let context, !entities.isEmpty {
+                let world = try entities.flatMap { entity in
+                    try check()
+                    let moved = try EntityTree.translated([entity.data], by: origin.vector, dataVersion: value.dataVersion, scope: value.anchorScope)
+                    return try WorldEntity.read(.list(type: 10, moved), dataVersion: value.dataVersion, vehicle: entity.vehicle)
+                }
+                let part = try EntityPreview.group(
+                    before: world, after: erase ? [] : world, materials: materials, columns: erase ? sourceContext ?? context : context, check: check)
+                entityParts.append(
+                    Self(
+                        vertices: part.vertices, origin: part.origin, changedCells: 0, replacedEntities: part.replacedEntities,
+                        effects: part.effects, motions: part.motions))
+            }
+            var displayed =
                 context != nil && !erase
                 ? BlockClipboard(
                     dataVersion: value.dataVersion, size: value.size, palette: [.air],
                     indices: [UInt32](repeating: BlockClipboard.omitted, count: value.indices.count), objects: [], entities: value.entities) : value
+            if context != nil { displayed.entities = nil }
             if displayed.objects.isEmpty, displayed.entities?.isEmpty != false,
                 !displayed.indices.contains(where: { $0 != BlockClipboard.omitted })
             {
                 continue
             }
-            let mesh = try SurfaceMesh.build(displayed, materials: materials, entities: erase ? difference.removed : difference.added, check: check)
+            let mesh = try SurfaceMesh.build(displayed, materials: materials, entities: context == nil ? entities : [], check: check)
             guard vertices.count + mesh.faces.count * 6 <= vertexLimit else {
                 throw WorldError.invalid("Detailed preview exceeds 131,072 faces; bounds are shown")
             }
@@ -262,13 +279,16 @@ package struct PreviewGeometry: Sendable {
                 }
             }
         }
-        let effects = try difference.added.prefix(EntityEffect.frameLimit)
+        let effects = try (context == nil ? difference.added : []).prefix(EntityEffect.frameLimit)
             .compactMap { try EntityEffect.read($0)?.translated(origin.vector) }
         let geometry = Self(vertices: vertices, origin: origin, changedCells: count, replacedBlocks: replaced, effects: effects, motions: motions)
-        guard repairNeighbors, let context, !replaced.isEmpty else { return geometry }
+        guard !entityParts.isEmpty || repairNeighbors && context != nil && !replaced.isEmpty else { return geometry }
         var builder = Builder(origin: origin)
         try builder.append(geometry, check: check)
-        try builder.append(PreviewBlocks.build(changed: replaced, columns: context, origin: origin, materials: materials, check: check), check: check)
+        for part in entityParts { try builder.append(part, check: check) }
+        if repairNeighbors, let context, !replaced.isEmpty {
+            try builder.append(PreviewBlocks.build(changed: replaced, columns: context, origin: origin, materials: materials, check: check), check: check)
+        }
         return try builder.geometry(check: check)
     }
     package init(
