@@ -143,6 +143,46 @@ import simd
         await session.shutdown()
     }
 
+    func testSavedDeathLookUsesTheFallenPivotAndOneUndoWithoutWritingTheSource() async throws {
+        let fixture = try EditorFeedbackFixture(entityID: "minecraft:cow")
+        defer { fixture.remove() }
+        var value = fixture.value
+        value.entities = value.entities?.map { node in
+            guard case .compound(var fields) = node else { return node }
+            fields["DeathTime"] = .short(4)
+            fields["CustomName"] = .string("Dinnerbone")
+            fields["Rotation"] = .list(type: 6, [.double(-61), .double(12)])
+            return .compound(fields)
+        }
+        try StructureFormat.write(value, to: fixture.file)
+        let bytes = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        editing.setApplyImmediately(false)
+        let column = try await editing.document.column(.init(x: 0, z: 0))
+        let source = try XCTUnwrap(column?.entities.first)
+        editing.select(source)
+        await editing.waitForSelection()
+        let origin = try XCTUnwrap(session.entityTransform.lookOrigin(in: session))
+        XCTAssertLessThan(origin.y, source.position.y + 1.2)
+        session.entityTransform.look(at: origin + SIMD3(1, 0, 4), in: session)
+        await editing.previewWork.wait()
+        let preview = try XCTUnwrap(editing.preview?.displayedEntity)
+        XCTAssertEqual(preview.data["DeathTime"], .short(4))
+        XCTAssertEqual(preview.data["CustomCow"], source.data["CustomCow"])
+        XCTAssertNotEqual(preview.data["Rotation"], source.data["Rotation"])
+        editing.apply()
+        await editing.waitForAction()
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count, 1)
+        editing.undo()
+        await editing.waitForAction()
+        XCTAssertEqual(editing.selectedEntity, source)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        await session.shutdown()
+    }
+
     func testDragonCannotExposeOrAcceptAHeadGestureButBodyFacingKeepsOneUndo() async throws {
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:ender_dragon")
         defer { fixture.remove() }

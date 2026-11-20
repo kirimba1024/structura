@@ -218,6 +218,7 @@ mappings.dev видны [FrogAnimation](https://mappings.dev/1.21/net/minecraft/
 [Посадка пассажира — 0636](../decisions/0636-native-passenger-model-context.md): общий контекст транспорта, native-корпус 21 типа и 672 Idle/Walk-состояний; специальные сочетания saved-поз остаются в AN1.
 [Взгляд и сохранённая поза — 0637](../decisions/0637-native-saved-passenger-look.md): 396 конфигураций 15 типов, young false/true, yaw и Dinnerbone; проверены локальные части и общий Still/Idle-путь. Клипы смены позы с look и корневые особые сочетания остаются открытыми.
 [Особые корни — 0638](../decisions/0638-native-camel-and-passenger-shulker-roots.md): именованный Camel с native-размерами стоя/сидя и детёныша, крепление Shulker на транспорте и физический Look; 720 native-конфигураций полных root/head матриц. Это закрывает эти два корневых остатка 0637; смерть и остальные особые сочетания открыты.
+[DeathTime — 0639](../decisions/0639-native-saved-death-roots.md): 1364 полных root-матрицы, 83 renderer-семейства и 115 профилей; имя/сон/транспорт, Sitting после сна у Camel, native short, общий корень Still/Death и физический Look. Этот блок закрывает сохранённый renderer-поворот смерти; прочие runtime-ветви и клипы смены поз остаются открытыми.
 
 Сверка с байткодом локального 1.21.1, 01.11.2026 (`javap`, без загрузок):
 

@@ -2,6 +2,7 @@ package dev.structura.tools;
 
 import com.google.gson.*;
 import java.lang.reflect.*;
+import java.lang.invoke.MethodHandles;
 import java.nio.file.*;
 import java.util.*;
 
@@ -17,6 +18,9 @@ public final class ExtractEntityLocomotion {
         throw new NoSuchFieldException(name);
     }
     static Object entity(Class<?> type, String kind, float seconds, boolean walk) throws Exception {
+        return entity(type, kind, seconds, walk, type);
+    }
+    static Object entity(Class<?> type, String kind, float seconds, boolean walk, Class<?> definitions) throws Exception {
         Object entity = allocate.invoke(memory, type);
         field(Class.forName("bsr"), "r").set(entity, allocate.invoke(memory, Class.forName("aqu")));
         Object emptyStack = null;
@@ -39,9 +43,35 @@ public final class ExtractEntityLocomotion {
         String[] keys = {"ap", "aP", "aQ", "aR", "aS", "aT", "at", "aU"};
         Object[] defaults = {(byte)0, 300, Optional.empty(), false, false, false, Class.forName("bua").getEnumConstants()[0], 0};
         for (int i = 0; i < keys.length; i++) add.invoke(builder, field(Class.forName("bsr"), keys[i]).get(null), defaults[i]);
-        for (Class<?> current = type; current != null; current = current.getSuperclass()) {
-            try { Method define = current.getDeclaredMethod("a", builderType); define.setAccessible(true); define.invoke(entity, builder); break; }
+        for (Class<?> current = definitions; current != null; current = current.getSuperclass()) {
+            try {
+                Method define = current.getDeclaredMethod("a", builderType); define.setAccessible(true);
+                if (definitions == type) define.invoke(entity, builder);
+                else {
+                    try { MethodHandles.privateLookupIn(current, MethodHandles.lookup()).unreflectSpecial(define, current).bindTo(entity).invokeWithArguments(builder); }
+                    catch (Throwable error) { throw new ReflectiveOperationException("Native base data definition failed", error); }
+                }
+                break;
+            }
             catch (NoSuchMethodException ignored) {}
+        }
+        if (definitions != type) {
+            Object[] values = (Object[])field(builderType, "b").get(builder);
+            for (Class<?> current = type; current != null; current = current.getSuperclass()) for (Field key : current.getDeclaredFields()) {
+                if (!Modifier.isStatic(key.getModifiers()) || key.getType() != Class.forName("ajw")) continue;
+                key.setAccessible(true); Object accessor = key.get(null);
+                int index = (Integer)key.getType().getMethod("a").invoke(accessor);
+                if (values[index] != null) continue;
+                Type target = ((ParameterizedType)key.getGenericType()).getActualTypeArguments()[0];
+                if (target instanceof ParameterizedType parameter) target = parameter.getRawType();
+                Object value = null;
+                if (target == Byte.class) value = (byte)0;
+                else if (target == Integer.class) value = 0;
+                else if (target == Boolean.class) value = false;
+                else if (target == Float.class) value = 0f;
+                else if (target == Optional.class) value = Optional.empty();
+                add.invoke(builder, accessor, value);
+            }
         }
         field(Class.forName("bsr"), "ao").set(entity, builderType.getMethod("a").invoke(builder));
         field(Class.forName("bsr"), "ai").setInt(entity, (int)(seconds * 20));

@@ -79,7 +79,7 @@ package enum EntityMotion {
         }
         let posed = motion.placement.matrix * result * motion.inversePlacement.matrix
         guard clip == .death, motion.deathAngle != 0, position >= 0.05 else { return EntityPartTransform(posed) }
-        let angle = min(1, sqrt(Float(max(0, (position * 20 - 1) / 20 * 1.6)))) * motion.deathAngle
+        let angle = DeathPose.factor(Float(position * 20)) * motion.deathAngle
         var pivot = matrix_identity_float4x4
         pivot.columns.3.y = 24.016
         let rotation = pivot * simd_float4x4(simd_quatf(angle: angle, axis: SIMD3(0, 0, 1))) * pivot.inverse

@@ -45,24 +45,44 @@ package struct EntityAppearance {
 
     package func modelTransform(_ entity: WorldEntity, bed: BlockState? = nil, forDeath: Bool = false) -> simd_float4x4? {
         let attachment = ShulkerPose.attachment(entity.data, baseline: baseline)
+        let death: simd_float4x4? =
+            !forDeath && DeathPose.active(entity)
+            ? LivingRootPose.usesSleepingPose(entity.data)
+                ? placed(LivingRootPose.bedShift(entity, bed: bed) * DeathPose.rotation(entity), yaw: bodyYaw)
+                : DeathPose.transform(entity, baseline: baseline)
+            : nil
         let pose: simd_float4x4? =
             forDeath
             ? nil
-            : (LivingRootPose.sleeping(entity, bed: bed, body: layer == "SHULKER" ? 180 : bodyYaw).map { placed($0, yaw: bodyYaw) }
+            : (death ?? LivingRootPose.sleeping(entity, bed: bed, body: layer == "SHULKER" ? 180 : bodyYaw).map { placed($0, yaw: bodyYaw) }
                 ?? NamedEntityPose.transform(entity, baseline: baseline, scale: scale))
         var renderer: simd_float4x4?
         if offset != .zero {
             renderer = matrix_identity_float4x4
             renderer!.columns.3 = SIMD4(offset, 1)
         }
-        let parts = [pose, root(entity).map(modelSpace), attachment, renderer].compactMap { $0 }
+        let parts = [prefix(entity), pose, root(entity).map(modelSpace), attachment, renderer].compactMap { $0 }
         return parts.first.map { parts.dropFirst().reduce($0, *) }
+    }
+
+    package func reactionRoot(_ entity: WorldEntity, coordinates: Placement, offset: SIMD3<Float>) -> EntityPartMotion.Root {
+        EntityPartMotion.Root(
+            basis: coordinates.matrix(prefix(entity), offset: offset),
+            neutral: coordinates.matrix(modelTransform(entity, forDeath: true), offset: offset))
+    }
+
+    private func prefix(_ entity: WorldEntity) -> simd_float4x4? {
+        guard entity.id == "minecraft:pufferfish" else { return nil }
+        var shift = matrix_identity_float4x4
+        shift.columns.3.y = 0.08
+        return modelSpace(shift)
     }
 
     private func root(_ entity: WorldEntity) -> simd_float4x4? {
         var world = matrix_identity_float4x4
         switch entity.id {
         case "minecraft:squid", "minecraft:glow_squid": world.columns.3.y = -0.7
+        case "minecraft:salmon": world.columns.3.z = -0.4
         case "minecraft:phantom":
             guard let pitch = entity.data["Rotation"]?.items.dropFirst().first?.number, pitch.isFinite, pitch != 0 else { return nil }
             world = simd_float4x4(simd_quatf(angle: Float(pitch) * Float.pi / 180, axis: SIMD3(1, 0, 0)))

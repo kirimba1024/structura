@@ -15,7 +15,7 @@ package enum EntityAnimationClips {
     package static func available(_ entity: WorldEntity, models: ObjectModels) -> [EntityAnimationID] {
         if models.version == "1.21.1", ["minecraft:item", "minecraft:end_crystal"].contains(entity.id) { return [.still, .idle] }
         guard entity.id.hasPrefix("minecraft:"), models.creatures[entity.id.minecraftPath] != nil,
-            !LivingRootPose.dying(entity.data), LivingRootPose.sleepingPosition(entity.data) == nil
+            !LivingRootPose.dying(entity.data), !LivingRootPose.usesSleepingPose(entity.data)
         else { return [.still] }
         let kind = entity.id.minecraftPath
         let definitions = models.animations[kind] ?? [:]

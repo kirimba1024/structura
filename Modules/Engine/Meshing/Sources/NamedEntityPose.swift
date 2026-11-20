@@ -5,7 +5,7 @@ import simd
 
 package enum NamedEntityPose {
     package static func active(_ data: NBT) -> Bool {
-        upsideDown(data) && !LivingRootPose.dying(data) && LivingRootPose.sleepingPosition(data) == nil
+        upsideDown(data) && !LivingRootPose.dying(data) && !LivingRootPose.usesSleepingPose(data)
     }
 
     package static func upsideDown(_ data: NBT) -> Bool {

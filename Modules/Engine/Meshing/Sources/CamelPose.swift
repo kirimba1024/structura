@@ -2,7 +2,7 @@ import WorldModel
 
 package enum CamelPose {
     package static func active(_ data: NBT) -> Bool { data["id"]?.text == "minecraft:camel" }
-    private static func sitting(_ data: NBT) -> Bool { (data["LastPoseTick"]?.integer ?? 0) < 0 }
+    static func sitting(_ data: NBT) -> Bool { (data["LastPoseTick"]?.integer ?? 0) < 0 }
     private static func saddled(_ data: NBT) -> Bool {
         guard let item = data["SaddleItem"], item["id"]?.text == "minecraft:saddle" else { return false }
         return (item["count"]?.integer ?? item["Count"]?.integer ?? 1) > 0

@@ -1,0 +1,607 @@
+{
+  "status": "accepted",
+  "task": "AN1 saved DeathTime renderer roots, native short and pose ordering, shared Death clip and physical Look",
+  "baseline": "567b7e20",
+  "input_sha256": {
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": "98df093c429d1cba20b3267d71c5dc933168e346b5853f1eb367c04161f25de8",
+    "Modules/Engine/Meshing/AGENTS.md": "ae3f125cac984c2201e6e9ff44edffd16bc98a28035073d715fca8a95ea8d379",
+    "Modules/Engine/Meshing/Sources/CamelPose.swift": "c191b4916de575df10f2af146acc5a8f40cbc6caff0076d462a9a0291865f84b",
+    "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift": "c50a8ac9324898edb180ae581c56a9c2767ab62f8777871aad0cced2f3dd1cb5",
+    "Modules/Engine/Meshing/Sources/EntityAppearance.swift": "badbb879574f86ad16e6fa86967b241a909f7e7836835464e3fa21d9b2fddfb0",
+    "Modules/Engine/Meshing/Sources/EntityHeadPose.swift": "994c752cf10084c09f654cb7f3949adccf9e0a7fa97eeee1a2a9c3c12d29120a",
+    "Modules/Engine/Meshing/Sources/EntityIdleMotion.swift": "7c82757335707210c5625f7a078d17fa38dd98c61f6f58391e34ff05413ea883",
+    "Modules/Engine/Meshing/Sources/EntityLabelAnchor.swift": "7fb0bbd9c0792e3f827be22e180a59c743848fa7f1f8bbd55d1bbac0ae7e234b",
+    "Modules/Engine/Meshing/Sources/EntityMotion.swift": "e777d000c9b15ca47c121aba9f174b1ed6edb197bd64b1eb6fe36263c2f0c80d",
+    "Modules/Engine/Meshing/Sources/LivingRootPose.swift": "df87d7a570b5c255a149efe630805167deab317ac19541f16e9c7b21cbda93b7",
+    "Modules/Engine/Meshing/Sources/NamedEntityPose.swift": "018b8fea6ee3750e0db3fe9c527b84bd45883a6b29aa6f029c7e3e19819c7192",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "07fac65231d19b9959dabb23240a6f52ba6ae338a289067be025c5eb5620fe2a",
+    "Modules/Shell/Tests/EntityHeadControlTests.swift": "6208ec04ec12d3ffe58ea95488556610e5c1074cc363e0b178984f5738cd6fae",
+    "Modules/Shell/Tests/NativeClipRenderingTests.swift": "d47e6369954e50e3c10d8bfb98a3b666d17c9e889454353361862fbbb2856e1f",
+    "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "4eedb0e36d4045efe4c7e6285937a212905ef754b9ea05b7fe293c9028b35f3f",
+    "Modules/TestSupport/AGENTS.md": "672edfd3c5a166f6118a957a03868db18a5357864102f325162e8ba468ed9674",
+    "docs/product/data-and-individual.md": "4cb78cf6185f74f76d35ed4b9a2edcabda51f1f66cc19a5549b6ffe88b9a5cbe",
+    "docs/research/2026-10-28-claude-entity-animation.md": "deea7bfa3ca4c7de364e92e9382a9184b055f080a26bd4e677b512f893c82803",
+    "tools/minecraft/ExtractEntityLocomotion.java": "d9a96cf7e2122e45925d178ffac1c1de7ff1842fa24971e3ebe946611036b290",
+    "tools/minecraft/extract-idle-families.py": "b3d55e3815e0a89e6086551659e35cd974eb0e94a7f346d4310b26667b5e77f0",
+    "Modules/Engine/Meshing/Sources/DeathPose.swift": "98123da8226ffd51b99e0f24cc0cbaa5a3ec355ba633b3b31e44bc8657f8ade9",
+    "Modules/Engine/Meshing/Sources/EntityHeadAim.swift": "9c1e6cd1618c2b879907b0c04bcadeeb004cb1a0721096567329eda2d2b1e657",
+    "Modules/Engine/Meshing/Tests/DeathPoseTests.swift": "c2b23c9b4e889e0b9daf92a038e7a7c256977eea7bddbe65d52c1c64180970f8",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeDeathRoots.json": "4f7b331567b0b72c717a9841ea5eb96a3fcafe148071c81209108930a45e1ca4",
+    "Modules/TestSupport/NativeDeathRootProfile.swift": "1d711e2927d952289573c4d5c897a939d2ab2ff5359ac1998f2cd6e7e7097e6b",
+    "tools/minecraft/ExtractDeathRoots.java": "cb5f7b5071ccb493e13ffa4e4ce892c76f22238b8956b58dd085f44193e6d157",
+    "tools/minecraft/NativeRendererContext.java": "f0598c2bf0928c3dc90d208b51ad6f29b907001a57d8887dc97a084de5d62f2f",
+    "Modules/Engine/Meshing/Tests/RendererScaleTests.swift": "6545e8cc01218b3955ebe5b8d299e8fcccfb7b50b1152db541e193b1f47a3665"
+  },
+  "removed_source_files": [
+    "Modules/Engine/Meshing/Sources/ShulkerLook.swift"
+  ],
+  "native_command": "python3 tools/minecraft/extract-idle-families.py --death-roots --output <temporary-directory>",
+  "native_probes": [
+    {
+      "attempt": 1,
+      "reason": "ArmorStand requires world-data game time",
+      "processes": [
+        {
+          "pid": 52628,
+          "exit_code": 0,
+          "seconds": 0.662847666,
+          "executable": "/usr/bin/javac",
+          "command_sha256": "99376ea66fd49152a032fc751df58937180123dd847ecdcd9678155784475f11",
+          "log_sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171"
+        },
+        {
+          "pid": 52631,
+          "exit_code": 1,
+          "seconds": 1.8885789579999996,
+          "executable": "/usr/bin/java",
+          "command_sha256": "3a17c30df52cf2ff9a7a4cf57cbe4668d96e17a4c265f93215a5ab0fbca4be35",
+          "log_sha256": "1feefb3ad76901ee441338071d5fe844cfc0e2dc0cad9d6b74a5ebe6ccc9973e"
+        }
+      ],
+      "source_sha256": {
+        "ExtractDeathRoots.java": "8840786dcce10cda9af2a9e909d593fc486df04631e25e40033d8ef1de018b77",
+        "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+        "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+        "ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+        "ExtractRidingPose.java": "bc3e88e9363cd4d7f851bf9edf393d2785f4444602cb7dd95a44cd6a0be5437f",
+        "ExtractSpecialRoots.java": "33ae8e02824e05b0acab182ce2a03473372691b76d6bc9aeb91ef65090b1c34c"
+      }
+    },
+    {
+      "attempt": 2,
+      "reason": "Hoglin requires dimension-type input",
+      "processes": [
+        {
+          "pid": 52645,
+          "exit_code": 0,
+          "seconds": 0.607607042,
+          "executable": "/usr/bin/javac",
+          "command_sha256": "056c53b28da1f5b917d6e4f13d222e928f245eb121039a2e4146438c4b36495f",
+          "log_sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171"
+        },
+        {
+          "pid": 52646,
+          "exit_code": 1,
+          "seconds": 1.75024625,
+          "executable": "/usr/bin/java",
+          "command_sha256": "0478b10347332deeb8be2c081599c1b130b75f2985e3b5e8eac9bbd15134824f",
+          "log_sha256": "ba0ba2dab842af82fbfeb010f22be86abe4cd7ffa368833bcd8679ab399a9030"
+        }
+      ],
+      "source_sha256": {
+        "ExtractDeathRoots.java": "31a884e3002491dc6c778ad01e805440872992092161960389a8644bf2606492",
+        "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+        "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+        "ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+        "ExtractRidingPose.java": "bc3e88e9363cd4d7f851bf9edf393d2785f4444602cb7dd95a44cd6a0be5437f",
+        "ExtractSpecialRoots.java": "33ae8e02824e05b0acab182ce2a03473372691b76d6bc9aeb91ef65090b1c34c"
+      }
+    },
+    {
+      "attempt": 3,
+      "reason": "Dimension codec field corrected to native h",
+      "processes": [
+        {
+          "pid": 52660,
+          "exit_code": 0,
+          "seconds": 0.623675334,
+          "executable": "/usr/bin/javac",
+          "command_sha256": "6eb95916375e56cc3d0aa3f76d8c596da2aaecc3e28e6d36f2eeb7a28f8b3e35",
+          "log_sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171"
+        },
+        {
+          "pid": 52661,
+          "exit_code": 1,
+          "seconds": 1.8029564999999999,
+          "executable": "/usr/bin/java",
+          "command_sha256": "54a5d838c0795fbbdd38707b995a7a04620bd8dcf09883aec0a123b401170505",
+          "log_sha256": "88b8240b2f6b1f07901c34c64aeb2ed5d7f582b33803e5becb023462aa74bde0"
+        }
+      ],
+      "source_sha256": {
+        "ExtractDeathRoots.java": "68f1b1f59e13ae57d58ba8be7a1a80871c7bd8bf539aee2df7203f04af26a266",
+        "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+        "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+        "ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+        "ExtractRidingPose.java": "bc3e88e9363cd4d7f851bf9edf393d2785f4444602cb7dd95a44cd6a0be5437f",
+        "ExtractSpecialRoots.java": "33ae8e02824e05b0acab182ce2a03473372691b76d6bc9aeb91ef65090b1c34c"
+      }
+    },
+    {
+      "attempt": 4,
+      "reason": "IronGolem renderer consumes native walk state",
+      "processes": [
+        {
+          "pid": 52666,
+          "exit_code": 0,
+          "seconds": 0.6088152499999999,
+          "executable": "/usr/bin/javac",
+          "command_sha256": "495680014925712a7055d1fe024a726e8a231b4d99d09b9a0509b9d64e8ce993",
+          "log_sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171"
+        },
+        {
+          "pid": 52667,
+          "exit_code": 1,
+          "seconds": 1.885551833,
+          "executable": "/usr/bin/java",
+          "command_sha256": "2e3cf5ab73de209555a1e8d3939eb94cc1e0e14fbaf04e628c8126aedecf7d69",
+          "log_sha256": "20ece77db73b71d8044a5a91117b5611aee095aa7c7a008ca6d19181d87e656d"
+        }
+      ],
+      "source_sha256": {
+        "ExtractDeathRoots.java": "260d79a71f831540d45b57886cf30ea89033c8d5fcfc32cb60bc22ae045fc8e4",
+        "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+        "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+        "ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+        "ExtractRidingPose.java": "bc3e88e9363cd4d7f851bf9edf393d2785f4444602cb7dd95a44cd6a0be5437f",
+        "ExtractSpecialRoots.java": "33ae8e02824e05b0acab182ce2a03473372691b76d6bc9aeb91ef65090b1c34c"
+      }
+    },
+    {
+      "attempt": 5,
+      "reason": "Wolf defineSynchedData requires unused variant registry",
+      "processes": [
+        {
+          "pid": 52675,
+          "exit_code": 0,
+          "seconds": 0.616652084,
+          "executable": "/usr/bin/javac",
+          "command_sha256": "db16ca5efc28e68b00ac5a2a51a90b32fa4761ee449f7a89c3ee92bc2cd4ff58",
+          "log_sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171"
+        },
+        {
+          "pid": 52677,
+          "exit_code": 1,
+          "seconds": 1.877718041,
+          "executable": "/usr/bin/java",
+          "command_sha256": "b99247e94a85319ec2c7ff4d5c0ca0702eb3e0bc515ec94b236b93255ba9ea28",
+          "log_sha256": "c38b80cd08e3912cf544f07959398f7cc533ed05a74fd6150f7cffcedbfb4951"
+        }
+      ],
+      "source_sha256": {
+        "ExtractDeathRoots.java": "0380bfc1c3712b108667ec33952c11841877593777f9205f6b915c61185c8f81",
+        "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+        "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+        "ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+        "ExtractRidingPose.java": "bc3e88e9363cd4d7f851bf9edf393d2785f4444602cb7dd95a44cd6a0be5437f",
+        "ExtractSpecialRoots.java": "33ae8e02824e05b0acab182ce2a03473372691b76d6bc9aeb91ef65090b1c34c"
+      }
+    },
+    {
+      "attempt": 6,
+      "reason": "Wolf builder validates complete schema",
+      "processes": [
+        {
+          "pid": 52687,
+          "exit_code": 0,
+          "seconds": 0.6154649999999999,
+          "executable": "/usr/bin/javac",
+          "command_sha256": "5df69cd91deb8710c53dfbec8cfa00362b44bd206445f44909bef0e81d08b0ac",
+          "log_sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171"
+        },
+        {
+          "pid": 52688,
+          "exit_code": 1,
+          "seconds": 1.8633220000000001,
+          "executable": "/usr/bin/java",
+          "command_sha256": "f7b8822c13b795364884ec8f91b49498fe75e81f3c18f6251bcb3ba6b7c36fee",
+          "log_sha256": "079997c3be66857c8d0b1f771ecc4991d09e8ca791d402e78102031bfa9df818"
+        }
+      ],
+      "source_sha256": {
+        "ExtractDeathRoots.java": "07c9faa74bd3124c16075d8cd76b229b38eab32b4199011648820663c98fcf2b",
+        "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "ExtractEntityLocomotion.java": "08d876eab66b61f8b68b36e37f8774e88a861ad3082eb2cce570b6e68aba190f",
+        "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+        "ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+        "ExtractRidingPose.java": "bc3e88e9363cd4d7f851bf9edf393d2785f4444602cb7dd95a44cd6a0be5437f",
+        "ExtractSpecialRoots.java": "33ae8e02824e05b0acab182ce2a03473372691b76d6bc9aeb91ef65090b1c34c"
+      }
+    },
+    {
+      "attempt": 7,
+      "reason": "First complete corpus; Camel sitting precedence added after native NBT read review",
+      "processes": [
+        {
+          "pid": 52699,
+          "exit_code": 0,
+          "seconds": 0.617815417,
+          "executable": "/usr/bin/javac",
+          "command_sha256": "32c8f54ae6ad22142ef45ef4b14ad495bd96d39ec2d1b81c4819139cce1c4958",
+          "log_sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171"
+        },
+        {
+          "pid": 52700,
+          "exit_code": 0,
+          "seconds": 1.932260209,
+          "executable": "/usr/bin/java",
+          "command_sha256": "c31d30f4b90f6c3932c569e07f0acf41c65af4cf5e7980ec307c8393752441e7",
+          "log_sha256": "7681925e7c093878d3d360a6c7c4fe5683e67474f910ce10ff815da0475214ae"
+        }
+      ],
+      "source_sha256": {
+        "ExtractDeathRoots.java": "07c9faa74bd3124c16075d8cd76b229b38eab32b4199011648820663c98fcf2b",
+        "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "ExtractEntityLocomotion.java": "d9a96cf7e2122e45925d178ffac1c1de7ff1842fa24971e3ebe946611036b290",
+        "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+        "ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+        "ExtractRidingPose.java": "bc3e88e9363cd4d7f851bf9edf393d2785f4444602cb7dd95a44cd6a0be5437f",
+        "ExtractSpecialRoots.java": "33ae8e02824e05b0acab182ce2a03473372691b76d6bc9aeb91ef65090b1c34c"
+      }
+    },
+    {
+      "attempt": 8,
+      "reason": "Complete expanded corpus rejected for missing constructor scale fields in Unsafe renderers",
+      "processes": [
+        {
+          "pid": 52802,
+          "exit_code": 0,
+          "seconds": 0.616728709,
+          "executable": "/usr/bin/javac",
+          "command_sha256": "513168647f04038079f41e6107ce86e7b43f56396028019ca8863291dd777717",
+          "log_sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171"
+        },
+        {
+          "pid": 52803,
+          "exit_code": 0,
+          "seconds": 1.9093050420000002,
+          "executable": "/usr/bin/java",
+          "command_sha256": "6ec32563401ad09f0c7b90887950f99edc21fd03e458f82366e0c60ec2980e7a",
+          "log_sha256": "423f1dfba0945a7cac0cc6d4e230363035b3e0373cbca376c223408bf8867de3"
+        }
+      ],
+      "source_sha256": {
+        "ExtractDeathRoots.java": "879b0026b0837486d7c0aa9aecf08166104e249354757bf329333498a2de9ae9",
+        "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "ExtractEntityLocomotion.java": "d9a96cf7e2122e45925d178ffac1c1de7ff1842fa24971e3ebe946611036b290",
+        "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+        "ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+        "ExtractRidingPose.java": "bc3e88e9363cd4d7f851bf9edf393d2785f4444602cb7dd95a44cd6a0be5437f",
+        "ExtractSpecialRoots.java": "33ae8e02824e05b0acab182ce2a03473372691b76d6bc9aeb91ef65090b1c34c"
+      }
+    },
+    {
+      "attempt": 9,
+      "reason": "Accepted: actual native renderer factories, finite nonsingular matrices",
+      "processes": [
+        {
+          "pid": 52839,
+          "exit_code": 0,
+          "seconds": 0.635322458,
+          "executable": "/usr/bin/javac",
+          "command_sha256": "3cf8e2deaddfe5d6af714b35e4ea7f96f7c1865e65a5201b88205b320a9418f4",
+          "log_sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171"
+        },
+        {
+          "pid": 52843,
+          "exit_code": 0,
+          "seconds": 1.901522166,
+          "executable": "/usr/bin/java",
+          "command_sha256": "1e362a77181094ea48542b3d1197c9e80ec794e0736c68c09585e544ab8fdc3f",
+          "log_sha256": "7cb530899840fd2938905734ba9520e52d7a7a84826713bd11fcdc26052e6663"
+        }
+      ],
+      "source_sha256": {
+        "ExtractDeathRoots.java": "cb5f7b5071ccb493e13ffa4e4ce892c76f22238b8956b58dd085f44193e6d157",
+        "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "ExtractEntityLocomotion.java": "d9a96cf7e2122e45925d178ffac1c1de7ff1842fa24971e3ebe946611036b290",
+        "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+        "ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+        "ExtractRidingPose.java": "bc3e88e9363cd4d7f851bf9edf393d2785f4444602cb7dd95a44cd6a0be5437f",
+        "ExtractSpecialRoots.java": "33ae8e02824e05b0acab182ce2a03473372691b76d6bc9aeb91ef65090b1c34c",
+        "NativeRendererContext.java": "f0598c2bf0928c3dc90d208b51ad6f29b907001a57d8887dc97a084de5d62f2f"
+      }
+    }
+  ],
+  "native_result": {
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "renderer_registry_sha256": "20bc8d314b2a75fc48ff663946e9abb2f9a46939ccc3e8fc1f1e7a4898be4af0",
+    "fixture_sha256": "4f7b331567b0b72c717a9841ea5eb96a3fcafe148071c81209108930a45e1ca4",
+    "fixture_bytes": 246200,
+    "renderer_kinds": 83,
+    "profiles": 115,
+    "root_matrices": 1364,
+    "short_inputs": 19,
+    "runtime_inputs": [
+      "Actual native renderer provider constructors and native model definitions",
+      "Original signed JAR and installed libraries",
+      "Native water getter true, native Nether dimension codec and holder to avoid conversion shake",
+      "Native walk state zero, player profile NativeDeath, ArmorStand WorldData clock zero",
+      "Real Wolf with native LivingEntity data definition and explicit unused schema slots; variant never consumed",
+      "Sleeping tick-zero frames excluded except Camel whose native read resolves negative LastPoseTick to sitting"
+    ],
+    "heap_mib": 256,
+    "active_processors": 2,
+    "no_loaded_world_window_download_or_client_copy": true,
+    "maximum_world_matrix_error": 1.9073486e-06,
+    "death_clip_root_frames": 1284,
+    "look_rays": 144,
+    "look_asan_seconds": 0.304689792
+  },
+  "scope": [
+    "Saved fixed frame and shared Death clip root; names, sleep displacement/pre-yaw, passenger body, Camel precedence, Shulker attachment",
+    "Physics Look uses independent native roots and previously verified local model joints; no new native head-draw corpus",
+    "Other runtime branches, transient animation combinations, AN1-AN6 remain open",
+    "Original XZ reflection choice from 0389 retained; actual sleeping and Shulker roots compared directly"
+  ],
+  "foreign_work_preserved": {
+    "files_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b9b8c60df011301ba71e0fa0665bc43ee752ce5d63cfac687697b5038d9edb35",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+      "docs/product/editing.md": "fc6a81872ede1b9f99a648a017d996b2c9cebc897e663761554dc6e568f707aa",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "370bd19e234690f6461e0ee2da92d6d348f2b47eaedc4a3931f72f9622669880"
+    },
+    "original_plan_hunks_sha256": "e1c00d11d4f36bbefb50fb1728563a8a87c8c3045f14244d31aa54d24291df59",
+    "original_decision_hunks_sha256": "ea7893a18f5d11796cd9bb09053659ae45c02c6e78e785e2c07d8d4a8295d4d8",
+    "files_and_normalized_shared_hunks_verified": true
+  },
+  "verification_command": "./dev test --asan DeathPoseTests SpecialRootPoseTests EntityHeadPoseTests NamedEntityPoseTests LivingRootPoseTests NativeEntityLocomotionTests RendererScaleTests RendererRootTests CamelPoseTests CamelIdlePoseTests EntityIdleAvailabilityTests EntityIdleMotionTests EntityLabelAnchorTests EntityHeadControlTests NativeIdleRenderingTests NativeClipRenderingTests",
+  "resource_preflight": {
+    "free_kib": 142400000,
+    "build_kib": 12408928,
+    "active_user_builds_detected": false
+  },
+  "verification": {
+    "status": "passed",
+    "run": {
+      "owner": "Structura dev runner",
+      "command": "test --asan DeathPoseTests SpecialRootPoseTests EntityHeadPoseTests NamedEntityPoseTests LivingRootPoseTests NativeEntityLocomotionTests RendererScaleTests RendererRootTests CamelPoseTests CamelIdlePoseTests EntityIdleAvailabilityTests EntityIdleMotionTests EntityLabelAnchorTests EntityHeadControlTests NativeIdleRenderingTests NativeClipRenderingTests",
+      "status": "passed",
+      "pid": 53741,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.CamelIdlePoseTests|MeshingTests\\.CamelPoseTests|MeshingTests\\.DeathPoseTests|MeshingTests\\.EntityHeadPoseTests|MeshingTests\\.EntityIdleAvailabilityTests|MeshingTests\\.EntityIdleMotionTests|MeshingTests\\.EntityLabelAnchorTests|MeshingTests\\.LivingRootPoseTests|MeshingTests\\.NamedEntityPoseTests|MeshingTests\\.NativeEntityLocomotionTests|MeshingTests\\.RendererRootTests|MeshingTests\\.RendererScaleTests|MeshingTests\\.SpecialRootPoseTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261120T170148.523972Z-002ebd/package-tests.log",
+          "storage": {
+            "free_bytes": 145805828096,
+            "build_bytes": 12715503616,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 53749,
+          "seconds": 38.735,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 60,
+            "passedTests": 60,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261120T170148.523972Z-002ebd/debug-asan.xcresult",
+            "-only-testing:StructuraTests/EntityHeadControlTests",
+            "-only-testing:StructuraTests/NativeClipRenderingTests",
+            "-only-testing:StructuraTests/NativeIdleRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261120T170148.523972Z-002ebd/tests.log",
+          "storage": {
+            "free_bytes": 145780367360,
+            "build_bytes": 12715786240,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 54142,
+          "seconds": 127.492,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261120T170148.523972Z-002ebd/debug-asan.xcresult"
+        }
+      ],
+      "started_utc": "20261120T170148.523972Z",
+      "source_sha256": "0ff9de14ad4e0804a0b0fa8b68054a57c50cf49261ba7136788eed85e30c8249",
+      "directory": "<PROJECT>/build/dev/runs/20261120T170148.523972Z-002ebd",
+      "head": "567b7e204fc0ce4890abc699617887c6c85d17f9",
+      "git_status": " M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Meshing/AGENTS.md\n M Modules/Engine/Meshing/Sources/CamelPose.swift\n M Modules/Engine/Meshing/Sources/EntityAnimationClips.swift\n M Modules/Engine/Meshing/Sources/EntityAppearance.swift\n M Modules/Engine/Meshing/Sources/EntityHeadPose.swift\n M Modules/Engine/Meshing/Sources/EntityIdleMotion.swift\n M Modules/Engine/Meshing/Sources/EntityLabelAnchor.swift\n M Modules/Engine/Meshing/Sources/EntityMotion.swift\n M Modules/Engine/Meshing/Sources/LivingRootPose.swift\n M Modules/Engine/Meshing/Sources/NamedEntityPose.swift\n M Modules/Engine/Meshing/Sources/ObjectMesher.swift\n D Modules/Engine/Meshing/Sources/ShulkerLook.swift\n M Modules/Engine/Meshing/Tests/RendererScaleTests.swift\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/PlacementSettings.swift\n M Modules/Features/Editing/Composition/TerrainBrushPanel.swift\n M Modules/Features/Editing/Sources/EditingPreview.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Shell/Tests/EntityHeadControlTests.swift\n M Modules/Shell/Tests/NativeClipRenderingTests.swift\n M Modules/Shell/Tests/NativeIdleRenderingTests.swift\n M Modules/TestSupport/AGENTS.md\n M docs/decisions/README.md\n M docs/plan.md\n M docs/product/data-and-individual.md\n M docs/product/editing.md\n M docs/research/2026-10-28-claude-entity-animation.md\n M docs/research/2026-11-11-editor-simplification.md\n M docs/ui/editing.md\n M tools/minecraft/ExtractEntityLocomotion.java\n M tools/minecraft/extract-idle-families.py\n?? Modules/Engine/Meshing/Sources/DeathPose.swift\n?? Modules/Engine/Meshing/Sources/EntityHeadAim.swift\n?? Modules/Engine/Meshing/Tests/DeathPoseTests.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeDeathRoots.json\n?? Modules/TestSupport/NativeDeathRootProfile.swift\n?? docs/decisions/0572-stable-tool-controls-and-current-hints.md\n?? docs/decisions/0639-native-saved-death-roots.md\n?? measurements/automatic-connections-input-2026-11-10.patch\n?? measurements/berry-paint-soil-2026-11-10.patch\n?? measurements/berry-soil-native-probe-2026-11-10.patch\n?? measurements/catalog-preview-2026-11-10.patch\n?? measurements/clipboard-preflight-2026-11-10.patch\n?? measurements/crop-paint-support-2026-11-10.patch\n?? measurements/dimension-fluid-semantics-2026-11-09.patch\n?? measurements/document-column-state-2026-11-09.patch\n?? measurements/document-shutdown-2026-11-10.patch\n?? measurements/entity-patch-columns-2026-11-10.patch\n?? measurements/entity-patch-scope-2026-11-10.patch\n?? measurements/file-bookmarks-2026-11-09.patch\n?? measurements/fluid-levels-2026-11-09.patch\n?? measurements/fluid-semantics-2026-11-09.patch\n?? measurements/fox-sleeping-idle-2026-11-10.patch\n?? measurements/ground-plant-soil-2026-11-10.patch\n?? measurements/individual-catalog-2026-11-10.patch\n?? measurements/isolate-capture-freshness-2026-11-10.patch\n?? measurements/isolate-entity-growth-2026-11-10.patch\n?? measurements/layout-ready-callback-2026-11-10.patch\n?? measurements/map-coloring-2026-11-10.patch\n?? measurements/map-raster-owner-2026-11-10.patch\n?? measurements/material-cache-2026-11-10.patch\n?? measurements/material-catalog-2026-11-10.patch\n?? measurements/material-replacement-input-2026-11-09.patch\n?? measurements/native-help-2026-11-09.patch\n?? measurements/native-pane-2026-11-10.patch\n?? measurements/native-toolbar-2026-11-10.patch\n?? measurements/nether-wart-soil-2026-11-10.patch\n?? measurements/plant-support-removal-2026-11-10.patch\n?? measurements/plant-support-semantics-2026-11-10.patch\n?? measurements/projection-refresh-2026-11-10.patch\n?? measurements/r1-apply-2026-11-08.patch\n?? measurements/readability-2026-11-11.patch\n?? measurements/readability-continuation-2026-11-11.patch\n?? measurements/reference-warning-2026-11-09.patch\n?? measurements/region-edit-input-2026-11-10.patch\n?? measurements/reliability-semantics-map-2026-11-10.patch\n?? measurements/saved-death-roots-2026-11-20.json\n?? measurements/scene-guide-stages-2026-11-10.patch\n?? measurements/special-plant-soil-2026-11-10.patch\n?? measurements/stroke-geometry-stage-2026-11-10.patch\n?? measurements/trait-catalog-2026-11-10.patch\n?? tools/minecraft/ExtractDeathRoots.java\n?? tools/minecraft/NativeRendererContext.java\n",
+      "sources_unchanged": true,
+      "seconds": 166.566,
+      "exit_code": 0
+    },
+    "unique_asan_tests": 69,
+    "package_tests": 60,
+    "app_tests": 9,
+    "skipped_tests": 0,
+    "all_sources_retested_on_one_final_snapshot": true,
+    "no_outstanding_failures": true
+  },
+  "visual_qa": {
+    "status": "reviewed",
+    "cases": 32,
+    "frames_per_case": 3,
+    "focus_pages": 4,
+    "findings": "All new fixed-death rows visually inspected, including all six Shulker attachments, normal/named, Camel baby/sitting/rider and stored sleep overridden by Sitting; no clipping or missing parts",
+    "artifacts_sha256": {
+      "entity-idle.png": "fb66f0a2f1897a92fa967112841aed9d9b6ddaf83258d8933b9ebee90b39ddcc",
+      "death-roots-focus-1.png": "d0ffcf93eac862431fe2071373a73ab56fc998da6b7aafcc86038137c0d48c74",
+      "death-roots-focus-2.png": "cdcd343252098e0f06714fc6f9986652a3e0c0ce9d99a2d8dcbc183d16a9eb98",
+      "death-roots-focus-3.png": "badd3f0cee6b6691b14460b413afd4f0aaf88ff66f70c57e5094f16cdb4b811a",
+      "death-roots-focus-4.png": "31e4eb2d67ede933cee04545ec8cffee35f3ff298b7c1a4f6204ea179935fd35"
+    },
+    "gallery_dimensions": [
+      480,
+      43840
+    ],
+    "focus_dimensions": [
+      960,
+      720
+    ],
+    "foreground_minimum_margin_pixels": 27,
+    "foreground_threshold": 8
+  },
+  "attempts": [
+    {
+      "run": "20261120T165331.268317Z-f6566e",
+      "result": {
+        "owner": "Structura dev runner",
+        "command": "test --asan DeathPoseTests SpecialRootPoseTests EntityHeadPoseTests NamedEntityPoseTests LivingRootPoseTests NativeEntityLocomotionTests RendererScaleTests RendererRootTests CamelPoseTests CamelIdlePoseTests EntityIdleAvailabilityTests EntityIdleMotionTests EntityLabelAnchorTests EntityHeadControlTests NativeIdleRenderingTests NativeClipRenderingTests",
+        "status": "failed",
+        "pid": 52933,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug-asan",
+              "--configuration",
+              "debug",
+              "--filter",
+              "MeshingTests\\.CamelIdlePoseTests|MeshingTests\\.CamelPoseTests|MeshingTests\\.DeathPoseTests|MeshingTests\\.EntityHeadPoseTests|MeshingTests\\.EntityIdleAvailabilityTests|MeshingTests\\.EntityIdleMotionTests|MeshingTests\\.EntityLabelAnchorTests|MeshingTests\\.LivingRootPoseTests|MeshingTests\\.NamedEntityPoseTests|MeshingTests\\.NativeEntityLocomotionTests|MeshingTests\\.RendererRootTests|MeshingTests\\.RendererScaleTests|MeshingTests\\.SpecialRootPoseTests",
+              "--sanitize",
+              "address"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261120T165331.268317Z-f6566e/package-tests.log",
+            "storage": {
+              "free_bytes": 145885790208,
+              "build_bytes": 12707016704,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 52941,
+            "seconds": 100.929,
+            "exit_code": 1,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 60,
+              "passedTests": 55,
+              "failedTests": 5,
+              "skippedTests": 0,
+              "assertionFailures": 33,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[MeshingTests.DeathPoseTests testDeathClipRootMatchesSavedNativeFramesAndKeepsRendererPrefixesBeforeTheFall]",
+                  "failureText": "Test case failed; see full log"
+                },
+                {
+                  "testIdentifierString": "-[MeshingTests.DeathPoseTests testLookAimsAtNativeDeathRootRaysIncludingNamesRidersAndCollapsedAxes]",
+                  "failureText": "Test case failed; see full log"
+                },
+                {
+                  "testIdentifierString": "-[MeshingTests.DeathPoseTests testSavedDeathAndItsNameSleepAndPassengerBranchesMatchNativeRendererMatrices]",
+                  "failureText": "Test case failed; see full log"
+                },
+                {
+                  "testIdentifierString": "-[MeshingTests.DeathPoseTests testWorldPreviewPickingLabelsAndFrozenFramesShareSavedDeathWithoutChangingNBT]",
+                  "failureText": "Test case failed; see full log"
+                },
+                {
+                  "testIdentifierString": "-[MeshingTests.RendererScaleTests testEveryLivingCreatureUsesTheNativeRendererScaleStage]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            }
+          }
+        ],
+        "started_utc": "20261120T165331.268317Z",
+        "source_sha256": "f51e8ac446788fd11aac7e7fff1a33702aa08ee56528347607aa148e83dfdf8e",
+        "directory": "<PROJECT>/build/dev/runs/20261120T165331.268317Z-f6566e",
+        "head": "567b7e204fc0ce4890abc699617887c6c85d17f9",
+        "git_status": " M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Meshing/AGENTS.md\n M Modules/Engine/Meshing/Sources/CamelPose.swift\n M Modules/Engine/Meshing/Sources/EntityAnimationClips.swift\n M Modules/Engine/Meshing/Sources/EntityAppearance.swift\n M Modules/Engine/Meshing/Sources/EntityHeadPose.swift\n M Modules/Engine/Meshing/Sources/EntityIdleMotion.swift\n M Modules/Engine/Meshing/Sources/EntityLabelAnchor.swift\n M Modules/Engine/Meshing/Sources/EntityMotion.swift\n M Modules/Engine/Meshing/Sources/LivingRootPose.swift\n M Modules/Engine/Meshing/Sources/NamedEntityPose.swift\n M Modules/Engine/Meshing/Sources/ObjectMesher.swift\n D Modules/Engine/Meshing/Sources/ShulkerLook.swift\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/PlacementSettings.swift\n M Modules/Features/Editing/Composition/TerrainBrushPanel.swift\n M Modules/Features/Editing/Sources/EditingPreview.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Shell/Tests/EntityHeadControlTests.swift\n M Modules/Shell/Tests/NativeClipRenderingTests.swift\n M Modules/Shell/Tests/NativeIdleRenderingTests.swift\n M Modules/TestSupport/AGENTS.md\n M docs/decisions/README.md\n M docs/plan.md\n M docs/product/data-and-individual.md\n M docs/product/editing.md\n M docs/research/2026-10-28-claude-entity-animation.md\n M docs/research/2026-11-11-editor-simplification.md\n M docs/ui/editing.md\n M tools/minecraft/ExtractEntityLocomotion.java\n M tools/minecraft/extract-idle-families.py\n?? Modules/Engine/Meshing/Sources/DeathPose.swift\n?? Modules/Engine/Meshing/Sources/EntityHeadAim.swift\n?? Modules/Engine/Meshing/Tests/DeathPoseTests.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeDeathRoots.json\n?? Modules/TestSupport/NativeDeathRootProfile.swift\n?? docs/decisions/0572-stable-tool-controls-and-current-hints.md\n?? docs/decisions/0639-native-saved-death-roots.md\n?? measurements/automatic-connections-input-2026-11-10.patch\n?? measurements/berry-paint-soil-2026-11-10.patch\n?? measurements/berry-soil-native-probe-2026-11-10.patch\n?? measurements/catalog-preview-2026-11-10.patch\n?? measurements/clipboard-preflight-2026-11-10.patch\n?? measurements/crop-paint-support-2026-11-10.patch\n?? measurements/dimension-fluid-semantics-2026-11-09.patch\n?? measurements/document-column-state-2026-11-09.patch\n?? measurements/document-shutdown-2026-11-10.patch\n?? measurements/entity-patch-columns-2026-11-10.patch\n?? measurements/entity-patch-scope-2026-11-10.patch\n?? measurements/file-bookmarks-2026-11-09.patch\n?? measurements/fluid-levels-2026-11-09.patch\n?? measurements/fluid-semantics-2026-11-09.patch\n?? measurements/fox-sleeping-idle-2026-11-10.patch\n?? measurements/ground-plant-soil-2026-11-10.patch\n?? measurements/individual-catalog-2026-11-10.patch\n?? measurements/isolate-capture-freshness-2026-11-10.patch\n?? measurements/isolate-entity-growth-2026-11-10.patch\n?? measurements/layout-ready-callback-2026-11-10.patch\n?? measurements/map-coloring-2026-11-10.patch\n?? measurements/map-raster-owner-2026-11-10.patch\n?? measurements/material-cache-2026-11-10.patch\n?? measurements/material-catalog-2026-11-10.patch\n?? measurements/material-replacement-input-2026-11-09.patch\n?? measurements/native-help-2026-11-09.patch\n?? measurements/native-pane-2026-11-10.patch\n?? measurements/native-toolbar-2026-11-10.patch\n?? measurements/nether-wart-soil-2026-11-10.patch\n?? measurements/plant-support-removal-2026-11-10.patch\n?? measurements/plant-support-semantics-2026-11-10.patch\n?? measurements/projection-refresh-2026-11-10.patch\n?? measurements/r1-apply-2026-11-08.patch\n?? measurements/readability-2026-11-11.patch\n?? measurements/readability-continuation-2026-11-11.patch\n?? measurements/reference-warning-2026-11-09.patch\n?? measurements/region-edit-input-2026-11-10.patch\n?? measurements/reliability-semantics-map-2026-11-10.patch\n?? measurements/saved-death-roots-2026-11-20.json\n?? measurements/scene-guide-stages-2026-11-10.patch\n?? measurements/special-plant-soil-2026-11-10.patch\n?? measurements/stroke-geometry-stage-2026-11-10.patch\n?? measurements/trait-catalog-2026-11-10.patch\n?? tools/minecraft/ExtractDeathRoots.java\n?? tools/minecraft/NativeRendererContext.java\n",
+        "sources_unchanged": true,
+        "seconds": 101.221,
+        "exit_code": 1
+      },
+      "reason": "55/60 package tests passed; native corpus exposed salmon -0.4 Z setup translation, scale-stage test included renderer prefix, new label test required a head anchor where bounds fallback is valid, named baby Camel rider hit float pitch-bound feasibility tolerance. Native expected remains unchanged; direction assertions retained."
+    }
+  ],
+  "repeat_reason": "Production salmon root and pitch-bound handling corrected; renderer-scale test isolates its actual stage, frozen label behavior uses the public fallback. App tests not reached.",
+  "gpu_result": {
+    "saved_root_cases": 274,
+    "moving": 123,
+    "static": 151,
+    "new_saved_death_cases": 32,
+    "native_clip_cases": 14,
+    "new_death_clip_cases": 5,
+    "status": "passed"
+  },
+  "cleanup": {
+    "own_temporary_native_logs_and_images_removed_bytes": 3442523,
+    "successful_xcresult_retained": false,
+    "useful_shared_build_caches_retained": true,
+    "client_copy_created": false
+  }
+}

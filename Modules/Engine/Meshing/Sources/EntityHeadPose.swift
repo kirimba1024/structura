@@ -71,7 +71,7 @@ package enum EntityHeadPose: Equatable, Sendable {
         if EntityAttachment.kind(for: entity.id) != nil { return .unavailable(.attachment) }
         guard let models, let appearance = EntityAppearance(entity, models: models) else { return .unavailable(.model) }
         if let reason = restriction(entity.data) { return .unavailable(reason) }
-        if LivingRootPose.asleep(entity) { return .unavailable(.sleeping) }
+        if LivingRootPose.usesSleepingPose(entity.data) { return .unavailable(.sleeping) }
         guard models.creatures[entity.id.minecraftPath] != nil else { return .unavailable(.joint) }
         let range = nativeRange(entity.data)
         let key = appearance.layer + (appearance.exactBaby ? "_BABY" : "")
@@ -92,21 +92,25 @@ package enum EntityHeadPose: Equatable, Sendable {
 
     package static func aim(_ entity: WorldEntity, models: ObjectModels?, to point: SIMD3<Double>) -> SIMD2<Double>? {
         guard case .available(let origin, let range) = read(entity, models: models) else { return nil }
-        guard entity.id == "minecraft:shulker" else {
+        guard entity.id == "minecraft:shulker" || DeathPose.active(entity) else {
             let look = EntityLook.aim(from: entity.position, head: origin, to: point, yaw: Double(entity.yaw))
             let flippedRoot = NamedEntityPose.active(entity.data)
             let mirrored = NamedEntityPose.invertsLook(entity.data) && (EntityModelParts.isHorse(entity.data) ? flippedRoot : !flippedRoot)
             return mirrored ? look.map { SIMD2($0.x, -$0.y) } : look
         }
-        guard let models, let appearance = EntityAppearance(entity, models: models), let root = models.parts[appearance.layer] else { return nil }
+        guard let models, let appearance = EntityAppearance(entity, models: models),
+            let root = models.parts[appearance.layer + (appearance.exactBaby ? "_BABY" : "")]
+        else { return nil }
         let data = EntityTransform.rotation(entity.data, yaw: 0, pitch: 0)
-        guard let anchor = ArticulatedModel.anchor(root, name: "head", data: data) else { return nil }
+        guard let anchor = ArticulatedModel.anchor(root, name: EntityModelParts.isHorse(data) ? "head_parts" : "head", data: data, riding: appearance.riding)
+        else { return nil }
         let basis = (appearance.modelTransform(entity) ?? matrix_identity_float4x4) * anchor
         let delta = point - origin
         let length = simd_length(delta)
         guard length.isFinite, length > 0.05 else { return nil }
-        if let vehicle = entity.vehicle, vehicle.id.hasPrefix("minecraft:"), models.creatures[vehicle.id.minecraftPath] != nil {
-            return ShulkerLook.aim(entity, appearance: appearance, basis: basis, vehicleYaw: vehicle.yaw, to: point, range: range)
+        let vehicle = entity.vehicle.flatMap { $0.id.hasPrefix("minecraft:") && models.creatures[$0.id.minecraftPath] != nil ? $0.yaw : nil }
+        if vehicle != nil || DeathPose.active(entity) {
+            return EntityHeadAim.aim(entity, appearance: appearance, basis: basis, vehicleYaw: vehicle, to: point, range: range)
         }
         let coordinates = appearance.placement(yaw: appearance.bodyYaw)
         func vector(_ v: SIMD4<Float>) -> SIMD3<Double> {

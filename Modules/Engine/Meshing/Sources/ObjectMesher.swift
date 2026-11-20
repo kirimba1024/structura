@@ -195,9 +195,7 @@ package struct ObjectMesher {
             let motionPlacement = animate ? coordinates.matrix(placement, offset: position) : matrix_identity_float4x4
             let reactionRoot: EntityPartMotion.Root?
             if animate {
-                let basis = coordinates.matrix(offset: position)
-                reactionRoot = EntityPartMotion.Root(
-                    basis: basis, neutral: basis * (appearance.modelTransform(entity, forDeath: true) ?? matrix_identity_float4x4))
+                reactionRoot = appearance.reactionRoot(entity, coordinates: coordinates, offset: position)
             } else {
                 reactionRoot = nil
             }

@@ -18,9 +18,14 @@ mode.add_argument('--equipped-poses', action='store_true')
 mode.add_argument('--riding-poses', action='store_true')
 mode.add_argument('--saved-look', action='store_true')
 mode.add_argument('--special-roots', action='store_true')
+mode.add_argument('--death-roots', action='store_true')
 args = parser.parse_args()
 capture = JavaCapture(args.minecraft, args.output, 'Native idle family capture')
-if args.special_roots:
+if args.death_roots:
+    entry, marker, fixture_name = 'ExtractDeathRoots', 'STRUCTURA_DEATH_ROOTS=', 'NativeDeathRoots.json'
+    expected_samples, expected_profiles = 1364, 115
+    scope = 'Native setupRotations/scale on 83 registered living renderer families, six DeathTime values, two yaw values; named/sleeping/living-vehicle combinations, Camel baby/sitting and six Shulker attachments; sleeping death samples include native standing-eye bed displacement before rotations, no sleeping zero-tick samples; water runtime flag explicitly true, outer attribute scale 1; native numeric DeathTime getter inputs; original signed client, no world, windows, downloads, mappings or client copy.'
+elif args.special_roots:
     entry, marker, fixture_name = 'ExtractSpecialRoots', 'STRUCTURA_SPECIAL_ROOTS=', 'NativeSpecialRoots.json'
     expected_samples, expected_profiles = 720, 720
     scope = 'Native Camel/Shulker renderer setupRotations and scale, native model prepare/setup and actual draw vertices reconstructed into head matrices; Camel standing/settled sitting and both ages, Shulker six attachment faces and two Peek values, three saved yaw values, saved pitch, normal/Dinnerbone, standalone/boat/horse; registered EntityTypes, native dimensions and passenger/name getters; original installed client, no world, window, downloads, mappings or client copy.'
@@ -53,19 +58,23 @@ else:
     expected_samples, expected_profiles = 48, 12
     scope = 'Full native setupAnim with prepareMobModel for 11 ordinary idle families, including Warden; zero limb/look inputs and inactive runtime states; native Camel idle keyframes. Entity runtime ID 0, no world, window, downloads, mappings or client copy.'
 names = [entry + '.java', 'ExtractEntityIdle.java', 'ExtractEntityLocomotion.java', 'ExtractEntityAnimations.java']
-if args.riding_poses or args.saved_look or args.special_roots: names.append('ExtractEquippedIdle.java')
-if args.saved_look or args.special_roots: names.append('ExtractRidingPose.java')
+if args.riding_poses or args.saved_look or args.special_roots or args.death_roots: names.append('ExtractEquippedIdle.java')
+if args.saved_look or args.special_roots or args.death_roots: names.append('ExtractRidingPose.java')
+if args.death_roots: names.extend(['ExtractSpecialRoots.java', 'NativeRendererContext.java'])
 sources = [Path(__file__).with_name(name).resolve() for name in names]
 provenance = {'minecraft': '1.21.1', 'client_sha256': capture.client_sha256,
               'source_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}, 'processes': capture.processes,
               'scope': scope}
+renderer_registry = Path(__file__).resolve().parents[2] / 'Modules/Engine/Meshing/Tests/Fixtures/NativeRendererScales.json'
+if args.death_roots: provenance['renderer_registry_sha256'] = hashlib.sha256(renderer_registry.read_bytes()).hexdigest()
 try:
     with tempfile.TemporaryDirectory(prefix='structura-idle-families-') as temporary:
         directory = Path(temporary)
         classpath = os.pathsep.join(str(p) for p in [directory, capture.client, *capture.libraries] if p == directory or p.is_file())
         javac, java = capture.tools('javac', 'java')
         capture.run([javac, '-J-Xmx256m', '-J-XX:ActiveProcessorCount=2', '-cp', classpath, '-d', str(directory), *map(str, sources)], directory, 'compile.log')
-        capture.run([java, '-Xmx256m', '-XX:ActiveProcessorCount=2', '-Djava.awt.headless=true', '-cp', classpath, 'dev.structura.tools.' + entry], directory, 'capture.log')
+        extra = [str(renderer_registry)] if args.death_roots else []
+        capture.run([java, '-Xmx256m', '-XX:ActiveProcessorCount=2', '-Djava.awt.headless=true', '-cp', classpath, 'dev.structura.tools.' + entry, *extra], directory, 'capture.log')
         text = (capture.output / 'capture.log').read_text().split(marker, 1)[1]
         native, _ = json.JSONDecoder().raw_decode(text)
         if native['version'] != '1.21.1' or len(native['samples']) != expected_samples or len(native['profiles']) != expected_profiles:

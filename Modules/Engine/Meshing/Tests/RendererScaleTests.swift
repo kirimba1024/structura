@@ -43,7 +43,8 @@ final class RendererScaleTests: XCTestCase {
                 var matches = true
                 for yaw: Float in kind == "shulker" ? [0] : [0, 90, 237] {
                     let coordinates = appearance.placement(yaw: yaw)
-                    let transform = appearance.modelTransform(saved) ?? matrix_identity_float4x4
+                    var transform = matrix_identity_float4x4
+                    transform.columns.3 = SIMD4(appearance.offset, 1)
                     let expected = rotation(180 - yaw) * flip * stage * lift * unit
                     for vertex: SIMD3<Float> in [SIMD3(-4, 0, 2), SIMD3(2, 12, -7), SIMD3(3, 24, 4)] {
                         let changed = transform * SIMD4(vertex, 1)

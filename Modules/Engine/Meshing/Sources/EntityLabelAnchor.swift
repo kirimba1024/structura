@@ -33,8 +33,7 @@ package struct EntityLabelAnchor: Sendable {
         let coordinates = appearance.placement(yaw: appearance.bodyYaw)
         let offset = SIMD3<Float>(entity.position - origin)
         let placement = coordinates.matrix(appearance.modelTransform(entity, bed: bed), offset: offset)
-        let basis = coordinates.matrix(offset: offset)
-        let reaction = EntityPartMotion.Root(basis: basis, neutral: basis * (appearance.modelTransform(entity, forDeath: true) ?? matrix_identity_float4x4))
+        let reaction = appearance.reactionRoot(entity, coordinates: coordinates, offset: offset)
         var grouped: [EntityPartMotion?: Set<SIMD3<Float>>] = [:]
         for face in geometry where face.motion?.visibleAtRest != false {
             let motion = face.motion?.placed(placement, root: reaction)

@@ -21,10 +21,14 @@ package enum LivingRootPose {
     ]
 
     package static func asleep(_ entity: WorldEntity) -> Bool {
-        entity.id.hasPrefix("minecraft:") && common.contains(String(entity.id.dropFirst(10))) && !dying(entity.data) && sleepingPosition(entity.data) != nil
+        entity.id.hasPrefix("minecraft:") && common.contains(String(entity.id.dropFirst(10))) && !dying(entity.data) && usesSleepingPose(entity.data)
     }
 
-    package static func dying(_ data: NBT) -> Bool { (data["DeathTime"]?.number ?? 0) > 0 }
+    package static func dying(_ data: NBT) -> Bool { DeathPose.ticks(data) > 0 }
+
+    package static func usesSleepingPose(_ data: NBT) -> Bool {
+        sleepingPosition(data) != nil && !(data["id"]?.text == "minecraft:camel" && CamelPose.sitting(data))
+    }
 
     package static func sleepingPosition(_ data: NBT) -> BlockPosition? {
         if case .ints(let values)? = data["sleeping_pos"], values.count == 3 { return BlockPosition(x: Int(values[0]), y: Int(values[1]), z: Int(values[2])) }
@@ -38,15 +42,23 @@ package enum LivingRootPose {
     }
 
     package static func sleeping(_ entity: WorldEntity, bed: BlockState?, body: Float) -> simd_float4x4? {
-        guard asleep(entity), let eye = EntityBounds.standingEyeHeight(entity) else { return nil }
+        guard asleep(entity), EntityBounds.standingEyeHeight(entity) != nil else { return nil }
         var angle = body
-        var shift = matrix_identity_float4x4
         if let bed, bed.name.hasPrefix("minecraft:"), bed.name.hasSuffix("_bed"), let facing = facings[bed.properties["facing"] ?? ""] {
             angle = facing.angle
-            shift.columns.3 = SIMD4(-facing.step.x * (eye - 0.1), 0, -facing.step.y * (eye - 0.1), 1)
         }
         let flip: Float = ["spider", "cave_spider", "silverfish", "endermite"].contains(entity.id.minecraftPath) ? 180 : 90
-        return shift * rotation(angle, axis: SIMD3(0, 1, 0)) * rotation(flip, axis: SIMD3(0, 0, 1)) * rotation(270, axis: SIMD3(0, 1, 0))
+        return bedShift(entity, bed: bed) * rotation(angle, axis: SIMD3(0, 1, 0)) * rotation(flip, axis: SIMD3(0, 0, 1)) * rotation(270, axis: SIMD3(0, 1, 0))
+    }
+
+    package static func bedShift(_ entity: WorldEntity, bed: BlockState?) -> simd_float4x4 {
+        var result = matrix_identity_float4x4
+        if let bed, bed.name.hasPrefix("minecraft:"), bed.name.hasSuffix("_bed"), let facing = facings[bed.properties["facing"] ?? ""],
+            let eye = EntityBounds.standingEyeHeight(entity)
+        {
+            result.columns.3 = SIMD4(-facing.step.x * (eye - 0.1), 0, -facing.step.y * (eye - 0.1), 1)
+        }
+        return result
     }
 
     private static func rotation(_ degrees: Float, axis: SIMD3<Float>) -> simd_float4x4 {

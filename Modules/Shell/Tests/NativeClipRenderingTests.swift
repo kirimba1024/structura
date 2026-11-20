@@ -23,13 +23,25 @@ final class NativeClipRenderingTests: XCTestCase {
             ("armadillo", "roll_up", 0.35), ("bat", "flying", 0.23), ("breeze", "jump", 0.4), ("camel", "standup", 1.3),
             ("frog", "croak", 0.58), ("sniffer", "dig", 3.0), ("warden", "roar", 1.0),
             ("item", "idle", 0.7), ("end_crystal", "idle", 1.85),
+            ("cow", "death", 0.5), ("pufferfish", "death", 0.5), ("phantom", "death", 0.5), ("shulker", "death", 0.5), ("horse", "death", 0.5),
         ] {
             var fields = NBTCompound([
                 "id": .string("minecraft:" + kind), "Pos": .list(type: 6, [.double(0), .double(0), .double(0)]), "UUID": .ints([1, 2, 3, 4]),
             ])
             if kind == "item" { fields["Item"] = .compound(["id": .string("minecraft:diamond"), "count": .int(1)]) }
+            if clip == "death" {
+                fields["Rotation"] = .list(type: 5, [.float(137), .float(30)])
+                if ["cow", "shulker", "horse"].contains(kind) { fields["CustomName"] = .string("Dinnerbone") }
+                if kind == "pufferfish" { fields["PuffState"] = .int(2) }
+                if kind == "shulker" {
+                    fields["AttachFace"] = .byte(4)
+                    fields["Peek"] = .byte(65)
+                }
+            }
             let data = NBT.compound(fields)
-            let entity = WorldEntity(id: "minecraft:" + kind, position: .zero, yaw: 0, data: data)
+            let entity = WorldEntity(
+                id: "minecraft:" + kind, position: .zero, yaw: Float(data["Rotation"]?.items.first?.number ?? 0), data: data,
+                vehicle: kind == "shulker" ? .init(id: "minecraft:horse", yaw: 25) : nil)
             let selection = try SelectionModel.build(SurfaceMesh.build(entity: entity, materials: materials), materials: materials)
             let model = try await renderer.prepareModel(selection)
             let orbit = kind == "frog" ? ModelOrbit(azimuth: 145, elevation: -10) : ModelOrbit()

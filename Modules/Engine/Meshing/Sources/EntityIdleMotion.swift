@@ -29,7 +29,7 @@ enum EntityIdleMotion {
         animations: [String: EntityAnimationDefinition] = [:], animationRest: [Float]? = nil, bone: String? = nil, supportsReaction: Bool = true,
         riding: Bool = false
     ) -> EntityPartMotion? {
-        guard let id = data["id"]?.text, id.hasPrefix("minecraft:"), !LivingRootPose.dying(data), LivingRootPose.sleepingPosition(data) == nil else {
+        guard let id = data["id"]?.text, id.hasPrefix("minecraft:"), !LivingRootPose.dying(data), !LivingRootPose.usesSleepingPose(data) else {
             return inherited
         }
         let kind = String(id.dropFirst(10))
@@ -47,8 +47,7 @@ enum EntityIdleMotion {
             program: kind == "wither" && name == "tail"
                 ? .witherTail : kind == "enderman" && (name.hasSuffix("_leg") || name.hasSuffix("_arm") && !EndermanPose.carrying(data)) ? .endermanLimb : nil)
         if let inherited { return inherited.appending(joint) }
-        let angle: Float = ["squid", "glow_squid"].contains(kind) ? 0 : ["spider", "cave_spider", "silverfish", "endermite"].contains(kind) ? .pi : .pi / 2
-        return EntityPartMotion(joints: [joint], phaseTicks: phase(data), deathAngle: reaction ? angle : 0)
+        return EntityPartMotion(joints: [joint], phaseTicks: phase(data), deathAngle: reaction ? DeathPose.angle(kind) : 0)
     }
 
     static func phase(_ data: NBT) -> Double {
@@ -93,7 +92,7 @@ enum EntityIdleMotion {
     }
 
     private static func channels(name: String, data: NBT, rest: [Float]) -> [EntityPartMotion.Channel] {
-        guard let id = data["id"]?.text, id.hasPrefix("minecraft:"), !LivingRootPose.dying(data), LivingRootPose.sleepingPosition(data) == nil else {
+        guard let id = data["id"]?.text, id.hasPrefix("minecraft:"), !LivingRootPose.dying(data), !LivingRootPose.usesSleepingPose(data) else {
             return []
         }
         let kind = String(id.dropFirst(10))

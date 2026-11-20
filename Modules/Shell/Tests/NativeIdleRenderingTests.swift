@@ -107,6 +107,14 @@ final class NativeIdleRenderingTests: XCTestCase {
             cases.append((name, profile.kind, profile.fields))
             vehicles[name] = profile.entity.vehicle
         }
+        struct DeathRootCapture: Decodable { let profiles: [String: NativeDeathRootProfile] }
+        let deathRoots = try JSONDecoder().decode(
+            DeathRootCapture.self, from: Data(contentsOf: TestResources.repositoryURL("Modules/Engine/Meshing/Tests/Fixtures/NativeDeathRoots.json")))
+        for (key, profile) in deathRoots.profiles.sorted(by: { $0.key < $1.key }) where profile.gallery {
+            let name = "saved_death_" + key
+            cases.append((name, profile.kind, profile.fields()))
+            vehicles[name] = profile.entity().vehicle
+        }
         var gallery = [UInt8](repeating: 255, count: size * 3 * size * cases.count * 4)
         var measurements: [[String: Any]] = []
         var moving = 0
@@ -264,7 +272,7 @@ final class NativeIdleRenderingTests: XCTestCase {
                 }
             }
         }
-        XCTAssertEqual(cases.count, 242)
+        XCTAssertEqual(cases.count, 274)
         XCTAssertEqual(moving, 123)
         print("STRUCTURA_IDLE_FRAME_CATALOG=\(cases.count),moving=\(moving),static=\(cases.count - moving),side=\(size)")
         if !measurements.isEmpty {
