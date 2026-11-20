@@ -70,9 +70,12 @@ struct EntityCreationPanel: View {
                         "Custom NBT\nOptional compound, for example {Health:20f}. Custom fields and passengers are preserved with fresh entity IDs. ID and position use the fields above."
                     )
             }
-        }.disabled(editing.busy || editing.fileBusy || editing.preview != nil)
-            .onAppear { if editing.selection != nil { useSelection() } else { position = session.camera.position } }
-            .onChange(of: creation.kind) { _, kind in creation.identifier = kind == .item ? "minecraft:diamond" : "minecraft:cow" }
+        }.disabled(
+            reason: editing.busy || editing.fileBusy
+                ? "Wait for the current operation to finish" : editing.preview != nil ? "Apply or cancel the current preview first" : nil
+        )
+        .onAppear { if editing.selection != nil { useSelection() } else { position = session.camera.position } }
+        .onChange(of: creation.kind) { _, kind in creation.identifier = kind == .item ? "minecraft:diamond" : "minecraft:cow" }
     }
 
     private var maximumCount: Int {

@@ -40,7 +40,7 @@ struct SelectionTransformHeader: View {
                 }
             }
         }.frame(minHeight: Appearance.controlHeight * 2 + Appearance.grid, alignment: .topLeading)
-            .disabled(editing.busy || editing.fileBusy)
+            .disabled(reason: editing.busy || editing.fileBusy ? "Wait for the current operation to finish" : nil)
     }
 
     private func entityCoordinate(_ axis: BlockAxis) -> Binding<Double> {

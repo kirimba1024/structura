@@ -24,12 +24,12 @@ struct FilesWorkspace: View {
                     "square.and.arrow.up", title: "Export structure",
                     detail: "Export this selection to a separate structure file."
                 ) { editing.exportSelection() }
-                .disabled(editing.selection == nil && editing.virtualStructure == nil)
+                .disabled(reason: editing.selection == nil && editing.virtualStructure == nil ? "Select blocks or a region first" : nil)
                 IconActionButton(
                     "shippingbox.and.arrow.backward", title: "Export 3D model",
                     detail: "Export this selection's geometry and textures."
                 ) { editing.exportModel() }
-                .disabled(editing.selection == nil && editing.virtualStructure == nil)
+                .disabled(reason: editing.selection == nil && editing.virtualStructure == nil ? "Select blocks or a region first" : nil)
             }.padding(Appearance.panelPadding)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             if session.fileFragmentsShown {

@@ -22,7 +22,7 @@
 | INSPECT14-01…03, UI14-01 | [0612](../decisions/0612-selection-information-is-world-instance-data.md): единое Info читает выбранный экземпляр и его анализ; имя открывает ту же цель. |
 | DATA14-01 | [0613](../decisions/0613-one-selection-scope-for-entity-editing.md): одна цель Select для всех вкладок и поддержанных массовых операций, без второго выбора внутри данных. |
 | REPLACE14-01…03 | [0614](../decisions/0614-compact-replace-and-reliable-control-hints.md): одна строка действия, простые условия и отсутствие дублирующих Y/Block expressions проверены. Локальные изменения 0572 не выдаются за пройденные отложенные проверки. |
-| HINT14-01 | Открыты полнота покрытия и физический показ. Регистрация/текст и отсутствие повторных назначений проверены в 0502/0591; этого недостаточно для наблюдения системной карточки. |
+| HINT14-01 | [0642](../decisions/0642-tool-form-disabled-reasons.md): причины недоступности передаются в hints 11 форм. Общая регистрация/текст проверены в 0502/0591; полнота остальных контекстов и физический показ остаются открытыми. |
 | SIMPLIFY14-01, EXTRUDE14-01, HIST14-03 | [0615](../decisions/0615-simple-materials-and-complete-selection-actions.md): смесь удалена, Extend layer сохраняет видимую цель и один Undo, включая Save/reopen. |
 | REPLACE14-04 | Inside/outside Envelope остаётся предложением; реализация не выбрана. |
 | ISOLATE14-01…03 | [0616](../decisions/0616-lightweight-selection-copy-to-isolate.md): законченная копия, общий clipboard, ответы Save/Don't Save/Cancel и свежесть данных проверены автоматически. Физический показ нативных диалогов отдельно не принят. |

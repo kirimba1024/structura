@@ -38,11 +38,12 @@ struct EntityGroupPanel: View {
                         disabledReason: EditorCommand.delete.disabledReason(in: session)
                     ) { EditorCommand.delete.perform(in: session) }
                     IconActionButton(
-                        "xmark", title: "Deselect entity group", detail: "Clear this selection without changing the document.", enabled: editing.preview == nil
+                        "xmark", title: "Deselect entity group", detail: "Clear this selection without changing the document.",
+                        disabledReason: editing.preview != nil ? "Apply or cancel the current preview first" : nil
                     ) { session.clearSelection() }
                 }
             }
-        }.disabled(editing.busy || editing.fileBusy || !isCurrent)
+        }.disabled(reason: editing.busy || editing.fileBusy ? "Wait for the current operation to finish" : !isCurrent ? "The selected group has changed" : nil)
     }
 
     private var isCurrent: Bool { target == nil || target == session.selectionActionsTarget }

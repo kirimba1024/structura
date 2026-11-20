@@ -26,19 +26,20 @@ struct ClipboardPanel: View {
                 PixelActionGroup {
                     IconActionButton(
                         "doc.on.doc", title: "Copy · ⌘C", detail: "Keep the current selection on the clipboard. The original stays unchanged.",
-                        enabled: editing.selection != nil || editing.virtualStructure != nil
+                        disabledReason: editing.selection != nil || editing.virtualStructure != nil ? nil : "Select blocks or a region first"
                     ) { session.copySelection() }
                     IconActionButton(
                         "doc.on.clipboard", title: "Paste · ⌘V",
                         detail: "Place an independent clipboard copy with a cursor preview. Apply accepts it; Undo reverses placement.",
-                        enabled: session.availableClipboard != nil
+                        disabledReason: session.availableClipboard != nil ? nil : "Copy a selection or import a structure first"
                     ) { session.pasteClipboard() }
                     IconActionButton(
                         "square.and.arrow.down", title: "Import structure",
                         detail:
                             "Choose a structure file and place an independent copy in the current document. Apply accepts placement; Undo restores the previous contents."
                     ) { session.importClipboard() }
-                }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil)
+                }.buttonStyle(PixelButtonStyle(expands: true)).disabled(
+                    reason: editing.busy ? "Wait for the current edit to finish" : editing.preview != nil ? "Apply or cancel the current preview first" : nil)
             }
             if let clipboard = editing.clipboard {
                 Section("Clipboard · \(clipboard.size.x) × \(clipboard.size.y) × \(clipboard.size.z)") {
@@ -47,7 +48,10 @@ struct ClipboardPanel: View {
                             "selection.pin.in.out", title: "Restore selection",
                             detail: "Select the original copied area again. This does not paste or change blocks."
                         ) { session.restoreCopiedSelection() }
-                        .disabled(!session.canRestoreCopiedSelection)
+                        .disabled(
+                            reason: session.canRestoreCopiedSelection
+                                ? nil
+                                : editing.preview != nil ? "Apply or cancel the current preview first" : "The copied area is not available in this document")
                         IconActionButton(
                             "doc.on.clipboard", title: "Paste at original position",
                             detail: "Preview a complete clipboard copy at its original lower corner. Apply accepts it; the original contents stay unchanged.",
@@ -66,7 +70,8 @@ struct ClipboardPanel: View {
                         IconActionButton(
                             "doc.on.clipboard", title: "Paste with options",
                             detail: "Preview clipboard copies using Copies, Step and the destination filter. Ordinary Paste uses default options."
-                        ) { session.pasteClipboard(usingOptions: true) }.disabled(editing.preview != nil)
+                        ) { session.pasteClipboard(usingOptions: true) }.disabled(
+                            reason: editing.preview != nil ? "Apply or cancel the current preview first" : nil)
                         IconActionButton(
                             "slider.horizontal.3", title: "Paste options…",
                             detail: "Open clipboard copy count, step and destination filter. Opening the form does not change the document."
@@ -74,9 +79,9 @@ struct ClipboardPanel: View {
                         IconActionButton(
                             "square.and.arrow.up", title: "Export clipboard…",
                             detail: "Write the clipboard contents to a separate structure file. The source document stays unchanged."
-                        ) { editing.exportStructure() }.disabled(editing.fileBusy)
+                        ) { editing.exportStructure() }.disabled(reason: editing.fileBusy ? "Wait for the current file operation to finish" : nil)
                     }.buttonStyle(PixelButtonStyle(expands: true))
-                }.disabled(editing.busy)
+                }.disabled(reason: editing.busy ? "Wait for the current edit to finish" : nil)
             }
         }
     }

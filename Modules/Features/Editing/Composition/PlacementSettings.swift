@@ -66,7 +66,7 @@ struct PlacementSettings: View {
                     Text("blocks").font(Appearance.note)
                 }
             }
-        }.disabled(editing.busy || editing.fileBusy)
+        }.disabled(reason: editing.busy || editing.fileBusy ? "Wait for the current operation to finish" : nil)
     }
 
     private var placementHint: String {
@@ -98,7 +98,8 @@ struct PlacementSettings: View {
                     editing.transform(mirror: true)
                 }
             }
-        }.fixedSize(horizontal: true, vertical: false).buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
+        }.fixedSize(horizontal: true, vertical: false).buttonStyle(PixelButtonStyle(expands: true)).disabled(
+            reason: editing.busy || editing.fileBusy ? "Wait for the current operation to finish" : nil)
     }
 
 }

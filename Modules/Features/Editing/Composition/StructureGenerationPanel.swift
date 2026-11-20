@@ -14,14 +14,17 @@ struct StructureGenerationPanel: View {
             ContentSizedScrollView(maximumHeight: max(28, maximumHeight - Appearance.controlHeight * 2 - Appearance.panelPadding * 2 - 9)) {
                 parameters.padding(Appearance.panelPadding)
             }
-        }.disabled(
-            editing.busy || editing.fileBusy || editing.selectedEntity != nil || editing.selectedGroup != nil || editing.selection == nil
-                || editing.virtualStructure != nil
-                || editing.preview != nil && !editing.hasGenerationPreview
-        )
-        .onChange(of: editing.generationModel.profile) { _, _ in editing.refreshGeneration() }
-        .onChange(of: editing.generationModel.seed) { _, _ in editing.refreshGeneration() }
-        .onChange(of: editing.generationModel.selectedGenerator) { _, _ in editing.refreshGeneration() }
+        }.disabled(reason: unavailable)
+            .onChange(of: editing.generationModel.profile) { _, _ in editing.refreshGeneration() }
+            .onChange(of: editing.generationModel.seed) { _, _ in editing.refreshGeneration() }
+            .onChange(of: editing.generationModel.selectedGenerator) { _, _ in editing.refreshGeneration() }
+    }
+
+    private var unavailable: String? {
+        if editing.busy || editing.fileBusy { return "Wait for the current operation to finish" }
+        if editing.virtualStructure != nil { return "Place this virtual structure before generating ground or a dome" }
+        if editing.selectedEntity != nil || editing.selectedGroup != nil || editing.selection == nil { return "Select blocks or a region first" }
+        return editing.preview != nil && !editing.hasGenerationPreview ? "Apply or cancel the current preview first" : nil
     }
 
     private var header: some View {

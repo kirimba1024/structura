@@ -14,7 +14,7 @@ struct SelectionBoundsPanel: View {
     var body: some View {
         Group {
             if showsCoordinates { coordinates }
-        }.disabled(editing.busy || editing.preview != nil)
+        }.disabled(reason: editing.busy ? "Wait for the current edit to finish" : editing.preview != nil ? "Apply or cancel the current preview first" : nil)
     }
 
     private struct InputTarget: Hashable {

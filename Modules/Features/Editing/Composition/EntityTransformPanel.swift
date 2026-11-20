@@ -107,7 +107,8 @@ struct EntityTransformPanel: View {
                     }
                 }
             }
-        }.padding(compact ? 0 : 8).disabled(session.editing?.busy == true || !isCurrent)
+        }.padding(compact ? 0 : 8).disabled(
+            reason: session.editing?.busy == true ? "Wait for the current edit to finish" : !isCurrent ? "The selected object has changed" : nil)
     }
 
     private var isCurrent: Bool { target == nil || target == session.selectionActionsTarget }

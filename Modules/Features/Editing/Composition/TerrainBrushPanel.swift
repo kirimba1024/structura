@@ -60,7 +60,13 @@ struct TerrainBrushPanel: View {
                     ResourcePicker(identifier: $editing[dynamicMember: \.brushModel.terrainFill], materials: editing.exportMaterials, kind: "block")
                 }
             }
-        }.disabled(editing.busy || editing.fileBusy || editing.preview != nil || editing.brushModel.strokeActive)
+        }.disabled(reason: unavailable)
+    }
+
+    private var unavailable: String? {
+        if editing.busy || editing.fileBusy { return "Wait for the current operation to finish" }
+        if editing.brushModel.strokeActive { return "Finish or cancel the brush stroke first" }
+        return editing.preview != nil ? "Apply or cancel the current preview first" : nil
     }
 
     private func number(_ title: String, value: Binding<Int>, range: ClosedRange<Int>, step: Int = 1, axis: Int? = nil, detail: String) -> some View {

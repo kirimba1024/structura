@@ -65,7 +65,7 @@ struct EditingPanel: View {
                     "eye", title: "Preview NBT changes",
                     detail: "Preview changes to existing NBT paths in selected block objects and creatures. Each NBT type and unrelated field is preserved.",
                     disabledReason: editing.selectedGroup == nil ? nil : "Select one entity or a block region to change NBT values"
-                ) { editing.proposeNBTBatch() }.disabled(editing.busy)
+                ) { editing.proposeNBTBatch() }.disabled(reason: editing.busy ? "Wait for the current edit to finish" : nil)
             }
         }
     }
