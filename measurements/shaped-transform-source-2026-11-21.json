@@ -1,0 +1,223 @@
+{
+  "status": "accepted: source shape, cells and thickness retained in data edits and preview masks",
+  "baseline_commit": "7f8d0f40570e624c653fc4c012713aee2cfb4342",
+  "problem": "readSelection filtered by source shape/cells/thickness, but PlacementPlan source clearing retained only cells and defaulted to Box. A 5x5x5 ellipsoid has 81 selected cells and 44 cells outside the source scope.",
+  "fix": "Refine the existing clearing edit through RegionEdit.selecting with all source fields. Pass the same fields to initial/contextual PlacementPreview builds; intersect the fixed source mask and select entity roots before expanding passenger trees.",
+  "files_sha256": {
+    "Modules/Engine/Document/AGENTS.md": "ab205326f8427da9528f84b6a2b5967443ec883232fe38187d9db23f5d95136d",
+    "Modules/Engine/Document/Sources/PlacementPlan.swift": "fe5a8658adb74b605c77fd3fccd31e28aea9cbf0de8e67d63bf0fec1d0b29a51",
+    "Modules/Engine/Document/Tests/PlacementSourceSelectionTests.swift": "871893fd07daf2c60a23542e39a39636d13129b789808d8490d7b213a72cfdb7",
+    "Modules/Engine/Meshing/AGENTS.md": "96868f0aebddf46ec4de00a9632b12c8d90b1b58f6bd74644cef7e9201839c28",
+    "Modules/Engine/Meshing/Sources/PlacementPreview.swift": "5c67b590622f64771b89ef9b39dedc3160ef872e5656f0bfc26a65fb2f5cbff6",
+    "Modules/Engine/Meshing/Tests/PlacementPreviewTests.swift": "1044f3aa62aabd8ba4cf23f688392e4866a8bcb5a6d5747944a45a3ce90f3f82",
+    "Modules/Features/Editing/AGENTS.md": "edd8561519a00f4d45445d557246645dd803e79484f1129ca3693c22c48ab405",
+    "Modules/Features/Editing/Sources/EditingPlacementPreview.swift": "c409509a2469d2a24ab3c9435541995884df69a157239fc9a2059f5a6c4ed115",
+    "Modules/Shell/Tests/PlacementBodyMeasurementsTests.swift": "3df871e57e00eed060126cad12c7eae5bfc457c924212124560b81754af8ebf5",
+    "Modules/Shell/Tests/ShapedTransformTests.swift": "4c7968dfb525d6b87ef11f277514e709b6f762094d36bafaab791c64cf8fb9b9",
+    "docs/decisions/0650-selection-shape-survives-source-removal.md": "d9ea1d0b22cdd83b31610e298e07677fcc65132e329afca81daf7f128ee3cbfc",
+    "docs/ui/presentation.md": "56470696a0b8766d8a8a9a7d1b527dd474ae0d65674710621bce12ff1520eac4"
+  },
+  "shared_staged_file_sha256": {
+    "docs/product/editing.md": "eb885a832164df45e143c3df77204e6ba902e275e9c7c3070680389ee2c927f3",
+    "docs/plan.md": "23cbf58224abd23a2fcabc7c128c088fc578332ab76fd82957f28e91c9d98ed8",
+    "docs/decisions/README.md": "f0f45c0672e5bf95544aee77a828f8f52b4b0f570fcabef9dda645781dc17323"
+  },
+  "owned_production_diff_sha256": "3112a5fd00fa90d9dd9ffc95383daffd31a38f32a366b364e3b9d04f508df3c5",
+  "verification": {
+    "initial_command": "./dev test --asan PlacementSourceSelectionTests RegionEditInputTests PlacementPreviewTests PlacementLightingContextTests ShapedTransformTests TransformPreviewTests PlacementBodyTests WorldLightingStabilityTests PlacementBodyRenderingTests",
+    "retry_command": "./dev test --asan ShapedTransformTests/testShapedMoveRotateAndMirrorKeepUnselectedDataAfterSaveUndoAndRedoInBothModes",
+    "runs": [
+      {
+        "status": "failed",
+        "pid": 85240,
+        "seconds": 119.404,
+        "source_sha256": "cb73f43e2ee6d188d0cd0ab41b6a0a76d8245198aa7ac1e92dc65044b7a3c34d",
+        "sources_unchanged": true,
+        "id": "20261120T233107.438185Z-c148a4",
+        "reason": "20 package + 31/32 app tests passed. The new test incorrectly supplied another Save destination for an already-open structure.",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 85250,
+            "seconds": 71.987,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 20,
+              "passedTests": 20,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T233107.438185Z-c148a4/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 85849,
+            "seconds": 47.002,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 32,
+              "passedTests": 31,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "failed: caught error: \"invalid(\"This document already has a save location. Use Export for a separate file.\")\"",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 14,
+                  "testIdentifierString": "ShapedTransformTests/testShapedMoveRotateAndMirrorKeepUnselectedDataAfterSaveUndoAndRedoInBothModes()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ShapedTransformTests/testShapedMoveRotateAndMirrorKeepUnselectedDataAfterSaveUndoAndRedoInBothModes",
+                  "testName": "testShapedMoveRotateAndMirrorKeepUnselectedDataAfterSaveUndoAndRedoInBothModes()"
+                }
+              ]
+            },
+            "log": "build/dev/runs/20261120T233107.438185Z-c148a4/tests.log"
+          }
+        ]
+      },
+      {
+        "status": "passed",
+        "pid": 85948,
+        "seconds": 26.616,
+        "source_sha256": "7a788a743f07acc6da655fa3a0e44cf2375cf83ac8a71583826c149da965001a",
+        "sources_unchanged": true,
+        "id": "20261120T233435.170343Z-03d72a",
+        "reason": "Only the corrected Save/reopen/Undo/Redo method rerun: all six transform/mode combinations passed. Production and other tests unchanged.",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 85958,
+            "seconds": 26.284,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T233435.170343Z-03d72a/tests.log"
+          }
+        ]
+      }
+    ],
+    "accepted_unique_tests": 52,
+    "skipped_tests": 0,
+    "production_unchanged_between_runs": true,
+    "only_source_change_between_runs": [
+      "Modules/Shell/Tests/ShapedTransformTests.swift"
+    ],
+    "after_tests_source_changes": [
+      "Modules/Engine/Document/AGENTS.md",
+      "Modules/Engine/Meshing/AGENTS.md",
+      "Modules/Features/Editing/AGENTS.md"
+    ],
+    "quick": "Repository pre-commit hook runs ./dev check --quick before accepting the commit."
+  },
+  "coverage": {
+    "new_test_methods": 5,
+    "document_cases": 16,
+    "document_scope": "All 10 shapes with thickness 2; ellipsoid/mask intersection and known-empty interior for blocks+creatures, blocks only and creatures only. Source crosses x=-16 and z=16 chunk seams.",
+    "data": "Source and destination cells, block entities, root UUID/typed long 9007199254740993 and typed empty lists; one history step and exact Undo/Redo. Known-empty scopes do not edit or create history.",
+    "meshing_cases": [
+      {
+        "shape": "Ellipsoid",
+        "thickness": 1,
+        "source_cells": 81,
+        "masked_entities": 2
+      },
+      {
+        "shape": "Shell",
+        "thickness": 2,
+        "source_cells": 124,
+        "masked_entities": 1
+      },
+      {
+        "shape": "Floor",
+        "thickness": 2,
+        "source_cells": 50,
+        "masked_entities": 1
+      },
+      {
+        "shape": "Ellipsoid with explicit mask",
+        "thickness": 1,
+        "source_cells": 1,
+        "masked_entities": 2
+      }
+    ],
+    "entity_mask": "Select roots by source scope, then retain the whole passenger tree, including passengers outside that geometric scope.",
+    "editor_cases": 6,
+    "editor_scope": "Move, Rotate Y and Mirror X in Preview and Immediate. Unselected source cells remain: 44 for ellipsoid, 75 for a two-layer floor. Destination writes still follow the transformed clipboard.",
+    "save_reopen": "Every one of 2048 cells plus block-entity and entity NBT compared after ordinary Save and reopen. Undo/Redo compare full content; Undo does not write the saved temporary file.",
+    "gpu_mask": "Actual renderer source-mask membership checked for all 125 source cells during a held read and after contextual-light refresh: 26 selected, 99 outside; Cancel leaves document data/revision unchanged. This is a mask-membership check, not a new pixel capture or live input measurement."
+  },
+  "bounds": {
+    "source_mask_cells": 131072,
+    "cancellation": "Every 4096 examined source cells and each entity root; no second full cell list.",
+    "scope": "No new RegionEdit constructor, worker, cache, source-tree copy or dependency. Existing checked geometry refinement is reused."
+  },
+  "resources": {
+    "post_test_build_bytes": 12877811712,
+    "reused_caches": [
+      "build/dev/derived/swift-debug-asan",
+      "build/dev/derived/debug-asan"
+    ],
+    "fixtures": "16 in-memory document cases and six sequential generated 32x8x8 structures; temporary fixture directories removed by tests.",
+    "storage_preflight": [
+      {
+        "free_bytes": 232509009920,
+        "build_bytes": 12801646592,
+        "minimum_free_bytes": 32212254720,
+        "maximum_build_bytes": 21474836480
+      },
+      {
+        "free_bytes": 232474865664,
+        "build_bytes": 12803960832,
+        "minimum_free_bytes": 32212254720,
+        "maximum_build_bytes": 21474836480
+      },
+      {
+        "free_bytes": 232227213312,
+        "build_bytes": 12877918208,
+        "minimum_free_bytes": 32212254720,
+        "maximum_build_bytes": 21474836480
+      }
+    ]
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/transform-continuity-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "shared_files_verified_after_removing_only_0650_changes": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "85a830c846fb3a92f391bb97b8390bed63f6d7b0d39d6334b9cf4b2181a213a3",
+      "docs/decisions/README.md": "9aa6bbf951ff0018a822ea97d8c7aaa50f1648ab4ffb205ceea96c4717e1a186",
+      "docs/plan.md": "a063a38c7b8de74a7e4f8ee971113e3b23fe71594b4cbe906862e75c09e7752f",
+      "docs/product/editing.md": "a00206369bac839a02b289d03aadb203c631e62b5b0d76f571f41ba69fc1e892",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "370bd19e234690f6461e0ee2da92d6d348f2b47eaedc4a3931f72f9622669880",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "9270ddd07d4e8bb2e2354006eb25424f5afef146402637eecbd0f1b07818d96e",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true
+  },
+  "remaining": [
+    "Wider VISUAL14 and live pointer/tooltip/dialog checks remain open.",
+    "No visible window, Computer Use, download or write to a user source/world.",
+    "The code finding does not establish the cause of any earlier live visual observation."
+  ]
+}

@@ -90,7 +90,7 @@ import XCTest
 
     init(
         gate: PlacementBodyReadGate? = nil, size: SIMD3<Int> = SIMD3(43, 22, 28), uploadGate: PlacementBodyReadGate? = nil,
-        heldUpload: Int = 1, changed: XCTestExpectation? = nil
+        heldUpload: Int = 1, changed: XCTestExpectation? = nil, light: [Int: SavedLightSection]? = nil
     ) throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let probe = probe
@@ -107,7 +107,8 @@ import XCTest
         self.renderer = renderer
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/placement-body/" + UUID().uuidString)) { address in
             if address.x >= 4, let gate { await gate.wait() }
-            return DocumentSource(column: ChunkColumn(address: address, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0), digest: Data([1]))
+            return DocumentSource(
+                column: ChunkColumn(address: address, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, light: light), digest: Data([1]))
         }
         editing = EditingSession(
             document: document,

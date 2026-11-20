@@ -105,9 +105,8 @@ package struct PlacementPlan: Sendable {
             result += try EntityTransformPlan(before: selected, after: after, label: label).edits()
         } else if let source {
             result.append(
-                RegionEdit(
-                    selection: source.selection, clearingBlocks: blocks, cells: source.cells,
-                    removingEntities: creatures && source.entity == nil))
+                try RegionEdit(selection: source.selection, clearingBlocks: blocks, removingEntities: creatures && source.entity == nil)
+                    .selecting(source.selection, shape: source.shape, cells: source.cells, thickness: source.thickness))
         }
         for i in 0..<repeatCount {
             if i == 0, selected != nil { continue }

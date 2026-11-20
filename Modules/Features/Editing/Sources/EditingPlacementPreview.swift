@@ -68,7 +68,9 @@ extension EditingSession {
                 let ready = try await previewPool.runCancellable { check in
                     try PlacementPreview.build(
                         plan.clipboard, includeAir: plan.includeAir, creatures: plan.creatures,
-                        source: plan.source?.selection, sourceCells: plan.source?.cells, sourceEntities: plan.sourceEntities ?? [], materials: materials,
+                        source: plan.source?.selection, sourceCells: plan.source?.cells,
+                        sourceShape: plan.source?.shape ?? .box, sourceThickness: plan.source?.thickness ?? 1,
+                        sourceEntities: plan.sourceEntities ?? [], materials: materials,
                         check: check)
                 }
                 guard placementBodyWork.accepts(ticket), placementBody?.key == key, !retired else { return }
@@ -126,7 +128,9 @@ extension EditingSession {
                     let ready = try await previewPool.runCancellable { check in
                         try PlacementPreview.build(
                             plan.clipboard, includeAir: plan.includeAir, creatures: plan.creatures,
-                            source: plan.source?.selection, sourceCells: plan.source?.cells, sourceEntities: plan.sourceEntities ?? [], materials: materials,
+                            source: plan.source?.selection, sourceCells: plan.source?.cells,
+                            sourceShape: plan.source?.shape ?? .box, sourceThickness: plan.source?.thickness ?? 1,
+                            sourceEntities: plan.sourceEntities ?? [], materials: materials,
                             origin: plan.origin, context: preparation.after, check: check)
                     }
                     guard placementBodyWork.accepts(ticket), placementBody?.key == key, !retired else { return }

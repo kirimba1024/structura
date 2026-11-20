@@ -61,6 +61,45 @@ final class PlacementPreviewTests: XCTestCase {
         XCTAssertThrowsError(try PlacementPreview.build(large, includeAir: true, creatures: false, materials: materials))
     }
 
+    func testSourceMaskUsesShapeThicknessAndTheirIntersectionWithCells() throws {
+        let origin = BlockPosition(x: -17, y: 0, z: 14)
+        let cube = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(repeating: 5), palette: [.init(name: "minecraft:stone", properties: [:])],
+            indices: [UInt32](repeating: 0, count: 125), objects: [])
+        let bounds = cube.selection(at: origin)
+        let roots = [
+            try SNBT.decode(
+                "{id:'minecraft:pig',UUID:[I;0,0,0,1],Pos:[2.5d,2d,2.5d],Passengers:[{id:'minecraft:marker',UUID:[I;0,0,0,3],Pos:[0.5d,0d,0.5d]}]}"),
+            try SNBT.decode("{id:'minecraft:marker',UUID:[I;0,0,0,2],Pos:[0.5d,0d,0.5d]}"),
+        ]
+        let mask: Set<BlockPosition> = [origin, origin + SIMD3(2, 2, 2)]
+        let cases: [(SelectionShape, Int, Set<BlockPosition>?, Int, Int)] = [
+            (.ellipsoid, 1, nil, 81, 2), (.shell, 2, nil, 124, 1), (.floor, 2, nil, 50, 1), (.ellipsoid, 1, mask, 1, 2),
+        ]
+        for (shape, thickness, cells, count, entities) in cases {
+            let body = try PlacementPreview.build(
+                cube, includeAir: true, creatures: true, source: bounds, sourceCells: cells, sourceShape: shape, sourceThickness: thickness,
+                sourceEntities: roots, materials: materials)
+            let selected = Set(
+                (0..<125).map { origin + SIMD3($0 % 5, $0 / 25, $0 / 5 % 5) }.filter {
+                    shape.contains($0, in: bounds, thickness: thickness) && cells?.contains($0) != false
+                })
+            XCTAssertEqual(selected.count, count)
+            XCTAssertEqual(Set(body.geometry.sourceMask?.blocks ?? []), selected)
+            XCTAssertEqual(body.geometry.sourceMask?.origin, origin)
+            XCTAssertEqual(body.geometry.replacedEntities.count, entities)
+            let prepared = try PreviewCellMask(body.geometry.replacedBlocks, origin: .zero, source: body.geometry.sourceMask)
+            for index in 0..<125 {
+                let point = origin + SIMD3(index % 5, index / 25, index / 5 % 5)
+                XCTAssertEqual(prepared.containsSource(point), selected.contains(point))
+            }
+        }
+        XCTAssertThrowsError(
+            try PlacementPreview.build(
+                cube, includeAir: true, creatures: false, source: bounds, sourceCells: [origin + SIMD3(-1, 0, 0)], sourceShape: .ellipsoid,
+                materials: materials))
+    }
+
     func testMixedBodiesAtDifferentSizesStayFiniteAndLargeExtentsReportTheirBoundsLimit() throws {
         let library = try TestResources.java1211Materials()
         let palette = try ["air", "stone", "glass", "packed_ice", "water[level=0]", "birch_leaves", "oak_slab[type=bottom,waterlogged=false]"].map {

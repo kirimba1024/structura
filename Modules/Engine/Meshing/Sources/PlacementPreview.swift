@@ -10,7 +10,8 @@ package struct PlacementPreview: Sendable {
 
     package static func build(
         _ value: BlockClipboard, includeAir: Bool, creatures: Bool, source: BlockSelection? = nil,
-        sourceCells: Set<BlockPosition>? = nil, sourceEntities: [NBT] = [], materials: MaterialLibrary,
+        sourceCells: Set<BlockPosition>? = nil, sourceShape: SelectionShape = .box, sourceThickness: Int = 1,
+        sourceEntities: [NBT] = [], materials: MaterialLibrary,
         origin: BlockPosition = .zero, context: [ColumnAddress: ChunkColumn]? = nil,
         check: @Sendable () throws -> Void = {}
     ) throws -> Self {
@@ -30,26 +31,36 @@ package struct PlacementPreview: Sendable {
             guard (sourceCells?.count ?? source.volume) <= PreviewGeometry.faceLimit else {
                 throw WorldError.invalid("Large placement source: bounds preview")
             }
-            let cells: [BlockPosition]
+            var cells: [BlockPosition] = []
             if let sourceCells {
-                cells = Array(sourceCells)
+                cells.reserveCapacity(sourceCells.count)
+                for (index, point) in sourceCells.enumerated() {
+                    if index & 4095 == 0 { try check() }
+                    guard source.contains(point) else { throw WorldError.invalid("The source mask is outside the placement") }
+                    if sourceShape.contains(point, in: source, thickness: sourceThickness) { cells.append(point) }
+                }
             } else {
-                var all: [BlockPosition] = []
+                var index = 0
                 for y in source.lower.y...source.upper.y {
                     for z in source.lower.z...source.upper.z {
                         for x in source.lower.x...source.upper.x {
-                            if all.count & 4095 == 0 { try check() }
-                            all.append(BlockPosition(x: x, y: y, z: z))
+                            if index & 4095 == 0 { try check() }
+                            index += 1
+                            let point = BlockPosition(x: x, y: y, z: z)
+                            if sourceShape.contains(point, in: source, thickness: sourceThickness) { cells.append(point) }
                         }
                     }
                 }
-                cells = all
             }
-            guard cells.allSatisfy(source.contains) else { throw WorldError.invalid("The source mask is outside the placement") }
             geometry.sourceMask = PreviewGeometry.SourceMask(origin: source.lower, blocks: cells)
             if creatures {
-                let entities = try EntityTree.renderEntities(
-                    EntityTree.translated(sourceEntities, by: source.lower.vector, dataVersion: value.dataVersion, scope: value.anchorScope))
+                let roots = try EntityTree.translated(sourceEntities, by: source.lower.vector, dataVersion: value.dataVersion, scope: value.anchorScope)
+                    .filter { node in
+                        try check()
+                        let point = try EntityTree.block(node)
+                        return sourceShape.contains(point, in: source, thickness: sourceThickness) && sourceCells?.contains(point) != false
+                    }
+                let entities = try EntityTree.renderEntities(roots)
                 geometry.replacedEntities = Set(try entities.map(EntityTree.renderKey))
             }
         }
