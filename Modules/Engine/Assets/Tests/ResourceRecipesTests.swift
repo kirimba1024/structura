@@ -59,7 +59,8 @@ final class ResourceRecipesTests: XCTestCase {
         XCTAssertTrue(loot.drops[1].conditions.contains("Earlier alternatives did not match"))
         XCTAssertFalse(loot.unresolved.isEmpty)
         XCTAssertTrue(try ResourceRecipes.loot(["pools": []]).drops.isEmpty)
-        XCTAssertThrowsError(try ResourceRecipes.loot([:]))
+        XCTAssertTrue(try ResourceRecipes.loot([:]).drops.isEmpty)
+        XCTAssertThrowsError(try ResourceRecipes.loot(["pools": "broken"]))
         XCTAssertThrowsError(try ResourceRecipes.loot(root, check: { throw CancellationError() }))
     }
 

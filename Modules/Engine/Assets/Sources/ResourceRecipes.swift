@@ -80,15 +80,46 @@ package final class ResourceRecipes: Sendable {
         guard let first = archives.first else { return nil }
         let id = ResourceIdentifier(identifier)
         let archive = try ZipArchive(url: first, packs: Array(archives.dropFirst()))
-        let suffix = (entity ? "entities/" : "blocks/") + id.path + ".json"
-        var result = Loot(found: false, drops: [], unresolved: [])
-        for folder in ["loot_table/", "loot_tables/"] {
+        var bytes = 0
+        var resources = 0
+        func read(_ identifier: String, tag: Bool) throws -> [String: Any]? {
             try check()
-            guard let data = try archive.read("data/" + id.namespace + "/" + folder + suffix) else { continue }
-            guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw WorldError.invalid("Loot table is not an object") }
-            result = try Self.loot(root, check: check)
-            break
+            resources += 1
+            guard resources <= 256 else { throw WorldError.invalid("Loot references exceed 256 resources") }
+            let id = ResourceIdentifier(identifier)
+            let folders = tag ? ["tags/items/", "tags/item/"] : ["loot_table/", "loot_tables/"]
+            let paths = folders.map { "data/" + id.namespace + "/" + $0 + id.path + ".json" }
+            func object(_ data: Data) throws -> [String: Any] {
+                try check()
+                bytes += data.count
+                guard bytes <= 8 << 20 else { throw WorldError.invalid("Loot resources exceed 8 MiB") }
+                guard let value = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                    throw WorldError.invalid("Loot resource is not an object")
+                }
+                return value
+            }
+            if !tag {
+                for path in paths { if let data = try archive.read(path, limit: 1 << 20) { return try object(data) } }
+                return nil
+            }
+            var values: [Any] = []
+            var found = false
+            try archive.readLayers(paths, limit: 1 << 20) { data in
+                let root = try object(data)
+                guard let entries = root["values"] as? [Any] else { throw WorldError.invalid("Loot item tag has no readable values") }
+                if root["replace"] as? Bool == true { values = [] }
+                values += entries
+                guard values.count <= 4096 else { throw WorldError.invalid("Loot item tag exceeds 4096 entries") }
+                found = true
+            }
+            return found ? ["values": values] : nil
         }
+        let table = id.namespace + ":" + (entity ? "entities/" : "blocks/") + id.path
+        let root = try read(table, tag: false)
+        let result =
+            try root.map { root in
+                try Self.loot(root, tables: { try read($0, tag: false) }, tags: { try read($0, tag: true) }, check: check)
+            } ?? Loot(found: false, drops: [], unresolved: [])
         cache.withLock {
             $0.drops[key] = result
             $0.dropOrder.removeAll { $0 == key }
@@ -102,7 +133,10 @@ package final class ResourceRecipes: Sendable {
         Array(Set(try loot(root, check: check).drops.map(\.identifier))).sorted()
     }
 
-    package static func loot(_ root: [String: Any], check: () throws -> Void = {}) throws -> Loot {
+    package static func loot(
+        _ root: [String: Any], tables: (String) throws -> [String: Any]? = { _ in nil }, tags: (String) throws -> [String: Any]? = { _ in nil },
+        check: () throws -> Void = {}
+    ) throws -> Loot {
         var result: [Drop] = []
         var seenDrops = Set<Drop>()
         var unresolved = Set<String>()
@@ -112,7 +146,40 @@ package final class ResourceRecipes: Sendable {
             guard let values = raw as? [[String: Any]], values.count <= 64 else { throw WorldError.invalid("Loot conditions are invalid or exceed 64 entries") }
             return try values.map { try lootCondition($0, depth: 0) }
         }
-        func entries(_ values: [[String: Any]], inherited: [String], depth: Int) throws {
+        func item(_ identifier: String, rules: [String]) {
+            var seen = Set<String>()
+            let drop = Drop(identifier: ResourceIdentifier(identifier).identifier, conditions: rules.filter { seen.insert($0).inserted })
+            if seenDrops.insert(drop).inserted { result.append(drop) }
+        }
+        func tag(_ identifier: String, rules: [String], depth: Int, active: Set<String>, required: Bool = true) throws {
+            try check()
+            guard depth < 32 else { throw WorldError.invalid("Loot table nesting exceeds 32 levels") }
+            let id = ResourceIdentifier(identifier).identifier
+            let key = "tag:" + id
+            guard !active.contains(key) else {
+                unresolved.insert("Cyclic item tag · " + id)
+                return
+            }
+            guard let root = try tags(id) else {
+                if required { unresolved.insert("Missing item tag · " + id) }
+                return
+            }
+            guard let values = root["values"] as? [Any], values.count <= 4096 else { throw WorldError.invalid("Loot item tag values are invalid") }
+            for value in values {
+                try check()
+                visited += 1
+                guard visited <= 4096 else { throw WorldError.invalid("Loot table contains too many entries") }
+                let fields = value as? [String: Any]
+                guard let name = value as? String ?? fields?["id"] as? String else { throw WorldError.invalid("Loot item tag member is invalid") }
+                if name.hasPrefix("#") {
+                    try tag(
+                        String(name.dropFirst()), rules: rules, depth: depth + 1, active: active.union([key]), required: fields?["required"] as? Bool ?? true)
+                } else {
+                    item(name, rules: rules)
+                }
+            }
+        }
+        func entries(_ values: [[String: Any]], inherited: [String], depth: Int, active: Set<String>) throws {
             guard depth < 32 else { throw WorldError.invalid("Loot table nesting exceeds 32 levels") }
             for entry in values {
                 try check()
@@ -122,9 +189,25 @@ package final class ResourceRecipes: Sendable {
                 guard rules.count <= 128 else { throw WorldError.invalid("A loot path exceeds 128 conditions") }
                 let type = entry["type"] as? String ?? "unknown entry"
                 if type == "minecraft:item", let id = entry["name"] as? String {
-                    var seen = Set<String>()
-                    let drop = Drop(identifier: ResourceIdentifier(id).identifier, conditions: rules.filter { seen.insert($0).inserted })
-                    if seenDrops.insert(drop).inserted { result.append(drop) }
+                    item(id, rules: rules)
+                } else if type == "minecraft:tag", let id = entry["name"] as? String {
+                    try tag(id, rules: rules, depth: depth + 1, active: active)
+                } else if type == "minecraft:loot_table" {
+                    if let inline = entry["value"] as? [String: Any] {
+                        try table(inline, inherited: rules, depth: depth + 1, active: active)
+                    } else if let name = entry["value"] as? String ?? entry["name"] as? String {
+                        let id = ResourceIdentifier(name).identifier
+                        let key = "table:" + id
+                        if active.contains(key) {
+                            unresolved.insert("Cyclic loot table · " + id)
+                        } else if let root = try tables(id) {
+                            try table(root, inherited: rules, depth: depth + 1, active: active.union([key]))
+                        } else {
+                            unresolved.insert("Missing loot table · " + id)
+                        }
+                    } else {
+                        unresolved.insert("Loot table reference has no readable value")
+                    }
                 } else if !["minecraft:empty", "minecraft:alternatives", "minecraft:sequence", "minecraft:group"].contains(type) {
                     unresolved.insert(type + (entry["name"].map { " · \($0)" } ?? ""))
                 }
@@ -135,18 +218,29 @@ package final class ResourceRecipes: Sendable {
                             if type == "minecraft:alternatives" { preceding = ["Earlier alternatives did not match"] }
                             if type == "minecraft:sequence" { preceding = ["Earlier sequence entries succeeded"] }
                         }
-                        try entries([child], inherited: rules + preceding, depth: depth + 1)
+                        try entries([child], inherited: rules + preceding, depth: depth + 1, active: active)
                     }
                 }
             }
         }
-        guard let pools = root["pools"] as? [[String: Any]], pools.count <= 256 else {
-            throw WorldError.invalid("Loot pools are missing or exceed 256 entries")
+        func table(_ root: [String: Any], inherited: [String], depth: Int, active: Set<String>) throws {
+            try check()
+            guard depth < 32 else { throw WorldError.invalid("Loot table nesting exceeds 32 levels") }
+            let pools: [[String: Any]]
+            if let raw = root["pools"] {
+                guard let values = raw as? [[String: Any]], values.count <= 256 else {
+                    throw WorldError.invalid("Loot pools are invalid or exceed 256 entries")
+                }
+                pools = values
+            } else {
+                pools = []
+            }
+            for pool in pools {
+                guard let values = pool["entries"] as? [[String: Any]] else { throw WorldError.invalid("Loot pool has no readable entries") }
+                try entries(values, inherited: inherited + conditions(pool), depth: depth, active: active)
+            }
         }
-        for pool in pools {
-            guard let values = pool["entries"] as? [[String: Any]] else { throw WorldError.invalid("Loot pool has no readable entries") }
-            try entries(values, inherited: conditions(pool), depth: 0)
-        }
+        try table(root, inherited: [], depth: 0, active: [])
         return Loot(found: true, drops: result, unresolved: unresolved.sorted())
     }
 
@@ -178,10 +272,16 @@ package final class ResourceRecipes: Sendable {
             }
             return rules.isEmpty ? "Requires matching tool and enchantment conditions" : rules.joined(separator: " · ")
         case "minecraft:entity_properties":
+            let subject =
+                ["this": "Entity", "attacker": "Killer", "direct_attacker": "Direct attacker", "attacking_player": "Attacking player"][
+                    value["entity"] as? String ?? "this"] ?? "Entity"
             if let predicate = value["predicate"] as? [String: Any], let flags = predicate["flags"] as? [String: Any], let fire = flags["is_on_fire"] as? Bool {
-                return fire ? "Entity is on fire" : "Entity is not on fire"
+                return fire ? subject + " is on fire" : subject + " is not on fire"
             }
-            return "Requires matching entity properties"
+            if let predicate = value["predicate"] as? [String: Any], let type = predicate["type"] as? String {
+                return subject + ": " + lootName(type)
+            }
+            return "Requires matching " + subject.lowercased() + " properties"
         case "minecraft:block_state_property": return "Requires matching block states"
         case "minecraft:table_bonus": return "Chance depends on the tool enchantment level"
         case "minecraft:inverted":

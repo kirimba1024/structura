@@ -1,0 +1,196 @@
+{
+  "status": "accepted for local loot references, item tags and valid empty tables",
+  "baseline_commit": "c405ace62684e40aeeee1318117c2d4de15a786a",
+  "problem": "Possible drops ignored named/inline loot tables and item tags; 26 real 1.21.1 entity tables without pools incorrectly failed as malformed.",
+  "fix": "Resolve references through the same selected archive/overlays, inherit conditions, merge/replace tag layers, retain partial outcomes with explicit unresolved cycles/missing references, and distinguish absent files from valid empty tables and malformed fields.",
+  "files_sha256": {
+    "Modules/Engine/Assets/Sources/ResourceRecipes.swift": "2e48a7130b23fb1cdd3a6ab9eceff061592e5e5a6123aae86c2b3333a418b938",
+    "Modules/Engine/Assets/Tests/ResourceRecipesTests.swift": "8ccb16bc739a4f2a58049eef1c20d18dd43c2ecb137cfa8eeb1ae126ba07cde7",
+    "Modules/Engine/Assets/Tests/ResourceLootReferenceTests.swift": "42e199cf9f90ef9725b313b1e8d56695a01e81764702f736af97653b7b32fd7c",
+    "Modules/Engine/Assets/AGENTS.md": "878a0fa1ddac243fb4ee765d15026b13a2c1aff4c295b128458b3706eebf3968",
+    "Modules/Shell/Tests/WikiArticleTests.swift": "cd74645d7b2644a40f40a2eaed4e959a2848556550c860193a09535c7842bb64",
+    "docs/product/local-wiki.md": "11939008d85d414efea19b99538eecbf58fab1e0f835b0100e4e311c8c91f821"
+  },
+  "production_diff_sha256": "1ec9ca3280e63f54580be65ea2095ff145a8e474a237c18c7889a4fd3043c086",
+  "verification": {
+    "command": "./dev test --asan ResourceLootReferenceTests ResourceRecipesTests ResourceTagIsolationTests ResourceCatalogIndexTests WikiResourceIdentityTests WikiArticleTests",
+    "runs": [
+      {
+        "id": "20261120T213446.511555Z-04e7d9",
+        "note": "19/20 package tests passed; full native corpus exposed valid tables without pools. Missing pools now means an empty table; malformed type remains an error.",
+        "status": "failed",
+        "pid": 74563,
+        "seconds": 62.899,
+        "source_sha256": "82c6b71b0add0cd13be8ed865080a73d761bf89b855f0cef862760452508a3a9",
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "failed",
+            "pid": 74574,
+            "seconds": 62.135,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 20,
+              "passedTests": 19,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 2,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[AssetsTests.ResourceLootReferenceTests testAllOneHundredJava1211EntityTablesResolveTheirReferencesAndKnownItems]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            },
+            "log": "build/dev/runs/20261120T213446.511555Z-04e7d9/package-tests.log"
+          }
+        ]
+      },
+      {
+        "id": "20261120T213647.829569Z-213545",
+        "note": "Compile stopped before tests: empty-list inference produced Any; replaced with explicit [[String: Any]] assignment.",
+        "status": "failed",
+        "pid": 75143,
+        "seconds": 4.184,
+        "source_sha256": "04ea8fc15df64bd2a13181dc99aec2a79bf95af792311d1f60cc4fe644449353",
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "failed",
+            "pid": 75153,
+            "seconds": 3.832,
+            "tests": null,
+            "log": "build/dev/runs/20261120T213647.829569Z-213545/package-tests.log"
+          }
+        ]
+      },
+      {
+        "id": "20261120T213729.111071Z-cc05f4",
+        "note": "Final unchanged snapshot: 20 package + 8 offscreen/headless Wiki tests passed, no skips.",
+        "status": "passed",
+        "pid": 75226,
+        "seconds": 86.898,
+        "source_sha256": "9e0d3c53a178b5f544307926327a62e7867edf978d273800e578cc31272729ab",
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 75236,
+            "seconds": 43.109,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 20,
+              "passedTests": 20,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T213729.111071Z-cc05f4/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 75715,
+            "seconds": 43.143,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 8,
+              "passedTests": 8,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T213729.111071Z-cc05f4/tests.log"
+          }
+        ]
+      }
+    ],
+    "quick": "Repository pre-commit hook runs check --quick before accepting the commit."
+  },
+  "native_source": {
+    "path": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "byte_count": 26836906,
+    "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "entity_tables": 100,
+    "tables_without_pools": 26,
+    "named_table_entries": 18,
+    "tag_entries": 1,
+    "all_resolved_items_have_typed_local_wiki_records": true,
+    "corpus_test_seconds": 2.822
+  },
+  "coverage": {
+    "new_test_methods": 6,
+    "creeper_outcomes": 13,
+    "conditional_creeper_discs": 12,
+    "creeper_condition": "Killer: Skeletons",
+    "guardian_reference_fish": [
+      "minecraft:cod",
+      "minecraft:salmon",
+      "minecraft:tropical_fish",
+      "minecraft:pufferfish"
+    ],
+    "black_sheep_outcomes": [
+      "minecraft:black_wool",
+      "minecraft:mutton"
+    ],
+    "synthetic": [
+      "value/name/inline table forms",
+      "same item through distinct conditions retained",
+      "cycles and missing/known-empty references",
+      "nested item tags, optional missing tag, namespace and old/new folder spellings",
+      "resource-pack merge/replace",
+      "cancellation and nesting limit",
+      "malformed tables/tags",
+      "global resource count and decoded-byte budgets",
+      "failed reads do not poison the existing cache"
+    ],
+    "app": "8 existing Wiki navigation, typed routing, isolated-context return and headless/offscreen presentation tests; no visible input or tooltip-display claim."
+  },
+  "bounds": {
+    "resources_read_per_query": 256,
+    "decoded_json_per_query_bytes": 8388608,
+    "one_file_bytes": 1048576,
+    "levels": 32,
+    "entries": 4096,
+    "conditions_per_path": 128,
+    "existing_result_cache_entries": 32,
+    "new_cache": false
+  },
+  "resources": {
+    "preflight_available_kib": 244400000,
+    "preflight_build_kib": 12399292,
+    "post_tests_build_kib": 12418212,
+    "parallel_build_jobs": 2,
+    "one_shared_runner": true,
+    "shared_caches": [
+      "build/dev/derived/swift-debug-asan",
+      "build/dev/derived/debug-asan"
+    ],
+    "temporary_fixture_archives": "under 1 MiB each, removed by tests",
+    "code_tree_copies_created": false,
+    "windows_opened": false,
+    "computer_use": false,
+    "downloads": false,
+    "user_world_written": false
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/placement-body-world-light-2026-11-21.json",
+    "baseline_unrelated_diff_verified_before_final_docs": true,
+    "unrelated_unstaged_diff_sha256": "f31ab24a64cbf7de571858539ea2895c00bb5cfd3468a3766e6c7811eebc965b",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true
+  },
+  "remaining": [
+    "Item-transforming loot functions such as furnace_smelt are not evaluated fully.",
+    "Drops implemented by game code outside loot tables and complete conditional formulas remain open.",
+    "Full WIKI14-07/editorial/image acceptance remains open; this is reference/tag parsing coverage.",
+    "Native tooltip display, dialogs, VISUAL14 and World A black ice remain open; no windows authorized."
+  ]
+}
