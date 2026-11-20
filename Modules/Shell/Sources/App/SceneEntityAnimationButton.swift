@@ -10,7 +10,7 @@ struct SceneEntityAnimationButton: View {
 
     private var clips: [ModelPlayback.Clip] {
         ModelPlayback.clips(
-            entity: editing.selectedEntity, idleAvailable: session.sceneAnimation.ready != nil, reduceMotion: reduceMotion,
+            entity: editing.selectedEntity, animationReady: session.sceneAnimation.ready != nil, reduceMotion: reduceMotion,
             models: editing.exportMaterials?.objects)
     }
     private var clip: ModelPlayback.Clip {
@@ -42,6 +42,7 @@ struct SceneEntityAnimationButton: View {
         .hoverHint(
             "Entity animation · \(title)\n"
                 + (unavailable ?? "Click to switch creature clips. Right-click to choose or pause. Saved data stays unchanged.")
+                + (unavailable == nil ? ModelPlayback.idleUnavailableHint(clips: clips).map { "\n" + $0 } ?? "" : "")
         )
         .hintPopover(isPresented: $shown) { SceneEntityAnimationPanel(session: session, editing: editing) }
         .contextMenu {

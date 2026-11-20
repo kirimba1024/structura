@@ -73,7 +73,7 @@ import XCTest
         let editing = try XCTUnwrap(session.editing)
         let before = await editing.document.snapshot().stateDigest
         XCTAssertNil(editing.selectedEntity)
-        XCTAssertEqual(ModelPlayback.clips(entity: nil, idleAvailable: true, reduceMotion: false), [.still])
+        XCTAssertEqual(ModelPlayback.clips(entity: nil, animationReady: true, reduceMotion: false), [.still])
         session.modelPlayback.select(.idle, at: 0)
         XCTAssertFalse(session.modelPlayback.isAnimating(in: editing, at: 1))
         let viewport = MetalViewport(session: session)

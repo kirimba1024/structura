@@ -12,6 +12,9 @@ import WorldModel
     nonisolated static func title(_ clip: Clip, entity: WorldEntity?) -> String {
         EntityAnimationClips.approximate(clip, entity: entity) ? clip.title + " (approximate)" : clip.title
     }
+    nonisolated static func idleUnavailableHint(clips: [Clip]) -> String? {
+        !clips.contains(.idle) && clips.contains(.walk) ? "In Minecraft this mob stands still. Try Walk." : nil
+    }
     private(set) var clip = Clip.still
     private(set) var paused = false
     private(set) var revision = 0

@@ -97,14 +97,14 @@ import WorldModel
 }
 
 extension ModelPlayback {
-    static func clips(entity: WorldEntity?, idleAvailable: Bool, reduceMotion: Bool, models: ObjectModels? = nil) -> [Clip] {
+    static func clips(entity: WorldEntity?, animationReady: Bool, reduceMotion: Bool, models: ObjectModels? = nil) -> [Clip] {
         guard !reduceMotion, let entity else { return [.still] }
         if let models {
-            return EntityAnimationClips.available(entity, models: models).filter { $0 == .still || $0 == .hurt || idleAvailable }
+            return EntityAnimationClips.available(entity, models: models).filter { $0 == .still || $0 == .hurt || animationReady }
         }
         let knowledge = ResourceKnowledge.entity(entity)
         let hurt = knowledge.health != nil || knowledge.maximumHealth != nil
-        return [.still] + (idleAvailable ? [.idle] : []) + (hurt ? [.hurt] : [])
+        return [.still] + (animationReady ? [.idle] : []) + (hurt ? [.hurt] : [])
     }
 }
 
@@ -113,7 +113,7 @@ extension DocumentSession {
         guard canChangeEditorMode, let editing, editing.preview == nil, !editing.busy, sceneAnimation.request == SceneEntityAnimation.Request(editing),
             let target = sceneAnimation.target,
             ModelPlayback.clips(
-                entity: editing.selectedEntity, idleAvailable: sceneAnimation.ready != nil, reduceMotion: false, models: editing.exportMaterials?.objects
+                entity: editing.selectedEntity, animationReady: sceneAnimation.ready != nil, reduceMotion: false, models: editing.exportMaterials?.objects
             ).contains(clip)
         else { return }
         modelPlayback.select(

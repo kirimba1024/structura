@@ -48,7 +48,7 @@ import simd
         XCTAssertLessThan(ready.terrain.byteCount, 4 << 20)
         let firstKey = try EntityTree.digest(EntityTree.renderNode(first.data))
         XCTAssertEqual(ready.key, firstKey)
-        XCTAssertEqual(ModelPlayback.clips(entity: first, idleAvailable: true, reduceMotion: true), [.still])
+        XCTAssertEqual(ModelPlayback.clips(entity: first, animationReady: true, reduceMotion: true), [.still])
         session.selectSceneEntityClip(.idle)
         XCTAssertEqual(session.modelPlayback.entityKey(in: editing), firstKey)
         session.toggleSelectionActions()
@@ -106,103 +106,106 @@ import simd
     func testGPUOnlyAnimatesTheSelectedCreatureAcrossColumnsAndInIsolate() async throws {
         let materials = try TestResources.java1211Materials()
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
-        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
-        let entities = (0..<3).map { index -> WorldEntity in
-            let x = [3.0, 8, 19][index]
-            let data = NBT.compound([
-                "id": .string("minecraft:blaze"), "UUID": .ints([1, 2, 3, Int32(index)]), "Pos": .list(type: 6, [.double(x), .double(1), .double(2)]),
-                "Health": .float(20), "Foreign": .long(42),
+        for (kind, clip) in [("blaze", EntityAnimationID.idle), ("cow", .walk)] {
+            let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+            let entities = (0..<3).map { index -> WorldEntity in
+                let x = [3.0, 8, 19][index]
+                let data = NBT.compound([
+                    "id": .string("minecraft:" + kind), "UUID": .ints([1, 2, 3, Int32(index)]), "Pos": .list(type: 6, [.double(x), .double(1), .double(2)]),
+                    "Health": .float(20), "Foreign": .long(42),
+                ])
+                return WorldEntity(id: "minecraft:" + kind, position: SIMD3(x, 1, 2), yaw: 0, data: data)
+            }
+            let objects = try XCTUnwrap(materials.objects)
+            func packet(_ entities: [WorldEntity], address: ColumnAddress, animate: Bool) throws -> TerrainPacket {
+                let column = ChunkColumn(address: address, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: entities)
+                let empty = TerrainPacket(address: address, opaque: [], translucent: [], minimumY: 0, maximumY: 16, sourceFingerprint: 0, approximateStates: [])
+                return try ObjectMesher(library: objects, materials: materials).attach(to: empty, column: column, animate: animate)
+            }
+            let addresses: [ColumnAddress] = [.init(x: 0, z: 0), .init(x: 1, z: 0)]
+            let still = try [
+                packet(Array(entities.prefix(2)), address: addresses[0], animate: false), packet([entities[2]], address: addresses[1], animate: false),
+            ]
+            _ = await renderer.retain(Set(addresses), revision: 1)
+            _ = try await renderer.install(still, documentRevision: 0)
+            let selected = try packet([entities[0]], address: addresses[0], animate: true)
+            let ready = try await renderer.prepareIsolation([selected])
+            let all = try await renderer.prepareIsolation([
+                packet(Array(entities.prefix(2)), address: addresses[0], animate: true), packet([entities[2]], address: addresses[1], animate: true),
             ])
-            return WorldEntity(id: "minecraft:blaze", position: SIMD3(x, 1, 2), yaw: 0, data: data)
-        }
-        let objects = try XCTUnwrap(materials.objects)
-        func packet(_ entities: [WorldEntity], address: ColumnAddress, animate: Bool) throws -> TerrainPacket {
-            let column = ChunkColumn(address: address, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: entities)
-            let empty = TerrainPacket(address: address, opaque: [], translucent: [], minimumY: 0, maximumY: 16, sourceFingerprint: 0, approximateStates: [])
-            return try ObjectMesher(library: objects, materials: materials).attach(to: empty, column: column, animate: animate)
-        }
-        let addresses: [ColumnAddress] = [.init(x: 0, z: 0), .init(x: 1, z: 0)]
-        let still = try [
-            packet(Array(entities.prefix(2)), address: addresses[0], animate: false), packet([entities[2]], address: addresses[1], animate: false),
-        ]
-        _ = await renderer.retain(Set(addresses), revision: 1)
-        _ = try await renderer.install(still, documentRevision: 0)
-        let selected = try packet([entities[0]], address: addresses[0], animate: true)
-        let ready = try await renderer.prepareIsolation([selected])
-        let all = try await renderer.prepareIsolation([
-            packet(Array(entities.prefix(2)), address: addresses[0], animate: true), packet([entities[2]], address: addresses[1], animate: true),
-        ])
-        let key = try EntityTree.digest(EntityTree.renderNode(entities[0].data))
-        let target = try makeTexture(device, size: 256)
-        let camera = CameraSnapshot(position: SIMD3(11, 7, 23), forward: simd_normalize(SIMD3(0, -4.5, -21)), aspect: 1, inputAt: nil)
-        var base = DrawableFrame(texture: target, camera: camera)
-        base.view.animatedTextures = false
-        base.view.savedLighting = false
-        base.view.distanceFog = false
-        base.view.clouds = false
-        base.view.weather = false
-        func render(_ frame: DrawableFrame) async -> [UInt8] {
-            await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
-                Task {
-                    await renderer.draw(frame) { _, error in
-                        XCTAssertNil(error)
-                        done.resume()
+            let key = try EntityTree.digest(EntityTree.renderNode(entities[0].data))
+            let target = try makeTexture(device, size: 256)
+            let camera = CameraSnapshot(position: SIMD3(11, 7, 23), forward: simd_normalize(SIMD3(0, -4.5, -21)), aspect: 1, inputAt: nil)
+            var base = DrawableFrame(texture: target, camera: camera)
+            base.entityClip = clip
+            base.view.animatedTextures = false
+            base.view.savedLighting = false
+            base.view.distanceFog = false
+            base.view.clouds = false
+            base.view.weather = false
+            func render(_ frame: DrawableFrame) async -> [UInt8] {
+                await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+                    Task {
+                        await renderer.draw(frame) { _, error in
+                            XCTAssertNil(error)
+                            done.resume()
+                        }
                     }
                 }
+                var bytes = [UInt8](repeating: 0, count: 256 * 256 * 4)
+                target.getBytes(&bytes, bytesPerRow: 256 * 4, from: MTLRegionMake2D(0, 0, 256, 256), mipmapLevel: 0)
+                return bytes
             }
-            var bytes = [UInt8](repeating: 0, count: 256 * 256 * 4)
-            target.getBytes(&bytes, bytesPerRow: 256 * 4, from: MTLRegionMake2D(0, 0, 256, 256), mipmapLevel: 0)
-            return bytes
-        }
-        let points = selected.objects.flatMap(\.points).compactMap { camera.project(SIMD3(Double($0.x), Double($0.y), Double($0.z))) }
-        let xs = points.map { CGFloat($0.x + 1) * 128 }
-        let ys = points.map { CGFloat(1 - $0.y) * 128 }
-        let exclusion = CGRect(
-            x: try XCTUnwrap(xs.min()), y: try XCTUnwrap(ys.min()), width: try XCTUnwrap(xs.max()) - XCTUnwrap(xs.min()),
-            height: try XCTUnwrap(ys.max()) - XCTUnwrap(ys.min())
-        ).insetBy(dx: -8, dy: -8)
-        for isolate in [false, true] {
-            var frame = base
-            if isolate {
-                frame.isolation = BlockSelection(.init(x: -1, y: -1, z: -1), .init(x: 32, y: 20, z: 16))
-                frame.isolatedTerrain = all
-            }
-            let baseline = await render(frame)
-            frame.animatedEntities = true
-            frame.animatedEntity = AnimatedSceneEntity(key: key, terrain: ready)
-            frame.entityTime = 0
-            let first = await render(frame)
-            frame.entityTime = 0.7
-            let second = await render(frame)
-            XCTAssertNotEqual(first, second)
-            let paused = await render(frame)
-            XCTAssertEqual(paused, second)
-            var compared = 0
-            var changed = 0
-            for y in 0..<256 {
-                for x in 0..<256 {
-                    let offset = (y * 256 + x) * 4
-                    if !exclusion.contains(CGPoint(x: x, y: y)) {
-                        XCTAssertEqual(
-                            Array(second[offset..<offset + 4]), Array(baseline[offset..<offset + 4]), "Unselected scene at \(x),\(y), Isolate=\(isolate)")
-                        compared += 1
-                    } else if second[offset..<offset + 4] != first[offset..<offset + 4] {
-                        changed += 1
+            let points = selected.objects.flatMap(\.points).compactMap { camera.project(SIMD3(Double($0.x), Double($0.y), Double($0.z))) }
+            let xs = points.map { CGFloat($0.x + 1) * 128 }
+            let ys = points.map { CGFloat(1 - $0.y) * 128 }
+            let exclusion = CGRect(
+                x: try XCTUnwrap(xs.min()), y: try XCTUnwrap(ys.min()), width: try XCTUnwrap(xs.max()) - XCTUnwrap(xs.min()),
+                height: try XCTUnwrap(ys.max()) - XCTUnwrap(ys.min())
+            ).insetBy(dx: -8, dy: -8)
+            for isolate in [false, true] {
+                var frame = base
+                if isolate {
+                    frame.isolation = BlockSelection(.init(x: -1, y: -1, z: -1), .init(x: 32, y: 20, z: 16))
+                    frame.isolatedTerrain = all
+                }
+                let baseline = await render(frame)
+                frame.animatedEntities = true
+                frame.animatedEntity = AnimatedSceneEntity(key: key, terrain: ready)
+                frame.entityTime = 0
+                let first = await render(frame)
+                frame.entityTime = 0.7
+                let second = await render(frame)
+                XCTAssertTrue(first != second, "\(kind), Isolate=\(isolate): selected frames must differ")
+                let paused = await render(frame)
+                XCTAssertEqual(paused, second)
+                var compared = 0
+                var changed = 0
+                for y in 0..<256 {
+                    for x in 0..<256 {
+                        let offset = (y * 256 + x) * 4
+                        if !exclusion.contains(CGPoint(x: x, y: y)) {
+                            XCTAssertEqual(
+                                Array(second[offset..<offset + 4]), Array(baseline[offset..<offset + 4]), "Unselected scene at \(x),\(y), Isolate=\(isolate)")
+                            compared += 1
+                        } else if second[offset..<offset + 4] != first[offset..<offset + 4] {
+                            changed += 1
+                        }
                     }
                 }
+                XCTAssertGreaterThan(compared, 256 * 256 / 2)
+                XCTAssertGreaterThan(changed, 10)
+                frame.animatedEntities = false
+                frame.animatedEntity = nil
+                let stopped = await render(frame)
+                XCTAssertEqual(stopped, baseline)
+                frame.hurtEntityKey = key
+                frame.hurtProgress = 0.4
+                let hurt = await render(frame)
+                XCTAssertNotEqual(hurt, baseline)
             }
-            XCTAssertGreaterThan(compared, 256 * 256 / 2)
-            XCTAssertGreaterThan(changed, 10)
-            frame.animatedEntities = false
-            frame.animatedEntity = nil
-            let stopped = await render(frame)
-            XCTAssertEqual(stopped, baseline)
-            frame.hurtEntityKey = key
-            frame.hurtProgress = 0.4
-            let hurt = await render(frame)
-            XCTAssertNotEqual(hurt, baseline)
+            await renderer.finish()
         }
-        await renderer.finish()
     }
 
     private func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }

@@ -7,7 +7,7 @@ import SwiftUI
 struct ModelPlaybackControls: View {
     @Bindable var session: DocumentSession
     let editing: EditingSession
-    let idleAvailable: Bool
+    let animationReady: Bool
     let reduceMotion: Bool
     var modelRevision: Int? = nil
     var scene = false
@@ -77,14 +77,24 @@ struct ModelPlaybackControls: View {
     private var enabled: Bool { !reduceMotion && session.modelPlayback.clip != .still }
     private var positionText: String { String(format: "%.2f / %.2f s", session.modelPlayback.position, session.modelPlayback.duration) }
     private var available: [ModelPlayback.Clip] {
-        ModelPlayback.clips(entity: editing.selectedEntity, idleAvailable: idleAvailable, reduceMotion: reduceMotion, models: editing.exportMaterials?.objects)
+        ModelPlayback.clips(
+            entity: editing.selectedEntity, animationReady: animationReady, reduceMotion: reduceMotion, models: editing.exportMaterials?.objects)
     }
     var availabilityText: String {
         if reduceMotion { return "Reduce Motion is on. The saved pose stays still. Animation previews are unavailable." }
-        if available.count == 1 { return "This view has no supported creature animation. Still shows the saved pose." }
-        return "Still shows the saved pose. Clips preview the selected creature without changing saved data."
-            + (idleAvailable ? EntityAnimationClips.approximationNote(entity: editing.selectedEntity).map { "\nApproximate idle: " + $0 } ?? "" : "")
-            + (!idleAvailable ? "\nThis view has no supported idle animation." : "")
+        let clips = available
+        if clips.count == 1 { return "This view has no supported creature animation. Still shows the saved pose." }
+        if !animationReady { return "Motion previews are not ready. Still shows the saved pose." }
+        var text = "Still shows the saved pose. Clips preview the selected creature without changing saved data."
+        if clips.contains(.idle), let note = EntityAnimationClips.approximationNote(entity: editing.selectedEntity) {
+            text += "\nApproximate idle: " + note
+        }
+        if let hint = ModelPlayback.idleUnavailableHint(clips: clips) {
+            text += "\n" + hint
+        } else if !clips.contains(.idle) {
+            text += "\nThis view has no supported idle animation."
+        }
+        return text
     }
     private var availabilityHint: String { "Animation\n" + availabilityText }
 }

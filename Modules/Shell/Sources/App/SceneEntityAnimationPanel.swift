@@ -14,7 +14,7 @@ struct SceneEntityAnimationPanel: View {
             Text("Watch the preview in the 3D view.").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
             let controls = ModelPlaybackControls(
                 session: session, editing: editing,
-                idleAvailable: session.sceneAnimation.ready != nil, reduceMotion: reduceMotion, scene: true)
+                animationReady: session.sceneAnimation.ready != nil, reduceMotion: reduceMotion, scene: true)
             if let entity = editing.selectedEntity {
                 Text(ObjectNames.label(entity)).font(Appearance.body).lineLimit(2).hoverHint(entity.id)
             } else {

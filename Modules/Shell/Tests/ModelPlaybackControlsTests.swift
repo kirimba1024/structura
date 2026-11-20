@@ -25,7 +25,7 @@ import XCTest
         await editing.waitForSelection()
         for width in [304.0, 320.0] {
             session.modelPlayback.select(.still)
-            let host = makeHost(ModelPlaybackControls(session: session, editing: editing, idleAvailable: true, reduceMotion: false), width: width, height: 76)
+            let host = makeHost(ModelPlaybackControls(session: session, editing: editing, animationReady: true, reduceMotion: false), width: width, height: 76)
             try await settle(host)
             let menu = try animationMenu(host)
             XCTAssertEqual(menu.itemTitles, ["Still", "Idle", "Walk", "Hurt", "Death"])
@@ -69,7 +69,8 @@ import XCTest
             XCTAssertEqual(session.modelPlayback.clip, .still)
             XCTAssertEqual(menu.titleOfSelectedItem, "Still")
             editing.select(first)
-            let reduced = makeHost(ModelPlaybackControls(session: session, editing: editing, idleAvailable: true, reduceMotion: true), width: width, height: 76)
+            let reduced = makeHost(
+                ModelPlaybackControls(session: session, editing: editing, animationReady: true, reduceMotion: true), width: width, height: 76)
             try await settle(reduced)
             let reducedMenu = try animationMenu(reduced)
             XCTAssertEqual(reducedMenu.itemTitles, ["Still"])
@@ -79,10 +80,11 @@ import XCTest
             try save(reduced, name: "animation-controls-\(Int(width))-reduced")
         }
         session.modelPlayback.select(.still)
-        let limited = makeHost(ModelPlaybackControls(session: session, editing: editing, idleAvailable: false, reduceMotion: false), width: 304, height: 76)
+        let limited = makeHost(ModelPlaybackControls(session: session, editing: editing, animationReady: false, reduceMotion: false), width: 304, height: 76)
         try await settle(limited)
         XCTAssertEqual(try animationMenu(limited).itemTitles, ["Still", "Hurt"])
-        XCTAssertTrue(hints(limited).contains { $0.accessibilityHelp()?.contains("no supported idle animation") == true })
+        XCTAssertTrue(hints(limited).contains { $0.accessibilityHelp()?.contains("Motion previews are not ready") == true })
+        XCTAssertFalse(hints(limited).contains { $0.accessibilityHelp()?.contains("Try Walk") == true })
         let itemData = try SNBT.decode("{id:'minecraft:item',UUID:[I;5,6,7,8],Pos:[1d,1d,1d],Item:{id:'minecraft:stone',count:1}}")
         editing.select(try XCTUnwrap(WorldEntity.read(.list(type: 10, [itemData])).first))
         try await settle(limited)
@@ -164,7 +166,7 @@ import XCTest
             editing.select(entity)
             await editing.waitForSelection()
             XCTAssertEqual(session.modelPlayback.clip, .still)
-            let controls = ModelPlaybackControls(session: session, editing: editing, idleAvailable: true, reduceMotion: false)
+            let controls = ModelPlaybackControls(session: session, editing: editing, animationReady: true, reduceMotion: false)
             let host = makeHost(controls, width: 320, height: 76)
             await waitForLayout(host, when: { (try? self.animationMenu(host).itemTitles.contains("Idle (approximate)")) == true })
             let menu = try animationMenu(host)
@@ -180,6 +182,59 @@ import XCTest
             XCTAssertEqual(editing.selectedEntity?.data, entity.data)
             XCTAssertEqual(ModelPlayback.title(.idle, entity: entity), "Idle (approximate)")
             XCTAssertEqual(ModelPlayback.title(.still, entity: entity), "Still")
+            await session.shutdown()
+        }
+    }
+
+    func testStandingCreaturesExplainMissingIdleAndOfferOnlyPlayableAlternatives() async throws {
+        for (kind, walks) in [("cow", true), ("snow_golem", false)] {
+            let fixture = try EditorFeedbackFixture(entityID: "minecraft:" + kind)
+            defer { fixture.remove() }
+            await fixture.open()
+            let session = fixture.session
+            let editing = try XCTUnwrap(session.editing)
+            let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
+            let disk = try Data(contentsOf: fixture.file)
+            let before = await editing.document.snapshot().stateDigest
+            editing.select(entity)
+            await editing.waitForSelection()
+            session.sceneAnimation.prepare(in: session)
+            await session.sceneAnimation.work.wait()
+            XCTAssertNotNil(session.sceneAnimation.ready, session.sceneAnimation.failure ?? "No animation geometry")
+            for width in [304.0, 320.0] {
+                let controls = ModelPlaybackControls(
+                    session: session, editing: editing, animationReady: session.sceneAnimation.ready != nil, reduceMotion: false, scene: true)
+                let host = makeHost(controls, width: width, height: 76)
+                try await settle(host)
+                let menu = try animationMenu(host)
+                XCTAssertEqual(menu.itemTitles, walks ? ["Still", "Walk", "Hurt", "Death"] : ["Still", "Hurt", "Death"])
+                XCTAssertEqual(controls.availabilityText.contains("In Minecraft this mob stands still. Try Walk."), walks)
+                XCTAssertFalse(controls.availabilityText.contains("Approximate idle"))
+                if walks {
+                    choose("Walk", in: menu)
+                    try await settle(host)
+                    session.modelPlayback.seek(0.25)
+                    XCTAssertEqual(session.modelPlayback.clip, .walk)
+                    XCTAssertNotNil(session.sceneAnimation.animation(in: editing, playback: session.modelPlayback))
+                    XCTAssertEqual(session.modelPlayback.position, 0.25, accuracy: 0.001)
+                    session.selectSceneEntityClip(.still)
+                    try await settle(host)
+                }
+            }
+            let button = makeHost(SceneEntityAnimationButton(session: session, editing: editing), width: 28, height: 28)
+            try await settle(button)
+            XCTAssertEqual(
+                hints(button).contains { $0.accessibilityHelp()?.contains("In Minecraft this mob stands still. Try Walk.") == true },
+                walks && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+            let reduced = ModelPlaybackControls(session: session, editing: editing, animationReady: true, reduceMotion: true)
+            XCTAssertTrue(reduced.availabilityText.contains("Reduce Motion is on"))
+            XCTAssertFalse(reduced.availabilityText.contains("Try Walk"))
+            XCTAssertEqual(editing.selectedEntity?.data, entity.data)
+            let after = await editing.document.snapshot().stateDigest
+            XCTAssertEqual(after, before)
+            XCTAssertFalse(editing.statusModel.isDirty)
+            XCTAssertTrue(editing.statusModel.history.entries.allSatisfy { !$0.canInspect && !$0.countsBlocks })
+            XCTAssertEqual(try Data(contentsOf: fixture.file), disk)
             await session.shutdown()
         }
     }

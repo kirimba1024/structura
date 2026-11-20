@@ -1,0 +1,156 @@
+{
+  "status": "passed",
+  "task": "AN3 actual Idle availability, independent ready geometry and playable Walk hint",
+  "baseline": "cb35149f",
+  "owned_source_sha256": {
+    "Modules/Shell/Sources/App/ModelPlayback.swift": "6ab74e1e9bcaadf3305d9ff34e3262760f08bc22004fda25b46ca548346bc679",
+    "Modules/Shell/Sources/App/SceneEntityAnimation.swift": "0cf82dab160a2053f41d822e04a30f6b0cf26293cce225a6c829fa5e93565a61",
+    "Modules/Shell/Sources/App/SceneEntityAnimationButton.swift": "53b9ecdfedf18372c450b4d397215c8ddcfaf07db7fa62070c6354df3b70d26f",
+    "Modules/Shell/Sources/App/SceneEntityAnimationPanel.swift": "ce31f46559d5e3159ea4babb0b0760abf78bb53dc2fb94a1edd4906427eb3421",
+    "Modules/Shell/Sources/App/ModelPlaybackControls.swift": "f29a28d78909cf2cbc98245c591e502b171362e1134f4aa7e9849d2b2fc4eceb",
+    "Modules/Shell/Tests/ModelPlaybackControlsTests.swift": "e4e6c31d5f044258580d0b11690c7e531ef756480b691bdf39193db521190640",
+    "Modules/Shell/Tests/IsolateAnimationEntryTests.swift": "d0ca1ebb0545b5cbfe30861f48f1cc80a2d200544a8de26edb78f25f662b2d55",
+    "Modules/Shell/Tests/SceneEntityAnimationTests.swift": "89a87f8d7957f8cb85cabc055ecd379eb2ec532093ec00186a9b09e23171e66e",
+    "Modules/Engine/Meshing/Tests/EntityIdleAvailabilityTests.swift": "5e8c9dee34d845406e03e2fad7c4b897f36bb6ebfc986da5c70ef2bb79f265f5"
+  },
+  "resources": {
+    "available_kib": 205200000,
+    "build_kib": 12262468,
+    "concurrent_builds": 0,
+    "jobs": 2
+  },
+  "checks": [
+    {
+      "command": "test EntityIdleAvailabilityTests EntityIdleMotionTests ModelPlaybackControlsTests SceneEntityAnimationTests IsolateAnimationEntryTests --asan",
+      "pid": 28460,
+      "status": "passed",
+      "started_utc": "20261120T101448.903280Z",
+      "seconds": 91.562,
+      "source_sha256": "8d483f9c74a0d9b61937d5a24c357eae945373f3c2cf38d84b0cefa727df70de",
+      "sources_unchanged": true,
+      "head": "cb35149fb728e9b1f750120aae1ceb9cebac7212",
+      "run": "build/dev/runs/20261120T101448.903280Z-b9999f",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 28468,
+          "status": "passed",
+          "seconds": 38.843,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261120T101448.903280Z-b9999f/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 28666,
+          "status": "passed",
+          "seconds": 52.388,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261120T101448.903280Z-b9999f/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "scope": [
+    "Compare declared Idle against actual visible vertex changes for all 84 native creature models at 0, .25, 1 and 5 seconds, plus sleeping adult and baby fox.",
+    "Native controls at 304/320: cow Walk, snow golem without Walk, prepared vs unavailable geometry, Reduce Motion, button hint, saved NBT/document/disk/dirty unchanged.",
+    "GPU selected-cow Walk in ordinary scene and Isolate, static neighbors, pause and stopping."
+  ],
+  "limits": [
+    "No new motion formulas, geometry, shader or frame-cost path; no repeated Release measurement. Prior formula measurement belongs to 0629.",
+    "Does not certify every family against native JVM formulas at the required timestamps or close remaining AN1–AN6.",
+    "No visible window, mod resources, user World A writes, paused 0572 or broad layout tests."
+  ],
+  "inventory": {
+    "ordinary_pose_idle": [
+      "allay",
+      "bee",
+      "blaze",
+      "bogged",
+      "breeze",
+      "camel",
+      "cod",
+      "drowned",
+      "enderman",
+      "endermite",
+      "ghast",
+      "giant",
+      "glow_squid",
+      "husk",
+      "phantom",
+      "piglin",
+      "piglin_brute",
+      "player",
+      "pufferfish",
+      "salmon",
+      "silverfish",
+      "skeleton",
+      "squid",
+      "stray",
+      "strider",
+      "tadpole",
+      "tropical_fish",
+      "vex",
+      "warden",
+      "witch",
+      "wither",
+      "wither_skeleton",
+      "zombie",
+      "zombie_villager",
+      "zombified_piglin"
+    ],
+    "ordinary_pose_still_count": 49,
+    "pose_gated_idle": [
+      "fox:Sleeping:adult",
+      "fox:Sleeping:baby"
+    ],
+    "native_models": 84,
+    "sample_seconds": [
+      0,
+      0.25,
+      1,
+      5
+    ],
+    "species_with_idle_including_saved_sleep": 36,
+    "scope": "Current native catalog; geometry/menu agreement and unchanged Still, not a new JVM formula audit."
+  },
+  "verification": {
+    "debug_asan_tests": 16,
+    "package_tests": 8,
+    "application_tests": 8,
+    "failed": 0,
+    "skipped": 0,
+    "first_attempt": true,
+    "final_quick_gate": "Local commit invokes mandatory ./dev check --quick; compact runner record follows the standard five-run retention."
+  },
+  "foreign_work_preserved": {
+    "files_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b9b8c60df011301ba71e0fa0665bc43ee752ce5d63cfac687697b5038d9edb35",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+      "docs/product/editing.md": "fc6a81872ede1b9f99a648a017d996b2c9cebc897e663761554dc6e568f707aa",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "370bd19e234690f6461e0ee2da92d6d348f2b47eaedc4a3931f72f9622669880"
+    },
+    "original_plan_hunks_sha256": "e1c00d11d4f36bbefb50fb1728563a8a87c8c3045f14244d31aa54d24291df59",
+    "original_decision_hunks_sha256": "ea7893a18f5d11796cd9bb09053659ae45c02c6e78e785e2c07d8d4a8295d4d8"
+  }
+}
