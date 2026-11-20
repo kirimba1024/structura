@@ -13,7 +13,7 @@ package struct ResourceReference: View {
     package let entity: WorldEntity?
     package let failed: ((Error) -> Void)?
     package let export: ((ResourceTexture) -> Void)?
-    package let openItem: ((String) -> Void)?
+    package let openResource: ((WikiSchema.Resource) -> Void)?
     private let resourceKind: String?
     private var kind: String {
         resourceKind
@@ -41,7 +41,7 @@ package struct ResourceReference: View {
     package init(
         entry: ResourceGuide.Entry, materials: MaterialLibrary?, embedded: Bool = false, entity: WorldEntity? = nil, failed: ((Error) -> Void)? = nil,
         export: ((ResourceTexture) -> Void)? = nil, selectedDetails: AnyView? = nil, selectedActions: AnyView? = nil, kind: String? = nil,
-        openItem: ((String) -> Void)? = nil
+        openResource: ((WikiSchema.Resource) -> Void)? = nil
     ) {
         self.entry = entry
         self.materials = materials
@@ -52,7 +52,7 @@ package struct ResourceReference: View {
         self.selectedDetails = selectedDetails
         self.selectedActions = selectedActions
         self.resourceKind = kind
-        self.openItem = openItem
+        self.openResource = openResource
     }
     package var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -82,7 +82,7 @@ package struct ResourceReference: View {
             if !embedded, let entity { ResourceEntityFacts(entity: entity) }
             ResourceGuideCard(
                 entry: entry, showsSummary: false, recipes: recipes, loot: loot, materials: materials, showsLinks: false, showsBlockStates: !embedded,
-                openItem: openItem)
+                openItem: openResource.map { action in { action(.init(resourceID: $0, kind: .item)) } })
             if !recipeError.isEmpty, case nil = loot { Text(recipeError).font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
 
         }.frame(maxWidth: .infinity, alignment: .leading)
@@ -142,7 +142,7 @@ package struct ResourceReference: View {
                     disabledReason: materials == nil ? "Load Minecraft resources first." : nil
                 ) { gallery.toggle() }
             }
-            ResourceReferenceLinks(entry: entry)
+            ResourceReferenceLinks(entry: entry, kind: kind, openResource: openResource)
             IconActionButton("doc.on.doc", title: "Copy resource ID", detail: entry.id) {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(entry.id, forType: .string)
@@ -228,6 +228,15 @@ package struct ResourceGuideCard: View {
 
 private struct ResourceReferenceLinks: View {
     let entry: ResourceGuide.Entry
+    let kind: String?
+    let openResource: ((WikiSchema.Resource) -> Void)?
+
+    init(entry: ResourceGuide.Entry, kind: String? = nil, openResource: ((WikiSchema.Resource) -> Void)? = nil) {
+        self.entry = entry
+        self.kind = kind
+        self.openResource = openResource
+    }
+
     var body: some View {
         HStack(spacing: Appearance.grid) {
             if let source = entry.source {
@@ -235,7 +244,14 @@ private struct ResourceReferenceLinks: View {
                     .buttonStyle(PixelButtonStyle(horizontalPadding: 4)).accessibilityLabel("Read official Minecraft source").hoverHint(
                         "Minecraft.net source\nOpen the official reference for this resource.")
             }
-            if let url = entry.wiki {
+            if let openResource, let kind = kind.flatMap(WikiSchema.Kind.init(rawValue:)) {
+                Button {
+                    openResource(.init(resourceID: entry.id, kind: kind))
+                } label: {
+                    ActionIcon("book").font(.system(size: 16, weight: .medium)).frame(width: 20, height: 20)
+                }.buttonStyle(PixelButtonStyle(horizontalPadding: 4)).accessibilityLabel("Read local Wiki").hoverHint(
+                    "Read local Wiki\n" + entry.name + "\nOpen the selected resource's local Wiki article.")
+            } else if let url = entry.wiki {
                 Link(destination: url) { ActionIcon("book").font(.system(size: 16, weight: .medium)).frame(width: 20, height: 20) }
                     .buttonStyle(PixelButtonStyle(horizontalPadding: 4)).accessibilityLabel("Read on Minecraft Wiki").hoverHint(
                         "Minecraft Wiki\nOpen this resource's detailed reference.")
@@ -249,20 +265,20 @@ package struct ResourceGuidePanel: View {
     package let materials: MaterialLibrary?
     package let failed: ((Error) -> Void)?
     package let export: ((ResourceTexture) -> Void)?
-    package let openItem: ((String) -> Void)?
+    package let openResource: ((WikiSchema.Resource) -> Void)?
     @Environment(\.dismiss) private var dismiss
     @State private var selected: String?
     @State private var selectedKind: String?
     @State private var browser: ResourceBrowserSession
     package init(
         guide: ResourceGuide, selected: String? = nil, materials: MaterialLibrary? = nil, failed: ((Error) -> Void)? = nil,
-        export: ((ResourceTexture) -> Void)? = nil, openItem: ((String) -> Void)? = nil
+        export: ((ResourceTexture) -> Void)? = nil, openResource: ((WikiSchema.Resource) -> Void)? = nil
     ) {
         self.guide = guide
         self.materials = materials
         self.failed = failed
         self.export = export
-        self.openItem = openItem
+        self.openResource = openResource
         _selected = State(initialValue: selected)
         _browser = State(initialValue: ResourceBrowserSession(materials: materials, kind: nil, guide: guide))
     }
@@ -283,7 +299,7 @@ package struct ResourceGuidePanel: View {
                 }.frame(width: 288)
                 ScrollView {
                     if let entry = guide.entry(selected ?? browser.content?.entries.first?.id ?? "") {
-                        ResourceReference(entry: entry, materials: materials, failed: failed, export: export, kind: selectedKind, openItem: openItem)
+                        ResourceReference(entry: entry, materials: materials, failed: failed, export: export, kind: selectedKind, openResource: openResource)
                     } else {
                         Text("No matching resources").font(Appearance.note)
                     }

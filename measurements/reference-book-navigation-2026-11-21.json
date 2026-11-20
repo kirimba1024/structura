@@ -1,0 +1,127 @@
+{
+  "status": "accepted for typed local-resource navigation from the reference sheet",
+  "baseline_commit": "07ee608fb47cf47aa9a19bc7962b93b8e0918532",
+  "problem": "The book URL was rejected because the reference sheet itself blocked mode navigation; a wiki title also lost block/item identity.",
+  "fix": "Pass one WikiSchema.Resource callback from Shell through the reference panel. Book links preserve the selected kind; loot uses item. Reuse the expected-sheet guard and typed Wiki navigation, including Isolate return.",
+  "files_sha256": {
+    "Modules/Shell/AGENTS.md": "db63fdd4ffa0062f6a0d7ee6995c30bcff4779650cc26ea34c1e2f9604cf1475",
+    "Modules/Shell/Sources/App/WorkspaceSheetContent.swift": "6866c889b3af285a081714954466b13672f26d408cfee9066e2c79d7e1d78534",
+    "Modules/Shell/Tests/ReferenceWikiNavigationTests.swift": "0ad9021253c83a1114fac8fe1a305ca98154da326dc3a3f766289c9643515010",
+    "Modules/Shell/Tests/ResourceLootPresentationTests.swift": "c89ce11db8ccd1fb186abb1fec578a22757f25d2223e49382378463a66dc4d3b",
+    "Modules/UI/DataUI/AGENTS.md": "86f7c05f7c069445c8b16d1bd767fca0c6cbc62f3c7bd4570097b4f152cef93d",
+    "Modules/UI/DataUI/Sources/ResourceGuidePanel.swift": "21bd38ceac909b70782864287d338c9f26f81aaa07891c7d31c840312ef007fb",
+    "docs/decisions/0648-reference-book-opens-the-typed-local-resource.md": "f2d4224cd9edf5d673a3b734fba27779437f104f69a06982793cb9c5142051fb",
+    "docs/product/local-wiki.md": "d04f8a7e552ca15bb67e204c3a1246ec8b0e0f3020c87d975492aa22d0a1ad39",
+    "docs/research/2026-11-14-history-wiki-and-analysis-feedback.md": "e7ce6315258fe12e6cfa5541d84066427e1a740a8293b01ab4ca756c52b7b2f7"
+  },
+  "shared_staged_file_sha256": {
+    "docs/plan.md": "0a85fdb6c7a4583eda974232b71daef2abff86a6d36f69c4cdca0630f3dd9ced",
+    "docs/decisions/README.md": "a2b30d899c06824df30dd4e7a5373da634d5f4f67b8be22b97f485c5a86650c8"
+  },
+  "owned_production_diff_sha256": "21c1e1b37db86a572ad12120a91f56d296473151d0ec19e65099711b0054ede9",
+  "verification": {
+    "command": "./dev test --asan ReferenceWikiNavigationTests WikiArticleTests ResourceLootPresentationTests",
+    "runs": [
+      {
+        "status": "failed",
+        "pid": 81904,
+        "seconds": 3.255,
+        "source_sha256": "149c117c7a6614a7072b888358d71b817d70290fecba1ef8262d93af407ef842",
+        "sources_unchanged": true,
+        "id": "20261120T224448.378817Z-d33a3e",
+        "reason": "Sandbox blocked normal Xcode caches before tests; no scenario executed.",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 81915,
+            "seconds": 2.663,
+            "exit_code": 74,
+            "tests": null,
+            "log": "build/dev/runs/20261120T224448.378817Z-d33a3e/tests.log"
+          }
+        ]
+      },
+      {
+        "status": "passed",
+        "pid": 82034,
+        "seconds": 87.295,
+        "source_sha256": "149c117c7a6614a7072b888358d71b817d70290fecba1ef8262d93af407ef842",
+        "sources_unchanged": true,
+        "id": "20261120T224523.225376Z-c18664",
+        "reason": "Same unchanged snapshot with normal cache access: all 15 tests passed, no skips.",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 82042,
+            "seconds": 86.937,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 15,
+              "passedTests": 15,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T224523.225376Z-c18664/tests.log"
+          }
+        ]
+      }
+    ],
+    "after_test_source_changes": [
+      "Modules/Shell/AGENTS.md",
+      "Modules/UI/DataUI/AGENTS.md"
+    ],
+    "quick": "Repository pre-commit hook runs ./dev check --quick before accepting the commit."
+  },
+  "coverage": [
+    "Exact block and item targets for minecraft:stone, with Back retaining kind.",
+    "Document digest, revision, one-step history, Redo cursor and source bytes unchanged.",
+    "Busy editing rejects the command; stale calls from Issues or no sheet keep the current surface and Wiki target.",
+    "Isolate returns to main Wiki and retains the new local structure, its data and history.",
+    "Existing Wiki routes, recipe/loot links and offscreen shared-card checks pass."
+  ],
+  "resources": {
+    "final_test_storage": {
+      "free_bytes": 234240446464,
+      "build_bytes": 12726050816,
+      "minimum_free_bytes": 32212254720,
+      "maximum_build_bytes": 21474836480
+    },
+    "post_test_build_bytes": 12727865344,
+    "reused_cache": "build/dev/derived/debug-asan",
+    "new_cache_worker_download_or_source_copy": false
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/conditional-loot-card-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "shared_plan_and_registry_verified_after_removing_only_0648_changes": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+      "docs/decisions/README.md": "5be8628239cb1c2879409cb0b76956f6f3dc1405be6cdf056392a2a15cc1668b",
+      "docs/plan.md": "e2144d6892337875d8197b6303eff0adfdb6eac7d3607bd638cd333cac517775",
+      "docs/product/editing.md": "49bdb5b6dbffc07a53029f79cf37e834ec946ce6726b8da4514f52f8cf20950a",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "370bd19e234690f6461e0ee2da92d6d348f2b47eaedc4a3931f72f9622669880",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "af721eb1b694b868f0658a8d0649f77d1be0070198c79022ec419824fe3d2627",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true
+  },
+  "limits": [
+    "No window, native pointer movement or Computer Use; actual book click and native hover display are not claimed.",
+    "Global openWikiURL and external source links retain existing behavior.",
+    "No application code changed after the passing run; only two owner cards changed in the source snapshot.",
+    "Full Wiki editorial review, quantities/probabilities/components and game-coded drops remain open."
+  ]
+}

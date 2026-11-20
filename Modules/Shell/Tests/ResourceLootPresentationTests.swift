@@ -30,7 +30,7 @@ import XCTest
                     content = AnyView(
                         ResourceReference(
                             entry: try XCTUnwrap(guide.entry("minecraft:cow")), materials: materials,
-                            failed: { XCTFail($0.localizedDescription) }, kind: "entity", openItem: { _ in }))
+                            failed: { XCTFail($0.localizedDescription) }, kind: "entity", openResource: { _ in }))
                 } else {
                     content = AnyView(
                         WikiResourceFacts(
@@ -140,12 +140,12 @@ import XCTest
         let revision = await editing.document.revision
         session.sheet = .reference
         XCTAssertFalse(session.canChangeEditorMode)
-        session.openReferenceItem("minecraft:beef")
+        session.openReferenceResource(.init(resourceID: "minecraft:beef", kind: .item))
         XCTAssertNil(session.sheet)
         XCTAssertEqual(session.wiki.entryID, "minecraft:beef")
         XCTAssertEqual(session.wiki.entryKind, "item")
         session.sheet = .issues
-        session.openReferenceItem("minecraft:cooked_beef")
+        session.openReferenceResource(.init(resourceID: "minecraft:cooked_beef", kind: .item))
         XCTAssertEqual(session.sheet, .issues)
         XCTAssertEqual(session.wiki.entryID, "minecraft:beef")
         let history = await editing.document.history()
@@ -191,6 +191,6 @@ import XCTest
     let state: LootReferenceMaterials
     let entry: ResourceGuide.Entry
     var body: some View {
-        ResourceReference(entry: entry, materials: state.materials, failed: { XCTFail($0.localizedDescription) }, kind: "entity", openItem: { _ in })
+        ResourceReference(entry: entry, materials: state.materials, failed: { XCTFail($0.localizedDescription) }, kind: "entity", openResource: { _ in })
     }
 }

@@ -1,3 +1,4 @@
+import Assets
 import DataUI
 import Foundation
 import Meshing
@@ -26,7 +27,7 @@ struct WorkspaceSheetContent: View {
                     ResourceGuidePanel(
                         guide: guide, selected: session.editing?.selectedEntity?.id ?? session.editing?.selectionModel.selectionState?.name,
                         materials: session.editing?.exportMaterials, failed: { session.issues.report("Resource reference: " + $0.localizedDescription) },
-                        export: session.exportTexture, openItem: session.openReferenceItem)
+                        export: session.exportTexture, openResource: session.openReferenceResource)
                 }
             }
         }
@@ -37,9 +38,9 @@ struct WorkspaceSheetContent: View {
 }
 
 extension DocumentSession {
-    func openReferenceItem(_ identifier: String) {
+    func openReferenceResource(_ resource: WikiSchema.Resource) {
         guard canChangeEditorMode(from: .reference) else { return }
         sheet = nil
-        openWiki(.init(resourceID: identifier, kind: .item))
+        openWiki(resource)
     }
 }

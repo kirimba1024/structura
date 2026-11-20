@@ -23,7 +23,7 @@
 
 **UX11 — в работе:** [упрощение инструментов и меню](research/2026-11-11-editor-simplification.md): независимость настроек и границы задач → понятное размещение окон и устойчивые контролы → Replace без формул → кисти и привычки Minecraft → инвентарь/данные → поиск и остальные контексты.
 Вариант: [лёгкое управление у 3D](research/2026-11-11-editor-simplification.md#рекомендуемое-устройство-рабочего-места), компактная форма текущей задачи и действия у объекта.
-UX11: [0600–0620, 0641–0647](decisions/README.md) приняты. VISUAL14, чёрный лёд, hover и живые диалоги открыты.
+UX11: [0600–0620, 0641–0648](decisions/README.md) приняты. VISUAL14, чёрный лёд, hover и живые диалоги открыты.
 В [0553](decisions/0553-persistent-replacement-and-structured-block-input.md) принят Paint/Replace/Paste; [0561](decisions/0561-selection-inventory-menus-and-brush-width.md) — Select/Inventory, меню, кисти и Search. [0565](decisions/0565-catalog-keyboard-and-selection-context.md) — клавиатура и адресат каталога; [0583](decisions/0583-native-text-and-composition-keep-keyboard-input.md) — native-ввод; [0587](decisions/0587-escape-closes-context-before-preview.md) — уровни Escape; [0566](decisions/0566-classic-controls-in-the-3d-workspace.md) — классические контролы. В [0562](decisions/0562-operation-forms-and-stable-context-actions.md) внесены формы операций; два широких ASan-теста компоновки открыты. Незакрытые требования — в связанных карточках. [Требования](decisions/0548-predictable-tool-panels-and-simple-input.md).
 
 1. **CLEAN03 — в работе:** [очистка и надёжность](research/2026-11-03-claude-cleanup-and-strength.md),
