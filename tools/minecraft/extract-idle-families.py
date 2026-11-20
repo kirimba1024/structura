@@ -19,9 +19,14 @@ mode.add_argument('--riding-poses', action='store_true')
 mode.add_argument('--saved-look', action='store_true')
 mode.add_argument('--special-roots', action='store_true')
 mode.add_argument('--death-roots', action='store_true')
+mode.add_argument('--named-roots', action='store_true')
 args = parser.parse_args()
 capture = JavaCapture(args.minecraft, args.output, 'Native idle family capture')
-if args.death_roots:
+if args.named_roots:
+    entry, marker, fixture_name = 'ExtractNamedRoots', 'STRUCTURA_NAMED_ROOTS=', 'NativeNamedSpecialRoots.json'
+    expected_samples, expected_profiles = 1536, 384
+    scope = 'Actual native constructors and setupRotations/scale for Pufferfish, Slime, MagmaCube, Phantom and Wither; size/puff/invulnerability fields including native long/double int conversions; native dimensions, normal/Dinnerbone, standalone/living passenger, two yaw and three pitch values, alive/death; native prepare/setup head locals with initial unsaved side-head angles; outer attribute scale 1, original signed JAR, no loaded world, window, downloads, mappings or client copy.'
+elif args.death_roots:
     entry, marker, fixture_name = 'ExtractDeathRoots', 'STRUCTURA_DEATH_ROOTS=', 'NativeDeathRoots.json'
     expected_samples, expected_profiles = 1364, 115
     scope = 'Native setupRotations/scale on 83 registered living renderer families, six DeathTime values, two yaw values; named/sleeping/living-vehicle combinations, Camel baby/sitting and six Shulker attachments; sleeping death samples include native standing-eye bed displacement before rotations, no sleeping zero-tick samples; water runtime flag explicitly true, outer attribute scale 1; native numeric DeathTime getter inputs; original signed client, no world, windows, downloads, mappings or client copy.'
@@ -58,9 +63,10 @@ else:
     expected_samples, expected_profiles = 48, 12
     scope = 'Full native setupAnim with prepareMobModel for 11 ordinary idle families, including Warden; zero limb/look inputs and inactive runtime states; native Camel idle keyframes. Entity runtime ID 0, no world, window, downloads, mappings or client copy.'
 names = [entry + '.java', 'ExtractEntityIdle.java', 'ExtractEntityLocomotion.java', 'ExtractEntityAnimations.java']
-if args.riding_poses or args.saved_look or args.special_roots or args.death_roots: names.append('ExtractEquippedIdle.java')
-if args.saved_look or args.special_roots or args.death_roots: names.append('ExtractRidingPose.java')
-if args.death_roots: names.extend(['ExtractSpecialRoots.java', 'NativeRendererContext.java'])
+if args.riding_poses or args.saved_look or args.special_roots or args.death_roots or args.named_roots: names.append('ExtractEquippedIdle.java')
+if args.saved_look or args.special_roots or args.death_roots or args.named_roots: names.append('ExtractRidingPose.java')
+if args.death_roots or args.named_roots: names.extend(['ExtractSpecialRoots.java', 'NativeRendererContext.java'])
+if args.named_roots: names.extend(['ExtractDeathRoots.java', 'NativeNumericInputs.java'])
 sources = [Path(__file__).with_name(name).resolve() for name in names]
 provenance = {'minecraft': '1.21.1', 'client_sha256': capture.client_sha256,
               'source_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}, 'processes': capture.processes,

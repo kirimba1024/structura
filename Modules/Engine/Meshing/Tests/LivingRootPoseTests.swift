@@ -33,7 +33,8 @@ final class LivingRootPoseTests: XCTestCase {
     func testStandingEyeHeightsMatchTheNativeClient() throws {
         let native = try reference()
         for (id, eye) in native.eyeHeights {
-            XCTAssertEqual(try XCTUnwrap(EntityBounds.standingEyeHeight(entity(String(id.dropFirst(10)))), id), eye, accuracy: 0.000001, id)
+            let value = try entity(String(id.dropFirst(10)), extra: id == "minecraft:pufferfish" ? ["PuffState": .int(2)] : [:])
+            XCTAssertEqual(try XCTUnwrap(EntityBounds.standingEyeHeight(value), id), eye, accuracy: 0.000001, id)
         }
         for (id, eye) in native.babyEyeHeights {
             XCTAssertEqual(

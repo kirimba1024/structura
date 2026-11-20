@@ -48,7 +48,9 @@ package enum EntityHeadPose: Equatable, Sendable {
     }
 
     package static func rotation(_ original: Float, data: NBT, inverted: Bool) -> Float {
-        guard restriction(data) == nil, let pitch = data["Rotation"]?.items.dropFirst().first?.number, pitch.isFinite else { return original }
+        guard data["id"]?.text == "minecraft:wither" || restriction(data) == nil,
+            let pitch = data["Rotation"]?.items.dropFirst().first?.number, pitch.isFinite
+        else { return original }
         let range = nativeRange(data)
         let value = pitch * (inverted && !EntityModelParts.isHorse(data) ? -1 : 1)
         let angle = Float(max(range.lowerBound, min(range.upperBound, value))) * 0.017453292
@@ -57,7 +59,7 @@ package enum EntityHeadPose: Equatable, Sendable {
 
     package static func yaw(_ original: Float, data: NBT, relative: Float, inverted: Bool) -> Float {
         guard let id = data["id"]?.text, id.hasPrefix("minecraft:"), relative.isFinite else { return original }
-        if EntityModelParts.isHorse(data) || id == "minecraft:shulker" || id == "minecraft:armor_stand" { return original }
+        if EntityModelParts.isHorse(data) || ["minecraft:shulker", "minecraft:armor_stand", "minecraft:phantom"].contains(id) { return original }
         if id == "minecraft:bat" {
             guard (data["BatFlags"]?.integer ?? 0) & 1 != 0 else { return original }
         } else if SavedAnimalPose.locksHead(data) || ArmadilloPose.locksHead(data) {

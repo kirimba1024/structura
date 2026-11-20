@@ -1,0 +1,1191 @@
+{
+  "status": "accepted",
+  "task": "AN1: native named Pufferfish, Slime/MagmaCube, Phantom and Wither renderer families",
+  "baseline": "2e261d3b5ba6caff1ff396002607852b3270ef85",
+  "input_sha256": {
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": "d9320a3c6757abb5f5bdb16bcba5e41ce4132fd906091d2e0ed34cc22d077b96",
+    "Modules/Engine/Meshing/AGENTS.md": "4273ad7919c6e8c0350bcfd1da531057bc8359b157c218f056c706dbfb06ec57",
+    "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": "4752dbf150997c0557d5c524f0ff588b92a61876948b83e273cfb28a1fb4853d",
+    "Modules/Engine/Meshing/Sources/CamelPose.swift": "c191b4916de575df10f2af146acc5a8f40cbc6caff0076d462a9a0291865f84b",
+    "Modules/Engine/Meshing/Sources/DeathPose.swift": "fa30f407dcb0a5358c05602468c38868552820df85bda18049601132fdd68d35",
+    "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift": "c50a8ac9324898edb180ae581c56a9c2767ab62f8777871aad0cced2f3dd1cb5",
+    "Modules/Engine/Meshing/Sources/EntityAppearance.swift": "de1b9c3f272467bf2a977d66f18b3fbb87fe7f2357d15d2c84cf8dca570cf98f",
+    "Modules/Engine/Meshing/Sources/EntityHeadAim.swift": "9c1e6cd1618c2b879907b0c04bcadeeb004cb1a0721096567329eda2d2b1e657",
+    "Modules/Engine/Meshing/Sources/EntityHeadPose.swift": "483168bfd33b0a62b3a8f7ec570e0c2561aa4e83e2a026312547cbb5e9cf18f8",
+    "Modules/Engine/Meshing/Sources/EntityIdleMotion.swift": "67eaa6c671e886c93a000bb8cb6de6ec83be543aad6065626c122d99eca9122b",
+    "Modules/Engine/Meshing/Sources/EntityLabelAnchor.swift": "7fb0bbd9c0792e3f827be22e180a59c743848fa7f1f8bbd55d1bbac0ae7e234b",
+    "Modules/Engine/Meshing/Sources/EntityModelParts.swift": "94d62ecfcd65626c3a223ff616325102dd5ab5d8aa38637cdc7ca737a6afacfb",
+    "Modules/Engine/Meshing/Sources/EntityMotion.swift": "e777d000c9b15ca47c121aba9f174b1ed6edb197bd64b1eb6fe36263c2f0c80d",
+    "Modules/Engine/Meshing/Sources/LivingRootPose.swift": "f01ccc3e99c372d957d1ebb99bd60f895c16c9d5e9f67cfdc9d6990a30e76369",
+    "Modules/Engine/Meshing/Sources/NamedEntityPose.swift": "ad17938630ad81160c9a961dcb49c195375690b2ff0215390d310c960a2ee65b",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "07fac65231d19b9959dabb23240a6f52ba6ae338a289067be025c5eb5620fe2a",
+    "Modules/Engine/Meshing/Sources/WitherPose.swift": "09e4361ad531ef5bf111999f892250af420b5d2259568842f037fd676bb7dd2f",
+    "Modules/Engine/Meshing/Tests/DeathPoseTests.swift": "c2b23c9b4e889e0b9daf92a038e7a7c256977eea7bddbe65d52c1c64180970f8",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeDeathRoots.json": "4f7b331567b0b72c717a9841ea5eb96a3fcafe148071c81209108930a45e1ca4",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeNamedSpecialRoots.json": "89599b81af156f5da08de6352955e1bb4287f1c4aa96f6aa5e0911a9b9ed7471",
+    "Modules/Engine/Meshing/Tests/LivingRootPoseTests.swift": "afc1d7f0181dbf4c4145bb392439d92829a0fc4d1c76c225437a4d1763398331",
+    "Modules/Engine/Meshing/Tests/NamedEntityPoseTests.swift": "61d6efd453073f5b7334b40543c047eb54e0a998c2267c6e24d980ff2ff3ca9f",
+    "Modules/Engine/Meshing/Tests/NamedSpecialRootTests.swift": "96cb26fb43029edf37576ad5c076d1d945c91dcd1492fe80ed404c768e0568c0",
+    "Modules/Engine/Meshing/Tests/RendererScaleTests.swift": "6545e8cc01218b3955ebe5b8d299e8fcccfb7b50b1152db541e193b1f47a3665",
+    "Modules/Engine/Voxel/AGENTS.md": "f5b171c97602c605f9de08bc4ef55feb5a7d7e3181f296d83c01ff48491ec1c2",
+    "Modules/Engine/Voxel/Sources/EntityBounds.swift": "db18a78e6d653a81c8497c7875fd2f2ed5d4be4d7df6ec1e04c1e0e5294578e1",
+    "Modules/Engine/WorldModel/AGENTS.md": "31f5d5891516c8f281851bfcafd95fb27f7df17dfcb424922a4cf6d2abe3aa1e",
+    "Modules/Engine/WorldModel/Sources/NBTJavaNumber.swift": "005903adfe7d99cf1f55ebdc0fe8ac52aa1f91621e179e472b0840d2478a66bf",
+    "Modules/Shell/Tests/EntityHeadControlTests.swift": "6208ec04ec12d3ffe58ea95488556610e5c1074cc363e0b178984f5738cd6fae",
+    "Modules/Shell/Tests/NativeClipRenderingTests.swift": "d47e6369954e50e3c10d8bfb98a3b666d17c9e889454353361862fbbb2856e1f",
+    "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "56399a0d84a2236c6b13344b693b3c4ffccd158f8119625220a002cf46bde27c",
+    "Modules/TestSupport/AGENTS.md": "83ee9f5f9f663d85f49e67bcc69a88bfcd9a1aebe9bc390dedbe52224adb9c2f",
+    "Modules/TestSupport/NativeDeathRootProfile.swift": "1d711e2927d952289573c4d5c897a939d2ab2ff5359ac1998f2cd6e7e7097e6b",
+    "Modules/TestSupport/NativeNamedRootProfile.swift": "593f3ab41e257b3be527a0733cf1f1a3c0e9e18a7b3df050385dbc9957e55d58",
+    "docs/product/data-and-individual.md": "2d19d80ca0986a90088924456d91d3453be4dcb676137b56f0badd335ba8e415",
+    "docs/research/2026-10-28-claude-entity-animation.md": "b294e7a4169f65ae648a017973d47ca71fc060968f7d1af677098b970d81c3df",
+    "tools/minecraft/ExtractDeathRoots.java": "cb5f7b5071ccb493e13ffa4e4ce892c76f22238b8956b58dd085f44193e6d157",
+    "tools/minecraft/ExtractEntityLocomotion.java": "d9a96cf7e2122e45925d178ffac1c1de7ff1842fa24971e3ebe946611036b290",
+    "tools/minecraft/ExtractNamedRoots.java": "eb35b62f310985aac718fa1c9d42e36c6bb3405af9e86c9b21eccfd65dd43caf",
+    "tools/minecraft/NativeNumericInputs.java": "020d6df32ba9427df2ca4d29a2aa24c6a12c40f3a1af32fc005aa5646c902ac2",
+    "tools/minecraft/NativeRendererContext.java": "f0598c2bf0928c3dc90d208b51ad6f29b907001a57d8887dc97a084de5d62f2f",
+    "tools/minecraft/extract-idle-families.py": "8abe6fc20566b6ebf2227d60b9e8fbb04a38ea0e125d5c38fee27cd9325deb5b"
+  },
+  "native_command": "python3 tools/minecraft/extract-idle-families.py --named-roots --output /private/tmp/structura-named-special-native-3",
+  "native_probes": [
+    {
+      "attempt": 1,
+      "reason": "Actual Wither name setter requires ServerBossBar/server state; replaced by native SynchedEntityData name storage and verified native upsideDown getter.",
+      "processes": [
+        {
+          "command": [
+            "/usr/bin/javac",
+            "-J-Xmx256m",
+            "-J-XX:ActiveProcessorCount=2",
+            "-cp",
+            "<LOCAL>/structura-idle-families-8y2eq1s2:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+            "-d",
+            "<LOCAL>/structura-idle-families-8y2eq1s2",
+            "<PROJECT>/tools/minecraft/ExtractNamedRoots.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityIdle.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityLocomotion.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityAnimations.java",
+            "<PROJECT>/tools/minecraft/ExtractEquippedIdle.java",
+            "<PROJECT>/tools/minecraft/ExtractRidingPose.java",
+            "<PROJECT>/tools/minecraft/ExtractSpecialRoots.java",
+            "<PROJECT>/tools/minecraft/NativeRendererContext.java",
+            "<PROJECT>/tools/minecraft/ExtractDeathRoots.java",
+            "<PROJECT>/tools/minecraft/NativeNumericInputs.java"
+          ],
+          "cwd": "<LOCAL>/structura-idle-families-8y2eq1s2",
+          "pid": 55498,
+          "exit_code": 0,
+          "seconds": 0.680404333,
+          "log": "compile.log",
+          "log_sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171",
+          "log_bytes": 110
+        },
+        {
+          "command": [
+            "/usr/bin/java",
+            "-Xmx256m",
+            "-XX:ActiveProcessorCount=2",
+            "-Djava.awt.headless=true",
+            "-cp",
+            "<LOCAL>/structura-idle-families-8y2eq1s2:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+            "dev.structura.tools.ExtractNamedRoots"
+          ],
+          "cwd": "<LOCAL>/structura-idle-families-8y2eq1s2",
+          "pid": 55503,
+          "exit_code": 1,
+          "seconds": 2.0134258330000003,
+          "log": "capture.log",
+          "log_sha256": "7ab53d6c26874df61d1b738426098807dd1c6ff307cd472ca5ef2a90fdf06c39",
+          "log_bytes": 1649
+        }
+      ],
+      "source_sha256": {
+        "ExtractNamedRoots.java": "916572a975b471817221bc3be9e96580f36ba7593e9c0d2dc8da9ea817ed52af",
+        "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "ExtractEntityLocomotion.java": "d9a96cf7e2122e45925d178ffac1c1de7ff1842fa24971e3ebe946611036b290",
+        "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+        "ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+        "ExtractRidingPose.java": "bc3e88e9363cd4d7f851bf9edf393d2785f4444602cb7dd95a44cd6a0be5437f",
+        "ExtractSpecialRoots.java": "33ae8e02824e05b0acab182ce2a03473372691b76d6bc9aeb91ef65090b1c34c",
+        "NativeRendererContext.java": "f0598c2bf0928c3dc90d208b51ad6f29b907001a57d8887dc97a084de5d62f2f",
+        "ExtractDeathRoots.java": "cb5f7b5071ccb493e13ffa4e4ce892c76f22238b8956b58dd085f44193e6d157",
+        "NativeNumericInputs.java": "020d6df32ba9427df2ca4d29a2aa24c6a12c40f3a1af32fc005aa5646c902ac2"
+      },
+      "fixture_sha256": null
+    },
+    {
+      "attempt": 2,
+      "reason": "Successful bounded capture; extended final corpus with Invul 440 and negative nonzero renderer scale at 881.",
+      "processes": [
+        {
+          "command": [
+            "/usr/bin/javac",
+            "-J-Xmx256m",
+            "-J-XX:ActiveProcessorCount=2",
+            "-cp",
+            "<LOCAL>/structura-idle-families-n3kcuaha:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+            "-d",
+            "<LOCAL>/structura-idle-families-n3kcuaha",
+            "<PROJECT>/tools/minecraft/ExtractNamedRoots.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityIdle.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityLocomotion.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityAnimations.java",
+            "<PROJECT>/tools/minecraft/ExtractEquippedIdle.java",
+            "<PROJECT>/tools/minecraft/ExtractRidingPose.java",
+            "<PROJECT>/tools/minecraft/ExtractSpecialRoots.java",
+            "<PROJECT>/tools/minecraft/NativeRendererContext.java",
+            "<PROJECT>/tools/minecraft/ExtractDeathRoots.java",
+            "<PROJECT>/tools/minecraft/NativeNumericInputs.java"
+          ],
+          "cwd": "<LOCAL>/structura-idle-families-n3kcuaha",
+          "pid": 55620,
+          "exit_code": 0,
+          "seconds": 0.671956584,
+          "log": "compile.log",
+          "log_sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171",
+          "log_bytes": 110
+        },
+        {
+          "command": [
+            "/usr/bin/java",
+            "-Xmx256m",
+            "-XX:ActiveProcessorCount=2",
+            "-Djava.awt.headless=true",
+            "-cp",
+            "<LOCAL>/structura-idle-families-n3kcuaha:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+            "dev.structura.tools.ExtractNamedRoots"
+          ],
+          "cwd": "<LOCAL>/structura-idle-families-n3kcuaha",
+          "pid": 55622,
+          "exit_code": 0,
+          "seconds": 2.0763383749999997,
+          "log": "capture.log",
+          "log_sha256": "4db6e30b475cc46ee4f5166e28cc6695228f0e3ad5ef0939b9c12f4bb3eac65c",
+          "log_bytes": 384222
+        }
+      ],
+      "source_sha256": {
+        "ExtractNamedRoots.java": "5b1a56270a5e7bb6e44eeb8491f64d6e5f3c6866ca8aedca1f41767fe665a794",
+        "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "ExtractEntityLocomotion.java": "d9a96cf7e2122e45925d178ffac1c1de7ff1842fa24971e3ebe946611036b290",
+        "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+        "ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+        "ExtractRidingPose.java": "bc3e88e9363cd4d7f851bf9edf393d2785f4444602cb7dd95a44cd6a0be5437f",
+        "ExtractSpecialRoots.java": "33ae8e02824e05b0acab182ce2a03473372691b76d6bc9aeb91ef65090b1c34c",
+        "NativeRendererContext.java": "f0598c2bf0928c3dc90d208b51ad6f29b907001a57d8887dc97a084de5d62f2f",
+        "ExtractDeathRoots.java": "cb5f7b5071ccb493e13ffa4e4ce892c76f22238b8956b58dd085f44193e6d157",
+        "NativeNumericInputs.java": "020d6df32ba9427df2ca4d29a2aa24c6a12c40f3a1af32fc005aa5646c902ac2"
+      },
+      "fixture_sha256": "f56f601f385c345dd0ba0e91e7daa824cd6379e618cc19c830f1ec8f7354e073"
+    },
+    {
+      "attempt": 3,
+      "reason": "Accepted complete native capture with negative scale and all five renderer families.",
+      "processes": [
+        {
+          "command": [
+            "/usr/bin/javac",
+            "-J-Xmx256m",
+            "-J-XX:ActiveProcessorCount=2",
+            "-cp",
+            "<LOCAL>/structura-idle-families-ilps5get:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+            "-d",
+            "<LOCAL>/structura-idle-families-ilps5get",
+            "<PROJECT>/tools/minecraft/ExtractNamedRoots.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityIdle.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityLocomotion.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityAnimations.java",
+            "<PROJECT>/tools/minecraft/ExtractEquippedIdle.java",
+            "<PROJECT>/tools/minecraft/ExtractRidingPose.java",
+            "<PROJECT>/tools/minecraft/ExtractSpecialRoots.java",
+            "<PROJECT>/tools/minecraft/NativeRendererContext.java",
+            "<PROJECT>/tools/minecraft/ExtractDeathRoots.java",
+            "<PROJECT>/tools/minecraft/NativeNumericInputs.java"
+          ],
+          "cwd": "<LOCAL>/structura-idle-families-ilps5get",
+          "pid": 55702,
+          "exit_code": 0,
+          "seconds": 0.686687083,
+          "log": "compile.log",
+          "log_sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171",
+          "log_bytes": 110
+        },
+        {
+          "command": [
+            "/usr/bin/java",
+            "-Xmx256m",
+            "-XX:ActiveProcessorCount=2",
+            "-Djava.awt.headless=true",
+            "-cp",
+            "<LOCAL>/structura-idle-families-ilps5get:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+            "dev.structura.tools.ExtractNamedRoots"
+          ],
+          "cwd": "<LOCAL>/structura-idle-families-ilps5get",
+          "pid": 55708,
+          "exit_code": 0,
+          "seconds": 2.07358525,
+          "log": "capture.log",
+          "log_sha256": "efa7fb631ba5f6b83d93dd0715394dec1ea3c9191aee9e852ecfc29e2f6252d7",
+          "log_bytes": 423082
+        }
+      ],
+      "source_sha256": {
+        "ExtractNamedRoots.java": "eb35b62f310985aac718fa1c9d42e36c6bb3405af9e86c9b21eccfd65dd43caf",
+        "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "ExtractEntityLocomotion.java": "d9a96cf7e2122e45925d178ffac1c1de7ff1842fa24971e3ebe946611036b290",
+        "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+        "ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+        "ExtractRidingPose.java": "bc3e88e9363cd4d7f851bf9edf393d2785f4444602cb7dd95a44cd6a0be5437f",
+        "ExtractSpecialRoots.java": "33ae8e02824e05b0acab182ce2a03473372691b76d6bc9aeb91ef65090b1c34c",
+        "NativeRendererContext.java": "f0598c2bf0928c3dc90d208b51ad6f29b907001a57d8887dc97a084de5d62f2f",
+        "ExtractDeathRoots.java": "cb5f7b5071ccb493e13ffa4e4ce892c76f22238b8956b58dd085f44193e6d157",
+        "NativeNumericInputs.java": "020d6df32ba9427df2ca4d29a2aa24c6a12c40f3a1af32fc005aa5646c902ac2"
+      },
+      "fixture_sha256": "89599b81af156f5da08de6352955e1bb4287f1c4aa96f6aa5e0911a9b9ed7471"
+    }
+  ],
+  "native_result": {
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "fixture_sha256": "89599b81af156f5da08de6352955e1bb4287f1c4aa96f6aa5e0911a9b9ed7471",
+    "fixture_bytes": 423334,
+    "profiles": 384,
+    "root_matrices": 1536,
+    "head_locals": 1152,
+    "numeric_inputs": 19,
+    "maximum_world_root_matrix_error": 3.8146973e-05,
+    "maximum_local_head_matrix_error": 5.9604645e-08
+  },
+  "scope": {
+    "supported_named_models": 79,
+    "fingerprint": 51,
+    "original_signed_client_no_copy": true,
+    "no_downloads_world_window_or_user_file_writes": true,
+    "runtime_side_heads": "native initial unsaved angles; explicit Issue in world and Preview",
+    "remaining": "Other runtime branches, complete sleeping combinations and pose-transition clips remain AN1–AN6. No claim about Invul 880 singular scale or arbitrary outer scale attributes."
+  },
+  "foreign_work_preserved": {
+    "files_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b9b8c60df011301ba71e0fa0665bc43ee752ce5d63cfac687697b5038d9edb35",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+      "docs/product/editing.md": "fc6a81872ede1b9f99a648a017d996b2c9cebc897e663761554dc6e568f707aa",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "370bd19e234690f6461e0ee2da92d6d348f2b47eaedc4a3931f72f9622669880"
+    },
+    "original_plan_hunks_sha256": "e1c00d11d4f36bbefb50fb1728563a8a87c8c3045f14244d31aa54d24291df59",
+    "original_decision_hunks_sha256": "ea7893a18f5d11796cd9bb09053659ae45c02c6e78e785e2c07d8d4a8295d4d8",
+    "files_and_normalized_shared_hunks_verified": true
+  },
+  "verification_command": "test --asan NamedSpecialRootTests NamedEntityPoseTests LivingRootPoseTests DeathPoseTests SpecialRootPoseTests EntityHeadPoseTests EntityIdleMotionTests NativeIdleFamilyTests RendererScaleTests RendererRootTests EntityLabelAnchorTests EntityHeadControlTests NativeIdleRenderingTests NativeClipRenderingTests",
+  "resource_preflight": {
+    "free_kib": 142400000,
+    "build_kib": 12376096,
+    "active_user_builds_detected": false
+  },
+  "verification": {
+    "status": "passed",
+    "run": {
+      "owner": "Structura dev runner",
+      "command": "test --asan NamedSpecialRootTests NamedEntityPoseTests LivingRootPoseTests DeathPoseTests SpecialRootPoseTests EntityHeadPoseTests EntityIdleMotionTests NativeIdleFamilyTests RendererScaleTests RendererRootTests EntityLabelAnchorTests EntityHeadControlTests NativeIdleRenderingTests NativeClipRenderingTests",
+      "status": "passed",
+      "pid": 57106,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.DeathPoseTests|MeshingTests\\.EntityHeadPoseTests|MeshingTests\\.EntityIdleMotionTests|MeshingTests\\.EntityLabelAnchorTests|MeshingTests\\.LivingRootPoseTests|MeshingTests\\.NamedEntityPoseTests|MeshingTests\\.NamedSpecialRootTests|MeshingTests\\.NativeIdleFamilyTests|MeshingTests\\.RendererRootTests|MeshingTests\\.RendererScaleTests|MeshingTests\\.SpecialRootPoseTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261120T174553.272468Z-522888/package-tests.log",
+          "storage": {
+            "free_bytes": 146023890944,
+            "build_bytes": 12673396736,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 57114,
+          "seconds": 57.771,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 55,
+            "passedTests": 55,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log_sha256": "105f0a853741b2a63075f0d315ee5d9afeb5874778b8b3df30bd39b3bb90374a",
+          "log_bytes": 30202
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261120T174553.272468Z-522888/debug-asan.xcresult",
+            "-only-testing:StructuraTests/EntityHeadControlTests",
+            "-only-testing:StructuraTests/NativeClipRenderingTests",
+            "-only-testing:StructuraTests/NativeIdleRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261120T174553.272468Z-522888/tests.log",
+          "storage": {
+            "free_bytes": 145991503872,
+            "build_bytes": 12673531904,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 57634,
+          "seconds": 169.656,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261120T174553.272468Z-522888/debug-asan.xcresult",
+          "log_sha256": "e76d374dc6d25af4cb6e09ab9fd6ff834d28a15eefa88ee954bbdf65783d5f03",
+          "log_bytes": 2310
+        }
+      ],
+      "started_utc": "20261120T174553.272468Z",
+      "source_sha256": "78d6d2392e4e9fd8e0628467b86fa8ce96e60c2aa5d3628c78e0bc3d9b84097b",
+      "directory": "<PROJECT>/build/dev/runs/20261120T174553.272468Z-522888",
+      "head": "2e261d3b5ba6caff1ff396002607852b3270ef85",
+      "git_status": " M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Meshing/AGENTS.md\n M Modules/Engine/Meshing/Sources/ArticulatedModel.swift\n M Modules/Engine/Meshing/Sources/DeathPose.swift\n M Modules/Engine/Meshing/Sources/EntityAppearance.swift\n M Modules/Engine/Meshing/Sources/EntityHeadPose.swift\n M Modules/Engine/Meshing/Sources/EntityIdleMotion.swift\n M Modules/Engine/Meshing/Sources/EntityModelParts.swift\n M Modules/Engine/Meshing/Sources/LivingRootPose.swift\n M Modules/Engine/Meshing/Sources/NamedEntityPose.swift\n M Modules/Engine/Meshing/Tests/LivingRootPoseTests.swift\n M Modules/Engine/Meshing/Tests/NamedEntityPoseTests.swift\n M Modules/Engine/Voxel/AGENTS.md\n M Modules/Engine/Voxel/Sources/EntityBounds.swift\n M Modules/Engine/WorldModel/AGENTS.md\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/PlacementSettings.swift\n M Modules/Features/Editing/Composition/TerrainBrushPanel.swift\n M Modules/Features/Editing/Sources/EditingPreview.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Shell/Tests/NativeIdleRenderingTests.swift\n M Modules/TestSupport/AGENTS.md\n M docs/decisions/README.md\n M docs/plan.md\n M docs/product/data-and-individual.md\n M docs/product/editing.md\n M docs/research/2026-10-28-claude-entity-animation.md\n M docs/research/2026-11-11-editor-simplification.md\n M docs/ui/editing.md\n M tools/minecraft/extract-idle-families.py\n?? Modules/Engine/Meshing/Sources/WitherPose.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeNamedSpecialRoots.json\n?? Modules/Engine/Meshing/Tests/NamedSpecialRootTests.swift\n?? Modules/Engine/WorldModel/Sources/NBTJavaNumber.swift\n?? Modules/TestSupport/NativeNamedRootProfile.swift\n?? docs/decisions/0572-stable-tool-controls-and-current-hints.md\n?? docs/decisions/0640-native-named-model-families.md\n?? measurements/automatic-connections-input-2026-11-10.patch\n?? measurements/berry-paint-soil-2026-11-10.patch\n?? measurements/berry-soil-native-probe-2026-11-10.patch\n?? measurements/catalog-preview-2026-11-10.patch\n?? measurements/clipboard-preflight-2026-11-10.patch\n?? measurements/crop-paint-support-2026-11-10.patch\n?? measurements/dimension-fluid-semantics-2026-11-09.patch\n?? measurements/document-column-state-2026-11-09.patch\n?? measurements/document-shutdown-2026-11-10.patch\n?? measurements/entity-patch-columns-2026-11-10.patch\n?? measurements/entity-patch-scope-2026-11-10.patch\n?? measurements/file-bookmarks-2026-11-09.patch\n?? measurements/fluid-levels-2026-11-09.patch\n?? measurements/fluid-semantics-2026-11-09.patch\n?? measurements/fox-sleeping-idle-2026-11-10.patch\n?? measurements/ground-plant-soil-2026-11-10.patch\n?? measurements/individual-catalog-2026-11-10.patch\n?? measurements/isolate-capture-freshness-2026-11-10.patch\n?? measurements/isolate-entity-growth-2026-11-10.patch\n?? measurements/layout-ready-callback-2026-11-10.patch\n?? measurements/map-coloring-2026-11-10.patch\n?? measurements/map-raster-owner-2026-11-10.patch\n?? measurements/material-cache-2026-11-10.patch\n?? measurements/material-catalog-2026-11-10.patch\n?? measurements/material-replacement-input-2026-11-09.patch\n?? measurements/named-model-families-2026-11-20.json\n?? measurements/native-help-2026-11-09.patch\n?? measurements/native-pane-2026-11-10.patch\n?? measurements/native-toolbar-2026-11-10.patch\n?? measurements/nether-wart-soil-2026-11-10.patch\n?? measurements/plant-support-removal-2026-11-10.patch\n?? measurements/plant-support-semantics-2026-11-10.patch\n?? measurements/projection-refresh-2026-11-10.patch\n?? measurements/r1-apply-2026-11-08.patch\n?? measurements/readability-2026-11-11.patch\n?? measurements/readability-continuation-2026-11-11.patch\n?? measurements/reference-warning-2026-11-09.patch\n?? measurements/region-edit-input-2026-11-10.patch\n?? measurements/reliability-semantics-map-2026-11-10.patch\n?? measurements/scene-guide-stages-2026-11-10.patch\n?? measurements/special-plant-soil-2026-11-10.patch\n?? measurements/stroke-geometry-stage-2026-11-10.patch\n?? measurements/trait-catalog-2026-11-10.patch\n?? tools/minecraft/ExtractNamedRoots.java\n?? tools/minecraft/NativeNumericInputs.java\n",
+      "sources_unchanged": true,
+      "seconds": 227.955,
+      "exit_code": 0
+    },
+    "unique_asan_tests": 64,
+    "package_tests": 55,
+    "app_tests": 9,
+    "skipped_tests": 0,
+    "all_sources_retested_on_one_final_snapshot": true,
+    "no_outstanding_failures": true
+  },
+  "visual_qa": {
+    "status": "reviewed",
+    "cases": 22,
+    "frames_per_case": 3,
+    "gallery_dimensions": [
+      480,
+      47360
+    ],
+    "foreground_threshold": 8,
+    "foreground_minimum_margin_pixels": 25,
+    "artifacts_sha256": {
+      "entity-idle.png": "b1212abd8e11342d4adec489fab7d26b75993108b3778a8773c6726ab7b5ece8",
+      "named-models-focus-1.png": "831e02561f586132587de8ac7d865404b636926b471dc6238c76e5ec57c0440e",
+      "named-models-focus-2.png": "be8e2e91871a277602aac09c588040ecc6a3a6885e712c00c3823b6ec4bb4efd",
+      "named-models-focus-3.png": "0d5a6c9bb7fa711382c735b30c48c361f34aae658785a553cb97cf0ace79006b",
+      "named-models-focus-4.png": "4d1983660acbab04de315d4a85c8a6de3af277664132ef85dd6387176cdabfa8"
+    },
+    "focus_pages": [
+      {
+        "file": "named-models-focus-1.png",
+        "dimensions": [
+          960,
+          540
+        ],
+        "sha256": "831e02561f586132587de8ac7d865404b636926b471dc6238c76e5ec57c0440e"
+      },
+      {
+        "file": "named-models-focus-2.png",
+        "dimensions": [
+          960,
+          540
+        ],
+        "sha256": "be8e2e91871a277602aac09c588040ecc6a3a6885e712c00c3823b6ec4bb4efd"
+      },
+      {
+        "file": "named-models-focus-3.png",
+        "dimensions": [
+          960,
+          540
+        ],
+        "sha256": "0d5a6c9bb7fa711382c735b30c48c361f34aae658785a553cb97cf0ace79006b"
+      },
+      {
+        "file": "named-models-focus-4.png",
+        "dimensions": [
+          960,
+          360
+        ],
+        "sha256": "4d1983660acbab04de315d4a85c8a6de3af277664132ef85dd6387176cdabfa8"
+      }
+    ],
+    "rows": [
+      {
+        "profile": "10",
+        "row": 274,
+        "kind": "magma_cube",
+        "value": "0",
+        "named": true,
+        "frame_bounds": [
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ]
+        ]
+      },
+      {
+        "profile": "112",
+        "row": 275,
+        "kind": "phantom",
+        "value": "5",
+        "named": false,
+        "frame_bounds": [
+          [
+            34,
+            43,
+            101,
+            94
+          ],
+          [
+            52,
+            57,
+            101,
+            115
+          ],
+          [
+            53,
+            59,
+            101,
+            118
+          ]
+        ]
+      },
+      {
+        "profile": "118",
+        "row": 276,
+        "kind": "phantom",
+        "value": "5",
+        "named": true,
+        "frame_bounds": [
+          [
+            45,
+            59,
+            99,
+            135
+          ],
+          [
+            51,
+            63,
+            99,
+            128
+          ],
+          [
+            50,
+            61,
+            99,
+            126
+          ]
+        ]
+      },
+      {
+        "profile": "172",
+        "row": 277,
+        "kind": "pufferfish",
+        "value": "0",
+        "named": false,
+        "frame_bounds": [
+          [
+            35,
+            61,
+            115,
+            117
+          ],
+          [
+            35,
+            61,
+            115,
+            114
+          ],
+          [
+            35,
+            61,
+            115,
+            114
+          ]
+        ]
+      },
+      {
+        "profile": "178",
+        "row": 278,
+        "kind": "pufferfish",
+        "value": "0",
+        "named": true,
+        "frame_bounds": [
+          [
+            32,
+            59,
+            115,
+            114
+          ],
+          [
+            32,
+            59,
+            115,
+            114
+          ],
+          [
+            32,
+            59,
+            115,
+            114
+          ]
+        ]
+      },
+      {
+        "profile": "184",
+        "row": 279,
+        "kind": "pufferfish",
+        "value": "1",
+        "named": false,
+        "frame_bounds": [
+          [
+            43,
+            46,
+            109,
+            120
+          ],
+          [
+            43,
+            46,
+            109,
+            120
+          ],
+          [
+            43,
+            46,
+            109,
+            120
+          ]
+        ]
+      },
+      {
+        "profile": "190",
+        "row": 280,
+        "kind": "pufferfish",
+        "value": "1",
+        "named": true,
+        "frame_bounds": [
+          [
+            43,
+            48,
+            109,
+            120
+          ],
+          [
+            43,
+            48,
+            109,
+            125
+          ],
+          [
+            43,
+            48,
+            109,
+            123
+          ]
+        ]
+      },
+      {
+        "profile": "196",
+        "row": 281,
+        "kind": "pufferfish",
+        "value": "2",
+        "named": false,
+        "frame_bounds": [
+          [
+            37,
+            48,
+            109,
+            117
+          ],
+          [
+            37,
+            48,
+            109,
+            117
+          ],
+          [
+            37,
+            48,
+            109,
+            117
+          ]
+        ]
+      },
+      {
+        "profile": "202",
+        "row": 282,
+        "kind": "pufferfish",
+        "value": "2",
+        "named": true,
+        "frame_bounds": [
+          [
+            38,
+            49,
+            109,
+            121
+          ],
+          [
+            38,
+            49,
+            109,
+            122
+          ],
+          [
+            38,
+            49,
+            109,
+            121
+          ]
+        ]
+      },
+      {
+        "profile": "232",
+        "row": 283,
+        "kind": "slime",
+        "value": "0",
+        "named": false,
+        "frame_bounds": [
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ]
+        ]
+      },
+      {
+        "profile": "238",
+        "row": 284,
+        "kind": "slime",
+        "value": "0",
+        "named": true,
+        "frame_bounds": [
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ]
+        ]
+      },
+      {
+        "profile": "256",
+        "row": 285,
+        "kind": "slime",
+        "value": "3",
+        "named": false,
+        "frame_bounds": [
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ]
+        ]
+      },
+      {
+        "profile": "262",
+        "row": 286,
+        "kind": "slime",
+        "value": "3",
+        "named": true,
+        "frame_bounds": [
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ]
+        ]
+      },
+      {
+        "profile": "28",
+        "row": 287,
+        "kind": "magma_cube",
+        "value": "3",
+        "named": false,
+        "frame_bounds": [
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ]
+        ]
+      },
+      {
+        "profile": "316",
+        "row": 288,
+        "kind": "wither",
+        "value": "0",
+        "named": false,
+        "frame_bounds": [
+          [
+            55,
+            41,
+            96,
+            117
+          ],
+          [
+            55,
+            41,
+            96,
+            115
+          ],
+          [
+            55,
+            41,
+            96,
+            113
+          ]
+        ]
+      },
+      {
+        "profile": "322",
+        "row": 289,
+        "kind": "wither",
+        "value": "0",
+        "named": true,
+        "frame_bounds": [
+          [
+            62,
+            35,
+            97,
+            126
+          ],
+          [
+            62,
+            37,
+            97,
+            126
+          ],
+          [
+            60,
+            39,
+            97,
+            126
+          ]
+        ]
+      },
+      {
+        "profile": "34",
+        "row": 290,
+        "kind": "magma_cube",
+        "value": "3",
+        "named": true,
+        "frame_bounds": [
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ]
+        ]
+      },
+      {
+        "profile": "352",
+        "row": 291,
+        "kind": "wither",
+        "value": "220",
+        "named": false,
+        "frame_bounds": [
+          [
+            55,
+            41,
+            96,
+            117
+          ],
+          [
+            55,
+            41,
+            96,
+            115
+          ],
+          [
+            55,
+            41,
+            96,
+            113
+          ]
+        ]
+      },
+      {
+        "profile": "358",
+        "row": 292,
+        "kind": "wither",
+        "value": "220",
+        "named": true,
+        "frame_bounds": [
+          [
+            62,
+            35,
+            97,
+            126
+          ],
+          [
+            62,
+            37,
+            97,
+            126
+          ],
+          [
+            60,
+            39,
+            97,
+            126
+          ]
+        ]
+      },
+      {
+        "profile": "4",
+        "row": 293,
+        "kind": "magma_cube",
+        "value": "0",
+        "named": false,
+        "frame_bounds": [
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ],
+          [
+            36,
+            46,
+            111,
+            125
+          ]
+        ]
+      },
+      {
+        "profile": "88",
+        "row": 294,
+        "kind": "phantom",
+        "value": "0",
+        "named": false,
+        "frame_bounds": [
+          [
+            34,
+            43,
+            101,
+            94
+          ],
+          [
+            52,
+            57,
+            101,
+            115
+          ],
+          [
+            53,
+            59,
+            101,
+            118
+          ]
+        ]
+      },
+      {
+        "profile": "94",
+        "row": 295,
+        "kind": "phantom",
+        "value": "0",
+        "named": true,
+        "frame_bounds": [
+          [
+            45,
+            59,
+            99,
+            135
+          ],
+          [
+            51,
+            63,
+            99,
+            128
+          ],
+          [
+            50,
+            61,
+            99,
+            126
+          ]
+        ]
+      }
+    ],
+    "findings": "All 22 new gallery cases and three frames visually inspected across four focus pages. Pufferfish small/medium/big, two sizes of Slime/MagmaCube/Phantom and Wither Invul 0/220, names and living passengers: no clipping or missing parts. Minimum foreground margin 25 pixels."
+  },
+  "attempts": [
+    {
+      "run": {
+        "owner": "Structura dev runner",
+        "command": "test --asan NamedSpecialRootTests NamedEntityPoseTests LivingRootPoseTests DeathPoseTests SpecialRootPoseTests EntityHeadPoseTests EntityIdleMotionTests NativeIdleFamilyTests RendererScaleTests RendererRootTests EntityLabelAnchorTests EntityHeadControlTests NativeIdleRenderingTests NativeClipRenderingTests",
+        "status": "failed",
+        "pid": 55971,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug-asan",
+              "--configuration",
+              "debug",
+              "--filter",
+              "MeshingTests\\.DeathPoseTests|MeshingTests\\.EntityHeadPoseTests|MeshingTests\\.EntityIdleMotionTests|MeshingTests\\.EntityLabelAnchorTests|MeshingTests\\.LivingRootPoseTests|MeshingTests\\.NamedEntityPoseTests|MeshingTests\\.NamedSpecialRootTests|MeshingTests\\.NativeIdleFamilyTests|MeshingTests\\.RendererRootTests|MeshingTests\\.RendererScaleTests|MeshingTests\\.SpecialRootPoseTests",
+              "--sanitize",
+              "address"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261120T174237.150927Z-c0f270/package-tests.log",
+            "storage": {
+              "free_bytes": 146131906560,
+              "build_bytes": 12658053120,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 55980,
+            "seconds": 153.125,
+            "exit_code": 1,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 55,
+              "passedTests": 53,
+              "failedTests": 2,
+              "skippedTests": 0,
+              "assertionFailures": 1514,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[MeshingTests.NamedEntityPoseTests testNamesFormattingAndKnownDimensionsMatchTheNativeClient]",
+                  "failureText": "Test case failed; see full log"
+                },
+                {
+                  "testIdentifierString": "-[MeshingTests.NamedSpecialRootTests testNamesDimensionsAndSavedHeadLocalsMatchFiveNativeRendererFamilies]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            },
+            "log_sha256": "3be82593390fc7a129c0222def5f29f37ea7fedc432f263498c27c556fa7013d",
+            "log_bytes": 497074
+          }
+        ],
+        "started_utc": "20261120T174237.150927Z",
+        "source_sha256": "ff2e5e3031f53d5aa2f12bb315493eece61cad54a2fced655273671d7ee85c77",
+        "directory": "<PROJECT>/build/dev/runs/20261120T174237.150927Z-c0f270",
+        "head": "2e261d3b5ba6caff1ff396002607852b3270ef85",
+        "git_status": " M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Meshing/AGENTS.md\n M Modules/Engine/Meshing/Sources/ArticulatedModel.swift\n M Modules/Engine/Meshing/Sources/DeathPose.swift\n M Modules/Engine/Meshing/Sources/EntityAppearance.swift\n M Modules/Engine/Meshing/Sources/EntityHeadPose.swift\n M Modules/Engine/Meshing/Sources/EntityIdleMotion.swift\n M Modules/Engine/Meshing/Sources/EntityModelParts.swift\n M Modules/Engine/Meshing/Sources/LivingRootPose.swift\n M Modules/Engine/Meshing/Sources/NamedEntityPose.swift\n M Modules/Engine/Meshing/Tests/LivingRootPoseTests.swift\n M Modules/Engine/Meshing/Tests/NamedEntityPoseTests.swift\n M Modules/Engine/Voxel/AGENTS.md\n M Modules/Engine/Voxel/Sources/EntityBounds.swift\n M Modules/Engine/WorldModel/AGENTS.md\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/PlacementSettings.swift\n M Modules/Features/Editing/Composition/TerrainBrushPanel.swift\n M Modules/Features/Editing/Sources/EditingPreview.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Shell/Tests/NativeIdleRenderingTests.swift\n M Modules/TestSupport/AGENTS.md\n M docs/decisions/README.md\n M docs/plan.md\n M docs/product/data-and-individual.md\n M docs/product/editing.md\n M docs/research/2026-10-28-claude-entity-animation.md\n M docs/research/2026-11-11-editor-simplification.md\n M docs/ui/editing.md\n M tools/minecraft/extract-idle-families.py\n?? Modules/Engine/Meshing/Sources/WitherPose.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeNamedSpecialRoots.json\n?? Modules/Engine/Meshing/Tests/NamedSpecialRootTests.swift\n?? Modules/Engine/WorldModel/Sources/NBTJavaNumber.swift\n?? Modules/TestSupport/NativeNamedRootProfile.swift\n?? docs/decisions/0572-stable-tool-controls-and-current-hints.md\n?? docs/decisions/0640-native-named-model-families.md\n?? measurements/automatic-connections-input-2026-11-10.patch\n?? measurements/berry-paint-soil-2026-11-10.patch\n?? measurements/berry-soil-native-probe-2026-11-10.patch\n?? measurements/catalog-preview-2026-11-10.patch\n?? measurements/clipboard-preflight-2026-11-10.patch\n?? measurements/crop-paint-support-2026-11-10.patch\n?? measurements/dimension-fluid-semantics-2026-11-09.patch\n?? measurements/document-column-state-2026-11-09.patch\n?? measurements/document-shutdown-2026-11-10.patch\n?? measurements/entity-patch-columns-2026-11-10.patch\n?? measurements/entity-patch-scope-2026-11-10.patch\n?? measurements/file-bookmarks-2026-11-09.patch\n?? measurements/fluid-levels-2026-11-09.patch\n?? measurements/fluid-semantics-2026-11-09.patch\n?? measurements/fox-sleeping-idle-2026-11-10.patch\n?? measurements/ground-plant-soil-2026-11-10.patch\n?? measurements/individual-catalog-2026-11-10.patch\n?? measurements/isolate-capture-freshness-2026-11-10.patch\n?? measurements/isolate-entity-growth-2026-11-10.patch\n?? measurements/layout-ready-callback-2026-11-10.patch\n?? measurements/map-coloring-2026-11-10.patch\n?? measurements/map-raster-owner-2026-11-10.patch\n?? measurements/material-cache-2026-11-10.patch\n?? measurements/material-catalog-2026-11-10.patch\n?? measurements/material-replacement-input-2026-11-09.patch\n?? measurements/named-model-families-2026-11-20.json\n?? measurements/native-help-2026-11-09.patch\n?? measurements/native-pane-2026-11-10.patch\n?? measurements/native-toolbar-2026-11-10.patch\n?? measurements/nether-wart-soil-2026-11-10.patch\n?? measurements/plant-support-removal-2026-11-10.patch\n?? measurements/plant-support-semantics-2026-11-10.patch\n?? measurements/projection-refresh-2026-11-10.patch\n?? measurements/r1-apply-2026-11-08.patch\n?? measurements/readability-2026-11-11.patch\n?? measurements/readability-continuation-2026-11-11.patch\n?? measurements/reference-warning-2026-11-09.patch\n?? measurements/region-edit-input-2026-11-10.patch\n?? measurements/reliability-semantics-map-2026-11-10.patch\n?? measurements/scene-guide-stages-2026-11-10.patch\n?? measurements/special-plant-soil-2026-11-10.patch\n?? measurements/stroke-geometry-stage-2026-11-10.patch\n?? measurements/trait-catalog-2026-11-10.patch\n?? tools/minecraft/ExtractNamedRoots.java\n?? tools/minecraft/NativeNumericInputs.java\n",
+        "sources_unchanged": true,
+        "seconds": 153.722,
+        "exit_code": 1
+      },
+      "input_sha256": {
+        "Modules/Engine/Assets/Sources/ObjectModels.swift": "d9320a3c6757abb5f5bdb16bcba5e41ce4132fd906091d2e0ed34cc22d077b96",
+        "Modules/Engine/Meshing/AGENTS.md": "4273ad7919c6e8c0350bcfd1da531057bc8359b157c218f056c706dbfb06ec57",
+        "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": "4752dbf150997c0557d5c524f0ff588b92a61876948b83e273cfb28a1fb4853d",
+        "Modules/Engine/Meshing/Sources/CamelPose.swift": "c191b4916de575df10f2af146acc5a8f40cbc6caff0076d462a9a0291865f84b",
+        "Modules/Engine/Meshing/Sources/DeathPose.swift": "fa30f407dcb0a5358c05602468c38868552820df85bda18049601132fdd68d35",
+        "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift": "c50a8ac9324898edb180ae581c56a9c2767ab62f8777871aad0cced2f3dd1cb5",
+        "Modules/Engine/Meshing/Sources/EntityAppearance.swift": "de1b9c3f272467bf2a977d66f18b3fbb87fe7f2357d15d2c84cf8dca570cf98f",
+        "Modules/Engine/Meshing/Sources/EntityHeadAim.swift": "9c1e6cd1618c2b879907b0c04bcadeeb004cb1a0721096567329eda2d2b1e657",
+        "Modules/Engine/Meshing/Sources/EntityHeadPose.swift": "483168bfd33b0a62b3a8f7ec570e0c2561aa4e83e2a026312547cbb5e9cf18f8",
+        "Modules/Engine/Meshing/Sources/EntityIdleMotion.swift": "67eaa6c671e886c93a000bb8cb6de6ec83be543aad6065626c122d99eca9122b",
+        "Modules/Engine/Meshing/Sources/EntityLabelAnchor.swift": "7fb0bbd9c0792e3f827be22e180a59c743848fa7f1f8bbd55d1bbac0ae7e234b",
+        "Modules/Engine/Meshing/Sources/EntityModelParts.swift": "94d62ecfcd65626c3a223ff616325102dd5ab5d8aa38637cdc7ca737a6afacfb",
+        "Modules/Engine/Meshing/Sources/EntityMotion.swift": "e777d000c9b15ca47c121aba9f174b1ed6edb197bd64b1eb6fe36263c2f0c80d",
+        "Modules/Engine/Meshing/Sources/LivingRootPose.swift": "f01ccc3e99c372d957d1ebb99bd60f895c16c9d5e9f67cfdc9d6990a30e76369",
+        "Modules/Engine/Meshing/Sources/NamedEntityPose.swift": "ad17938630ad81160c9a961dcb49c195375690b2ff0215390d310c960a2ee65b",
+        "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "07fac65231d19b9959dabb23240a6f52ba6ae338a289067be025c5eb5620fe2a",
+        "Modules/Engine/Meshing/Sources/WitherPose.swift": "09e4361ad531ef5bf111999f892250af420b5d2259568842f037fd676bb7dd2f",
+        "Modules/Engine/Meshing/Tests/DeathPoseTests.swift": "c2b23c9b4e889e0b9daf92a038e7a7c256977eea7bddbe65d52c1c64180970f8",
+        "Modules/Engine/Meshing/Tests/Fixtures/NativeDeathRoots.json": "4f7b331567b0b72c717a9841ea5eb96a3fcafe148071c81209108930a45e1ca4",
+        "Modules/Engine/Meshing/Tests/Fixtures/NativeNamedSpecialRoots.json": "89599b81af156f5da08de6352955e1bb4287f1c4aa96f6aa5e0911a9b9ed7471",
+        "Modules/Engine/Meshing/Tests/LivingRootPoseTests.swift": "afc1d7f0181dbf4c4145bb392439d92829a0fc4d1c76c225437a4d1763398331",
+        "Modules/Engine/Meshing/Tests/NamedEntityPoseTests.swift": "61d6efd453073f5b7334b40543c047eb54e0a998c2267c6e24d980ff2ff3ca9f",
+        "Modules/Engine/Meshing/Tests/NamedSpecialRootTests.swift": "96cb26fb43029edf37576ad5c076d1d945c91dcd1492fe80ed404c768e0568c0",
+        "Modules/Engine/Meshing/Tests/RendererScaleTests.swift": "6545e8cc01218b3955ebe5b8d299e8fcccfb7b50b1152db541e193b1f47a3665",
+        "Modules/Engine/Voxel/AGENTS.md": "f5b171c97602c605f9de08bc4ef55feb5a7d7e3181f296d83c01ff48491ec1c2",
+        "Modules/Engine/Voxel/Sources/EntityBounds.swift": "2ebded744ced06b0249bc6c864aa8331ef27ff6e73ff3da50f161b30addca86c",
+        "Modules/Engine/WorldModel/AGENTS.md": "31f5d5891516c8f281851bfcafd95fb27f7df17dfcb424922a4cf6d2abe3aa1e",
+        "Modules/Engine/WorldModel/Sources/NBTJavaNumber.swift": "005903adfe7d99cf1f55ebdc0fe8ac52aa1f91621e179e472b0840d2478a66bf",
+        "Modules/Shell/Tests/EntityHeadControlTests.swift": "6208ec04ec12d3ffe58ea95488556610e5c1074cc363e0b178984f5738cd6fae",
+        "Modules/Shell/Tests/NativeClipRenderingTests.swift": "d47e6369954e50e3c10d8bfb98a3b666d17c9e889454353361862fbbb2856e1f",
+        "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "56399a0d84a2236c6b13344b693b3c4ffccd158f8119625220a002cf46bde27c",
+        "Modules/TestSupport/AGENTS.md": "83ee9f5f9f663d85f49e67bcc69a88bfcd9a1aebe9bc390dedbe52224adb9c2f",
+        "Modules/TestSupport/NativeDeathRootProfile.swift": "1d711e2927d952289573c4d5c897a939d2ab2ff5359ac1998f2cd6e7e7097e6b",
+        "Modules/TestSupport/NativeNamedRootProfile.swift": "593f3ab41e257b3be527a0733cf1f1a3c0e9e18a7b3df050385dbc9957e55d58",
+        "docs/product/data-and-individual.md": "2d19d80ca0986a90088924456d91d3453be4dcb676137b56f0badd335ba8e415",
+        "docs/research/2026-10-28-claude-entity-animation.md": "b294e7a4169f65ae648a017973d47ca71fc060968f7d1af677098b970d81c3df",
+        "tools/minecraft/ExtractDeathRoots.java": "cb5f7b5071ccb493e13ffa4e4ce892c76f22238b8956b58dd085f44193e6d157",
+        "tools/minecraft/ExtractEntityLocomotion.java": "d9a96cf7e2122e45925d178ffac1c1de7ff1842fa24971e3ebe946611036b290",
+        "tools/minecraft/ExtractNamedRoots.java": "eb35b62f310985aac718fa1c9d42e36c6bb3405af9e86c9b21eccfd65dd43caf",
+        "tools/minecraft/NativeNumericInputs.java": "020d6df32ba9427df2ca4d29a2aa24c6a12c40f3a1af32fc005aa5646c902ac2",
+        "tools/minecraft/NativeRendererContext.java": "f0598c2bf0928c3dc90d208b51ad6f29b907001a57d8887dc97a084de5d62f2f",
+        "tools/minecraft/extract-idle-families.py": "8abe6fc20566b6ebf2227d60b9e8fbb04a38ea0e125d5c38fee27cd9325deb5b"
+      },
+      "reason": "Two failing tests: omitted base Slime/MagmaCube dimensions after moving size scaling into the common dimensionScale path; 1514 repeated assertions. 53/55 package tests passed. Native capture unchanged; app tests were not reached."
+    }
+  ],
+  "repeat_reason": "Added missing 0.52×0.52 base dimensions for Slime and MagmaCube. Repeat the same complete selected set on corrected immutable sources.",
+  "gpu_result": {
+    "cases": 296,
+    "moving": 137,
+    "static": 159,
+    "new_named_size_cases": 22,
+    "preview_gpu_cpu_baked_comparison": "passed; per-image byte differences above 2 limited to fewer than 200",
+    "isolate_idle_and_static_frames": "passed",
+    "native_clips": 14,
+    "release_measurement": "not required: no new per-frame work, shader, animation or transparency path"
+  },
+  "cleanup": {
+    "owned_temporary_directories": [
+      "/private/tmp/structura-named-special-native-1",
+      "/private/tmp/structura-named-special-native-2",
+      "/private/tmp/structura-named-special-native-3",
+      "/private/tmp/structura-named-special-qa"
+    ],
+    "files": 16,
+    "removed_bytes": 3541574,
+    "native_unique_provenance_retained": true,
+    "raster_sha256_retained_without_pngs": true,
+    "shared_build_cache_preserved": true
+  }
+}

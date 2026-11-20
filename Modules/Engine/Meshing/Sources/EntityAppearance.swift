@@ -177,7 +177,7 @@ package struct EntityAppearance {
         case "wolf":
             texture = "entity/wolf/wolf" + (named.isEmpty || named == "pale" ? "" : "_" + named)
             if data["Owner"] != nil { texture += "_tame" } else if number("AngerTime") > 0 { texture += "_angry" }
-        case "pufferfish": layer = ["PUFFERFISH_SMALL", "PUFFERFISH_MEDIUM", "PUFFERFISH_BIG"][min(2, max(0, number("PuffState")))]
+        case "pufferfish": layer = ["PUFFERFISH_SMALL", "PUFFERFISH_MEDIUM", "PUFFERFISH_BIG"][EntityBounds.pufferState(data)]
         case "cave_spider": scale = 0.7
         case "giant": scale = 6
         case "elder_guardian": scale = 2.35
@@ -187,14 +187,14 @@ package struct EntityAppearance {
         case "husk": scale = 1.0625
         case "donkey": scale = 0.87
         case "mule": scale = 0.92
-        case "wither": scale = 2 - Float(max(0, number("Invul"))) / 440
+        case "wither": scale = 2 - Float(max(0, data["Invul"]?.javaInt ?? 0)) / 440
         case "slime":
-            let size = Float(min(127, max(1, number("Size") + 1)))
+            let size = Float(EntityBounds.slimeSize(data))
             scale = 0.999 * size
             offset = SIMD3(0, 0.016 / size, 0)
-        case "magma_cube": scale = Float(min(127, max(1, number("Size") + 1)))
+        case "magma_cube": scale = Float(EntityBounds.slimeSize(data))
         case "phantom":
-            scale = 1 + Float(min(64, max(0, number("Size")))) * 0.15
+            scale = 1 + Float(EntityBounds.phantomSize(data)) * 0.15
             offset = SIMD3(0, 21, 3)
         default: break
         }

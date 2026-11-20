@@ -58,6 +58,7 @@ enum EntityIdleMotion {
     }
 
     static func limitation(_ data: NBT) -> String? {
+        if data["id"]?.text == "minecraft:wither" { return "Wither side-head rotations are not saved; initial angles are shown." }
         guard data["id"]?.text == "minecraft:bee", case .failure(let error) = beeState(data) else { return nil }
         return error.localizedDescription
     }

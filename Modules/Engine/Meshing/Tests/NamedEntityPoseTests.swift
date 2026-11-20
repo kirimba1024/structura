@@ -36,13 +36,13 @@ final class NamedEntityPoseTests: XCTestCase {
         let models = try XCTUnwrap(TestResources.java1211Materials().objects)
         var supported = 0
         for kind in models.creatures.keys {
-            let saved = try entity(kind)
+            let saved = try entity(kind, extra: kind == "pufferfish" ? ["PuffState": .int(2)] : [:])
             guard NamedEntityPose.active(saved.data) else { continue }
             supported += 1
             let box = try XCTUnwrap(EntityBounds.box(saved))
             XCTAssertEqual(Float(box.upper.y - box.lower.y), try XCTUnwrap(native.heights[saved.id]), accuracy: 0.000001, kind)
         }
-        XCTAssertEqual(supported, 74)
+        XCTAssertEqual(supported, 79)
     }
 
     func testThreeYawsAndFiveHeightScaleProfilesMatchNativeRendererMatrices() throws {
@@ -154,7 +154,7 @@ final class NamedEntityPoseTests: XCTestCase {
 
     func testUnknownNamesNamespacesSpecialRenderersAndTransientStatesKeepTheStandingPose() throws {
         for kind in [
-            "armor_stand", "ender_dragon", "squid", "glow_squid", "player", "pufferfish", "slime", "magma_cube", "phantom", "wither", "unknown",
+            "armor_stand", "ender_dragon", "squid", "glow_squid", "player", "unknown",
         ] {
             XCTAssertFalse(NamedEntityPose.active(try entity(kind).data), kind)
         }

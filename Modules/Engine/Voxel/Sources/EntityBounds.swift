@@ -15,6 +15,7 @@ package enum EntityBounds {
         "frog": SIMD2(0.5, 0.5), "ghast": SIMD2(4, 4), "giant": SIMD2(3.6, 12), "glow_squid": SIMD2(0.8, 0.8), "goat": SIMD2(0.9, 1.3),
         "guardian": SIMD2(0.85, 0.85), "hoglin": SIMD2(1.3964844, 1.4), "horse": SIMD2(1.3964844, 1.6), "husk": SIMD2(0.6, 1.95),
         "illusioner": SIMD2(0.6, 1.95), "iron_golem": SIMD2(1.4, 2.7), "item": SIMD2(0.25, 0.25), "llama": SIMD2(0.9, 1.87),
+        "magma_cube": SIMD2(0.52, 0.52),
         "minecart": SIMD2(0.98, 0.7), "chest_minecart": SIMD2(0.98, 0.7), "furnace_minecart": SIMD2(0.98, 0.7), "hopper_minecart": SIMD2(0.98, 0.7),
         "tnt_minecart": SIMD2(0.98, 0.7), "spawner_minecart": SIMD2(0.98, 0.7), "command_block_minecart": SIMD2(0.98, 0.7),
         "mooshroom": SIMD2(0.9, 1.4), "mule": SIMD2(1.3964844, 1.6), "ocelot": SIMD2(0.6, 0.7), "panda": SIMD2(1.3, 1.25),
@@ -22,6 +23,7 @@ package enum EntityBounds {
         "pillager": SIMD2(0.6, 1.95), "player": SIMD2(0.6, 1.8), "polar_bear": SIMD2(1.4, 1.4), "pufferfish": SIMD2(0.7, 0.7),
         "rabbit": SIMD2(0.4, 0.5), "ravager": SIMD2(1.95, 2.2), "salmon": SIMD2(0.7, 0.4), "sheep": SIMD2(0.9, 1.3), "shulker": SIMD2(1, 1),
         "silverfish": SIMD2(0.4, 0.3), "skeleton": SIMD2(0.6, 1.99), "skeleton_horse": SIMD2(1.3964844, 1.6), "sniffer": SIMD2(1.9, 1.75),
+        "slime": SIMD2(0.52, 0.52),
         "snow_golem": SIMD2(0.7, 1.9), "spider": SIMD2(1.4, 0.9), "squid": SIMD2(0.8, 0.8), "stray": SIMD2(0.6, 1.99), "strider": SIMD2(0.9, 1.7),
         "tadpole": SIMD2(0.4, 0.3), "tnt": SIMD2(0.98, 0.98), "trader_llama": SIMD2(0.9, 1.87), "tropical_fish": SIMD2(0.5, 0.4),
         "turtle": SIMD2(1.2, 0.4), "vex": SIMD2(0.4, 0.8), "villager": SIMD2(0.6, 1.95), "vindicator": SIMD2(0.6, 1.95),
@@ -56,6 +58,29 @@ package enum EntityBounds {
     private static let hanging: Set<String> = ["painting", "item_frame", "glow_item_frame"]
     private static let hidden: Set<String> = ["marker"]
 
+    package static func slimeSize(_ data: NBT) -> Int {
+        Int(min(127, max(1, (data["Size"]?.javaInt ?? 0) &+ 1)))
+    }
+
+    package static func phantomSize(_ data: NBT) -> Int { Int(min(64, max(0, data["Size"]?.javaInt ?? 0))) }
+
+    package static func pufferState(_ data: NBT) -> Int {
+        switch data["PuffState"]?.javaInt ?? 0 {
+        case 0: 0
+        case 1: 1
+        default: 2
+        }
+    }
+
+    private static func dimensionScale(_ kind: String, data: NBT) -> Double {
+        switch kind {
+        case "slime", "magma_cube": Double(slimeSize(data))
+        case "phantom": Double(1 + Float(phantomSize(data)) * 0.15)
+        case "pufferfish": [0.5, 0.7, 1][pufferState(data)]
+        default: 1
+        }
+    }
+
     package static func box(_ entity: WorldEntity) -> (lower: SIMD3<Double>, upper: SIMD3<Double>)? {
         let kind = entity.id.minecraftPath
         let data = entity.data
@@ -73,10 +98,7 @@ package enum EntityBounds {
         if kind == "interaction", let width = data["width"]?.number, let height = data["height"]?.number, width.isFinite, height.isFinite {
             size = SIMD2(min(64, max(0.1, width)), min(64, max(0.1, height)))
         }
-        if kind == "slime" || kind == "magma_cube" {
-            let count = min(126, max(0, data["Size"]?.integer ?? 0)) + 1
-            size = SIMD2(repeating: 0.52 * Double(count))
-        }
+        size *= dimensionScale(kind, data: data)
         if kind == "armor_stand", (data["Small"]?.integer ?? 0) != 0 { size *= 0.5 }
         if kind == "camel", (data["LastPoseTick"]?.integer ?? 0) < 0 { size.y -= 1.43 }
         let baby = (data["IsBaby"]?.number ?? data["is_baby"]?.number ?? 0) != 0 || (data["Age"]?.number ?? data["age"]?.number ?? 0) < 0
@@ -88,7 +110,8 @@ package enum EntityBounds {
     package static func standingEyeHeight(_ entity: WorldEntity) -> Float? {
         let kind = entity.id.minecraftPath
         let data = entity.data
-        guard let eye = eyes[kind] else { return nil }
+        guard let base = eyes[kind] else { return nil }
+        let eye = base * Float(dimensionScale(kind, data: data))
         let baby = (data["IsBaby"]?.number ?? data["is_baby"]?.number ?? 0) != 0 || (data["Age"]?.number ?? data["age"]?.number ?? 0) < 0
         return baby && ageable.contains(kind) ? babyEyes[kind] ?? eye * (kind == "camel" ? 0.45 : 0.5) : eye
     }

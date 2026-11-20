@@ -10,6 +10,7 @@ package enum EntityModelParts {
         switch data["id"]?.text {
         case "minecraft:rabbit": return ["left_ear", "right_ear", "nose"].contains(name)
         case "minecraft:chicken": return ["beak", "red_thing"].contains(name)
+        case "minecraft:wither": return name == "center_head"
         default: return false
         }
     }
@@ -29,7 +30,7 @@ package enum EntityModelParts {
 
     package static func requiresPose(_ data: NBT) -> Bool {
         isHorse(data) || isLlama(data) || isZombie(data) || isIllager(data) || isSpider(data) || data["id"]?.text == "minecraft:armor_stand"
-            || ["minecraft:breeze", "minecraft:frog", "minecraft:enderman"].contains(data["id"]?.text ?? "") || SavedAnimalPose.active(data)
+            || ["minecraft:breeze", "minecraft:frog", "minecraft:enderman", "minecraft:wither"].contains(data["id"]?.text ?? "") || SavedAnimalPose.active(data)
             || ArmadilloPose.active(data)
             || EndermanPose.carrying(data) || ShulkerPose.active(data) || NamedEntityPose.active(data) || WolfPose.active(data) || CamelPose.active(data)
             || (data["Rotation"]?.items.dropFirst().first?.number ?? 0) != 0

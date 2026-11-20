@@ -23,6 +23,7 @@ package enum ArticulatedModel {
         if riding { t = RidingPose.transform(t, name: name, data: data) }
         t = EndermanPose.transform(t, name: name, data: data, riding: riding)
         t = ShulkerPose.transform(t, name: name, data: data)
+        t = WitherPose.transform(t, name: name, data: data)
         if EntityModelParts.isSpider(data), name.hasSuffix("_leg") {
             let left = name.hasPrefix("left_")
             let middle = name.contains("_middle_")

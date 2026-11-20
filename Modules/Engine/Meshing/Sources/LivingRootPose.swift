@@ -16,6 +16,7 @@ package enum LivingRootPose {
         "warden", "witch", "wither_skeleton", "wolf", "zoglin", "zombie", "zombie_horse", "zombie_villager",
         "zombified_piglin",
     ]
+    static let named = common.union(["camel", "pufferfish", "slime", "magma_cube", "phantom", "wither"])
     private static let facings: [String: (angle: Float, step: SIMD2<Float>)] = [
         "south": (90, SIMD2(0, 1)), "west": (0, SIMD2(-1, 0)), "north": (270, SIMD2(0, -1)), "east": (180, SIMD2(1, 0)),
     ]

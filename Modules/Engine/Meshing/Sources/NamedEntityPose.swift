@@ -9,8 +9,7 @@ package enum NamedEntityPose {
     }
 
     package static func upsideDown(_ data: NBT) -> Bool {
-        guard let id = data["id"]?.text, id.hasPrefix("minecraft:"),
-            id == "minecraft:camel" || LivingRootPose.common.contains(String(id.dropFirst(10)))
+        guard let id = data["id"]?.text, id.hasPrefix("minecraft:"), LivingRootPose.named.contains(String(id.dropFirst(10)))
         else { return false }
         return named(data)
     }
@@ -49,7 +48,7 @@ package enum NamedEntityPose {
     }
 
     package static func transform(_ entity: WorldEntity, baseline: Float, scale: Float) -> simd_float4x4? {
-        guard active(entity.data), scale > 0, let box = EntityBounds.box(entity) else { return nil }
+        guard active(entity.data), scale.isFinite, scale != 0, let box = EntityBounds.box(entity) else { return nil }
         let height = Float(box.upper.y - box.lower.y)
         var result = matrix_identity_float4x4
         result.columns.0.x = -1

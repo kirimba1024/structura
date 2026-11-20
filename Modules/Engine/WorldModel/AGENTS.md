@@ -12,6 +12,7 @@ EntityPose.snappingPosition центрирует X/Z внутри клетки �
 BlockPosition.containingIfValid возвращает клетку либо nil для проверки геометрии; containing сохраняет явную ошибку пользовательского ввода. Обе формы используют прежние границы мира и floor.
 WorldEntity.containerColumn сохраняет владельца пассажира от корня дерева; vehicle — id/yaw непосредственного транспорта. Координаты пассажира не определяют файл хранения; контекст не записывается в NBT.
 NBTCompound хранит точные имена полей; NBT-строки и NBTPath используют точное UTF-8-равенство, без канонического объединения Unicode. Причина и Codable — [0437](../../../docs/decisions/0437-exact-nbt-text.md).
+NBT.javaInt/javaShort читают native Java NumberTag без изменения типа: младшие биты long, floor дробей и native-переполнение. Прежний exact integer сохраняет отдельный смысл.
 
 `./dev test WorldModel` — SectionIndicesTests, включая packed-байты для хеша, без Launcher;
 распаковка/сохранение и геометрия дополнительно покрываются интеграционными тестами.

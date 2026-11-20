@@ -5,33 +5,12 @@ import simd
 
 enum DeathPose {
     static func ticks(_ data: NBT) -> Int {
-        switch data["DeathTime"] {
-        case .byte(let value)?: Int(value)
-        case .short(let value)?: Int(value)
-        case .int(let value)?: Int(Int16(truncatingIfNeeded: value))
-        case .long(let value)?: Int(Int16(truncatingIfNeeded: value))
-        case .float(let value)?: short(Double(value))
-        case .double(let value)?: short(value)
-        default: 0
-        }
-    }
-
-    private static func short(_ value: Double) -> Int {
-        let integer: Int32
-        if value.isNaN {
-            integer = 0
-        } else if value < Double(Int32.min) || value >= Double(Int32.max) {
-            integer = .max
-        } else {
-            integer = Int32(value.rounded(.down))
-        }
-        return Int(Int16(truncatingIfNeeded: integer))
+        Int(data["DeathTime"]?.javaShort ?? 0)
     }
 
     static func active(_ entity: WorldEntity) -> Bool {
         entity.id.hasPrefix("minecraft:") && ticks(entity.data) > 0
-            && (LivingRootPose.common.contains(entity.id.minecraftPath)
-                || ["camel", "player", "pufferfish", "slime", "magma_cube", "phantom", "wither"].contains(entity.id.minecraftPath))
+            && (LivingRootPose.named.contains(entity.id.minecraftPath) || entity.id == "minecraft:player")
     }
 
     static func angle(_ kind: String) -> Float {
