@@ -215,7 +215,7 @@ import XCTest
         await fixture.renderer.finish()
     }
 
-    func testMoveKeepsThePreparedContextUntilTheNextDestinationAndPreservesTypedDataThroughUndo() async throws {
+    func testMoveBodyFollowsTheDestinationWithAFixedSourceAndPreservesTypedDataThroughUndoRedo() async throws {
         let began = expectation(description: "Move destination held")
         let gate = PlacementBodyReadGate(began)
         defer { Task { await gate.release() } }
@@ -234,13 +234,22 @@ import XCTest
         await editing.previewWork.wait()
         editing.movePreview(to: .init(x: 80, y: 2, z: 0))
         await fulfillment(of: [began], timeout: 5)
-        let initial = fixture.renderer.resolvePreview(editing.presentedPreview?.render).map { ObjectIdentifier($0.mask.buffer) }
+        let initial = try XCTUnwrap(fixture.renderer.resolvePreview(editing.presentedPreview?.render))
+        let allocations = fixture.probe.snapshot
         for x in 81...94 {
             editing.movePreview(to: .init(x: x, y: 2, z: 0))
-            XCTAssertFalse(editing.presentedPreview?.isPlacementBody == true)
-            XCTAssertEqual(fixture.renderer.resolvePreview(editing.presentedPreview?.render).map { ObjectIdentifier($0.mask.buffer) }, initial)
+            let body = try XCTUnwrap(fixture.renderer.resolvePreview(editing.presentedPreview?.render))
+            XCTAssertTrue(editing.presentedPreview?.isPlacementBody == true)
+            XCTAssertTrue(body.mask.buffer === initial.mask.buffer)
+            XCTAssertTrue(body.geometry?.buffer === initial.geometry?.buffer)
+            XCTAssertEqual(body.origin, .init(x: x, y: 2, z: 0))
+            XCTAssertEqual(body.mask.origin, body.origin)
+            XCTAssertEqual(body.sourceMaskOrigin, source)
+            XCTAssertTrue(body.maskedColumns.contains(source.column))
+            XCTAssertTrue(body.maskedColumns.contains(body.origin.column))
             XCTAssertEqual(editing.preview?.selection.lower, .init(x: x, y: 2, z: 0))
         }
+        XCTAssertEqual(fixture.probe.snapshot.fields, allocations.fields)
         let untouched = AsyncTestCheckpoint(try await editing.document.readSelection(value.selection(at: source)))
         XCTAssertEqual(untouched.value.objects.first?.data["Typed"], .long(9_007_199_254_740_993))
         await gate.release()
@@ -263,8 +272,81 @@ import XCTest
         let removed = AsyncTestCheckpoint(try await editing.document.readSelection(destination))
         XCTAssertEqual(restored.value.objects.first?.data["Typed"], .long(9_007_199_254_740_993))
         XCTAssertTrue(removed.value.state(.zero)?.isAir == true)
+        editing.redo()
+        await editing.waitForAction()
+        let redone = try await editing.document.readSelection(destination)
+        let cleared = try await editing.document.readSelection(value.selection(at: source))
+        XCTAssertEqual(redone.objects.first?.data["Typed"], .long(9_007_199_254_740_993))
+        XCTAssertTrue(cleared.state(.zero)?.isAir == true)
         await editing.finish()
         await fixture.renderer.finish()
+    }
+
+    func testSelectedMoveRotateAndMirrorAcceptTheBodyBeforeDetailedUploadInBothModes() async throws {
+        for immediate in [false, true] {
+            for operation in 0..<3 {
+                let uploading = expectation(description: "Transform detail held \(operation), immediate \(immediate)")
+                let gate = PlacementBodyReadGate(uploading)
+                let accepted = expectation(description: "Transform accepted before detail \(operation), immediate \(immediate)")
+                defer { Task { await gate.release() } }
+                let fixture = try PlacementBodyFixture(size: SIMD3(2, 2, 3), uploadGate: gate, heldUpload: 2, changed: accepted)
+                let editing = fixture.editing
+                let source = fixture.value.selection(at: .init(x: 14, y: 2, z: -2))
+                _ = try await editing.document.edit([RegionEdit(selection: source, pasting: fixture.value)], label: "Setup", id: UUID())
+                await editing.refreshStatus()
+                editing.select(source)
+                await editing.waitForSelection()
+                let before = await editing.document.snapshot()
+                switch operation {
+                case 0: editing.blockTransform.move(source.lower + SIMD3(6, 0, 0), in: editing)
+                case 1: editing.blockTransform.turn(around: .y, quarters: 1, in: editing)
+                default: editing.blockTransform.mirror(around: .x, in: editing)
+                }
+                await fulfillment(of: [uploading], timeout: 5)
+                let presentation = try XCTUnwrap(editing.presentedPreview)
+                let plan = try XCTUnwrap(presentation.proposal.placement)
+                let body = try XCTUnwrap(fixture.renderer.resolvePreview(presentation.render))
+                XCTAssertTrue(presentation.isPlacementBody)
+                XCTAssertEqual(body.origin, plan.origin)
+                XCTAssertEqual(body.sourceMaskOrigin, source.lower)
+                XCTAssertTrue(body.sourceMaskedColumns.isSuperset(of: source.columns))
+                editing.blockTransform.finish(in: editing, immediately: immediate)
+                if !immediate {
+                    let pending = await editing.document.snapshot()
+                    XCTAssertEqual(pending.stateDigest, before.stateDigest)
+                    XCTAssertTrue(editing.canApplyPreview)
+                    editing.apply()
+                }
+                await fulfillment(of: [accepted], timeout: 5)
+                let probe = fixture.probe.snapshot
+                XCTAssertEqual(probe.accepted, [try XCTUnwrap(probe.change?.commandID)])
+                let retained = try XCTUnwrap(probe.acceptedRender)
+                XCTAssertTrue(retained.geometry?.buffer === body.geometry?.buffer)
+                XCTAssertTrue(retained.mask.buffer === body.mask.buffer)
+                XCTAssertEqual(retained.origin, plan.origin)
+                XCTAssertEqual(retained.sourceMaskOrigin, source.lower)
+                XCTAssertTrue(retained.remeshColumns.isSuperset(of: source.columns))
+                XCTAssertTrue(retained.remeshColumns.isSuperset(of: plan.selection.columns))
+                await gate.release()
+                await editing.waitForAction()
+                await editing.previewWork.wait()
+                XCTAssertNil(editing.preview)
+                let after = await editing.document.snapshot()
+                let history = await editing.document.history()
+                XCTAssertNotEqual(after.stateDigest, before.stateDigest)
+                XCTAssertEqual(history.entries.count, 2)
+                editing.undo()
+                await editing.waitForAction()
+                let undone = await editing.document.snapshot()
+                XCTAssertEqual(undone.stateDigest, before.stateDigest)
+                editing.redo()
+                await editing.waitForAction()
+                let redone = await editing.document.snapshot()
+                XCTAssertEqual(redone.stateDigest, after.stateDigest)
+                await editing.finish()
+                await fixture.renderer.finish()
+            }
+        }
     }
 
     func testSelectedPaintContentReusesTheBodyAfterAcceptingThePreviousCopy() async throws {

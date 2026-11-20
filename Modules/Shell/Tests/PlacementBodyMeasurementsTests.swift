@@ -119,8 +119,9 @@ import XCTest
                 if let ready = renderer.resolvePreview(render) { probe.accept(ready, change: change) }
             }
         ) { change in
+            let first = probe.snapshot.change == nil
             probe.change(change)
-            changed?.fulfill()
+            if first { changed?.fulfill() }
         }
         editing.exportMaterials = materials
     }

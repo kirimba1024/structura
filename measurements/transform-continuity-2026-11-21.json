@@ -1,0 +1,191 @@
+{
+  "status": "accepted for single-block-copy transforms, source masks and placement continuity",
+  "baseline_commit": "0314d5e125349b05b8272a971f2a4b1cd3d93f99",
+  "problem": "Move was excluded from the reusable body, so held reads kept an old pose and acceptance before detailed upload could fall back to bounds. Related mirror scenarios lost fractional entity position or cleared the stamp hint before a result.",
+  "fix": "Reuse the existing body for a block source and preserve fixed source cells/entities during context refresh. Bind the accepted receipt through the existing commit path. Keep entity-only transforms on the fractional path; publish transformed stamps without an intermediate nil. Let BlockTransformSession preserve the copy anchor and unconfirmed cursor ray.",
+  "files_sha256": {
+    "Modules/Features/Editing/AGENTS.md": "0a88265f923891814cbf35763950a45c9d23fa66769b2b086ccb970fbd2cf497",
+    "Modules/Features/Editing/Sources/BlockTransformSession.swift": "258918220990a39ee2a09b8ff9d80c0ffccaa21f49ae70b1d994f60627b248a3",
+    "Modules/Features/Editing/Sources/EditingPlacementPreview.swift": "52d021cb06c99afa6c6845b62cad0db1ba1b4337a28d789068c935b29a5e9745",
+    "Modules/Features/Editing/Sources/PlacementSession.swift": "e3c0fd904a037db3650d19dbc4588b9e53b1174e8c1215bc65a871c60ca04c4f",
+    "Modules/Shell/Tests/PlacementBodyMeasurementsTests.swift": "da7c1b70369adb14e5ab230ca4f5bab4092003c320fdd55d59ec49af27959018",
+    "Modules/Shell/Tests/PlacementBodyTests.swift": "18681ab7fa4ee63f3af449bc804df7b48f8a16390966f78d611cb667cec62bc8",
+    "Modules/Shell/Tests/WorldLightingStabilityTests.swift": "098e94d71bbaeb48ecd214a58df38c5b74b5e37e39ad399351f6840fa2497b87",
+    "docs/decisions/0649-transform-body-and-placement-continuity.md": "d1848c742933103e821466bca1c733484d59a5230dd742b4f59d0bc208373632",
+    "docs/research/2026-11-14-workspace-feedback.md": "9973b13a1b3f8a236646fbc4f582d83b8801fbefe39a25c013906b41c010c400",
+    "docs/ui/presentation.md": "bf19be3aafef9d481001aa6d2e46b2caad5c8f17b4dda25417faaab911a8974e"
+  },
+  "shared_staged_file_sha256": {
+    "Modules/Features/Editing/Sources/EditingSession.swift": "1b7fa699578b93015fcc1d04275b139ef2d6715d5e7c3f6f660062a0574054d7",
+    "docs/product/editing.md": "adbaf7d837434f10f77802d060d8ae15aa84ecff72fe0d7d6907cb8709d811aa",
+    "docs/plan.md": "f163c3295b100e91249514fd634e845edd6c83eefccf29a55d4627e72b6b351c",
+    "docs/decisions/README.md": "afcc446e0ce7db2e834409d3e082bf2992cdccfdd55b4f476b92d59b52874a65"
+  },
+  "owned_production_diff_sha256": "0ecfb3e3080b332773ee199b701e653fa980e5173e921ff333a66bea63926370",
+  "verification": {
+    "command": "./dev test --asan PlacementBodyTests WorldLightingStabilityTests PlacementBodyRenderingTests TransformPreviewTests AcceptedPreviewHandoffTests PreviewHandoffRenderingTests PreviewCommandFailureTests MirrorPlacementTests CurrentPlacementTests PinnedPlacementWorkflowTests CursorFollowTests/testTransformRetainsTheUnconfirmedRayAndRejectsTheOldPlane",
+    "initial_command": "./dev test --asan PlacementBodyTests WorldLightingStabilityTests PlacementBodyRenderingTests TransformPreviewTests AcceptedPreviewHandoffTests PreviewHandoffRenderingTests PreviewCommandFailureTests MirrorPlacementTests",
+    "runs": [
+      {
+        "status": "failed",
+        "pid": 83507,
+        "seconds": 107.734,
+        "source_sha256": "7831fd9f6ffbe2ea3f30c4f18072dce523ff8116c94b280b4a433282a52576d5",
+        "sources_unchanged": true,
+        "id": "20261120T225850.656635Z-82852b",
+        "reason": "45/49 passed. Three existing MirrorPlacement scenarios exposed fractional-pose and transient-hint defects; the new transform test overfulfilled its first-change expectation during Undo.",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 83517,
+            "seconds": 107.107,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 49,
+              "passedTests": 45,
+              "failedTests": 4,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"SIMD3<Double>(3.0, 1.0, 3.625)\") is not equal to (\"SIMD3<Double>(2.0, 1.0, 3.625)\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 5,
+                  "testIdentifierString": "MirrorPlacementTests/testEntityPlacementMirrorsAndRotationsKeepItsFractionalPositionInsideTheSelection()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/MirrorPlacementTests/testEntityPlacementMirrorsAndRotationsKeepItsFractionalPositionInsideTheSelection",
+                  "testName": "testEntityPlacementMirrorsAndRotationsKeepItsFractionalPositionInsideTheSelection()"
+                },
+                {
+                  "failureText": "XCTAssertEqual failed: (\"2\") is not equal to (\"1\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 6,
+                  "testIdentifierString": "MirrorPlacementTests/testMirroredMinecartStampKeepsItsReadyModelAtTheSameSurfaceWithoutPointerInput()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/MirrorPlacementTests/testMirroredMinecartStampKeepsItsReadyModelAtTheSameSurfaceWithoutPointerInput",
+                  "testName": "testMirroredMinecartStampKeepsItsReadyModelAtTheSameSurfaceWithoutPointerInput()"
+                },
+                {
+                  "failureText": "XCTAssertNotNil failed",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 7,
+                  "testIdentifierString": "MirrorPlacementTests/testRejectedMirrorKeepsTheReadyStampAndNewClipboardRejectsALateTransform()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/MirrorPlacementTests/testRejectedMirrorKeepsTheReadyStampAndNewClipboardRejectsALateTransform",
+                  "testName": "testRejectedMirrorKeepsTheReadyStampAndNewClipboardRejectsALateTransform()"
+                },
+                {
+                  "failureText": "API violation - multiple calls made to -[XCTestExpectation fulfill] for Transform accepted before detail 0, immediate false. (NSInternalInconsistencyException)",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 16,
+                  "testIdentifierString": "PlacementBodyTests/testSelectedMoveRotateAndMirrorAcceptTheBodyBeforeDetailedUploadInBothModes()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PlacementBodyTests/testSelectedMoveRotateAndMirrorAcceptTheBodyBeforeDetailedUploadInBothModes",
+                  "testName": "testSelectedMoveRotateAndMirrorAcceptTheBodyBeforeDetailedUploadInBothModes()"
+                }
+              ]
+            },
+            "log": "build/dev/runs/20261120T225850.656635Z-82852b/tests.log"
+          }
+        ]
+      },
+      {
+        "status": "passed",
+        "pid": 83765,
+        "seconds": 64.488,
+        "source_sha256": "8cedd3a5442109327c21ef1cdf6712c7cfb642193d8c8567cf857d93f07d3b69",
+        "sources_unchanged": true,
+        "id": "20261120T230810.753471Z-9adfc1",
+        "reason": "Completed block, including anchor, pinned-copy and pending-ray checks: all 63 passed, no skips.",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 83775,
+            "seconds": 64.146,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 63,
+              "passedTests": 63,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T230810.753471Z-9adfc1/tests.log"
+          }
+        ]
+      }
+    ],
+    "after_test_source_changes": [
+      "Modules/Features/Editing/AGENTS.md"
+    ],
+    "quick": "Repository pre-commit hook runs ./dev check --quick before accepting the commit."
+  },
+  "coverage": {
+    "new_test_methods": 2,
+    "updated_move_test": true,
+    "held_move_poses_without_new_allocations_or_uploads": 14,
+    "held_transform_acceptance_cases": 6,
+    "modes": [
+      "Preview with Apply",
+      "Immediate Release"
+    ],
+    "transforms": [
+      "Move",
+      "Rotate Y",
+      "Mirror X"
+    ],
+    "world_light_checks": "8 central-pixel comparisons on a hidden 128x128 target, dark/refreshed light, day/night and both terrain paths. Pose is normalized for color comparison; actual origin, destination mask and fixed source origin are asserted separately.",
+    "existing_source_mask_gpu_checks": "12 full-frame comparisons: 3 source/destination cases, 2 poses and 2 cameras, including opposite world limits.",
+    "data": "One accepted step per transform, exact Undo/Redo state digests, typed long 9007199254740993 preserved by Move, source light and source bytes unchanged in selected fixtures.",
+    "related": [
+      "fractional minecart pose",
+      "all-axis mirrors and full rotation cycles",
+      "failed mirror keeps the previous hint and receipt",
+      "late replacement clipboard",
+      "fixed pinned-copy origin",
+      "cursor-follow anchor",
+      "unconfirmed ray rechecked after rotation",
+      "stale or unrelated commands never borrow an old accepted frame"
+    ]
+  },
+  "resources": {
+    "final_test_storage": {
+      "free_bytes": 232537325568,
+      "build_bytes": 12801658880,
+      "minimum_free_bytes": 32212254720,
+      "maximum_build_bytes": 21474836480
+    },
+    "post_test_build_bytes": 12801658880,
+    "reused_cache": "build/dev/derived/debug-asan",
+    "new_cache_worker_download_or_source_copy": false,
+    "scope": "One existing bounded placement-body cache now also serves eligible block sources; no whole-scene FPS, energy or memory-pressure claim."
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/reference-book-navigation-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "shared_files_verified_after_removing_only_owned_changes": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "85a830c846fb3a92f391bb97b8390bed63f6d7b0d39d6334b9cf4b2181a213a3",
+      "docs/decisions/README.md": "70c7c7702669ab52f08c25b4ef3a85b21cb54a4baa485f3fd53bbdfed74a524c",
+      "docs/plan.md": "df37c108757ef7b1bcf6f02e42532824805e39591df4c7e9dd0baa4efe56b066",
+      "docs/product/editing.md": "11dc7be1b6ba97213e4341931aad5ab53b38be355d2ec656fdb7dca2ec762ef7",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "370bd19e234690f6461e0ee2da92d6d348f2b47eaedc4a3931f72f9622669880",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "8bbc942b5213fd6c2720489e21e3d262a2fcb237cd850bacdf5cdebf865b2803",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true
+  },
+  "remaining": [
+    "Before the first body is ready, bounds remain; lighting before context is approximate.",
+    "Repeated or filtered placement and the wider VISUAL14 audit remain open.",
+    "No visible window, pointer control, download, source-world write or live input-to-present measurement."
+  ]
+}

@@ -190,13 +190,12 @@ import WorldModel
 
     package func transformStamp(clipboard: BlockClipboard, anchor: BlockPosition) throws {
         guard var stamp else { return }
-        let surface = stampSurface
         stamp.clipboard = clipboard
         stamp.anchor = anchor
         let target = try stampSurface.map { try stamp.target(on: $0.ray, hit: $0.hit) }
         let proposal = try target.map { EditProposal.edit(try stamp.edit(at: $0, blocks: blocks, creatures: creatures), label: stamp.label) }
-        self.stamp = stamp
-        stampSurface = surface
+        stampValue = stamp
+        stampID = UUID()
         hintPoint = target
         hint = proposal
     }

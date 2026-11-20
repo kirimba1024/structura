@@ -13,7 +13,7 @@ package struct PlacementBodyKey: Equatable {
     let materials: Data
 
     init?(_ plan: PlacementPlan, materials: MaterialLibrary) {
-        guard plan.blocks, !plan.clipboard.isEntityOnly, plan.repeatCount == 1, plan.tail == nil, plan.source == nil,
+        guard plan.blocks, !plan.clipboard.isEntityOnly, plan.repeatCount == 1, plan.tail == nil, plan.source?.isEntityTarget != true,
             case .any = plan.predicate
         else { return nil }
         content = plan.contentID
@@ -125,7 +125,8 @@ extension EditingSession {
                 do {
                     let ready = try await previewPool.runCancellable { check in
                         try PlacementPreview.build(
-                            plan.clipboard, includeAir: plan.includeAir, creatures: plan.creatures, materials: materials,
+                            plan.clipboard, includeAir: plan.includeAir, creatures: plan.creatures,
+                            source: plan.source?.selection, sourceCells: plan.source?.cells, sourceEntities: plan.sourceEntities ?? [], materials: materials,
                             origin: plan.origin, context: preparation.after, check: check)
                     }
                     guard placementBodyWork.accepts(ticket), placementBody?.key == key, !retired else { return }

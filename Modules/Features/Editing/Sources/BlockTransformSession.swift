@@ -138,6 +138,19 @@ import WorldModel
         change(.identity.mirrored(around: axis), around: center, in: editing)
     }
 
+    package func transform(around axis: BlockAxis, mirror: Bool, quarters: Int, in editing: EditingSession) {
+        guard begin(in: editing), let reference else { return }
+        let origin = requested.origin(of: reference)
+        if source == nil, editing.placement.followsCursor {
+            let pivot = requested.point(reference.lower.vector + anchor.vector + SIMD3(repeating: 0.5))
+            let orientation = mirror ? GridOrientation.identity.mirrored(around: axis) : .identity.rotated(around: axis, quarters: quarters)
+            change(orientation, around: pivot, in: editing)
+        } else {
+            if mirror { self.mirror(around: axis, in: editing) } else { turn(around: axis, quarters: quarters, in: editing) }
+            if source == nil { move(origin, in: editing) }
+        }
+    }
+
     private func change(_ orientation: GridOrientation, around pivot: SIMD3<Double>?, in editing: EditingSession) {
         guard let pivot else { return }
         do { render(try requested.applying(orientation, around: pivot), in: editing) } catch { editing.statusModel.showActionError(error.localizedDescription) }
@@ -250,17 +263,20 @@ import WorldModel
                 candidate = placed
                 rendered = request.transform
                 let followsCursor = editing.placement.followsCursor
+                let cursor = editing.placement.pendingCursor
                 editing.placement.freezePlacement()
                 if original.source == nil {
                     editing.placement.followsCursor = followsCursor
                     if let placed {
                         let transformedAnchor = BlockTransform(orientation: request.transform.orientation).point(anchor, size: original.clipboard.size)
                         try editing.placement.transformStamp(clipboard: placed.clipboard, anchor: transformedAnchor)
+                        editing.clipboardAnchor = transformedAnchor
                     }
                 }
                 publishing = true
                 editing.replacePreview(placed.map(EditProposal.placement), accepting: editing.pendingNBTDraft)
                 publishing = false
+                if original.source == nil, followsCursor, let cursor { editing.trackPlacement(cursor.ray) }
                 editing.statusModel.message = request.expansion == nil ? "Transform preview · Apply to accept · Undo steps back" : "Expand · Release to finish"
             } catch {
                 if input.accepts(ticket), !(error is CancellationError) {

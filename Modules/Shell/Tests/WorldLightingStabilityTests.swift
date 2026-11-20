@@ -80,6 +80,52 @@ import XCTest
         await fixture.scene.renderer.finish()
     }
 
+    func testMoveBodyKeepsItsFixedSourceMaskWhenWorldLightRefreshes() async throws {
+        let began = expectation(description: "Move light destination held")
+        let gate = PlacementBodyReadGate(began)
+        defer { Task { await gate.release() } }
+        let source = BlockPosition(x: -17, y: 8, z: 8)
+        let fixture = try PlacementLightingFixture(readGate: gate, source: source)
+        let editing = fixture.editing
+        let plan = PlacementPlan(clipboard: fixture.value, origin: fixture.point, source: SelectionRequest(selection: fixture.value.selection(at: source)))
+        editing.replacePreview(.placement(plan), accepting: nil)
+        await editing.previewWork.wait()
+        let before = await editing.document.snapshot()
+        let dark = try await fixture.reference(0)
+        XCTAssertTrue(editing.movePreview(to: .init(x: 80, y: 8, z: 8)))
+        await fulfillment(of: [began], timeout: 5)
+        let body = try XCTUnwrap(fixture.scene.renderer.resolvePreview(editing.presentedPreview?.render))
+        XCTAssertEqual(body.origin, .init(x: 80, y: 8, z: 8))
+        XCTAssertEqual(body.mask.origin, body.origin)
+        XCTAssertEqual(body.sourceMaskOrigin, source)
+        XCTAssertEqual(body.sourceMaskedColumns, [source.column])
+        try await fixture.assertPixels(body, equalTo: dark)
+        await gate.release()
+        await editing.previewWork.wait()
+        let lit = try await fixture.reference(0x09)
+        XCTAssertNotEqual(lit, dark)
+        XCTAssertTrue(editing.movePreview(to: .init(x: 81, y: 8, z: 8)))
+        let refreshed = try XCTUnwrap(fixture.scene.renderer.resolvePreview(editing.presentedPreview?.render))
+        XCTAssertEqual(refreshed.origin, .init(x: 81, y: 8, z: 8))
+        XCTAssertEqual(refreshed.mask.origin, refreshed.origin)
+        XCTAssertEqual(refreshed.sourceMaskOrigin, source)
+        XCTAssertEqual(refreshed.sourceMaskedColumns, [source.column])
+        try await fixture.assertPixels(refreshed, equalTo: lit)
+        editing.cancel()
+        await editing.previewWork.wait()
+        let after = await editing.document.snapshot()
+        let history = await editing.document.history()
+        let original = try await editing.document.column(source.column)
+        let captured = try await editing.document.readSelection(fixture.value.selection(at: source))
+        XCTAssertEqual(after.stateDigest, before.stateDigest)
+        XCTAssertEqual(after.revision, before.revision)
+        XCTAssertTrue(history.entries.isEmpty)
+        XCTAssertEqual(captured.state(.zero), fixture.value.state(.zero))
+        XCTAssertEqual(original?.light, PlacementLightingFixture.light(0))
+        await editing.finish()
+        await fixture.scene.renderer.finish()
+    }
+
     func testImmediateAcceptanceKeepsTheWorldLitBodyWhileDetailedUploadIsHeld() async throws {
         let uploading = expectation(description: "Detailed lit upload held")
         let upload = PlacementBodyReadGate(uploading)
@@ -459,16 +505,26 @@ import XCTest
     let value: BlockClipboard
     let probe = PlacementBodyProbe()
 
-    init(readGate: PlacementBodyReadGate? = nil, uploadGate: PlacementBodyReadGate? = nil, heldUpload: Int = 0, changed: XCTestExpectation? = nil) throws {
+    init(
+        readGate: PlacementBodyReadGate? = nil, uploadGate: PlacementBodyReadGate? = nil, heldUpload: Int = 0, changed: XCTestExpectation? = nil,
+        source: BlockPosition? = nil
+    ) throws {
         let scene = try LightingStabilityScene(focus: point.vector + SIMD3(repeating: 0.5))
         self.scene = scene
         value = BlockClipboard(
             dataVersion: 3955, size: SIMD3(repeating: 1), palette: [BlockState(name: "minecraft:stone", properties: [:])], indices: [0], objects: [])
+        let stone = value.palette[0]
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/placement-light-" + UUID().uuidString)) { address in
             if address.x >= 4, let readGate { await readGate.wait() }
+            var sections: [Int: SectionPage] = [:]
+            if let source, source.column == address {
+                var indices = [UInt16](repeating: 0, count: 4096)
+                indices[source.index] = 1
+                sections[source.section] = SectionPage(y: source.section, palette: [.air, stone], indices: indices)
+            }
             return DocumentSource(
                 column: ChunkColumn(
-                    address: address, dataVersion: 3955, sections: [:], sourceBytes: 1, fingerprint: 0,
+                    address: address, dataVersion: 3955, sections: sections, sourceBytes: 1, fingerprint: 0,
                     light: Self.light(address.x >= 4 ? 0x09 : 0)), digest: Data([1]))
         }
         let renderer = scene.renderer

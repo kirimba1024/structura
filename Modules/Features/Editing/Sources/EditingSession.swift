@@ -1079,17 +1079,15 @@ package enum CopyIntent { case copy, move, duplicate }
     }
 
     package func transform(mirror: Bool, quarters: Int = 1) {
-        if !isStamping, preview?.isPlacement == true || selection != nil {
-            let fixedOrigin = preview?.placement.flatMap { $0.source == nil ? $0.origin : nil }
-            if mirror { blockTransform.mirror(around: mirrorAxis, in: self) } else { blockTransform.turn(around: transformAxis, quarters: quarters, in: self) }
-            if let fixedOrigin { blockTransform.move(fixedOrigin, in: self) }
+        if !isStamping, preview?.placement?.clipboard.isEntityOnly != true, preview?.isPlacement == true || selection != nil {
+            blockTransform.transform(around: mirror ? mirrorAxis : transformAxis, mirror: mirror, quarters: quarters, in: self)
             blockTransform.finish(in: self)
             return
         }
         guard !busy, let value = preview?.placement?.clipboard ?? placement.stamp?.clipboard ?? clipboard else { return }
         let original = preview?.placement ?? PlacementPlan(clipboard: value, origin: .zero)
         let cursor = placement.pendingCursor
-        placement.freezeStamping()
+        placement.freezeStamping(preservingPreview: true)
         let transform = BlockTransform(axis: mirror ? mirrorAxis : transformAxis, mirror: mirror, allowLoss: !mirror)
         let allowed = allowedStates
         let files = files
