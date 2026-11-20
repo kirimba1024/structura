@@ -20,14 +20,19 @@ fragment float4 mapFragment(MapVertex v [[stage_in]], constant MapUniforms &u [[
     constexpr sampler nearest(coord::normalized, address::clamp_to_edge, filter::nearest, mip_filter::nearest);
     float2 cell = v.uv * float2(indices.get_width(), indices.get_height());
     uint tile = indices.read(uint2(cell)).r;
+    if (tile == RenderMapUnknownIndex)
+        return float4(float3(RenderMapUnknownShade), 1);
+    float4 color;
     if (u.textured && tile && u.pixelsPerBlock >= 1) {
         uint index = tile - 1;
         float2 grid = u.atlasSize / 16;
         float2 origin = float2(index % uint(grid.x), index / uint(grid.x));
         float lod = clamp(log2(16 / u.pixelsPerBlock), 0.0f, 4.0f);
-        return atlas.sample(nearest, (origin + fract(cell)) / grid, level(lod));
+        color = atlas.sample(nearest, (origin + fract(cell)) / grid, level(lod));
+    } else {
+        color = colors.sample(nearest, v.uv, level(max(0.0f, log2(1 / u.pixelsPerBlock))));
     }
-    return colors.sample(nearest, v.uv, level(max(0.0f, log2(1 / u.pixelsPerBlock))));
+    return float4(mix(float3(RenderMapEmptyShade), color.rgb, color.a), 1);
 }
 
 vertex MapVertex mapImageVertex(uint id [[vertex_id]], constant float4 &rect [[buffer(0)]]) {

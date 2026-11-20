@@ -1,5 +1,6 @@
 import Foundation
 import Meshing
+import RenderStyle
 import WorldModel
 
 package struct MapImagePatch: Sendable {
@@ -72,7 +73,8 @@ package struct MapTextureState: Sendable {
         }
         let imageSize = gridSize &* scale
         guard imageSize.x <= Int.max / 4 / imageSize.y, frame.pixels.count == imageSize.x * imageSize.y * 4,
-            frame.textures == nil || frame.textures?.indices.count == gridSize.x * gridSize.y
+            frame.textures == nil || frame.textures?.indices.count == gridSize.x * gridSize.y,
+            frame.known == nil || frame.known?.count == gridSize.x * gridSize.y
         else {
             throw WorldError.invalid("Map image dimensions do not match its data")
         }
@@ -111,10 +113,10 @@ package struct MapTextureState: Sendable {
             ? frame.rasterLayout?.changedRegions(from: rasterLayout) : nil
         let indexRegions = !resetAtlas && frame.rasterLayout?.paletteID == rasterLayout?.paletteID ? regions : nil
         let nextIndices: Data
-        if let grid = frame.textures, indexRegions == nil, mapping.enumerated().allSatisfy({ $0.offset == Int($0.element) }) {
+        if let grid = frame.textures, frame.known == nil, indexRegions == nil, mapping.enumerated().allSatisfy({ $0.offset == Int($0.element) }) {
             guard grid.indices.allSatisfy({ Int($0) < mapping.count }) else { throw WorldError.invalid("Map texture index is unavailable") }
             nextIndices = grid.indices.withUnsafeBytes { Data($0) }
-        } else if let grid = frame.textures {
+        } else {
             var values = indexRegions == nil ? Data(count: gridSize.x * gridSize.y * 2) : indices
             if indexRegions?.isEmpty != true {
                 try values.withUnsafeMutableBytes { bytes in
@@ -125,17 +127,15 @@ package struct MapTextureState: Sendable {
                             try check()
                             for x in rect.x..<rect.x + rect.width {
                                 let i = x + row * gridSize.x
-                                let id = Int(grid.indices[i])
+                                let id = Int(frame.textures?.indices[i] ?? 0)
                                 guard mapping.indices.contains(id) else { throw WorldError.invalid("Map texture index is unavailable") }
-                                destination[i] = mapping[id]
+                                destination[i] = frame.known?[i] == 0 ? UInt16(RenderMapUnknownIndex) : mapping[id]
                             }
                         }
                     }
                 }
             }
             nextIndices = values
-        } else {
-            nextIndices = indexRegions == nil ? Data(count: gridSize.x * gridSize.y * 2) : indices
         }
         var rows = 1
         while rows * 128 < tiles.count { rows *= 2 }

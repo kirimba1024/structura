@@ -106,7 +106,9 @@ let package = Package(
             ]),
         .target(name: "Voxel", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets"], path: "Engine/Voxel/Sources"),
         .target(name: "Meshing", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "RenderStyle"], path: "Engine/Meshing/Sources"),
-        .target(name: "MapsCore", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets", "Meshing", "Voxel"], path: "Engine/MapsCore/Sources"),
+        .target(
+            name: "MapsCore", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets", "Meshing", "Voxel", "RenderStyle"], path: "Engine/MapsCore/Sources"
+        ),
         .target(name: "Document", dependencies: ["Minecraft", "WorldModel", "Formats", "Voxel", "Concurrency"], path: "Engine/Document/Sources"),
         .target(
             name: "WorldFiles", dependencies: ["FileIO", "Minecraft", "WorldModel", "Formats", "Voxel", "Document", "Concurrency"],
@@ -156,7 +158,7 @@ let package = Package(
             dependencies: [
                 "Atlas", "AtlasCore", "Workshop", "Jigsaw", "JigsawCore", "Maps", "Inspection", "Analysis", "Editing", "DataEditing", "Batch", "PixelUI",
                 "DataUI", "FileIO", "Minecraft", "WorldModel", "Concurrency", "Diagnostics", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document",
-                "WorldFiles", "Streaming", "Rendering",
+                "WorldFiles", "Streaming", "Rendering", "RenderStyle",
             ], path: ".",
             exclude: [
                 "Features/Atlas", "Features/Workshop/AGENTS.md", "Features/Workshop/Sources", "Features/Workshop/Tests", "Features/Jigsaw/AGENTS.md",

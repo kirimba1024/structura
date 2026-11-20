@@ -12,6 +12,7 @@ package final class MapMetalRenderer {
         fileprivate let state: any MTLRenderPipelineState
     }
     private static let pipelines = Mutex<[UInt64: Pipeline]>([:])
+    package static let clearColor = MTLClearColorMake(Double(RenderMapUnknownShade), Double(RenderMapUnknownShade), Double(RenderMapUnknownShade), 1)
 
     package typealias Uniforms = RenderMapUniforms
     package let device: any MTLDevice
@@ -139,6 +140,7 @@ package final class MapMetalRenderer {
         pass.colorAttachments[0].texture = target
         pass.colorAttachments[0].loadAction = .clear
         pass.colorAttachments[0].storeAction = .store
+        pass.colorAttachments[0].clearColor = Self.clearColor
         guard encode(frame: frame, region: region, size: CGSize(width: width, height: height), descriptor: pass, command: command) else {
             throw WorldError.invalid("Unable to encode the map image")
         }

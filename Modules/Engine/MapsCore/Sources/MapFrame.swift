@@ -36,7 +36,12 @@ package struct MapFrame: Sendable {
             span: Double(width), projection: .top)
     }
     package var pixelScale = 1 { didSet { rasterLayout = nil } }
-    package var known: Data? = nil
+    package var known: Data? = nil {
+        didSet {
+            rasterLayout = nil
+            coverage = MapCoverage.rectangles(known, width: width, height: height)
+        }
+    }
     package var coverage: [MapPixelRect] = []
     package var documentRevision: UInt64? = nil
     package var dependencies: DocumentDependencies? = nil
@@ -137,7 +142,7 @@ package struct MapFrame: Sendable {
         self.textures = textures
         self.pixelScale = pixelScale
         self.known = known
-        self.coverage = coverage
+        self.coverage = coverage.isEmpty ? MapCoverage.rectangles(known, width: width, height: geometry?.height ?? width) : coverage
         self.documentRevision = documentRevision
         self.dependencies = dependencies
     }

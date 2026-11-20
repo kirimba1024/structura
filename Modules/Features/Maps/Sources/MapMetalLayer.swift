@@ -54,8 +54,7 @@ package class MapMetalView: MTKView, MTKViewDelegate {
         self.reportIssue = reportIssue
         super.init(frame: .zero, device: device)
         MetalSurface.configureOnDemand(self)
-        let color = NSColor(Appearance.highlight).usingColorSpace(.sRGB)!
-        clearColor = MTLClearColorMake(color.redComponent, color.greenComponent, color.blueComponent, 1)
+        clearColor = MapMetalRenderer.clearColor
         delegate = self
         guard let device else {
             fail("Map graphics are unavailable")

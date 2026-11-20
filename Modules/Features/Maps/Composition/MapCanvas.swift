@@ -6,6 +6,7 @@ import Maps
 import MapsCore
 import Meshing
 import PixelUI
+import RenderStyle
 import SwiftUI
 import Voxel
 import WorldModel
@@ -51,7 +52,7 @@ struct MapCanvas: View {
             let huds = statusCards(markers, hovered: hovered, size: size, excluding: exclusions + coordinateExclusions)
             let inputExclusions = exclusions + huds.map(\.rect)
             Canvas { context, _ in
-                if !gpu { context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Appearance.highlight)) }
+                if !gpu { context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Self.background(RenderMapUnknownShade))) }
                 if !gpu, let image, let frame, compatible(frame) {
                     draw(image, frame: frame, region: region, size: size, context: &context)
                 }
@@ -80,7 +81,7 @@ struct MapCanvas: View {
                     }
                     .allowsHitTesting(false)
                 } else {
-                    Appearance.highlight
+                    Self.background(RenderMapUnknownShade)
                 }
             }.frame(width: size.width, height: size.height).contentShape(Rectangle())
                 .onChange(of: session.maps.shown ? Int(min(1536, max(512, min(size.width, size.height) * displayScale))) : 0, initial: true) { _, value in
@@ -176,15 +177,21 @@ struct MapCanvas: View {
         let width = Double(frame.geometry?.bounds.dimensions[projection.horizontalAxis] ?? frame.width) * size.width / region.span
         let height = Double(frame.geometry?.bounds.dimensions[projection.verticalAxis] ?? frame.height) * size.height / region.height
         let rect = CGRect(x: p.x * size.width - width / 2, y: p.y * size.height - height / 2, width: width, height: height)
-        var known = Path()
+        var known = frame.known == nil ? Path(rect) : Path()
         for area in frame.coverage {
             known.addRect(
                 CGRect(
                     x: rect.minX + Double(area.x) * width / Double(frame.width), y: rect.minY + Double(area.y) * height / Double(frame.height),
                     width: Double(area.width) * width / Double(frame.width), height: Double(area.height) * height / Double(frame.height)))
         }
-        context.fill(known, with: .color(Appearance.highlight))
-        context.draw(Image(decorative: image, scale: 1).interpolation(.none), in: rect)
+        context.fill(known, with: .color(Self.background(RenderMapEmptyShade)))
+        var imageContext = context
+        imageContext.clip(to: known)
+        imageContext.draw(Image(decorative: image, scale: 1).interpolation(.none), in: rect)
+    }
+
+    private static func background(_ shade: Float) -> Color {
+        Color(.sRGBLinear, red: Double(shade), green: Double(shade), blue: Double(shade), opacity: 1)
     }
 
     func click(_ point: CGPoint, size: CGSize, region: MapViewRegion, teleport: Bool, excluding exclusions: [CGRect] = []) {

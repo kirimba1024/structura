@@ -15,7 +15,7 @@ package struct MapPixelRect: Hashable, Sendable {
 
 package enum MapCoverage {
     package static func rectangles(_ known: Data?, width: Int, height: Int) -> [MapPixelRect] {
-        guard let known, width > 0, height > 0, known.count == width * height else { return [] }
+        guard let known, width > 0, height > 0, width <= Int.max / height, known.count == width * height else { return [] }
         var result: [MapPixelRect] = []
         var previous: [SIMD2<Int>: Int] = [:]
         for y in 0..<height {

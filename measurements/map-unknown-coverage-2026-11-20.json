@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "date": "2026-11-20",
+  "base_commit": "b5a4d1d5afd0cac7ede1a63c98ce38ae2aca5ce7",
+  "objective": "Close the UX04/MAP04-07 unknown-coverage display remainder across native GPU maps and fallback Canvas",
+  "status": "verified_unknown_coverage_display",
+  "distinct_debug_asan_methods": 32,
+  "skipped_methods": 0,
+  "verification": {
+    "runs": [
+      {
+        "command": "test --asan MapCoverageTests MapTextureUpdateTests/testIncrementalAssemblyFeedsPartialGPUUploadsAndPreservesEveryOtherTile MapTextureUpdateTests/testChangingProjectionOrModeHidesThePreviousImageUntilTheNewOneIsReady MapTextureUpdateTests/testPipelineFailureIsReportedWithoutPublishingAnImage MapTextureUpdateTests/testGraphicsPreparationLeavesTheMainActorFreeAndPublishesTheLatestFrame MapTextureUpdateTests/testViewCanRetryTheSameFrameAfterPreparationFails MapTextureUpdateTests/testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground MapTextureUpdateTests/testFailedPreparationLeavesAtlasAndRevisionAvailableForRetry MapTextureUpdateTests/testCancellationDoesNotReserveUnuploadedAtlasSlots MapTextureUpdateTests/testCancellationBeforeCommitPreservesThePreviousAtlas MapTextureUpdateTests/testInvalidGPUPatchesPreserveDisplayedPixelsAndAllowRetry MapTextureUpdateTests/testInvalidImageSizesAndRasterTileBoundsThrowBeforeBufferAccess MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload MapTextureUpdateTests/testOneChangedChunkUploadsOnlyItsColorsAndIndices MapTextureUpdateTests/testReorderedMaterialsAndMarkerChangesNeedNoUpload MapTextureUpdateTests/testPartialEdgeAndScaledPixelsKeepTheirExactExtent MapTextureUpdateTests/testTileUpdatesFollowWorldChunksWhenTheMapStartsInsideAChunk MapTextureUpdateTests/testAtlasCapacityResetsBeforeReusingSlots MapTextureUpdateTests/testGPUPatchesPreserveNeighborsAndClearRemovedCoverage MapTextureUpdateTests/testQueuedGPUUpdatesMatchFreshUploadAfterAtlasGrowthAndResize MapTextureUpdateTests/testStaleUploadCannotReplaceANewerGPUFrame MapTextureUpdateTests/testOnlyTheLatestPreparedFramePublishesItsMarkersAndPickingData MapPresentationTests/testCursorCoordinatesFollowReadyDepthAndRejectUnknownOrStaleFramesInEveryProjection MapPresentationTests/testCameraAndOverlaySettingsUpdateAnExistingMapWithoutTimer MapRasterAssemblyTests/testLocalTileAssemblyMatchesFullResultForEveryDirectionAndMode MapRasterAssemblyTests/testPanAndChangedTileCoverageFallBackToCompleteAssembly MapRasterAssemblyTests/testDerivedPixelsInvalidateTileVersionsAndCancellationKeepsTheSeed MapPlaneRegressionTests/testUnknownBandsAreReusedAcrossPlaneStepsAndOutOfVolumePlaneStaysUnknown",
+        "status": "failed",
+        "pid": 15785,
+        "seconds": 232.677,
+        "source_sha256": "b31543ea30e683137484433f102d1bef9f65a025999ad5bfe9cf03f4cc5511af",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261120T081738.862785Z-b16165",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 15793,
+            "seconds": 125.961,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 3,
+              "passedTests": 3,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T081738.862785Z-b16165/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 16939,
+            "seconds": 106.229,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T081738.862785Z-b16165/tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test --asan MapCoverageTests MapTextureUpdateTests/testIncrementalAssemblyFeedsPartialGPUUploadsAndPreservesEveryOtherTile MapTextureUpdateTests/testChangingProjectionOrModeHidesThePreviousImageUntilTheNewOneIsReady MapTextureUpdateTests/testPipelineFailureIsReportedWithoutPublishingAnImage MapTextureUpdateTests/testGraphicsPreparationLeavesTheMainActorFreeAndPublishesTheLatestFrame MapTextureUpdateTests/testViewCanRetryTheSameFrameAfterPreparationFails MapTextureUpdateTests/testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground MapTextureUpdateTests/testFailedPreparationLeavesAtlasAndRevisionAvailableForRetry MapTextureUpdateTests/testCancellationDoesNotReserveUnuploadedAtlasSlots MapTextureUpdateTests/testCancellationBeforeCommitPreservesThePreviousAtlas MapTextureUpdateTests/testInvalidGPUPatchesPreserveDisplayedPixelsAndAllowRetry MapTextureUpdateTests/testInvalidImageSizesAndRasterTileBoundsThrowBeforeBufferAccess MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload MapTextureUpdateTests/testOneChangedChunkUploadsOnlyItsColorsAndIndices MapTextureUpdateTests/testReorderedMaterialsAndMarkerChangesNeedNoUpload MapTextureUpdateTests/testPartialEdgeAndScaledPixelsKeepTheirExactExtent MapTextureUpdateTests/testTileUpdatesFollowWorldChunksWhenTheMapStartsInsideAChunk MapTextureUpdateTests/testAtlasCapacityResetsBeforeReusingSlots MapTextureUpdateTests/testGPUPatchesPreserveNeighborsAndClearRemovedCoverage MapTextureUpdateTests/testQueuedGPUUpdatesMatchFreshUploadAfterAtlasGrowthAndResize MapTextureUpdateTests/testStaleUploadCannotReplaceANewerGPUFrame MapTextureUpdateTests/testOnlyTheLatestPreparedFramePublishesItsMarkersAndPickingData MapPresentationTests/testCursorCoordinatesFollowReadyDepthAndRejectUnknownOrStaleFramesInEveryProjection MapPresentationTests/testCameraAndOverlaySettingsUpdateAnExistingMapWithoutTimer MapPlaneRegressionTests/testUnknownBandsAreReusedAcrossPlaneStepsAndOutOfVolumePlaneStaysUnknown",
+        "status": "passed",
+        "pid": 17417,
+        "seconds": 45.068,
+        "source_sha256": "bb0d8632fd2ca554920a2f1e94c1abbb21ca9b8841bd9dede829ce4762a92b9c",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261120T082315.128286Z-dd12af",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 17425,
+            "seconds": 44.591,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 29,
+              "passedTests": 29,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T082315.128286Z-dd12af/tests.log"
+          }
+        ]
+      }
+    ],
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 17512,
+      "seconds": 29.506,
+      "source_sha256": "5ad486560ad81fa6cc15eab53eb42605c41822b2be7c5353d5879a54792b1b33",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261120T082700.660682Z-72d4cd",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 17518,
+          "seconds": 0.032,
+          "log": "<PROJECT>/build/dev/runs/20261120T082700.660682Z-72d4cd/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 17520,
+          "seconds": 0.514,
+          "log": "<PROJECT>/build/dev/runs/20261120T082700.660682Z-72d4cd/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 17540,
+          "seconds": 6.81,
+          "log": "<PROJECT>/build/dev/runs/20261120T082700.660682Z-72d4cd/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 17543,
+          "seconds": 0.152,
+          "log": "<PROJECT>/build/dev/runs/20261120T082700.660682Z-72d4cd/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 17544,
+          "seconds": 21.795,
+          "log": "<PROJECT>/build/dev/runs/20261120T082700.660682Z-72d4cd/tool-tests.log"
+        }
+      ]
+    },
+    "changed_between_runs": [
+      "Modules/Shell/Tests/MapCoverageTests.swift"
+    ],
+    "repeat_reason": "Three package ASan methods passed; application tests did not execute because the new pixel test inferred Any and exceeded expression type-check time. Only MapCoverageTests.swift received explicit UInt8 inputs and simpler sample ranges. The 29 application methods then passed; production and package test sources were unchanged.",
+    "final_code_inventory": {
+      "sha256": "bb0d8632fd2ca554920a2f1e94c1abbb21ca9b8841bd9dede829ce4762a92b9c",
+      "files": 2031,
+      "code_files_checked": 1702,
+      "current_code_matches": true
+    }
+  },
+  "owned_source_sha256": {
+    "Modules/Package.swift": "135e8530cfe642a45b361f56790f6983de99e56344efd6eb68fe9341c817b1e6",
+    "Modules/Engine/MapsCore/Sources/MapCoverage.swift": "8b63bd3354e918d038467d95c6f626f6935346df75c96f0218c7a8f4e7648cd9",
+    "Modules/Engine/MapsCore/Sources/MapFrame.swift": "8a50f22a6ecb5a14d5e9eaad96c87cd0ca11d164e1df68e3c32fbb2442e4e529",
+    "Modules/Engine/MapsCore/Sources/MapTextureUpdate.swift": "1d3564bcb5216d69cb4d9f9ac3a698c3d0b1daf4d78ec1afdb2f4b80248b215f",
+    "Modules/Engine/RenderStyle/include/RenderStyle.h": "b57921c46fe2d36d0d776881a03f989f266f1534200488d85d6000c19c5949ce",
+    "Modules/Features/Maps/Composition/MapCanvas.swift": "76fcb80ad4bff7fb22dad685fc6c203a439b3d1b0bf6ddbd2f515edaab2be35a",
+    "Modules/Features/Maps/Sources/Map.metal": "61e85e053e807ce291d4d82344e59ad323466e48b47752dca3259bf9ef3ac89a",
+    "Modules/Features/Maps/Sources/MapMetalLayer.swift": "70223b756114944c719183afda024ccb04db2bade899662e0a7913dee751ef66",
+    "Modules/Features/Maps/Sources/MapMetalRenderer.swift": "1a0a8f0170c0fe4de820291700a8771991985a78503163a68b6a34888c2b6916",
+    "Modules/Shell/Tests/MapCoverageTests.swift": "ed84b6e15c1bd6e4588938df04c4abfea6fd7dac77466291bd9110842ce17137",
+    "Modules/Shell/Tests/MapTextureUpdateTests.swift": "70e78fb059c8201aa60c32a02e52e84fc2bbb783ffc8f0984757ba8be6b2b600"
+  },
+  "evidence": {
+    "gpu_pixel_combinations": {
+      "directions": 6,
+      "modes": [
+        "projection",
+        "slice"
+      ],
+      "textured": [
+        false,
+        true
+      ],
+      "total": 24,
+      "assertions": [
+        "unknown mask suppresses stale red, produces opaque neutral gray",
+        "known empty produces white",
+        "partial nonzero coverage retains red without extra background mixing",
+        "unknown and empty reject exact picking; partial known terrain remains pickable"
+      ]
+    },
+    "canvas": "Offscreen NSHostingView pixel assertions distinguish unknown gray from known empty white and clip stale color outside known coverage.",
+    "coverage_only_update": {
+      "sequence": [
+        0,
+        255,
+        0
+      ],
+      "changed_cells": 1,
+      "color_upload_bytes": 0,
+      "index_upload_bytes_per_change": 512,
+      "persistent_texture_allocations": 3,
+      "fresh_renderer_pixels_match": true,
+      "other_pixels_unchanged": true
+    },
+    "validation": "Short and long known masks throw before upload; oversized dimensions cannot overflow coverage construction.",
+    "regression_scope": [
+      "existing partial/scaled/offset raster uploads",
+      "atlas reorder, growth and retry",
+      "cancelled, stale and failed graphics preparation",
+      "marker/picking publication",
+      "unknown bands and plane steps",
+      "all-direction/mode raster assembly and derived-version invalidation"
+    ]
+  },
+  "implementation": {
+    "unknown_index": 32768,
+    "maximum_atlas_tiles": 16384,
+    "additional_gpu_textures": 0,
+    "additional_mask_cache": false,
+    "uniform_abi_bytes": 32,
+    "style_owner": "RenderStyle",
+    "internal_dependency_edges_added": [
+      "MapsCore -> RenderStyle",
+      "Shell -> RenderStyle"
+    ],
+    "known_mutation_invalidates_raster_versions_and_rebuilds_coverage": true
+  },
+  "resources": {
+    "preflight_free_kib": 205831408,
+    "preflight_build_kib": 12199020,
+    "post_test_free_bytes": 210534400000,
+    "post_test_build_kib": 12178284,
+    "xcode_jobs": 2,
+    "shared_runner_and_caches": true,
+    "other_builds_or_app_processes_at_preflight": false
+  },
+  "limits": [
+    "Orthographic display remainder is closed; historical 4943 World reading failures remain open.",
+    "Upload-byte counters are asserted requested sizes, not GPU timing or total energy measurements.",
+    "Nil known retains the existing all-known input contract. No live focus/mouse, visible windows, world A writes, mods, dependency downloads or Release run.",
+    "Test screenshots/readback are transient; no evidence archive or project copy was created.",
+    "Existing user WIP and deferred UX11/0572/broad layout tests are outside this block."
+  ]
+}

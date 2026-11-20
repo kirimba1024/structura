@@ -176,6 +176,9 @@ STRUCTURA_CONSTANT unsigned int RenderSurfaceUnshaded = 256u;
 STRUCTURA_CONSTANT unsigned int RenderSurfaceFadeFog = 512u;
 STRUCTURA_CONSTANT unsigned int RenderSurfaceNoOverlay = 1024u;
 STRUCTURA_CONSTANT float RenderLegacyOpacityLimit = 0.62f;
+STRUCTURA_CONSTANT unsigned int RenderMapUnknownIndex = 32768u;
+STRUCTURA_CONSTANT float RenderMapUnknownShade = 0.5f;
+STRUCTURA_CONSTANT float RenderMapEmptyShade = 1.0f;
 
 static inline unsigned int RenderSurfaceFlagsForTerrain(unsigned int mode) {
     switch (mode & 7u) {

@@ -262,6 +262,15 @@ final class MapTextureUpdateTests: XCTestCase {
             let invalid = MapFrame(origin: .init(x: 0, z: 0), width: width, pixels: Data(), loaded: 0, total: 0, pixelScale: scale)
             XCTAssertThrowsError(try state.update(invalid))
         }
+        for count in [255, 257] {
+            var invalid = frame(width: 16, height: 16)
+            invalid.known = Data(repeating: 255, count: count)
+            XCTAssertThrowsError(try state.update(invalid))
+            XCTAssertNil(state.renderID)
+        }
+        let huge = MapFrame(origin: .init(x: 0, z: 0), width: Int.max, pixels: Data(), loaded: 0, total: 0, known: Data([0]))
+        XCTAssertTrue(huge.coverage.isEmpty)
+        XCTAssertThrowsError(try state.update(huge))
         for (size, bytes, tile, offset) in [
             (SIMD2(Int.max, 2), 4, 16, SIMD2<Int>.zero),
             (SIMD2(1, 1), 4, 0, SIMD2<Int>.zero),
@@ -270,6 +279,41 @@ final class MapTextureUpdateTests: XCTestCase {
             let pixels = size == SIMD2(1, 1) ? Data(repeating: 0, count: bytes) : Data()
             XCTAssertThrowsError(
                 try MapRasterChanges.patches(pixels, previous: pixels, size: size, bytesPerPixel: bytes, tileSize: tile, tileOffset: offset, check: {}))
+        }
+    }
+
+    func testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload() throws {
+        var first = frame(width: 32, height: 16)
+        first.known = Data(repeating: 255, count: 512)
+        let geometry = try XCTUnwrap(first.geometry)
+        let product = try MapRasterAssembly.build(
+            [
+                (
+                    geometry,
+                    MapRasterProduct(
+                        raster: ProjectedMap(pixels: first.pixels, depths: Array(repeating: 0, count: 512), known: first.known), textures: first.textures)
+                )
+            ],
+            geometry: geometry, check: {})
+        first.rasterLayout = product.layout
+        let renderer = try MapMetalRenderer(device: XCTUnwrap(MTLCreateSystemDefaultDevice()))
+        let original = try renderer.snapshot(frame: first, region: first.region, width: 64, height: 32)
+        for known in [UInt8(0), 255, 0] {
+            var next = first
+            next.renderID = UUID()
+            next.known?[0] = known
+            XCTAssertNil(next.rasterLayout)
+            let actual = try renderer.snapshot(frame: next, region: next.region, width: 64, height: 32)
+            let fresh = try MapMetalRenderer(device: renderer.device).snapshot(frame: next, region: next.region, width: 64, height: 32)
+            XCTAssertEqual(actual.pixels, fresh.pixels)
+            XCTAssertEqual(renderer.lastUploadBytes, 512)
+            XCTAssertEqual(renderer.textureAllocations, 3)
+            for y in 0..<32 {
+                for x in 0..<64 where x >= 2 || y >= 2 {
+                    let i = (x + y * 64) * 4
+                    XCTAssertEqual(Array(actual.pixels[i..<i + 4]), Array(original.pixels[i..<i + 4]))
+                }
+            }
         }
     }
 
@@ -372,7 +416,7 @@ final class MapTextureUpdateTests: XCTestCase {
         cleared.pixels.replaceSubrange(0..<4, with: [0, 0, 0, 0])
         cleared.textures = MapTextureGrid(indices: [0] + Array(repeating: 1, count: 1023), tiles: [tile(80)])
         let empty = try renderer.snapshot(frame: cleared, region: cleared.region, width: 64, height: 64)
-        XCTAssertEqual(Array(empty.pixels[0..<4]), [0, 0, 0, 255])
+        XCTAssertEqual(Array(empty.pixels[0..<4]), [255, 255, 255, 255])
         for y in 0..<64 {
             for x in 0..<64 where x >= 2 || y >= 2 {
                 let i = (x + y * 64) * 4

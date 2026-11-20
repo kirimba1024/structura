@@ -1,8 +1,12 @@
+import AppKit
 import Assets
 import Document
+import Maps
 import MapsCore
 import Meshing
+import Metal
 import Streaming
+import SwiftUI
 import TestSupport
 import Voxel
 import WorldModel
@@ -12,6 +16,76 @@ import XCTest
 @testable import WorldModel
 
 final class MapCoverageTests: XCTestCase {
+    func testGPUSeparatesUnknownFromEmptyAndKeepsPartialKnownPixelsInEveryProjection() throws {
+        let renderer = try MapMetalRenderer(device: XCTUnwrap(MTLCreateSystemDefaultDevice()))
+        let redPixel: [UInt8] = [220, 30, 20, 255]
+        let red = Array(repeating: redPixel, count: 256).flatMap { $0 }
+        for projection in OrthographicProjection.allCases {
+            for mode in [MapMode.projection, .slice] {
+                let geometry = MapGeometry(bounds: .init(.zero, .init(x: 3, y: 3, z: 3)), projection: projection, mode: mode, plane: 0)
+                for textured in [false, true] {
+                    var pixels = Data(count: 16 * 4)
+                    pixels.replaceSubrange(0..<4, with: red.prefix(4))
+                    pixels.replaceSubrange(8..<12, with: red.prefix(4))
+                    let known = Data([0, 255, 127] + Array(repeating: 255, count: 13))
+                    let grid = MapTextureGrid(indices: [1, 0, 1] + Array(repeating: 0, count: 13), tiles: [RasterImage(width: 16, height: 16, pixels: red)])
+                    let frame = MapFrame(
+                        origin: .init(x: 0, z: 0), width: 4, pixels: pixels, loaded: 1, total: 2, geometry: geometry,
+                        depths: [0, -1, 0] + Array(repeating: -1, count: 13), textures: textured ? grid : nil, known: known)
+                    let image = try renderer.snapshot(frame: frame, region: frame.region, width: 32, height: 32)
+                    func pixel(_ x: Int) -> [UInt8] {
+                        let start = (x + 4 * image.width) * 4
+                        return Array(image.pixels[start..<(start + 4)])
+                    }
+                    let unknown = pixel(4)
+                    let empty = pixel(12)
+                    let partial = pixel(20)
+                    XCTAssertEqual(unknown[0], unknown[1])
+                    XCTAssertEqual(unknown[1], unknown[2])
+                    XCTAssertTrue((170...205).contains(unknown[0]))
+                    XCTAssertEqual(unknown[3], 255)
+                    XCTAssertEqual(empty, [255, 255, 255, 255])
+                    XCTAssertGreaterThan(partial[0], 200)
+                    XCTAssertLessThan(partial[1], 40)
+                    XCTAssertNil(frame.exactPosition(x: 0.125, z: 0.125))
+                    XCTAssertNil(frame.exactPosition(x: 0.375, z: 0.125))
+                    XCTAssertNotNil(frame.exactPosition(x: 0.625, z: 0.125))
+                }
+            }
+        }
+    }
+
+    @MainActor func testFallbackCanvasSeparatesUnknownFromEmptyAndRejectsStaleColor() async throws {
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics", "off", "--no-cache"]))
+        session.maps.shown = true
+        session.maps.radius = 0.5
+        session.maps.pinnedCenter = SIMD3(16, 0, 16)
+        session.maps.creatures = .off
+        session.maps.chunkGrid = false
+        let geometry = MapGeometry(bounds: .init(.zero, .init(x: 31, y: 0, z: 31)), projection: .top, mode: .surface, plane: 0)
+        let known = Data((0..<1024).map { UInt8($0 % 32 < 16 ? 0 : 255) })
+        let stale: [UInt8] = [220, 30, 20, 255]
+        let transparent: [UInt8] = [0, 0, 0, 0]
+        let pixels = Data((0..<1024).flatMap { $0 % 32 < 16 ? stale : transparent })
+        let frame = MapFrame(origin: .init(x: 0, z: 0), width: 32, pixels: pixels, loaded: 1, total: 2, geometry: geometry, known: known)
+        let image = try XCTUnwrap(PixelImage.rgba(pixels, width: 32, height: 32))
+        let host = NSHostingView(
+            rootView: MapCanvas(session: session, frame: frame, image: image, projection: .top, usesMetal: false).frame(width: 128, height: 128))
+        host.frame = CGRect(x: 0, y: 0, width: 128, height: 128)
+        await waitForLayout(host)
+        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        let unknown = try XCTUnwrap(bitmap.colorAt(x: bitmap.pixelsWide / 4, y: bitmap.pixelsHigh / 2)?.usingColorSpace(.sRGB))
+        let empty = try XCTUnwrap(bitmap.colorAt(x: bitmap.pixelsWide * 3 / 4, y: bitmap.pixelsHigh / 2)?.usingColorSpace(.sRGB))
+        XCTAssertEqual(unknown.redComponent, unknown.greenComponent, accuracy: 0.01)
+        XCTAssertEqual(unknown.greenComponent, unknown.blueComponent, accuracy: 0.01)
+        XCTAssertTrue((0.67...0.81).contains(unknown.redComponent))
+        XCTAssertGreaterThan(empty.redComponent, 0.98)
+        XCTAssertGreaterThan(empty.greenComponent, 0.98)
+        XCTAssertGreaterThan(empty.blueComponent, 0.98)
+        await session.shutdown()
+    }
+
     func testLocalSurfaceKeepsUnknownUpdatesAndOnlyClearsKnownEmptyColumns() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
