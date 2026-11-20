@@ -634,3 +634,4 @@
 | 0638 | [Особые корни Camel и Shulker-пассажира](0638-native-camel-and-passenger-shulker-roots.md) | принято для проверенного блока AN1; 48 уникальных Debug/ASan-сценариев без пропусков. |
 | 0639 | [Сохранённое падение по DeathTime](0639-native-saved-death-roots.md) | принято для проверенного блока AN1; 69 Debug/ASan-сценариев без пропусков. |
 | 0640 | [Имена и размеры особых моделей](0640-native-named-model-families.md) | принято для проверенного блока AN1; 64 Debug/ASan-сценария без пропусков. |
+| 0641 | [Нулевые samples в углах света](0641-native-zero-light-corners.md) | принято для проверенного блока света Erase; 48 Debug/ASan-сценариев без пропусков. |

@@ -28,8 +28,8 @@ RecencyOrder общий; политика active/inactive и pin остаётс�
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Вход: WorldStore доставляет колонки; TerrainCoordinator принимает спрос и правки.
-EntityColumnIndex хранит границы подготовленных сущностей только для retained-колонок;
-выбор не зависит от GPU residency, invalidate/retire удаляют старые границы.
+EntityColumnIndex хранит границы подготовленных сущностей только для retained-колонок; выбор не зависит от GPU residency, invalidate/retire удаляют старые границы.
+Terrain recipe 34 отделяет исправленные native zero-light corners от прежних packets в RAM/disk; payload и бюджеты прежние.
 DocumentContent собирает документ и общий store без показа; open читает метаданные через ограниченный pool.
 Из корня: `./dev map Streaming`; локальный Save и late results —
 `./dev test Streaming StreamingTests SaveResponsivenessTests MapCartographyTests MapReuseTests SaveTests SaveRetryTests`.

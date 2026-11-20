@@ -26,7 +26,7 @@ final class PreviewSurfaceLightTests: XCTestCase {
             for face in 0..<6 {
                 let diagonal = diagonal(point, face: face)
                 for channel in [UInt8(0xf0), 0x0f] {
-                    let before = MeshColumnsFixture.columns([point: stone], around: point) { $0 == diagonal ? 0 : channel }
+                    let before = MeshColumnsFixture.columns([point: stone], around: point) { $0 == diagonal ? (channel == 0xf0 ? 0x30 : 0x03) : channel }
                     let after = MeshColumnsFixture.replacingBlocks([point: stone, diagonal: log], in: before)
                     for erasing in [false, true] {
                         let final = erasing ? before : after
@@ -35,7 +35,7 @@ final class PreviewSurfaceLightTests: XCTestCase {
                         let quad = try faceQuad(packet, point: point, face: face)
                         let expected = (0..<4).map { corner -> UInt32 in
                             guard erasing, corner == darkCorners[face] else { return UInt32(channel) }
-                            return channel == 0xf0 ? 0xb0 : 0x0b
+                            return channel == 0xf0 ? 0xc0 : 0x0c
                         }
                         let ambient: [UInt32] = (0..<4).map { !erasing && $0 == darkCorners[face] ? 1 : 0 }
                         try verify(quad, point: point, face: face, expected: expected, ambient: ambient, materials: materials)
@@ -61,13 +61,13 @@ final class PreviewSurfaceLightTests: XCTestCase {
         let materials = try TestResources.java1211Materials()
         let point = BlockPosition(x: -1, y: 15, z: -1)
         let diagonal = diagonal(point, face: 3)
-        let before = MeshColumnsFixture.columns([point: stone], around: point) { $0 == diagonal ? 0 : 0xf0 }
+        let before = MeshColumnsFixture.columns([point: stone], around: point) { $0 == diagonal ? 0x30 : 0xf0 }
         let glass = BlockState(name: "minecraft:glass", properties: [:])
         let after = MeshColumnsFixture.replacingBlocks([point: stone, diagonal: glass], in: before)
         let packet = TerrainMesher.build(
             try XCTUnwrap(before[point.column]), neighbors: before, materials: materials, cells: [point], merge: false, surfaceContext: after)
         let quad = try faceQuad(packet, point: point, face: 3)
-        try verify(quad, point: point, face: 3, expected: [0xf0, 0xb0, 0xf0, 0xf0], ambient: [0, 0, 0, 0], materials: materials)
+        try verify(quad, point: point, face: 3, expected: [0xf0, 0xc0, 0xf0, 0xf0], ambient: [0, 0, 0, 0], materials: materials)
         XCTAssertEqual(quad.surface >> RenderAmbientShift & 255, 0)
     }
 

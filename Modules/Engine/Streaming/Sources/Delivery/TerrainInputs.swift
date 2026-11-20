@@ -13,7 +13,7 @@ package struct TerrainInputs: Sendable {
 
     package func key(world: Data, materials: Data) -> Data {
         var hash = SHA256()
-        hash.update(data: Data("Structura terrain recipe 33 physical light samples and native model lighting\0".utf8))
+        hash.update(data: Data("Structura terrain recipe 34 native zero-light corner fallback\0".utf8))
         hash.update(data: world)
         hash.update(data: materials)
         for point in [address] + address.neighbors {

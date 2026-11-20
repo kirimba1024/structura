@@ -1,8 +1,10 @@
+import Analysis
 import Assets
 import Document
 import Formats
 import Meshing
 import Metal
+import RenderStyle
 import Rendering
 import TestSupport
 import Voxel
@@ -11,6 +13,123 @@ import XCTest
 import simd
 
 @MainActor final class EraseIceLightingTests: XCTestCase {
+    func testNativeBrightCornerSurvivesErasePreviewApplyAndUndoRedoWithoutRelighting() async throws {
+        let materials = try TestResources.java1211Materials()
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let removed = BlockPosition(x: 15, y: 16, z: 8)
+        let icePoint = removed + SIMD3(0, -1, 0)
+        let originals = MeshColumnsFixture.columns(
+            [icePoint: BlockState(name: "minecraft:ice", properties: [:]), removed: BlockState(name: "minecraft:stone", properties: [:])], around: removed
+        ) { $0 == removed ? 0xf0 : 0 }
+        let rendered: Set<ColumnAddress> = [removed.column, removed.column.offset(1, 0)]
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/erase-zero-light-" + UUID().uuidString)) {
+            originals[$0].map { DocumentSource(column: $0, digest: Data([1])) }
+        }
+        let edit = RegionEdit(selection: BlockSelection(removed, removed), state: .air)
+        let prepared = try await document.prepareEdit([edit], label: "Erase", context: Set(originals.keys))
+        for (address, column) in originals { XCTAssertEqual(prepared.after[address]?.light, column.light) }
+        let groups = try EditPreview.groups([edit])
+        var geometry = try EditPreview.geometry(groups, before: prepared.before, after: prepared.after, materials: materials).destinationOnly()
+        geometry.remeshColumns = prepared.edit.remeshColumns
+        let beforePackets = try rendered.sorted().map {
+            TerrainMesher.build(try XCTUnwrap(originals[$0]), neighbors: originals, materials: materials, merge: false)
+        }
+        let afterPackets = try rendered.sorted().map {
+            TerrainMesher.build(try XCTUnwrap(prepared.after[$0]), neighbors: prepared.after, materials: materials, merge: false)
+        }
+        let position = RenderPackPosition(15, 15, 8)
+        func referencePackets(_ light: UInt32) -> [TerrainPacket] {
+            afterPackets.map { packet in
+                func corrected(_ quads: [TerrainQuad]) -> [TerrainQuad] {
+                    quads.map { quad in
+                        let top = packet.address == removed.column && quad.position == position && quad.surface >> 16 & 7 == 3
+                        return TerrainQuad(
+                            position: quad.position, surface: quad.surface, tint: quad.tint, shape: quad.shape, light: top ? light : quad.savedLight)
+                    }
+                }
+                return TerrainPacket(
+                    address: packet.address, opaque: corrected(packet.opaque), translucent: corrected(packet.translucent), minimumY: packet.minimumY,
+                    maximumY: packet.maximumY, sourceFingerprint: packet.sourceFingerprint, approximateStates: packet.approximateStates,
+                    overlays: corrected(packet.overlays), issues: packet.issues)
+            }
+        }
+        let top = try XCTUnwrap(afterPackets.flatMap(\.translucent).first { $0.position == position && $0.surface >> 16 & 7 == 3 })
+        XCTAssertEqual(top.savedLight, 0xf0f0_f0f0)
+        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+        let reference = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+        _ = await renderer.retain(rendered, revision: 1)
+        _ = await reference.retain(rendered, revision: 1)
+        _ = try await renderer.install(beforePackets, documentRevision: 0)
+        _ = try await reference.install(referencePackets(0x4040_4040), documentRevision: 1)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 96, height: 96, mipmapped: false)
+        descriptor.storageMode = .shared
+        descriptor.usage = [.renderTarget, .shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        var wrong: [[UInt8]] = []
+        for path in [false, true] { wrong.append(await pixels(reference, texture: texture, reference: path)) }
+        _ = try await reference.install(referencePackets(0xf0f0_f0f0), documentRevision: 2)
+        let ready = try await renderer.preparePreview(geometry)
+        let preview = try XCTUnwrap(ready)
+        var expected: [[UInt8]] = []
+        var original: [[UInt8]] = []
+        var shown: [[UInt8]] = []
+        for (index, path) in [false, true].enumerated() {
+            expected.append(await pixels(reference, texture: texture, reference: path))
+            original.append(await pixels(renderer, texture: texture, reference: path))
+            shown.append(await pixels(renderer, texture: texture, reference: path, preview: preview))
+            XCTAssertGreaterThan(difference(wrong[index], expected[index]), 8)
+            XCTAssertEqual(difference(shown[index], expected[index]), 0)
+        }
+        let applied = try await document.apply(prepared.edit, id: UUID())
+        let change = try XCTUnwrap(applied)
+        await renderer.invalidate(change.affected, documentRevision: change.revision)
+        await renderer.commitPreview(preview, revision: change.revision, addresses: change.affected)
+        var accepted: [[UInt8]] = []
+        var installed: [[UInt8]] = []
+        for (index, path) in [false, true].enumerated() {
+            accepted.append(await pixels(renderer, texture: texture, reference: path))
+            XCTAssertEqual(difference(accepted[index], expected[index]), 0)
+        }
+        _ = try await renderer.install(afterPackets, documentRevision: change.revision)
+        for (index, path) in [false, true].enumerated() {
+            installed.append(await pixels(renderer, texture: texture, reference: path))
+            XCTAssertEqual(difference(installed[index], expected[index]), 0)
+        }
+        for undo in [true, false] {
+            let travel = try await (undo ? document.undo(id: UUID()) : document.redo(id: UUID()))
+            var columns = originals
+            for address in rendered { columns[address] = try await document.column(address) }
+            for (address, column) in columns { XCTAssertEqual(column.light, originals[address]?.light) }
+            let packets = try rendered.sorted().map { TerrainMesher.build(try XCTUnwrap(columns[$0]), neighbors: columns, materials: materials, merge: false) }
+            await renderer.invalidate(travel.affected, documentRevision: travel.revision)
+            _ = try await renderer.install(packets, documentRevision: travel.revision)
+            for (index, path) in [false, true].enumerated() {
+                let actual = await pixels(renderer, texture: texture, reference: path)
+                XCTAssertEqual(difference(actual, undo ? original[index] : expected[index]), 0)
+            }
+        }
+        let history = await document.history()
+        XCTAssertEqual(history.entries.count, 1)
+        XCTAssertEqual(history.cursor, 1)
+        if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+            let frames = [wrong[0], expected[0], shown[0], accepted[0], installed[0]]
+            var rgba = [UInt8](repeating: 255, count: 96 * frames.count * 96 * 4)
+            for (column, frame) in frames.enumerated() {
+                for y in 0..<96 {
+                    let start = (y * 96 * frames.count + column * 96) * 4
+                    rgba.replaceSubrange(start..<start + 96 * 4, with: frame[(y * 96 * 4)..<((y + 1) * 96 * 4)])
+                }
+            }
+            for index in stride(from: 0, to: rgba.count, by: 4) { rgba.swapAt(index, index + 2) }
+            try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+            try ExportImages.png(rgba, width: 96 * frames.count, height: 96).write(
+                to: URL(fileURLWithPath: folder).appendingPathComponent("erase-zero-light.png"))
+        }
+        print("STRUCTURA_ERASE_ZERO_LIGHT=paths=2,pixel_comparisons=10,native_bright_top=true,light_arrays_unchanged=true")
+        await renderer.finish()
+        await reference.finish()
+    }
+
     func testExposedNativeIceKeepsItsSavedLightAcrossPreviewAcceptanceAndSectionAndChunkSeams() async throws {
         let materials = try TestResources.java1211Materials()
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())

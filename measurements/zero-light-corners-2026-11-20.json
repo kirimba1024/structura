@@ -1,0 +1,391 @@
+{
+  "status": "accepted",
+  "task": "Correct native fully-zero light corner fallback and outside sample after Erase",
+  "baseline": "1a5a94fbdc73ccbfd7c19e0d92c714d5bc877aba",
+  "input_sha256": {
+    "Modules/Engine/Meshing/Sources/TerrainLighting.swift": "b3b9f8f8002a59197382ec0efb688b6e3bc3fc1ffad450c11928baec94132dd8",
+    "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "1f4ba5b815ea579f834977c1c17df3d4fd533d9f566b8256edeaeb97e7f74eeb",
+    "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "c258763fb7e1b100c7a5f0d64ae7b3114cfe7a27aaaf99e3ae08a7b1c105c18a",
+    "Modules/Engine/Meshing/Sources/EditPreview.swift": "cf559fb32f4c5d96a6465bdc97332740194624115e957a44c8be77701d9bc692",
+    "Modules/Engine/Meshing/Sources/AmbientOcclusion.swift": "4359777c41d9084c255a1043137c03b4e9f859f11d8883ecc3403dbad6ebce9f",
+    "Modules/Engine/Meshing/Tests/ZeroLightCornerTests.swift": "cc08fd29e31c0574fe1e640a556822a904e3d97e9c0a023f61cbbafce4f7675d",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeZeroLightCorners1211.json": "40e9d8a63f636a91d4b6ed0dfa651bbf03ef058b5f438e6efa080f715e5046d2",
+    "Modules/Engine/Meshing/Tests/SavedLightingMeshTests.swift": "929f5dc92a6667a4a05b3b2e75bc6391f644c0b867ff565279cae4178915cbd0",
+    "Modules/Engine/Meshing/Tests/PartialFaceLightingTests.swift": "fd942b5d3ea1ab0adb816436653d54d7f44f32ef6c38c29b15bc76e34ef00d77",
+    "Modules/Engine/Meshing/Tests/PreviewSurfaceLightTests.swift": "feaa84facd0da770741045614d3e7e642186e6934f08b1c49c714478a4e4fc90",
+    "Modules/Engine/Meshing/Tests/PreviewSurfaceContextTests.swift": "f409690e0d76676d81aeff6187f190434c707e6e76f8780633be70e53d5fcf1b",
+    "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift": "d3a01b3acec2024a411de52a8c3ae55292fc60f6a630ca9d10104fcbacab4736",
+    "Modules/Engine/Streaming/Tests/TerrainRecipeLightingTests.swift": "61656c19da280f89900abdc66188a04ce443ae319acd140650ba5e48e1933509",
+    "Modules/Engine/Streaming/Tests/DocumentLightingCacheTests.swift": "981815a096aafa1e7621209014b45e3612403bdd11991ad9f757a930f476c964",
+    "Modules/Shell/Tests/EraseIceLightingTests.swift": "4995d402c9130f95eee31abc8420ab315a052d7f63a23b1998463f022cc44eb9",
+    "Modules/Shell/Tests/WorldLightingStabilityTests.swift": "5c233a3540df90c9d3cc5222a90068a8ebdc1323177e90f6ee9ee45f3f2a3d77",
+    "Modules/Shell/Tests/LightingRegressionTests.swift": "5a855fa96de70868bd1766c0f148152fed326c5fd882f6778a4cb3c165776d5d",
+    "Modules/Shell/Tests/SavedLightBoundaryTests.swift": "7b28256fb694ec7512360f724affdf470cccf2b220b6084e689ea1d97c0a46b2",
+    "tools/minecraft/ExtractModelLighting.java": "9bdff9d3e3fe2ff4e786111cc52c91dbc46bb13abf875685b37a2b660e39bbfa",
+    "tools/minecraft/ExtractBlockSupport.java": "48b78c54bd9209dc75acbaa0a72fe3fc9fa24333519cc2d1ef40443e6da7389a",
+    "tools/minecraft/extract-model-lighting.py": "d5ff4c1494bc58ec95abeae46ae9cd7ebf343ba3f5c09ccba6fdbd53a6c4f176",
+    "tools/minecraft/client_probe.py": "289da08d75e96804b81c0be1505e4715174394363a29aa13f016b09f94918327",
+    "Modules/Engine/Meshing/AGENTS.md": "c577f69ca50070664cf7d954be0d8cf3397e766c8a498cac51c10728e5a7a82b",
+    "Modules/Engine/Streaming/AGENTS.md": "7d24c5225afd86773b6d6798c69187be27fd22ab0f1500c5b2fefe08a552dea4",
+    "docs/product/editing.md": "d3e6f34ebe5629164ade3d5d0ea7bef6489683680fb34ab9d621488f05330b99",
+    "docs/ui/presentation.md": "fde0fc328d61f96d752303584f7fd4484f8d3ae028b8f670f1a9c71ee293a4d4"
+  },
+  "native_command": "python3 tools/minecraft/extract-model-lighting.py --corners --output /private/tmp/structura-zero-light-native-1",
+  "native_capture": {
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "source_sha256": {
+      "ExtractBlockSupport.java": "48b78c54bd9209dc75acbaa0a72fe3fc9fa24333519cc2d1ef40443e6da7389a",
+      "ExtractModelLighting.java": "9bdff9d3e3fe2ff4e786111cc52c91dbc46bb13abf875685b37a2b660e39bbfa"
+    },
+    "processes": [
+      {
+        "command": [
+          "/usr/bin/javac",
+          "-J-Xmx256m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-d",
+          "/private/tmp/native-model-light-0imryvlt",
+          "<PROJECT>/tools/minecraft/ExtractBlockSupport.java",
+          "<PROJECT>/tools/minecraft/ExtractModelLighting.java"
+        ],
+        "pid": 59529,
+        "exit_code": 0,
+        "log": "/private/tmp/structura-zero-light-native-1/compile.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "log_bytes": 0
+      },
+      {
+        "command": [
+          "/usr/bin/java",
+          "-Xmx256m",
+          "-XX:ActiveProcessorCount=2",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "/private/tmp/native-model-light-0imryvlt:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "dev.structura.tools.ExtractModelLighting",
+          "corners"
+        ],
+        "pid": 59532,
+        "exit_code": 0,
+        "log": "/private/tmp/structura-zero-light-native-1/capture.log",
+        "log_sha256": "52dc35f457a9ec33bb2e6233c2d6e823fbd2e046d963a4e30f38f8411f42d1d8",
+        "log_bytes": 11060
+      }
+    ],
+    "fixture_sha256": "40e9d8a63f636a91d4b6ed0dfa651bbf03ef058b5f438e6efa080f715e5046d2"
+  },
+  "native_result": {
+    "fixture_sha256": "40e9d8a63f636a91d4b6ed0dfa651bbf03ef058b5f438e6efa080f715e5046d2",
+    "fixture_bytes": 10579,
+    "cases": 84,
+    "blocks": [
+      "ice",
+      "stone"
+    ],
+    "faces": 6,
+    "light_channels": 2,
+    "former_math_mismatches": 48,
+    "neighborhood": "air; fully covered light, seven combinations of center/outside/side values",
+    "native_scale": "0..240 rounded to existing 0..15"
+  },
+  "scope": {
+    "shared_world_preview_isolate_math": true,
+    "source_light_arrays_and_nbt_unchanged": true,
+    "terrain_recipe": 34,
+    "new_frame_work_or_shader_changes": false,
+    "remaining": "Original camera-dependent black ice in world A not reproduced; general native AO for arbitrary occluding neighbors and VISUAL14 remain open."
+  },
+  "foreign_work_preserved": {
+    "files_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b9b8c60df011301ba71e0fa0665bc43ee752ce5d63cfac687697b5038d9edb35",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+      "docs/product/editing.md": "fc6a81872ede1b9f99a648a017d996b2c9cebc897e663761554dc6e568f707aa",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "370bd19e234690f6461e0ee2da92d6d348f2b47eaedc4a3931f72f9622669880"
+    },
+    "original_plan_hunks_sha256": "e1c00d11d4f36bbefb50fb1728563a8a87c8c3045f14244d31aa54d24291df59",
+    "original_decision_hunks_sha256": "ea7893a18f5d11796cd9bb09053659ae45c02c6e78e785e2c07d8d4a8295d4d8",
+    "files_and_normalized_shared_hunks_verified": true
+  },
+  "own_hunks_in_foreign_files": {
+    "docs/product/editing.md": "При сглаживании полностью нулевой известный соседний sample использует основной\nsample грани по native-правилу; неизвестный sample не становится нулём.\nГрань не заимствует яркость из своей занятой клетки вместо внешней точки света.\n"
+  },
+  "deferred_animation_work": {
+    "reason": "Prioritize visible editor failures after user asked about usefulness; no production sleeping-pose edits were applied.",
+    "files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "native_fixture": "/private/tmp/structura-sleeping-roots-native-1/NativeSleepingRoots.json",
+    "native_fixture_sha256": "341da88e91df3ba953a8c3ffed873c1b5dc4950979ce058508c47335f0af9587",
+    "duplicate_fixture_removed_from_modules": true
+  },
+  "verification_command": "test --asan ZeroLightCornerTests SavedLightingMeshTests PartialFaceLightingTests PreviewSurfaceLightTests PreviewSurfaceContextTests TerrainRecipeLightingTests DocumentLightingCacheTests EraseIceLightingTests WorldLightingStabilityTests LightingRegressionTests SavedLightBoundaryTests",
+  "resource_preflight": {
+    "free_kib": 142400000,
+    "build_kib": 12383212,
+    "active_user_builds_detected": false
+  },
+  "verification": {
+    "status": "passed",
+    "run": {
+      "owner": "Structura dev runner",
+      "command": "test --asan ZeroLightCornerTests SavedLightingMeshTests PartialFaceLightingTests PreviewSurfaceLightTests PreviewSurfaceContextTests TerrainRecipeLightingTests DocumentLightingCacheTests EraseIceLightingTests WorldLightingStabilityTests LightingRegressionTests SavedLightBoundaryTests",
+      "status": "passed",
+      "pid": 60162,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.PartialFaceLightingTests|MeshingTests\\.PreviewSurfaceContextTests|MeshingTests\\.PreviewSurfaceLightTests|MeshingTests\\.SavedLightingMeshTests|MeshingTests\\.ZeroLightCornerTests|StreamingTests\\.DocumentLightingCacheTests|StreamingTests\\.TerrainRecipeLightingTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261120T182336.324675Z-64ab78/package-tests.log",
+          "storage": {
+            "free_bytes": 145893851136,
+            "build_bytes": 12680683520,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 60170,
+          "seconds": 58.518,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 27,
+            "passedTests": 27,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log_sha256": "676b5b167562140fff00b8cb8ca7bbda289d227bb92a8b62c984d1ceb461ee50",
+          "log_bytes": 19742
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261120T182336.324675Z-64ab78/debug-asan.xcresult",
+            "-only-testing:StructuraTests/EraseIceLightingTests",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/SavedLightBoundaryTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261120T182336.324675Z-64ab78/tests.log",
+          "storage": {
+            "free_bytes": 145867587584,
+            "build_bytes": 12681314304,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 60414,
+          "seconds": 34.997,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261120T182336.324675Z-64ab78/debug-asan.xcresult",
+          "log_sha256": "2d006225c0938c551f7872966bf0d3e3c0a08b9ab42649bba200482555a10e8f",
+          "log_bytes": 2310
+        }
+      ],
+      "started_utc": "20261120T182336.324675Z",
+      "source_sha256": "7cef0bc2c49439bf66288c4326bca9d370116d1364e2c0620f77227d81544be4",
+      "directory": "<PROJECT>/build/dev/runs/20261120T182336.324675Z-64ab78",
+      "head": "1a5a94fbdc73ccbfd7c19e0d92c714d5bc877aba",
+      "git_status": " M Modules/Engine/Meshing/AGENTS.md\n M Modules/Engine/Meshing/Sources/TerrainLighting.swift\n M Modules/Engine/Meshing/Tests/PreviewSurfaceLightTests.swift\n M Modules/Engine/Streaming/AGENTS.md\n M Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift\n M Modules/Engine/Streaming/Tests/TerrainRecipeLightingTests.swift\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/PlacementSettings.swift\n M Modules/Features/Editing/Composition/TerrainBrushPanel.swift\n M Modules/Features/Editing/Sources/EditingPreview.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Shell/Tests/EraseIceLightingTests.swift\n M docs/decisions/README.md\n M docs/plan.md\n M docs/product/editing.md\n M docs/research/2026-11-11-editor-simplification.md\n M docs/ui/editing.md\n M docs/ui/presentation.md\n M tools/minecraft/ExtractModelLighting.java\n M tools/minecraft/extract-idle-families.py\n M tools/minecraft/extract-model-lighting.py\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeZeroLightCorners1211.json\n?? Modules/Engine/Meshing/Tests/ZeroLightCornerTests.swift\n?? docs/decisions/0572-stable-tool-controls-and-current-hints.md\n?? docs/decisions/0641-native-zero-light-corners.md\n?? measurements/automatic-connections-input-2026-11-10.patch\n?? measurements/berry-paint-soil-2026-11-10.patch\n?? measurements/berry-soil-native-probe-2026-11-10.patch\n?? measurements/catalog-preview-2026-11-10.patch\n?? measurements/clipboard-preflight-2026-11-10.patch\n?? measurements/crop-paint-support-2026-11-10.patch\n?? measurements/dimension-fluid-semantics-2026-11-09.patch\n?? measurements/document-column-state-2026-11-09.patch\n?? measurements/document-shutdown-2026-11-10.patch\n?? measurements/entity-patch-columns-2026-11-10.patch\n?? measurements/entity-patch-scope-2026-11-10.patch\n?? measurements/file-bookmarks-2026-11-09.patch\n?? measurements/fluid-levels-2026-11-09.patch\n?? measurements/fluid-semantics-2026-11-09.patch\n?? measurements/fox-sleeping-idle-2026-11-10.patch\n?? measurements/ground-plant-soil-2026-11-10.patch\n?? measurements/individual-catalog-2026-11-10.patch\n?? measurements/isolate-capture-freshness-2026-11-10.patch\n?? measurements/isolate-entity-growth-2026-11-10.patch\n?? measurements/layout-ready-callback-2026-11-10.patch\n?? measurements/map-coloring-2026-11-10.patch\n?? measurements/map-raster-owner-2026-11-10.patch\n?? measurements/material-cache-2026-11-10.patch\n?? measurements/material-catalog-2026-11-10.patch\n?? measurements/material-replacement-input-2026-11-09.patch\n?? measurements/native-help-2026-11-09.patch\n?? measurements/native-pane-2026-11-10.patch\n?? measurements/native-toolbar-2026-11-10.patch\n?? measurements/nether-wart-soil-2026-11-10.patch\n?? measurements/plant-support-removal-2026-11-10.patch\n?? measurements/plant-support-semantics-2026-11-10.patch\n?? measurements/projection-refresh-2026-11-10.patch\n?? measurements/r1-apply-2026-11-08.patch\n?? measurements/readability-2026-11-11.patch\n?? measurements/readability-continuation-2026-11-11.patch\n?? measurements/reference-warning-2026-11-09.patch\n?? measurements/region-edit-input-2026-11-10.patch\n?? measurements/reliability-semantics-map-2026-11-10.patch\n?? measurements/scene-guide-stages-2026-11-10.patch\n?? measurements/special-plant-soil-2026-11-10.patch\n?? measurements/stroke-geometry-stage-2026-11-10.patch\n?? measurements/trait-catalog-2026-11-10.patch\n?? measurements/zero-light-corners-2026-11-20.json\n?? tools/minecraft/ExtractSleepingRoots.java\n",
+      "sources_unchanged": true,
+      "seconds": 94.002,
+      "exit_code": 0
+    },
+    "unique_asan_tests": 48,
+    "package_tests": 27,
+    "app_tests": 21,
+    "skipped_tests": 0,
+    "all_sources_retested_on_one_final_snapshot": true,
+    "no_outstanding_failures": true
+  },
+  "visual_qa": {
+    "status": "reviewed",
+    "scene": "Synthetic Erase above one native ice cube at a section/chunk seam; saved outside sky 15 and known-zero corner neighbors",
+    "frames": [
+      "Old calculation",
+      "Native result",
+      "Preview",
+      "Apply",
+      "Installed terrain"
+    ],
+    "differences_from_native_above_rgb_threshold_8": {
+      "Old calculation": 576,
+      "Native result": 0,
+      "Preview": 0,
+      "Apply": 0,
+      "Installed terrain": 0
+    },
+    "minimum_foreground_margin_pixels": 24,
+    "artifacts_sha256": {
+      "erase-zero-light.png": "2ece1db182342c860eb3868fa1936b1fc0da8f8e988c2196ebf3ad7ff314f4c9",
+      "erase-zero-light-review.png": "0c181d6d53ff729b096645663ce1d35786a479506d17ab485f027230ba1298c4"
+    },
+    "gallery_dimensions": [
+      480,
+      96
+    ],
+    "review_dimensions": [
+      960,
+      216
+    ],
+    "findings": "Native light visibly restores the ice texture; Preview, Apply and installed terrain match; no clipping. Original world A camera-dependent bands remain unverified."
+  },
+  "attempts": [
+    {
+      "run": {
+        "owner": "Structura dev runner",
+        "command": "test --asan ZeroLightCornerTests SavedLightingMeshTests PartialFaceLightingTests PreviewSurfaceLightTests PreviewSurfaceContextTests TerrainRecipeLightingTests DocumentLightingCacheTests EraseIceLightingTests WorldLightingStabilityTests LightingRegressionTests SavedLightBoundaryTests",
+        "status": "failed",
+        "pid": 59854,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug-asan",
+              "--configuration",
+              "debug",
+              "--filter",
+              "MeshingTests\\.PartialFaceLightingTests|MeshingTests\\.PreviewSurfaceContextTests|MeshingTests\\.PreviewSurfaceLightTests|MeshingTests\\.SavedLightingMeshTests|MeshingTests\\.ZeroLightCornerTests|StreamingTests\\.DocumentLightingCacheTests|StreamingTests\\.TerrainRecipeLightingTests",
+              "--sanitize",
+              "address"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261120T182245.166498Z-590737/package-tests.log",
+            "storage": {
+              "free_bytes": 145891545088,
+              "build_bytes": 12679335936,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 59862,
+            "seconds": 12.946,
+            "exit_code": 1,
+            "summary_error": "Swift XCTest summary is missing.",
+            "log_sha256": "e45cd84b9ef8ac7c3510640fa2739faf71c55ab96e07a165be481110cc5058f1",
+            "log_bytes": 20118
+          }
+        ],
+        "started_utc": "20261120T182245.166498Z",
+        "source_sha256": "dd0cafa492730feb2cf2ddfaffd9674a5946884122e2db49d8f1c435b0cdac59",
+        "directory": "<PROJECT>/build/dev/runs/20261120T182245.166498Z-590737",
+        "head": "1a5a94fbdc73ccbfd7c19e0d92c714d5bc877aba",
+        "git_status": " M Modules/Engine/Meshing/AGENTS.md\n M Modules/Engine/Meshing/Sources/TerrainLighting.swift\n M Modules/Engine/Meshing/Tests/PreviewSurfaceLightTests.swift\n M Modules/Engine/Streaming/AGENTS.md\n M Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift\n M Modules/Engine/Streaming/Tests/TerrainRecipeLightingTests.swift\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/PlacementSettings.swift\n M Modules/Features/Editing/Composition/TerrainBrushPanel.swift\n M Modules/Features/Editing/Sources/EditingPreview.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Shell/Tests/EraseIceLightingTests.swift\n M docs/decisions/README.md\n M docs/plan.md\n M docs/product/editing.md\n M docs/research/2026-11-11-editor-simplification.md\n M docs/ui/editing.md\n M docs/ui/presentation.md\n M tools/minecraft/ExtractModelLighting.java\n M tools/minecraft/extract-idle-families.py\n M tools/minecraft/extract-model-lighting.py\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeZeroLightCorners1211.json\n?? Modules/Engine/Meshing/Tests/ZeroLightCornerTests.swift\n?? docs/decisions/0572-stable-tool-controls-and-current-hints.md\n?? docs/decisions/0641-native-zero-light-corners.md\n?? measurements/automatic-connections-input-2026-11-10.patch\n?? measurements/berry-paint-soil-2026-11-10.patch\n?? measurements/berry-soil-native-probe-2026-11-10.patch\n?? measurements/catalog-preview-2026-11-10.patch\n?? measurements/clipboard-preflight-2026-11-10.patch\n?? measurements/crop-paint-support-2026-11-10.patch\n?? measurements/dimension-fluid-semantics-2026-11-09.patch\n?? measurements/document-column-state-2026-11-09.patch\n?? measurements/document-shutdown-2026-11-10.patch\n?? measurements/entity-patch-columns-2026-11-10.patch\n?? measurements/entity-patch-scope-2026-11-10.patch\n?? measurements/file-bookmarks-2026-11-09.patch\n?? measurements/fluid-levels-2026-11-09.patch\n?? measurements/fluid-semantics-2026-11-09.patch\n?? measurements/fox-sleeping-idle-2026-11-10.patch\n?? measurements/ground-plant-soil-2026-11-10.patch\n?? measurements/individual-catalog-2026-11-10.patch\n?? measurements/isolate-capture-freshness-2026-11-10.patch\n?? measurements/isolate-entity-growth-2026-11-10.patch\n?? measurements/layout-ready-callback-2026-11-10.patch\n?? measurements/map-coloring-2026-11-10.patch\n?? measurements/map-raster-owner-2026-11-10.patch\n?? measurements/material-cache-2026-11-10.patch\n?? measurements/material-catalog-2026-11-10.patch\n?? measurements/material-replacement-input-2026-11-09.patch\n?? measurements/native-help-2026-11-09.patch\n?? measurements/native-pane-2026-11-10.patch\n?? measurements/native-toolbar-2026-11-10.patch\n?? measurements/nether-wart-soil-2026-11-10.patch\n?? measurements/plant-support-removal-2026-11-10.patch\n?? measurements/plant-support-semantics-2026-11-10.patch\n?? measurements/projection-refresh-2026-11-10.patch\n?? measurements/r1-apply-2026-11-08.patch\n?? measurements/readability-2026-11-11.patch\n?? measurements/readability-continuation-2026-11-11.patch\n?? measurements/reference-warning-2026-11-09.patch\n?? measurements/region-edit-input-2026-11-10.patch\n?? measurements/reliability-semantics-map-2026-11-10.patch\n?? measurements/scene-guide-stages-2026-11-10.patch\n?? measurements/special-plant-soil-2026-11-10.patch\n?? measurements/stroke-geometry-stage-2026-11-10.patch\n?? measurements/trait-catalog-2026-11-10.patch\n?? measurements/zero-light-corners-2026-11-20.json\n?? tools/minecraft/ExtractSleepingRoots.java\n",
+        "sources_unchanged": true,
+        "seconds": 13.24,
+        "exit_code": 1
+      },
+      "input_sha256": {
+        "Modules/Engine/Meshing/Sources/TerrainLighting.swift": "b3b9f8f8002a59197382ec0efb688b6e3bc3fc1ffad450c11928baec94132dd8",
+        "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "1f4ba5b815ea579f834977c1c17df3d4fd533d9f566b8256edeaeb97e7f74eeb",
+        "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "c258763fb7e1b100c7a5f0d64ae7b3114cfe7a27aaaf99e3ae08a7b1c105c18a",
+        "Modules/Engine/Meshing/Sources/EditPreview.swift": "cf559fb32f4c5d96a6465bdc97332740194624115e957a44c8be77701d9bc692",
+        "Modules/Engine/Meshing/Sources/AmbientOcclusion.swift": "4359777c41d9084c255a1043137c03b4e9f859f11d8883ecc3403dbad6ebce9f",
+        "Modules/Engine/Meshing/Tests/ZeroLightCornerTests.swift": "d54c52bcb71aaa169ff3972c2e35fe7aa5609d8d50148a99115f21fa293d302b",
+        "Modules/Engine/Meshing/Tests/Fixtures/NativeZeroLightCorners1211.json": "40e9d8a63f636a91d4b6ed0dfa651bbf03ef058b5f438e6efa080f715e5046d2",
+        "Modules/Engine/Meshing/Tests/SavedLightingMeshTests.swift": "929f5dc92a6667a4a05b3b2e75bc6391f644c0b867ff565279cae4178915cbd0",
+        "Modules/Engine/Meshing/Tests/PartialFaceLightingTests.swift": "fd942b5d3ea1ab0adb816436653d54d7f44f32ef6c38c29b15bc76e34ef00d77",
+        "Modules/Engine/Meshing/Tests/PreviewSurfaceLightTests.swift": "feaa84facd0da770741045614d3e7e642186e6934f08b1c49c714478a4e4fc90",
+        "Modules/Engine/Meshing/Tests/PreviewSurfaceContextTests.swift": "f409690e0d76676d81aeff6187f190434c707e6e76f8780633be70e53d5fcf1b",
+        "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift": "d3a01b3acec2024a411de52a8c3ae55292fc60f6a630ca9d10104fcbacab4736",
+        "Modules/Engine/Streaming/Tests/TerrainRecipeLightingTests.swift": "61656c19da280f89900abdc66188a04ce443ae319acd140650ba5e48e1933509",
+        "Modules/Engine/Streaming/Tests/DocumentLightingCacheTests.swift": "981815a096aafa1e7621209014b45e3612403bdd11991ad9f757a930f476c964",
+        "Modules/Shell/Tests/EraseIceLightingTests.swift": "4995d402c9130f95eee31abc8420ab315a052d7f63a23b1998463f022cc44eb9",
+        "Modules/Shell/Tests/WorldLightingStabilityTests.swift": "5c233a3540df90c9d3cc5222a90068a8ebdc1323177e90f6ee9ee45f3f2a3d77",
+        "Modules/Shell/Tests/LightingRegressionTests.swift": "5a855fa96de70868bd1766c0f148152fed326c5fd882f6778a4cb3c165776d5d",
+        "Modules/Shell/Tests/SavedLightBoundaryTests.swift": "7b28256fb694ec7512360f724affdf470cccf2b220b6084e689ea1d97c0a46b2",
+        "tools/minecraft/ExtractModelLighting.java": "9bdff9d3e3fe2ff4e786111cc52c91dbc46bb13abf875685b37a2b660e39bbfa",
+        "tools/minecraft/ExtractBlockSupport.java": "48b78c54bd9209dc75acbaa0a72fe3fc9fa24333519cc2d1ef40443e6da7389a",
+        "tools/minecraft/extract-model-lighting.py": "d5ff4c1494bc58ec95abeae46ae9cd7ebf343ba3f5c09ccba6fdbd53a6c4f176",
+        "tools/minecraft/client_probe.py": "289da08d75e96804b81c0be1505e4715174394363a29aa13f016b09f94918327",
+        "Modules/Engine/Meshing/AGENTS.md": "c577f69ca50070664cf7d954be0d8cf3397e766c8a498cac51c10728e5a7a82b",
+        "Modules/Engine/Streaming/AGENTS.md": "7d24c5225afd86773b6d6798c69187be27fd22ab0f1500c5b2fefe08a552dea4",
+        "docs/product/editing.md": "d3e6f34ebe5629164ade3d5d0ea7bef6489683680fb34ab9d621488f05330b99",
+        "docs/ui/presentation.md": "fde0fc328d61f96d752303584f7fd4484f8d3ae028b8f670f1a9c71ee293a4d4"
+      },
+      "reason": "New ZeroLightCornerTests had an unnecessary try around nonthrowing rethrows call; compiler rejected the test before execution. Production code and native capture unchanged."
+    }
+  ],
+  "repeat_reason": "Removed unnecessary try in new test and repeat the same complete selected set.",
+  "gpu_result": {
+    "scene": "Erase above native ice at chunk/section seam",
+    "terrain_paths": 2,
+    "pixel_comparisons": 10,
+    "preview_apply_installed_undo_redo": "passed",
+    "light_arrays_unchanged": true,
+    "history_entries": 1,
+    "new_shaders_or_frame_allocations": false,
+    "release": "not required: same mesh/ABI/frame work; no performance claim"
+  },
+  "cleanup": {
+    "owned_temporary_directories": [
+      "/private/tmp/structura-zero-light-native-1",
+      "/private/tmp/structura-zero-light-qa",
+      "/private/tmp/structura-erase-light-inspect"
+    ],
+    "files": 8,
+    "removed_bytes": 116117,
+    "unique_native_provenance_and_raster_hashes_retained": true,
+    "shared_build_cache_preserved": true,
+    "deferred_sleeping_capture_preserved": true
+  },
+  "shared_document_hunk_normalization": {
+    "docs/plan.md": "Restore the UX11 acceptance line from baseline 1a5a94fb before applying the existing normalized foreign-plan check.",
+    "docs/product/editing.md": "Remove only own_hunks_in_foreign_files content before comparing the original foreign file hash.",
+    "docs/decisions/README.md": "Exclude accepted own rows 0626 through 0641 inclusive."
+  }
+}

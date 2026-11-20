@@ -74,6 +74,7 @@ LIVE10-01: main menu и нативное меню Select сохраняют по
 - Erase/свет: сохранённые samples намеренно не распространяются заново по [0404](../decisions/0404-saved-light-and-complete-move-preview.md).
   Чёрный участок на льду требует отдельного случая с соседними samples и AO;
   отсутствие relight не доказывает корректность сэмплирования. Пока открыто.
+  [0641](../decisions/0641-native-zero-light-corners.md) исправил усреднение известных нулевых углов и выбор внешнего sample: 84 native-случая и 48 ASan-сценариев, сквозной Erase/Apply/Undo. Исходный чёрный лёд мира A этим не воспроизведён.
 - FPS на M4 Pro, Release, viewport 2318×1688: три пользовательских снимка дают
   Interactive 104/95/118, последний Flight 59 при цели 120; Idle 30 намеренен.
   Flight P95 кадра 25 ms, input-to-present P95 около 54 ms. Два сохранённых

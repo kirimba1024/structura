@@ -17,6 +17,55 @@ public final class ExtractModelLighting {
         throw new IllegalArgumentException(name + "[" + properties + "]");
     }
 
+    private static String corners(String name, String face, int center, int outside, int sides) throws Exception {
+        Object modelState = block(name, ""), air = block("minecraft:air", "");
+        Object normal = Arrays.stream(direction.getEnumConstants()).filter(value -> value.toString().equals(face)).findFirst().orElseThrow();
+        int nx = (Integer)direction.getMethod("j").invoke(normal), ny = (Integer)direction.getMethod("k").invoke(normal), nz = (Integer)direction.getMethod("l").invoke(normal);
+        Object zero = position.getConstructor(int.class, int.class, int.class).newInstance(0, 0, 0);
+        Object world = Proxy.newProxyInstance(view.getClassLoader(), new Class<?>[]{view}, (proxy, method, arguments) -> {
+            if (method.getDeclaringClass() == Object.class) return switch (method.getName()) {
+                case "toString" -> "Native zero-light corners";
+                case "hashCode" -> System.identityHashCode(proxy);
+                case "equals" -> proxy == arguments[0];
+                default -> throw new UnsupportedOperationException(method.toString());
+            };
+            if (method.getReturnType() == state) {
+                Object point = arguments[0];
+                return (int)x.invoke(point) == 0 && (int)y.invoke(point) == 0 && (int)z.invoke(point) == 0 ? modelState : air;
+            }
+            if (method.getReturnType() == float.class && arguments[0].getClass() == direction) return 1f;
+            Object point = arguments.length == 2 && arguments[0].getClass().getName().equals("ddf") ? arguments[1] : arguments[0];
+            int px = (Integer)x.invoke(point), py = (Integer)y.invoke(point), pz = (Integer)z.invoke(point);
+            int light = px == 0 && py == 0 && pz == 0 ? center : px == nx && py == ny && pz == nz ? outside : sides;
+            if (method.getReturnType() == int.class && arguments.length == 2 && arguments[0].getClass().getName().equals("ddf"))
+                return ((Enum<?>)arguments[0]).ordinal() == 0 ? light >> 4 : light & 15;
+            if (method.getName().equals("b") && arguments.length == 2 && position.isInstance(arguments[0]) && arguments[1] instanceof Integer)
+                return (light >> 4) << 20 | (light & 15) << 4;
+            throw new UnsupportedOperationException("Unexpected native corner read: " + method);
+        });
+        int axis = nx != 0 ? 0 : ny != 0 ? 1 : 2, first = axis == 0 ? 1 : 0, second = axis == 2 ? 1 : 2;
+        int[] vertices = new int[32];
+        for (int corner = 0; corner < 4; corner++) {
+            float[] point = new float[3]; point[axis] = nx + ny + nz > 0 ? 1 : 0;
+            point[first] = corner == 1 || corner == 2 ? 1 : 0; point[second] = corner >= 2 ? 1 : 0;
+            for (int coordinate = 0; coordinate < 3; coordinate++) vertices[corner * 8 + coordinate] = Float.floatToRawIntBits(point[coordinate]);
+        }
+        Class<?> renderer = Class.forName("gfv"), calculator = Class.forName("gfv$b");
+        Object instance = renderer.getConstructor(Class.forName("fhq")).newInstance(new Object[]{null});
+        float[] dimensions = new float[12]; BitSet flags = new BitSet(3);
+        Method measure = renderer.getDeclaredMethod("a", view, state, position, int[].class, direction, float[].class, BitSet.class); measure.setAccessible(true);
+        measure.invoke(instance, world, modelState, zero, vertices, normal, dimensions, flags);
+        if (!flags.get(0)) throw new IllegalStateException("Native cube boundary missing");
+        Constructor<?> constructor = calculator.getDeclaredConstructor(); constructor.setAccessible(true); Object ambient = constructor.newInstance();
+        Method calculate = calculator.getDeclaredMethod("a", view, state, position, direction, float[].class, BitSet.class, boolean.class); calculate.setAccessible(true);
+        calculate.invoke(ambient, world, modelState, zero, normal, dimensions, flags, true);
+        Field samples = calculator.getDeclaredField("b"); samples.setAccessible(true);
+        int[] light = (int[])samples.get(ambient); StringJoiner sky = new StringJoiner(",", "[", "]"), emitted = new StringJoiner(",", "[", "]");
+        for (int sample : light) { sky.add(Integer.toString(sample >> 16 & 255)); emitted.add(Integer.toString(sample & 255)); }
+        return "{\"block\":" + ExtractBlockSupport.quote(name) + ",\"face\":" + ExtractBlockSupport.quote(face)
+            + ",\"center\":" + center + ",\"outside\":" + outside + ",\"sides\":" + sides + ",\"sky_240\":" + sky + ",\"block_240\":" + emitted + "}";
+    }
+
     private static String capture(String name, String properties, boolean upper, String gradient, boolean sky) throws Exception {
         Object modelState = block(name, properties);
         Object air = block("minecraft:air", "");
@@ -89,9 +138,15 @@ public final class ExtractModelLighting {
             BLOCKS.put(value.toString().replace("Block{", "").replace("}", ""), value);
         }
         StringJoiner rows = new StringJoiner(",", "[", "]");
-        for (boolean upper : new boolean[] {false, true}) for (boolean sky : new boolean[] {false, true}) {
-            for (String gradient : List.of("z", "y", "constant")) {
-                rows.add(capture("minecraft:stone_slab", "type=" + (upper ? "top" : "bottom") + ",waterlogged=false", upper, gradient, sky));
+        if (args.length == 1 && args[0].equals("corners")) {
+            for (String name : List.of("minecraft:ice", "minecraft:stone")) for (String face : List.of("west", "east", "down", "up", "north", "south"))
+                for (int[] lights : new int[][]{{0, 240, 0}, {0, 15, 0}, {0, 165, 0}, {240, 0, 0}, {0, 240, 15}, {0, 0, 240}, {0, 0, 0}})
+                    rows.add(corners(name, face, lights[0], lights[1], lights[2]));
+        } else {
+            for (boolean upper : new boolean[] {false, true}) for (boolean sky : new boolean[] {false, true}) {
+                for (String gradient : List.of("z", "y", "constant")) {
+                    rows.add(capture("minecraft:stone_slab", "type=" + (upper ? "top" : "bottom") + ",waterlogged=false", upper, gradient, sky));
+                }
             }
         }
         Class.forName("akt").getMethod("a", String.class).invoke(null, "MODEL_LIGHTING={\"minecraft\":\"1.21.1\",\"rows\":" + rows + "}");

@@ -127,7 +127,7 @@ final class TerrainRecipeLightingTests: XCTestCase {
 
     private func oldKey(_ inputs: TerrainInputs, world: Data, materials: Data) -> Data {
         var hash = SHA256()
-        hash.update(data: Data("Structura terrain recipe 32 native fluid solidity and final surface lighting\0".utf8))
+        hash.update(data: Data("Structura terrain recipe 33 physical light samples and native model lighting\0".utf8))
         hash.update(data: world)
         hash.update(data: materials)
         for address in [inputs.address] + inputs.address.neighbors {

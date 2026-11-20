@@ -54,12 +54,9 @@ package enum TerrainLighting {
     ) -> UInt32? {
         guard !light.isEmpty else { return nil }
         let outside = face < 6 && boundary ? center + normals[face] : center
-        var base = light[outside]
+        let base = light[outside]
         guard base & 256 != 0 else { return nil }
         guard smooth else { return RenderUniformCornerLight(UInt32(base)) }
-        if light[center] & 256 != 0 {
-            base = 256 | max(base >> 4 & 15, light[center] >> 4 & 15) << 4 | max(base & 15, light[center] & 15)
-        }
         guard face < 6, boundary || coordinates != nil else { return RenderUniformCornerLight(UInt32(base)) }
         var result: UInt32 = 0
         for corner in 0..<4 {
@@ -69,9 +66,9 @@ package enum TerrainLighting {
             let c = outside + offsets.z
             let sideA = solid[Int(halo[a])]
             let sideB = solid[Int(halo[b])]
-            let first = sideA ? 0 : light[a]
-            let second = sideB ? 0 : light[b]
-            let diagonal = sideA && sideB || solid[Int(halo[c])] ? 0 : light[c]
+            let first = sideA ? 0 : cornerSample(light[a], base: base)
+            let second = sideB ? 0 : cornerSample(light[b], base: base)
+            let diagonal = sideA && sideB || solid[Int(halo[c])] ? 0 : cornerSample(light[c], base: base)
             let count = 1 + (first >> 8) + (second >> 8) + (diagonal >> 8)
             let sky = ((base >> 4 & 15) + (first >> 4 & 15) + (second >> 4 & 15) + (diagonal >> 4 & 15) + count / 2) / count
             let block = ((base & 15) + (first & 15) + (second & 15) + (diagonal & 15) + count / 2) / count
@@ -95,4 +92,6 @@ package enum TerrainLighting {
     }
 
     package static func uniform(_ value: UInt32) -> Bool { value == RenderUniformCornerLight(value) }
+
+    private static func cornerSample(_ value: UInt16, base: UInt16) -> UInt16 { value == 256 ? base : value }
 }
