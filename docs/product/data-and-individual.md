@@ -383,6 +383,13 @@ Idle Camel сохраняет сидячую позу LastPoseTick, детски
 carriedBlockState нет Idle; Walk остаётся доступен с неподвижными руками и блоком.
 [Сохранённые состояния](../decisions/0632-idle-for-saved-bee-and-carrying-enderman.md).
 У piglin/piglin_brute/zombified_piglin Idle и Walk включают native-движение ушей.
+Предмет в руке спокойного humanoid-моба сам по себе не сгибает руку: поза зависит
+от модели. Zombified Piglin использует поднятые руки зомби; Player использует
+native ITEM-позу. У Piglin любимый предмет в offhand задаёт наклон головы и позу
+рассматривания этой рукой. Head tilt и Look at camera недоступны, пока модель
+сама задаёт голову; сохранённый Rotation остаётся в данных. Count=0 скрывает
+предмет и не включает позу держания. Неверный count сохраняется с Issue;
+показ предполагает занятый слот. [Экипировка и look](../decisions/0635-native-equipped-humanoid-idle-and-walk.md).
 У witch Idle носа явно приблизителен: runtime ID не хранится в мире, выбран
 представительный ID 5. Скорость 0.05 rad/tick и обновление по целым тикам повторяют
 формулу 1.21.1; основная рука учитывается через общую схему экипировки.

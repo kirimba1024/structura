@@ -248,6 +248,13 @@ import XCTest
         cases.append(("fox", ["Crouching": .byte(1)], true, false))
         cases.append(("fox", ["Sleeping": .byte(1), "Crouching": .byte(1), "Age": .int(-100)], true, false))
         cases.append(("fox", ["Sleeping": .byte(1), "Crouching": .byte(1), "Sitting": .byte(1)], true, false))
+        cases.append(
+            ("piglin", ["HandItems": .list(type: 10, [.compound([:]), .compound(["id": .string("minecraft:gold_ingot"), "count": .int(1)])])], true, true))
+        cases.append(
+            (
+                "zombified_piglin",
+                ["LeftHanded": .byte(1), "HandItems": .list(type: 10, [.compound(["id": .string("minecraft:iron_sword"), "count": .int(1)])])], true, true
+            ))
         for (kind, fields, idle, walks) in cases {
             let fixture = try EditorFeedbackFixture(entityID: "minecraft:" + kind)
             defer { fixture.remove() }

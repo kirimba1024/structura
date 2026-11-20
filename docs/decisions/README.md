@@ -628,3 +628,4 @@
 | 0632 | [Idle сохранённых Bee и Enderman с блоком](0632-idle-for-saved-bee-and-carrying-enderman.md) | принято для перечисленных состояний AN3; 17 разных Debug/ASan-сценариев без отказов и пропусков. |
 | 0633 | [Native Idle Camel в сохранённой позе](0633-native-camel-idle-in-saved-pose.md) | принято для сохранённых поз Camel в AN3; 10 Debug/ASan-сценариев без отказов и пропусков. |
 | 0634 | [Crouching и одновременные флаги Idle лисы](0634-native-fox-crouching-and-combined-idle.md) | принято для состояний Fox в AN3; 24 Debug/ASan-сценария и один ограниченный Release-замер без пропусков. |
+| 0635 | [Native Idle/Walk с экипировкой и наклоном головы](0635-native-equipped-humanoid-idle-and-walk.md) | принято для проверенных конфигураций AN3; 30 Debug/ASan-сценариев без пропусков. |

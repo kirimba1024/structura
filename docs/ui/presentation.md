@@ -82,6 +82,9 @@ Idle отсутствует. Для этих состояний Walk предл�
 [Состояния](../decisions/0632-idle-for-saved-bee-and-carrying-enderman.md).
 У Fox Idle доступен для Sleeping, Crouching и их сочетания; Still сохраняет
 неподвижную native-позу. [Все флаги](../decisions/0634-native-fox-crouching-and-combined-idle.md).
+У Piglin, рассматривающего любимый предмет в offhand, голова следует native-позе;
+Head tilt, Look at camera и жест головы недоступны. Count=0 возвращает обычную
+доступность. [Экипировка](../decisions/0635-native-equipped-humanoid-idle-and-walk.md).
 Для squid/glow_squid выбранный Idle подписан `Idle (approximate)`: фаза и скорость
 щупалец не сохраняются в NBT. Превью использует повторяемый цикл 2.4 s и фазу UUID;
 это приближение движения в воде без плавания и наклона тела. Still остаётся

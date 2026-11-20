@@ -14,9 +14,14 @@ mode = parser.add_mutually_exclusive_group()
 mode.add_argument('--saved-poses', action='store_true')
 mode.add_argument('--camel-poses', action='store_true')
 mode.add_argument('--fox-poses', action='store_true')
+mode.add_argument('--equipped-poses', action='store_true')
 args = parser.parse_args()
 capture = JavaCapture(args.minecraft, args.output, 'Native idle family capture')
-if args.fox_poses:
+if args.equipped_poses:
+    entry, marker, fixture_name = 'ExtractEquippedIdle', 'STRUCTURA_EQUIPPED_IDLE=', 'NativeEquippedIdle.json'
+    expected_samples, expected_profiles = 672, 84
+    scope = 'Full native prepareMobModel/setupAnim for Idle/Walk of 14 registered humanoid EntityTypes, main/offhand ItemStacks, handedness, count 0/1 and saved pitch; actual EntityType implementation classes, native hand storage verified by getters, RemotePlayer inventory and native PlayerRenderer arm poses; local client piglin_loved item tag bound to native holders; no active use, attack, world, window, downloads, mappings or client copy.'
+elif args.fox_poses:
     entry, marker, fixture_name = 'ExtractFoxIdle', 'STRUCTURA_FOX_IDLE=', 'NativeFoxIdle.json'
     expected_samples, expected_profiles = 64, 16
     scope = 'Full native prepareMobModel/setupAnim for all Sitting/Sleeping/Crouching Fox flag combinations and model young flag; settled crouch amount 3, zero limb/look/head roll; unscaled native model-part coordinates and visibility; no world, window, downloads, mappings or client copy.'
@@ -50,6 +55,12 @@ try:
             raise ValueError('Incomplete native idle family capture')
         native['client_sha256'] = capture.client_sha256
         native['scope'] = provenance['scope']
+        if args.equipped_poses:
+            traits = {'version': native['version'], 'client_sha256': capture.client_sha256, 'piglin_loved': native.pop('piglin_loved')}
+            trait_path = capture.output / 'EntityPoseTraits.json'
+            trait_path.write_text(json.dumps(traits, separators=(',', ':'), sort_keys=True) + '\n')
+            provenance['pose_traits_sha256'] = hashlib.sha256(trait_path.read_bytes()).hexdigest()
+            native['pose_traits_sha256'] = provenance['pose_traits_sha256']
         fixture = capture.output / fixture_name
         fixture.write_text(json.dumps(native, separators=(',', ':'), sort_keys=True) + '\n')
         provenance['fixture_sha256'] = hashlib.sha256(fixture.read_bytes()).hexdigest()

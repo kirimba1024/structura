@@ -1,0 +1,487 @@
+{
+  "status": "verified",
+  "native_attempts": [
+    {
+      "minecraft": "1.21.1",
+      "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "source_sha256": {
+        "ExtractEquippedIdle.java": "cb27a20e46ae58c22167f97a9701a0ac924a3292822c9a89a8373a82869d1554",
+        "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+        "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09"
+      },
+      "processes": [
+        {
+          "command": [
+            "/usr/bin/javac",
+            "-J-Xmx256m",
+            "-J-XX:ActiveProcessorCount=2",
+            "-cp",
+            "<temporary helper classes, original installed client and installed libraries>",
+            "-d",
+            "<LOCAL>/structura-idle-families-h9bgsb9p",
+            "<PROJECT>/tools/minecraft/ExtractEquippedIdle.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityIdle.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityLocomotion.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityAnimations.java"
+          ],
+          "cwd": "<LOCAL>/structura-idle-families-h9bgsb9p",
+          "pid": 40340,
+          "exit_code": 0,
+          "seconds": 0.695430916,
+          "log": "compile.log",
+          "classpath_sha256": "9b0306e8b4c11c73b46229f5c209ec8e51ec24fd71f4a0dde6c0ec317526fe66",
+          "classpath_entries": 65
+        },
+        {
+          "command": [
+            "/usr/bin/java",
+            "-Xmx256m",
+            "-XX:ActiveProcessorCount=2",
+            "-Djava.awt.headless=true",
+            "-cp",
+            "<temporary helper classes, original installed client and installed libraries>",
+            "dev.structura.tools.ExtractEquippedIdle"
+          ],
+          "cwd": "<LOCAL>/structura-idle-families-h9bgsb9p",
+          "pid": 40343,
+          "exit_code": 1,
+          "seconds": 1.958264667,
+          "log": "capture.log",
+          "classpath_sha256": "9b0306e8b4c11c73b46229f5c209ec8e51ec24fd71f4a0dde6c0ec317526fe66",
+          "classpath_entries": 65
+        }
+      ],
+      "scope": "Full native prepareMobModel/setupAnim for 14 registered humanoid EntityTypes, main/offhand ItemStacks, handedness, count 0/1 and saved pitch; actual EntityType implementation classes, RemotePlayer inventory and native PlayerRenderer arm poses; local client piglin_loved item tag bound to native holders; no active use, attack, world, window, downloads, mappings or client copy.",
+      "failure": "Native equipment setter emits a world event; the headless world stub has no game-event dispatcher. Set the actual native hand storage directly, then verify via native hand getters.",
+      "failure_excerpt": "NullPointerException: Cannot invoke dya.a(jm, exc, dxz$a) because this.O is null; aqu.a -> dcx.a -> bsr.a -> btn.a -> btp.a -> ExtractEquippedIdle.main:95."
+    },
+    {
+      "minecraft": "1.21.1",
+      "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "source_sha256": {
+        "ExtractEquippedIdle.java": "d98476ef230e2bd98dbacbfa28c27d05258b91b886a5bb9911dc1cd40571ac7b",
+        "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+        "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09"
+      },
+      "processes": [
+        {
+          "command": [
+            "/usr/bin/javac",
+            "-J-Xmx256m",
+            "-J-XX:ActiveProcessorCount=2",
+            "-cp",
+            "<temporary helper classes, original installed client and installed libraries>",
+            "-d",
+            "<LOCAL>/structura-idle-families-40ncihr2",
+            "<PROJECT>/tools/minecraft/ExtractEquippedIdle.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityIdle.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityLocomotion.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityAnimations.java"
+          ],
+          "cwd": "<LOCAL>/structura-idle-families-40ncihr2",
+          "pid": 40361,
+          "exit_code": 0,
+          "seconds": 0.666412375,
+          "log": "compile.log",
+          "classpath_sha256": "6faebef5bcbd5794acfe8e2c3c3edf87dff3dca1ca98b027f4da57c82489aafb",
+          "classpath_entries": 65
+        },
+        {
+          "command": [
+            "/usr/bin/java",
+            "-Xmx256m",
+            "-XX:ActiveProcessorCount=2",
+            "-Djava.awt.headless=true",
+            "-cp",
+            "<temporary helper classes, original installed client and installed libraries>",
+            "dev.structura.tools.ExtractEquippedIdle"
+          ],
+          "cwd": "<LOCAL>/structura-idle-families-40ncihr2",
+          "pid": 40362,
+          "exit_code": 0,
+          "seconds": 2.030389542,
+          "log": "capture.log",
+          "classpath_sha256": "6faebef5bcbd5794acfe8e2c3c3edf87dff3dca1ca98b027f4da57c82489aafb",
+          "classpath_entries": 65
+        }
+      ],
+      "scope": "Full native prepareMobModel/setupAnim for 14 registered humanoid EntityTypes, main/offhand ItemStacks, handedness, count 0/1 and saved pitch; actual EntityType implementation classes, RemotePlayer inventory and native PlayerRenderer arm poses; local client piglin_loved item tag bound to native holders; no active use, attack, world, window, downloads, mappings or client copy.",
+      "pose_traits_sha256": "2132587ff410270381cb92941acb7141348921e2cf6e23165a75918a0d2aba19",
+      "fixture_sha256": "ad188d9e68337f203e8e67be3fec491712109d36e4a81f84c409f7601fbaa66e",
+      "result": "84 profiles, 336 Idle states captured successfully; expanded to Walk before application changes were frozen because the shared pose predicates also affect Walk."
+    },
+    {
+      "minecraft": "1.21.1",
+      "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "source_sha256": {
+        "ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+        "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+        "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+        "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09"
+      },
+      "processes": [
+        {
+          "command": [
+            "/usr/bin/javac",
+            "-J-Xmx256m",
+            "-J-XX:ActiveProcessorCount=2",
+            "-cp",
+            "<temporary helper classes, original installed client and installed libraries>",
+            "-d",
+            "<LOCAL>/structura-idle-families-w8fekgt2",
+            "<PROJECT>/tools/minecraft/ExtractEquippedIdle.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityIdle.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityLocomotion.java",
+            "<PROJECT>/tools/minecraft/ExtractEntityAnimations.java"
+          ],
+          "cwd": "<LOCAL>/structura-idle-families-w8fekgt2",
+          "pid": 40427,
+          "exit_code": 0,
+          "seconds": 0.681495709,
+          "log": "compile.log",
+          "classpath_sha256": "f05a9bab44a3f0f3ac9f680b323661a145f888aa9a601a82ab698df47aba9c30",
+          "classpath_entries": 65
+        },
+        {
+          "command": [
+            "/usr/bin/java",
+            "-Xmx256m",
+            "-XX:ActiveProcessorCount=2",
+            "-Djava.awt.headless=true",
+            "-cp",
+            "<temporary helper classes, original installed client and installed libraries>",
+            "dev.structura.tools.ExtractEquippedIdle"
+          ],
+          "cwd": "<LOCAL>/structura-idle-families-w8fekgt2",
+          "pid": 40428,
+          "exit_code": 0,
+          "seconds": 2.0295021670000004,
+          "log": "capture.log",
+          "classpath_sha256": "f05a9bab44a3f0f3ac9f680b323661a145f888aa9a601a82ab698df47aba9c30",
+          "classpath_entries": 65
+        }
+      ],
+      "scope": "Full native prepareMobModel/setupAnim for Idle/Walk of 14 registered humanoid EntityTypes, main/offhand ItemStacks, handedness, count 0/1 and saved pitch; actual EntityType implementation classes, native hand storage verified by getters, RemotePlayer inventory and native PlayerRenderer arm poses; local client piglin_loved item tag bound to native holders; no active use, attack, world, window, downloads, mappings or client copy.",
+      "pose_traits_sha256": "2132587ff410270381cb92941acb7141348921e2cf6e23165a75918a0d2aba19",
+      "fixture_sha256": "a636ee89360467ea2d8ce0e2ceae6a6b17eb5b2c0fb89a8453e54a5eadbb1e11",
+      "result": "84 configurations, 672 Idle/Walk states, actual registered EntityTypes and native PlayerRenderer poses; native item tag membership verified."
+    }
+  ],
+  "task": "AN3 equipped humanoid Idle/Walk, native Piglin admiring, Player count and truthful head controls",
+  "baseline": "b6e112eda3df4327b75a14e06e959fd146c50393",
+  "native_command": [
+    "python3",
+    "tools/minecraft/extract-idle-families.py",
+    "--equipped-poses",
+    "--output",
+    "build/dev/native-equipped-idle"
+  ],
+  "input_sha256": {
+    "Modules/Package.swift": "487d2ce6cbf81d9d96f9e985c0f29d0ead2305e24dc7a968afdb5a14ea2e2ab8",
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": "b2ae1d5079842004d88eea60cad010a61305dbd12d5b4a53ace6c0ee7b884063",
+    "Modules/Engine/Assets/Sources/EntityPoseTraits.swift": "fd438a09191194fbd69ddde2a00a3b00e6856e0654319e9a6d5632a5a65abe98",
+    "Modules/Engine/Assets/Sources/EntityPoseTraits.json": "2132587ff410270381cb92941acb7141348921e2cf6e23165a75918a0d2aba19",
+    "Modules/Engine/Meshing/Sources/HumanoidPose.swift": "02030a80f3bc174daa66195134f46246f8153624f475394a00fe4930613a95ce",
+    "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": "23e5d20d13294f2427a9a481098e98624423f3bbd659c90ee72a8a5fd3611a96",
+    "Modules/Engine/Meshing/Sources/EntityModelParts.swift": "af5261d0a5c0e905a2726e987a3035817288d2cae52798989d06d6901b970ecc",
+    "Modules/Engine/Meshing/Sources/EntityIdleMotion.swift": "d694c2a6a2a94a6880f0bbd13c27f83212e22d02674825ae84d4d45c6543bb0f",
+    "Modules/Engine/Meshing/Sources/EntityWalkMotion.swift": "15d34bfb6b4a07fafcbd9bb90848b2245f5827631187ee7e1e91769d3c227afe",
+    "Modules/Engine/Meshing/Sources/EntityHeadPose.swift": "d58a1d552346ca866c6a37cf78a224cb4ec3815870fdffddff88510d5317878f",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "98e4797d0301005015129866293971c2e7231c2af543b9f7ae8032073241855c",
+    "Modules/Engine/Meshing/Tests/EquippedIdlePoseTests.swift": "1bb413346f9db2d8c5fb2e68116b3e037993c31142583312066a83d0728538c6",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeEquippedIdle.json": "a636ee89360467ea2d8ce0e2ceae6a6b17eb5b2c0fb89a8453e54a5eadbb1e11",
+    "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "e0e9bf57701b99983404d6ae6ed1604e14ac1816daf7640cfe362d48d8cf8166",
+    "Modules/Shell/Tests/ModelPlaybackControlsTests.swift": "e82a72c028118096e69feaf086b8c9d37f7897cf9136f3121352d1c70538b603",
+    "Modules/Shell/Tests/EntityHeadControlTests.swift": "bda8258f8579430ac2ed6179a3b45592b33332bc06049e029e6b3a5581441f9a",
+    "Modules/Engine/Meshing/Tests/NativeIdleFamilyTests.swift": "24f62f1e478ab16bd107bc3c82b99c75548c490d26c539f4433f95a7f41795f8",
+    "Modules/Engine/Meshing/Tests/HumanoidIdleTests.swift": "c28daf0afa05afb5b42e8e2f32b4a1df70db334414409b2d24b7451ce51d28d6",
+    "Modules/Engine/Meshing/Tests/EntityHeadPoseTests.swift": "392889cf92776ac6f78a0701e640dd97cf5535bf8db643baaf52c5fa5649e91e",
+    "Modules/Engine/Meshing/Tests/EntityIdleAvailabilityTests.swift": "3a67119e948716e1ecb8f98c8aa733eaa8e7be38a66e0302551ed045375121d1",
+    "Modules/Shell/Tests/ModelInspectionTests.swift": "9f6844910fd5f373362625539ee1eb33e60ba8d491397acfe9d34473b49c9a5e",
+    "tools/minecraft/ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+    "tools/minecraft/extract-idle-families.py": "fe9bfc5eb15ffd7e90e66c8adb689e806ace443c8d0e72b28ec4e8fe596558fc",
+    "tools/minecraft/ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+    "tools/minecraft/ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+    "tools/minecraft/ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+    "Modules/Engine/WorldModel/Sources/EntityPartMotion.swift": "bb6f883402a80dc93b2d1dfd90b7037690b098a30b1e4f338aca3e01a661798b",
+    "Modules/Engine/WorldModel/Sources/EntityEquipment.swift": "f184d57458236f95d740a34e180049f44d7079e8c6a866b7273bb977440e3da1",
+    "Modules/Engine/Formats/Sources/ItemStackSchema.swift": "9224bc28790ac70f55f0ded249a078a3f2fbd7d6356ca42f70d0d9ec5edbad06",
+    "Modules/Engine/Assets/Sources/EntityAnimations.json": "f687f3dd6f14a89a9f8f4e493e60c6c3ccf7eeb14fc5108b3ddffe03305bb627",
+    "Modules/Engine/Assets/Sources/ObjectModels.json": "86c369c8ec065c1269912fc7d2e994c33eb58e4eedd9a941ee899a1de602f603"
+  },
+  "verification_command": [
+    "./dev",
+    "test",
+    "EquippedIdlePoseTests",
+    "NativeIdleFamilyTests",
+    "HumanoidIdleTests",
+    "EntityHeadPoseTests",
+    "EntityIdleAvailabilityTests",
+    "ModelPlaybackControlsTests",
+    "EntityHeadControlTests",
+    "NativeIdleRenderingTests",
+    "ModelInspectionTests/testPlayerAndDonkeyPreviewRenderAsCompleteModels",
+    "ModelInspectionTests/testEntityOutlineFollowsModelPartsAndRayHitsTheSameGeometry",
+    "--asan"
+  ],
+  "scope": {
+    "families": 14,
+    "profiles": 84,
+    "native_samples": 672,
+    "times_seconds": [
+      0,
+      0.25,
+      1,
+      5
+    ],
+    "clips": [
+      "idle",
+      "walk"
+    ],
+    "counts": [
+      0,
+      1
+    ],
+    "pitch_degrees": [
+      -30,
+      0,
+      30
+    ],
+    "main_and_offhand": true,
+    "both_handedness": true,
+    "native_entity_class_from_registry": true,
+    "native_registered_type_verified": true,
+    "native_stack_getters_verified": true,
+    "native_item_tag_members": 25,
+    "pose_traits_bytes": 787,
+    "angular_tolerance_rad": 0.001,
+    "position_tolerance_model_units": 0.003,
+    "gpu_cases": 145,
+    "expected_gpu_moving": 89,
+    "expected_gpu_static": 56,
+    "ui_widths": [
+      304,
+      320
+    ],
+    "static_cache_fingerprint_revision": [
+      45,
+      46
+    ],
+    "pose_traits_hash_in_cache_key": true
+  },
+  "foreign_work_preserved": {
+    "files_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b9b8c60df011301ba71e0fa0665bc43ee752ce5d63cfac687697b5038d9edb35",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+      "docs/product/editing.md": "fc6a81872ede1b9f99a648a017d996b2c9cebc897e663761554dc6e568f707aa",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "370bd19e234690f6461e0ee2da92d6d348f2b47eaedc4a3931f72f9622669880"
+    },
+    "original_plan_hunks_sha256": "e1c00d11d4f36bbefb50fb1728563a8a87c8c3045f14244d31aa54d24291df59",
+    "original_decision_hunks_sha256": "ea7893a18f5d11796cd9bb09053659ae45c02c6e78e785e2c07d8d4a8295d4d8",
+    "files_and_normalized_shared_hunks_verified": true
+  },
+  "limits": [
+    "AN1 passenger pose and its movement combination remain open.",
+    "No active runtime item use, attack, crossbow charging, swimming or fall-flying is reconstructed.",
+    "Player main arm is an explicit existing preview input, not a client preference recovered from NBT.",
+    "Piglin loved items use the pinned vanilla 1.21.1 client tag, not world datapack overrides.",
+    "No new per-frame motion channels, shader, ABI, packet format, queue, clock, cache or external dependency.",
+    "No Release repetition; changes affect geometry preparation, existing hand pose selection, and fewer channels for admiring.",
+    "User-deferred 0572 and broad layout tests remain untouched."
+  ],
+  "checks": [
+    {
+      "command": "test EquippedIdlePoseTests NativeIdleFamilyTests HumanoidIdleTests EntityHeadPoseTests EntityIdleAvailabilityTests ModelPlaybackControlsTests EntityHeadControlTests NativeIdleRenderingTests ModelInspectionTests/testPlayerAndDonkeyPreviewRenderAsCompleteModels ModelInspectionTests/testEntityOutlineFollowsModelPartsAndRayHitsTheSameGeometry --asan",
+      "status": "failed",
+      "pid": 40636,
+      "seconds": 103.428,
+      "source_sha256": "111d6c001ba9ed4c8e5419050c37d271f6544d886bf84ee703dc5d011bf8dc28",
+      "sources_unchanged": true,
+      "run": "build/dev/runs/20261120T130456.978080Z-349c54/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261120T130456.978080Z-349c54/package-tests.log",
+          "storage": {
+            "free_bytes": 148412968960,
+            "build_bytes": 12645453824,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 40644,
+          "seconds": 102.985,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 17,
+            "passedTests": 16,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 4,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[MeshingTests.EquippedIdlePoseTests testZeroCountHandsHaveNoItemGeometryOrPoseAndMalformedCountsStayVisibleInIssues]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "failure": "Only zero-count geometry assertion failed: vertex order differed between baked and articulated paths; the coordinate multisets matched at 1e-6. All native equipped angle/position comparisons passed. No app tests ran."
+    },
+    {
+      "command": "test EquippedIdlePoseTests NativeIdleFamilyTests HumanoidIdleTests EntityHeadPoseTests EntityIdleAvailabilityTests ModelPlaybackControlsTests EntityHeadControlTests NativeIdleRenderingTests ModelInspectionTests/testPlayerAndDonkeyPreviewRenderAsCompleteModels ModelInspectionTests/testEntityOutlineFollowsModelPartsAndRayHitsTheSameGeometry --asan",
+      "status": "passed",
+      "pid": 41468,
+      "seconds": 170.178,
+      "source_sha256": "4204003efea311232147129393a3bf9435dee9cbee4ddef7e4c9917187fc65f2",
+      "sources_unchanged": true,
+      "run": "build/dev/runs/20261120T131014.593102Z-71c633/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261120T131014.593102Z-71c633/package-tests.log",
+          "storage": {
+            "free_bytes": 148328300544,
+            "build_bytes": 12653760512,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 41476,
+          "seconds": 33.621,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261120T131014.593102Z-71c633/tests.log",
+          "storage": {
+            "free_bytes": 148302934016,
+            "build_bytes": 12653826048,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 41862,
+          "seconds": 136.217,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261120T131014.593102Z-71c633/debug-asan.xcresult"
+        }
+      ]
+    }
+  ],
+  "repeat_reason": "Unify zero-count presence predicates in pose preparation and Illager visibility; compare geometric vertex multisets with 1e-6 tolerance instead of requiring face order. Repeat the final set after this production change.",
+  "resource_preflight": {
+    "first_asan": {
+      "available_KiB": 144800000,
+      "build_KiB": 12348808
+    },
+    "parallel_jobs": 2,
+    "no_competing_build_or_Play_found": true,
+    "repeat_asan": {
+      "available_KiB": 144800000,
+      "build_KiB": 12356920
+    }
+  },
+  "native_result": {
+    "marker": "STRUCTURA_EQUIPPED_IDLE=profiles=84,samples=672,comparisons=4032,maximum_angle_rad=4.3062120751798916e-05,maximum_position=9.536743e-07",
+    "profiles": 84,
+    "samples": 672,
+    "comparisons": 4032,
+    "maximum_angle_rad": 4.3062120751798916e-05,
+    "maximum_position_model_units": 9.536743e-07
+  },
+  "verification": {
+    "distinct_tests": 30,
+    "package_passed": 17,
+    "app_passed": 13,
+    "failed_tests_on_final_snapshot": 0,
+    "skipped_tests": 0,
+    "prior_zero_count_test_failure": 1,
+    "app_tests_before_repeat": 0,
+    "native_capture_failed_attempts": 1,
+    "native_capture_expansion_to_walk": 1,
+    "gpu_cases_asserted_by_passing_test": 145,
+    "gpu_moving_asserted_by_passing_test": 89,
+    "gpu_static": 56,
+    "input_hashes_verified_unchanged": true,
+    "final_set_repeats": 1,
+    "application_executions": 1
+  },
+  "cleanup": {
+    "removed": [
+      {
+        "path": "build/dev/native-equipped-idle",
+        "bytes": 567169
+      },
+      {
+        "path": "/private/tmp/structura-equipped-idle-agent-map.txt",
+        "bytes": 2494
+      },
+      {
+        "path": "/private/tmp/structura-skeleton-held-bytecode.txt",
+        "bytes": 12942
+      },
+      {
+        "path": "/private/tmp/structura-zombie-renderer-bytecode.txt",
+        "bytes": 2068
+      },
+      {
+        "path": "/private/tmp/structura-humanoid-renderer-bytecode.txt",
+        "bytes": 1947
+      },
+      {
+        "path": "/private/tmp/structura-humanoid-held-bytecode.txt",
+        "bytes": 74046
+      },
+      {
+        "path": "/private/tmp/structura-piglin-held-bytecode.txt",
+        "bytes": 23704
+      },
+      {
+        "path": "/private/tmp/structura-player-held-bytecode.txt",
+        "bytes": 29346
+      },
+      {
+        "path": "/private/tmp/structura-mob-hands-bytecode.txt",
+        "bytes": 136123
+      },
+      {
+        "path": "/private/tmp/structura-piglin-pose-bytecode.txt",
+        "bytes": 39669
+      },
+      {
+        "path": "/private/tmp/structura-piglin-items-bytecode.txt",
+        "bytes": 90801
+      }
+    ],
+    "removed_bytes": 980309,
+    "successful_xcresult_removed_by_runner": true,
+    "native_temporary_classes_removed": true,
+    "first_native_output_removed_after_compact_failure_capture": true
+  }
+}

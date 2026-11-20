@@ -107,9 +107,8 @@ enum EntityWalkMotion {
                 name.hasSuffix("_arm") || name.hasSuffix("_sleeve")
             {
                 if kind == "enderman", EndermanPose.carrying(data) { return [] }
-                let hands = EntityEquipment(data).hands
-                let slot = left == (data["LeftHanded"]?.integer != 1) ? 1 : 0
-                let holding = hands.indices.contains(slot) && hands[slot]["id"]?.text.map { $0 != "minecraft:air" } == true
+                if HumanoidPose.admiringArm(name, data: data) { return [] }
+                let holding = HumanoidPose.itemArm(data, left: left)
                 let amplitude: Float = kind == "enderman" || holding ? 0.5 : 1
                 return [
                     .init(

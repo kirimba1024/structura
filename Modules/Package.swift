@@ -101,7 +101,8 @@ let package = Package(
         .target(
             name: "Assets", dependencies: ["Minecraft", "WorldModel", "Formats", "Concurrency", "RenderStyle"], path: "Engine/Assets/Sources",
             resources: [
-                .process("ObjectModels.json"), .process("EntityAnimations.json"), .process("NativePot.json"), .process("ResourceNotes.json"),
+                .process("ObjectModels.json"), .process("EntityAnimations.json"), .process("EntityPoseTraits.json"), .process("NativePot.json"),
+                .process("ResourceNotes.json"),
                 .process("ResourceArticles.json"), .process("CreativeCatalogs.json"), .process("BlockRenderRules.json"), .copy("Wiki"),
             ]),
         .target(name: "Voxel", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets"], path: "Engine/Voxel/Sources"),

@@ -103,9 +103,7 @@ enum EntityIdleMotion {
         case "witch":
             guard name == "nose" else { return [] }
             let item = EntityEquipment(data).hands.first
-            let holding =
-                item?["id"]?.text.map { !$0.isEmpty && $0 != "minecraft:air" } == true
-                && (ItemStackSchema.countTag(in: item)?.integer ?? 1) > 0
+            let holding = item?["id"]?.text?.isEmpty == false && HumanoidPose.hasItem(item)
             return [
                 wave(1, constant: holding ? 1 : -2, amplitude: 0, frequency: 0),
                 wave(2, constant: holding ? -1.5 : 0, amplitude: 0, frequency: 0),
@@ -267,8 +265,10 @@ enum EntityIdleMotion {
             }
             guard ["left_arm", "right_arm", "left_sleeve", "right_sleeve"].contains(name), !EndermanPose.carrying(data) else { return [] }
             let sign: Float = name.hasPrefix("left") ? -1 : 1
+            let lateral = wave(5, constant: sign * 0.05, amplitude: sign * 0.05, frequency: 0.09, phase: .pi / 2)
+            if HumanoidPose.admiringArm(name, data: data) { return [lateral] }
             return [
-                .init(3, amplitude: sign * 0.05, frequency: 0.067), wave(5, constant: sign * 0.05, amplitude: sign * 0.05, frequency: 0.09, phase: .pi / 2),
+                .init(3, amplitude: sign * 0.05, frequency: 0.067), lateral,
             ]
         default: return []
         }

@@ -14,6 +14,49 @@ import simd
 @testable import Shell
 
 @MainActor final class EntityHeadControlTests: XCTestCase {
+    func testPiglinAdmiringItemDisablesHeadCommandsAndZeroCountKeepsThemAvailable() async throws {
+        for count: Int32 in [1, 0] {
+            let fixture = try EditorFeedbackFixture(entityID: "minecraft:piglin")
+            defer { fixture.remove() }
+            var value = fixture.value
+            value.entities = value.entities?.map { node in
+                guard case .compound(var fields) = node else { return node }
+                fields["HandItems"] = .list(type: 10, [.compound([:]), .compound(["id": .string("minecraft:gold_ingot"), "count": .int(count)])])
+                fields["Rotation"] = .list(type: 6, [.double(0), .double(12.5)])
+                return .compound(fields)
+            }
+            try StructureFormat.write(value, to: fixture.file)
+            let bytes = try Data(contentsOf: fixture.file)
+            await fixture.open()
+            let session = fixture.session
+            let editing = try XCTUnwrap(session.editing)
+            editing.setApplyImmediately(false)
+            let column = try await editing.document.column(.init(x: 0, z: 0))
+            let source = try XCTUnwrap(column?.entities.first)
+            editing.select(source)
+            await editing.waitForSelection()
+            session.startSelecting()
+            XCTAssertEqual(session.entityTransform.supportsPitch(in: session), count == 0)
+            XCTAssertEqual(session.entityTransform.lookOrigin(in: session) != nil, count == 0)
+            let hints = try await compactHints(session)
+            XCTAssertEqual(hints.contains { $0.hasPrefix("Head tilt") }, count == 0)
+            if count > 0 {
+                XCTAssertTrue(session.entityTransform.headTiltUnavailableReason(in: session).contains("native"))
+                var pose = EntityPose(source)
+                pose.pitch = 30
+                session.entityTransform.update(pose, in: session)
+                XCTAssertNil(editing.preview)
+                XCTAssertNotNil(editing.statusModel.actionError)
+            }
+            XCTAssertEqual(editing.selectedEntity?.data, source.data)
+            let history = await editing.document.history()
+            XCTAssertTrue(history.entries.isEmpty)
+            XCTAssertFalse(editing.hasUnsavedChanges)
+            XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+            await session.shutdown()
+        }
+    }
+
     func testCeilingShulkerLookUsesItsMountingBasisAndOneUndo() async throws {
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:shulker")
         defer { fixture.remove() }
@@ -193,9 +236,7 @@ import simd
     private func compactHints(_ session: DocumentSession) async throws -> [String] {
         let host = NSHostingView(rootView: EntityTransformPanel(session: session, compact: true).hoverHints())
         host.frame = CGRect(x: 0, y: 0, width: 304, height: 180)
-        host.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(60))
-        host.layoutSubtreeIfNeeded()
+        await waitForLayout(host)
         func collect(_ view: NSView) -> [String] {
             if let target = view as? HoverHintTarget { return target.accessibilityHelp().map { [$0] } ?? [] }
             return view.subviews.flatMap(collect)

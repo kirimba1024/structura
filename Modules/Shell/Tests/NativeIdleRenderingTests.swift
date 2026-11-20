@@ -25,6 +25,10 @@ final class NativeIdleRenderingTests: XCTestCase {
         let objects = try XCTUnwrap(materials.objects)
         let kinds = objects.creatures.keys.sorted()
         XCTAssertEqual(kinds.count, 84)
+        let humanoidKinds: Set<String> = [
+            "enderman", "zombie", "husk", "drowned", "zombie_villager", "giant", "skeleton", "stray", "bogged", "wither_skeleton",
+            "piglin", "piglin_brute", "zombified_piglin", "player",
+        ]
         var cases: [(name: String, kind: String, fields: [String: NBT])] = kinds.map { (name: $0, kind: $0, fields: [:]) }
         cases.append(("fox_sleeping", "fox", ["Sleeping": .byte(1)]))
         cases.append(("fox_sleeping_baby", "fox", ["Sleeping": .byte(1), "Age": .int(-100)]))
@@ -59,6 +63,20 @@ final class NativeIdleRenderingTests: XCTestCase {
                 cases.append(("fox_flags_\(flags)_baby_\(baby)", "fox", saved))
             }
         }
+        for kind in humanoidKinds.sorted() {
+            for left in [false, true] {
+                let main: NBT = .compound(["id": .string("minecraft:iron_sword"), "count": .int(left ? 0 : 1), "Slot": .byte(0)])
+                let off: NBT = .compound(["id": .string("minecraft:gold_ingot"), "count": .int(1), "Slot": .byte(-106)])
+                var saved: [String: NBT] = ["LeftHanded": .byte(left ? 1 : 0), "Rotation": .list(type: 5, [.float(0), .float(25)])]
+                if kind == "player" {
+                    saved["Inventory"] = .list(type: 10, [main, off])
+                    saved["SelectedItemSlot"] = .int(0)
+                } else {
+                    saved["HandItems"] = .list(type: 10, [main, off])
+                }
+                cases.append(("\(kind)_equipped_left_\(left)", kind, saved))
+            }
+        }
         var gallery = [UInt8](repeating: 255, count: size * 3 * size * cases.count * 4)
         var measurements: [[String: Any]] = []
         var moving = 0
@@ -76,10 +94,7 @@ final class NativeIdleRenderingTests: XCTestCase {
             XCTAssertEqual(selection.hasIdleAnimation, hasIdle, name)
             if hasIdle { moving += 1 }
             let model = try await renderer.prepareModel(selection)
-            let humanoid = [
-                "enderman", "zombie", "husk", "drowned", "zombie_villager", "giant", "skeleton", "stray", "bogged", "wither_skeleton",
-                "piglin", "piglin_brute", "zombified_piglin", "player",
-            ].contains(kind)
+            let humanoid = humanoidKinds.contains(kind)
             let orbit = ModelOrbit(azimuth: kind == "witch" || humanoid ? 215 : 35)
             let eye = orbit.eye(center: selection.center, radius: selection.radius * 1.25, aspect: 1, projectionTangent: CameraSnapshot.tangent)
             func image(_ time: Double, animated: Bool, model: RenderModel, entityTime: Double? = nil) async -> [UInt8] {
@@ -218,8 +233,8 @@ final class NativeIdleRenderingTests: XCTestCase {
                 }
             }
         }
-        XCTAssertEqual(cases.count, 117)
-        XCTAssertEqual(moving, 61)
+        XCTAssertEqual(cases.count, 145)
+        XCTAssertEqual(moving, 89)
         print("STRUCTURA_IDLE_FRAME_CATALOG=\(cases.count),moving=\(moving),static=\(cases.count - moving),side=\(size)")
         if !measurements.isEmpty {
             let data = try JSONSerialization.data(withJSONObject: ["side": size, "samples": measurements], options: [.sortedKeys])

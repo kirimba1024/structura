@@ -27,6 +27,7 @@ package enum ArticulatedModel {
             t[5] = (left ? 1 : -1) * (middle ? 0.58119464 : .pi / 4)
         }
         let poseName = rootChild && EntityModelParts.followsHeadPose(name, data: data) ? "head" : name
+        t = HumanoidPose.transform(t, name: poseName, data: data)
         if armorStand, let key = poseNames[poseName] {
             let values = data["Pose"]?[key]?.items.compactMap(\.number) ?? []
             if values.count == 3, values.allSatisfy({ $0.isFinite && abs($0) < 36000 }) {
@@ -49,9 +50,7 @@ package enum ArticulatedModel {
             t[5] = left ? -0.1 : 0.1
         } else if !EndermanPose.carrying(data) && ["left_arm", "right_arm", "left_sleeve", "right_sleeve"].contains(name) {
             let left = name.hasPrefix("left")
-            let equipment = EntityEquipment(data)
-            let slot = left == (data["LeftHanded"]?.integer != 1) ? 1 : 0
-            if equipment.hands.indices.contains(slot), let id = equipment.hands[slot]["id"]?.text, id != "minecraft:air" { t[3] = t[3] * 0.5 - Float.pi / 10 }
+            if HumanoidPose.itemArm(data, left: left) { t[3] = t[3] * 0.5 - Float.pi / 10 }
         } else if poseName == (EntityModelParts.isHorse(data) ? "head_parts" : "head") {
             t[3] = EntityHeadPose.rotation(t[3], data: data, inverted: inverted)
         }

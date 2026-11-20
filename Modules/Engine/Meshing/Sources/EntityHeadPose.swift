@@ -26,6 +26,7 @@ package enum EntityHeadPose: Equatable, Sendable {
     private static func restriction(_ data: NBT) -> Unavailable? {
         let id = data["id"]?.text ?? ""
         if EntityAttachment.kind(for: id) != nil { return .attachment }
+        if HumanoidPose.admiring(data) { return .nativeAnimation }
         switch id {
         case "minecraft:armor_stand": return .armorStand
         case "minecraft:ender_dragon": return .flightHistory

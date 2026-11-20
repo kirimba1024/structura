@@ -276,7 +276,9 @@ OnGround/Motion/AngerTime и carriedBlockState; шесть native-профиле
 и завершённой сидячей позой, взрослый/детёныш, pitch -25/0/45; 12 профилей, 48 состояний.
 [Fox](../decisions/0634-native-fox-crouching-and-combined-idle.md): все восемь
 сочетаний Sitting/Sleeping/Crouching, взрослый/детёныш; 64 native-состояния.
-Далее — native-сверка Idle с экипировкой и сохранённым look остальных humanoid-семейств.
+[Экипировка/look](../decisions/0635-native-equipped-humanoid-idle-and-walk.md): 14
+EntityTypes, 84 конфигурации, 672 состояния Idle/Walk, native item-теги Piglin.
+Сочетание с позой пассажира остаётся в AN1; оно не доказано корпусом стоящих мобов.
 
 - Гуманоиды — по двум осям. Рыбы, ghast, blaze, endermite, чешуйница, страйдер,
   иссушитель, уши пиглинов, нос ведьмы, крылья и руки allay и vex, пчела,

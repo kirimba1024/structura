@@ -71,6 +71,7 @@ package struct ObjectModels: Sendable {
         let version = try MinecraftClient.resourceVersion(archive) ?? catalog.version
         let exactModels = version == catalog.version
         let animations = exactModels ? try EntityAnimationLibrary.load() : nil
+        let poseTraits = exactModels ? try EntityPoseTraits.java1211.get() : nil
         var atlas = try ObjectAtlas.load(archive, additionalTextures: additionalTextures, blockFallbacks: blockFallbacks, progress: progress)
         try progress(LoadingStep(title: "Fonts"))
         let glyphs = try BitmapFont.load(archive, atlas: &atlas)
@@ -81,8 +82,9 @@ package struct ObjectModels: Sendable {
         let hats = exactModels ? VillagerHat.load(archive) : (hats: [:], issues: [])
         try progress(LoadingStep(title: "Preparing object models"))
         var hash = SHA256()
-        hash.update(data: Data("native-entity-head-body-and-textures-45".utf8))
+        hash.update(data: Data("native-entity-head-body-and-textures-46".utf8))
         hash.update(data: data)
+        if let poseTraits { hash.update(data: poseTraits.fingerprint) }
         hash.update(data: Data(atlas.pixels))
         hash.update(data: Data(version.utf8))
         hash.update(data: items.fingerprint)

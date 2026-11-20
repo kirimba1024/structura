@@ -19,7 +19,8 @@ package enum EntityModelParts {
     }
 
     package static func isZombie(_ data: NBT) -> Bool {
-        ["minecraft:zombie", "minecraft:husk", "minecraft:drowned", "minecraft:zombie_villager", "minecraft:giant"].contains(data["id"]?.text ?? "")
+        ["minecraft:zombie", "minecraft:husk", "minecraft:drowned", "minecraft:zombie_villager", "minecraft:giant", "minecraft:zombified_piglin"].contains(
+            data["id"]?.text ?? "")
     }
 
     package static func isSpider(_ data: NBT) -> Bool {
@@ -32,7 +33,7 @@ package enum EntityModelParts {
             || ArmadilloPose.active(data)
             || EndermanPose.carrying(data) || ShulkerPose.active(data) || NamedEntityPose.active(data) || WolfPose.active(data) || CamelPose.active(data)
             || (data["Rotation"]?.items.dropFirst().first?.number ?? 0) != 0
-            || EntityEquipment(data).hands.contains { $0["id"]?.text.map { $0 != "minecraft:air" } == true }
+            || EntityEquipment(data).hands.contains { HumanoidPose.hasItem($0) }
     }
     package static func isHorse(_ data: NBT) -> Bool {
         horses.contains(data["id"]?.text?.minecraftPath ?? "")
@@ -46,7 +47,7 @@ package enum EntityModelParts {
         if data["id"]?.text == "minecraft:frog", name == "croaking_body" { return false }
         guard SavedAnimalPose.visible(name, data: data), ArmadilloPose.visible(name, data: data), CamelPose.visible(name, data: data) else { return false }
         if isIllager(data), ["arms", "left_arm", "right_arm"].contains(name) {
-            let holding = EntityEquipment(data).hands.contains { $0["id"]?.text.map { $0 != "minecraft:air" } == true }
+            let holding = EntityEquipment(data).hands.contains { HumanoidPose.hasItem($0) }
             return name == "arms" ? !holding : holding
         }
         if isLlama(data), name == "left_chest" || name == "right_chest" {

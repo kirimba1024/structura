@@ -104,6 +104,7 @@ package struct ObjectMesher {
             if entityBudgetReached { break }
             if let limitation = WolfPose.limitation(entity.data) { packet.issues.insert(limitation) }
             if let limitation = EntityIdleMotion.limitation(entity.data) { packet.issues.insert(limitation) }
+            if let limitation = HumanoidPose.limitation(entity.data) { packet.issues.insert(limitation) }
             let start = quads.count
             let key = try EntityTree.digest(EntityTree.renderNode(entity.data))
             defer {
@@ -366,7 +367,7 @@ package struct ObjectMesher {
                         surfaceLayer: 1), offset: position)
             }
             if kind != "armor_stand" || entity.data["ShowArms"]?.integer == 1 {
-                for (slot, item) in equipment.hands.prefix(2).enumerated() where item["id"]?.text != nil && item["id"]?.text != "minecraft:air" {
+                for (slot, item) in equipment.hands.prefix(2).enumerated() where HumanoidPose.hasItem(item) {
                     let left = slot == 0 ? entity.data["LeftHanded"]?.integer == 1 : entity.data["LeftHanded"]?.integer != 1
                     let mouth = kind == "fox" && slot == 0
                     let arm = mouth ? "head" : left ? "left_arm" : "right_arm"
