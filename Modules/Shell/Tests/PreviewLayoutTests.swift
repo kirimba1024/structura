@@ -48,8 +48,7 @@ import XCTest
             let window = NSWindow(contentRect: host.bounds, styleMask: .borderless, backing: .buffered, defer: false)
             window.isReleasedWhenClosed = false
             window.contentView = host
-            try await Task.sleep(for: .milliseconds(100))
-            host.layoutSubtreeIfNeeded()
+            await waitForLayout(host, when: { self.descendants(host).contains { $0 is SelectionModelCanvas } })
             let views = descendants(host)
             let canvas = try XCTUnwrap(views.compactMap { $0 as? SelectionModelCanvas }.first)
             let captions = views.compactMap { $0 as? InstanceIdentityControl }
@@ -78,15 +77,15 @@ import XCTest
             try save(host, name: "select-preview-\(Int(height))")
             if height == 700 {
                 editing.projections.modelFailed(WorldError.invalid("Preview upload failed"), revision: editing.projections.modelRevision)
-                try await Task.sleep(for: .milliseconds(50))
-                host.layoutSubtreeIfNeeded()
+                await waitForLayout(
+                    host, when: { self.descendants(host).contains { $0.accessibilityHelp()?.hasPrefix("Unable to display the selection model") == true } })
                 XCTAssertNotNil(editing.projections.failure)
                 let failure = try hint("Unable to display the selection model", in: host)
                 XCTAssertTrue(host.bounds.contains(failure.convert(failure.bounds, to: host)))
                 try save(host, name: "select-preview-error")
                 editing.clear()
-                try await Task.sleep(for: .milliseconds(50))
-                host.layoutSubtreeIfNeeded()
+                await editing.waitForSelection()
+                await waitForLayout(host, when: { !self.descendants(host).contains { $0 is SelectionModelCanvas } })
                 XCTAssertTrue(descendants(host).compactMap { $0 as? SelectionModelCanvas }.isEmpty)
                 try save(host, name: "select-preview-empty")
             }
@@ -126,11 +125,9 @@ import XCTest
             window.contentView = nil
             window.close()
         }
-        try await Task.sleep(for: .milliseconds(150))
-        host.layoutSubtreeIfNeeded()
+        await waitForLayout(host)
         if !room.toolControlsShown { room.toggleToolControls() }
-        try await Task.sleep(for: .milliseconds(100))
-        host.layoutSubtreeIfNeeded()
+        await waitForLayout(host, when: { self.descendants(host).contains { $0 is SelectionModelCanvas } })
         let views = descendants(host)
         let canvas = try XCTUnwrap(views.compactMap { $0 as? SelectionModelCanvas }.first)
         let caption = try XCTUnwrap(views.compactMap { $0 as? InstanceIdentityControl }.first)

@@ -1713,6 +1713,8 @@ import XCTest
         let editing = try XCTUnwrap(session.editing)
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
         editing.select(entity)
+        await editing.waitForSelection()
+        editing.projections.mode = .sides
         let size = CGSize(width: 320, height: 650)
         for page in [InspectorPage.model, .textures, .info] {
             let result = try await loadedLayout(
@@ -1724,17 +1726,19 @@ import XCTest
                     XCTAssertEqual(titles.filter { $0 == "Frame selection · F" }.count, 1)
                 })
             XCTAssertEqual(result, size)
+            if page == .model { XCTAssertEqual(editing.projections.mode, .model) }
         }
         editing.select(try XCTUnwrap(editing.documentBounds))
+        await editing.waitForSelection()
         editing.projections.mode = .sides
         _ = try await loadedLayout(
             WorkspaceInspector(session: session, editing: editing, height: size.height, initialPage: .info).hoverHints(), size: size,
             name: "inspector-page-fallback",
             afterLayout: {
                 editing.select(entity)
-                try await Task.sleep(for: .milliseconds(200))
-                XCTAssertEqual(editing.projections.mode, .model)
+                await editing.waitForSelection()
             }, contentReady: true)
+        XCTAssertEqual(editing.projections.mode, .sides)
         await session.shutdown()
     }
     func testDisabledButtonTextKeepsItsResolvedReadableColor() async throws {
@@ -2260,7 +2264,8 @@ import XCTest
         XCTAssertFalse(browser.images.isEmpty)
         let size = CGSize(width: 416, height: 496)
         let actual = try await loadedLayout(
-            ResourceBrowser(browser: browser, selected: "minecraft:white_wool", choose: { _ in }), size: size, name: "visual-resource-browser")
+            ResourceBrowser(browser: browser, selected: "minecraft:white_wool", choose: { _ in }), size: size, name: "visual-resource-browser",
+            contentReady: true)
         XCTAssertEqual(actual.width, size.width)
         XCTAssertGreaterThanOrEqual(actual.height, Appearance.controlHeight * 2 + 48)
         XCTAssertLessThanOrEqual(actual.height, size.height)
@@ -3341,6 +3346,8 @@ import XCTest
         window?.setContentSize(size)
         if let afterLayout {
             try await afterLayout()
+            await waitForLayout(host)
+        } else if contentReady {
             await waitForLayout(host)
         } else {
             try await Task.sleep(for: .milliseconds(100))

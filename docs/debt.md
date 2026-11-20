@@ -96,7 +96,9 @@ Quick и шесть Release-контрактов, Create/Check и негатив
 границами/fallback; checked-ввод сохраняет ошибку. 30 Debug/ASan-сценариев.
 [0586](decisions/0586-native-input-waits-for-layout-and-history.md) продолжает ST3:
 три native-помощника ожидают layout/состояние истории вместо фиксированных пауз;
-22 Debug/ASan-сценария. Готовность остальных загрузок остаётся открытой.
+22 Debug/ASan-сценария. [0624](decisions/0624-native-layout-with-explicit-readiness.md)
+добавляет pane/split/toolbar, каталог и preview: 28 Debug-сценариев, ожидание
+native-состояния и освобождения контроллера. Готовность остальных загрузок открыта.
 
 <a id="queue-simplification"></a>
 

@@ -81,12 +81,16 @@ import XCTest
         }
         let host = NSHostingView(rootView: AnyView(WorkspaceToolbarAttachment(session: first.session)))
         window.contentView = host
-        await settle()
+        await settle(window, when: { window.toolbar != nil })
         let previous = try XCTUnwrap(window.toolbar?.items.first { $0.itemIdentifier.rawValue == "editing" }?.menuFormRepresentation?.submenu)
         let oldUndo = try item(starting: "Undo", in: previous)
         XCTAssertTrue(available(oldUndo))
         host.rootView = AnyView(WorkspaceToolbarAttachment(session: second.session))
-        await settle()
+        await settle(
+            window,
+            when: {
+                window.toolbar != nil && window.toolbar?.items.first { $0.itemIdentifier.rawValue == "editing" }?.menuFormRepresentation?.submenu !== previous
+            })
         let current = try XCTUnwrap(window.toolbar?.items.first { $0.itemIdentifier.rawValue == "editing" }?.menuFormRepresentation?.submenu)
         let newUndo = try item(starting: "Undo", in: current)
         XCTAssertFalse(available(oldUndo))
@@ -118,7 +122,7 @@ import XCTest
         anchor.cancelAttachment()
         anchor.toolbar = nil
         anchor.session = nil
-        await settle()
+        await settle(window)
         XCTAssertNil(window.toolbar)
         XCTAssertTrue(window.titlebarAccessoryViewControllers.isEmpty)
         controller.detach()
@@ -136,13 +140,13 @@ import XCTest
         }
         let host = NSHostingView(rootView: AnyView(WorkspaceToolbarAttachment(session: fixture.session)))
         window.contentView = host
-        await settle()
+        await settle(window, when: { window.toolbar != nil })
         let toolbar = try XCTUnwrap(window.toolbar)
         XCTAssertEqual(toolbar.items.map(\.itemIdentifier.rawValue), ["editing", "rooms", "view"])
         XCTAssertEqual(window.toolbarStyle, .unifiedCompact)
         XCTAssertEqual(window.titlebarAccessoryViewControllers.count, 1)
         host.rootView = AnyView(EmptyView())
-        await settle()
+        await settle(window, when: { window.toolbar == nil && window.titlebarAccessoryViewControllers.isEmpty })
         XCTAssertNil(window.toolbar)
         XCTAssertTrue(window.titlebarAccessoryViewControllers.isEmpty)
         await fixture.session.shutdown()
@@ -212,7 +216,7 @@ import XCTest
         let mode = try item(starting: "Apply immediately", in: menu)
         let immediate = try XCTUnwrap(session.editing).brushModel.applyImmediately
         session.showJigsaw()
-        await settle()
+        await settle(window, when: { window.toolbar == nil })
         XCTAssertTrue(session.workshop.isJigsawRoom)
         XCTAssertNil(window.toolbar)
         XCTAssertTrue(window.titlebarAccessoryViewControllers.isEmpty)
@@ -220,7 +224,7 @@ import XCTest
         menu.performActionForItem(at: menu.index(of: mode))
         XCTAssertEqual(session.editing?.brushModel.applyImmediately, immediate)
         session.showWorld()
-        await settle()
+        await settle(window, when: { window.toolbar != nil })
         XCTAssertNotNil(window.toolbar)
         XCTAssertFalse(available(mode))
         await session.shutdown()
@@ -255,7 +259,7 @@ import XCTest
         await session.players.choose(player.player.id)
         session.openPlayerDataEditor()
         session.players.text = try SNBT.encode(player.updated)
-        await settle()
+        await settle(window, when: { (try? self.commands(controller))?.items.contains { $0.title.hasPrefix("Save player") } == true })
         XCTAssertEqual(session.saveOwner, .player(player.player.id))
         XCTAssertFalse(available(save))
         menu.performActionForItem(at: menu.index(of: save))
@@ -265,7 +269,7 @@ import XCTest
         XCTAssertTrue(available(try item(starting: "Save player", in: commands(controller))))
         session.open(fixture.file)
         await session.waitForOpening()
-        await settle()
+        await settle(window, when: { !self.available(save) })
         XCTAssertFalse(available(save))
         menu.performActionForItem(at: menu.index(of: save))
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
@@ -279,11 +283,12 @@ import XCTest
         return window
     }
 
-    private func settle() async {
-        for _ in 0..<10 {
-            await Task.yield()
-            try? await Task.sleep(for: .milliseconds(20))
+    private func settle(_ window: NSWindow, when ready: (@MainActor () -> Bool)? = nil) async {
+        guard let view = window.contentView?.superview ?? window.contentView else {
+            XCTFail("The toolbar window has no layout root")
+            return
         }
+        await waitForLayout(view, when: ready)
     }
 
     private func commands(_ controller: WorkspaceWindowToolbar) throws -> NSMenu {

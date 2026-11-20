@@ -202,11 +202,7 @@ import XCTest
     }
 
     private func settle(_ host: NSView) async {
-        for _ in 0..<15 {
-            host.window?.contentView?.superview?.layoutSubtreeIfNeeded()
-            host.layoutSubtreeIfNeeded()
-            try? await Task.sleep(for: .milliseconds(20))
-        }
+        await waitForLayout(host.window?.contentView?.superview ?? host)
     }
 
     private func capturePanel(_ panel: NSView, session: DocumentSession, name: String) async throws {

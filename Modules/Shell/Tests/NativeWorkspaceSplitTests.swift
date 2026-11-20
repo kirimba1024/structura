@@ -5,7 +5,7 @@ import XCTest
 @testable import Shell
 
 @MainActor final class NativeWorkspaceSplitTests: XCTestCase {
-    func testNativePaneStartsAtPreferredWidthAndRemembersItAcrossHideAndWindowResize() {
+    func testNativePaneStartsAtPreferredWidthAndRemembersItAcrossHideAndWindowResize() async {
         let controller = WorkspaceSplitController()
         controller.update(content: AnyView(Color.clear), panel: AnyView(Color.clear), shown: true, preferredWidth: 320, resized: { _ in })
         let window = window(controller)
@@ -14,7 +14,7 @@ import XCTest
             window.contentViewController = nil
             window.close()
         }
-        settle(controller)
+        await settle(controller)
         XCTAssertEqual(controller.splitView.bounds.width, 1040, accuracy: 0.5)
         XCTAssertEqual(controller.panelHost.view.bounds.width, 320, accuracy: 0.5)
         let mainFrame = controller.contentHost.view.convert(controller.contentHost.view.bounds, to: controller.splitView)
@@ -22,18 +22,18 @@ import XCTest
         XCTAssertEqual(mainFrame.maxX + controller.splitView.dividerThickness, panelFrame.minX, accuracy: 0.5)
         let width = controller.panelHost.view.bounds.width
         controller.update(content: AnyView(Color.clear), panel: AnyView(Color.clear), shown: false, preferredWidth: 320, resized: { _ in })
-        settle(controller)
+        await settle(controller)
         XCTAssertTrue(controller.panelItem.isCollapsed)
         XCTAssertEqual(controller.contentHost.view.bounds.width, 1040, accuracy: 0.5)
         controller.update(content: AnyView(Color.clear), panel: AnyView(Color.clear), shown: true, preferredWidth: 320, resized: { _ in })
-        settle(controller)
+        await settle(controller)
         XCTAssertEqual(controller.panelHost.view.bounds.width, width, accuracy: 0.5, geometry(controller))
         window.setContentSize(CGSize(width: 1440, height: 600))
-        settle(controller)
+        await settle(controller)
         XCTAssertEqual(controller.panelHost.view.bounds.width, width, accuracy: 0.5, geometry(controller))
     }
 
-    func testNativeDividerResizesWithinThePanelBudgetAndReportsItsActualWidth() {
+    func testNativeDividerResizesWithinThePanelBudgetAndReportsItsActualWidth() async {
         let controller = WorkspaceSplitController()
         var reported: [CGFloat] = []
         controller.update(content: AnyView(Color.clear), panel: AnyView(Color.clear), shown: true, preferredWidth: 320, resized: { reported.append($0) })
@@ -43,10 +43,10 @@ import XCTest
             window.contentViewController = nil
             window.close()
         }
-        settle(controller)
+        await settle(controller)
         for width in [CGFloat(240), 420, 480] {
             controller.splitView.setPosition(controller.splitView.bounds.width - width - controller.splitView.dividerThickness, ofDividerAt: 0)
-            settle(controller)
+            await settle(controller)
             XCTAssertEqual(controller.panelHost.view.bounds.width, width, accuracy: 0.5, geometry(controller))
             XCTAssertEqual(reported.last ?? 0, width, accuracy: 0.5)
         }
@@ -77,16 +77,14 @@ import XCTest
             window.contentView = nil
             window.close()
         }
-        for _ in 0..<10 {
-            window.contentView?.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        await waitForLayout(try XCTUnwrap(host), when: { state.received.count == 2 })
         XCTAssertEqual(state.received, ["content": "outer", "panel": "outer"])
         state.controller = try descendants(XCTUnwrap(host)).compactMap { ($0 as? NSSplitView)?.delegate as? WorkspaceSplitController }.first
         XCTAssertNotNil(state.controller)
+        let frame = try XCTUnwrap(window.contentView?.superview)
         window.contentView = nil
         host = nil
-        for _ in 0..<10 { try await Task.sleep(for: .milliseconds(20)) }
+        await waitForLayout(frame, when: { state.controller == nil })
         XCTAssertNil(state.controller)
     }
 
@@ -96,11 +94,8 @@ import XCTest
         "split \(controller.splitView.bounds), root \(controller.view.bounds), window \(String(describing: controller.view.window?.contentView?.frame)); arranged \(controller.splitView.arrangedSubviews.map { String(describing: type(of: $0)) + " " + String(describing: $0.frame) + " bounds " + String(describing: $0.bounds) }); host \(controller.panelHost.view.frame), bounds \(controller.panelHost.view.bounds), parent \(String(describing: controller.panelHost.view.superview?.frame))"
     }
 
-    private func settle(_ controller: NSViewController) {
-        controller.view.window?.contentView?.superview?.layoutSubtreeIfNeeded()
-        controller.view.layoutSubtreeIfNeeded()
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-        controller.view.layoutSubtreeIfNeeded()
+    private func settle(_ controller: NSViewController) async {
+        await waitForLayout(controller.view.window?.contentView?.superview ?? controller.view)
     }
 }
 

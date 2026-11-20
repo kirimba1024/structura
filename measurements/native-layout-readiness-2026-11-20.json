@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "date": "2026-11-20",
+  "base_commit": "b41653986fbc7c7a13e8d5330e380726901cd31f",
+  "objective": "Continue CLEAN03/ST3 by replacing native layout, toolbar, preview, catalog and release waits with observed readiness",
+  "status": "verified_scoped_ST3_continuation",
+  "distinct_debug_methods": 28,
+  "skipped_methods": 0,
+  "verification": {
+    "runs": [
+      {
+        "command": "test UILayoutWaitTests NativeWorkspaceSplitTests NativeWorkspacePaneTests NativeWorkspaceToolbarTests NativeWorkspaceToolbarLifetimeTests NativeResourceCatalogTests/testBrowserShowsOnlyFourKindsAboveOneNamedGridAt304And416Points PreviewLayoutTests InterfaceTests/testSearchQueryAndResultActionsKeepTheirPositionsWhenChoosingAMatch InterfaceTests/testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel InterfaceTests/testUnavailableDataDoesNotRestartInspectionAfterEveryFailure InterfaceTests/testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndIsolate InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+        "status": "failed",
+        "pid": 11471,
+        "seconds": 45.756,
+        "source_sha256": "295e15911c71c6a53b745a976d94b7c6c11dd1bd5fa1ea8e7d9fd7a2186519c8",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261120T073505.726140Z-ff9412",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 11479,
+            "seconds": 45.425,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 28,
+              "passedTests": 27,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"sides\") is not equal to (\"model\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 3,
+                  "testIdentifierString": "InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel",
+                  "testName": "testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel()"
+                }
+              ]
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T073505.726140Z-ff9412/tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel",
+        "status": "passed",
+        "pid": 11558,
+        "seconds": 17.444,
+        "source_sha256": "38b98ccfd4e864b20e75302b5b9c3bffb7e1165121414daf6a88edc72707a339",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261120T073817.315249Z-eb2992",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 11566,
+            "seconds": 17.115,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T073817.315249Z-eb2992/tests.log"
+          }
+        ],
+        "changed_code_since_previous": [
+          "Modules/Shell/Tests/InterfaceTests.swift"
+        ]
+      }
+    ],
+    "source_sha256": "38b98ccfd4e864b20e75302b5b9c3bffb7e1165121414daf6a88edc72707a339",
+    "files": {
+      "Modules/Shell/Tests/InterfaceTests.swift": "ec55ff66d845c083210bfff9a5da7afa46b9b477e4df800756037580baabd325",
+      "Modules/Shell/Tests/NativeResourceCatalogTests.swift": "5d8105de1504a2eb819cd64c7f9b5ac01622fd41464d4a9d0c85b169589dadb9",
+      "Modules/Shell/Tests/NativeWorkspacePaneTests.swift": "317c851aba340bbbe5bc5b06af76bac89f9ad1f0be45eea7e71545aaf782059b",
+      "Modules/Shell/Tests/NativeWorkspaceSplitTests.swift": "a50a0ae6f49e63d3b357ce0b979566120455ccb36c4da94f2d0b4544e6a5a9f9",
+      "Modules/Shell/Tests/NativeWorkspaceToolbarTests.swift": "159e269b01015f765418ef1204b453babd9fcda116d9e1fb8dba2943c3415d7c",
+      "Modules/Shell/Tests/PreviewLayoutTests.swift": "ec4c5a20f925ce934b25f232028f32d0511fa690aa600d8663268d36258c1d7a"
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 11658,
+      "seconds": 29.484,
+      "source_sha256": "38b98ccfd4e864b20e75302b5b9c3bffb7e1165121414daf6a88edc72707a339",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261120T074135.770591Z-9314c9",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 11664,
+          "seconds": 0.031,
+          "log": "<PROJECT>/build/dev/runs/20261120T074135.770591Z-9314c9/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 11666,
+          "seconds": 0.662,
+          "log": "<PROJECT>/build/dev/runs/20261120T074135.770591Z-9314c9/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 11681,
+          "seconds": 6.683,
+          "log": "<PROJECT>/build/dev/runs/20261120T074135.770591Z-9314c9/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 11682,
+          "seconds": 0.15,
+          "log": "<PROJECT>/build/dev/runs/20261120T074135.770591Z-9314c9/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 11683,
+          "seconds": 21.755,
+          "log": "<PROJECT>/build/dev/runs/20261120T074135.770591Z-9314c9/tool-tests.log"
+        }
+      ]
+    },
+    "accounting": "27 unchanged scenarios passed initially. One obsolete Info expectation was updated to the accepted 0612 behavior and passed on its only targeted repeat. No unchanged passing scenario was repeated.",
+    "snapshot_check": "All current Swift/Metal/C files match the final run snapshot; only InterfaceTests.swift changed between test runs, inside the failed method."
+  },
+  "implementation": [
+    "Native pane/split layout waits use the existing main-run-loop observer before/after real layout, after owner-specific document/selection/map/projection readiness.",
+    "Toolbar waits for installed/removed chrome, a different rebound menu and the Save owner. A cancelled anchor is checked after the queued attachment could execute.",
+    "Hosted split environment waits for both publications. Release waits for a weak controller to become nil after the hosting view is removed; the independent window frame is the layout root.",
+    "Prepared catalog and selection previews wait for layout/native controls. Model failure/removal wait for their actual presentation states.",
+    "loadedLayout contentReady also waits for post-resize layout without an afterLayout callback; one already updated browser uses this branch. The unconfirmed loading branch is unchanged.",
+    "The existing Info test no longer expects selecting an entity to switch Sides to Model. It tests an explicit Model page transition and preserves Sides through Info after await waitForSelection. Production code is unchanged."
+  ],
+  "static_wait_counts_in_six_changed_files": {
+    "Task.sleep": {
+      "before": 24,
+      "after": 13
+    },
+    "Task.yield": {
+      "before": 1,
+      "after": 0
+    },
+    "RunLoop.main.run": {
+      "before": 2,
+      "after": 1
+    }
+  },
+  "removed_wait_sites": {
+    "unconditional_Task_sleep": 11,
+    "RunLoop_time_wait": 1,
+    "Task_yield": 1
+  },
+  "timing_limits": "Counts describe removed unconditional branches/loops. No before/after runtime, acceleration, FPS or general build-speed claim is made.",
+  "coverage": [
+    "Real run-loop ordering, native state publication after an earlier layout, pixel readiness only in the existing dedicated pixel helper test.",
+    "Pane preferred/min/max width, resize, hide/restore, actual viewport and picking, full map and Isolate, unchanged camera/selection/revision/files.",
+    "Toolbar retained native mode control, attachment rebinding, cancelled attachment, dismantle, overflow Undo/Redo/Save, Jigsaw and stale Save owners.",
+    "Both split environments and weak controller release; native toolbar replacement/lifetime.",
+    "Named four-kind resource grid at 304/416 pt; visual resource browser after owner update; selection preview identity/actions, upload failure, clear and minimum Isolate.",
+    "Explicitly ready Search, Data Apply/Save, unavailable inspection, Inventory input, Info/Model, and owner-coordinate/draft layout."
+  ],
+  "limits": [
+    "ST3 remains open for other loading views and remaining fixed waits. Existing 400/100 ms loading fallback without an owner readiness proof remains.",
+    "No broad UX11/0572/WorkspaceToolDock ASan retry, visible window, Computer Use, focus/mouse acceptance, Release/GPU benchmark, download or mod resource work.",
+    "Existing unrelated Editing/UI changes and measurement patches remain unmodified and uncommitted by this block."
+  ],
+  "resources": {
+    "free_kib_before": 206000000,
+    "build_kib_before": 12195000,
+    "build_kib_after": 12196828,
+    "parallel_jobs": 2,
+    "shared_runner_and_cache": true,
+    "new_tree_or_asset_copies": false,
+    "visible_windows": false,
+    "temporary_inputs": "Existing fixtures create and remove their own temporary structure/world inputs; world A is untouched."
+  }
+}

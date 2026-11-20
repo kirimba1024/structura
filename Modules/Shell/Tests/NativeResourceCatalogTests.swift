@@ -127,9 +127,7 @@ import XCTest
                     types: [.block, .item, .entity, .worldEffect], typeSelection: .constant(.item), choose: { _ in }
                 ).hoverHints())
             host.frame = CGRect(x: 0, y: 0, width: width, height: 650)
-            host.layoutSubtreeIfNeeded()
-            try? await Task.sleep(for: .milliseconds(180))
-            host.layoutSubtreeIfNeeded()
+            await waitForLayout(host)
             func hints(_ view: NSView) -> [HoverHintTarget] {
                 (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
             }
