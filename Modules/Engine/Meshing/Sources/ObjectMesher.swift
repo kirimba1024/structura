@@ -103,6 +103,7 @@ package struct ObjectMesher {
             try check()
             if entityBudgetReached { break }
             if let limitation = WolfPose.limitation(entity.data) { packet.issues.insert(limitation) }
+            if let limitation = EntityIdleMotion.limitation(entity.data) { packet.issues.insert(limitation) }
             let start = quads.count
             let key = try EntityTree.digest(EntityTree.renderNode(entity.data))
             defer {

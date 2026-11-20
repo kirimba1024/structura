@@ -1,0 +1,325 @@
+{
+  "status": "verified",
+  "task": "AN3 saved Bee and carrying Enderman idle availability and native poses",
+  "baseline": "56ed072bb773009fcdd911481e8ee5f64f37480d",
+  "native_command": [
+    "python3",
+    "tools/minecraft/extract-idle-families.py",
+    "--saved-poses",
+    "--output",
+    "build/dev/native-saved-idle"
+  ],
+  "native_capture": {
+    "minecraft": "1.21.1",
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "source_sha256": {
+      "ExtractSavedIdle.java": "c10a2d1c6902eb3fa450ae838cc9698b6a28df98fa895f3303e9f637a69a58d5",
+      "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+      "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+      "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09"
+    },
+    "processes": [
+      {
+        "command": [
+          "/usr/bin/javac",
+          "-J-Xmx256m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-cp",
+          "<temporary helper classes, original installed client and installed libraries>",
+          "-d",
+          "<LOCAL>/structura-idle-families-9o905k4j",
+          "<PROJECT>/tools/minecraft/ExtractSavedIdle.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityIdle.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityLocomotion.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityAnimations.java"
+        ],
+        "cwd": "<LOCAL>/structura-idle-families-9o905k4j",
+        "pid": 33345,
+        "exit_code": 0,
+        "seconds": 0.563313083,
+        "log": "compile.log",
+        "classpath_sha256": "55e31a22b02f44084ae741efe0b317b2508ce4255f066ecb56f642eaec00490e",
+        "classpath_entries": 65
+      },
+      {
+        "command": [
+          "/usr/bin/java",
+          "-Xmx256m",
+          "-XX:ActiveProcessorCount=2",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<temporary helper classes, original installed client and installed libraries>",
+          "dev.structura.tools.ExtractSavedIdle"
+        ],
+        "cwd": "<LOCAL>/structura-idle-families-9o905k4j",
+        "pid": 33346,
+        "exit_code": 0,
+        "seconds": 2.3110596250000004,
+        "log": "capture.log",
+        "classpath_sha256": "55e31a22b02f44084ae741efe0b317b2508ce4255f066ecb56f642eaec00490e",
+        "classpath_entries": 65
+      }
+    ],
+    "scope": "Full native prepareMobModel/setupAnim for saved Bee OnGround/Motion/AngerTime and Enderman carrying inputs; zero limb/look, runtime ID 0; no world, window, downloads, mappings or client copy.",
+    "fixture_sha256": "1eba065e4a752b1725f00e390b0b293f00efc2d74b11efc83412a3a802c9e0f2"
+  },
+  "owned_input_sha256": {
+    "Modules/Engine/Meshing/Sources/EntityIdleMotion.swift": "79ac3f6c86b889835404970fa1250af411a749ac81000cb74492cfa084af79ad",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "8fe8fc3ce02f1328444e31e2c8a68627e427c9a6a029f4904ddb9b301977dd03",
+    "Modules/Engine/Meshing/Tests/SavedIdlePoseTests.swift": "55fe77e600e855aa70833a38f843af57ccbbefeb3e62824ba4a51d8c10c8f480",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeSavedIdle.json": "1eba065e4a752b1725f00e390b0b293f00efc2d74b11efc83412a3a802c9e0f2",
+    "Modules/Shell/Tests/ModelPlaybackControlsTests.swift": "a483e1e6500a6300ca8c9e369f027df86044465c81a8939c1573beaaf27ce975",
+    "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "607db63751025d577b0428a32ec8fc47a2904c0a8f890eabdfa0fbab843bbca1",
+    "tools/minecraft/ExtractSavedIdle.java": "c10a2d1c6902eb3fa450ae838cc9698b6a28df98fa895f3303e9f637a69a58d5",
+    "tools/minecraft/extract-idle-families.py": "038db8a90c99c9b9d6dfc2609903dc1ecb2487fc68614726566af193f30c7ed4",
+    "tools/minecraft/ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+    "tools/minecraft/ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+    "tools/minecraft/ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09"
+  },
+  "resource_preflight": {
+    "available_KiB": 204800000,
+    "build_KiB": 12270236,
+    "parallel_jobs": 2
+  },
+  "verification_command": [
+    "./dev",
+    "test",
+    "SavedIdlePoseTests",
+    "EntityIdleAvailabilityTests",
+    "NativeIdleFamilyTests",
+    "EndermanCarriedBlockTests",
+    "ModelPlaybackControlsTests",
+    "NativeIdleRenderingTests",
+    "--asan"
+  ],
+  "scope": {
+    "native_profiles": 6,
+    "native_samples": 24,
+    "times_seconds": [
+      0,
+      0.25,
+      1,
+      5
+    ],
+    "maximum_angle_tolerance_rad": 0.001,
+    "position_tolerance_model_units": 0.003,
+    "gpu_cases": 93,
+    "expected_moving": 41,
+    "expected_static": 52,
+    "ui_widths": [
+      304,
+      320
+    ],
+    "invalid_bee_fields": [
+      "OnGround",
+      "Motion list length",
+      "Motion non-finite",
+      "AngerTime type",
+      "AngerTime overflow"
+    ],
+    "still_and_animated_packet_issues": true,
+    "byte_preservation_including_nan": true,
+    "velocity_threshold_and_short_circuit": true
+  },
+  "foreign_work_preserved": {
+    "files_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b9b8c60df011301ba71e0fa0665bc43ee752ce5d63cfac687697b5038d9edb35",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+      "docs/product/editing.md": "fc6a81872ede1b9f99a648a017d996b2c9cebc897e663761554dc6e568f707aa",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "370bd19e234690f6461e0ee2da92d6d348f2b47eaedc4a3931f72f9622669880"
+    },
+    "original_plan_hunks_sha256": "e1c00d11d4f36bbefb50fb1728563a8a87c8c3045f14244d31aa54d24291df59",
+    "original_decision_hunks_sha256": "ea7893a18f5d11796cd9bb09053659ae45c02c6e78e785e2c07d8d4a8295d4d8",
+    "files_and_normalized_shared_hunks_verified": true
+  },
+  "limits": [
+    "AN3 is not fully closed; other saved-state restrictions remain open.",
+    "AN1 and AN4-AN6 are not accepted by this block.",
+    "No visible-window, full-world FPS or energy measurement.",
+    "No shader, ABI, packet format, new cache or dependency changes.",
+    "No Release repetition: existing motion channels and previously exercised moving Bee path.",
+    "User-deferred 0572 and two broad layout tests remain untouched."
+  ],
+  "checks": [
+    {
+      "run": "build/dev/runs/20261120T114906.543123Z-4125f6/run.json",
+      "status": "failed",
+      "pid": 34041,
+      "source_sha256": "03e53646b2bcf065a54f0ce2ad0aba7e1a7a65d6630722fc0ef57b8e0aa337bb",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261120T114906.543123Z-4125f6/package-tests.log",
+          "storage": {
+            "free_bytes": 209870290944,
+            "build_bytes": 12564992000,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 34049,
+          "seconds": 44.232,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261120T114906.543123Z-4125f6/tests.log",
+          "storage": {
+            "free_bytes": 209841876992,
+            "build_bytes": 12568399872,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 34498,
+          "seconds": 17.209,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "failure": "Swift type-check timeout in the new NativeIdleRenderingTests case-list expression. No app tests ran.",
+      "scope_retained": "All passed package tests; their inputs and production source hashes are unchanged.",
+      "command": "test SavedIdlePoseTests EntityIdleAvailabilityTests NativeIdleFamilyTests EndermanCarriedBlockTests ModelPlaybackControlsTests NativeIdleRenderingTests --asan",
+      "sources_unchanged": true
+    },
+    {
+      "run": "build/dev/runs/20261120T115039.315319Z-7bf5ac/run.json",
+      "status": "failed",
+      "pid": 34574,
+      "source_sha256": "dc90ac8d65644d47d8ae846b6261f07eb73ce59ce9d9eb042c0de84b7ef8ce2f",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261120T115039.315319Z-7bf5ac/tests.log",
+          "storage": {
+            "free_bytes": 209841045504,
+            "build_bytes": 12569264128,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 34582,
+          "seconds": 9.885,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "failure": "Swift type-check timeout remained in generic append(contentsOf:) of the heterogeneous case array. No app tests ran.",
+      "command": "test ModelPlaybackControlsTests NativeIdleRenderingTests --asan",
+      "sources_unchanged": true
+    },
+    {
+      "run": "build/dev/runs/20261120T115129.247072Z-11d2b3/run.json",
+      "command": "test ModelPlaybackControlsTests NativeIdleRenderingTests --asan",
+      "status": "passed",
+      "pid": 34636,
+      "seconds": 41.11,
+      "source_sha256": "e6ce1a500e9665ad4f3733fc2dc11f68071b3bffd417d76ac88577052489ceb6",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261120T115129.247072Z-11d2b3/tests.log",
+          "storage": {
+            "free_bytes": 209839808512,
+            "build_bytes": 12569427968,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 34644,
+          "seconds": 40.772,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261120T115129.247072Z-11d2b3/debug-asan.xcresult"
+        }
+      ]
+    }
+  ],
+  "repeat_reason": "The first expression split still timed out in generic append(contentsOf:); use individually typed append calls. App-only retry, retain unchanged package results.",
+  "native_result": {
+    "marker": "STRUCTURA_SAVED_IDLE=profiles=6,samples=24,parts=252,moving=3,maximum_angle_rad=3.8441379000550785e-05",
+    "profiles": 6,
+    "samples": 24,
+    "parts": 252,
+    "moving_profiles": 3,
+    "maximum_angle_rad": 3.8441379000550785e-05
+  },
+  "verification": {
+    "distinct_tests": 17,
+    "package_passed": 11,
+    "app_passed": 6,
+    "failed_tests": 0,
+    "skipped_tests": 0,
+    "app_compile_failures_before_execution": 2,
+    "gpu_cases_asserted_by_passing_test": 93,
+    "gpu_moving_asserted_by_passing_test": 41,
+    "gpu_static": 52,
+    "owned_input_hashes_verified_unchanged": true
+  },
+  "cleanup": {
+    "removed": [
+      {
+        "path": "build/dev/native-saved-idle",
+        "bytes": 51831
+      },
+      {
+        "path": "build/dev/runs/20261120T114906.543123Z-4125f6/debug-asan.xcresult",
+        "bytes": 304340
+      },
+      {
+        "path": "build/dev/runs/20261120T115039.315319Z-7bf5ac/debug-asan.xcresult",
+        "bytes": 293272
+      },
+      {
+        "path": "/private/tmp/structura-bee-idle-bytecode.txt",
+        "bytes": 24958
+      },
+      {
+        "path": "/private/tmp/structura-enderman-saved-idle-bytecode.txt",
+        "bytes": 19870
+      },
+      {
+        "path": "/private/tmp/structura-saved-idle-agent-map.txt",
+        "bytes": 2494
+      }
+    ],
+    "removed_bytes": 696765,
+    "successful_xcresult_removed_by_runner": true,
+    "native_temporary_classes_removed": true
+  }
+}

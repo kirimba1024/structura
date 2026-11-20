@@ -15,6 +15,11 @@ enum EntityIdleMotion {
 
     static func supports(_ data: NBT) -> Bool {
         guard let id = data["id"]?.text, id.hasPrefix("minecraft:") else { return false }
+        if id == "minecraft:bee" {
+            guard case .success(let state) = beeState(data) else { return false }
+            return !state.resting
+        }
+        if id == "minecraft:enderman" { return !EndermanPose.carrying(data) }
         return kinds.contains(String(id.dropFirst(10)))
             || id == "minecraft:fox" && data["Sleeping"]?.integer == 1 && data["Crouching"]?.integer != 1
     }
@@ -50,6 +55,40 @@ enum EntityIdleMotion {
         var hash: UInt64 = 14_695_981_039_346_656_037
         for word in identity.words { hash = (hash ^ UInt64(UInt32(bitPattern: word))) &* 1_099_511_628_211 }
         return Double(hash % 1_000_003) / 1000
+    }
+
+    static func limitation(_ data: NBT) -> String? {
+        guard data["id"]?.text == "minecraft:bee", case .failure(let error) = beeState(data) else { return nil }
+        return error.localizedDescription
+    }
+
+    private static func beeState(_ data: NBT) -> Result<(resting: Bool, angry: Bool), WorldError> {
+        var grounded = false
+        if let saved = data["OnGround"] {
+            guard let value = saved.integer, (0...1).contains(value) else {
+                return .failure(.invalid("Bee idle is unavailable for invalid OnGround. Expected 0 or 1. The saved data is preserved."))
+            }
+            grounded = value == 1
+        }
+        var resting = grounded
+        if resting, let motion = data["Motion"] {
+            guard case .list(let type, let items) = motion, type == 6, items.count == 3 else {
+                return .failure(.invalid("Bee idle is unavailable for invalid Motion. Expected three finite doubles. The saved data is preserved."))
+            }
+            let values = motion.items.compactMap(\.number)
+            guard values.count == 3, values.allSatisfy(\.isFinite) else {
+                return .failure(.invalid("Bee idle is unavailable for invalid Motion. Expected three finite doubles. The saved data is preserved."))
+            }
+            resting = values.reduce(0) { $0 + $1 * $1 } < 0.0000001
+        }
+        var anger = 0
+        if let saved = data["AngerTime"] {
+            guard let value = saved.integer, (Int(Int32.min)...Int(Int32.max)).contains(value) else {
+                return .failure(.invalid("Bee idle is unavailable for invalid AngerTime. Expected a 32-bit integer. The saved data is preserved."))
+            }
+            anger = value
+        }
+        return .success((resting, anger > 0))
     }
 
     private static func channels(name: String, data: NBT, rest: [Float]) -> [EntityPartMotion.Channel] {
@@ -151,7 +190,11 @@ enum EntityIdleMotion {
             }
             return []
         case "bee":
-            guard data["OnGround"]?.integer != 1 else { return [] }
+            guard case .success(let state) = beeState(data), !state.resting else { return [] }
+            if state.angry && ["front_legs", "middle_legs", "back_legs"].contains(name) {
+                return [wave(3, constant: .pi / 4, amplitude: 0, frequency: 0)]
+            }
+            if state.angry && name != "left_wing" && name != "right_wing" { return [] }
             switch name {
             case "bone":
                 return [

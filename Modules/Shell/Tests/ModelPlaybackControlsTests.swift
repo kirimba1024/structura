@@ -239,6 +239,67 @@ import XCTest
         }
     }
 
+    func testSavedBeeAndCarryingEndermanOfferClipsForTheirCurrentPoseWithoutChangingData() async throws {
+        let cases: [(kind: String, fields: [String: NBT], idle: Bool, walks: Bool)] = [
+            ("bee", ["OnGround": .byte(1)], false, false),
+            ("bee", ["OnGround": .byte(1), "Motion": .list(type: 6, [.double(0.1), .double(0), .double(0)]), "AngerTime": .int(100)], true, false),
+            ("enderman", ["carriedBlockState": .compound(["Name": .string("minecraft:stone")])], false, true),
+        ]
+        for (kind, fields, idle, walks) in cases {
+            let fixture = try EditorFeedbackFixture(entityID: "minecraft:" + kind)
+            defer { fixture.remove() }
+            var value = fixture.value
+            value.entities = try (value.entities ?? []).map { node in
+                guard case .compound(var saved) = node else { throw WorldError.invalid("Expected a fixture entity") }
+                saved.merge(fields) { _, value in value }
+                saved["Foreign"] = .long(42)
+                return .compound(saved)
+            }
+            try StructureFormat.write(value, to: fixture.file)
+            await fixture.open()
+            let session = fixture.session
+            let editing = try XCTUnwrap(session.editing)
+            let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, value.entities ?? [])).first)
+            let disk = try Data(contentsOf: fixture.file)
+            let before = await editing.document.snapshot().stateDigest
+            editing.select(entity)
+            await editing.waitForSelection()
+            session.sceneAnimation.prepare(in: session)
+            await session.sceneAnimation.work.wait()
+            XCTAssertNotNil(session.sceneAnimation.ready, session.sceneAnimation.failure ?? "No animation geometry")
+            for width in [304.0, 320.0] {
+                let controls = ModelPlaybackControls(
+                    session: session, editing: editing, animationReady: session.sceneAnimation.ready != nil, reduceMotion: false, scene: true)
+                let host = makeHost(controls, width: width, height: 76)
+                try await settle(host)
+                let menu = try animationMenu(host)
+                let expected = ["Still"] + (idle ? ["Idle"] : []) + (walks ? ["Walk"] : []) + ["Hurt", "Death"]
+                XCTAssertEqual(menu.itemTitles, expected, kind)
+                XCTAssertEqual(controls.availabilityText.contains("Try Walk"), !idle && walks, kind)
+                if idle || walks {
+                    choose(idle ? "Idle" : "Walk", in: menu)
+                    try await settle(host)
+                    session.modelPlayback.seek(0.25)
+                    XCTAssertEqual(session.modelPlayback.clip, idle ? .idle : .walk)
+                    XCTAssertTrue(session.modelPlayback.paused)
+                    XCTAssertNotNil(session.sceneAnimation.animation(in: editing, playback: session.modelPlayback))
+                    session.selectSceneEntityClip(.still)
+                    try await settle(host)
+                }
+                XCTAssertEqual(session.modelPlayback.clip, .still)
+                XCTAssertEqual(menu.titleOfSelectedItem, "Still")
+            }
+            XCTAssertEqual(editing.selectedEntity?.data, entity.data)
+            XCTAssertEqual(editing.selectedEntity?.data["Foreign"], .long(42))
+            let after = await editing.document.snapshot().stateDigest
+            XCTAssertEqual(after, before)
+            XCTAssertFalse(editing.statusModel.isDirty)
+            XCTAssertTrue(editing.statusModel.history.entries.allSatisfy { !$0.canInspect && !$0.countsBlocks })
+            XCTAssertEqual(try Data(contentsOf: fixture.file), disk)
+            await session.shutdown()
+        }
+    }
+
     private func livingFixture() throws -> (fixture: EditorFeedbackFixture, entities: [WorldEntity]) {
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:skeleton")
         var value = fixture.value

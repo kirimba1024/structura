@@ -270,8 +270,9 @@ Release-замер Isolate с 64 зомби: CPU поз на кадр и бай�
 
 [Native-приёмка обычных поз](../decisions/0631-native-idle-family-acceptance.md):
 33 профиля, обязательные 0/0.25/1/5 s, 0.001 rad; 87 кадровых случаев.
-Открыта доступность Idle в сохранённых состояниях: Bee OnGround, Enderman с
-carriedBlockState и остальные ограничения поз. Это не закрывается каталогом обычных состояний.
+[Сохранённые Bee и Enderman](../decisions/0632-idle-for-saved-bee-and-carrying-enderman.md):
+OnGround/Motion/AngerTime и carriedBlockState; шесть native-профилей в те же времена.
+Остальные ограничения сохранённых поз открыты; каталог обычных состояний их не доказывает.
 
 - Гуманоиды — по двум осям. Рыбы, ghast, blaze, endermite, чешуйница, страйдер,
   иссушитель, уши пиглинов, нос ведьмы, крылья и руки allay и vex, пчела,

@@ -25,28 +25,35 @@ final class NativeIdleRenderingTests: XCTestCase {
         let objects = try XCTUnwrap(materials.objects)
         let kinds = objects.creatures.keys.sorted()
         XCTAssertEqual(kinds.count, 84)
-        let cases =
-            kinds.map { (kind: $0, holding: false, sleeping: false, baby: false) }
-            + [
-                (kind: "fox", holding: false, sleeping: true, baby: false), (kind: "fox", holding: false, sleeping: true, baby: true),
-                (kind: "witch", holding: true, sleeping: false, baby: false),
-            ]
+        var cases: [(name: String, kind: String, fields: [String: NBT])] = kinds.map { (name: $0, kind: $0, fields: [:]) }
+        cases.append(("fox_sleeping", "fox", ["Sleeping": .byte(1)]))
+        cases.append(("fox_sleeping_baby", "fox", ["Sleeping": .byte(1), "Age": .int(-100)]))
+        cases.append(("witch_holding", "witch", ["HandItems": .list(type: 10, [.compound(["id": .string("minecraft:potion"), "Count": .byte(1)])])]))
+        cases.append(("bee_ground_calm", "bee", ["OnGround": .byte(1), "Motion": .list(type: 6, [.double(0), .double(0), .double(0)])]))
+        cases.append(("bee_ground_moving", "bee", ["OnGround": .byte(1), "Motion": .list(type: 6, [.double(0.1), .double(0), .double(0)])]))
+        cases.append(("bee_air_angry", "bee", ["OnGround": .byte(0), "AngerTime": .int(100)]))
+        cases.append(("bee_ground_angry", "bee", ["OnGround": .byte(1), "AngerTime": .int(100)]))
+        cases.append(
+            (
+                "bee_ground_moving_angry", "bee",
+                ["OnGround": .byte(1), "Motion": .list(type: 6, [.double(0.1), .double(0), .double(0)]), "AngerTime": .int(100)]
+            ))
+        cases.append(("enderman_carrying", "enderman", ["carriedBlockState": .compound(["Name": .string("minecraft:stone")])]))
         var gallery = [UInt8](repeating: 255, count: size * 3 * size * cases.count * 4)
         var measurements: [[String: Any]] = []
         var moving = 0
         for (row, value) in cases.enumerated() {
-            let (kind, holding, sleeping, baby) = value
+            let (name, kind, saved) = value
+            let holding = saved["HandItems"] != nil
             var fields: [String: NBT] = [
                 "id": .string("minecraft:" + kind), "Pos": .list(type: 6, [.double(0), .double(0), .double(0)]), "Foreign": .long(42),
             ]
-            if sleeping { fields["Sleeping"] = .byte(1) }
-            if baby { fields["Age"] = .int(-100) }
-            if holding { fields["HandItems"] = .list(type: 10, [.compound(["id": .string("minecraft:potion"), "Count": .byte(1)])]) }
+            fields.merge(saved) { _, value in value }
             let data = NBT.compound(fields)
             let entity = WorldEntity(id: "minecraft:" + kind, position: .zero, yaw: 0, data: data)
             let hasIdle = EntityAnimationClips.available(entity, models: objects).contains(.idle)
             let selection = try SelectionModel.build(SurfaceMesh.build(entity: entity, materials: materials), materials: materials)
-            XCTAssertEqual(selection.hasIdleAnimation, hasIdle, kind)
+            XCTAssertEqual(selection.hasIdleAnimation, hasIdle, name)
             if hasIdle { moving += 1 }
             let model = try await renderer.prepareModel(selection)
             let humanoid = [
@@ -67,7 +74,7 @@ final class NativeIdleRenderingTests: XCTestCase {
             let secondTime = kind == "fox" || humanoid ? 5.0 : kind == "witch" ? 3.0 : 0.7
             let first = await image(0, animated: hasIdle, model: model)
             let second = await image(secondTime, animated: hasIdle, model: model)
-            XCTAssertEqual(first != second, hasIdle, "\(kind), holding \(holding), sleeping \(sleeping), baby \(baby)")
+            XCTAssertEqual(first != second, hasIdle, name)
             let paused = await image(secondTime, animated: hasIdle, model: model)
             XCTAssertEqual(second, paused, kind)
             let independent = await image(4, animated: hasIdle, model: model, entityTime: secondTime)
@@ -130,7 +137,7 @@ final class NativeIdleRenderingTests: XCTestCase {
             }
             let sceneFirst = await scene(0)
             let sceneSecond = await scene(secondTime)
-            XCTAssertEqual(sceneFirst != sceneSecond, hasIdle, "\(kind), holding \(holding): isolated frames")
+            XCTAssertEqual(sceneFirst != sceneSecond, hasIdle, "\(name): isolated frames")
             XCTAssertEqual(entity.data, data)
             if ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE"] == "1",
                 ["piglin", "piglin_brute", "zombified_piglin", "witch", "cod", "zombie"].contains(kind)
@@ -182,7 +189,8 @@ final class NativeIdleRenderingTests: XCTestCase {
                 }
             }
         }
-        XCTAssertEqual(moving, 38)
+        XCTAssertEqual(cases.count, 93)
+        XCTAssertEqual(moving, 41)
         print("STRUCTURA_IDLE_FRAME_CATALOG=\(cases.count),moving=\(moving),static=\(cases.count - moving),side=\(size)")
         if !measurements.isEmpty {
             let data = try JSONSerialization.data(withJSONObject: ["side": size, "samples": measurements], options: [.sortedKeys])
