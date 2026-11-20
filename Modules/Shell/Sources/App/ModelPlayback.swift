@@ -158,7 +158,7 @@ extension DocumentSession {
         let pool = editing.previewPool
         modelPlayback.preparation.start { [weak self, weak editing] ticket in
             do {
-                let key = try await pool.run { try EntityTree.digest(EntityTree.renderNode(entity.data)) }
+                let key = try await pool.run { try EntityTree.renderKey(entity) }
                 guard let self, let editing, self.editing === editing, !editing.retired,
                     modelPlayback.preparation.accepts(ticket), editing.selectionModel.targetVersion == version, editing.exportMaterials?.identity == materials
                 else { return }

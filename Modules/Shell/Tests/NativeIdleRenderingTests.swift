@@ -77,6 +77,12 @@ final class NativeIdleRenderingTests: XCTestCase {
                 cases.append(("\(kind)_equipped_left_\(left)", kind, saved))
             }
         }
+        var vehicles: [String: WorldEntity.Vehicle] = [:]
+        for kind in humanoidKinds.union(["evoker", "vindicator", "pillager", "illusioner", "villager", "wandering_trader", "chicken"]).sorted() {
+            let name = kind + "_passenger"
+            cases.append((name, kind, ["Rotation": .list(type: 5, [.float(120), .float(30)])]))
+            vehicles[name] = .init(id: "minecraft:horse", yaw: 0)
+        }
         var gallery = [UInt8](repeating: 255, count: size * 3 * size * cases.count * 4)
         var measurements: [[String: Any]] = []
         var moving = 0
@@ -88,7 +94,8 @@ final class NativeIdleRenderingTests: XCTestCase {
             ]
             fields.merge(saved) { _, value in value }
             let data = NBT.compound(fields)
-            let entity = WorldEntity(id: "minecraft:" + kind, position: .zero, yaw: 0, data: data)
+            let entity = WorldEntity(
+                id: "minecraft:" + kind, position: .zero, yaw: Float(data["Rotation"]?.items.first?.number ?? 0), data: data, vehicle: vehicles[name])
             let hasIdle = EntityAnimationClips.available(entity, models: objects).contains(.idle)
             let selection = try SelectionModel.build(SurfaceMesh.build(entity: entity, materials: materials), materials: materials)
             XCTAssertEqual(selection.hasIdleAnimation, hasIdle, name)
@@ -233,8 +240,8 @@ final class NativeIdleRenderingTests: XCTestCase {
                 }
             }
         }
-        XCTAssertEqual(cases.count, 145)
-        XCTAssertEqual(moving, 89)
+        XCTAssertEqual(cases.count, 166)
+        XCTAssertEqual(moving, 103)
         print("STRUCTURA_IDLE_FRAME_CATALOG=\(cases.count),moving=\(moving),static=\(cases.count - moving),side=\(size)")
         if !measurements.isEmpty {
             let data = try JSONSerialization.data(withJSONObject: ["side": size, "samples": measurements], options: [.sortedKeys])

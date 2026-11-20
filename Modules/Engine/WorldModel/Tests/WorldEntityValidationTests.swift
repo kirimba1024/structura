@@ -16,6 +16,28 @@ final class WorldEntityValidationTests: XCTestCase {
         XCTAssertEqual(values[1].data["Empty"], .list(type: 4, []))
     }
 
+    func testNestedPassengersKeepDirectVehicleYawWithoutChangingSavedData() throws {
+        let leaf = node(x: 32.25, id: "minecraft:skeleton")
+        let middle = node(x: 16.25, id: "minecraft:pig", passengers: [leaf])
+        let root = node(x: 15.75, id: "minecraft:horse", passengers: [middle])
+        guard case .compound(var fields) = root else { return XCTFail("Expected an entity") }
+        fields["Rotation"] = .list(type: 5, [.float(170), .float(0)])
+        let rotated = NBT.compound(fields)
+        let values = try WorldEntity.read(.list(type: 10, [rotated]))
+        XCTAssertNil(values[0].vehicle)
+        XCTAssertEqual(values[1].vehicle, .init(id: "minecraft:horse", yaw: 170))
+        XCTAssertEqual(values[2].vehicle, .init(id: "minecraft:pig", yaw: 0))
+        XCTAssertEqual(values[1].data, middle)
+        XCTAssertEqual(values[2].data, leaf)
+        let reread = try WorldEntity.read(.list(type: 10, [middle]), containerColumn: values[1].containerColumn, vehicle: values[1].vehicle)
+        XCTAssertEqual(reread, Array(values.dropFirst()))
+        let encoded = try JSONEncoder().encode(values)
+        XCTAssertEqual(try JSONDecoder().decode([WorldEntity].self, from: encoded), values)
+        var legacy = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(values[1])) as? [String: Any])
+        legacy.removeValue(forKey: "vehicle")
+        XCTAssertNil(try JSONDecoder().decode(WorldEntity.self, from: JSONSerialization.data(withJSONObject: legacy)).vehicle)
+    }
+
     func testValidationKeepsPlayerCoordinateDepthAndPayloadFailures() throws {
         for id in ["minecraft:player", "Player", "player"] {
             let player = node(x: 0, id: id)

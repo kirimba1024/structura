@@ -27,9 +27,10 @@ package struct EntityLabelAnchor: Sendable {
         } else {
             geometry = ArticulatedModel.geometry(
                 root, data: entity.data, only: names, animate: true,
-                animations: models.animations[entity.id.minecraftPath] ?? [:], supportsReaction: models.creatures[entity.id.minecraftPath] != nil)
+                animations: models.animations[entity.id.minecraftPath] ?? [:], supportsReaction: models.creatures[entity.id.minecraftPath] != nil,
+                riding: appearance.riding, headYaw: appearance.headYaw)
         }
-        let coordinates = appearance.placement(yaw: entity.yaw)
+        let coordinates = appearance.placement(yaw: appearance.bodyYaw)
         let offset = SIMD3<Float>(entity.position - origin)
         let placement = coordinates.matrix(appearance.modelTransform(entity, bed: bed), offset: offset)
         let basis = coordinates.matrix(offset: offset)

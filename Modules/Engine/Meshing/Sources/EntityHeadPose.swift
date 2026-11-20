@@ -64,13 +64,15 @@ package enum EntityHeadPose: Equatable, Sendable {
         let range = nativeRange(entity.data)
         let key = appearance.layer + (appearance.exactBaby ? "_BABY" : "")
         guard let root = models.parts[key],
-            let anchor = ArticulatedModel.anchor(root, name: EntityModelParts.isHorse(entity.data) ? "head_parts" : "head", data: entity.data)
+            let anchor = ArticulatedModel.anchor(
+                root, name: EntityModelParts.isHorse(entity.data) ? "head_parts" : "head", data: entity.data, riding: appearance.riding,
+                headYaw: appearance.headYaw)
         else {
             return .unavailable(.joint)
         }
         var point = anchor.columns.3
         if let transform = appearance.modelTransform(entity) { point = transform * point }
-        let coordinates = appearance.placement(yaw: entity.yaw)
+        let coordinates = appearance.placement(yaw: appearance.bodyYaw)
         let origin = entity.position + SIMD3<Double>(coordinates.point(SIMD3(point.x, point.y, point.z)))
         let limits = range.lowerBound != -range.upperBound && NamedEntityPose.upsideDown(entity.data) ? -range.upperBound ... -range.lowerBound : range
         return .available(origin: origin, range: limits)
@@ -86,7 +88,7 @@ package enum EntityHeadPose: Equatable, Sendable {
         let data = EntityTransform.rotation(entity.data, yaw: 0, pitch: 0)
         guard let anchor = ArticulatedModel.anchor(root, name: "head", data: data) else { return nil }
         let basis = (appearance.modelTransform(entity) ?? matrix_identity_float4x4) * anchor
-        let coordinates = appearance.placement(yaw: entity.yaw)
+        let coordinates = appearance.placement(yaw: appearance.bodyYaw)
         func vector(_ v: SIMD4<Float>) -> SIMD3<Double> {
             let p = basis * v
             return SIMD3<Double>(coordinates.point(SIMD3(p.x, p.y, p.z)) - coordinates.point(.zero))

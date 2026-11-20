@@ -25,19 +25,22 @@ package enum EndermanPose {
         return data["carriedBlockState"].flatMap { block($0, catalog: catalog) }.map { !$0.isAir } == true
     }
 
-    package static func transform(_ original: [Float], name: String, data: NBT) -> [Float] {
+    package static func transform(_ original: [Float], name: String, data: NBT, riding: Bool = false) -> [Float] {
         guard data["id"]?.text == "minecraft:enderman" else { return original }
         var t = original
         switch name {
         case "left_arm", "right_arm":
-            guard carrying(data) else { return original }
+            if riding { t[3] *= 0.5 }
+            guard carrying(data) else { return t }
             t[3] = -0.5
             t[4] = 0
             t[5] = name == "left_arm" ? -0.05 : 0.05
         case "left_leg", "right_leg":
-            t[3] = 0
-            t[4] = name == "left_leg" ? -0.005 : 0.005
-            t[5] = t[4]
+            t[3] = riding ? -0.4 : 0
+            if !riding {
+                t[4] = name == "left_leg" ? -0.005 : 0.005
+                t[5] = t[4]
+            }
         default: break
         }
         return t

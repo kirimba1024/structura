@@ -40,6 +40,26 @@ final class EntityShapeCacheTests: XCTestCase {
         XCTAssertEqual(bedless?.faces, try faces(nil))
     }
 
+    func testIdenticalPassengerNBTWithDifferentVehiclesKeepsSeparatePickingShapes() async throws {
+        let materials = try TestResources.java1211Materials()
+        let standing = try entity("skeleton")
+        let mounted = WorldEntity(
+            id: standing.id, position: standing.position, yaw: standing.yaw, data: standing.data, vehicle: .init(id: "minecraft:horse", yaw: -90))
+        let turned = WorldEntity(
+            id: standing.id, position: standing.position, yaw: standing.yaw, data: standing.data, vehicle: .init(id: "minecraft:horse", yaw: 90))
+        let cache = EntityShapeCache()
+        await cache.connect(materials)
+        let a = try await cache.shape(standing)
+        let b = try await cache.shape(mounted)
+        let c = try await cache.shape(turned)
+        XCTAssertNotEqual(a?.faces, b?.faces)
+        XCTAssertNotEqual(b?.faces, c?.faces)
+        XCTAssertEqual(b?.faces, try EntityShape.build(mounted, materials: materials)?.faces)
+        let again = try await cache.shape(mounted)
+        XCTAssertTrue(again === b)
+        XCTAssertEqual(mounted.data, standing.data)
+    }
+
     private static func bed(_ facing: String) -> BlockState {
         BlockState(name: "minecraft:red_bed", properties: ["facing": facing, "occupied": "true", "part": "head"])
     }

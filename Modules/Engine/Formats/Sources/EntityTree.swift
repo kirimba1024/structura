@@ -94,5 +94,34 @@ package enum EntityTree {
         try WorldEntity.read(.list(type: 10, roots)).map { renderNode($0.data) }
     }
 
+    package static func renderEntities(_ roots: [NBT], vehicle: WorldEntity.Vehicle? = nil) throws -> [WorldEntity] {
+        try WorldEntity.read(.list(type: 10, roots), vehicle: vehicle).map {
+            WorldEntity(id: $0.id, position: $0.position, yaw: $0.yaw, data: renderNode($0.data), containerColumn: $0.containerColumn, vehicle: $0.vehicle)
+        }
+    }
+
+    package static func renderKey(_ entity: WorldEntity) throws -> Data {
+        let data = renderNode(entity.data)
+        guard let vehicle = entity.vehicle else { return try digest(data) }
+        return try digest(
+            .compound([
+                "Entity": data, "Vehicle": .compound(["id": .string(vehicle.id), "yaw": .float(vehicle.yaw)]),
+            ]))
+    }
+
+    package static func renderDifference(from before: [WorldEntity], to after: [WorldEntity]) throws -> (added: [WorldEntity], removed: [WorldEntity]) {
+        func subtract(_ values: [WorldEntity], _ excluded: [WorldEntity]) throws -> [WorldEntity] {
+            var counts: [Data: Int] = [:]
+            var result: [WorldEntity] = []
+            for value in excluded { counts[try renderKey(value), default: 0] += 1 }
+            for value in values {
+                let key = try renderKey(value)
+                if counts[key, default: 0] > 0 { counts[key]! -= 1 } else { result.append(value) }
+            }
+            return result
+        }
+        return (try subtract(after, before), try subtract(before, after))
+    }
+
     package static func digest(_ node: NBT) throws -> Data { Data(SHA256.hash(data: try NBTWriter.encode(node))) }
 }

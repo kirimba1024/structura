@@ -37,8 +37,8 @@ package struct EntityPreview: Sendable {
                         color: face.color(at: i)))
             }
         }
-        let nodes = try EntityTree.renderNodes([before.data]) + EntityTree.renderNodes([after.data])
-        let keys = try Set(nodes.map(EntityTree.digest))
+        let nodes = try EntityTree.renderEntities([before.data], vehicle: before.vehicle) + EntityTree.renderEntities([after.data], vehicle: after.vehicle)
+        let keys = try Set(nodes.map(EntityTree.renderKey))
         let geometry = PreviewGeometry(
             vertices: vertices, origin: origin, changedCells: 2, replacedEntities: keys, effects: try EntityEffect.read(after).map { [$0] } ?? [],
             motions: motions)

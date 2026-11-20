@@ -30,7 +30,7 @@ package struct EntityEffect: Codable, Equatable, Sendable {
         let radius = box.map { Float(min(16, max(0.1, ($0.upper.x - $0.lower.x) / 2))) } ?? 3
         let rgb = entity.data["Color"]?.integer ?? entity.data["color"]?.integer ?? 0x9955dd
         let color = SIMD3<Float>(Float(rgb >> 16 & 255), Float(rgb >> 8 & 255), Float(rgb & 255)) / 255
-        return Self(kind: kind, key: try EntityTree.digest(EntityTree.renderNode(entity.data)), position: entity.position, radius: radius, color: color)
+        return Self(kind: kind, key: try EntityTree.renderKey(entity), position: entity.position, radius: radius, color: color)
     }
 
     package var valid: Bool {

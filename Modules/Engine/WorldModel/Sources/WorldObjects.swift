@@ -2,11 +2,20 @@ import Foundation
 import Minecraft
 
 package struct WorldEntity: Codable, Equatable, Sendable {
+    package struct Vehicle: Codable, Equatable, Sendable {
+        package let id: String
+        package let yaw: Float
+        package init(id: String, yaw: Float) {
+            self.id = id
+            self.yaw = yaw
+        }
+    }
     package let id: String
     package let position: SIMD3<Double>
     package let yaw: Float
     package let data: NBT
     package let containerColumn: ColumnAddress?
+    package let vehicle: Vehicle?
 
     package func storageBounds(for selection: BlockSelection) -> BlockSelection {
         guard let column = containerColumn else { return selection }
@@ -30,10 +39,10 @@ package struct WorldEntity: Codable, Equatable, Sendable {
         return entities
     }
 
-    package static func read(_ list: NBT?, dataVersion: Int? = nil, containerColumn: ColumnAddress? = nil) throws -> [Self] {
+    package static func read(_ list: NBT?, dataVersion: Int? = nil, containerColumn: ColumnAddress? = nil, vehicle: Vehicle? = nil) throws -> [Self] {
         guard let list else { return [] }
         var result: [Self] = []
-        func append(_ node: NBT, depth: Int, container: ColumnAddress?) throws {
+        func append(_ node: NBT, depth: Int, container: ColumnAddress?, vehicle: Vehicle?) throws {
             guard depth < 32, let id = node["id"]?.text else {
                 throw WorldError.invalid("Invalid entity data")
             }
@@ -49,21 +58,25 @@ package struct WorldEntity: Codable, Equatable, Sendable {
             guard [position.x, position.y, position.z].allSatisfy({ $0.isFinite && abs($0) < WorldLimits.serializedMagnitudeExclusive }) else {
                 throw WorldError.invalid("Invalid entity anchor")
             }
-            result.append(Self(id: id, position: position, yaw: Float(yaw.truncatingRemainder(dividingBy: 360)), data: node, containerColumn: container))
+            let angle = Float(yaw.truncatingRemainder(dividingBy: 360))
+            result.append(Self(id: id, position: position, yaw: angle, data: node, containerColumn: container, vehicle: vehicle))
             let owner = container ?? ColumnAddress(x: Int(floor(position.x / 16)), z: Int(floor(position.z / 16)))
             if let passengers = node["Passengers"] {
-                for passenger in try passengers.compounds("Passengers") { try append(passenger, depth: depth + 1, container: owner) }
+                for passenger in try passengers.compounds("Passengers") {
+                    try append(passenger, depth: depth + 1, container: owner, vehicle: Vehicle(id: id, yaw: angle))
+                }
             }
         }
-        for node in try list.compounds("Entities") { try append(node, depth: 0, container: containerColumn) }
+        for node in try list.compounds("Entities") { try append(node, depth: 0, container: containerColumn, vehicle: vehicle) }
         return result
     }
-    package init(id: String, position: SIMD3<Double>, yaw: Float, data: NBT, containerColumn: ColumnAddress? = nil) {
+    package init(id: String, position: SIMD3<Double>, yaw: Float, data: NBT, containerColumn: ColumnAddress? = nil, vehicle: Vehicle? = nil) {
         self.id = id
         self.position = position
         self.yaw = yaw
         self.data = data
         self.containerColumn = containerColumn
+        self.vehicle = vehicle
     }
 }
 

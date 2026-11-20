@@ -22,7 +22,8 @@ package enum EntityAnimationClips {
         var result: [EntityAnimationID] = [.still]
         if EntityIdleMotion.supports(entity.data) || definitions["idle"] != nil { result.append(.idle) }
         let savedRest = ["Sitting", "Sleeping", "Crouching"].contains { entity.data[$0]?.integer == 1 }
-        if EntityWalkMotion.supports(kind) && !savedRest || definitions["walk"] != nil { result.append(.walk) }
+        let seatedStill = entity.vehicle != nil && (EntityModelParts.isIllager(entity.data) || EndermanPose.carrying(entity.data))
+        if EntityWalkMotion.supports(kind) && !savedRest && !seatedStill || definitions["walk"] != nil { result.append(.walk) }
         if kind == "turtle" { result.append(.init(rawValue: "swim")) }
         result += definitions.keys.sorted().filter {
             !["idle", "walk", "baby_transform"].contains($0) && ($0 != "baby_fall" || EntityAppearance.isBaby(entity.data))

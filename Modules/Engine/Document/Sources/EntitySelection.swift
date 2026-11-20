@@ -40,7 +40,7 @@ package struct EntitySelection: Equatable, Sendable {
     package func moved(by delta: SIMD3<Int>) throws -> Self {
         let nodes = try EntityTree.translated(entities.map(\.data), by: SIMD3<Double>(delta), scope: .entity)
         let moved = try zip(entities, nodes).map { original, node in
-            guard let entity = try WorldEntity.read(.list(type: 10, [node]), containerColumn: original.containerColumn).first else {
+            guard let entity = try WorldEntity.read(.list(type: 10, [node]), containerColumn: original.containerColumn, vehicle: original.vehicle).first else {
                 throw WorldError.invalid("Invalid moved entity")
             }
             return entity

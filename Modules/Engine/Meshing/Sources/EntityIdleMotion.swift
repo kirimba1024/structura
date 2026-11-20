@@ -26,14 +26,15 @@ enum EntityIdleMotion {
 
     static func append(
         parent: simd_float4x4, rest: [Float], name: String, data: NBT, inherited: EntityPartMotion?,
-        animations: [String: EntityAnimationDefinition] = [:], animationRest: [Float]? = nil, bone: String? = nil, supportsReaction: Bool = true
+        animations: [String: EntityAnimationDefinition] = [:], animationRest: [Float]? = nil, bone: String? = nil, supportsReaction: Bool = true,
+        riding: Bool = false
     ) -> EntityPartMotion? {
         guard let id = data["id"]?.text, id.hasPrefix("minecraft:"), !LivingRootPose.dying(data), LivingRootPose.sleepingPosition(data) == nil else {
             return inherited
         }
         let kind = String(id.dropFirst(10))
         let channels = channels(name: name, data: data, rest: rest)
-        let walking = EntityWalkMotion.channels(name: name, data: data, rest: rest)
+        let walking = EntityWalkMotion.channels(name: name, data: data, rest: rest, riding: riding)
         let combined = walking.isEmpty ? [] : channels + walking
         let walk = combined.filter(\.absolute) + combined.filter { !$0.absolute }
         let clips = animations.mapValues { definition in

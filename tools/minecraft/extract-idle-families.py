@@ -15,9 +15,14 @@ mode.add_argument('--saved-poses', action='store_true')
 mode.add_argument('--camel-poses', action='store_true')
 mode.add_argument('--fox-poses', action='store_true')
 mode.add_argument('--equipped-poses', action='store_true')
+mode.add_argument('--riding-poses', action='store_true')
 args = parser.parse_args()
 capture = JavaCapture(args.minecraft, args.output, 'Native idle family capture')
-if args.equipped_poses:
+if args.riding_poses:
+    entry, marker, fixture_name = 'ExtractRidingPose', 'STRUCTURA_RIDING_POSE=', 'NativeRidingPose.json'
+    expected_samples, expected_profiles = 672, 84
+    scope = 'Full native prepareMobModel/setupAnim for 21 registered passenger EntityTypes, model riding from native isPassenger with actual boat/horse/pig/minecart references, Idle/Walk at 0/.25/1/5 seconds, saved handedness/pitch and actual hand ItemStacks; living-vehicle body/head yaw reconstructed from local LivingEntityRenderer bytecode using native wrapDegrees; no seat positioning, active use, attack, world, window, downloads, mappings or client copy.'
+elif args.equipped_poses:
     entry, marker, fixture_name = 'ExtractEquippedIdle', 'STRUCTURA_EQUIPPED_IDLE=', 'NativeEquippedIdle.json'
     expected_samples, expected_profiles = 672, 84
     scope = 'Full native prepareMobModel/setupAnim for Idle/Walk of 14 registered humanoid EntityTypes, main/offhand ItemStacks, handedness, count 0/1 and saved pitch; actual EntityType implementation classes, native hand storage verified by getters, RemotePlayer inventory and native PlayerRenderer arm poses; local client piglin_loved item tag bound to native holders; no active use, attack, world, window, downloads, mappings or client copy.'
@@ -38,6 +43,7 @@ else:
     expected_samples, expected_profiles = 48, 12
     scope = 'Full native setupAnim with prepareMobModel for 11 ordinary idle families, including Warden; zero limb/look inputs and inactive runtime states; native Camel idle keyframes. Entity runtime ID 0, no world, window, downloads, mappings or client copy.'
 names = [entry + '.java', 'ExtractEntityIdle.java', 'ExtractEntityLocomotion.java', 'ExtractEntityAnimations.java']
+if args.riding_poses: names.append('ExtractEquippedIdle.java')
 sources = [Path(__file__).with_name(name).resolve() for name in names]
 provenance = {'minecraft': '1.21.1', 'client_sha256': capture.client_sha256,
               'source_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}, 'processes': capture.processes,

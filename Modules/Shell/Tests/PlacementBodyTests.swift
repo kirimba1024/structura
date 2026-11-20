@@ -12,7 +12,11 @@ import XCTest
 
 @MainActor final class PlacementBodyTests: XCTestCase {
     func testTransformingTheDestinationKeepsTheOriginalSourceEntityMask() throws {
-        let entity = try EntityCreation(identifier: "minecraft:pig", nbt: "{Typed:9007199254740993L}").build(at: SIMD3(0.5, 0, 0.5), dataVersion: 3955)
+        let parent = try EntityCreation(identifier: "minecraft:pig", nbt: "{Typed:9007199254740993L}").build(at: SIMD3(0.5, 0, 0.5), dataVersion: 3955)
+        guard case .compound(var fields) = parent else { return XCTFail("Expected an entity") }
+        fields["Passengers"] = .list(
+            type: 10, [.compound(["id": .string("minecraft:skeleton"), "Pos": .list(type: 6, [.double(0.5), .double(1), .double(0.5)])])])
+        let entity = NBT.compound(fields)
         let captured = BlockClipboard(
             dataVersion: 3955, size: SIMD3(3, 1, 2), palette: [BlockState(name: "minecraft:stone", properties: [:])],
             indices: [UInt32](repeating: 0, count: 6), objects: [], entities: [entity])
@@ -26,9 +30,9 @@ import XCTest
         let body = try PlacementPreview.build(
             transformed.clipboard.withoutEntities, includeAir: true, creatures: true,
             source: source, sourceEntities: transformed.sourceEntities ?? [], materials: materials)
-        let original = try EntityTree.renderNodes(
+        let original = try EntityTree.renderEntities(
             EntityTree.translated([entity], by: source.lower.vector, dataVersion: captured.dataVersion, scope: captured.anchorScope))
-        XCTAssertEqual(body.geometry.replacedEntities, Set(try original.map(EntityTree.digest)))
+        XCTAssertEqual(body.geometry.replacedEntities, Set(try original.map(EntityTree.renderKey)))
     }
 
     func testReadyBodyFollowsEveryPoseDuringAReadWithoutNewUploadsAndKeepsOneUndo() async throws {

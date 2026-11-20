@@ -95,12 +95,12 @@ package struct SurfaceMesh: Sendable {
 
     package static func build(
         _ value: BlockClipboard, materials: MaterialLibrary, biome: String? = nil, maximumFaces: Int = SurfaceMesh.faceLimit,
-        check: @Sendable () throws -> Void = {}
+        entities: [WorldEntity]? = nil, check: @Sendable () throws -> Void = {}
     ) throws -> Self {
         try check()
         guard maximumFaces >= 0, maximumFaces <= faceLimit else { throw WorldError.invalid("Invalid mesh face budget") }
         let origin = BlockPosition(x: 0, y: value.size.y > 2048 ? -2048 : value.size.y > 320 ? -64 : 0, z: 0)
-        var columns = try ClipboardColumns.build(value, at: origin)
+        var columns = try ClipboardColumns.build(value, at: origin, entities: entities)
         if let biome {
             for address in columns.keys {
                 let pages = Dictionary(
@@ -155,7 +155,7 @@ package struct SurfaceMesh: Sendable {
             indices[point.index] = 1
             sections[point.section] = SectionPage(y: point.section, palette: [.air, bed], indices: indices)
         }
-        let entities = try WorldEntity.read(.list(type: 10, [entity.data]))
+        let entities = try WorldEntity.read(.list(type: 10, [entity.data]), vehicle: entity.vehicle)
         var column =
             columns[address]
             ?? ChunkColumn(

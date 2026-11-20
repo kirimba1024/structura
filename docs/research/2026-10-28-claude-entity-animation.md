@@ -215,6 +215,8 @@ mappings.dev видны [FrogAnimation](https://mappings.dev/1.21/net/minecraft/
   блок, руки вперёд; имя Dinnerbone или Grumm — вверх ногами.
 - [Хвост волка по Health, Owner и AngerTime — 0331](../decisions/0331-native-saved-wolf-tail.md) принят: нативные max-health modifiers, взрослый/детёныш и сидячая поза.
 
+[Посадка пассажира — 0636](../decisions/0636-native-passenger-model-context.md): общий контекст транспорта, native-корпус 21 типа и 672 Idle/Walk-состояний; специальные сочетания saved-поз остаются в AN1.
+
 Сверка с байткодом локального 1.21.1, 01.11.2026 (`javap`, без загрузок):
 
 - Размер: этап `scale()` renderer принят в [0378](../decisions/0378-native-renderer-scale.md).

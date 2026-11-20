@@ -45,9 +45,9 @@ package struct PlacementPreview: Sendable {
             guard cells.allSatisfy(source.contains) else { throw WorldError.invalid("The source mask is outside the placement") }
             geometry.sourceMask = PreviewGeometry.SourceMask(origin: source.lower, blocks: cells)
             if creatures {
-                let entities = try EntityTree.renderNodes(
+                let entities = try EntityTree.renderEntities(
                     EntityTree.translated(sourceEntities, by: source.lower.vector, dataVersion: value.dataVersion, scope: value.anchorScope))
-                geometry.replacedEntities = Set(try entities.map(EntityTree.digest))
+                geometry.replacedEntities = Set(try entities.map(EntityTree.renderKey))
             }
         }
         return Self(geometry: geometry, size: value.size)

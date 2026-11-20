@@ -21,7 +21,11 @@ package enum EntityTransform {
             data = try attachment.replacingDirection(in: data, with: attachment.direction(yaw: pose.yaw, pitch: pose.pitch))
             data = try canonicalAttachment(data, source: entity, sourceAttachment: attachment, pixels: attachmentPixels, dataVersion: dataVersion)
         }
-        guard let result = try WorldEntity.read(.list(type: 10, [data]), dataVersion: dataVersion, containerColumn: entity.containerColumn).first else {
+        guard
+            let result = try WorldEntity.read(
+                .list(type: 10, [data]), dataVersion: dataVersion, containerColumn: entity.containerColumn, vehicle: entity.vehicle
+            ).first
+        else {
             throw WorldError.invalid("Invalid entity data")
         }
         _ = try EntityPose(result).validated()
@@ -37,7 +41,11 @@ package enum EntityTransform {
         }
         let transformed = try attachment.transformed(entity.data, vector: vector)
         let data = try canonicalAttachment(transformed, source: entity, sourceAttachment: attachment, pixels: attachmentPixels, dataVersion: dataVersion)
-        guard let result = try WorldEntity.read(.list(type: 10, [data]), dataVersion: dataVersion, containerColumn: entity.containerColumn).first else {
+        guard
+            let result = try WorldEntity.read(
+                .list(type: 10, [data]), dataVersion: dataVersion, containerColumn: entity.containerColumn, vehicle: entity.vehicle
+            ).first
+        else {
             throw WorldError.invalid("Invalid entity data")
         }
         _ = try EntityPose(result).validated()
@@ -67,7 +75,8 @@ package enum EntityTransform {
     package static func aligned(_ entity: WorldEntity) -> WorldEntity {
         let yaw = entity.id == "minecraft:item" ? -45.0 : 0
         let data = rotation(entity.data, yaw: yaw, pitch: 0)
-        return WorldEntity(id: entity.id, position: entity.position, yaw: Float(yaw), data: data, containerColumn: entity.containerColumn)
+        return WorldEntity(
+            id: entity.id, position: entity.position, yaw: Float(yaw), data: data, containerColumn: entity.containerColumn, vehicle: entity.vehicle)
     }
 
     package static func aligned(_ value: BlockClipboard) throws -> BlockClipboard {

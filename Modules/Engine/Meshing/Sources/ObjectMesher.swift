@@ -106,7 +106,7 @@ package struct ObjectMesher {
             if let limitation = EntityIdleMotion.limitation(entity.data) { packet.issues.insert(limitation) }
             if let limitation = HumanoidPose.limitation(entity.data) { packet.issues.insert(limitation) }
             let start = quads.count
-            let key = try EntityTree.digest(EntityTree.renderNode(entity.data))
+            let key = try EntityTree.renderKey(entity)
             defer {
                 if entityBudgetReached {
                     quads.removeLast(quads.count - start)
@@ -182,7 +182,7 @@ package struct ObjectMesher {
             if appearance.approximateBaby { approximate.insert("Baby proportions: " + entity.id) }
             let boat = kind == "boat" || kind == "chest_boat"
             let cart = kind.hasSuffix("minecart")
-            let coordinates = appearance.placement(yaw: boat || cart ? entity.yaw + 90 : entity.yaw)
+            let coordinates = appearance.placement(yaw: boat || cart ? appearance.bodyYaw + 90 : appearance.bodyYaw)
             let placement = appearance.modelTransform(
                 entity, bed: LivingRootPose.sleepingPosition(entity.data).flatMap { LivingRootPose.bed(at: $0, in: column) })
             func point(_ vertex: SIMD3<Float>) -> SIMD3<Float> {
@@ -225,7 +225,8 @@ package struct ObjectMesher {
                         ).motion(motion)
                     }
                 }
-                let needsPose = animate || only != nil || clothing != nil || !hiddenParts.isEmpty || EntityModelParts.requiresPose(entity.data)
+                let needsPose =
+                    animate || only != nil || clothing != nil || !hiddenParts.isEmpty || appearance.riding || EntityModelParts.requiresPose(entity.data)
                 let surface = surface.map { nativeCreature ? SurfaceMaterial(flags: $0.flags & ~RenderSurfaceSingleSided | RenderSurfaceTwoSided) : $0 }
                 func quad(_ vertices: [[Float]], motion: EntityPartMotion?) -> ObjectQuad {
                     let points = vertices.map { point(SIMD3($0[0], $0[1], $0[2])) }
@@ -240,7 +241,8 @@ package struct ObjectMesher {
                 if needsPose, let hierarchy {
                     return ArticulatedModel.geometry(
                         hierarchy, data: entity.data, only: only, hiddenParts: hiddenParts.union(hidesHead ? ["head", "hat"] : []), animate: animate,
-                        animations: library.animations[kind] ?? [:], supportsReaction: library.creatures[kind] != nil
+                        animations: library.animations[kind] ?? [:], supportsReaction: library.creatures[kind] != nil, riding: appearance.riding,
+                        headYaw: appearance.headYaw
                     ).map { quad($0.vertices, motion: $0.motion) }
                 }
                 return model.map { quad($0, motion: nil) }
@@ -293,7 +295,7 @@ package struct ObjectMesher {
                     let carriedMotion =
                         animate
                         ? library.parts[appearance.layer].flatMap {
-                            ArticulatedModel.motion($0, name: "body", data: entity.data)
+                            ArticulatedModel.motion($0, name: "body", data: entity.data, riding: appearance.riding, headYaw: appearance.headYaw)
                         }.map(motionIndex) ?? 0 : 0
                     let parts = block ?? unavailableGeometry(lower: SIMD3(-0.5, 0, -0.5), upper: SIMD3(0.5, 1, 0.5))
                     try append(
@@ -372,7 +374,7 @@ package struct ObjectMesher {
                     let mouth = kind == "fox" && slot == 0
                     let arm = mouth ? "head" : left ? "left_arm" : "right_arm"
                     guard let root = library.parts[appearance.layer + (appearance.exactBaby ? "_BABY" : "")],
-                        let anchor = ArticulatedModel.anchor(root, name: arm, data: entity.data),
+                        let anchor = ArticulatedModel.anchor(root, name: arm, data: entity.data, riding: appearance.riding, headYaw: appearance.headYaw),
                         let parts = EntityItems(library: library, materials: materials).stack(item)
                     else {
                         let id = item["id"]?.text ?? entity.id
@@ -385,7 +387,7 @@ package struct ObjectMesher {
                         ? motionIndex(
                             ArticulatedModel.motion(
                                 root, name: arm, data: entity.data, animations: library.animations[kind] ?? [:],
-                                supportsReaction: library.creatures[kind] != nil)) : 0
+                                supportsReaction: library.creatures[kind] != nil, riding: appearance.riding, headYaw: appearance.headYaw)) : 0
                     let held = parts.map { quad in
                         quad.reshaped(
                             quad.points.map { vertex in

@@ -15,7 +15,7 @@ enum EntityWalkMotion {
             || ["chicken", "spider", "cave_spider", "iron_golem", "cat", "ocelot", "rabbit", "ravager", "hoglin", "zoglin", "warden", "strider"].contains(kind)
     }
 
-    static func channels(name: String, data: NBT, rest: [Float]) -> [EntityPartMotion.Channel] {
+    static func channels(name: String, data: NBT, rest: [Float], riding: Bool = false) -> [EntityPartMotion.Channel] {
         guard let id = data["id"]?.text, id.hasPrefix("minecraft:") else { return [] }
         let kind = String(id.dropFirst(10))
         func cosine(_ component: Int, amplitude: Float, frequency: Float = 0.6662, phase: Float = 0) -> EntityPartMotion.Channel {
@@ -101,7 +101,8 @@ enum EntityWalkMotion {
         if humanoids.contains(kind) || kind == "chicken" {
             let left = name.hasPrefix("left_")
             if name.hasSuffix("_leg") || name.hasSuffix("_pants") {
-                return [cosine(3, amplitude: kind == "enderman" ? 0.7 : 1.4, phase: left ? .pi : 0)]
+                if riding, RidingPose.affects(data) { return [] }
+                return [cosine(3, amplitude: ["enderman", "villager", "wandering_trader", "witch"].contains(kind) ? 0.7 : 1.4, phase: left ? .pi : 0)]
             }
             if !EntityModelParts.isZombie(data), !EntityModelParts.isIllager(data),
                 name.hasSuffix("_arm") || name.hasSuffix("_sleeve")
@@ -110,9 +111,10 @@ enum EntityWalkMotion {
                 if HumanoidPose.admiringArm(name, data: data) { return [] }
                 let holding = HumanoidPose.itemArm(data, left: left)
                 let amplitude: Float = kind == "enderman" || holding ? 0.5 : 1
+                let seated: Float = riding && RidingPose.affects(data) ? -Float.pi / 5 * (kind == "enderman" || holding ? 0.5 : 1) : 0
                 return [
                     .init(
-                        3, offset: (holding ? -Float.pi / 10 : 0) - rest[3], amplitude: amplitude,
+                        3, offset: seated + (holding ? -Float.pi / 10 : 0) - rest[3], amplitude: amplitude,
                         frequency: 0.6662, phase: (left ? 0 : Float.pi) + .pi / 2, absolute: true)
                 ]
             }

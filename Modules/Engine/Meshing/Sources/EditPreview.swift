@@ -102,10 +102,10 @@ package enum EditPreview {
         var geometry = try builder.geometry(check: check)
         for address in addresses {
             try check()
-            let old = columns[address]?.entities.map { EntityTree.renderNode($0.data) } ?? []
-            let new = prepared[address]?.entities.map { EntityTree.renderNode($0.data) } ?? []
-            let difference = try EntityTree.difference(from: old, to: new)
-            geometry.replacedEntities.formUnion(try (difference.removed + difference.added).map(EntityTree.digest))
+            let old = columns[address]?.entities ?? []
+            let new = prepared[address]?.entities ?? []
+            let difference = try EntityTree.renderDifference(from: old, to: new)
+            geometry.replacedEntities.formUnion(try (difference.removed + difference.added).map(EntityTree.renderKey))
         }
         return geometry
     }

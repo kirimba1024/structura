@@ -103,6 +103,43 @@ import simd
         XCTAssertNil(session.sceneAnimation.ready)
     }
 
+    func testPassengerScenePlaybackUsesVehicleContextWithoutChangingTheSavedTree() async throws {
+        let fixture = try EditorFeedbackFixture(entityID: "minecraft:skeleton")
+        defer { fixture.remove() }
+        var value = fixture.value
+        let child = try XCTUnwrap(value.entities?.first)
+        let position = try EntityTree.position(child)
+        let horse: NBT = .compound([
+            "id": .string("minecraft:horse"), "UUID": .ints([9, 8, 7, 6]),
+            "Pos": .list(type: 6, [.double(position.x), .double(position.y), .double(position.z)]),
+            "Rotation": .list(type: 5, [.float(90), .float(0)]), "Passengers": .list(type: 10, [child]),
+        ])
+        value.entities = [horse]
+        try StructureFormat.write(value, to: fixture.file)
+        let disk = try Data(contentsOf: fixture.file)
+        let session = fixture.session
+        session.open(fixture.file, preparedMaterials: try TestResources.java1211Materials())
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing)
+        let rider = try XCTUnwrap(WorldEntity.read(.list(type: 10, [horse])).last)
+        editing.select(rider)
+        await editing.waitForSelection()
+        let before = await editing.document.snapshot().stateDigest
+        session.sceneAnimation.prepare(in: session)
+        await session.sceneAnimation.work.wait()
+        let ready = try XCTUnwrap(session.sceneAnimation.ready, session.sceneAnimation.failure ?? "Passenger animation unavailable")
+        XCTAssertEqual(ready.key, try EntityTree.renderKey(rider))
+        XCTAssertNotEqual(ready.key, try EntityTree.digest(EntityTree.renderNode(child)))
+        session.selectSceneEntityClip(.walk)
+        XCTAssertEqual(session.modelPlayback.entityKey(in: editing), ready.key)
+        session.modelPlayback.seek(0.25)
+        XCTAssertEqual(session.modelPlayback.clip, .walk)
+        let after = await editing.document.snapshot().stateDigest
+        XCTAssertEqual(before, after)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), disk)
+        session.modelPlayback.select(.still)
+    }
+
     func testGPUOnlyAnimatesTheSelectedCreatureAcrossColumnsAndInIsolate() async throws {
         let materials = try TestResources.java1211Materials()
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())

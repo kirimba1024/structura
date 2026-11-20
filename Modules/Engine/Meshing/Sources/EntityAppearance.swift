@@ -48,7 +48,7 @@ package struct EntityAppearance {
         let pose: simd_float4x4? =
             forDeath
             ? nil
-            : (LivingRootPose.sleeping(entity, bed: bed, body: layer == "SHULKER" ? 180 : entity.yaw).map { placed($0, yaw: entity.yaw) }
+            : (LivingRootPose.sleeping(entity, bed: bed, body: layer == "SHULKER" ? 180 : bodyYaw).map { placed($0, yaw: bodyYaw) }
                 ?? NamedEntityPose.transform(entity, baseline: baseline, scale: scale))
         var renderer: simd_float4x4?
         if offset != .zero {
@@ -90,6 +90,9 @@ package struct EntityAppearance {
     package let exactBaby: Bool
     package let approximateBaby: Bool
     package let baseline: Float
+    package let riding: Bool
+    package let bodyYaw: Float
+    package let headYaw: Float
 
     package init?(_ entity: WorldEntity, models: ObjectModels) {
         guard ResourceIdentifier(entity.id).namespace == "minecraft" else { return nil }
@@ -188,6 +191,12 @@ package struct EntityAppearance {
         }
         self.layer = layer
         self.texture = texture
+        riding = entity.vehicle != nil
+        bodyYaw = RidingPose.bodyYaw(
+            entity,
+            livingVehicle: models.creatures[kind] != nil
+                && (entity.vehicle.map { $0.id.hasPrefix("minecraft:") && models.creatures[$0.id.minecraftPath] != nil } ?? false))
+        headYaw = RidingPose.wrapped(entity.yaw - bodyYaw)
         baseline = details[kind]?.2 ?? (kind == "boat" || kind == "chest_boat" ? 0 : kind.hasSuffix("minecart") ? 24 : 24.016)
     }
 }

@@ -51,7 +51,9 @@ package final class EntityNBTEdit: Sendable {
                     guard let identity = EntityIdentity(root), identity == EntityIdentity(owner.data),
                         let value = original.first(where: { EntityIdentity($0.data) == identity })
                     else { throw WorldError.invalid("A selected entity changed; select it again") }
-                    return WorldEntity(id: value.id, position: value.position, yaw: value.yaw, data: value.data, containerColumn: owner.containerColumn)
+                    return WorldEntity(
+                        id: value.id, position: value.position, yaw: value.yaw, data: value.data, containerColumn: owner.containerColumn, vehicle: owner.vehicle
+                    )
                 })
             if remove {
                 proposal = .entityGroup(EntityGroupEdit(before: before, after: nil))
@@ -65,7 +67,9 @@ package final class EntityNBTEdit: Sendable {
                     guard let identity = EntityIdentity(owner.data), let value = validated.first(where: { EntityIdentity($0.data) == identity }) else {
                         throw WorldError.invalid("A selected entity is unavailable")
                     }
-                    return WorldEntity(id: value.id, position: value.position, yaw: value.yaw, data: value.data, containerColumn: owner.containerColumn)
+                    return WorldEntity(
+                        id: value.id, position: value.position, yaw: value.yaw, data: value.data, containerColumn: owner.containerColumn, vehicle: owner.vehicle
+                    )
                 }
                 proposal = .entityGroup(EntityGroupEdit(before: before, after: try EntitySelection(after), label: "Edit selected entity data"))
             }

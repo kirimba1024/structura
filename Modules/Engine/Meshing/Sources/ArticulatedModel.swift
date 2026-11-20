@@ -9,7 +9,7 @@ package enum ArticulatedModel {
         package let vertices: [[Float]]
         package let motion: EntityPartMotion?
     }
-    private static func parameters(_ part: ModelPart, name: String, data: NBT, rootChild: Bool, inverted: Bool) -> [Float] {
+    private static func parameters(_ part: ModelPart, name: String, data: NBT, rootChild: Bool, inverted: Bool, riding: Bool, headYaw: Float) -> [Float] {
         let poseNames = ["head": "Head", "body": "Body", "left_arm": "LeftArm", "right_arm": "RightArm", "left_leg": "LeftLeg", "right_leg": "RightLeg"]
         let armorStand = data["id"]?.text == "minecraft:armor_stand"
         var t = SavedAnimalPose.transform(part.transform, name: name, data: data)
@@ -17,7 +17,8 @@ package enum ArticulatedModel {
         t = WolfPose.transform(t, name: name, data: data)
         t = CamelPose.transform(t, name: name, data: data)
         t = BreezePose.transform(t, name: name, data: data)
-        t = EndermanPose.transform(t, name: name, data: data)
+        if riding { t = RidingPose.transform(t, name: name, data: data) }
+        t = EndermanPose.transform(t, name: name, data: data, riding: riding)
         t = ShulkerPose.transform(t, name: name, data: data)
         if EntityModelParts.isSpider(data), name.hasSuffix("_leg") {
             let left = name.hasPrefix("left_")
@@ -27,6 +28,7 @@ package enum ArticulatedModel {
             t[5] = (left ? 1 : -1) * (middle ? 0.58119464 : .pi / 4)
         }
         let poseName = rootChild && EntityModelParts.followsHeadPose(name, data: data) ? "head" : name
+        if poseName == (EntityModelParts.isHorse(data) ? "head_parts" : "head"), !armorStand { t[4] += headYaw * .pi / 180 }
         t = HumanoidPose.transform(t, name: poseName, data: data)
         if armorStand, let key = poseNames[poseName] {
             let values = data["Pose"]?[key]?.items.compactMap(\.number) ?? []
@@ -57,15 +59,15 @@ package enum ArticulatedModel {
         return t
     }
 
-    private static func local(_ part: ModelPart, name: String, data: NBT, rootChild: Bool, inverted: Bool) -> simd_float4x4 {
-        EntityPartTransform.local(parameters(part, name: name, data: data, rootChild: rootChild, inverted: inverted))
+    private static func local(_ part: ModelPart, name: String, data: NBT, rootChild: Bool, inverted: Bool, riding: Bool, headYaw: Float) -> simd_float4x4 {
+        EntityPartTransform.local(parameters(part, name: name, data: data, rootChild: rootChild, inverted: inverted, riding: riding, headYaw: headYaw))
     }
 
-    package static func anchor(_ root: ModelPart, name target: String, data: NBT) -> simd_float4x4? {
+    package static func anchor(_ root: ModelPart, name target: String, data: NBT, riding: Bool = false, headYaw: Float = 0) -> simd_float4x4? {
         let inverted = NamedEntityPose.upsideDown(data)
         func visit(_ part: ModelPart, name: String, parent: simd_float4x4, depth: Int) -> simd_float4x4? {
             guard part.transform.count == 9, depth <= 32 else { return nil }
-            let matrix = parent * local(part, name: name, data: data, rootChild: depth == 1, inverted: inverted)
+            let matrix = parent * local(part, name: name, data: data, rootChild: depth == 1, inverted: inverted, riding: riding, headYaw: headYaw)
             if name == target { return matrix }
             for (name, child) in part.children.sorted(by: { $0.key < $1.key }) {
                 if let found = visit(child, name: name, parent: matrix, depth: depth + 1) { return found }
@@ -80,15 +82,17 @@ package enum ArticulatedModel {
     }
 
     package static func motion(
-        _ root: ModelPart, name: String, data: NBT, animations: [String: EntityAnimationDefinition] = [:], supportsReaction: Bool = true
+        _ root: ModelPart, name: String, data: NBT, animations: [String: EntityAnimationDefinition] = [:], supportsReaction: Bool = true, riding: Bool = false,
+        headYaw: Float = 0
     ) -> EntityPartMotion? {
         let inverted = NamedEntityPose.upsideDown(data)
         func visit(_ part: ModelPart, key: String, parent: simd_float4x4, depth: Int, inherited: EntityPartMotion?) -> EntityPartMotion? {
             guard depth <= 32, part.transform.count == 9 else { return nil }
-            let values = parameters(part, name: key, data: data, rootChild: depth == 1, inverted: inverted)
+            let values = parameters(part, name: key, data: data, rootChild: depth == 1, inverted: inverted, riding: riding, headYaw: headYaw)
             let motion = EntityIdleMotion.append(
                 parent: parent, rest: values, name: key, data: data, inherited: inherited, animations: animations,
-                animationRest: part.transform, bone: depth == 0 && part.children["root"] == nil ? "root" : key, supportsReaction: supportsReaction)
+                animationRest: part.transform, bone: depth == 0 && part.children["root"] == nil ? "root" : key, supportsReaction: supportsReaction,
+                riding: riding)
             if key == name { return motion }
             let matrix = parent * EntityPartTransform.local(values)
             for (key, child) in part.children.sorted(by: { $0.key < $1.key }) {
@@ -101,7 +105,7 @@ package enum ArticulatedModel {
 
     package static func geometry(
         _ root: ModelPart, data: NBT, only: Set<String>? = nil, hiddenParts: Set<String> = [], animate: Bool,
-        animations: [String: EntityAnimationDefinition] = [:], supportsReaction: Bool = true
+        animations: [String: EntityAnimationDefinition] = [:], supportsReaction: Bool = true, riding: Bool = false, headYaw: Float = 0
     ) -> [Face] {
         let armorStand = data["id"]?.text == "minecraft:armor_stand"
         let inverted = NamedEntityPose.upsideDown(data)
@@ -119,13 +123,14 @@ package enum ArticulatedModel {
             guard depth <= 32, part.transform.count == 9, !hiddenParts.contains(name), savedVisible || expanded && visibility != nil else {
                 return
             }
-            let values = parameters(part, name: name, data: data, rootChild: depth == 1, inverted: inverted)
+            let values = parameters(part, name: name, data: data, rootChild: depth == 1, inverted: inverted, riding: riding, headYaw: headYaw)
             let matrix = parent * EntityPartTransform.local(values)
             let motion =
                 animate
                 ? EntityIdleMotion.append(
                     parent: parent, rest: values, name: name, data: data, inherited: inherited, animations: animations,
-                    animationRest: part.transform, bone: depth == 0 && part.children["root"] == nil ? "root" : name, supportsReaction: supportsReaction) : nil
+                    animationRest: part.transform, bone: depth == 0 && part.children["root"] == nil ? "root" : name, supportsReaction: supportsReaction,
+                    riding: riding) : nil
             let selected = only == nil || included || only!.contains(name)
             let hidden =
                 !ArmadilloPose.drawsCubes(name, data: data)

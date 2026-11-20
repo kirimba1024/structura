@@ -1,0 +1,314 @@
+{
+  "status": "accepted for the verified AN1 passenger block; broad AN1–AN6 remain open",
+  "task": "AN1 native passenger model context across world, Preview, picking and edits",
+  "baseline": "612337725e8718283c1021c1c1a7154e2e599e2f",
+  "input_sha256": {
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": "780d58204c2fd3ccad11c7bca65f23e94278d85bd36c75161a7d6e3f5e3c8804",
+    "Modules/Engine/Document/Sources/EntityNBTEdit.swift": "cda394d7078d9bc2a45405054cc58910bd9bea124b0669bc0276fbb66b76427d",
+    "Modules/Engine/Document/Sources/EntitySelection.swift": "c86c296ab1ff65fbcdd02ce360bdcbb83f816da53880b507d10d1009c1017038",
+    "Modules/Engine/Document/Sources/EntityTransformPlan.swift": "efda44b4af7616a259c12443c4c1ba8859288603f6d815a7b485409f75856481",
+    "Modules/Engine/Document/Tests/PassengerStorageTests.swift": "38fcbeaf8895acd25c8a19dc9f33528cc4e19cd5d2561cdc9c6c1db4257d162b",
+    "Modules/Engine/Formats/Sources/EntityTransform.swift": "4b349ee2308cf0a0b226245267c9fe3863ced9238c6c7c6cd25fdff96aedd579",
+    "Modules/Engine/Formats/Sources/EntityTree.swift": "a283f2b3088d9fc4e9fafe923a8dba52214af91a11c9de56a4aefcf34f135725",
+    "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": "e53bd455d3884a47655aafb8b174e353069e76597e5141c0b49dcf98ae0e64b3",
+    "Modules/Engine/Meshing/Sources/EditPreview.swift": "cf559fb32f4c5d96a6465bdc97332740194624115e957a44c8be77701d9bc692",
+    "Modules/Engine/Meshing/Sources/EndermanPose.swift": "f57c2e645d5fa34a91dad18f78d89ea00eafc9b9680a1f54a7e489299e450564",
+    "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift": "fc937139d038e8bdf87a3fba0253f8f816dc41b5d2c100be24077fdf55dc3b2b",
+    "Modules/Engine/Meshing/Sources/EntityAppearance.swift": "d502efb4429bf1650137c2f3301ed6eece826bc86d137d5f81be16db258caa82",
+    "Modules/Engine/Meshing/Sources/EntityEffect.swift": "0c3c6d528f54455cec675e4f8fa19eb15214329500752b1f10a94a392887b543",
+    "Modules/Engine/Meshing/Sources/EntityHeadPose.swift": "6e787d915f0cd0ec81165ec8a95eed40839be4fe5e722c17f6eddfbf3e67a5f8",
+    "Modules/Engine/Meshing/Sources/EntityIdleMotion.swift": "8f8c0af4eeb51a469d7dde0e2baa6a35f13d619939c9f97cc2df4d5b63ea8007",
+    "Modules/Engine/Meshing/Sources/EntityLabelAnchor.swift": "c92a2a09978347a31756ab90db0995bd1e8919b0081cf97811b5ded2dc626d1f",
+    "Modules/Engine/Meshing/Sources/EntityPreview.swift": "c2bd055fdfbf588e241e83b2302da4b7698270b7c7869a3adfeff89261b146f6",
+    "Modules/Engine/Meshing/Sources/EntityWalkMotion.swift": "678d1e819b7c47d8edf457f02cc1e160843732dfc6fc67bede53b788cf672872",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "bea93714c97b78606de08a68c12fedaaa318cee3247b4a708bb48fae0d810bd6",
+    "Modules/Engine/Meshing/Sources/PlacementPreview.swift": "26db9ab79222bf6f896299aee084e311e0a5d32e688db414156d8fb0dbbd3288",
+    "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "4c95b1684f3ad40cce20157c03f0bb6b88a81fb84017fce3e9ec89d43b62acda",
+    "Modules/Engine/Meshing/Sources/RidingPose.swift": "6c68740b863ad87349a18f499c02bdc6df35a2580a55ad4e6aea978c0177484b",
+    "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "f32be9808d7aa122d42b2bb6a3341d8303e183cc84147263d5ea54d7a2e6194c",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeRidingPose.json": "f5894130ce7a1d71ac9e11927f0220e8d2ba5301580114b89e81718136020048",
+    "Modules/Engine/Meshing/Tests/RidingPoseTests.swift": "6d8507b2d7a84f17568b416cecb68fe439d22a5024f869077dbe4801fbdcabc0",
+    "Modules/Engine/Streaming/Tests/EntityShapeCacheTests.swift": "75c8be974b0cd3af79e92b8f2276f90a5e7b5ad442a5ab14604d37677eff040a",
+    "Modules/Engine/Voxel/Sources/ClipboardColumns.swift": "c208a00a7862dac033111583862c876e897d4aba85603357bc04105bb06c158a",
+    "Modules/Engine/WorldModel/Sources/WorldObjects.swift": "823872bac1ee29bb1c7762bbbe30ef1e521517a8b41fcf96efc55d95e2017636",
+    "Modules/Engine/WorldModel/Tests/WorldEntityValidationTests.swift": "36f6c010209715d027f6cd875a10aac2505542cc06cd8d57e64d77174de55d50",
+    "Modules/Features/Maps/Composition/MapIsometricCanvas.swift": "e6c68f6169f9709fc1689161f7e79c78c4a1b7c0b79ea202c211152d21f916f4",
+    "Modules/Package.swift": "487d2ce6cbf81d9d96f9e985c0f29d0ead2305e24dc7a968afdb5a14ea2e2ab8",
+    "Modules/Shell/Sources/App/ModelPlayback.swift": "86649763cdebc75a35a0a60b972928cb6fb7c9989658bf39c0161199073e828f",
+    "Modules/Shell/Sources/App/SceneEntityAnimation.swift": "4dad81a0c092b8b3c9943ae365ba7b13c66cb7999554d85ae08a9e0107c86bf3",
+    "Modules/Shell/Tests/EntityPreviewTests.swift": "f52c01547d5d9d42a426572d3b75d8a066e61b481e46a58914a4036d1d8fd0a6",
+    "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "fb25e17cff01f55dcecb39db9673b5428bcd1548a052f052c8791356a013cd72",
+    "Modules/Shell/Tests/PassengerEditingTests.swift": "6f11d549e85ff59532ddaba599034871b2c3004b5eea6083af00879ffc0c0248",
+    "Modules/Shell/Tests/PlacementBodyTests.swift": "a2bfc464c46e11582e668a4383fda855b8b5d7633fb82886760fb07ff9ee9e63",
+    "Modules/Shell/Tests/SceneEntityAnimationTests.swift": "420ff345f4e65fb27eba518625194c0567446cc37df4ae0f5556a386a98f2032",
+    "tools/minecraft/ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+    "tools/minecraft/ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+    "tools/minecraft/ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+    "tools/minecraft/ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+    "tools/minecraft/ExtractRidingPose.java": "bc3e88e9363cd4d7f851bf9edf393d2785f4444602cb7dd95a44cd6a0be5437f",
+    "tools/minecraft/client_probe.py": "289da08d75e96804b81c0be1505e4715174394363a29aa13f016b09f94918327",
+    "tools/minecraft/extract-idle-families.py": "ea5e518210307310c0b6d2cf632f92acdb35606c54ea4a09198e37a7b9af5354"
+  },
+  "native_command": "python3 tools/minecraft/extract-idle-families.py --riding-poses --output /private/tmp/structura-native-riding-20261120",
+  "native_capture": {
+    "minecraft": "1.21.1",
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "source_sha256": {
+      "ExtractRidingPose.java": "bc3e88e9363cd4d7f851bf9edf393d2785f4444602cb7dd95a44cd6a0be5437f",
+      "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+      "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+      "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+      "ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc"
+    },
+    "processes": [
+      {
+        "command": [
+          "/usr/bin/javac",
+          "-J-Xmx256m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-cp",
+          "<temporary helper classes, original installed client and libraries>",
+          "-d",
+          "<LOCAL>/structura-idle-families-8c2nscak",
+          "<PROJECT>/tools/minecraft/ExtractRidingPose.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityIdle.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityLocomotion.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityAnimations.java",
+          "<PROJECT>/tools/minecraft/ExtractEquippedIdle.java"
+        ],
+        "cwd": "<LOCAL>/structura-idle-families-8c2nscak",
+        "pid": 43435,
+        "exit_code": 0,
+        "seconds": 0.613186083,
+        "log": "compile.log"
+      },
+      {
+        "command": [
+          "/usr/bin/java",
+          "-Xmx256m",
+          "-XX:ActiveProcessorCount=2",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<temporary helper classes, original installed client and libraries>",
+          "dev.structura.tools.ExtractRidingPose"
+        ],
+        "cwd": "<LOCAL>/structura-idle-families-8c2nscak",
+        "pid": 43436,
+        "exit_code": 0,
+        "seconds": 2.129956291,
+        "log": "capture.log"
+      }
+    ],
+    "scope": "Full native prepareMobModel/setupAnim for 21 registered passenger EntityTypes, model riding from native isPassenger with actual boat/horse/pig/minecart references, Idle/Walk at 0/.25/1/5 seconds, saved handedness/pitch and actual hand ItemStacks; living-vehicle body/head yaw reconstructed from local LivingEntityRenderer bytecode using native wrapDegrees; no seat positioning, active use, attack, world, window, downloads, mappings or client copy.",
+    "fixture_sha256": "f5894130ce7a1d71ac9e11927f0220e8d2ba5301580114b89e81718136020048"
+  },
+  "foreign_work_preserved": {
+    "files_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b9b8c60df011301ba71e0fa0665bc43ee752ce5d63cfac687697b5038d9edb35",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+      "docs/product/editing.md": "fc6a81872ede1b9f99a648a017d996b2c9cebc897e663761554dc6e568f707aa",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "370bd19e234690f6461e0ee2da92d6d348f2b47eaedc4a3931f72f9622669880"
+    },
+    "original_plan_hunks_sha256": "e1c00d11d4f36bbefb50fb1728563a8a87c8c3045f14244d31aa54d24291df59",
+    "original_decision_hunks_sha256": "ea7893a18f5d11796cd9bb09053659ae45c02c6e78e785e2c07d8d4a8295d4d8",
+    "files_and_normalized_shared_hunks_verified": true
+  },
+  "resource_preflight": {
+    "available_KiB": 144800000,
+    "build_KiB": 12360248,
+    "parallel_jobs": 2,
+    "no_competing_build_or_Play_found": true,
+    "after_test_helper_fix": {
+      "available_KiB": 144800000,
+      "build_KiB": 12367840
+    },
+    "before_affected_app_replay": {
+      "available_KiB": 144400000,
+      "build_KiB": 12459620
+    }
+  },
+  "scope": [
+    "21 registered native EntityTypes, 84 profiles and 672 Idle/Walk samples; body/head yaw algorithm from local bytecode with native wrapDegrees, not full renderer dispatch",
+    "Direct parent metadata without NBT markers or automatic seat positioning; source Pos, foreign fields and NBT types preserved",
+    "World/selected Preview/flat edit Preview, held anchors, head origins, label anchors, picking and multiset render keys",
+    "Selected/group Move and NBT preserve vehicle; detached clipboard subtree is a root",
+    "Witch uses the corrected 0.7 inherited Villager leg amplitude; primary local fxz extends fxv",
+    "No new frame loop, budgets or disk cache; existing shared Debug-ASan caches, no Release repetition",
+    "No downloads, visible windows, world A writes, deferred 0572/layout tests or mod resources"
+  ],
+  "verification_command": "./dev test --asan WorldEntityValidationTests PassengerStorageTests SelectedEntityDataTests JavaEntityRecordsTests RidingPoseTests EquippedIdlePoseTests EntityHeadPoseTests EntityShapeCacheTests EntityPreviewTests PassengerEditingTests SceneEntityAnimationTests NativeIdleRenderingTests ModelPlaybackControlsTests/testSelectedEntityUsesTheCommonSceneControlsInsideASchematic PlacementBodyTests/testTransformingTheDestinationKeepsTheOriginalSourceEntityMask",
+  "attempts": [
+    {
+      "run": "build/dev/runs/20261120T134959.448585Z-02ce7e",
+      "status": "failed",
+      "source_sha256": "5e5399feb6041f61197b8ce7a6e48628fb601fb27771e2490ef6934ea30cbbe9",
+      "pid": 43743,
+      "seconds": 49.712,
+      "failure": "New RidingPoseTests rotation helper used Float scalars in SIMD3<Double> constructor; 9 compiler diagnostics, no package/app tests executed."
+    },
+    {
+      "run": "build/dev/runs/20261120T135141.584148Z-f16b0b",
+      "status": "failed",
+      "source_sha256": "26eb1d37e5b848a33c7d4f7b029b1c72c5b3f526faf10a81f347b72f02ae267d",
+      "pid": 44316,
+      "seconds": 272.734,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 33,
+            "passedTests": 33,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "seconds": 91.325,
+          "pid": 44324
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 21,
+            "passedTests": 19,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"166\") is not equal to (\"145\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 14,
+                "testIdentifierString": "NativeIdleRenderingTests/testIdleUsesTheSameMatricesInGPUPreviewAndIsolateAndStillRemainsStatic()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeIdleRenderingTests/testIdleUsesTheSameMatricesInGPUPreviewAndIsolateAndStillRemainsStatic",
+                "testName": "testIdleUsesTheSameMatricesInGPUPreviewAndIsolateAndStillRemainsStatic()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"[32 bytes]\") is not equal to (\"[32 bytes]\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 8,
+                "testIdentifierString": "EntityPreviewTests/testPassengerRemovalKeepsVehicleAndOtherPassengerMeshes()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EntityPreviewTests/testPassengerRemovalKeepsVehicleAndOtherPassengerMeshes",
+                "testName": "testPassengerRemovalKeepsVehicleAndOtherPassengerMeshes()"
+              }
+            ]
+          },
+          "seconds": 181.059,
+          "pid": 44855
+        }
+      ],
+      "failure": "Two stale test expectations: 145 instead of expanded 166 GPU cases; passenger removal expected bare NBT key instead of vehicle-aware key. All 166 GPU loop cases reached final catalogue assertion."
+    }
+  ],
+  "repeat_reason": "Update only two application test expectations; 33 package and 19 other app tests passed on byte-identical production sources. Repeat the two affected scenarios only.",
+  "native_result": {
+    "profiles": 84,
+    "samples": 672,
+    "comparisons": 5184,
+    "maximum_angle_rad": 6.368455048765651e-05,
+    "maximum_position_model_units": 9.536743e-07
+  },
+  "repeat_command": "./dev test --asan NativeIdleRenderingTests EntityPreviewTests/testPassengerRemovalKeepsVehicleAndOtherPassengerMeshes",
+  "verification": {
+    "final_repeat": {
+      "owner": "Structura dev runner",
+      "command": "test --asan NativeIdleRenderingTests EntityPreviewTests/testPassengerRemovalKeepsVehicleAndOtherPassengerMeshes",
+      "status": "passed",
+      "pid": 45263,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261120T135727.265290Z-e326e3/debug-asan.xcresult",
+            "-only-testing:StructuraTests/EntityPreviewTests/testPassengerRemovalKeepsVehicleAndOtherPassengerMeshes",
+            "-only-testing:StructuraTests/NativeIdleRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261120T135727.265290Z-e326e3/tests.log",
+          "storage": {
+            "free_bytes": 147984601088,
+            "build_bytes": 12758925312,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 45271,
+          "seconds": 36.813,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261120T135727.265290Z-e326e3/debug-asan.xcresult"
+        }
+      ],
+      "started_utc": "20261120T135727.265290Z",
+      "source_sha256": "7e465612edce4cf3735ddced6422962468e66e4a3eb488e3e2ce3d163e24308a",
+      "directory": "<PROJECT>/build/dev/runs/20261120T135727.265290Z-e326e3",
+      "head": "612337725e8718283c1021c1c1a7154e2e599e2f",
+      "git_status": " M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Document/Sources/EntityNBTEdit.swift\n M Modules/Engine/Document/Sources/EntitySelection.swift\n M Modules/Engine/Document/Sources/EntityTransformPlan.swift\n M Modules/Engine/Document/Tests/PassengerStorageTests.swift\n M Modules/Engine/Formats/Sources/EntityTransform.swift\n M Modules/Engine/Formats/Sources/EntityTree.swift\n M Modules/Engine/Meshing/AGENTS.md\n M Modules/Engine/Meshing/Sources/ArticulatedModel.swift\n M Modules/Engine/Meshing/Sources/EditPreview.swift\n M Modules/Engine/Meshing/Sources/EndermanPose.swift\n M Modules/Engine/Meshing/Sources/EntityAnimationClips.swift\n M Modules/Engine/Meshing/Sources/EntityAppearance.swift\n M Modules/Engine/Meshing/Sources/EntityEffect.swift\n M Modules/Engine/Meshing/Sources/EntityHeadPose.swift\n M Modules/Engine/Meshing/Sources/EntityIdleMotion.swift\n M Modules/Engine/Meshing/Sources/EntityLabelAnchor.swift\n M Modules/Engine/Meshing/Sources/EntityPreview.swift\n M Modules/Engine/Meshing/Sources/EntityWalkMotion.swift\n M Modules/Engine/Meshing/Sources/ObjectMesher.swift\n M Modules/Engine/Meshing/Sources/PlacementPreview.swift\n M Modules/Engine/Meshing/Sources/PreviewGeometry.swift\n M Modules/Engine/Meshing/Sources/SurfaceMesh.swift\n M Modules/Engine/Streaming/Tests/EntityShapeCacheTests.swift\n M Modules/Engine/Voxel/Sources/ClipboardColumns.swift\n M Modules/Engine/WorldModel/AGENTS.md\n M Modules/Engine/WorldModel/Sources/WorldObjects.swift\n M Modules/Engine/WorldModel/Tests/WorldEntityValidationTests.swift\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/PlacementSettings.swift\n M Modules/Features/Editing/Composition/TerrainBrushPanel.swift\n M Modules/Features/Editing/Sources/EditingPreview.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Maps/Composition/MapIsometricCanvas.swift\n M Modules/Shell/Sources/App/ModelPlayback.swift\n M Modules/Shell/Sources/App/SceneEntityAnimation.swift\n M Modules/Shell/Tests/EntityPreviewTests.swift\n M Modules/Shell/Tests/NativeIdleRenderingTests.swift\n M Modules/Shell/Tests/PassengerEditingTests.swift\n M Modules/Shell/Tests/PlacementBodyTests.swift\n M Modules/Shell/Tests/SceneEntityAnimationTests.swift\n M docs/decisions/README.md\n M docs/plan.md\n M docs/product/data-and-individual.md\n M docs/product/editing.md\n M docs/research/2026-10-28-claude-entity-animation.md\n M docs/research/2026-11-11-editor-simplification.md\n M docs/ui/editing.md\n M tools/minecraft/extract-idle-families.py\n?? Modules/Engine/Meshing/Sources/RidingPose.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeRidingPose.json\n?? Modules/Engine/Meshing/Tests/RidingPoseTests.swift\n?? docs/decisions/0572-stable-tool-controls-and-current-hints.md\n?? docs/decisions/0636-native-passenger-model-context.md\n?? measurements/automatic-connections-input-2026-11-10.patch\n?? measurements/berry-paint-soil-2026-11-10.patch\n?? measurements/berry-soil-native-probe-2026-11-10.patch\n?? measurements/catalog-preview-2026-11-10.patch\n?? measurements/clipboard-preflight-2026-11-10.patch\n?? measurements/crop-paint-support-2026-11-10.patch\n?? measurements/dimension-fluid-semantics-2026-11-09.patch\n?? measurements/document-column-state-2026-11-09.patch\n?? measurements/document-shutdown-2026-11-10.patch\n?? measurements/entity-patch-columns-2026-11-10.patch\n?? measurements/entity-patch-scope-2026-11-10.patch\n?? measurements/file-bookmarks-2026-11-09.patch\n?? measurements/fluid-levels-2026-11-09.patch\n?? measurements/fluid-semantics-2026-11-09.patch\n?? measurements/fox-sleeping-idle-2026-11-10.patch\n?? measurements/ground-plant-soil-2026-11-10.patch\n?? measurements/individual-catalog-2026-11-10.patch\n?? measurements/isolate-capture-freshness-2026-11-10.patch\n?? measurements/isolate-entity-growth-2026-11-10.patch\n?? measurements/layout-ready-callback-2026-11-10.patch\n?? measurements/map-coloring-2026-11-10.patch\n?? measurements/map-raster-owner-2026-11-10.patch\n?? measurements/material-cache-2026-11-10.patch\n?? measurements/material-catalog-2026-11-10.patch\n?? measurements/material-replacement-input-2026-11-09.patch\n?? measurements/native-help-2026-11-09.patch\n?? measurements/native-pane-2026-11-10.patch\n?? measurements/native-toolbar-2026-11-10.patch\n?? measurements/nether-wart-soil-2026-11-10.patch\n?? measurements/passenger-pose-2026-11-20.json\n?? measurements/plant-support-removal-2026-11-10.patch\n?? measurements/plant-support-semantics-2026-11-10.patch\n?? measurements/projection-refresh-2026-11-10.patch\n?? measurements/r1-apply-2026-11-08.patch\n?? measurements/readability-2026-11-11.patch\n?? measurements/readability-continuation-2026-11-11.patch\n?? measurements/reference-warning-2026-11-09.patch\n?? measurements/region-edit-input-2026-11-10.patch\n?? measurements/reliability-semantics-map-2026-11-10.patch\n?? measurements/scene-guide-stages-2026-11-10.patch\n?? measurements/special-plant-soil-2026-11-10.patch\n?? measurements/stroke-geometry-stage-2026-11-10.patch\n?? measurements/trait-catalog-2026-11-10.patch\n?? tools/minecraft/ExtractRidingPose.java\n",
+      "sources_unchanged": true,
+      "seconds": 37.152,
+      "exit_code": 0
+    },
+    "unique_scenarios": 54,
+    "package_passed": 33,
+    "app_passed_before_expectation_fixes": 19,
+    "affected_app_replay_passed": 2,
+    "failed_remaining": 0,
+    "skipped": 0,
+    "production_sources_identical_across_successful_checks": true,
+    "all_pinned_inputs_unchanged_after_final_repeat": true
+  },
+  "gpu_result": {
+    "cases": 166,
+    "moving": 103,
+    "static": 63,
+    "new_passenger_cases": 21,
+    "side": 160,
+    "evidence": "NativeIdleRenderingTests completed its per-case GPU/model/CPU-reference/Isolate/Still assertions and final catalogue counts on the successful replay; no persistent PNG requested."
+  },
+  "cleanup": {
+    "owned_transient_bytes_removed": 839986,
+    "owned_transients_removed": [
+      "/private/tmp/structura-native-riding-20261120",
+      "/private/tmp/structura-riding-enderman-bytecode.txt",
+      "/private/tmp/structura-riding-renderer-bytecode.txt",
+      "/private/tmp/structura-riding-illager-bytecode.txt",
+      "/private/tmp/structura-riding-agent-map.log",
+      "/private/tmp/structura-riding-agent-map-final.log"
+    ],
+    "successful_xcresult_retained": false,
+    "shared_useful_caches_preserved": true,
+    "failed_run_logs_and_summary_retained_within_runner_retention": true
+  }
+}

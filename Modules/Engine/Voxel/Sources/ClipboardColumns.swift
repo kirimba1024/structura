@@ -3,14 +3,26 @@ import Foundation
 import WorldModel
 
 package enum ClipboardColumns {
-    package static func build(_ value: BlockClipboard, at origin: BlockPosition = BlockPosition.zero) throws -> [ColumnAddress: ChunkColumn] {
+    package static func build(_ value: BlockClipboard, at origin: BlockPosition = BlockPosition.zero, entities renderedEntities: [WorldEntity]? = nil) throws
+        -> [ColumnAddress: ChunkColumn]
+    {
         try value.validate()
         let bounds = value.selection(at: origin)
         try bounds.validateDocument()
         var columns: [ColumnAddress: ChunkColumn] = [:]
-        let entityRoots = try EntityTree.translated(value.entities ?? [], by: origin.vector, dataVersion: value.dataVersion, scope: value.anchorScope)
         let objects = Dictionary(grouping: try value.objects.map { try $0.translated(by: origin, dataVersion: value.dataVersion) }, by: { $0.position.column })
-        let entities = try Dictionary(grouping: entityRoots, by: { try EntityTree.block($0).column })
+        let entities: [ColumnAddress: [WorldEntity]]
+        if let renderedEntities {
+            let nodes = try renderedEntities.flatMap { entity in
+                let moved = try EntityTree.translated([entity.data], by: origin.vector, dataVersion: value.dataVersion, scope: value.anchorScope)
+                return try WorldEntity.read(.list(type: 10, moved), dataVersion: value.dataVersion, vehicle: entity.vehicle)
+            }
+            entities = try Dictionary(grouping: nodes, by: { try BlockPosition.containing($0.position).column })
+        } else {
+            let roots = try EntityTree.translated(value.entities ?? [], by: origin.vector, dataVersion: value.dataVersion, scope: value.anchorScope)
+            entities = try Dictionary(grouping: roots, by: { try EntityTree.block($0).column })
+                .mapValues { try WorldEntity.read(.list(type: 10, $0), dataVersion: value.dataVersion) }
+        }
         let addresses = Set(bounds.columns).union(entities.keys)
         guard addresses.count <= DocumentLimits.columns else { throw WorldError.invalid("Structure entities exceed the document column limit") }
         for address in addresses.sorted() {
@@ -55,9 +67,8 @@ package enum ClipboardColumns {
                     sections[sy] = SectionPage(y: sy, palette: palette, indices: indices)
                 }
             }
-            let nodes = try WorldEntity.read(.list(type: 10, entities[address] ?? []), dataVersion: value.dataVersion)
             columns[address] = ChunkColumn(
-                address: address, dataVersion: value.dataVersion, sections: sections, sourceBytes: 0, fingerprint: 0, entities: nodes,
+                address: address, dataVersion: value.dataVersion, sections: sections, sourceBytes: 0, fingerprint: 0, entities: entities[address] ?? [],
                 blockEntities: objects[address] ?? [])
         }
         return columns

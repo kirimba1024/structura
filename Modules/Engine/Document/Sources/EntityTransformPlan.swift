@@ -37,7 +37,8 @@ package struct EntityTransformPlan: Sendable {
     }
     package init(before: WorldEntity, after: WorldEntity, label: String) {
         self.before = before
-        self.after = WorldEntity(id: after.id, position: after.position, yaw: after.yaw, data: after.data, containerColumn: before.containerColumn)
+        self.after = WorldEntity(
+            id: after.id, position: after.position, yaw: after.yaw, data: after.data, containerColumn: before.containerColumn, vehicle: before.vehicle)
         self.label = label
     }
 }

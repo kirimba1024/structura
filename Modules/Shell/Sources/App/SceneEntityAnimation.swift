@@ -61,7 +61,7 @@ import WorldModel
                     return packet
                 }
                 guard accepts(ticket, request: request, session: session, editing: editing) else { return }
-                let key = try await pool.run { try EntityTree.digest(EntityTree.renderNode(entity.data)) }
+                let key = try await pool.run { try EntityTree.renderKey(entity) }
                 let terrain = packet.motions.isEmpty ? nil : try await renderer.prepareIsolation([packet])
                 guard accepts(ticket, request: request, session: session, editing: editing) else { return }
                 target = .init(editor: request.editor, selection: request.selection, modelRevision: nil, key: key)

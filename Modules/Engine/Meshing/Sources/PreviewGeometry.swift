@@ -77,9 +77,9 @@ package struct PreviewGeometry: Sendable {
                     geometry.replacedBlocks.append(point + SIMD3(sourceOrigin.x, sourceOrigin.y, sourceOrigin.z))
                 }
             }
-            let entities = try EntityTree.renderNodes(
+            let entities = try EntityTree.renderEntities(
                 EntityTree.translated(source.entities ?? [], by: sourceOrigin.vector, dataVersion: source.dataVersion, scope: source.anchorScope))
-            geometry.replacedEntities.formUnion(try entities.map(EntityTree.digest))
+            geometry.replacedEntities.formUnion(try entities.map(EntityTree.renderKey))
         }
         return geometry
     }
@@ -173,14 +173,15 @@ package struct PreviewGeometry: Sendable {
             if new?.isAir != false { addedIndices[i] = BlockClipboard.omitted } else { removedIndices[i] = BlockClipboard.omitted }
         }
         func index(_ p: BlockPosition) -> Int { p.x + p.z * before.size.x + p.y * before.size.x * before.size.z }
-        let difference = try EntityTree.difference(from: EntityTree.renderNodes(before.entities ?? []), to: EntityTree.renderNodes(after.entities ?? []))
+        let difference = try EntityTree.renderDifference(
+            from: EntityTree.renderEntities(before.entities ?? []), to: EntityTree.renderEntities(after.entities ?? []))
         let additions = BlockClipboard(
             dataVersion: after.dataVersion, size: after.size, palette: after.palette, indices: addedIndices,
-            objects: after.objects.filter { addedIndices[index($0.position)] != BlockClipboard.omitted }, entities: difference.added)
+            objects: after.objects.filter { addedIndices[index($0.position)] != BlockClipboard.omitted }, entities: difference.added.map(\.data))
         count += difference.added.count + difference.removed.count
         let removals = BlockClipboard(
             dataVersion: before.dataVersion, size: before.size, palette: before.palette, indices: removedIndices,
-            objects: before.objects.filter { removedIndices[index($0.position)] != BlockClipboard.omitted }, entities: difference.removed)
+            objects: before.objects.filter { removedIndices[index($0.position)] != BlockClipboard.omitted }, entities: difference.removed.map(\.data))
         var vertices: [PreviewVertex] = []
         var motions: [EntityPartMotion] = []
         for (value, erase) in [(additions, false), (removals, true)] {
@@ -194,7 +195,7 @@ package struct PreviewGeometry: Sendable {
             {
                 continue
             }
-            let mesh = try SurfaceMesh.build(displayed, materials: materials, check: check)
+            let mesh = try SurfaceMesh.build(displayed, materials: materials, entities: erase ? difference.removed : difference.added, check: check)
             guard vertices.count + mesh.faces.count * 6 <= vertexLimit else {
                 throw WorldError.invalid("Detailed preview exceeds 131,072 faces; bounds are shown")
             }
@@ -212,7 +213,7 @@ package struct PreviewGeometry: Sendable {
                 }
             }
         }
-        let effects = try WorldEntity.read(.list(type: 10, Array(difference.added.prefix(EntityEffect.frameLimit))))
+        let effects = try difference.added.prefix(EntityEffect.frameLimit)
             .compactMap { try EntityEffect.read($0)?.translated(origin.vector) }
         let geometry = Self(vertices: vertices, origin: origin, changedCells: count, replacedBlocks: replaced, effects: effects, motions: motions)
         guard repairNeighbors, let context, !replaced.isEmpty else { return geometry }
