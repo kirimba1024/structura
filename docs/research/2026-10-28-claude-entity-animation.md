@@ -272,6 +272,8 @@ Release-замер Isolate с 64 зомби: CPU поз на кадр и бай�
 33 профиля, обязательные 0/0.25/1/5 s, 0.001 rad; 87 кадровых случаев.
 [Сохранённые Bee и Enderman](../decisions/0632-idle-for-saved-bee-and-carrying-enderman.md):
 OnGround/Motion/AngerTime и carriedBlockState; шесть native-профилей в те же времена.
+[Camel](../decisions/0633-native-camel-idle-in-saved-pose.md): полный setupAnim с Idle
+и завершённой сидячей позой, взрослый/детёныш, pitch -25/0/45; 12 профилей, 48 состояний.
 Остальные ограничения сохранённых поз открыты; каталог обычных состояний их не доказывает.
 
 - Гуманоиды — по двум осям. Рыбы, ghast, blaze, endermite, чешуйница, страйдер,

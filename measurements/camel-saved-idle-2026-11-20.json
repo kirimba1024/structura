@@ -1,0 +1,250 @@
+{
+  "status": "verified",
+  "task": "AN3 native Camel idle layered over saved sitting pose, pitch and young proportions",
+  "baseline": "cbb3534c4123c47af3b0dce925a4661b7cafc61f",
+  "native_command": [
+    "python3",
+    "tools/minecraft/extract-idle-families.py",
+    "--camel-poses",
+    "--output",
+    "build/dev/native-camel-idle"
+  ],
+  "native_capture": {
+    "minecraft": "1.21.1",
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "source_sha256": {
+      "ExtractCamelIdle.java": "d2e7777f1ccfb40cc79c042063806e4b1262d7687716f8fbba4a5c4ddb483250",
+      "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+      "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+      "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09"
+    },
+    "processes": [
+      {
+        "command": [
+          "/usr/bin/javac",
+          "-J-Xmx256m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-cp",
+          "<temporary helper classes, original installed client and installed libraries>",
+          "-d",
+          "<LOCAL>/structura-idle-families-pee6gq8w",
+          "<PROJECT>/tools/minecraft/ExtractCamelIdle.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityIdle.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityLocomotion.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityAnimations.java"
+        ],
+        "cwd": "<LOCAL>/structura-idle-families-pee6gq8w",
+        "pid": 36113,
+        "exit_code": 0,
+        "seconds": 0.50652325,
+        "log": "compile.log",
+        "classpath_sha256": "9b7aa6315d0a0cb1d65ca6b2f6557211601e732c010ade916336cc8f91ad9b34",
+        "classpath_entries": 65
+      },
+      {
+        "command": [
+          "/usr/bin/java",
+          "-Xmx256m",
+          "-XX:ActiveProcessorCount=2",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<temporary helper classes, original installed client and installed libraries>",
+          "dev.structura.tools.ExtractCamelIdle"
+        ],
+        "cwd": "<LOCAL>/structura-idle-families-pee6gq8w",
+        "pid": 36116,
+        "exit_code": 0,
+        "seconds": 1.768338916,
+        "log": "capture.log",
+        "classpath_sha256": "9b7aa6315d0a0cb1d65ca6b2f6557211601e732c010ade916336cc8f91ad9b34",
+        "classpath_entries": 65
+      }
+    ],
+    "scope": "Full native prepareMobModel/setupAnim for Camel standing/sitting, model young flag and pitch -25/0/45; explicit Idle starts at tick 0, settled sit_pose at tick -64; zero limb/yaw, unscaled native model-part coordinates; no world, window, downloads, mappings or client copy.",
+    "fixture_sha256": "cb67a5866f6c6852afa91463458a147d76f6a2955c58c1d0a41f268e6e377a59"
+  },
+  "input_sha256": {
+    "Modules/Engine/Meshing/Tests/CamelIdlePoseTests.swift": "63962963f7cf023c5e36c7491d0a0663a50bd4d85cd3025033531568c5578a8d",
+    "Modules/Engine/Meshing/Tests/CamelPoseTests.swift": "ea8aeaed0528105e792d581888157158bf94473e2cb73293dc2bbcbf48830c88",
+    "Modules/Engine/Meshing/Tests/NativeEntityAnimationTests.swift": "0adcc3a00c3d73da7879b94bcc869416acd81a87d0d1cfd87cb3c0e5a62ee504",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeCamelIdle.json": "cb67a5866f6c6852afa91463458a147d76f6a2955c58c1d0a41f268e6e377a59",
+    "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "d102f191951a2076811a04d6d57e2ef9c3f36884ecf28fe663223e0b9ca81873",
+    "tools/minecraft/ExtractCamelIdle.java": "d2e7777f1ccfb40cc79c042063806e4b1262d7687716f8fbba4a5c4ddb483250",
+    "tools/minecraft/extract-idle-families.py": "46d1282ce996c7619a413f5f0670e3e09f62d4b56c0e6ad08c86d50ee70b3ab2",
+    "tools/minecraft/ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+    "tools/minecraft/ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+    "tools/minecraft/ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+    "Modules/Engine/Meshing/Sources/CamelPose.swift": "eee00f33c2e862a2b00577b8ae82e25d3d0bad66df6018db76748f1ebac8c4df",
+    "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": "fca350d6751b0dbaecfa63a301a236e4f222e97f23d40b28d153bdf342ca3dfe",
+    "Modules/Engine/Meshing/Sources/EntityMotion.swift": "491daccfd4ca4bfaad4b5f41a428d76232a431dab09ef142f9569ed4b94c0d1b",
+    "Modules/Engine/Meshing/Sources/EntityKeyframes.swift": "049f86a518230558906d9ea86ff968251aca708282c20668a3c38db7d1904893",
+    "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift": "028e751e3aaa2254ccab6663e6fe6191f8f8b2f79d716011b6e4c2a8fa76f663",
+    "Modules/Engine/Meshing/Sources/EntityHeadPose.swift": "8f063ae0b2c5428654b076f95e7527e7acbb07ef8e980e894027dcedccd156f2",
+    "Modules/Engine/Assets/Sources/EntityAnimations.json": "f687f3dd6f14a89a9f8f4e493e60c6c3ccf7eeb14fc5108b3ddffe03305bb627",
+    "Modules/Engine/WorldModel/Sources/EntityPartMotion.swift": "bb6f883402a80dc93b2d1dfd90b7037690b098a30b1e4f338aca3e01a661798b"
+  },
+  "verification_command": [
+    "./dev",
+    "test",
+    "CamelIdlePoseTests",
+    "CamelPoseTests",
+    "NativeEntityAnimationTests",
+    "NativeIdleRenderingTests",
+    "--asan"
+  ],
+  "scope": {
+    "profiles": 12,
+    "samples": 48,
+    "times_seconds": [
+      0,
+      0.25,
+      1,
+      5
+    ],
+    "sitting": [
+      false,
+      true
+    ],
+    "young_model": [
+      false,
+      true
+    ],
+    "pitch_degrees": [
+      -25,
+      0,
+      45
+    ],
+    "selected_idle_starts_tick": 0,
+    "settled_sit_pose_starts_tick": -64,
+    "angular_tolerance_rad": 0.001,
+    "position_tolerance_model_units": 0.003,
+    "native_part_space": "Unscaled; Swift young renderer placement is removed before local-part comparison. The independent 80-case NativeCamelPoses fixture verifies that placement.",
+    "gpu_cases": 101,
+    "gpu_moving": 49,
+    "gpu_static": 52
+  },
+  "foreign_work_preserved": {
+    "files_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b9b8c60df011301ba71e0fa0665bc43ee752ce5d63cfac687697b5038d9edb35",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+      "docs/product/editing.md": "fc6a81872ede1b9f99a648a017d996b2c9cebc897e663761554dc6e568f707aa",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "370bd19e234690f6461e0ee2da92d6d348f2b47eaedc4a3931f72f9622669880"
+    },
+    "original_plan_hunks_sha256": "e1c00d11d4f36bbefb50fb1728563a8a87c8c3045f14244d31aa54d24291df59",
+    "original_decision_hunks_sha256": "ea7893a18f5d11796cd9bb09053659ae45c02c6e78e785e2c07d8d4a8295d4d8",
+    "files_and_normalized_shared_hunks_verified": true
+  },
+  "limits": [
+    "No production Swift, assets, shader, ABI, fingerprint, queues or cache changes.",
+    "No Release repetition is needed for test and evidence additions.",
+    "No world, visible window, downloads, mappings or client copy.",
+    "Runtime AI and sitting/standing transitions are not reconstructed; selected Idle is layered over a settled saved pose.",
+    "Other AN1-AN6 saved-state and studio work remains open.",
+    "User-deferred 0572 and broad layout tests remain untouched."
+  ],
+  "verification": {
+    "command": "test CamelIdlePoseTests CamelPoseTests NativeEntityAnimationTests NativeIdleRenderingTests --asan",
+    "status": "passed",
+    "pid": 36197,
+    "seconds": 55.488,
+    "source_sha256": "2dd58b878c15a4341c839a98aaf932a905566605707ab9938ac5fbefc3cdb86b",
+    "sources_unchanged": true,
+    "run": "build/dev/runs/20261120T120309.644156Z-11348b/run.json",
+    "steps": [
+      {
+        "name": "package-tests",
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261120T120309.644156Z-11348b/package-tests.log",
+        "storage": {
+          "free_bytes": 209830465536,
+          "build_bytes": 12568875008,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 36205,
+        "seconds": 25.485,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 9,
+          "passedTests": 9,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261120T120309.644156Z-11348b/tests.log",
+        "storage": {
+          "free_bytes": 209827500032,
+          "build_bytes": 12569837568,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 36368,
+        "seconds": 29.671,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261120T120309.644156Z-11348b/debug-asan.xcresult"
+      }
+    ],
+    "distinct_tests": 10,
+    "package_passed": 9,
+    "app_passed": 1,
+    "failed_tests": 0,
+    "skipped_tests": 0,
+    "repeats": 0,
+    "input_hashes_verified_unchanged": true
+  },
+  "native_result": {
+    "marker": "STRUCTURA_CAMEL_IDLE=profiles=12,samples=48,parts=672,maximum_angle_rad=6.820503942784112e-08,maximum_position=1.1444092e-05",
+    "profiles": 12,
+    "samples": 48,
+    "parts": 672,
+    "maximum_angle_rad": 6.820503942784112e-08,
+    "maximum_position_model_units": 1.1444092e-05
+  },
+  "resource_preflight": {
+    "available_KiB": 204800000,
+    "build_KiB": 12274028,
+    "parallel_jobs": 2,
+    "no_competing_build_found": true
+  },
+  "cleanup": {
+    "removed": [
+      {
+        "path": "build/dev/native-camel-idle",
+        "bytes": 108221
+      },
+      {
+        "path": "/private/tmp/structura-camel-animation-bytecode.txt",
+        "bytes": 29708
+      },
+      {
+        "path": "/private/tmp/structura-camel-state-bytecode.txt",
+        "bytes": 52012
+      },
+      {
+        "path": "/private/tmp/structura-camel-idle-agent-map.txt",
+        "bytes": 2494
+      }
+    ],
+    "removed_bytes": 192435,
+    "successful_xcresult_removed_by_runner": true,
+    "native_temporary_classes_removed": true
+  }
+}

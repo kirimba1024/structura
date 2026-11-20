@@ -39,6 +39,17 @@ final class NativeIdleRenderingTests: XCTestCase {
                 ["OnGround": .byte(1), "Motion": .list(type: 6, [.double(0.1), .double(0), .double(0)]), "AngerTime": .int(100)]
             ))
         cases.append(("enderman_carrying", "enderman", ["carriedBlockState": .compound(["Name": .string("minecraft:stone")])]))
+        for sitting in [false, true] {
+            for baby in [false, true] {
+                for pitch in [-25.0, 45.0] {
+                    let saved: [String: NBT] = [
+                        "LastPoseTick": .long(sitting ? -1234 : 1234), "Age": .int(baby ? -100 : 0),
+                        "Rotation": .list(type: 5, [.float(0), .float(Float(pitch))]),
+                    ]
+                    cases.append(("camel_sitting_\(sitting)_baby_\(baby)_pitch_\(pitch)", "camel", saved))
+                }
+            }
+        }
         var gallery = [UInt8](repeating: 255, count: size * 3 * size * cases.count * 4)
         var measurements: [[String: Any]] = []
         var moving = 0
@@ -189,8 +200,8 @@ final class NativeIdleRenderingTests: XCTestCase {
                 }
             }
         }
-        XCTAssertEqual(cases.count, 93)
-        XCTAssertEqual(moving, 41)
+        XCTAssertEqual(cases.count, 101)
+        XCTAssertEqual(moving, 49)
         print("STRUCTURA_IDLE_FRAME_CATALOG=\(cases.count),moving=\(moving),static=\(cases.count - moving),side=\(size)")
         if !measurements.isEmpty {
             let data = try JSONSerialization.data(withJSONObject: ["side": size, "samples": measurements], options: [.sortedKeys])
