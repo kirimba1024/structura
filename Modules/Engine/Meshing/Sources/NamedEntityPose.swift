@@ -9,12 +9,14 @@ package enum NamedEntityPose {
     }
 
     package static func upsideDown(_ data: NBT) -> Bool {
-        guard let id = data["id"]?.text, id.hasPrefix("minecraft:"), LivingRootPose.common.contains(String(id.dropFirst(10))) else { return false }
+        guard let id = data["id"]?.text, id.hasPrefix("minecraft:"),
+            id == "minecraft:camel" || LivingRootPose.common.contains(String(id.dropFirst(10)))
+        else { return false }
         return named(data)
     }
 
     package static func invertsLook(_ data: NBT) -> Bool {
-        upsideDown(data) || data["id"]?.text == "minecraft:camel" && named(data)
+        upsideDown(data)
     }
 
     private static func named(_ data: NBT) -> Bool {

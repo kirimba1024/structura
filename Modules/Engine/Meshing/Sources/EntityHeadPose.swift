@@ -102,14 +102,17 @@ package enum EntityHeadPose: Equatable, Sendable {
         let data = EntityTransform.rotation(entity.data, yaw: 0, pitch: 0)
         guard let anchor = ArticulatedModel.anchor(root, name: "head", data: data) else { return nil }
         let basis = (appearance.modelTransform(entity) ?? matrix_identity_float4x4) * anchor
+        let delta = point - origin
+        let length = simd_length(delta)
+        guard length.isFinite, length > 0.05 else { return nil }
+        if let vehicle = entity.vehicle, vehicle.id.hasPrefix("minecraft:"), models.creatures[vehicle.id.minecraftPath] != nil {
+            return ShulkerLook.aim(entity, appearance: appearance, basis: basis, vehicleYaw: vehicle.yaw, to: point, range: range)
+        }
         let coordinates = appearance.placement(yaw: appearance.bodyYaw)
         func vector(_ v: SIMD4<Float>) -> SIMD3<Double> {
             let p = basis * v
             return SIMD3<Double>(coordinates.point(SIMD3(p.x, p.y, p.z)) - coordinates.point(.zero))
         }
-        let delta = point - origin
-        let length = simd_length(delta)
-        guard length.isFinite, length > 0.05 else { return nil }
         let right = simd_dot(delta, simd_normalize(vector(SIMD4(1, 0, 0, 0))))
         let forward = simd_dot(delta, simd_normalize(vector(SIMD4(0, 0, -1, 0))))
         let down = simd_dot(delta, simd_normalize(vector(SIMD4(0, 1, 0, 0))))

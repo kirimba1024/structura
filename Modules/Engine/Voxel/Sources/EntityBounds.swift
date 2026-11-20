@@ -78,8 +78,9 @@ package enum EntityBounds {
             size = SIMD2(repeating: 0.52 * Double(count))
         }
         if kind == "armor_stand", (data["Small"]?.integer ?? 0) != 0 { size *= 0.5 }
+        if kind == "camel", (data["LastPoseTick"]?.integer ?? 0) < 0 { size.y -= 1.43 }
         let baby = (data["IsBaby"]?.number ?? data["is_baby"]?.number ?? 0) != 0 || (data["Age"]?.number ?? data["age"]?.number ?? 0) < 0
-        if baby && ageable.contains(kind) { size *= 0.5 }
+        if baby && ageable.contains(kind) { size *= kind == "camel" ? 0.45 : 0.5 }
         let half = size.x / 2
         return (SIMD3(p.x - half, p.y, p.z - half), SIMD3(p.x + half, p.y + size.y, p.z + half))
     }
@@ -89,6 +90,6 @@ package enum EntityBounds {
         let data = entity.data
         guard let eye = eyes[kind] else { return nil }
         let baby = (data["IsBaby"]?.number ?? data["is_baby"]?.number ?? 0) != 0 || (data["Age"]?.number ?? data["age"]?.number ?? 0) < 0
-        return baby && ageable.contains(kind) ? babyEyes[kind] ?? eye * 0.5 : eye
+        return baby && ageable.contains(kind) ? babyEyes[kind] ?? eye * (kind == "camel" ? 0.45 : 0.5) : eye
     }
 }

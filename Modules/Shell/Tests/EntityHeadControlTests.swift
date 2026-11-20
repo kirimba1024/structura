@@ -98,6 +98,51 @@ import simd
         await session.shutdown()
     }
 
+    func testPassengerShulkerLookKeepsVehicleAndOneUndoWithoutWritingTheSource() async throws {
+        let fixture = try EditorFeedbackFixture(entityID: "minecraft:shulker")
+        defer { fixture.remove() }
+        var value = fixture.value
+        guard case .compound(var child) = try XCTUnwrap(value.entities?.first) else { return XCTFail("Expected a saved Shulker") }
+        child["AttachFace"] = .byte(1)
+        child["Peek"] = .byte(65)
+        child["CustomName"] = .string("Dinnerbone")
+        child["Rotation"] = .list(type: 6, [.double(-61), .double(12)])
+        value.entities = [
+            .compound([
+                "id": .string("minecraft:horse"), "Pos": try XCTUnwrap(child["Pos"]),
+                "Rotation": .list(type: 6, [.double(25), .double(0)]), "Passengers": .list(type: 10, [.compound(child)]),
+            ])
+        ]
+        try StructureFormat.write(value, to: fixture.file)
+        let bytes = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        editing.setApplyImmediately(false)
+        let column = try await editing.document.column(.init(x: 0, z: 0))
+        let source = try XCTUnwrap(column?.entities.first { $0.id == "minecraft:shulker" })
+        XCTAssertEqual(source.vehicle, WorldEntity.Vehicle(id: "minecraft:horse", yaw: 25))
+        editing.select(source)
+        await editing.waitForSelection()
+        let origin = try XCTUnwrap(session.entityTransform.lookOrigin(in: session))
+        session.entityTransform.look(at: origin + SIMD3(1, 1, 3), in: session)
+        await editing.previewWork.wait()
+        let preview = try XCTUnwrap(editing.preview?.displayedEntity)
+        XCTAssertEqual(preview.vehicle, source.vehicle)
+        XCTAssertEqual(preview.data["CustomCow"], source.data["CustomCow"])
+        XCTAssertEqual(preview.data["AttachFace"], source.data["AttachFace"])
+        XCTAssertNotEqual(preview.data["Rotation"], source.data["Rotation"])
+        editing.apply()
+        await editing.waitForAction()
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count, 1)
+        editing.undo()
+        await editing.waitForAction()
+        XCTAssertEqual(editing.selectedEntity, source)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        await session.shutdown()
+    }
+
     func testDragonCannotExposeOrAcceptAHeadGestureButBodyFacingKeepsOneUndo() async throws {
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:ender_dragon")
         defer { fixture.remove() }

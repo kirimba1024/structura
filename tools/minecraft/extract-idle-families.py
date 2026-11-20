@@ -17,9 +17,14 @@ mode.add_argument('--fox-poses', action='store_true')
 mode.add_argument('--equipped-poses', action='store_true')
 mode.add_argument('--riding-poses', action='store_true')
 mode.add_argument('--saved-look', action='store_true')
+mode.add_argument('--special-roots', action='store_true')
 args = parser.parse_args()
 capture = JavaCapture(args.minecraft, args.output, 'Native idle family capture')
-if args.saved_look:
+if args.special_roots:
+    entry, marker, fixture_name = 'ExtractSpecialRoots', 'STRUCTURA_SPECIAL_ROOTS=', 'NativeSpecialRoots.json'
+    expected_samples, expected_profiles = 720, 720
+    scope = 'Native Camel/Shulker renderer setupRotations and scale, native model prepare/setup and actual draw vertices reconstructed into head matrices; Camel standing/settled sitting and both ages, Shulker six attachment faces and two Peek values, three saved yaw values, saved pitch, normal/Dinnerbone, standalone/boat/horse; registered EntityTypes, native dimensions and passenger/name getters; original installed client, no world, window, downloads, mappings or client copy.'
+elif args.saved_look:
     entry, marker, fixture_name = 'ExtractSavedLook', 'STRUCTURA_SAVED_LOOK=', 'NativeSavedLook.json'
     expected_samples, expected_profiles = 396, 396
     scope = 'Full native prepareMobModel/setupAnim at saved-state entry for 15 registered passenger EntityTypes, 33 saved configurations, two model ages, yaw -120/0/120 with living horse vehicle and normal/Dinnerbone renderer look arguments; native body/head fields set independently before prepare (Horse reads these directly), Shulker keeps accepted body field 0; Camel settled sit with Idle at 0, Bat state entry and Armadillo native state update; Wolf uses a hidden native subclass with pure sitting/anger/head-roll/shake getter inputs to avoid unused world variant registry access; head and ancestor parts only, not full renderer placement; no world, window, downloads, mappings or client copy.'
@@ -48,8 +53,8 @@ else:
     expected_samples, expected_profiles = 48, 12
     scope = 'Full native setupAnim with prepareMobModel for 11 ordinary idle families, including Warden; zero limb/look inputs and inactive runtime states; native Camel idle keyframes. Entity runtime ID 0, no world, window, downloads, mappings or client copy.'
 names = [entry + '.java', 'ExtractEntityIdle.java', 'ExtractEntityLocomotion.java', 'ExtractEntityAnimations.java']
-if args.riding_poses or args.saved_look: names.append('ExtractEquippedIdle.java')
-if args.saved_look: names.append('ExtractRidingPose.java')
+if args.riding_poses or args.saved_look or args.special_roots: names.append('ExtractEquippedIdle.java')
+if args.saved_look or args.special_roots: names.append('ExtractRidingPose.java')
 sources = [Path(__file__).with_name(name).resolve() for name in names]
 provenance = {'minecraft': '1.21.1', 'client_sha256': capture.client_sha256,
               'source_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}, 'processes': capture.processes,

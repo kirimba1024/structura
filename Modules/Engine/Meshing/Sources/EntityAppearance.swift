@@ -41,7 +41,7 @@ package struct EntityAppearance {
         return Placement(c: cos(angle), s: sin(angle), scale: scale, baseline: baseline)
     }
 
-    private func placementYaw(_ yaw: Float) -> Float { layer == "SHULKER" ? 0 : yaw }
+    private func placementYaw(_ yaw: Float) -> Float { layer == "SHULKER" && !riding ? 0 : yaw }
 
     package func modelTransform(_ entity: WorldEntity, bed: BlockState? = nil, forDeath: Bool = false) -> simd_float4x4? {
         let attachment = ShulkerPose.attachment(entity.data, baseline: baseline)

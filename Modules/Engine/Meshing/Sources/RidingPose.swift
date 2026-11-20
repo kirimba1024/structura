@@ -15,9 +15,13 @@ enum RidingPose {
     }
 
     static func bodyYaw(_ entity: WorldEntity, livingVehicle: Bool) -> Float {
-        guard livingVehicle, let vehicle = entity.vehicle else { return entity.yaw }
-        let difference = min(85, max(-85, wrapped(entity.yaw - vehicle.yaw)))
-        return entity.yaw - difference + (difference * difference > 2500 ? difference * 0.2 : 0)
+        guard livingVehicle, let vehicle = entity.vehicle else { return entity.id == "minecraft:shulker" ? 0 : entity.yaw }
+        return bodyYaw(entity.yaw, vehicleYaw: vehicle.yaw)
+    }
+
+    static func bodyYaw(_ yaw: Float, vehicleYaw: Float) -> Float {
+        let difference = min(85, max(-85, wrapped(yaw - vehicleYaw)))
+        return yaw - difference + (difference * difference > 2500 ? difference * 0.2 : 0)
     }
 
     static func transform(_ original: [Float], name: String, data: NBT) -> [Float] {

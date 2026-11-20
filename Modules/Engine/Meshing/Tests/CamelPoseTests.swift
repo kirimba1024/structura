@@ -77,7 +77,7 @@ final class CamelPoseTests: XCTestCase {
         }
     }
 
-    func testUnsupportedInvertedNameKeepsTheExactSavedCamelPose() throws {
+    func testInvertedNameKeepsSavedSittingAndYoungPartsWithNativePitch() throws {
         let native = try reference()
         let models = try XCTUnwrap(TestResources.java1211Materials().objects)
         for sitting in [false, true] {
@@ -85,9 +85,10 @@ final class CamelPoseTests: XCTestCase {
                 for pitch: Float in [-90, 0, 90] {
                     let root = try XCTUnwrap(models.parts[baby ? "CAMEL_BABY" : "CAMEL"])
                     let saved = try entity(sitting: sitting, baby: baby, pitch: pitch, named: true)
-                    let key = "\(sitting)-false-false-\(baby)-\(pitch)"
+                    let nativePitch: Float = pitch == 0 ? 0 : -pitch
+                    let key = "\(sitting)-false-false-\(baby)-\(nativePitch)"
                     let head = try XCTUnwrap(native.poses[key]?.parts.children["body"]?.children["head"])
-                    XCTAssertFalse(NamedEntityPose.active(saved.data))
+                    XCTAssertTrue(NamedEntityPose.active(saved.data))
                     try compare(ArticulatedModel.anchor(root, name: "head", data: saved.data), head.matrix, label: key)
                 }
             }

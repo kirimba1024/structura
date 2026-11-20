@@ -631,3 +631,4 @@
 | 0635 | [Native Idle/Walk с экипировкой и наклоном головы](0635-native-equipped-humanoid-idle-and-walk.md) | принято для проверенных конфигураций AN3; 30 Debug/ASan-сценариев без пропусков. |
 | 0636 | [Native-посадка и контекст пассажира](0636-native-passenger-model-context.md) | принято для проверенного блока AN1; 54 уникальных Debug/ASan-сценария без пропусков. |
 | 0637 | [Native-взгляд в сохранённых позах пассажира](0637-native-saved-passenger-look.md) | принято для проверенного блока AN1; 41 уникальный Debug/ASan-сценарий без пропусков. |
+| 0638 | [Особые корни Camel и Shulker-пассажира](0638-native-camel-and-passenger-shulker-roots.md) | принято для проверенного блока AN1; 48 уникальных Debug/ASan-сценариев без пропусков. |

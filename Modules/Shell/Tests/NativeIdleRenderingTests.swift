@@ -99,6 +99,14 @@ final class NativeIdleRenderingTests: XCTestCase {
                 }
             }
         }
+        struct SpecialRootCapture: Decodable { let profiles: [String: NativeSpecialRootProfile] }
+        let specialRoots = try JSONDecoder().decode(
+            SpecialRootCapture.self, from: Data(contentsOf: TestResources.repositoryURL("Modules/Engine/Meshing/Tests/Fixtures/NativeSpecialRoots.json")))
+        for (key, profile) in specialRoots.profiles.sorted(by: { $0.key < $1.key }) where profile.gallery {
+            let name = "special_root_" + key
+            cases.append((name, profile.kind, profile.fields))
+            vehicles[name] = profile.entity.vehicle
+        }
         var gallery = [UInt8](repeating: 255, count: size * 3 * size * cases.count * 4)
         var measurements: [[String: Any]] = []
         var moving = 0
@@ -256,8 +264,8 @@ final class NativeIdleRenderingTests: XCTestCase {
                 }
             }
         }
-        XCTAssertEqual(cases.count, 222)
-        XCTAssertEqual(moving, 115)
+        XCTAssertEqual(cases.count, 242)
+        XCTAssertEqual(moving, 123)
         print("STRUCTURA_IDLE_FRAME_CATALOG=\(cases.count),moving=\(moving),static=\(cases.count - moving),side=\(size)")
         if !measurements.isEmpty {
             let data = try JSONSerialization.data(withJSONObject: ["side": size, "samples": measurements], options: [.sortedKeys])
