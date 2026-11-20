@@ -1,0 +1,168 @@
+{
+  "status": "accepted for group presentation only",
+  "baseline_commit": "6c562ed10ec9c07c7eb3112389a6ac888dfd2f40",
+  "problem": "displayedGroup read the requested proposal before its rendered replacement was published, moving bounds and gizmo ahead of the body.",
+  "fix": "Read the group from presentedPreview; fall back to the original selected group until the first presentation.",
+  "files_sha256": {
+    "Modules/Features/Editing/Sources/EditingEntityGroup.swift": "4a0946714ad0f4f0e1a7601bc722eca4851c4ee524b2fb22139ad7050fde0f12",
+    "Modules/Shell/Tests/EntityGroupPresentationTests.swift": "698e61d32cb1ba18efb054799f16cacbc89e54b165ad88d3d37adeb4e6d608bc",
+    "Modules/Features/Editing/AGENTS.md": "821ce701c3fa1a57da7eb571eed3bbc4e002b77460b3960b7b1ebe2e63aa4a9c"
+  },
+  "production_diff_sha256": "9f813fa1762ccb48a312e0a5214b7f3f6d8d3679dd64afef7cc1f3df0862dceb",
+  "verification": {
+    "command": "./dev test --asan EntityGroupPresentationTests EntityGroupWorkflowTests SelectionHandlePriorityTests PreviewHandoffRenderingTests",
+    "runs": [
+      {
+        "status": "failed",
+        "pid": 65026,
+        "source_sha256": "1cc4d31c84daf3d14ab7c0454f677d4531235a1071ec96ffac252026d6ab9bd7",
+        "sources_unchanged": true,
+        "seconds": 7.556,
+        "id": "20261120T194100.646013Z-d7415f",
+        "reason": "New test compile failure: redundant try; no tests ran.",
+        "tests": {
+          "result": "unknown",
+          "totalTestCount": 0,
+          "passedTests": 0,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "build/dev/runs/20261120T194100.646013Z-d7415f/tests.log"
+      },
+      {
+        "status": "failed",
+        "pid": 65097,
+        "source_sha256": "9f4212830c02f74597522f6b5748ed97f2171b5e148b327e25d99262c2909f77",
+        "sources_unchanged": true,
+        "seconds": 39.398,
+        "id": "20261120T194129.983771Z-93ddbb",
+        "reason": "20/21 passed; new offscreen fixture lacked explicit Select and layout.",
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 21,
+          "passedTests": 20,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTUnwrap failed: expected non-nil value of type \"GizmoProjection\"",
+              "targetName": "StructuraTests",
+              "testIdentifier": 2,
+              "testIdentifierString": "EntityGroupPresentationTests/testViewportFramesAndGizmoStayAtTheRenderedGroupUntilEachMoveIsPublished()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EntityGroupPresentationTests/testViewportFramesAndGizmoStayAtTheRenderedGroupUntilEachMoveIsPublished",
+              "testName": "testViewportFramesAndGizmoStayAtTheRenderedGroupUntilEachMoveIsPublished()"
+            }
+          ]
+        },
+        "log": "build/dev/runs/20261120T194129.983771Z-93ddbb/tests.log"
+      },
+      {
+        "status": "passed",
+        "pid": 65180,
+        "source_sha256": "e707f9ca595ac4527e899a8ac08b840323678e531d9036258901487a0ea969b6",
+        "sources_unchanged": true,
+        "seconds": 29.565,
+        "id": "20261120T194320.853990Z-3c3fa5",
+        "reason": "Final unchanged source snapshot: 21/21 passed, no skips.",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 21,
+          "passedTests": 21,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "build/dev/runs/20261120T194320.853990Z-3c3fa5/tests.log"
+      }
+    ],
+    "release": "not required: no optimized-code, shader, ABI or performance change"
+  },
+  "coverage": {
+    "held_publication": "EditingSession callback with test PreparedPreview; first/repeated move, three checkpoints per move, cancel during third preparation, unchanged document and file.",
+    "gpu": "Real MetalViewport frames and renderer; first/repeated pending and ready states, actual gizmo center, Apply with one Undo, Undo/Redo.",
+    "existing": "EntityGroupWorkflowTests (7), SelectionHandlePriorityTests (3), PreviewHandoffRenderingTests (9)."
+  },
+  "visual_qa": {
+    "dimensions": [
+      192,
+      144
+    ],
+    "pngs": {
+      "group-original": {
+        "bytes": 7035,
+        "sha256": "9ea6ff12061faadf8fe96c60ab1aa9bb63c05622b277c212067f31e6a19932a5"
+      },
+      "group-ready-6": {
+        "bytes": 7018,
+        "sha256": "3144907a52fd1f382013d19f619eaa4a42bd86262e42630c254686dbbae008bf"
+      },
+      "group-ready-3": {
+        "bytes": 6881,
+        "sha256": "1594d77e3a17bc7718e71ddb18094badeadfa3959bc881af1233bfc7ae7dd417"
+      },
+      "group-pending-3": {
+        "bytes": 7035,
+        "sha256": "9ea6ff12061faadf8fe96c60ab1aa9bb63c05622b277c212067f31e6a19932a5"
+      },
+      "group-pending-6": {
+        "bytes": 6881,
+        "sha256": "1594d77e3a17bc7718e71ddb18094badeadfa3959bc881af1233bfc7ae7dd417"
+      }
+    },
+    "reviewed": [
+      "group-original",
+      "group-ready-3",
+      "group-ready-6"
+    ],
+    "pending_frames_byte_identical_to_previous": true,
+    "comparisons": [
+      {
+        "before": "group-original",
+        "after": "group-pending-3",
+        "rgb_threshold": 8,
+        "changed_pixels": 0
+      },
+      {
+        "before": "group-pending-3",
+        "after": "group-ready-3",
+        "rgb_threshold": 8,
+        "changed_pixels": 583
+      },
+      {
+        "before": "group-ready-3",
+        "after": "group-pending-6",
+        "rgb_threshold": 8,
+        "changed_pixels": 0
+      },
+      {
+        "before": "group-pending-6",
+        "after": "group-ready-6",
+        "rgb_threshold": 8,
+        "changed_pixels": 572
+      }
+    ],
+    "temporary_pngs_removed_after_review": true
+  },
+  "resources": {
+    "preflight_available_kib": 142000000,
+    "preflight_build_kib": 12385184,
+    "parallel_build_jobs": 2,
+    "shared_derived_data": "build/dev/derived/debug-asan",
+    "windows_opened": false,
+    "system_pointer_moved": false,
+    "world_A_touched": false
+  },
+  "foreign_work": {
+    "baseline": "measurements/zero-light-corners-2026-11-20.json",
+    "eight_original_files_and_shared_plan_registry_hunks_verified": true,
+    "deferred_animation_files_unchanged": true,
+    "deferred_0572_and_broad_layout_tests_not_resumed": true
+  },
+  "remaining": [
+    "Other VISUAL14 Select transitions",
+    "Original live horse twitch",
+    "Live input-to-present",
+    "Native tooltip physical display; user requested no windows"
+  ]
+}

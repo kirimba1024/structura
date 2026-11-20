@@ -7,8 +7,8 @@ import WorldModel
 extension EditingSession {
     package var selectedGroup: EntitySelection? { selectionModel.selected.group }
     package var displayedGroup: EntitySelection? {
-        if case .entityGroup(let plan) = preview { return plan.after ?? plan.before }
-        if preview?.isPlacement == true { return nil }
+        if case .entityGroup(let plan) = presentedPreview?.proposal { return plan.after ?? plan.before }
+        if presentedPreview?.proposal.isPlacement == true { return nil }
         return selectedGroup
     }
 
