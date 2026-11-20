@@ -68,7 +68,7 @@ package enum EntityMotion {
             if clip == .walk, joint.program == .endermanLimb { rotation.x = min(0.4, max(-0.4, rotation.x)) }
             if let track {
                 let keyframeTime =
-                    clip == .idle && clipTime == nil && track.length > 0
+                    clip == .idle && clipTime == nil && track.looping && track.length > 0
                     ? (position + motion.phaseTicks / 20).truncatingRemainder(dividingBy: track.length) : position
                 EntityKeyframes.apply(
                     track, at: keyframeTime,

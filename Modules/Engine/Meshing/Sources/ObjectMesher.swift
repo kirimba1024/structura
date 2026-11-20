@@ -205,6 +205,7 @@ package struct ObjectMesher {
                 return register(motion)
             }
             let clothing = VillagerClothing(entity, models: library)
+            let nativeCreature = library.creatures[kind] != nil
             func mesh(
                 _ layer: String, _ texture: String, tint: UInt32 = 0xffff_ffff, only: Set<String>? = nil, hidesHead: Bool = false, surfaceLayer: UInt8 = 0,
                 surface: SurfaceMaterial? = nil, hiddenParts: Set<String> = []
@@ -223,11 +224,12 @@ package struct ObjectMesher {
                     }
                 }
                 let needsPose = animate || only != nil || clothing != nil || !hiddenParts.isEmpty || EntityModelParts.requiresPose(entity.data)
+                let surface = surface.map { nativeCreature ? SurfaceMaterial(flags: $0.flags & ~RenderSurfaceSingleSided | RenderSurfaceTwoSided) : $0 }
                 func quad(_ vertices: [[Float]], motion: EntityPartMotion?) -> ObjectQuad {
                     let points = vertices.map { point(SIMD3($0[0], $0[1], $0[2])) }
                     return ObjectQuad(
                         points: points, uv: vertices.map { library.atlas.uv(SIMD2($0[3], $0[4]), texture: texture, normalized: true) }, tint: tint,
-                        singleSided: kind != "chicken", surface: surface
+                        singleSided: !nativeCreature, surface: surface
                     ).motion(motionIndex(motion)).layered(surfaceLayer)
                 }
                 if kind == "ender_dragon", let hierarchy, let geometry = DragonModel.geometry(hierarchy, phase: entity.data["DragonPhase"]?.integer) {

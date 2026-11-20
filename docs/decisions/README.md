@@ -624,3 +624,4 @@
 | 0628 | [Приблизительный Idle кальмаров](0628-approximate-squid-idle.md) | принято в области AN3; 27 разных Debug/ASan-сценариев без пропусков. |
 | 0629 | [Уши пиглинов и нос ведьмы](0629-piglin-ears-and-witch-nose.md) | принято в области AN3; 30 разных Debug/ASan-сценариев и ограниченный Release-замер. |
 | 0630 | [Доступность Idle и готовая геометрия](0630-idle-availability-and-ready-geometry.md) | принято в области AN3; 16 Debug/ASan-сценариев без отказов и пропусков. |
+| 0631 | [Native-приёмка семейств Idle](0631-native-idle-family-acceptance.md) | принято для перечисленных семейств и обычных поз; 24 разных Debug/ASan-сценария и Release-замер. |

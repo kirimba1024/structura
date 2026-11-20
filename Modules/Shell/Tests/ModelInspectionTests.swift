@@ -160,11 +160,11 @@ final class ModelInspectionTests: XCTestCase {
             let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, [node])).first)
             let mesh = try SurfaceMesh.build(entity: entity, materials: materials)
             XCTAssertFalse(mesh.faces.isEmpty)
-            XCTAssertTrue(mesh.faces.allSatisfy { $0.singleSided == (kind != "chicken") }, kind)
+            XCTAssertTrue(mesh.faces.allSatisfy { !$0.singleSided }, kind)
             let reversed = SurfaceMesh(faces: Array(mesh.faces.reversed()), limitations: mesh.limitations)
             let original = try OrthographicRaster.thumbnail(mesh, materials: materials)
             let shuffled = try OrthographicRaster.thumbnail(reversed, materials: materials)
-            XCTAssertEqual(original.pixels, shuffled.pixels, kind)
+            XCTAssertTrue(original.pixels == shuffled.pixels, kind)
             XCTAssertGreaterThan(original.pixels.filter { $0 != 0 }.count, 100)
         }
     }

@@ -81,7 +81,7 @@ package struct ObjectModels: Sendable {
         let hats = exactModels ? VillagerHat.load(archive) : (hats: [:], issues: [])
         try progress(LoadingStep(title: "Preparing object models"))
         var hash = SHA256()
-        hash.update(data: Data("native-entity-head-body-and-textures-43".utf8))
+        hash.update(data: Data("native-entity-head-body-and-textures-44".utf8))
         hash.update(data: data)
         hash.update(data: Data(atlas.pixels))
         hash.update(data: Data(version.utf8))

@@ -132,7 +132,16 @@ package enum OrthographicRaster {
             if ($0.material.alpha == .blend) != ($1.material.alpha == .blend) { return $0.material.alpha != .blend }
             if $0.layer != $1.layer { return $0.layer < $1.layer }
             if $0.overlay != $1.overlay { return !$0.overlay }
-            return project($0.points.reduce(.zero, +) / 4).z > project($1.points.reduce(.zero, +) / 4).z
+            let leftDepth = project($0.points.reduce(.zero, +) / 4).z
+            let rightDepth = project($1.points.reduce(.zero, +) / 4).z
+            if leftDepth != rightDepth { return leftDepth > rightDepth }
+            func backFacing(_ face: SurfaceFace) -> Bool {
+                let a = project(face.points[0])
+                let b = project(face.points[1])
+                let c = project(face.points[2])
+                return ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) * winding >= 0
+            }
+            return backFacing($0) && !backFacing($1)
         }
         for (number, face) in ordered.enumerated() {
             if number % 256 == 0 { try Task.checkCancellation() }

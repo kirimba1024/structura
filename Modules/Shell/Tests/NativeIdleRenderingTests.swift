@@ -22,23 +22,38 @@ final class NativeIdleRenderingTests: XCTestCase {
         descriptor.storageMode = .shared
         descriptor.usage = [.renderTarget, .shaderRead]
         let target = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
-        let kinds = ["blaze", "ghast", "salmon", "fox", "squid", "glow_squid", "piglin", "piglin_brute", "zombified_piglin", "witch"]
-        let cases = kinds.map { (kind: $0, holding: false) } + [(kind: "witch", holding: true)]
+        let objects = try XCTUnwrap(materials.objects)
+        let kinds = objects.creatures.keys.sorted()
+        XCTAssertEqual(kinds.count, 84)
+        let cases =
+            kinds.map { (kind: $0, holding: false, sleeping: false, baby: false) }
+            + [
+                (kind: "fox", holding: false, sleeping: true, baby: false), (kind: "fox", holding: false, sleeping: true, baby: true),
+                (kind: "witch", holding: true, sleeping: false, baby: false),
+            ]
         var gallery = [UInt8](repeating: 255, count: size * 3 * size * cases.count * 4)
         var measurements: [[String: Any]] = []
+        var moving = 0
         for (row, value) in cases.enumerated() {
-            let (kind, holding) = value
+            let (kind, holding, sleeping, baby) = value
             var fields: [String: NBT] = [
                 "id": .string("minecraft:" + kind), "Pos": .list(type: 6, [.double(0), .double(0), .double(0)]), "Foreign": .long(42),
             ]
-            if kind == "fox" { fields["Sleeping"] = .byte(1) }
+            if sleeping { fields["Sleeping"] = .byte(1) }
+            if baby { fields["Age"] = .int(-100) }
             if holding { fields["HandItems"] = .list(type: 10, [.compound(["id": .string("minecraft:potion"), "Count": .byte(1)])]) }
             let data = NBT.compound(fields)
             let entity = WorldEntity(id: "minecraft:" + kind, position: .zero, yaw: 0, data: data)
+            let hasIdle = EntityAnimationClips.available(entity, models: objects).contains(.idle)
             let selection = try SelectionModel.build(SurfaceMesh.build(entity: entity, materials: materials), materials: materials)
-            XCTAssertFalse(selection.motions.isEmpty, kind)
+            XCTAssertEqual(selection.hasIdleAnimation, hasIdle, kind)
+            if hasIdle { moving += 1 }
             let model = try await renderer.prepareModel(selection)
-            let orbit = ModelOrbit(azimuth: kind == "witch" ? 215 : 35)
+            let humanoid = [
+                "enderman", "zombie", "husk", "drowned", "zombie_villager", "giant", "skeleton", "stray", "bogged", "wither_skeleton",
+                "piglin", "piglin_brute", "zombified_piglin", "player",
+            ].contains(kind)
+            let orbit = ModelOrbit(azimuth: kind == "witch" || humanoid ? 215 : 35)
             let eye = orbit.eye(center: selection.center, radius: selection.radius * 1.25, aspect: 1, projectionTangent: CameraSnapshot.tangent)
             func image(_ time: Double, animated: Bool, model: RenderModel, entityTime: Double? = nil) async -> [UInt8] {
                 let frame = ModelFrame(
@@ -49,13 +64,13 @@ final class NativeIdleRenderingTests: XCTestCase {
                 }
                 return pixels(target)
             }
-            let secondTime = kind == "fox" ? 5.0 : kind == "witch" ? 3.0 : 0.7
-            let first = await image(0, animated: true, model: model)
-            let second = await image(secondTime, animated: true, model: model)
-            XCTAssertTrue(first != second, "\(kind), holding \(holding): idle frames must differ")
-            let paused = await image(secondTime, animated: true, model: model)
+            let secondTime = kind == "fox" || humanoid ? 5.0 : kind == "witch" ? 3.0 : 0.7
+            let first = await image(0, animated: hasIdle, model: model)
+            let second = await image(secondTime, animated: hasIdle, model: model)
+            XCTAssertEqual(first != second, hasIdle, "\(kind), holding \(holding), sleeping \(sleeping), baby \(baby)")
+            let paused = await image(secondTime, animated: hasIdle, model: model)
             XCTAssertEqual(second, paused, kind)
-            let independent = await image(4, animated: true, model: model, entityTime: secondTime)
+            let independent = await image(4, animated: hasIdle, model: model, entityTime: secondTime)
             XCTAssertEqual(second, independent, kind)
             let still = await image(4, animated: false, model: model)
             let later = await image(10, animated: false, model: model)
@@ -69,7 +84,8 @@ final class NativeIdleRenderingTests: XCTestCase {
                     let reference = UInt32(vertex.texture.w)
                     let index = Int(RenderPreviewMotion(reference))
                     let point = SIMD3(vertex.position.x, vertex.position.y, vertex.position.z)
-                    let changed = index == 0 ? point : EntityMotion.sample(selection.motions[index - 1], at: secondTime).point(point)
+                    let changed =
+                        index == 0 ? point : EntityMotion.sample(selection.motions[index - 1], at: secondTime, clip: hasIdle ? .idle : .still).point(point)
                     return PreviewVertex(
                         position: SIMD4(changed, vertex.position.w),
                         texture: SIMD4(
@@ -87,7 +103,7 @@ final class NativeIdleRenderingTests: XCTestCase {
             let source = TerrainPacket(
                 address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 16, sourceFingerprint: 0, approximateStates: [])
             let packet = try ObjectMesher(library: XCTUnwrap(materials.objects), materials: materials).attach(to: source, column: column, animate: true)
-            XCTAssertNil(try TerrainPacketCodec.encode(packet))
+            if packet.motions.contains(where: { !$0.joints.isEmpty }) { XCTAssertNil(try TerrainPacketCodec.encode(packet)) }
             let terrain = try await renderer.prepareIsolation([packet])
             func scene(_ time: Double) async -> [UInt8] {
                 let camera = CameraSnapshot(position: SIMD3<Double>(eye), forward: simd_normalize(selection.center - eye), aspect: 1, inputAt: nil)
@@ -97,7 +113,9 @@ final class NativeIdleRenderingTests: XCTestCase {
                 frame.view.animatedTextures = false
                 frame.view.savedLighting = false
                 frame.view.distanceFog = false
-                frame.animatedEntities = true
+                frame.view.clouds = false
+                frame.view.weather = false
+                frame.animatedEntities = hasIdle
                 frame.entityTime = time
                 let submission = frame
                 await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
@@ -112,10 +130,10 @@ final class NativeIdleRenderingTests: XCTestCase {
             }
             let sceneFirst = await scene(0)
             let sceneSecond = await scene(secondTime)
-            XCTAssertTrue(sceneFirst != sceneSecond, "\(kind), holding \(holding): isolated frames must differ")
+            XCTAssertEqual(sceneFirst != sceneSecond, hasIdle, "\(kind), holding \(holding): isolated frames")
             XCTAssertEqual(entity.data, data)
             if ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE"] == "1",
-                ["piglin", "piglin_brute", "zombified_piglin", "witch"].contains(kind)
+                ["piglin", "piglin_brute", "zombified_piglin", "witch", "cod", "zombie"].contains(kind)
             {
                 var samples: [String: [Double]] = ["still_ms": [], "idle_ms": []]
                 for index in 0..<36 {
@@ -126,7 +144,35 @@ final class NativeIdleRenderingTests: XCTestCase {
                         if index >= 4 { samples[animated ? "idle_ms" : "still_ms", default: []].append(milliseconds) }
                     }
                 }
-                measurements.append(["kind": kind, "holding": holding, "samples": samples])
+                var measurement: [String: Any] = ["kind": kind, "holding": holding, "samples": samples]
+                if kind == "cod" || kind == "zombie" {
+                    func singleSided(_ vertices: [PreviewVertex]) -> [PreviewVertex] {
+                        vertices.map { vertex in
+                            var position = vertex.position
+                            position.w = Float(UInt32(position.w) & ~RenderSurfaceTwoSided | RenderSurfaceSingleSided)
+                            return PreviewVertex(position: position, texture: vertex.texture, color: vertex.color)
+                        }
+                    }
+                    let before = SelectionModel(
+                        opaque: singleSided(selection.opaque), translucent: singleSided(selection.translucent), center: selection.center,
+                        radius: selection.radius, faces: selection.faces, overlays: singleSided(selection.overlays), motions: selection.motions)
+                    let culled = try await renderer.prepareModel(before)
+                    var cullingSamples: [String: [Double]] = ["native_no_cull_ms": [], "prior_single_sided_ms": []]
+                    for index in 0..<36 {
+                        let order =
+                            index.isMultiple(of: 2)
+                            ? [("native_no_cull_ms", model), ("prior_single_sided_ms", culled)]
+                            : [("prior_single_sided_ms", culled), ("native_no_cull_ms", model)]
+                        for (name, candidate) in order {
+                            let start = DispatchTime.now().uptimeNanoseconds
+                            _ = await image(Double(index) / 20, animated: true, model: candidate)
+                            let milliseconds = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+                            if index >= 4 { cullingSamples[name, default: []].append(milliseconds) }
+                        }
+                    }
+                    measurement["culling_samples"] = cullingSamples
+                }
+                measurements.append(measurement)
             }
             for (col, pixels) in [first, second, still].enumerated() {
                 for y in 0..<size {
@@ -136,14 +182,16 @@ final class NativeIdleRenderingTests: XCTestCase {
                 }
             }
         }
+        XCTAssertEqual(moving, 38)
+        print("STRUCTURA_IDLE_FRAME_CATALOG=\(cases.count),moving=\(moving),static=\(cases.count - moving),side=\(size)")
         if !measurements.isEmpty {
             let data = try JSONSerialization.data(withJSONObject: ["side": size, "samples": measurements], options: [.sortedKeys])
             if let output = ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE_OUTPUT"] {
                 let directory = URL(fileURLWithPath: output, isDirectory: true)
                 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-                try data.write(to: directory.appendingPathComponent("humanoid-idle-frames.json"), options: .atomic)
+                try data.write(to: directory.appendingPathComponent("native-idle-frames.json"), options: .atomic)
             }
-            print("STRUCTURA_HUMANOID_IDLE_FRAMES=" + String(decoding: data, as: UTF8.self))
+            print("STRUCTURA_IDLE_FRAMES=" + String(decoding: data, as: UTF8.self))
         }
         if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"]
             ?? ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE_OUTPUT"]

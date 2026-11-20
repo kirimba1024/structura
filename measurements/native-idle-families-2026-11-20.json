@@ -1,0 +1,1257 @@
+{
+  "status": "passed",
+  "task": "AN3 required native family timestamps and angular tolerance",
+  "baseline": "8dbd1640",
+  "native_attempts": [
+    {
+      "status": "failed-before-fixture",
+      "reason": "Camel definition field initially selected as fhj.b; verified fhj.f is the 4-second non-looping idle definition from native bytecode and existing catalog. No app source or test run changed.",
+      "provenance": {
+        "minecraft": "1.21.1",
+        "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+        "source_sha256": {
+          "ExtractIdleFamilies.java": "32cb54963e11b17a428acc713fa730fbcb83ee2c049543435e4de28ccf33830f",
+          "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+          "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+          "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09"
+        },
+        "processes": [
+          {
+            "command": [
+              "/usr/bin/javac",
+              "-J-Xmx256m",
+              "-J-XX:ActiveProcessorCount=2",
+              "-cp",
+              "<temporary classes, original installed client, installed libraries>",
+              "-d",
+              "<LOCAL>/structura-idle-families-g53_qdzk",
+              "<PROJECT>/tools/minecraft/ExtractIdleFamilies.java",
+              "<PROJECT>/tools/minecraft/ExtractEntityIdle.java",
+              "<PROJECT>/tools/minecraft/ExtractEntityLocomotion.java",
+              "<PROJECT>/tools/minecraft/ExtractEntityAnimations.java"
+            ],
+            "pid": 29758,
+            "exit_code": 0,
+            "seconds": 0.554243959,
+            "log": "compile.log",
+            "classpath_sha256": "e5ab3862be209b989776622b46c9b5b8b61ec3a0f603de372ff45ef003bb557b",
+            "classpath_entries": 65
+          },
+          {
+            "command": [
+              "/usr/bin/java",
+              "-Xmx256m",
+              "-XX:ActiveProcessorCount=2",
+              "-Djava.awt.headless=true",
+              "-cp",
+              "<temporary classes, original installed client, installed libraries>",
+              "dev.structura.tools.ExtractIdleFamilies"
+            ],
+            "pid": 29759,
+            "exit_code": 1,
+            "seconds": 1.9275372920000002,
+            "log": "capture.log",
+            "classpath_sha256": "e5ab3862be209b989776622b46c9b5b8b61ec3a0f603de372ff45ef003bb557b",
+            "classpath_entries": 65
+          }
+        ],
+        "scope": "Full native setupAnim with prepareMobModel for 11 ordinary idle families, including Warden; zero limb/look inputs and inactive runtime states; native Camel idle keyframes. Entity runtime ID 0, no world, window, downloads, mappings or client copy."
+      }
+    },
+    {
+      "status": "passed",
+      "provenance": {
+        "minecraft": "1.21.1",
+        "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+        "source_sha256": {
+          "ExtractIdleFamilies.java": "a82a883cfde72d32099d45c2a393924d03851a32987ee2f3f00ed2f389741b6f",
+          "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+          "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+          "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09"
+        },
+        "processes": [
+          {
+            "command": [
+              "/usr/bin/javac",
+              "-J-Xmx256m",
+              "-J-XX:ActiveProcessorCount=2",
+              "-cp",
+              "<temporary classes, original installed client, installed libraries>",
+              "-d",
+              "<LOCAL>/structura-idle-families-lnw4ja17",
+              "<PROJECT>/tools/minecraft/ExtractIdleFamilies.java",
+              "<PROJECT>/tools/minecraft/ExtractEntityIdle.java",
+              "<PROJECT>/tools/minecraft/ExtractEntityLocomotion.java",
+              "<PROJECT>/tools/minecraft/ExtractEntityAnimations.java"
+            ],
+            "pid": 29774,
+            "exit_code": 0,
+            "seconds": 0.500027334,
+            "log": "compile.log",
+            "classpath_sha256": "4255e4d33d4918b160abc0ea41de791d60523efa22f1c8f13dcb64154c722ac2",
+            "classpath_entries": 65
+          },
+          {
+            "command": [
+              "/usr/bin/java",
+              "-Xmx256m",
+              "-XX:ActiveProcessorCount=2",
+              "-Djava.awt.headless=true",
+              "-cp",
+              "<temporary classes, original installed client, installed libraries>",
+              "dev.structura.tools.ExtractIdleFamilies"
+            ],
+            "pid": 29775,
+            "exit_code": 0,
+            "seconds": 1.815574167,
+            "log": "capture.log",
+            "classpath_sha256": "4255e4d33d4918b160abc0ea41de791d60523efa22f1c8f13dcb64154c722ac2",
+            "classpath_entries": 65
+          }
+        ],
+        "scope": "Full native setupAnim with prepareMobModel for 11 ordinary idle families, including Warden; zero limb/look inputs and inactive runtime states; native Camel idle keyframes. Entity runtime ID 0, no world, window, downloads, mappings or client copy.",
+        "fixture_sha256": "132d33033f4ffbb36771250458f2b6dff3936e844d1758c43a763f861cb69acf"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "command": "test NativeIdleFamilyTests EntityIdleAvailabilityTests NativeIdleRenderingTests --asan",
+      "pid": 29838,
+      "status": "failed",
+      "started_utc": "20261120T104435.663069Z",
+      "seconds": 24.776,
+      "source_sha256": "82822d03cbe6d67e309cb950d75d7a369e86be06f521db5058c2207ed41be07a",
+      "sources_unchanged": true,
+      "head": "8dbd1640252e18bda600727c4cf72571adb0ef68",
+      "run": "build/dev/runs/20261120T104435.663069Z-b9be31",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 29846,
+          "status": "failed",
+          "seconds": 24.493,
+          "exit_code": 1,
+          "log": "<PROJECT>/build/dev/runs/20261120T104435.663069Z-b9be31/package-tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 2,
+            "passedTests": 1,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 1,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[MeshingTests.NativeIdleFamilyTests testEveryIdleFamilyMatchesNativeAnglesAtTheRequiredTimes]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "reason": "Native Camel at 5 s differed by up to 0.0873 rad: sampler implicitly repeated non-looping idle. Respect track.looping and add UUID/late-time/explicit-loop regression; application test not yet executed."
+    },
+    {
+      "command": "test NativeIdleFamilyTests EntityIdleAvailabilityTests EntityKeyframeTests NativeEntityAnimationTests NativeIdleRenderingTests ModelPlaybackTimelineTests --asan",
+      "pid": 30028,
+      "status": "failed",
+      "started_utc": "20261120T104938.969103Z",
+      "seconds": 68.193,
+      "source_sha256": "797dbeb0fd0c289b18a99cc3dad014f08f4337a47b47f1b8342065597e88e92c",
+      "sources_unchanged": true,
+      "head": "8dbd1640252e18bda600727c4cf72571adb0ef68",
+      "run": "build/dev/runs/20261120T104938.969103Z-eed3e3",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 30036,
+          "status": "passed",
+          "seconds": 31.112,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261120T104938.969103Z-eed3e3/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 30423,
+          "status": "failed",
+          "seconds": 36.745,
+          "exit_code": 65,
+          "log": "<PROJECT>/build/dev/runs/20261120T104938.969103Z-eed3e3/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 3,
+            "passedTests": 2,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"false\") is not equal to (\"true\") - cod, holding false, sleeping false, baby false",
+                "targetName": "StructuraTests",
+                "testIdentifier": 3,
+                "testIdentifierString": "NativeIdleRenderingTests/testIdleUsesTheSameMatricesInGPUPreviewAndIsolateAndStillRemainsStatic()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeIdleRenderingTests/testIdleUsesTheSameMatricesInGPUPreviewAndIsolateAndStillRemainsStatic",
+                "testName": "testIdleUsesTheSameMatricesInGPUPreviewAndIsolateAndStillRemainsStatic()"
+              }
+            ]
+          }
+        }
+      ],
+      "reason": "All 8 package tests and 2 timeline tests passed; one GPU assertion: Cod pixels unchanged because its textured tail backface was culled. Native PNG has only one textured side. Correct native creature culling and invalidate static packet fingerprints."
+    },
+    {
+      "command": "test NativeIdleFamilyTests EntityIdleAvailabilityTests EntityKeyframeTests NativeEntityAnimationTests NativeEntityLayerTests SurfaceMaterialFlowTests/testNativeBlendKeepsFullTintAlphaThroughCardPreviewAndBlockItems SurfaceMaterialFlowTests/testExistingClothingOrderIsExplicitInSurfaceAndCard NativeIdleRenderingTests ModelInspectionTests/testNativeFlatCreaturePartsKeepTheirTexturesWhenFacesAreReordered ModelInspectionTests/testBatPreviewFromBothSidesDoesNotDependOnCoplanarFaceOrder --asan",
+      "pid": 30603,
+      "status": "failed",
+      "started_utc": "20261120T110842.149787Z",
+      "seconds": 79.061,
+      "source_sha256": "ef0e136cb988d0a5d98c2286ea6b8986b0745a28cfdd2a6167b67e9ac4061b32",
+      "sources_unchanged": true,
+      "head": "8dbd1640252e18bda600727c4cf72571adb0ef68",
+      "run": "build/dev/runs/20261120T110842.149787Z-1203b1",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 30611,
+          "status": "passed",
+          "seconds": 34.832,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261120T110842.149787Z-1203b1/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          },
+          "failures": []
+        },
+        {
+          "name": "tests",
+          "pid": 31089,
+          "status": "failed",
+          "seconds": 43.869,
+          "exit_code": 65,
+          "log": "<PROJECT>/build/dev/runs/20261120T110842.149787Z-1203b1/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 3,
+            "passedTests": 2,
+            "failedTests": 1,
+            "skippedTests": 0
+          },
+          "failures": [
+            {
+              "test": "ModelInspectionTests/testNativeFlatCreaturePartsKeepTheirTexturesWhenFacesAreReordered()",
+              "tail": "0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\") - bat",
+              "text_sha256": "08b7a874d4a223b4690277aa5f5f21cb413f304b7551001ed6927064212750ca"
+            }
+          ]
+        }
+      ],
+      "reason": "All 14 package tests, 87 GPU catalog cases and bat GPU face-order test passed. CPU bat thumbnail depended on equal-depth face order. Add back-facing-first tie order in OrthographicRaster; only affected CPU raster checks repeat."
+    },
+    {
+      "command": "test SurfaceMaterialFlowTests RasterInputTests SurfaceCornerTests ModelInspectionTests/testNativeFlatCreaturePartsKeepTheirTexturesWhenFacesAreReordered --asan",
+      "pid": 31195,
+      "status": "passed",
+      "started_utc": "20261120T111538.138896Z",
+      "seconds": 53.904,
+      "source_sha256": "b0bd6e1a3253628c639ceb272be5de6fa00ab4f7f0a2ffad6962f5e634a099f6",
+      "sources_unchanged": true,
+      "head": "8dbd1640252e18bda600727c4cf72571adb0ef68",
+      "run": "build/dev/runs/20261120T111538.138896Z-380ecc",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 31203,
+          "status": "passed",
+          "seconds": 30.24,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261120T111538.138896Z-380ecc/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 31587,
+          "status": "passed",
+          "seconds": 23.334,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261120T111538.138896Z-380ecc/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test NativeIdleRenderingTests --configuration Release",
+      "pid": 31639,
+      "status": "passed",
+      "started_utc": "20261120T111743.525478Z",
+      "seconds": 207.999,
+      "source_sha256": "b0bd6e1a3253628c639ceb272be5de6fa00ab4f7f0a2ffad6962f5e634a099f6",
+      "sources_unchanged": true,
+      "head": "8dbd1640252e18bda600727c4cf72571adb0ef68",
+      "run": "build/dev/runs/20261120T111743.525478Z-2ac9c4",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 31647,
+          "status": "passed",
+          "seconds": 207.458,
+          "exit_code": 0,
+          "log": "<PROJECT>/build/dev/runs/20261120T111743.525478Z-2ac9c4/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "resource_preflight": {
+    "available_kib": 205200000,
+    "build_kib": 12265288,
+    "concurrent_builds": 0,
+    "native_heap_mib": 256,
+    "native_processors": 2
+  },
+  "owned_input_sha256": {
+    "tools/minecraft/ExtractIdleFamilies.java": "a82a883cfde72d32099d45c2a393924d03851a32987ee2f3f00ed2f389741b6f",
+    "tools/minecraft/extract-idle-families.py": "b2e15a6db447dc5aeb2cd377563677669922b78e0d31009e343e3a8acd2ff7cc",
+    "Modules/Engine/Meshing/Tests/NativeIdleFamilyTests.swift": "24f62f1e478ab16bd107bc3c82b99c75548c490d26c539f4433f95a7f41795f8",
+    "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "967be3358bc96b7f7b02f49cdc05cd946cc95260613adf46c3dc513d9b75b047",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeIdleFamilies.json": "132d33033f4ffbb36771250458f2b6dff3936e844d1758c43a763f861cb69acf",
+    "Modules/Engine/Meshing/Sources/EntityMotion.swift": "491daccfd4ca4bfaad4b5f41a428d76232a431dab09ef142f9569ed4b94c0d1b",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "26873bd393a835bdf8a560a1c6dea3d8be148bfb0b9a29821a490bf37a59995c",
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": "f148707f5a18530c3d8652245142dc4a67f5404077814aac6c407bbbb9c53ea0",
+    "Modules/Shell/Tests/ModelInspectionTests.swift": "9f6844910fd5f373362625539ee1eb33e60ba8d491397acfe9d34473b49c9a5e",
+    "Modules/Engine/Meshing/Sources/OrthographicRaster.swift": "9bd6ef414437ddf50912e25767c95a698bc848d9e1bdb915f27d91a754228377"
+  },
+  "verification_scope": {
+    "native_profiles": 33,
+    "required_states": 132,
+    "rotation_tolerance_rad": 0.001,
+    "new_family_position_tolerance": 0.005,
+    "render_cases": 87,
+    "side": 160
+  },
+  "native_comparison": {
+    "failures": 0,
+    "maximum_angle_rad": 5.866930507245515e-05,
+    "maximum_new_family_local_position_error": 0.0007198071689344943,
+    "parts": 1088,
+    "profiles": 33,
+    "samples": 132
+  },
+  "culling_evidence": {
+    "native_model_default": "fvk bootstrap MethodHandle gfh.e(ResourceLocation), entity_cutout_no_cull factory in gfh",
+    "cod_native_png": "32x32; tail UV columns 22..25 rows 7..10 transparent, opposite columns 26..29 contain opaque fin texels",
+    "model_fingerprint": "native-entity-head-body-and-textures-43 -> 44; static packets retain surface flags and require the ordinary material-key invalidation"
+  },
+  "retained_passes": {
+    "from": "build/dev/runs/20261120T110842.149787Z-1203b1",
+    "changed_sources": {
+      "Modules/Shell/Tests/ModelInspectionTests.swift": {
+        "before": "4d5623dba3e204fe0865dd5c91b756ae4bbe78cfa2830810ae5fe97b8f502bef",
+        "after": "9f6844910fd5f373362625539ee1eb33e60ba8d491397acfe9d34473b49c9a5e"
+      },
+      "Modules/Engine/Meshing/Sources/OrthographicRaster.swift": {
+        "before": "8c4a55c5db166f983d0c217aa86237ba487e1923317193150f3b95ee229a2e76",
+        "after": "9bd6ef414437ddf50912e25767c95a698bc848d9e1bdb915f27d91a754228377"
+      }
+    },
+    "unchanged_source_count": 2043,
+    "unchanged_sources_sha256": "5743544c772e0d51965873d8a0cf78c37350abe13575f81a7ddaf8d11d526e9c",
+    "meaning": "The native GPU catalog and GPU bat-order checks remain valid: only OrthographicRaster CPU ordering and the CPU equality-assertion diagnostics changed. Native numerical/clock code, native inputs and GPU catalog code are unchanged. Two previously passing SurfaceMaterialFlow methods were rerun with all five methods after the CPU change.",
+    "distinct_debug_asan_tests": 24
+  },
+  "release_measurement": {
+    "command": "STRUCTURA_PERFORMANCE=1 STRUCTURA_PERFORMANCE_OUTPUT=<PROJECT>/build/dev/idle-family-artifacts ./dev test NativeIdleRenderingTests --configuration Release",
+    "scope": "Prepared single-object Metal draw, completion and 160x160 readback; four warm-up pairs, 32 interleaved pairs; same vertex/motion/texture data, prior single-sided flag restored only for Cod/Zombie paired comparison. No world-density/energy/first-frame claim.",
+    "raw_sha256": "83ac6539fb16ffedcc32ebbcf1d686f5918e1673953754e5740563f5b6ab6760",
+    "raw": {
+      "samples": [
+        {
+          "culling_samples": {
+            "native_no_cull_ms": [
+              0.224375,
+              0.23675,
+              0.223166,
+              0.22475,
+              0.225959,
+              0.2395,
+              0.2275,
+              0.227375,
+              0.208083,
+              0.239708,
+              0.2215,
+              0.208708,
+              0.21925,
+              0.238541,
+              0.224791,
+              0.226792,
+              0.224917,
+              0.238708,
+              0.2285,
+              0.22,
+              0.222375,
+              0.23675,
+              0.221875,
+              0.225416,
+              0.226708,
+              0.239125,
+              0.239334,
+              0.208917,
+              0.221667,
+              0.309667,
+              0.226208,
+              0.22375
+            ],
+            "prior_single_sided_ms": [
+              0.205041,
+              0.205833,
+              0.22,
+              0.215,
+              0.20375,
+              0.221208,
+              0.196083,
+              0.206667,
+              0.216375,
+              0.208875,
+              0.305917,
+              0.217291,
+              0.221875,
+              0.213292,
+              0.22025,
+              0.206084,
+              0.206833,
+              0.203417,
+              0.195209,
+              0.207125,
+              0.213917,
+              0.222375,
+              0.207708,
+              0.223833,
+              0.200208,
+              0.210208,
+              0.207958,
+              0.209875,
+              0.210416,
+              0.210708,
+              0.19775,
+              0.203
+            ]
+          },
+          "holding": false,
+          "kind": "cod",
+          "samples": {
+            "idle_ms": [
+              0.19025,
+              0.214958,
+              0.2065,
+              0.202417,
+              0.210416,
+              0.209125,
+              0.214708,
+              0.187791,
+              0.220625,
+              0.208834,
+              0.21375,
+              0.207583,
+              0.2075,
+              0.208417,
+              0.207791,
+              0.186666,
+              0.192375,
+              0.210292,
+              0.199042,
+              0.194375,
+              0.207917,
+              0.214458,
+              0.215167,
+              0.193875,
+              0.199459,
+              0.222625,
+              0.219875,
+              0.214584,
+              0.209458,
+              0.2295,
+              0.207333,
+              0.214916
+            ],
+            "still_ms": [
+              0.213416,
+              0.223167,
+              0.207708,
+              0.207125,
+              0.208542,
+              0.200416,
+              0.2145,
+              0.21325,
+              0.302417,
+              0.223292,
+              0.209042,
+              0.181833,
+              0.193292,
+              0.224,
+              0.208375,
+              0.212333,
+              0.214042,
+              0.223875,
+              0.194833,
+              0.214709,
+              0.215792,
+              0.230041,
+              0.215166,
+              0.203416,
+              0.220333,
+              0.231958,
+              0.219916,
+              0.214417,
+              0.215209,
+              0.239208,
+              0.226625,
+              0.225666
+            ]
+          }
+        },
+        {
+          "holding": false,
+          "kind": "piglin",
+          "samples": {
+            "idle_ms": [
+              0.17775,
+              0.177667,
+              0.19975,
+              0.177583,
+              0.180125,
+              0.182459,
+              0.198417,
+              0.175167,
+              0.17975,
+              0.178417,
+              0.2025,
+              0.1845,
+              0.180792,
+              0.178042,
+              0.197959,
+              0.309542,
+              0.176833,
+              0.174292,
+              0.19925,
+              0.179667,
+              0.184834,
+              0.1855,
+              0.176667,
+              0.16775,
+              0.181583,
+              0.177667,
+              0.197791,
+              0.180625,
+              0.177,
+              0.171833,
+              0.1995,
+              0.177291
+            ],
+            "still_ms": [
+              0.180541,
+              0.180208,
+              0.177959,
+              0.180625,
+              0.182708,
+              0.17775,
+              0.173208,
+              0.176,
+              0.186292,
+              0.175542,
+              0.173333,
+              0.179584,
+              0.188291,
+              0.175959,
+              0.17225,
+              0.189375,
+              0.182833,
+              0.178667,
+              0.171791,
+              0.177958,
+              0.17925,
+              0.165667,
+              0.174,
+              0.174917,
+              0.186666,
+              0.176875,
+              0.173916,
+              0.1735,
+              0.185625,
+              0.17925,
+              0.178375,
+              0.173291
+            ]
+          }
+        },
+        {
+          "holding": false,
+          "kind": "piglin_brute",
+          "samples": {
+            "idle_ms": [
+              0.179875,
+              0.187,
+              0.180708,
+              0.163917,
+              0.175625,
+              0.175541,
+              0.181,
+              0.176833,
+              0.178583,
+              0.190583,
+              0.174166,
+              0.175208,
+              0.287625,
+              0.182167,
+              0.17975,
+              0.172,
+              0.177625,
+              0.175,
+              0.180417,
+              0.178916,
+              0.179708,
+              0.178625,
+              0.177209,
+              0.176417,
+              0.178333,
+              0.175125,
+              0.177167,
+              0.17875,
+              0.176583,
+              0.175417,
+              0.179584,
+              0.174167
+            ],
+            "still_ms": [
+              0.173166,
+              0.17725,
+              0.184083,
+              0.170042,
+              0.174167,
+              0.174541,
+              0.190166,
+              0.188791,
+              0.181584,
+              0.168459,
+              0.188833,
+              0.1885,
+              0.177834,
+              0.179292,
+              0.192084,
+              0.192,
+              0.17425,
+              0.170333,
+              0.196542,
+              0.188792,
+              0.178,
+              0.174792,
+              0.19,
+              0.188208,
+              0.1785,
+              0.178417,
+              0.194125,
+              0.179,
+              0.172708,
+              0.176917,
+              0.194875,
+              0.176458
+            ]
+          }
+        },
+        {
+          "holding": false,
+          "kind": "witch",
+          "samples": {
+            "idle_ms": [
+              0.187875,
+              0.174584,
+              0.173334,
+              0.192167,
+              0.168834,
+              0.172375,
+              0.175959,
+              0.190542,
+              0.17925,
+              0.171375,
+              0.174666,
+              0.195417,
+              0.170958,
+              0.172584,
+              0.161792,
+              0.192917,
+              0.181208,
+              0.175583,
+              0.173959,
+              0.195291,
+              0.1855,
+              0.168667,
+              0.172041,
+              0.191,
+              0.187583,
+              0.1785,
+              0.165958,
+              0.193208,
+              0.168625,
+              0.177291,
+              0.175542,
+              0.190833
+            ],
+            "still_ms": [
+              0.272709,
+              0.172667,
+              0.174917,
+              0.173958,
+              0.165375,
+              0.177583,
+              0.172208,
+              0.173625,
+              0.174125,
+              0.173542,
+              0.178084,
+              0.170083,
+              0.171792,
+              0.17925,
+              0.175708,
+              0.171875,
+              0.171458,
+              0.177208,
+              0.1775,
+              0.171042,
+              0.159208,
+              0.17025,
+              0.171709,
+              0.318666,
+              0.178875,
+              0.1695,
+              0.184,
+              0.176625,
+              0.169416,
+              0.173791,
+              0.170958,
+              0.179042
+            ]
+          }
+        },
+        {
+          "culling_samples": {
+            "native_no_cull_ms": [
+              0.174125,
+              0.171,
+              0.172541,
+              0.177375,
+              0.173958,
+              0.169875,
+              0.168583,
+              0.17075,
+              0.17125,
+              0.173,
+              0.173125,
+              0.17125,
+              0.175334,
+              0.158417,
+              0.171417,
+              0.176542,
+              0.173125,
+              0.173875,
+              0.172417,
+              0.169291,
+              0.176083,
+              0.167458,
+              0.170084,
+              0.171125,
+              0.174209,
+              0.175292,
+              0.162583,
+              0.166625,
+              0.1685,
+              0.170917,
+              0.171458,
+              0.163083
+            ],
+            "prior_single_sided_ms": [
+              0.178625,
+              0.177167,
+              0.169708,
+              0.161208,
+              0.181625,
+              0.169917,
+              0.168208,
+              0.165,
+              0.18525,
+              0.170041,
+              0.165041,
+              0.182958,
+              0.18675,
+              0.17225,
+              0.184875,
+              0.170208,
+              0.186417,
+              0.171959,
+              0.162667,
+              0.170208,
+              0.183375,
+              0.171542,
+              0.173792,
+              0.175584,
+              0.1805,
+              0.164334,
+              0.175292,
+              0.168,
+              0.188583,
+              0.173041,
+              0.17725,
+              0.174167
+            ]
+          },
+          "holding": false,
+          "kind": "zombie",
+          "samples": {
+            "idle_ms": [
+              0.18775,
+              0.171,
+              0.173292,
+              0.173292,
+              0.19025,
+              0.17775,
+              0.172708,
+              0.172834,
+              0.184,
+              0.173833,
+              0.174875,
+              0.174958,
+              0.178375,
+              0.172709,
+              0.171459,
+              0.172958,
+              0.1785,
+              0.17425,
+              0.176334,
+              0.171333,
+              0.184291,
+              0.175541,
+              0.175084,
+              0.169416,
+              0.190042,
+              0.15675,
+              0.171834,
+              0.171208,
+              0.188667,
+              0.174375,
+              0.16075,
+              0.175416
+            ],
+            "still_ms": [
+              0.14875,
+              0.166042,
+              0.167583,
+              0.164708,
+              0.174083,
+              0.167458,
+              0.157666,
+              0.169833,
+              0.169583,
+              0.172875,
+              0.16825,
+              0.173584,
+              0.172875,
+              0.169292,
+              0.164542,
+              0.168667,
+              0.170958,
+              0.168667,
+              0.16325,
+              0.1665,
+              0.1705,
+              0.17325,
+              0.165958,
+              0.257708,
+              0.17275,
+              0.174541,
+              0.168458,
+              0.164375,
+              0.169042,
+              0.173125,
+              0.166875,
+              0.16925
+            ]
+          }
+        },
+        {
+          "holding": false,
+          "kind": "zombified_piglin",
+          "samples": {
+            "idle_ms": [
+              0.191583,
+              0.174459,
+              0.176917,
+              0.191042,
+              0.17825,
+              0.180125,
+              0.176667,
+              0.194958,
+              0.269667,
+              0.175917,
+              0.179625,
+              0.194167,
+              0.187542,
+              0.17675,
+              0.178709,
+              0.18975,
+              0.178875,
+              0.174292,
+              0.177958,
+              0.195666,
+              0.184375,
+              0.180333,
+              0.1795,
+              0.192167,
+              0.189666,
+              0.178958,
+              0.1765,
+              0.188541,
+              0.187209,
+              0.179916,
+              0.176583,
+              0.193958
+            ],
+            "still_ms": [
+              0.177084,
+              0.180167,
+              0.184416,
+              0.176167,
+              0.17375,
+              0.173917,
+              0.177667,
+              0.151916,
+              0.178708,
+              0.178167,
+              0.183833,
+              0.166917,
+              0.174208,
+              0.181791,
+              0.188833,
+              0.172458,
+              0.172166,
+              0.177541,
+              0.18525,
+              0.180875,
+              0.162166,
+              0.177458,
+              0.184625,
+              0.178042,
+              0.177958,
+              0.167,
+              0.181375,
+              0.176083,
+              0.176708,
+              0.177291,
+              0.1845,
+              0.262917
+            ]
+          }
+        },
+        {
+          "holding": true,
+          "kind": "witch",
+          "samples": {
+            "idle_ms": [
+              0.169875,
+              0.143125,
+              0.170959,
+              0.188042,
+              0.150542,
+              0.179125,
+              0.171583,
+              0.183833,
+              0.172875,
+              0.171375,
+              0.155625,
+              0.186583,
+              0.180292,
+              0.163417,
+              0.173125,
+              0.187542,
+              0.164708,
+              0.176584,
+              0.171667,
+              0.171375,
+              0.169875,
+              0.175292,
+              0.162833,
+              0.187125,
+              0.154167,
+              0.178834,
+              0.180084,
+              0.177792,
+              0.178084,
+              0.150083,
+              0.1435,
+              0.151916
+            ],
+            "still_ms": [
+              0.171458,
+              0.186084,
+              0.169083,
+              0.169792,
+              0.155833,
+              0.187,
+              0.17125,
+              0.167125,
+              0.270375,
+              0.185416,
+              0.16575,
+              0.175166,
+              0.170875,
+              0.19175,
+              0.173041,
+              0.177291,
+              0.179708,
+              0.19075,
+              0.173042,
+              0.176,
+              0.177584,
+              0.185333,
+              0.176875,
+              0.16875,
+              0.1745,
+              0.191667,
+              0.16675,
+              0.172458,
+              0.173208,
+              0.162958,
+              0.144375,
+              0.127958
+            ]
+          }
+        }
+      ],
+      "side": 160
+    },
+    "summary": [
+      {
+        "kind": "cod",
+        "holding": false,
+        "samples": {
+          "idle_ms": {
+            "median": 0.2086255,
+            "p95": 0.222625,
+            "n": 32
+          },
+          "still_ms": {
+            "median": 0.2146045,
+            "p95": 0.239208,
+            "n": 32
+          }
+        },
+        "culling_samples": {
+          "native_no_cull_ms": {
+            "median": 0.22568749999999999,
+            "p95": 0.239708,
+            "n": 32
+          },
+          "prior_single_sided_ms": {
+            "median": 0.209375,
+            "p95": 0.223833,
+            "n": 32
+          }
+        }
+      },
+      {
+        "kind": "piglin",
+        "holding": false,
+        "samples": {
+          "idle_ms": {
+            "median": 0.1799375,
+            "p95": 0.2025,
+            "n": 32
+          },
+          "still_ms": {
+            "median": 0.17795850000000002,
+            "p95": 0.188291,
+            "n": 32
+          }
+        }
+      },
+      {
+        "kind": "piglin_brute",
+        "holding": false,
+        "samples": {
+          "idle_ms": {
+            "median": 0.177979,
+            "p95": 0.190583,
+            "n": 32
+          },
+          "still_ms": {
+            "median": 0.17875,
+            "p95": 0.194875,
+            "n": 32
+          }
+        }
+      },
+      {
+        "kind": "witch",
+        "holding": false,
+        "samples": {
+          "idle_ms": {
+            "median": 0.175771,
+            "p95": 0.195291,
+            "n": 32
+          },
+          "still_ms": {
+            "median": 0.173708,
+            "p95": 0.272709,
+            "n": 32
+          }
+        }
+      },
+      {
+        "kind": "zombie",
+        "holding": false,
+        "samples": {
+          "idle_ms": {
+            "median": 0.17431249999999998,
+            "p95": 0.190042,
+            "n": 32
+          },
+          "still_ms": {
+            "median": 0.16885450000000002,
+            "p95": 0.174541,
+            "n": 32
+          }
+        },
+        "culling_samples": {
+          "native_no_cull_ms": {
+            "median": 0.17133350000000003,
+            "p95": 0.176542,
+            "n": 32
+          },
+          "prior_single_sided_ms": {
+            "median": 0.1734165,
+            "p95": 0.18675,
+            "n": 32
+          }
+        }
+      },
+      {
+        "kind": "zombified_piglin",
+        "holding": false,
+        "samples": {
+          "idle_ms": {
+            "median": 0.1800205,
+            "p95": 0.195666,
+            "n": 32
+          },
+          "still_ms": {
+            "median": 0.17760399999999998,
+            "p95": 0.188833,
+            "n": 32
+          }
+        }
+      },
+      {
+        "kind": "witch",
+        "holding": true,
+        "samples": {
+          "idle_ms": {
+            "median": 0.171625,
+            "p95": 0.187542,
+            "n": 32
+          },
+          "still_ms": {
+            "median": 0.173125,
+            "p95": 0.19175,
+            "n": 32
+          }
+        }
+      }
+    ]
+  },
+  "verification": {
+    "distinct_debug_asan_tests": 24,
+    "release_tests": 1,
+    "skipped": 0,
+    "native_part_poses": 1088,
+    "native_profiles": 33,
+    "native_required_states": 132,
+    "gpu_cases": 87,
+    "gpu_moving_cases": 38,
+    "gpu_static_cases": 49,
+    "cpu_face_order": "bat/chicken/cod/salmon, cutout/blend/clothing, six directions; back-facing first on equal depth",
+    "final_quick_gate": "Local commit invokes mandatory ./dev check --quick; compact runner report uses standard five-run retention."
+  },
+  "native_command": "python3 tools/minecraft/extract-idle-families.py --output build/dev/native-idle-families",
+  "limits": [
+    "Ordinary native poses plus sleeping fox adult/baby and held-item witch; AN3 availability for saved OnGround Bee and carried-block Enderman remains open.",
+    "Squid timing and witch runtime ID retain explicit approximation contracts 0628/0629.",
+    "No AI, world writes, downloads, mappings, client copy, visible window, mod resources, AN7/AN8 or deferred 0572 checks."
+  ],
+  "foreign_work_preserved": {
+    "files_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b9b8c60df011301ba71e0fa0665bc43ee752ce5d63cfac687697b5038d9edb35",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+      "docs/product/editing.md": "fc6a81872ede1b9f99a648a017d996b2c9cebc897e663761554dc6e568f707aa",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "370bd19e234690f6461e0ee2da92d6d348f2b47eaedc4a3931f72f9622669880"
+    },
+    "original_plan_hunks_sha256": "e1c00d11d4f36bbefb50fb1728563a8a87c8c3045f14244d31aa54d24291df59",
+    "original_decision_hunks_sha256": "ea7893a18f5d11796cd9bb09053659ae45c02c6e78e785e2c07d8d4a8295d4d8"
+  },
+  "visual_qa": "Reviewed final offscreen Camel/Cod/Bat/Warden rows. Cod tail is visible, Idle frames differ, Still preserves pose. Full 480x13920 gallery is temporary and not retained.",
+  "cleanup": {
+    "removed": [
+      {
+        "path": "build/dev/native-idle-families",
+        "bytes": 80966
+      },
+      {
+        "path": "build/dev/idle-family-artifacts",
+        "bytes": 564627
+      },
+      {
+        "path": "build/dev/runs/20261120T104938.969103Z-eed3e3/debug-asan.xcresult",
+        "bytes": 64859269
+      },
+      {
+        "path": "build/dev/runs/20261120T110842.149787Z-1203b1/debug-asan.xcresult",
+        "bytes": 66103615
+      }
+    ],
+    "retained": "One 31371-byte required-times fixture; native capture provenance, process records, native comparison, Release samples and source hashes compacted here. Shared build caches retained."
+  }
+}
