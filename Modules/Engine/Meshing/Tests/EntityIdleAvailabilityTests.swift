@@ -1,4 +1,5 @@
 import Assets
+import Formats
 import Foundation
 import TestSupport
 import WorldModel
@@ -28,19 +29,45 @@ final class EntityIdleAvailabilityTests: XCTestCase {
             XCTAssertEqual(entity.data, saved)
         }
         XCTAssertEqual(moving.count, 35)
-        for baby in [false, true] {
-            let fox = entity("fox", extra: ["Sleeping": .byte(1), "Age": .int(baby ? -100 : 0)])
-            let root = try XCTUnwrap(models.parts[baby ? "FOX_BABY" : "FOX"])
-            let faces = ArticulatedModel.geometry(root, data: fox.data, animate: true)
-            XCTAssertTrue(changes(faces))
-            XCTAssertTrue(EntityAnimationClips.available(fox, models: models).contains(.idle))
+        for state: [String: NBT] in [["Sleeping": .byte(1)], ["Crouching": .byte(1)], ["Sleeping": .byte(1), "Crouching": .byte(1)]] {
+            for baby in [false, true] {
+                let fox = entity("fox", extra: state.merging(["Age": .int(baby ? -100 : 0)]) { _, value in value })
+                let root = try XCTUnwrap(models.parts[baby ? "FOX_BABY" : "FOX"])
+                let faces = ArticulatedModel.geometry(root, data: fox.data, animate: true)
+                XCTAssertTrue(changes(faces))
+                XCTAssertTrue(EntityAnimationClips.available(fox, models: models).contains(.idle))
+            }
         }
         let data = try JSONSerialization.data(
             withJSONObject: [
                 "ordinary_pose_idle": moving, "ordinary_pose_still_count": 84 - moving.count,
-                "pose_gated_idle": ["fox:Sleeping:adult", "fox:Sleeping:baby"],
+                "pose_gated_idle": ["fox:Sleeping", "fox:Crouching", "fox:Sleeping+Crouching"], "pose_gated_ages": ["adult", "baby"],
             ], options: [.sortedKeys])
         print("STRUCTURA_IDLE_AVAILABILITY=" + String(decoding: data, as: UTF8.self))
+    }
+
+    func testSavedDeathAndBothBedPositionSchemasDisableAllCreatureClipsAndMotion() throws {
+        let models = try XCTUnwrap(TestResources.java1211Materials().objects)
+        var checked = 0
+        for (kind, creature) in models.creatures {
+            let root = try XCTUnwrap(models.parts[creature.layer])
+            for state: [String: NBT] in [
+                ["DeathTime": .short(1)], ["sleeping_pos": .ints([0, 64, 0])],
+                ["SleepingX": .int(0), "SleepingY": .int(64), "SleepingZ": .int(0)],
+            ] {
+                var fields = state
+                if kind == "fox" { fields.merge(["Sleeping": .byte(1), "Crouching": .byte(1)]) { _, value in value } }
+                let saved = entity(kind, extra: fields)
+                let encoded = try NBTWriter.encode(saved.data)
+                XCTAssertEqual(EntityAnimationClips.available(saved, models: models), [.still], kind)
+                let faces = ArticulatedModel.geometry(root, data: saved.data, animate: true, animations: models.animations[kind] ?? [:])
+                XCTAssertTrue(faces.allSatisfy { $0.motion == nil }, kind)
+                XCTAssertEqual(try NBTWriter.encode(saved.data), encoded)
+                checked += 1
+            }
+        }
+        XCTAssertEqual(checked, 252)
+        print("STRUCTURA_IDLE_FROZEN_STATES=\(checked)")
     }
 
     private func changes(_ faces: [ArticulatedModel.Face]) -> Bool {

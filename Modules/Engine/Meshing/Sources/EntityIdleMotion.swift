@@ -21,7 +21,7 @@ enum EntityIdleMotion {
         }
         if id == "minecraft:enderman" { return !EndermanPose.carrying(data) }
         return kinds.contains(String(id.dropFirst(10)))
-            || id == "minecraft:fox" && data["Sleeping"]?.integer == 1 && data["Crouching"]?.integer != 1
+            || id == "minecraft:fox" && (data["Sleeping"]?.integer == 1 || data["Crouching"]?.integer == 1)
     }
 
     static func append(
@@ -124,7 +124,11 @@ enum EntityIdleMotion {
                     absolute: true)
             ]
         case "fox":
-            return name == "head" && supports(data) ? [wave(5, amplitude: 1 / 22, frequency: 0.027, phase: .pi / 2)] : []
+            if name == "head", data["Sleeping"]?.integer == 1 { return [wave(5, amplitude: 1 / 22, frequency: 0.027, phase: .pi / 2)] }
+            guard data["Crouching"]?.integer == 1 else { return [] }
+            if name == "body" { return [wave(4, amplitude: 0.01, frequency: 1, phase: .pi / 2)] }
+            if name.hasSuffix("_leg") { return [wave(5, amplitude: name.contains("_hind_") ? 0.01 : 0.005, frequency: 1, phase: .pi / 2)] }
+            return []
         case "breeze":
             let frequency: Float = -.pi * 0.1
             switch name {

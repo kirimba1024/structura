@@ -50,6 +50,15 @@ final class NativeIdleRenderingTests: XCTestCase {
                 }
             }
         }
+        for flags in 0..<8 {
+            for baby in [false, true] {
+                let saved: [String: NBT] = [
+                    "Sitting": .byte(flags & 1 == 0 ? 0 : 1), "Sleeping": .byte(flags & 2 == 0 ? 0 : 1),
+                    "Crouching": .byte(flags & 4 == 0 ? 0 : 1), "Age": .int(baby ? -100 : 0),
+                ]
+                cases.append(("fox_flags_\(flags)_baby_\(baby)", "fox", saved))
+            }
+        }
         var gallery = [UInt8](repeating: 255, count: size * 3 * size * cases.count * 4)
         var measurements: [[String: Any]] = []
         var moving = 0
@@ -82,7 +91,16 @@ final class NativeIdleRenderingTests: XCTestCase {
                 }
                 return pixels(target)
             }
-            let secondTime = kind == "fox" || humanoid ? 5.0 : kind == "witch" ? 3.0 : 0.7
+            let secondTime: Double
+            if kind == "fox", saved["Crouching"]?.integer == 1 {
+                secondTime = 0.15
+            } else if kind == "fox" || humanoid {
+                secondTime = 5
+            } else if kind == "witch" {
+                secondTime = 3
+            } else {
+                secondTime = 0.7
+            }
             let first = await image(0, animated: hasIdle, model: model)
             let second = await image(secondTime, animated: hasIdle, model: model)
             XCTAssertEqual(first != second, hasIdle, name)
@@ -200,8 +218,8 @@ final class NativeIdleRenderingTests: XCTestCase {
                 }
             }
         }
-        XCTAssertEqual(cases.count, 101)
-        XCTAssertEqual(moving, 49)
+        XCTAssertEqual(cases.count, 117)
+        XCTAssertEqual(moving, 61)
         print("STRUCTURA_IDLE_FRAME_CATALOG=\(cases.count),moving=\(moving),static=\(cases.count - moving),side=\(size)")
         if !measurements.isEmpty {
             let data = try JSONSerialization.data(withJSONObject: ["side": size, "samples": measurements], options: [.sortedKeys])

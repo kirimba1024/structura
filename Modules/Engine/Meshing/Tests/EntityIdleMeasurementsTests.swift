@@ -14,12 +14,12 @@ final class EntityIdleMeasurementsTests: XCTestCase {
         }
         let library = try XCTUnwrap(TestResources.java1211Materials().objects)
         var reports: [[String: Any]] = []
-        for kind in ["zombie", "blaze", "ghast", "salmon", "fox"] {
+        for (kind, pose) in [("zombie", ""), ("blaze", ""), ("ghast", ""), ("salmon", ""), ("fox", "Sleeping"), ("fox", "Crouching")] {
             let root = try XCTUnwrap(library.parts[try XCTUnwrap(library.creatures[kind]).layer])
             var motions: [EntityPartMotion] = []
             for index in 0..<256 {
                 var fields: [String: NBT] = ["id": .string("minecraft:" + kind), "UUID": .ints([1, 2, 3, Int32(index)])]
-                if kind == "fox" { fields["Sleeping"] = .byte(1) }
+                if !pose.isEmpty { fields[pose] = .byte(1) }
                 let data = NBT.compound(fields)
                 let faces = ArticulatedModel.geometry(root, data: data, animate: true)
                 motions.append(contentsOf: Set(faces.compactMap(\.motion)))
@@ -37,7 +37,7 @@ final class EntityIdleMeasurementsTests: XCTestCase {
                 }
             }
             reports.append([
-                "kind": kind, "creatures": 256, "moving_parts": motions.count, "cpu_ms": samples,
+                "kind": kind, "saved_pose": pose, "creatures": 256, "moving_parts": motions.count, "cpu_ms": samples,
                 "definitions_bytes": motions.reduce(0) { $0 + $1.byteCount },
                 "upload_bytes_per_frame": matrices.count * MemoryLayout<EntityPartTransform>.stride,
                 "three_frame_buffers_bytes": 3 * matrices.count * MemoryLayout<EntityPartTransform>.stride, "checksum": checksum,

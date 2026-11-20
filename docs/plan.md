@@ -44,7 +44,7 @@
 8. **JIG08-05 — живое окно:** [границы проверки](../measurements/jigsaw-live-2026-11-08.json); для приёмки фокуса, мыши и Open нужен щелчок по видимому тестовому окну.
     Широкий JIG27 [отложен](product/jigsaw-structure-packs.md#оставшаяся-игровая-проверка-jig27); доработки COL03 с registry/ресурсами модов исключены пользователем 08.11.
 9. **AN1–AN6:** [остаток поз и клипов](research/2026-10-28-claude-entity-animation.md).
-    Idle: [обычные позы](decisions/0631-native-idle-family-acceptance.md), [сохранённые состояния](decisions/0633-native-camel-idle-in-saved-pose.md); остаток AN1–AN6 открыт.
+    Idle: [обычные позы](decisions/0631-native-idle-family-acceptance.md), [сохранённые состояния](decisions/0634-native-fox-crouching-and-combined-idle.md); остаток AN1–AN6 открыт.
     Разворот моделей из 0389 ждёт выбора пользователя; AN7/AN8 — отдельные решения. Парящие предметы и выбор клипа — [ITEM04/ANIM04](research/2026-11-04-claude-item-motion.md).
 10. **Поверхности:** [пересекающийся BLEND и остальные native-семейства](research/2026-10-28-render-surfaces/README.md).
     Общий путь мира/Preview открыт. OIT и массовое удаление совпадающих граней не приняты.

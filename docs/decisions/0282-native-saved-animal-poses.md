@@ -8,6 +8,9 @@ Sitting кошки/попугая и Sitting/Sleeping/Crouching лисы мен�
 Crouching → Sleeping → Sitting. Неизвестные значения и чужой namespace сохраняют
 прежний показ. NBT, UUID, Undo и исходники не меняются.
 
+[0634](0634-native-fox-crouching-and-combined-idle.md) уточняет порядок для лисы:
+Crouching задаёт тело, а Sleeping независимо задаёт наклон головы также в Still.
+
 SavedAnimalPose принадлежит Meshing. Мир, Preview, экспорт и точный выбор получают
 одни вершины; покадрового вычисления нет. Fingerprint ObjectModels — 19.
 

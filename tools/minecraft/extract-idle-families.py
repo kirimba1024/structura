@@ -13,9 +13,14 @@ parser.add_argument('--output', type=Path, required=True)
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument('--saved-poses', action='store_true')
 mode.add_argument('--camel-poses', action='store_true')
+mode.add_argument('--fox-poses', action='store_true')
 args = parser.parse_args()
 capture = JavaCapture(args.minecraft, args.output, 'Native idle family capture')
-if args.camel_poses:
+if args.fox_poses:
+    entry, marker, fixture_name = 'ExtractFoxIdle', 'STRUCTURA_FOX_IDLE=', 'NativeFoxIdle.json'
+    expected_samples, expected_profiles = 64, 16
+    scope = 'Full native prepareMobModel/setupAnim for all Sitting/Sleeping/Crouching Fox flag combinations and model young flag; settled crouch amount 3, zero limb/look/head roll; unscaled native model-part coordinates and visibility; no world, window, downloads, mappings or client copy.'
+elif args.camel_poses:
     entry, marker, fixture_name = 'ExtractCamelIdle', 'STRUCTURA_CAMEL_IDLE=', 'NativeCamelIdle.json'
     expected_samples, expected_profiles = 48, 12
     scope = 'Full native prepareMobModel/setupAnim for Camel standing/sitting, model young flag and pitch -25/0/45; explicit Idle starts at tick 0, settled sit_pose at tick -64; zero limb/yaw, unscaled native model-part coordinates; no world, window, downloads, mappings or client copy.'

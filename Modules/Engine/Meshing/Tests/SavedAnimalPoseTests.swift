@@ -128,7 +128,6 @@ final class SavedAnimalPoseTests: XCTestCase {
         sleeping["Sitting"] = .byte(1)
         sleeping["Rotation"] = .list(type: 5, [.float(0), .float(35)])
         XCTAssertEqual(ArticulatedModel.faces(root, data: .compound(sleeping)), ArticulatedModel.faces(root, data: sleep))
-        crouching["Sleeping"] = .byte(1)
         crouching["Sitting"] = .byte(1)
         XCTAssertEqual(ArticulatedModel.faces(root, data: .compound(crouching)), ArticulatedModel.faces(root, data: crouch))
     }

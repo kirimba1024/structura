@@ -627,3 +627,4 @@
 | 0631 | [Native-приёмка семейств Idle](0631-native-idle-family-acceptance.md) | принято для перечисленных семейств и обычных поз; 24 разных Debug/ASan-сценария и Release-замер. |
 | 0632 | [Idle сохранённых Bee и Enderman с блоком](0632-idle-for-saved-bee-and-carrying-enderman.md) | принято для перечисленных состояний AN3; 17 разных Debug/ASan-сценариев без отказов и пропусков. |
 | 0633 | [Native Idle Camel в сохранённой позе](0633-native-camel-idle-in-saved-pose.md) | принято для сохранённых поз Camel в AN3; 10 Debug/ASan-сценариев без отказов и пропусков. |
+| 0634 | [Crouching и одновременные флаги Idle лисы](0634-native-fox-crouching-and-combined-idle.md) | принято для состояний Fox в AN3; 24 Debug/ASan-сценария и один ограниченный Release-замер без пропусков. |

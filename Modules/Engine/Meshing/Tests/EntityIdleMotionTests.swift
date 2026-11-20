@@ -97,11 +97,11 @@ final class EntityIdleMotionTests: XCTestCase {
         }
     }
 
-    func testFoxIdleIsUnavailableWithoutTheSavedSleepingPose() throws {
+    func testFoxIdleIsUnavailableWithoutTheSavedSleepingOrCrouchingPose() throws {
         let models = try XCTUnwrap(TestResources.java1211Materials().objects)
         for extra: [String: NBT] in [
-            [:], ["Sitting": .byte(1)], ["Crouching": .byte(1)], ["Sleeping": .int(2)], ["Sleeping": .string("true")],
-            ["Sleeping": .byte(1), "Crouching": .byte(1)], ["Sleeping": .byte(1), "DeathTime": .short(1)],
+            [:], ["Sitting": .byte(1)], ["Sleeping": .int(2)], ["Sleeping": .string("true")],
+            ["Sleeping": .byte(1), "DeathTime": .short(1)], ["Crouching": .byte(1), "DeathTime": .short(1)],
         ] {
             XCTAssertFalse(EntityAnimationClips.available(entity("fox", extra: extra), models: models).contains(.idle))
         }

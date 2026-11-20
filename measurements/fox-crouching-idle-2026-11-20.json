@@ -1,0 +1,611 @@
+{
+  "status": "verified",
+  "task": "AN3 native Fox Crouching idle, combined saved flags and common motion suppression",
+  "baseline": "39af9ecf1a8c2a3d5c372133a0ab2f7a06932dea",
+  "native_command": [
+    "python3",
+    "tools/minecraft/extract-idle-families.py",
+    "--fox-poses",
+    "--output",
+    "build/dev/native-fox-idle"
+  ],
+  "native_capture": {
+    "minecraft": "1.21.1",
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "source_sha256": {
+      "ExtractFoxIdle.java": "baf0efec20452e486264f633d6e2f7bc00563e5c0f7042a148ce3fbfacd02df2",
+      "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+      "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+      "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09"
+    },
+    "processes": [
+      {
+        "command": [
+          "/usr/bin/javac",
+          "-J-Xmx256m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-cp",
+          "<temporary helper classes, original installed client and installed libraries>",
+          "-d",
+          "<LOCAL>/structura-idle-families-f1kvv5xh",
+          "<PROJECT>/tools/minecraft/ExtractFoxIdle.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityIdle.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityLocomotion.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityAnimations.java"
+        ],
+        "cwd": "<LOCAL>/structura-idle-families-f1kvv5xh",
+        "pid": 37603,
+        "exit_code": 0,
+        "seconds": 0.5237430000000001,
+        "log": "compile.log",
+        "classpath_sha256": "ff3d5d4ca0bc672fe8c22d33396e058b19847eb8145af9569098587b63441839",
+        "classpath_entries": 65
+      },
+      {
+        "command": [
+          "/usr/bin/java",
+          "-Xmx256m",
+          "-XX:ActiveProcessorCount=2",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<temporary helper classes, original installed client and installed libraries>",
+          "dev.structura.tools.ExtractFoxIdle"
+        ],
+        "cwd": "<LOCAL>/structura-idle-families-f1kvv5xh",
+        "pid": 37604,
+        "exit_code": 0,
+        "seconds": 1.8599208330000003,
+        "log": "capture.log",
+        "classpath_sha256": "ff3d5d4ca0bc672fe8c22d33396e058b19847eb8145af9569098587b63441839",
+        "classpath_entries": 65
+      }
+    ],
+    "scope": "Full native prepareMobModel/setupAnim for all Sitting/Sleeping/Crouching Fox flag combinations and model young flag; settled crouch amount 3, zero limb/look/head roll; unscaled native model-part coordinates and visibility; no world, window, downloads, mappings or client copy.",
+    "fixture_sha256": "aea832f3e87fd7d5161fc025b3db3e7925c9ca03eef4761235e8941772280cd5"
+  },
+  "input_sha256": {
+    "Modules/Engine/Meshing/Sources/EntityIdleMotion.swift": "d5d646036c17b548f387897495472b59c4608eec9ff4422ffd936914e62443f7",
+    "Modules/Engine/Meshing/Sources/SavedAnimalPose.swift": "077459db97a1703452c414b58d41c824960384ac770408beb07358d0c50c51df",
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": "3e1401df9f9e6b0e215c2dba60eababac6b944b7b1d6c56be9d575136af81caa",
+    "Modules/Engine/Meshing/Tests/FoxIdlePoseTests.swift": "2c8bd7a32ad1e66e763a8a4e0cd79629525782792b83867555e9bd82a95b6c31",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeFoxIdle.json": "aea832f3e87fd7d5161fc025b3db3e7925c9ca03eef4761235e8941772280cd5",
+    "Modules/Engine/Meshing/Tests/SavedAnimalPoseTests.swift": "a5f3db0b13bbcf250384e59c9011a1527439d750f2dec74ececebeaedae9f02f",
+    "Modules/Engine/Meshing/Tests/EntityIdleAvailabilityTests.swift": "3a67119e948716e1ecb8f98c8aa733eaa8e7be38a66e0302551ed045375121d1",
+    "Modules/Engine/Meshing/Tests/EntityIdleMotionTests.swift": "481d7eef9a66fdc2a76ce5f09133c9042673894351f6969928c712cd1510c46b",
+    "Modules/Engine/Meshing/Tests/EntityIdleMeasurementsTests.swift": "16a8febded5107b38dfa867d310f7d98268bf378a90d9f4cb6bc46d0a1fb55f9",
+    "Modules/Engine/Meshing/Tests/NativeIdleFamilyTests.swift": "24f62f1e478ab16bd107bc3c82b99c75548c490d26c539f4433f95a7f41795f8",
+    "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "fc5b4bc78096517f4fcafdb55cb8c4a0ee6715972e5e2baac3e51b32d3f258a7",
+    "Modules/Shell/Tests/ModelPlaybackControlsTests.swift": "83c88d080e0de462b5cd2c2a7ec670428e5e8c8755d17ca2a5dcf08765a09ad2",
+    "tools/minecraft/ExtractFoxIdle.java": "baf0efec20452e486264f633d6e2f7bc00563e5c0f7042a148ce3fbfacd02df2",
+    "tools/minecraft/extract-idle-families.py": "a9ee56a35095c7ef27d5858a4fd695c628f0194d9695f15119455dc555fd8c9a",
+    "tools/minecraft/ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+    "tools/minecraft/ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+    "tools/minecraft/ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+    "Modules/Engine/Assets/Sources/ObjectModels.json": "86c369c8ec065c1269912fc7d2e994c33eb58e4eedd9a941ee899a1de602f603",
+    "Modules/Engine/WorldModel/Sources/EntityPartMotion.swift": "bb6f883402a80dc93b2d1dfd90b7037690b098a30b1e4f338aca3e01a661798b",
+    "Modules/Engine/Meshing/Sources/EntityMotion.swift": "491daccfd4ca4bfaad4b5f41a428d76232a431dab09ef142f9569ed4b94c0d1b"
+  },
+  "verification_commands": [
+    [
+      "./dev",
+      "test",
+      "FoxIdlePoseTests",
+      "EntityIdleAvailabilityTests",
+      "SavedAnimalPoseTests",
+      "EntityIdleMotionTests",
+      "NativeIdleFamilyTests",
+      "ModelPlaybackControlsTests",
+      "NativeIdleRenderingTests",
+      "--asan"
+    ],
+    [
+      "STRUCTURA_ENTITY_IDLE_MEASUREMENTS=<PROJECT>/build/dev/fox-crouching-idle/measurements.json",
+      "./dev",
+      "test",
+      "EntityIdleMeasurementsTests",
+      "--configuration",
+      "Release"
+    ]
+  ],
+  "scope": {
+    "profiles": 16,
+    "native_states": 64,
+    "flags": [
+      "Sitting",
+      "Sleeping",
+      "Crouching"
+    ],
+    "times_seconds": [
+      0,
+      0.25,
+      1,
+      5
+    ],
+    "young_model": [
+      false,
+      true
+    ],
+    "settled_crouch_amount": 3,
+    "angular_tolerance_rad": 0.001,
+    "position_tolerance_model_units": 0.003,
+    "static_tick_zero_verified_without_motion": true,
+    "native_visibility_verified": true,
+    "native_part_space": "Unscaled; independent young head/body wrappers are removed before comparison. The actual baby model is used by the offscreen GPU test.",
+    "catalog_frozen_states": 252,
+    "gpu_cases": 117,
+    "expected_gpu_moving": 61,
+    "expected_gpu_static": 56,
+    "ui_widths": [
+      304,
+      320
+    ],
+    "static_cache_fingerprint_revision": [
+      44,
+      45
+    ]
+  },
+  "resource_preflight": {
+    "asan": {
+      "available_KiB": 200800000,
+      "build_KiB": 12274832
+    },
+    "release": {
+      "available_KiB": 199200000,
+      "build_KiB": 12277596
+    },
+    "parallel_jobs": 2,
+    "no_competing_build_or_Play_found": true
+  },
+  "foreign_work_preserved": {
+    "files_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "bd2b403221c39e2b70fadf76c5ca2795e231633889ddc1057d16cc2013e03f19",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "448cb2c5e7e3a23ec8303666809c085f9ef2e7d7296963632074885f1f8c0589",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8ab87bb73c388821417768558056160c38fa5eea4aab3b5336b18552f8dc71e2",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b9b8c60df011301ba71e0fa0665bc43ee752ce5d63cfac687697b5038d9edb35",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "5ce542ba81449c63ae575250939d3a9b536cfc02ff3ee36a650a090acffad60d",
+      "docs/product/editing.md": "fc6a81872ede1b9f99a648a017d996b2c9cebc897e663761554dc6e568f707aa",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "370bd19e234690f6461e0ee2da92d6d348f2b47eaedc4a3931f72f9622669880"
+    },
+    "original_plan_hunks_sha256": "e1c00d11d4f36bbefb50fb1728563a8a87c8c3045f14244d31aa54d24291df59",
+    "original_decision_hunks_sha256": "ea7893a18f5d11796cd9bb09053659ae45c02c6e78e785e2c07d8d4a8295d4d8",
+    "files_and_normalized_shared_hunks_verified": true
+  },
+  "limits": [
+    "AN3 remains open for native idle verification with equipment and saved look in other humanoid families.",
+    "No unsaved AI crouch interpolation; settled amount 3 is the existing saved-pose contract.",
+    "NBT, foreign fields, document history, dirty state and source files are preserved.",
+    "No shader, ABI, packet format, new clock, queue, cache or external dependency.",
+    "Release measures CPU matrix sampling and upload size, not GPU, world FPS, input latency, energy or peak process RSS.",
+    "User-deferred 0572 and broad layout tests remain untouched."
+  ],
+  "checks": [
+    {
+      "command": "test FoxIdlePoseTests EntityIdleAvailabilityTests SavedAnimalPoseTests EntityIdleMotionTests NativeIdleFamilyTests ModelPlaybackControlsTests NativeIdleRenderingTests --asan",
+      "status": "passed",
+      "pid": 37738,
+      "seconds": 90.21,
+      "source_sha256": "1c24784fd175da0c08aabe8982ac2c443bb7e16474f0a6bd1bd3c587e7088fb2",
+      "sources_unchanged": true,
+      "run": "build/dev/runs/20261120T121716.991941Z-9d8681/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261120T121716.991941Z-9d8681/package-tests.log",
+          "storage": {
+            "free_bytes": 205593518080,
+            "build_bytes": 12569698304,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 37747,
+          "seconds": 38.507,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261120T121716.991941Z-9d8681/tests.log",
+          "storage": {
+            "free_bytes": 205158703104,
+            "build_bytes": 12571119616,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 38256,
+          "seconds": 51.143,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261120T121716.991941Z-9d8681/debug-asan.xcresult"
+        }
+      ]
+    },
+    {
+      "command": "test EntityIdleMeasurementsTests --configuration Release",
+      "status": "passed",
+      "pid": 38338,
+      "seconds": 273.688,
+      "source_sha256": "1c24784fd175da0c08aabe8982ac2c443bb7e16474f0a6bd1bd3c587e7088fb2",
+      "sources_unchanged": true,
+      "run": "build/dev/runs/20261120T121919.853449Z-4719a9/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261120T121919.853449Z-4719a9/package-tests.log",
+          "storage": {
+            "free_bytes": 204277727232,
+            "build_bytes": 12572528640,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 38346,
+          "seconds": 273.173,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "environment": {
+        "STRUCTURA_ENTITY_IDLE_MEASUREMENTS": "<PROJECT>/build/dev/fox-crouching-idle/measurements.json"
+      }
+    }
+  ],
+  "native_result": {
+    "marker": "STRUCTURA_FOX_IDLE=profiles=16,samples=64,comparisons=880,moving=12,maximum_angle_rad=9.004478523110901e-07,maximum_position=3.8146973e-06",
+    "comparisons": 880,
+    "animated_parts": 704,
+    "static_tick_zero_parts": 176,
+    "moving_profiles": 12,
+    "static_profiles": 4,
+    "maximum_angle_rad": 9.004478523110901e-07,
+    "maximum_position_model_units": 3.8146973e-06
+  },
+  "release_measurement": {
+    "geometry_rebuilt_per_frame": false,
+    "profiles": [
+      {
+        "checksum": 0.0015659332275390625,
+        "cpu_ms": [
+          0.1525,
+          0.147166,
+          0.139625,
+          0.14825,
+          0.138209,
+          0.150042,
+          0.139208,
+          0.13925,
+          0.139041,
+          0.142459,
+          0.139083,
+          0.145666,
+          0.149125,
+          0.1395,
+          0.139167,
+          0.14325,
+          0.1405,
+          0.138959,
+          0.1355,
+          0.138667,
+          0.138917,
+          0.138875,
+          0.138916,
+          0.138916,
+          0.138958,
+          0.138917,
+          0.14625,
+          0.149542,
+          0.147625,
+          0.138625,
+          0.150541,
+          0.139834
+        ],
+        "creatures": 256,
+        "definitions_bytes": 955392,
+        "kind": "zombie",
+        "moving_parts": 1280,
+        "saved_pose": "",
+        "three_frame_buffers_bytes": 184320,
+        "upload_bytes_per_frame": 61440,
+        "median_cpu_ms": 0.13937500000000003,
+        "p95_cpu_ms_nearest_rank": 0.150541
+      },
+      {
+        "checksum": -21.0228214263916,
+        "cpu_ms": [
+          0.508875,
+          0.526125,
+          0.509417,
+          0.544917,
+          0.524792,
+          0.50675,
+          0.501166,
+          0.540166,
+          0.505084,
+          0.506875,
+          0.512667,
+          0.516084,
+          0.5205,
+          0.538166,
+          0.537541,
+          0.5215,
+          0.51675,
+          0.541959,
+          0.522375,
+          0.518583,
+          0.535708,
+          0.497541,
+          0.491375,
+          0.50075,
+          0.519125,
+          0.509542,
+          0.5105,
+          0.532833,
+          0.531,
+          0.523959,
+          0.516792,
+          0.5155
+        ],
+        "creatures": 256,
+        "definitions_bytes": 2786304,
+        "kind": "blaze",
+        "moving_parts": 3328,
+        "saved_pose": "",
+        "three_frame_buffers_bytes": 479232,
+        "upload_bytes_per_frame": 159744,
+        "median_cpu_ms": 0.5176875000000001,
+        "p95_cpu_ms_nearest_rank": 0.541959
+      },
+      {
+        "checksum": -2.0265579223632812e-06,
+        "cpu_ms": [
+          0.326167,
+          0.325834,
+          0.326375,
+          0.34875,
+          0.328,
+          0.326584,
+          0.326208,
+          0.326792,
+          0.334917,
+          0.333667,
+          0.338542,
+          0.34575,
+          0.333167,
+          0.326417,
+          0.325917,
+          0.338625,
+          0.326084,
+          0.3405,
+          0.312917,
+          0.341,
+          0.305083,
+          0.320125,
+          0.325042,
+          0.332375,
+          0.325208,
+          0.328666,
+          0.327791,
+          0.378041,
+          0.325709,
+          0.322292,
+          0.322,
+          0.333792
+        ],
+        "creatures": 256,
+        "definitions_bytes": 1938432,
+        "kind": "ghast",
+        "moving_parts": 2560,
+        "saved_pose": "",
+        "three_frame_buffers_bytes": 368640,
+        "upload_bytes_per_frame": 122880,
+        "median_cpu_ms": 0.326688,
+        "p95_cpu_ms_nearest_rank": 0.34875
+      },
+      {
+        "checksum": -2.917552947998047,
+        "cpu_ms": [
+          0.049833,
+          0.052667,
+          0.055292,
+          0.048166,
+          0.048125,
+          0.048167,
+          0.048125,
+          0.048042,
+          0.048083,
+          0.048041,
+          0.047958,
+          0.047708,
+          0.047625,
+          0.04775,
+          0.047584,
+          0.047666,
+          0.047583,
+          0.047542,
+          0.047542,
+          0.0475,
+          0.047584,
+          0.047625,
+          0.047667,
+          0.047583,
+          0.047666,
+          0.047583,
+          0.047542,
+          0.047542,
+          0.047625,
+          0.047458,
+          0.047417,
+          0.047459
+        ],
+        "creatures": 256,
+        "definitions_bytes": 332800,
+        "kind": "salmon",
+        "moving_parts": 512,
+        "saved_pose": "",
+        "three_frame_buffers_bytes": 73728,
+        "upload_bytes_per_frame": 24576,
+        "median_cpu_ms": 0.0476455,
+        "p95_cpu_ms_nearest_rank": 0.052667
+      },
+      {
+        "checksum": -12.441048622131348,
+        "cpu_ms": [
+          0.047333,
+          0.047291,
+          0.047333,
+          0.053791,
+          0.047291,
+          0.047333,
+          0.047375,
+          0.051167,
+          0.051625,
+          0.05,
+          0.047333,
+          0.047042,
+          0.047,
+          0.047959,
+          0.049416,
+          0.05025,
+          0.053375,
+          0.060458,
+          0.047875,
+          0.04775,
+          0.047792,
+          0.0455,
+          0.042625,
+          0.044,
+          0.047417,
+          0.047458,
+          0.047375,
+          0.047375,
+          0.047334,
+          0.047375,
+          0.047459,
+          0.047083
+        ],
+        "creatures": 256,
+        "definitions_bytes": 332800,
+        "kind": "fox",
+        "moving_parts": 512,
+        "saved_pose": "Sleeping",
+        "three_frame_buffers_bytes": 73728,
+        "upload_bytes_per_frame": 24576,
+        "median_cpu_ms": 0.047375,
+        "p95_cpu_ms_nearest_rank": 0.053791
+      },
+      {
+        "checksum": -1.885390281677246,
+        "cpu_ms": [
+          0.193166,
+          0.192833,
+          0.193041,
+          0.193083,
+          0.19275,
+          0.193208,
+          0.21625,
+          0.185,
+          0.193583,
+          0.189625,
+          0.173459,
+          0.173291,
+          0.21175,
+          0.173541,
+          0.173166,
+          0.186291,
+          0.193125,
+          0.186208,
+          0.191459,
+          0.192583,
+          0.185041,
+          0.192834,
+          0.191792,
+          0.189625,
+          0.194208,
+          0.190375,
+          0.206042,
+          0.192666,
+          0.193041,
+          0.1955,
+          0.193,
+          0.193125
+        ],
+        "creatures": 256,
+        "definitions_bytes": 1217536,
+        "kind": "fox",
+        "moving_parts": 1536,
+        "saved_pose": "Crouching",
+        "three_frame_buffers_bytes": 221184,
+        "upload_bytes_per_frame": 73728,
+        "median_cpu_ms": 0.1927915,
+        "p95_cpu_ms_nearest_rank": 0.21175
+      }
+    ]
+  },
+  "verification": {
+    "distinct_tests": 25,
+    "asan_package_passed": 18,
+    "asan_app_passed": 6,
+    "release_package_passed": 1,
+    "failed_tests": 0,
+    "skipped_tests": 0,
+    "repeats": 0,
+    "gpu_cases_asserted_by_passing_test": 117,
+    "gpu_moving_asserted_by_passing_test": 61,
+    "gpu_static": 56,
+    "frozen_catalog_states": 252,
+    "input_hashes_verified_unchanged": true,
+    "same_source_snapshot_for_asan_and_release": true
+  },
+  "cleanup": {
+    "removed": [
+      {
+        "path": "build/dev/native-fox-idle",
+        "bytes": 136394
+      },
+      {
+        "path": "build/dev/fox-crouching-idle",
+        "bytes": 6886
+      },
+      {
+        "path": "/private/tmp/structura-fox-pose-bytecode.txt",
+        "bytes": 32501
+      },
+      {
+        "path": "/private/tmp/structura-fox-state-bytecode.txt",
+        "bytes": 77551
+      },
+      {
+        "path": "/private/tmp/structura-fox-idle-agent-map.txt",
+        "bytes": 2494
+      }
+    ],
+    "removed_bytes": 255826,
+    "successful_xcresult_removed_by_runner": true,
+    "native_temporary_classes_removed": true
+  }
+}

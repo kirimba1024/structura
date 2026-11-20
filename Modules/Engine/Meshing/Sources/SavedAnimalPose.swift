@@ -119,8 +119,8 @@ package enum SavedAnimalPose {
                 case "head":
                     t[1] = 19.5
                     t[3] = 0
-                    t[4] = 0
-                    t[5] = 0
+                    t[4] = data["Sleeping"]?.integer == 1 ? -2.0943952 : 0
+                    t[5] = data["Sleeping"]?.integer == 1 ? 1 / 22 : 0
                 case "left_hind_leg", "right_hind_leg": t[5] = 0.01
                 case "left_front_leg", "right_front_leg": t[5] = 0.005
                 default: break

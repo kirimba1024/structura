@@ -239,12 +239,15 @@ import XCTest
         }
     }
 
-    func testSavedBeeAndCarryingEndermanOfferClipsForTheirCurrentPoseWithoutChangingData() async throws {
-        let cases: [(kind: String, fields: [String: NBT], idle: Bool, walks: Bool)] = [
+    func testSavedCreaturePosesOfferPlayableClipsWithoutChangingData() async throws {
+        var cases: [(kind: String, fields: [String: NBT], idle: Bool, walks: Bool)] = [
             ("bee", ["OnGround": .byte(1)], false, false),
             ("bee", ["OnGround": .byte(1), "Motion": .list(type: 6, [.double(0.1), .double(0), .double(0)]), "AngerTime": .int(100)], true, false),
             ("enderman", ["carriedBlockState": .compound(["Name": .string("minecraft:stone")])], false, true),
         ]
+        cases.append(("fox", ["Crouching": .byte(1)], true, false))
+        cases.append(("fox", ["Sleeping": .byte(1), "Crouching": .byte(1), "Age": .int(-100)], true, false))
+        cases.append(("fox", ["Sleeping": .byte(1), "Crouching": .byte(1), "Sitting": .byte(1)], true, false))
         for (kind, fields, idle, walks) in cases {
             let fixture = try EditorFeedbackFixture(entityID: "minecraft:" + kind)
             defer { fixture.remove() }

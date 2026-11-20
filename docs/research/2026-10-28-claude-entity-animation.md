@@ -274,12 +274,14 @@ Release-замер Isolate с 64 зомби: CPU поз на кадр и бай�
 OnGround/Motion/AngerTime и carriedBlockState; шесть native-профилей в те же времена.
 [Camel](../decisions/0633-native-camel-idle-in-saved-pose.md): полный setupAnim с Idle
 и завершённой сидячей позой, взрослый/детёныш, pitch -25/0/45; 12 профилей, 48 состояний.
-Остальные ограничения сохранённых поз открыты; каталог обычных состояний их не доказывает.
+[Fox](../decisions/0634-native-fox-crouching-and-combined-idle.md): все восемь
+сочетаний Sitting/Sleeping/Crouching, взрослый/детёныш; 64 native-состояния.
+Далее — native-сверка Idle с экипировкой и сохранённым look остальных humanoid-семейств.
 
 - Гуманоиды — по двум осям. Рыбы, ghast, blaze, endermite, чешуйница, страйдер,
   иссушитель, уши пиглинов, нос ведьмы, крылья и руки allay и vex, пчела,
-  варден. [Сон лисы принят по 0527](../decisions/0527-native-sleeping-fox-idle.md):
-  native 1.21.1, взрослый/детёныш, прежний Still и один канал головы.
+  варден. [Лиса по 0634](../decisions/0634-native-fox-crouching-and-combined-idle.md):
+  сон головы и Crouching тела/лап, включая одновременные флаги, взрослый/детёныш.
 - Кальмары и светящиеся кальмары — принято по [0628](../decisions/0628-approximate-squid-idle.md):
   приближение `tentacleAngle`, название и подсказка «approximate».
 - Уши трёх пиглинов и нос ведьмы — [0629](../decisions/0629-piglin-ears-and-witch-nose.md):

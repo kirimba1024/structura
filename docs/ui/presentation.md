@@ -80,6 +80,8 @@ Still показывает сохранённую позу; список кли�
 Список учитывает сохранённую позу: у неподвижной Bee на земле и Enderman с блоком
 Idle отсутствует. Для этих состояний Walk предлагается только Enderman.
 [Состояния](../decisions/0632-idle-for-saved-bee-and-carrying-enderman.md).
+У Fox Idle доступен для Sleeping, Crouching и их сочетания; Still сохраняет
+неподвижную native-позу. [Все флаги](../decisions/0634-native-fox-crouching-and-combined-idle.md).
 Для squid/glow_squid выбранный Idle подписан `Idle (approximate)`: фаза и скорость
 щупалец не сохраняются в NBT. Превью использует повторяемый цикл 2.4 s и фазу UUID;
 это приближение движения в воде без плавания и наклона тела. Still остаётся
