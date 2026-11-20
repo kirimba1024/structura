@@ -6,10 +6,62 @@ import WorldModel
 
 extension WorldHeight {
     package static func read(_ directory: WorldDirectory, level: NBT) throws -> Self {
+        switch try WorldDimensionType.read(directory, level: level) {
+        case .inline(let type): return try checked(type["min_y"]?.integer, type["height"]?.integer)
+        case .json(let data, let context):
+            do {
+                let fields = try JSONDecoder().decode(HeightFields.self, from: data)
+                return try checked(fields.minY, fields.height)
+            } catch { throw WorldError.invalid(context + ": " + error.localizedDescription) }
+        case .builtin(let height, _): return height
+        }
+    }
+
+    private static func checked(_ minimum: Int?, _ height: Int?) throws -> Self {
+        guard let minimum, let height, minimum >= -2048, minimum <= 2032, height > 0, height <= 4096,
+            minimum % 16 == 0, height % 16 == 0, minimum + height <= 2048
+        else { throw WorldError.invalid("Invalid dimension height") }
+        return Self(minimum: minimum, height: height)
+    }
+
+    private struct HeightFields: Decodable {
+        private enum CodingKeys: String, CodingKey {
+            case minY = "min_y"
+            case height
+        }
+
+        let minY: Int
+        let height: Int
+    }
+}
+
+enum WorldDimensionType {
+    case inline(NBT)
+    case json(Data, context: String)
+    case builtin(WorldHeight, ultrawarm: Bool)
+
+    static func lavaTickDelay(_ directory: WorldDirectory, level: NBT) throws -> Int32 {
+        let ultrawarm: Bool
+        switch try read(directory, level: level) {
+        case .inline(let type):
+            guard case .byte(let value)? = type["ultrawarm"], value == 0 || value == 1 else {
+                throw WorldError.invalid("The dimension type has no valid ultrawarm flag for lava updates")
+            }
+            ultrawarm = value == 1
+        case .json(let data, let context):
+            do { ultrawarm = try JSONDecoder().decode(FluidFields.self, from: data).ultrawarm } catch {
+                throw WorldError.invalid(context + ": " + error.localizedDescription)
+            }
+        case .builtin(_, let value): ultrawarm = value
+        }
+        return ultrawarm ? 10 : 30
+    }
+
+    static func read(_ directory: WorldDirectory, level: NBT) throws -> Self {
         let settings = try WorldMetadata.generation(directory, level: level)
         let type = settings?["dimensions"]?[directory.dimension.id]?["type"]
         if directory.usesDimensionFolders, type == nil { throw WorldError.invalid("World generation settings have no type for \(directory.dimension.id)") }
-        if case .compound = type { return try checked(type?["min_y"]?.integer, type?["height"]?.integer) }
+        if case .compound(let fields) = type { return .inline(.compound(fields)) }
         guard type == nil || type?.text != nil else { throw WorldError.invalid("Invalid dimension type") }
         let id = type?.text ?? directory.dimension.id
         let parts = id.split(separator: ":", omittingEmptySubsequences: false)
@@ -20,7 +72,9 @@ extension WorldHeight {
         }
         let path = "data/\(parts[0])/dimension_type/\(parts[1]).json"
         for name in try enabledPacks(level).reversed() {
-            if name == "vanilla", let height = builtin(id, version: level["Data"]?["DataVersion"]?.integer) { return height }
+            if name == "vanilla", let height = builtinHeight(id, version: level["Data"]?["DataVersion"]?.integer) {
+                return .builtin(height, ultrawarm: id == "minecraft:the_nether")
+            }
             guard name.hasPrefix("file/") else { continue }
             let filename = String(name.dropFirst(5))
             guard !filename.isEmpty, filename != ".", filename != "..", !filename.contains("/"), !filename.contains("\\") else {
@@ -30,8 +84,7 @@ extension WorldHeight {
             do {
                 guard FileManager.default.fileExists(atPath: pack.path) else { throw WorldError.invalid("Enabled data pack is unavailable") }
                 if let data = try packData(pack, path: path) {
-                    let fields = try JSONDecoder().decode(HeightFields.self, from: data)
-                    return try checked(fields.minY, fields.height)
+                    return .json(data, context: "Cannot read dimension type \(id) from \(name)")
                 }
             } catch {
                 throw WorldError.invalid("Cannot read dimension type \(id) from \(name): \(error.localizedDescription)")
@@ -40,17 +93,10 @@ extension WorldHeight {
         throw WorldError.invalid("The dimension type is unavailable in enabled data packs: \(id)")
     }
 
-    private static func checked(_ minimum: Int?, _ height: Int?) throws -> Self {
-        guard let minimum, let height, minimum >= -2048, minimum <= 2032, height > 0, height <= 4096,
-            minimum % 16 == 0, height % 16 == 0, minimum + height <= 2048
-        else { throw WorldError.invalid("Invalid dimension height") }
-        return Self(minimum: minimum, height: height)
-    }
-
-    private static func builtin(_ id: String, version: Int?) -> Self? {
+    private static func builtinHeight(_ id: String, version: Int?) -> WorldHeight? {
         switch id {
-        case "minecraft:overworld", "minecraft:overworld_caves": version.map { $0 < 2860 } == true ? Self(minimum: 0, height: 256) : .overworld
-        case "minecraft:the_nether", "minecraft:the_end": Self(minimum: 0, height: 256)
+        case "minecraft:overworld", "minecraft:overworld_caves": version.map { $0 < 2860 } == true ? WorldHeight(minimum: 0, height: 256) : .overworld
+        case "minecraft:the_nether", "minecraft:the_end": WorldHeight(minimum: 0, height: 256)
         default: nil
         }
     }
@@ -93,13 +139,5 @@ extension WorldHeight {
         }
     }
 
-    private struct HeightFields: Decodable {
-        private enum CodingKeys: String, CodingKey {
-            case minY = "min_y"
-            case height
-        }
-
-        let minY: Int
-        let height: Int
-    }
+    private struct FluidFields: Decodable { let ultrawarm: Bool }
 }

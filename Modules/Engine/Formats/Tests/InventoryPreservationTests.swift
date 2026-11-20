@@ -3,6 +3,58 @@ import WorldModel
 import XCTest
 
 final class InventoryPreservationTests: XCTestCase {
+    func testAmbiguousInventoriesKeepTypesOnlyWhenTheirExactTextIsUnchanged() throws {
+        for key in ["Items", "Inventory", "EnderItems"] {
+            for slot in [NBT.byte(0), nil] {
+                let first = item("minecraft:stone", slot: slot, type: 4)
+                let second = item("minecraft:dirt", slot: slot, type: 8)
+                let original = NBT.compound([key: .list(type: 10, [first, second])])
+                let unchanged = try SNBT.decode(SNBT.encode(original))
+                XCTAssertEqual(try unchanged.preservingEmptyListTypes(from: original), original)
+                for items in [[second, first], [second], [first, item("minecraft:glass", slot: slot, type: 0), second], []] {
+                    let changed = try SNBT.decode(SNBT.encode(.compound([key: .list(type: 10, items)])))
+                    XCTAssertThrowsError(try changed.preservingEmptyListTypes(from: original)) {
+                        XCTAssertTrue($0.localizedDescription.contains("ambiguous inventory"))
+                    }
+                }
+            }
+        }
+    }
+
+    func testMissingOrDuplicateCurrentSlotsCannotBorrowTypesFromUniqueOriginalSlots() throws {
+        let original = NBT.compound([
+            "Items": .list(type: 10, [item("minecraft:stone", slot: .byte(0), type: 4), item("minecraft:dirt", slot: .byte(1), type: 8)])
+        ])
+        for slot in [NBT.byte(0), nil] {
+            let changed = NBT.compound([
+                "Items": .list(type: 10, [item("minecraft:dirt", slot: slot, type: 0), item("minecraft:stone", slot: .byte(0), type: 0)])
+            ])
+            XCTAssertThrowsError(try changed.preservingEmptyListTypes(from: original))
+        }
+    }
+
+    func testAmbiguousInventoryWithoutTypedListsDoesNotIntroduceANewRestriction() throws {
+        let first = item("minecraft:stone", slot: .byte(0), type: 0)
+        let second = item("minecraft:dirt", slot: .byte(0), type: 0)
+        let original = NBT.compound(["Items": .list(type: 10, [first, second])])
+        let changed = NBT.compound(["Items": .list(type: 10, [second, first])])
+        XCTAssertEqual(try changed.preservingEmptyListTypes(from: original), changed)
+    }
+
+    func testCanonicallyEqualUnicodeIsStillAChangedAmbiguousInventory() throws {
+        let first = item("minecraft:stone", slot: .byte(0), type: 4)
+        let second = item("minecraft:dirt", slot: .byte(0), type: 8)
+        let original = NBT.compound(["Items": .list(type: 10, [first, second])])
+        let text = try SNBT.encode(original).replacingOccurrences(of: "\u{e9}", with: "e\u{301}")
+        XCTAssertThrowsError(try SNBT.decode(text).preservingEmptyListTypes(from: original))
+    }
+
+    private func item(_ id: String, slot: NBT?, type: UInt8) -> NBT {
+        var fields = NBTCompound(["id": .string(id), "mod:\u{e9}": .string("Foreign \u{e9} 🐈"), "empty": .list(type: type, [])])
+        fields["Slot"] = slot
+        return .compound(fields)
+    }
+
     func testReorderedRemovedAndInsertedSlotsKeepTheirOwnEmptyListTypes() throws {
         let helmet: NBT = .compound(["Slot": .byte(103), "components": .compound(["empty": .list(type: 4, [])])])
         let hand: NBT = .compound(["Slot": .byte(3), "components": .compound(["empty": .list(type: 8, [])])])

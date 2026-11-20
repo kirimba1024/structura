@@ -180,11 +180,12 @@ import XCTest
         await players.reload()
         _ = await players.choose(scenario.player.id)
         let before = players.text
-        let value = try NBTPath("CustomPlayer").replacing(in: SNBT.decode(before), with: .long(77))
+        let value = try NBTPath("CustomPlayer").replacing(in: scenario.player.player, with: .long(77))
         let after = try SNBT.encode(value)
         session.dataWork.accept { _ in
-            players.text = after
-            await session.recordPlayerChange(player: scenario.player, before: before, after: after, editing: editing, beforeValue: scenario.player.player)
+            XCTAssertTrue(players.replaceDraft(scenario.player.id, expected: before, text: after, typeSource: value))
+            await session.recordPlayerChange(
+                player: scenario.player.replacing(value), before: before, after: after, editing: editing, beforeValue: scenario.player.player)
         }
         await session.waitForDataAcceptance()
         let inventory = players.inventoryInput(for: scenario.player.id)

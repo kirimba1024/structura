@@ -7,9 +7,7 @@ package enum NBTTypePreservation {
         var stack: [NBTTypeFrame] = []
         while true {
             if let (node, original, kind) = current {
-                if case .list(_, let items) = node, items.isEmpty, case .list(let tag, _)? = original {
-                    value = .list(type: tag, [])
-                } else if let original, let frame = try NBTTypeFrame(node, original: original, kind: kind) {
+                if let original, let frame = try NBTTypeFrame(node, original: original, kind: kind) {
                     if let next = frame.next() {
                         stack.append(frame)
                         current = next
@@ -64,15 +62,22 @@ private final class NBTTypeFrame {
             previousFields = NBTCompound()
             previousItems = old
             tag = values.first?.tag ?? oldType
-            let inventory = kind == .inventory
-            let keys = inventory && type == 10 && oldType == 10 ? values.compactMap { $0["Slot"]?.integer } : []
+            let inventory = kind == .inventory && oldType == 10 && (type == 10 || values.isEmpty)
+            let keys = inventory ? values.compactMap { $0["Slot"]?.integer } : []
             let oldKeys = keys.count == values.count ? old.compactMap { $0["Slot"]?.integer } : []
-            if inventory, type == 10, oldType == 10, keys.count == values.count, oldKeys.count == old.count,
+            if inventory, keys.count == values.count, oldKeys.count == old.count,
                 Set(keys).count == keys.count, Set(oldKeys).count == oldKeys.count
             {
                 slots = Dictionary(uniqueKeysWithValues: zip(oldKeys, old))
             } else {
                 slots = nil
+                if inventory, old.contains(where: Self.hasTypedEmptyLists),
+                    try NBTString(SNBT.encode(value)) != NBTString(SNBT.encode(original))
+                {
+                    throw WorldError.invalid(
+                        "Cannot preserve empty NBT list types after ambiguous inventory changes. Keep unique Slot values or review the typed fields before applying."
+                    )
+                }
             }
             entitySources = kind == .entities && type == 10 && oldType == 10 ? try Self.matchEntities(values, old: old) : nil
             items.reserveCapacity(values.count)

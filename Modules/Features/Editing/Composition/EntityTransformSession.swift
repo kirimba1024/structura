@@ -353,19 +353,22 @@ enum EntityTransformMode: String, CaseIterable {
             loaded, session.players.selected?.id == player.id
         else { return }
         let source = session.players.text
+        guard let profile = session.players.selected else { return }
         do {
-            let (updated, text) = try await session.players.worker.runCancellable { check in
-                guard case .compound(var fields) = try SNBT.decode(source, check: check) else { throw WorldError.invalid("Invalid player data") }
+            let (before, updated, text) = try await session.players.worker.runCancellable { check in
+                let before = try SNBT.decode(source, check: check).preservingEmptyListTypes(from: profile.player)
+                guard case .compound(var fields) = before else { throw WorldError.invalid("Invalid player data") }
                 fields["Pos"] = candidate.data["Pos"]
                 fields["Rotation"] = candidate.data["Rotation"]
                 let updated = NBT.compound(fields)
-                return (updated, try SNBT.encode(updated))
+                return (before, updated, try SNBT.encode(updated))
             }
             guard generation == ticket, !Task.isCancelled, session.editing === editing, !session.closing,
-                session.players.chosen == player.id, session.players.text.utf8.elementsEqual(source.utf8), session.scenePlayer.selected?.id == player.id
+                session.players.chosen == player.id, session.players.text.utf8.elementsEqual(source.utf8),
+                session.players.selected?.player == profile.player, session.scenePlayer.selected?.id == player.id
             else { return }
-            session.players.text = text
-            await session.recordPlayerChange(player: player, before: source, after: text, editing: editing)
+            guard session.players.replaceDraft(player.id, expected: source, text: text, typeSource: updated) else { return }
+            await session.recordPlayerChange(player: profile.replacing(updated), before: source, after: text, editing: editing, beforeValue: before)
             editing.playerPreview = false
             self.player = nil
             enabled = false

@@ -54,15 +54,22 @@ import XCTest
         let address = ColumnAddress(x: 0, z: 0)
         var indices = [UInt16](repeating: 0, count: 4096)
         indices[10 + 8 * 16 + 1 * 256] = 1
-        let column = ChunkColumn(
-            address: address, dataVersion: 3955,
-            sections: [0: SectionPage(y: 0, palette: [.air, .init(name: "minecraft:water", properties: [:])], indices: indices)],
-            sourceBytes: 0, fingerprint: 0)
-        var ray = BlockRay(origin: SIMD3(8, 1.5, 8.5), direction: SIMD3(1, 0, 0))
-        ray.includesFluids = true
-        let target = try await ray.target { $0 == address ? column : nil }
-        guard case .block(let hit) = target else { return XCTFail("The known fluid hit must remain selectable") }
-        XCTAssertEqual(hit.position, .init(x: 10, y: 1, z: 8))
+        for state in [
+            BlockState(name: "minecraft:water", properties: [:]), .init(name: "minecraft:lava", properties: [:]),
+            .init(name: "minecraft:bubble_column", properties: ["drag": "false"]), .init(name: "minecraft:bubble_column", properties: ["drag": "true"]),
+        ] {
+            let column = ChunkColumn(
+                address: address, dataVersion: 3955, sections: [0: SectionPage(y: 0, palette: [.air, state], indices: indices)],
+                sourceBytes: 0, fingerprint: 0)
+            for includesFluids in [false, true] {
+                var ray = BlockRay(origin: SIMD3(8, 1.5, 8.5), direction: SIMD3(1, 0, 0))
+                ray.includesFluids = includesFluids
+                let target = try await ray.target { $0 == address ? column : nil }
+                guard case .block(let hit) = target else { return XCTFail("The known fluid hit must remain selectable") }
+                XCTAssertEqual(hit.position, .init(x: 10, y: 1, z: 8))
+            }
+        }
+        let ray = BlockRay(origin: SIMD3(8, 1.5, 8.5), direction: SIMD3(1, 0, 0))
         for entities in [false, true] {
             do {
                 if entities {
@@ -74,6 +81,50 @@ import XCTest
             } catch WorldError.invalid(let detail) {
                 XCTAssertEqual(detail, "Corrupt NBT payload")
             }
+        }
+    }
+
+    func testAnEntityBehindABubbleColumnRemainsSelectableUntilFluidPickingIsEnabled() async throws {
+        let address = ColumnAddress(x: 0, z: 0)
+        let pig = try entity(x: 12, uuid: 1)
+        var indices = [UInt16](repeating: 0, count: 4096)
+        indices[10 + 8 * 16 + 1 * 256] = 1
+        let column = ChunkColumn(
+            address: address, dataVersion: 3955,
+            sections: [0: SectionPage(y: 0, palette: [.air, .init(name: "minecraft:bubble_column", properties: ["drag": "false"])], indices: indices)],
+            sourceBytes: 0, fingerprint: 0, entities: [pig])
+        var ray = BlockRay(origin: SIMD3(8, 1.5, 8), direction: SIMD3(1, 0, 0))
+        let ordinary = try await ray.target { $0 == address ? column : nil }
+        guard case .entity(let picked) = ordinary else { return XCTFail("The entity behind the water must remain selectable") }
+        XCTAssertEqual(picked, pig)
+        ray.includesFluids = true
+        let target = try await ray.target { $0 == address ? column : nil }
+        guard case .block(let hit) = target else { return XCTFail("The known fluid hit must remain selectable") }
+        XCTAssertEqual(hit.position, .init(x: 10, y: 1, z: 8))
+    }
+
+    func testWaterPlantsAndWaterloggedBlocksKeepTheirOwnTargetsAndLayerVisibility() async throws {
+        let point = BlockPosition(x: 2, y: 2, z: 2)
+        for state in [
+            BlockState(name: "minecraft:kelp", properties: [:]), .init(name: "minecraft:seagrass", properties: [:]),
+            .init(name: "minecraft:oak_slab", properties: ["waterlogged": "true"]),
+        ] {
+            var indices = [UInt16](repeating: 0, count: 4096)
+            indices[point.index] = 1
+            indices[point.index - 256] = 2
+            let column = ChunkColumn(
+                address: point.column, dataVersion: 3955,
+                sections: [0: SectionPage(y: 0, palette: [.air, state, .init(name: "minecraft:stone", properties: [:])], indices: indices)],
+                sourceBytes: 0, fingerprint: 0)
+            var ray = BlockRay(origin: SIMD3(2.5, 6, 2.5), direction: SIMD3(0, -1, 0))
+            for includesFluids in [false, true] {
+                ray.includesFluids = includesFluids
+                let hit = try await ray.hit { _ in column }
+                XCTAssertEqual(hit?.position, point)
+            }
+            ray.visible = { $0 != point }
+            let hidden = try await ray.hit { _ in column }
+            XCTAssertEqual(hidden?.position, .init(x: 2, y: 1, z: 2))
         }
     }
 

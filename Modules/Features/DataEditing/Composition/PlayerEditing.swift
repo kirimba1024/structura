@@ -133,11 +133,11 @@ extension DocumentSession {
         }
     }
 
-    func recordPlayerChange(player: PlayerData, before: String, after: String, editing: EditingSession, title: String = "Move player", beforeValue: NBT? = nil)
+    func recordPlayerChange(player: PlayerData, before: String, after: String, editing: EditingSession, title: String = "Move player", beforeValue: NBT)
         async
     {
         let displayed = scenePlayer.displayed?.id == player.id
-        let previous = beforeValue ?? player.player
+        let previous = beforeValue
         let change: @MainActor (Bool, Bool) async throws -> Void = { [weak self, weak editing] forward, keepingDisplay in
             guard let self, let editing, self.editing === editing, !closing, players.world == player.world, !players.busy,
                 !players.hasPendingInput(for: player.id)
@@ -154,12 +154,14 @@ extension DocumentSession {
             await updatePlayerDisplay(player.replacing(value), previouslyDisplayed: keepingDisplay ? false : displayed)
         }
         editing.editHistory.recordPlayer(
-            title + " · \(player.name)", identity: player.id, before: before, after: after,
+            title + " · \(player.name)", identity: player.id,
+            before: .init(text: before, value: previous), after: .init(text: after, value: player.player),
             snapshot: { [weak self, weak editing] in
                 guard let self, let editing, self.editing === editing, !closing, players.world == player.world, !players.busy,
                     !players.hasPendingInput(for: player.id)
                 else { return nil }
-                return players.draftText(for: player.id)
+                guard let text = players.draftText(for: player.id), let value = players.draftSource(for: player.id)?.player else { return nil }
+                return .init(text: text, value: value)
             },
             available: { [weak self, weak editing] in
                 guard let self, let editing else { return false }

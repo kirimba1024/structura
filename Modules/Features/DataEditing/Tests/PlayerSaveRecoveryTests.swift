@@ -24,6 +24,42 @@ import XCTest
 }
 
 @MainActor final class PlayerSaveRecoveryTests: XCTestCase {
+    func testAmbiguousInventoryRefusesRawSaveAndKeepsTheDraftAndOriginalProfile() async throws {
+        for nested in [false, true] {
+            let scenario = try PlayerSaveScenario(nested: nested)
+            defer { scenario.remove() }
+            let items: [NBT] = [
+                .compound(["Slot": .byte(0), "id": .string("minecraft:stone"), "count": .int(1), "empty": .list(type: 4, [])]),
+                .compound(["Slot": .byte(0), "id": .string("minecraft:dirt"), "count": .int(1), "empty": .list(type: 8, [])]),
+            ]
+            let original = try NBTPath("Inventory").replacing(in: scenario.player.player, with: .list(type: 10, items))
+            let root = nested ? try NBTPath("Data.Player").replacing(in: scenario.player.root, with: original) : original
+            let bytes = try Deflater.encode(NBTWriter.encode(root), gzip: true)
+            try bytes.write(to: scenario.file)
+            let issues = PlayerIssueProbe()
+            let players = PlayerSession(issues: issues)
+            players.world = scenario.world
+            await players.reload()
+            await players.choose(scenario.player.id)
+            let changed = try NBTPath("Inventory").replacing(in: original, with: .list(type: 10, Array(items.reversed())))
+            let text = try SNBT.encode(changed)
+            players.text = text
+            let accepted = await players.save()
+            XCTAssertFalse(accepted)
+            XCTAssertEqual(players.text, text)
+            XCTAssertTrue(players.hasUnsavedChanges)
+            XCTAssertTrue(players.savedFiles.isEmpty)
+            XCTAssertEqual(try Data(contentsOf: scenario.file), bytes)
+            XCTAssertTrue(issues.issues.contains { $0.text.contains("ambiguous inventory") })
+            players.text = try SNBT.encode(NBTPath("CustomPlayer").replacing(in: original, with: .long(43)))
+            let saved = await players.save()
+            XCTAssertTrue(saved, players.status)
+            let reopened = try XCTUnwrap(PlayerStorage.list(scenario.world).first { $0.id == scenario.player.id })
+            XCTAssertEqual(reopened.player["Inventory"], .list(type: 10, items))
+            XCTAssertEqual(reopened.player["CustomPlayer"], .long(43))
+        }
+    }
+
     func testSaveAllKeepsASuccessfulWriteWhenCatalogReloadFails() async throws {
         let scenario = try PlayerSaveScenario(nested: false)
         defer { scenario.remove() }

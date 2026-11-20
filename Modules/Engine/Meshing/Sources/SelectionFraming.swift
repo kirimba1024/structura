@@ -1,4 +1,5 @@
 import Foundation
+import Voxel
 import WorldModel
 import simd
 
@@ -121,34 +122,35 @@ package enum SelectionFraming {
         let center = (bounds.lower.vector + bounds.upper.vector + 1) / 2
         let half = SIMD3<Double>(bounds.dimensions) * 0.42
         let probes = [center] + (0..<8).map { index in center + half * SIMD3(index & 1 == 0 ? -1 : 1, index & 2 == 0 ? -1 : 1, index & 4 == 0 ? -1 : 1) }
-        func occupied(_ point: SIMD3<Double>) -> Bool? {
-            guard let cell = BlockPosition.containingIfValid(point) else { return nil }
+        func occupied(_ cell: BlockPosition) -> Bool? {
+            guard CoordinateLimits.contains(cell.vector) else { return nil }
             if visibility?(cell) == false { return false }
             guard let column = columns[cell.column] else { return nil }
             let state = column.sections[cell.section]?.state(cell.x & 15, cell.y & 15, cell.z & 15) ?? .air
-            return !state.isAir && !state.isOmitted && state.name != "minecraft:water" && state.name != "minecraft:lava"
+            return !state.isAir && !state.isOmitted && !FluidKind.isPure(state)
         }
         var best: (result: Result, score: Double)?
         for (index, candidate) in candidates.enumerated() {
             try check()
             let offsets = [SIMD3<Double>.zero, SIMD3(0.2, 0, 0), SIMD3(-0.2, 0, 0), SIMD3(0, 0.2, 0), SIMD3(0, -0.2, 0), SIMD3(0, 0, 0.2), SIMD3(0, 0, -0.2)]
-            let clearance = offsets.map { occupied(candidate.position + $0) }
+            let clearance = offsets.map { BlockPosition.containingIfValid(candidate.position + $0).flatMap(occupied) }
             let clear = clearance.allSatisfy { $0 == false }
             var visible = 0
             var unknown = clearance.filter { $0 == nil }.count
             for probe in probes {
                 let delta = probe - candidate.position
                 let length = simd_length(delta)
-                let steps = max(1, Int(ceil(length / 0.35)))
+                if length == 0 {
+                    visible += 1
+                    continue
+                }
+                guard var traversal = VoxelRayTraversal(origin: candidate.position, direction: delta, maximumDistance: length) else { continue }
                 var blocked = false
-                for step in 0..<steps {
-                    let point = candidate.position + delta * (Double(step) / Double(steps))
-                    guard let cell = BlockPosition.containingIfValid(point) else {
-                        blocked = true
-                        break
-                    }
+                while let next = traversal.next() {
+                    try check()
+                    let cell = next.position
                     if bounds.contains(cell) { break }
-                    let solid = occupied(point)
+                    let solid = occupied(cell)
                     if solid == true {
                         blocked = true
                         break

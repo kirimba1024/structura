@@ -190,9 +190,12 @@ import XCTest
         await session.shutdown()
     }
 
-    func testWaterAndLavaAreSelectedOnlyWithFluidPicking() async throws {
-        for fluid in ["water", "lava"] {
-            let palette = [BlockState.air, BlockState(name: "minecraft:stone", properties: [:]), BlockState(name: "minecraft:" + fluid, properties: [:])]
+    func testPureFluidsAreSelectedOnlyWithFluidPicking() async throws {
+        for fluid in [
+            BlockState(name: "minecraft:water", properties: [:]), .init(name: "minecraft:lava", properties: [:]),
+            .init(name: "minecraft:bubble_column", properties: ["drag": "false"]), .init(name: "minecraft:bubble_column", properties: ["drag": "true"]),
+        ] {
+            let palette = [BlockState.air, BlockState(name: "minecraft:stone", properties: [:]), fluid]
             var indices = [UInt16](repeating: 0, count: 4096)
             indices[BlockPosition(x: 2, y: 1, z: 2).index] = 1
             indices[BlockPosition(x: 2, y: 2, z: 2).index] = 2

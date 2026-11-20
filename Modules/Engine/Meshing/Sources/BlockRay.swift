@@ -158,7 +158,7 @@ package struct BlockRay: Sendable {
             }
             if inside, let page = columns[p.column]?.sections[p.section], visible?(p) ?? true {
                 let state = page.palette[Int(page.indices[p.index])]
-                var solid = !state.isAir && !state.isOmitted && state.name != "minecraft:water" && state.name != "minecraft:lava"
+                var solid = !state.isAir && !state.isOmitted && !FluidKind.isPure(state)
                 if solid, skipsContainingSolid, entered == 0 || leavingSolid, let isOpaqueVolume {
                     if let known = opaqueVolumes[state] {
                         solid = known
@@ -171,7 +171,7 @@ package struct BlockRay: Sendable {
                 if !solid { leavingSolid = false }
                 if !state.isAir && !state.isOmitted {
                     let hit = Hit(position: p, normal: cell.normal)
-                    if !includesFluids && ["minecraft:water", "minecraft:lava"].contains(state.name) {
+                    if !includesFluids && FluidKind.isPure(state) {
                         if fluid == nil { fluid = hit }
                     } else if !leavingSolid {
                         return Trace(hit, columns, entered)

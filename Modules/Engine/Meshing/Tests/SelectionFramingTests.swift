@@ -1,9 +1,91 @@
-import Meshing
 import WorldModel
 import XCTest
 import simd
 
+@testable import Meshing
+
 final class SelectionFramingTests: XCTestCase {
+    func testVisibilityMatchesIndependentSlabsForShortCrossingsFacesEdgesAndNegativeCoordinates() throws {
+        for offset in [SIMD3<Int>.zero, SIMD3(-32, 0, -32)] {
+            for origin in [SIMD3<Double>(0.51, 0.5, 0.5), SIMD3(0.5, 0.5, 0.5), SIMD3(1, 0.5, 1)] {
+                let position = origin + SIMD3<Double>(offset)
+                let target = BlockPosition(x: 10 + offset.x, y: 0, z: 10 + offset.z)
+                let bounds = BlockSelection(target, target)
+                let obstacle = BlockPosition(x: 1 + offset.x, y: 0, z: offset.z)
+                let candidate = SelectionFraming.Candidate(position: position, forward: simd_normalize(target.vector + 0.5 - position))
+                let columns = framingColumns(candidate, bounds: bounds, block: obstacle, state: .init(name: "minecraft:stone", properties: [:]))
+                let result = try XCTUnwrap(SelectionFraming.best([candidate], bounds: bounds, columns: columns))
+                let center = target.vector + 0.5
+                let probes =
+                    [center]
+                    + (0..<8).map { index in center + SIMD3<Double>(index & 1 == 0 ? -0.42 : 0.42, index & 2 == 0 ? -0.42 : 0.42, index & 4 == 0 ? -0.42 : 0.42)
+                    }
+                let expected = probes.filter { !crosses(position, to: $0, cell: obstacle) }.count
+                XCTAssertEqual(result.visibleProbes, expected, "\(position)")
+                if origin.x == 0.51 { XCTAssertEqual(expected, 2) }
+            }
+        }
+    }
+
+    func testVisibilityTreatsPureFluidsAsClearButKeepsPlantsAndWaterloggedBlocks() throws {
+        let target = BlockPosition(x: 2, y: 0, z: 2)
+        let obstacle = BlockPosition(x: 2, y: 2, z: 2)
+        let bounds = BlockSelection(target, target)
+        let candidate = SelectionFraming.Candidate(position: SIMD3(2.5, 6, 2.5), forward: SIMD3(0, -1, 0))
+        let states: [(BlockState, Int)] = [
+            (.init(name: "minecraft:water", properties: [:]), 9),
+            (.init(name: "minecraft:lava", properties: [:]), 9),
+            (.init(name: "minecraft:bubble_column", properties: ["drag": "false"]), 9),
+            (.init(name: "minecraft:bubble_column", properties: ["drag": "true"]), 9),
+            (.init(name: "minecraft:kelp", properties: [:]), 0),
+            (.init(name: "minecraft:seagrass", properties: [:]), 0),
+            (.init(name: "minecraft:oak_slab", properties: ["waterlogged": "true"]), 0),
+        ]
+        for (state, expected) in states {
+            let columns = framingColumns(candidate, bounds: bounds, block: obstacle, state: state)
+            XCTAssertEqual(try SelectionFraming.best([candidate], bounds: bounds, columns: columns)?.visibleProbes, expected, state.identifier)
+            XCTAssertEqual(try SelectionFraming.best([candidate], bounds: bounds, columns: columns, visibility: { $0 != obstacle })?.visibleProbes, 9)
+        }
+        XCTAssertEqual(try SelectionFraming.best([candidate], bounds: bounds, columns: [:])?.visibleProbes, 0)
+        XCTAssertThrowsError(try SelectionFraming.best([candidate], bounds: bounds, columns: [:], check: { throw CancellationError() })) {
+            XCTAssertTrue($0 is CancellationError)
+        }
+    }
+
+    private func framingColumns(
+        _ candidate: SelectionFraming.Candidate, bounds: BlockSelection, block: BlockPosition, state: BlockState
+    ) -> [ColumnAddress: ChunkColumn] {
+        var columns: [ColumnAddress: ChunkColumn] = [:]
+        for address in SelectionFraming.columns(for: [candidate], bounds: bounds).union([block.column]) {
+            var sections: [Int: SectionPage] = [:]
+            if address == block.column {
+                var indices = [UInt16](repeating: 0, count: 4096)
+                indices[block.index] = 1
+                sections[block.section] = SectionPage(y: block.section, palette: [.air, state], indices: indices)
+            }
+            columns[address] = ChunkColumn(address: address, dataVersion: 3955, sections: sections, sourceBytes: 0, fingerprint: 0)
+        }
+        return columns
+    }
+
+    private func crosses(_ origin: SIMD3<Double>, to target: SIMD3<Double>, cell: BlockPosition) -> Bool {
+        let direction = target - origin
+        var near = 0.0
+        var far = 1.0
+        for axis in 0..<3 {
+            let lower = cell.vector[axis]
+            if direction[axis] == 0 {
+                if origin[axis] < lower || origin[axis] >= lower + 1 { return false }
+            } else {
+                let first = (lower - origin[axis]) / direction[axis]
+                let second = (lower + 1 - origin[axis]) / direction[axis]
+                near = max(near, min(first, second))
+                far = min(far, max(first, second))
+            }
+        }
+        return far > near
+    }
+
     func testStandaloneFitUsesTheAvailableViewportForWideAndTallBounds() throws {
         let horizontal = -0.92...0.92
         let bounds = [

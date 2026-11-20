@@ -6,17 +6,31 @@ import WorldModel
 @Observable @MainActor package final class EditingHistory {
     package init() {}
 
+    package struct PlayerSnapshot: Equatable {
+        package let text: String
+        package let value: NBT?
+        package init(text: String, value: NBT? = nil) {
+            self.text = text
+            self.value = value
+        }
+        package static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.text.utf8.elementsEqual(rhs.text.utf8) && lhs.value == rhs.value
+        }
+        var byteCount: Int { text.utf8.count + (value?.byteCount ?? 0) }
+    }
+
     private struct PlayerAction {
         let identifier = UUID()
         let label: String
         let identity: String
-        let before: String
-        let after: String
-        let snapshot: @MainActor () -> String?
+        let before: PlayerSnapshot
+        let after: PlayerSnapshot
+        let snapshot: @MainActor () -> PlayerSnapshot?
         let available: @MainActor () -> Bool
         let inspection: (@MainActor (String) async throws -> WorldEntity)?
         let selectiveChange: (@MainActor (Bool) async throws -> Void)?
         let change: @MainActor (Bool) async throws -> Void
+        let estimatedBytes: Int
     }
 
     private enum Action {
@@ -136,13 +150,25 @@ import WorldModel
         inspection: (@MainActor (String) async throws -> WorldEntity)? = nil, selectiveChange: (@MainActor (Bool) async throws -> Void)? = nil,
         change: @escaping @MainActor (Bool) async throws -> Void
     ) {
-        guard !before.utf8.elementsEqual(after.utf8) else { return }
+        recordPlayer(
+            label, identity: identity, before: PlayerSnapshot(text: before), after: PlayerSnapshot(text: after),
+            snapshot: { snapshot().map { PlayerSnapshot(text: $0) } }, available: available, inspection: inspection,
+            selectiveChange: selectiveChange, change: change)
+    }
+
+    package func recordPlayer(
+        _ label: String, identity: String, before: PlayerSnapshot, after: PlayerSnapshot, snapshot: @escaping @MainActor () -> PlayerSnapshot?,
+        available: @escaping @MainActor () -> Bool = { true },
+        inspection: (@MainActor (String) async throws -> WorldEntity)? = nil, selectiveChange: (@MainActor (Bool) async throws -> Void)? = nil,
+        change: @escaping @MainActor (Bool) async throws -> Void
+    ) {
+        guard before != after else { return }
         actions = Array(actions.prefix(cursor))
         actions.append(
             .player(
                 PlayerAction(
                     label: label, identity: identity, before: before, after: after, snapshot: snapshot, available: available, inspection: inspection,
-                    selectiveChange: selectiveChange, change: change)))
+                    selectiveChange: selectiveChange, change: change, estimatedBytes: before.byteCount + after.byteCount)))
         cursor = actions.count
         trim()
     }
@@ -150,7 +176,7 @@ import WorldModel
     private func cost(_ action: Action) -> Int {
         var state = 0
         if case .world(let entry) = action, let id = entry.commandID { state += selections[id]?.estimatedBytes ?? 0 }
-        if case .player(let player) = action { state += player.before.utf8.count + player.after.utf8.count }
+        if case .player(let player) = action { state += player.estimatedBytes }
         return state
     }
 
@@ -197,7 +223,7 @@ import WorldModel
         guard let identifier = entry.commandID else { return nil }
         for action in actions {
             guard case .player(let value) = action, value.identifier == identifier, let inspect = value.inspection else { continue }
-            return (try await inspect(value.before), try await inspect(value.after))
+            return (try await inspect(value.before.text), try await inspect(value.after.text))
         }
         return nil
     }
@@ -209,7 +235,7 @@ import WorldModel
         }
         let selected = actions[index]
         if case .player(let action) = selected {
-            guard action.available(), action.snapshot().map({ $0.utf8.elementsEqual(action.after.utf8) }) == true,
+            guard action.available(), action.snapshot() == action.after,
                 !actions[(index + 1)..<cursor].contains(where: {
                     if case .player(let later) = $0 { return later.identity == action.identity }
                     return false
@@ -280,12 +306,12 @@ import WorldModel
     private func validatePlayers(to target: Int) throws {
         let forward = target > cursor
         let indices = forward ? Array(cursor..<target) : Array((target..<cursor).reversed())
-        var snapshots: [String: String] = [:]
+        var snapshots: [String: PlayerSnapshot] = [:]
         for index in indices {
             if case .player(let action) = actions[index] {
                 guard action.available() else { throw WorldError.invalid("This player's document is no longer active. Nothing was changed.") }
                 let current = snapshots[action.identity] ?? action.snapshot()
-                guard current.map({ $0.utf8.elementsEqual((forward ? action.before : action.after).utf8) }) == true else {
+                guard current == (forward ? action.before : action.after) else {
                     throw WorldError.invalid(
                         "The player draft changed after this move. History was kept unchanged; finish these changes or use Discard drafts and reload.")
                 }

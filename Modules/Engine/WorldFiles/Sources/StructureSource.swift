@@ -119,19 +119,14 @@ package struct StructureSource: Sendable {
             guard format == .mcstructure else {
                 throw WorldError.invalid("Save preserves the Bedrock format; choose .mcstructure")
             }
-            let generated = try BedrockDocument.root(value)
+            let lower = extent?.lower ?? bounds.lower
+            let generated = try BedrockPaletteWrite.preserving(
+                BedrockDocument.root(value), original: root, source: clipboard, updated: value,
+                offset: SIMD3(bounds.lower.x - lower.x, bounds.lower.y - lower.y, bounds.lower.z - lower.z))
             func merge(_ old: NBT, _ fresh: NBT) -> NBT {
                 guard case .compound(var fields) = old, case .compound(let new) = fresh else { return fresh }
                 for (key, item) in new {
-                    if key == "block_palette", let previous = fields[key]?.items {
-                        var entries = item.items.map { entry in
-                            previous.first { $0["name"] == entry["name"] && $0["states"] == entry["states"] } ?? entry
-                        }
-                        entries += previous.filter { !entries.contains($0) }
-                        fields[key] = .list(type: 10, entries)
-                    } else {
-                        fields[key] = fields[key].map { merge($0, item) } ?? item
-                    }
+                    fields[key] = fields[key].map { merge($0, item) } ?? item
                 }
                 return .compound(fields)
             }

@@ -16,6 +16,16 @@ enum WorldSaveUpdates {
     ) throws {
         var relight = Set(removed.flatMap(\.neighbors))
         var fluids: [ColumnAddress: [Int: Data]] = [:]
+        var lavaDelay: Int32?
+        func delay(_ kind: String) throws -> Int32 {
+            guard kind == "minecraft:lava" || kind == "minecraft:flowing_lava" else { return 5 }
+            if let lavaDelay { return lavaDelay }
+            let directory = try WorldDirectory(reader.world)
+            let level = try WorldMetadata.read(directory.root.appendingPathComponent("level.dat"))
+            let resolved = try WorldDimensionType.lavaTickDelay(directory, level: level)
+            lavaDelay = resolved
+            return resolved
+        }
         func mark(_ point: BlockPosition) {
             fluids[point.column, default: [:]][point.section, default: Data(count: 512)][point.index >> 3] |= 1 << (point.index & 7)
         }
@@ -80,7 +90,7 @@ enum WorldSaveUpdates {
                     additions.append(
                         .compound([
                             "i": .string(kind), "x": .int(Int32(point.x)), "y": .int(Int32(point.y)), "z": .int(Int32(point.z)),
-                            "t": .int(kind.contains("water") ? 5 : 30), "p": .int(0),
+                            "t": .int(try delay(kind)), "p": .int(0),
                         ]))
                 }
             }

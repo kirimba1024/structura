@@ -1,0 +1,314 @@
+{
+  "schema": 1,
+  "date": "2026-11-20",
+  "base_commit": "4c5e0791e9a8e32089f58e1b0011a76e9a36918c",
+  "objective": "Implement PRED18 without mod resources, downloads, user-world writes or visible windows",
+  "status": "verified_implementation_with_native_first_update_open",
+  "closed": [
+    "PRED18-01",
+    "PRED18-02",
+    "PRED18-03",
+    "PRED18-05"
+  ],
+  "remaining": {
+    "PRED18-04": "Saved delays are independently verified at water=5, lava=10/30. A native first-update game scenario remains open: no installed server JAR is available. Nothing was downloaded."
+  },
+  "verification": {
+    "distinct_debug_methods": 146,
+    "skipped_methods": 0,
+    "package_methods": 59,
+    "shell_methods": 87,
+    "accounting": "53 initial passing methods + 3 corrected inputs + 55 first Shell methods + 3 new typed-history methods + 32 further Shell methods. Four Bedrock/container methods repeated after ownership changes are not counted twice.",
+    "runs": [
+      {
+        "command": "test InventoryPreservationTests NBTIdentityFollowupAuditTests BedrockPalettePreservationTests StructurePreservationTests StructureMetadataTests InventoryNBTSaveTests SelectionFramingTests UnavailableRayTests FluidSaveTests WorldInputBoundaryTests PlayerSaveRecoveryTests PlayerProfileWorkflowTests NBTEditingTests CurrentInteractionTests GoToFramingTests WorldHeightTests SaveTests SaveRetryTests",
+        "status": "failed",
+        "pid": 7080,
+        "seconds": 43.655,
+        "source_sha256": "1e7d7504112fe1f6ece56ad13864e1fef51bf335188e5281713b957267e39496",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261120T070934.493084Z-ade4d2",
+        "changed_code_since_previous": null,
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "failed",
+            "pid": 7088,
+            "seconds": 43.367,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 56,
+              "passedTests": 53,
+              "failedTests": 3,
+              "skippedTests": 0,
+              "assertionFailures": 3,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[WorldFilesTests.FluidSaveTests testUnavailableLavaProfileRefusesBeforePublicationAndCanRetry]",
+                  "failureText": "Test case failed; see full log"
+                },
+                {
+                  "testIdentifierString": "-[WorldFilesTests.FluidSaveTests testUnconsumedProfileIsNotReadForWaterExistingTicksOrEntityOnlySave]",
+                  "failureText": "Test case failed; see full log"
+                },
+                {
+                  "testIdentifierString": "-[MeshingTests.UnavailableRayTests testAnEntityBehindABubbleColumnRemainsSelectableUntilFluidPickingIsEnabled]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T070934.493084Z-ade4d2/package-tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test FluidSaveTests/testUnavailableLavaProfileRefusesBeforePublicationAndCanRetry FluidSaveTests/testUnconsumedProfileIsNotReadForWaterExistingTicksOrEntityOnlySave UnavailableRayTests/testAnEntityBehindABubbleColumnRemainsSelectableUntilFluidPickingIsEnabled PlayerProfileWorkflowTests NBTEditingTests CurrentInteractionTests GoToFramingTests WorldHeightTests SaveTests SaveRetryTests",
+        "status": "passed",
+        "pid": 7466,
+        "seconds": 142.865,
+        "source_sha256": "fad197ab57b289aeff937cc28b89af270bc7df553b63307b39d6e97cf11b91b4",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261120T071127.346139Z-f8e583",
+        "changed_code_since_previous": [
+          "Modules/Engine/Meshing/Tests/UnavailableRayTests.swift",
+          "Modules/Engine/WorldFiles/Tests/FluidSaveTests.swift"
+        ],
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 7474,
+            "seconds": 8.511,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 3,
+              "passedTests": 3,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T071127.346139Z-f8e583/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 7636,
+            "seconds": 133.479,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 55,
+              "passedTests": 55,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T071127.346139Z-f8e583/tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test BedrockPalettePreservationTests StructureMetadataTests PlayerSupportWorkflowTests/testRecoveryKeepsDifferentEmptyListTypesThroughUndoRedoAndSave",
+        "status": "failed",
+        "pid": 8152,
+        "seconds": 69.54,
+        "source_sha256": "25682e10d2d6c018d10ae35b2a006e3ff6542b54e1ec538965728e430e3390f3",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261120T071544.577417Z-d1d153",
+        "changed_code_since_previous": [
+          "Modules/Engine/Formats/Sources/BedrockPaletteWrite.swift"
+        ],
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 8160,
+            "seconds": 37.486,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 4,
+              "passedTests": 4,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T071544.577417Z-d1d153/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 8735,
+            "seconds": 31.603,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertFalse failed",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "PlayerSupportWorkflowTests/testRecoveryKeepsDifferentEmptyListTypesThroughUndoRedoAndSave()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PlayerSupportWorkflowTests/testRecoveryKeepsDifferentEmptyListTypesThroughUndoRedoAndSave",
+                  "testName": "testRecoveryKeepsDifferentEmptyListTypesThroughUndoRedoAndSave()"
+                }
+              ]
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T071544.577417Z-d1d153/tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test TypedPlayerHistoryTests PlayerSupportWorkflowTests PlayerTransformLifetimeTests EditorInteractionHistoryTests SelectivePlayerHistoryTests EditingHistoryRetentionTests EditorHistoryBoundaryTests",
+        "status": "passed",
+        "pid": 8877,
+        "seconds": 58.294,
+        "source_sha256": "a99d94665e547b8974add44a3924ce4e2c3cf4a0dd80d550beecf98d254d0ecd",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261120T072203.748899Z-700cbd",
+        "changed_code_since_previous": [
+          "Modules/Features/DataEditing/Composition/PlayerEditing.swift",
+          "Modules/Features/Editing/Composition/EntityTransformSession.swift",
+          "Modules/Features/Editing/Sources/EditingHistory.swift",
+          "Modules/Features/Editing/Tests/TypedPlayerHistoryTests.swift",
+          "Modules/Shell/Tests/EditorInteractionHistoryTests.swift"
+        ],
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 8885,
+            "seconds": 19.58,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 3,
+              "passedTests": 3,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T072203.748899Z-700cbd/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 9091,
+            "seconds": 38.245,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 32,
+              "passedTests": 32,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T072203.748899Z-700cbd/tests.log"
+          }
+        ]
+      }
+    ],
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 9543,
+      "seconds": 30.312,
+      "source_sha256": "a99d94665e547b8974add44a3924ce4e2c3cf4a0dd80d550beecf98d254d0ecd",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261120T072506.915913Z-fbc34a",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 9549,
+          "seconds": 0.031,
+          "log": "<PROJECT>/build/dev/runs/20261120T072506.915913Z-fbc34a/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 9551,
+          "seconds": 1.073,
+          "log": "<PROJECT>/build/dev/runs/20261120T072506.915913Z-fbc34a/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 9584,
+          "seconds": 6.785,
+          "log": "<PROJECT>/build/dev/runs/20261120T072506.915913Z-fbc34a/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 9585,
+          "seconds": 0.15,
+          "log": "<PROJECT>/build/dev/runs/20261120T072506.915913Z-fbc34a/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 9586,
+          "seconds": 22.073,
+          "log": "<PROJECT>/build/dev/runs/20261120T072506.915913Z-fbc34a/tool-tests.log"
+        }
+      ]
+    },
+    "snapshot_scope": "Each run checked an unchanged snapshot. File-hash deltas above justify targeted repeats; earlier unaffected passing methods were retained. Current code matches the last snapshot.",
+    "source_sha256": "a99d94665e547b8974add44a3924ce4e2c3cf4a0dd80d550beecf98d254d0ecd",
+    "files": {
+      "Modules/Engine/Formats/Sources/BedrockPaletteWrite.swift": "5c2b321e33e4195e1b89949542b613d2c6def6f3b7e358612b0058b97a044d17",
+      "Modules/Engine/Formats/Sources/NBTTypePreservation.swift": "8d83c008b216d2d3e378e1877c38d468b61abf86db2b717d54cbf1a4f59594b1",
+      "Modules/Engine/Formats/Tests/InventoryPreservationTests.swift": "dd8fb897e5092c5fff5e7e6bcb4c13ab3dbe507474cadf498dfd9ae5f4bcb6d0",
+      "Modules/Engine/Meshing/Sources/BlockRay.swift": "e188a81cb3428a868e5ae38716452d1a8434c26ba6c2910b0f674ccd3b93c33d",
+      "Modules/Engine/Meshing/Sources/SelectionFraming.swift": "af07d8fb38b7610879b015554d58a03d6d5aadd8c740a02b16f408af6dc8d146",
+      "Modules/Engine/Meshing/Tests/SelectionFramingTests.swift": "35921555da1c3429b8d98dea21dd0181b38e8e4e81c6328e9a93aac6cdc2868b",
+      "Modules/Engine/Meshing/Tests/UnavailableRayTests.swift": "7c700563f69fefce9b3211089e473526eb239e94b9fee052ee4ae736b587d727",
+      "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "dec458f35df2c7f85d187cf9179c83f851e2e0c12e79763e372d9ae8158eabf8",
+      "Modules/Engine/WorldFiles/Sources/WorldHeightReader.swift": "a3ef4dd4f52d69b73c3880d7d56ab329a1c72aa5fb1179c9164c30486cf33e29",
+      "Modules/Engine/WorldFiles/Sources/WorldSaveUpdates.swift": "e80e86c0b5233554d6ab3983727bf2a106bec918def5716acd8190bdc1b362fd",
+      "Modules/Engine/WorldFiles/Tests/BedrockPalettePreservationTests.swift": "39b8d0df9cf3b994728266a687790c929466d0378c076eca94e9bbc2c720e632",
+      "Modules/Engine/WorldFiles/Tests/FluidSaveTests.swift": "fe0bec3e1be0dbed61cc2c212a07d60911e2348283959fee5a72fa327e7586c0",
+      "Modules/Engine/WorldFiles/Tests/InventoryNBTSaveTests.swift": "00cc26bda3c53155253e9a2853aa8d8a4adff46e1c54eed7004d9288d3f4909a",
+      "Modules/Engine/WorldModel/Sources/FluidKind.swift": "630c1b077963adb2f39b5a9e66e945707144b87d7590c5005bfcece1b359b382",
+      "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "b373c9a7b3896a2d230c355541e39aa9e26721ea99b2fa26e858ee15ac0ecc3b",
+      "Modules/Features/DataEditing/Tests/PlayerSaveRecoveryTests.swift": "72d96e6981f61b04a5cd25fec7a5edd84536ed82d0595fe4ec92a3134a1cd822",
+      "Modules/Features/Editing/Composition/EntityTransformSession.swift": "59052e05822b9aca1015fdd9b0292560ebbd4d9cd47787da3e3b2c2028929d79",
+      "Modules/Features/Editing/Sources/EditingHistory.swift": "5a1619ca2e751a1f99a8e953485af422fd0c30bb7a6d82ac99178bd8d3562bff",
+      "Modules/Features/Editing/Tests/TypedPlayerHistoryTests.swift": "edfa4c3290ad634d108258d695b7e29735455fba3516a31a79a8054ad7c19746",
+      "Modules/Shell/Tests/CurrentInteractionTests.swift": "f98328b7a891b4d834a45c3bea17e6b609194a3efb8fabf59511c81418a80540",
+      "Modules/Shell/Tests/EditorInteractionHistoryTests.swift": "23b2cc69c4733b04c88aa1891d1a569a4e7f2d31ad12b87305a9711644fcebc7"
+    }
+  },
+  "coverage": [
+    "Duplicate/missing Slot, reorder/delete/insert, unchanged ambiguous lists, exact Unicode and typed empty lists; Block NBT refusal before Apply and Undo/Redo/Save/reopen; Player refusal keeps draft/file/Issues.",
+    "Distinct full Bedrock primary/secondary palette records, NBT version types, unchanged cells, neighbor edits, growth offsets, exact remapping, independent little-endian Python reading, unique native containers and atomic refusal.",
+    "DDA visibility agrees with an independent slab oracle for a 0.01344-block crossing, faces/edges and negative coordinates; Layer/unknown/cancellation and Go to freshness remain covered.",
+    "Bubble drag true/false, water/lava, ordinary/explicit fluid pick, fallback at unavailable boundary, entity behind fluid, kelp/seagrass/waterlogged and Layer visibility.",
+    "Independent Python region reading confirms new water=5 and lava=10/30, source/flowing lava, inline/custom enabled type, vanilla pack order, Undo/Redo/dedup/retry, existing foreign ticks and malformed/unavailable consumed ultrawarm.",
+    "Type-only player changes form history actions despite identical SNBT; typed late input blocks regular/selective Undo; multi-action typed chains, restore/save, Move lifetime, history boundaries and 256 MiB retention."
+  ],
+  "repeats": [
+    "Three compile-only attempts corrected test construction: NBTCompound dictionary initializer, testable Candidate initializer, immutable SectionIndices fixture. Production compilation succeeded.",
+    "Three test-input failures: unavailable dimension blocked edit before Save; use valid type for edit then remove before Save, retain valid height when testing unused ultrawarm; align entity ray within actual pig bounds.",
+    "Consume generated Bedrock layers and remove their parent references before remapping to avoid holding a second full layer volume; rechecked four native/container methods.",
+    "Existing PlayerSupportWorkflow revealed a real type-only history omission. PlayerSnapshot now compares exact text plus typed root; Move publishes typed data and checks freshness. Three new package methods and 32 neighboring Shell methods passed."
+  ],
+  "limits": [
+    "No native game first-update run, Release benchmark, broad ASan matrix, visible input or GPU/frame-performance claim.",
+    "One Debug wall-framing test, including fixture construction and 33 candidates, took 0.002 seconds. It is only an upper bound for that synthetic case, not an algorithm or FPS benchmark.",
+    "Existing unrelated Editing/UI changes and measurement patches were preserved."
+  ],
+  "resources": {
+    "free_kib_before": 206000000,
+    "build_kib_before": 12060160,
+    "build_kib_after_initial_tests": 12083192,
+    "parallel_build_jobs": 2,
+    "runner": "single shared dev runner/cache",
+    "copies": "No tree, client, dependency or world copies; temporary test inputs are removed.",
+    "build_kib_after": 12195016
+  }
+}
