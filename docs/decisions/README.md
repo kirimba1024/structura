@@ -630,3 +630,4 @@
 | 0634 | [Crouching и одновременные флаги Idle лисы](0634-native-fox-crouching-and-combined-idle.md) | принято для состояний Fox в AN3; 24 Debug/ASan-сценария и один ограниченный Release-замер без пропусков. |
 | 0635 | [Native Idle/Walk с экипировкой и наклоном головы](0635-native-equipped-humanoid-idle-and-walk.md) | принято для проверенных конфигураций AN3; 30 Debug/ASan-сценариев без пропусков. |
 | 0636 | [Native-посадка и контекст пассажира](0636-native-passenger-model-context.md) | принято для проверенного блока AN1; 54 уникальных Debug/ASan-сценария без пропусков. |
+| 0637 | [Native-взгляд в сохранённых позах пассажира](0637-native-saved-passenger-look.md) | принято для проверенного блока AN1; 41 уникальный Debug/ASan-сценарий без пропусков. |

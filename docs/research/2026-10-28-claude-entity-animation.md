@@ -216,6 +216,7 @@ mappings.dev видны [FrogAnimation](https://mappings.dev/1.21/net/minecraft/
 - [Хвост волка по Health, Owner и AngerTime — 0331](../decisions/0331-native-saved-wolf-tail.md) принят: нативные max-health modifiers, взрослый/детёныш и сидячая поза.
 
 [Посадка пассажира — 0636](../decisions/0636-native-passenger-model-context.md): общий контекст транспорта, native-корпус 21 типа и 672 Idle/Walk-состояний; специальные сочетания saved-поз остаются в AN1.
+[Взгляд и сохранённая поза — 0637](../decisions/0637-native-saved-passenger-look.md): 396 конфигураций 15 типов, young false/true, yaw и Dinnerbone; проверены локальные части и общий Still/Idle-путь. Клипы смены позы с look и корневые особые сочетания остаются открытыми.
 
 Сверка с байткодом локального 1.21.1, 01.11.2026 (`javap`, без загрузок):
 
@@ -280,7 +281,7 @@ OnGround/Motion/AngerTime и carriedBlockState; шесть native-профиле
 сочетаний Sitting/Sleeping/Crouching, взрослый/детёныш; 64 native-состояния.
 [Экипировка/look](../decisions/0635-native-equipped-humanoid-idle-and-walk.md): 14
 EntityTypes, 84 конфигурации, 672 состояния Idle/Walk, native item-теги Piglin.
-Сочетание с позой пассажира остаётся в AN1; оно не доказано корпусом стоящих мобов.
+Сочетание экипировки с посадкой проверено в [0636](../decisions/0636-native-passenger-model-context.md); остальные saved-позы и клипы имеют отдельные границы.
 
 - Гуманоиды — по двум осям. Рыбы, ghast, blaze, endermite, чешуйница, страйдер,
   иссушитель, уши пиглинов, нос ведьмы, крылья и руки allay и vex, пчела,

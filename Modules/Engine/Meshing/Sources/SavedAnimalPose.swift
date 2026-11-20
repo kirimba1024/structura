@@ -3,10 +3,10 @@ import WorldModel
 package enum SavedAnimalPose {
     package static func active(_ data: NBT) -> Bool {
         switch data["id"]?.text {
-        case "minecraft:parrot": data["Sitting"]?.integer == 1
         case "minecraft:fox": ["Sitting", "Sleeping", "Crouching"].contains { data[$0]?.integer == 1 }
-        case "minecraft:bat": restingBat(data)
-        case "minecraft:cat", "minecraft:ocelot", "minecraft:rabbit", "minecraft:ravager", "minecraft:hoglin", "minecraft:zoglin", "minecraft:strider": true
+        case "minecraft:cat", "minecraft:ocelot", "minecraft:rabbit", "minecraft:ravager", "minecraft:hoglin", "minecraft:zoglin", "minecraft:strider",
+            "minecraft:parrot", "minecraft:bat":
+            true
         default: false
         }
     }
@@ -45,6 +45,16 @@ package enum SavedAnimalPose {
         case "minecraft:strider":
             if name == "body" { t[1] = 2 }
         case "minecraft:bat":
+            if !restingBat(data) {
+                switch name {
+                case "body": t[3] = 0.6981317
+                case "feet": t[3] = 0.17453292
+                case "left_wing", "right_wing": t[4] = name == "left_wing" ? -1.4835298 : 1.4835298
+                case "left_wing_tip", "right_wing_tip": t[4] = name == "left_wing_tip" ? -0.18325958 : 0.18325958
+                default: break
+                }
+                return t
+            }
             switch name {
             case "head", "body":
                 t[1] = 16.5
@@ -88,22 +98,23 @@ package enum SavedAnimalPose {
             default: break
             }
         case "minecraft:parrot":
+            let sitting = data["Sitting"]?.integer == 1
             switch name {
-            case "head": t[1] = 17.59
+            case "head": if sitting { t[1] = 17.59 }
             case "body":
-                t[1] = 18.4
+                if sitting { t[1] = 18.4 }
                 t[3] = 0.4937
             case "tail":
-                t[1] = 22.97
-                t[3] = 1.5388988
+                if sitting { t[1] = 22.97 }
+                t[3] = sitting ? 1.5388988 : 1.015
             case "left_wing", "right_wing":
-                t[1] = 18.84
+                if sitting { t[1] = 18.84 }
                 t[3] = -0.6981
                 t[4] = -3.1415927
                 t[5] = name == "left_wing" ? -0.0873 : 0.0873
             case "left_leg", "right_leg":
-                t[1] = 23.9
-                t[3] = 1.5408964
+                if sitting { t[1] = 23.9 }
+                t[3] = sitting ? 1.5408964 : -0.0299
                 t[5] = 0
             case "feather": t[3] = -0.2214
             default: break

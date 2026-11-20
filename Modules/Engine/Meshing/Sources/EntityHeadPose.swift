@@ -50,9 +50,21 @@ package enum EntityHeadPose: Equatable, Sendable {
     package static func rotation(_ original: Float, data: NBT, inverted: Bool) -> Float {
         guard restriction(data) == nil, let pitch = data["Rotation"]?.items.dropFirst().first?.number, pitch.isFinite else { return original }
         let range = nativeRange(data)
-        let value = pitch * (inverted ? -1 : 1)
+        let value = pitch * (inverted && !EntityModelParts.isHorse(data) ? -1 : 1)
         let angle = Float(max(range.lowerBound, min(range.upperBound, value))) * 0.017453292
         return (CamelPose.active(data) || ArmadilloPose.active(data) ? 0 : original) + angle
+    }
+
+    package static func yaw(_ original: Float, data: NBT, relative: Float, inverted: Bool) -> Float {
+        guard let id = data["id"]?.text, id.hasPrefix("minecraft:"), relative.isFinite else { return original }
+        if EntityModelParts.isHorse(data) || id == "minecraft:shulker" || id == "minecraft:armor_stand" { return original }
+        if id == "minecraft:bat" {
+            guard (data["BatFlags"]?.integer ?? 0) & 1 != 0 else { return original }
+        } else if SavedAnimalPose.locksHead(data) || ArmadilloPose.locksHead(data) {
+            return original
+        }
+        let limit: Float = id == "minecraft:camel" ? 30 : id == "minecraft:armadillo" ? 32.5 : 180
+        return original + min(limit, max(-limit, relative * (inverted ? -1 : 1))) * 0.017453292
     }
 
     package static func read(_ entity: WorldEntity, models: ObjectModels?) -> Self {
@@ -74,7 +86,7 @@ package enum EntityHeadPose: Equatable, Sendable {
         if let transform = appearance.modelTransform(entity) { point = transform * point }
         let coordinates = appearance.placement(yaw: appearance.bodyYaw)
         let origin = entity.position + SIMD3<Double>(coordinates.point(SIMD3(point.x, point.y, point.z)))
-        let limits = range.lowerBound != -range.upperBound && NamedEntityPose.upsideDown(entity.data) ? -range.upperBound ... -range.lowerBound : range
+        let limits = range.lowerBound != -range.upperBound && NamedEntityPose.invertsLook(entity.data) ? -range.upperBound ... -range.lowerBound : range
         return .available(origin: origin, range: limits)
     }
 
@@ -82,7 +94,9 @@ package enum EntityHeadPose: Equatable, Sendable {
         guard case .available(let origin, let range) = read(entity, models: models) else { return nil }
         guard entity.id == "minecraft:shulker" else {
             let look = EntityLook.aim(from: entity.position, head: origin, to: point, yaw: Double(entity.yaw))
-            return NamedEntityPose.upsideDown(entity.data) && !NamedEntityPose.active(entity.data) ? look.map { SIMD2($0.x, -$0.y) } : look
+            let flippedRoot = NamedEntityPose.active(entity.data)
+            let mirrored = NamedEntityPose.invertsLook(entity.data) && (EntityModelParts.isHorse(entity.data) ? flippedRoot : !flippedRoot)
+            return mirrored ? look.map { SIMD2($0.x, -$0.y) } : look
         }
         guard let models, let appearance = EntityAppearance(entity, models: models), let root = models.parts[appearance.layer] else { return nil }
         let data = EntityTransform.rotation(entity.data, yaw: 0, pitch: 0)
@@ -101,7 +115,7 @@ package enum EntityHeadPose: Equatable, Sendable {
         let down = simd_dot(delta, simd_normalize(vector(SIMD4(0, 1, 0, 0))))
         let horizontal = hypot(right, forward)
         let yaw = horizontal > 0.0001 ? atan2(-right, forward) * 180 / Double.pi : Double(entity.yaw)
-        let pitch = atan2(down, horizontal) * 180 / Double.pi * (NamedEntityPose.upsideDown(data) ? -1 : 1)
+        let pitch = atan2(down, horizontal) * 180 / Double.pi * (NamedEntityPose.invertsLook(data) ? -1 : 1)
         guard pitch >= range.lowerBound - 1e-5, pitch <= range.upperBound + 1e-5 else { return nil }
         return SIMD2(yaw, max(range.lowerBound, min(range.upperBound, pitch)))
     }

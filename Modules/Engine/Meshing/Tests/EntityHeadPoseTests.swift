@@ -104,7 +104,7 @@ final class EntityHeadPoseTests: XCTestCase {
             XCTAssertEqual(
                 EntityHeadPose.read(
                     try entity("minecraft:camel", fields: fields.merging(["CustomName": .string("Dinnerbone")]) { _, new in new }), models: models
-                ).range, -25...45)
+                ).range, -45...25)
         }
         XCTAssertEqual(EntityHeadPose.read(try entity("minecraft:armadillo", fields: ["CustomName": .string("Grumm")]), models: models).range, -25...22.5)
         XCTAssertEqual(EntityHeadPose.read(try entity("minecraft:ender_dragon"), models: models), .unavailable(.flightHistory))

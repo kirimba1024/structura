@@ -131,7 +131,8 @@ final class NamedEntityPoseTests: XCTestCase {
         let plain = try entity("zombie", name: "Normal", yaw: 23)
         let posed = try packet(saved, materials: materials, animate: true)
         let regular = try packet(plain, materials: materials, animate: true)
-        XCTAssertEqual(posed.motions.count, 2)
+        XCTAssertFalse(posed.motions.isEmpty)
+        XCTAssertEqual(posed.motions.count, regular.motions.count)
         XCTAssertEqual(posed.objects.map(\.motionIndex), regular.objects.map(\.motionIndex))
         let angle: Float = 23 * .pi / 180
         let c = cos(angle)

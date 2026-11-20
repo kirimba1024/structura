@@ -33,17 +33,20 @@ final class SavedAnimalPoseTests: XCTestCase {
         XCTAssertEqual(fixture.version, "1.21.1")
         XCTAssertEqual(fixture.clientSHA256, "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99")
         XCTAssertEqual(fixture.poses.count, 16)
-        for (kind, flag) in poses {
+        let variants: [(String, String, NBT)] = poses.map { ($0.0, $0.1, .byte(1)) } + [("bat", "BatFlags", .byte(0)), ("parrot", "Sitting", .byte(0))]
+        for (kind, flag, value) in variants {
             for age in kind == "cat" || kind == "fox" ? [0, -24000] : [0] {
-                let data = try entity(kind, flag: flag, age: age).data
+                let data = try entity(kind, flag: flag, value: value, age: age).data
                 let layer = kind.uppercased() + (age == 0 ? "" : "_BABY")
                 let root = try XCTUnwrap(models.parts[layer])
                 let key =
                     kind == "enderman"
                     ? "enderman-carrying"
                     : kind == "bat"
-                        ? "bat-resting"
-                        : kind == "fox" ? "fox-\(age == 0 ? "adult" : "baby")-\(flag == "Sitting" ? 1 : flag == "Sleeping" ? 2 : 3)" : kind + "-sitting"
+                        ? (value.integer == 0 ? "bat-flying" : "bat-resting")
+                        : kind == "fox"
+                            ? "fox-\(age == 0 ? "adult" : "baby")-\(flag == "Sitting" ? 1 : flag == "Sleeping" ? 2 : 3)"
+                            : kind + (value.integer == 0 ? "-standing" : "-sitting")
                 let native = try XCTUnwrap(fixture.poses[key])
                 var parts: [String: NativePart] = [:]
                 func collect(_ part: NativePart) {
@@ -97,7 +100,7 @@ final class SavedAnimalPoseTests: XCTestCase {
                 let entity = try entity(kind, flag: flag, value: value)
                 XCTAssertEqual(ArticulatedModel.faces(root, data: entity.data), standing)
                 XCTAssertEqual(entity.data[flag], value)
-                XCTAssertEqual(EntityModelParts.requiresPose(entity.data), ["cat", "enderman"].contains(kind))
+                XCTAssertEqual(EntityModelParts.requiresPose(entity.data), ["cat", "enderman", "bat", "parrot"].contains(kind))
             }
             let foreign = try entity("example:" + kind, flag: flag)
             XCTAssertEqual(ArticulatedModel.faces(root, data: foreign.data), ArticulatedModel.faces(root, data: try entity("example:" + kind).data))
