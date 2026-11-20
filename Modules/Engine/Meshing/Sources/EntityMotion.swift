@@ -39,12 +39,14 @@ package enum EntityMotion {
                 let clock = clip == .idle ? ticks : time * 20
                 let angle = (clock * Double(channel.frequency) + Double(channel.phase)).truncatingRemainder(dividingBy: 2 * .pi)
                 let positive = angle < 0 ? angle + 2 * .pi : angle
-                let wave =
-                    channel.waveform == 1
-                    ? abs(sin(angle))
-                    : channel.waveform == 2
-                        ? (abs(positive / .pi - 1) - 0.5) * 2
-                        : channel.waveform == 3 ? angle : sin(angle)
+                let wave: Double
+                switch channel.waveform {
+                case 1: wave = abs(sin(angle))
+                case 2: wave = (abs(positive / .pi - 1) - 0.5) * 2
+                case 3: wave = angle
+                case EntityPartMotion.Channel.squidPulse: wave = positive < .pi ? sin(positive * positive / .pi) : 0
+                default: wave = sin(angle)
+                }
                 let delta = channel.offset + channel.amplitude * Float(wave)
                 let component = channel.component
                 let saved = component < 3 ? joint.translation[component] : component < 6 ? joint.rotation[component - 3] : joint.scale[component - 6]

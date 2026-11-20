@@ -3,11 +3,13 @@ import WorldModel
 import simd
 
 enum EntityIdleMotion {
-    static let kinds: Set<String> = [
+    static let approximateKinds: Set<String> = ["squid", "glow_squid"]
+    static let squidPeriodTicks: Float = 48
+    static let kinds: Set<String> = Set([
         "blaze", "ghast", "cod", "tropical_fish", "salmon", "tadpole", "pufferfish", "enderman", "zombie", "husk", "drowned",
         "zombie_villager", "giant", "skeleton", "stray", "bogged", "wither_skeleton", "piglin", "piglin_brute", "zombified_piglin", "player",
         "allay", "vex", "bee", "breeze", "phantom", "silverfish", "endermite", "warden", "wither", "strider",
-    ]
+    ]).union(approximateKinds)
 
     static func supports(_ data: NBT) -> Bool {
         guard let id = data["id"]?.text, id.hasPrefix("minecraft:") else { return false }
@@ -57,6 +59,13 @@ enum EntityIdleMotion {
             .init(component, offset: constant - rest[component], amplitude: amplitude, frequency: frequency, phase: phase, absolute: true)
         }
         switch kind {
+        case "squid", "glow_squid":
+            guard name.hasPrefix("tentacle"), let index = Int(name.dropFirst(8)), (0..<8).contains(index) else { return [] }
+            return [
+                .init(
+                    3, offset: -rest[3], amplitude: .pi / 4, frequency: 2 * .pi / squidPeriodTicks, waveform: EntityPartMotion.Channel.squidPulse,
+                    absolute: true)
+            ]
         case "fox":
             return name == "head" && supports(data) ? [wave(5, amplitude: 1 / 22, frequency: 0.027, phase: .pi / 2)] : []
         case "breeze":

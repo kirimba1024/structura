@@ -1,0 +1,242 @@
+{
+  "schema": 1,
+  "date": "2026-11-20",
+  "base_commit": "95ed30e62b7c58989be282494eed11d0e06a9958",
+  "objective": "Implement the explicitly approximate AN3 idle for squid/glow_squid using the common motion and playback paths",
+  "status": "verified_scoped_AN3_squid_idle",
+  "distinct_debug_asan_methods": 27,
+  "skipped_methods": 0,
+  "verification": {
+    "runs": [
+      {
+        "command": "test SquidIdleTests EntityIdleMotionTests EntityObjectMotionTests RendererRootTests ModelMotionIsolationTests ModelPlaybackControlsTests SceneEntityAnimationTests ModelPlaybackTimelineTests NativeIdleRenderingTests --asan",
+        "status": "failed",
+        "pid": 22722,
+        "seconds": 64.06,
+        "source_sha256": "8f20f45fd5c966a21230bdd0e0ecd80dd2c38f169852bba60c30d499b4c39143",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261120T091802.976093Z-959b47",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "failed",
+            "pid": 22730,
+            "seconds": 63.447,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 16,
+              "passedTests": 15,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 2,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[MeshingTests.SquidIdleTests testSquidUUIDPhaseAndStillRemainStableAcrossRebuildsAndLongPlayback]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T091802.976093Z-959b47/package-tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test SquidIdleTests/testSquidUUIDPhaseAndStillRemainStableAcrossRebuildsAndLongPlayback ModelMotionIsolationTests ModelPlaybackControlsTests SceneEntityAnimationTests ModelPlaybackTimelineTests NativeIdleRenderingTests --asan",
+        "status": "passed",
+        "pid": 23342,
+        "seconds": 106.978,
+        "source_sha256": "ab3af685be9d6e736305f18bd2b54df0aebd8f6702239d698e6e5d48e47a05f2",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261120T092032.532433Z-68f9c7",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 23350,
+            "seconds": 22.224,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T092032.532433Z-68f9c7/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 23492,
+            "seconds": 84.244,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 11,
+              "passedTests": 11,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261120T092032.532433Z-68f9c7/tests.log"
+          }
+        ]
+      }
+    ],
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 23666,
+      "seconds": 29.381,
+      "source_sha256": "ab3af685be9d6e736305f18bd2b54df0aebd8f6702239d698e6e5d48e47a05f2",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261120T092724.582205Z-e2b622",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 23672,
+          "seconds": 0.031,
+          "log": "<PROJECT>/build/dev/runs/20261120T092724.582205Z-e2b622/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 23674,
+          "seconds": 0.456,
+          "log": "<PROJECT>/build/dev/runs/20261120T092724.582205Z-e2b622/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 23693,
+          "seconds": 6.741,
+          "log": "<PROJECT>/build/dev/runs/20261120T092724.582205Z-e2b622/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 23696,
+          "seconds": 0.152,
+          "log": "<PROJECT>/build/dev/runs/20261120T092724.582205Z-e2b622/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 23697,
+          "seconds": 21.793,
+          "log": "<PROJECT>/build/dev/runs/20261120T092724.582205Z-e2b622/tool-tests.log"
+        }
+      ]
+    },
+    "repeat_reason": "15/16 package methods passed. The UUID test incorrectly required two arbitrary moments to differ; both were in the native rest half-cycle. Only that test now examines a full 48-tick cycle. The one failed package method and 11 previously unexecuted application methods then passed; production was unchanged.",
+    "source_delta_between_runs": [
+      "Modules/Engine/Meshing/Tests/SquidIdleTests.swift"
+    ],
+    "reverse_test_change_restores_first_file_sha256": "47465bfa368b8153660bcd926a569c1e620248fb639522ba4d71395ec5e288f3",
+    "final_code_inventory": {
+      "sha256": "ab3af685be9d6e736305f18bd2b54df0aebd8f6702239d698e6e5d48e47a05f2",
+      "files": 2036,
+      "code_files_checked": 1704,
+      "matches_current_code": true
+    }
+  },
+  "owned_inputs_sha256": {
+    "Modules/Engine/WorldModel/Sources/EntityPartMotion.swift": "9b8d3cac5681bfc6e02486cd29aa478e4da2319bdf07285f1f359058bbabfc9b",
+    "Modules/Engine/Meshing/Sources/EntityIdleMotion.swift": "553b2a172b3735e30a1b020a5311d61b94daf6a3e5c911f613c6aaedd36dca54",
+    "Modules/Engine/Meshing/Sources/EntityMotion.swift": "0721c38d4a63b77fa00120b9b254d3cd085c817ff7dd3faa71c8d8e847d17dbd",
+    "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift": "398361d11eeff0ec879f75a647bd403b024f8eb7cc4aa63427e73423fce7d4f2",
+    "Modules/Engine/Meshing/Tests/SquidIdleTests.swift": "18f880f3098fe6653f57beb212cd64a3d7e91b40e5a9d6c729ea100e5c0ccd8b",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeSquidIdle.json": "684ee3e51b34656058fb21f1dd25dc9d1e285fbfabe06a171cac95be351002d6",
+    "Modules/Shell/Sources/App/ModelPlayback.swift": "75cf3e5492273a73e6db3759369f014a89a0cb99fef909e13720faf0a32ca5a0",
+    "Modules/Shell/Sources/App/ModelPlaybackControls.swift": "165bf6e2ebb1f7fbe979b429eb4bcee7f3e038b57c1b155c9460f59191806239",
+    "Modules/Shell/Sources/App/SceneEntityAnimationButton.swift": "32b9a3cfe271f60b88fa6bc5e3b1134b700b36f9a293711055ffe67d12cfe959",
+    "Modules/Shell/Tests/ModelPlaybackControlsTests.swift": "3734b3d0620571b77720980889ff3880d5b7dfd781ebf88579d1c9d9b0d4b33f",
+    "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "0ef1d6b1392a7b60350c62f4fe932afaf5fe826b49ba796bc1789ccf10108027",
+    "tools/minecraft/ExtractSquidIdle.java": "405ca5b3c9b8c5d341df358c93494ce50f2bdfa8bc96f08d7c6639c671abc9e5",
+    "tools/minecraft/extract-squid-idle.py": "5cee7dc65250e9a97fa6e4065ff1e652edc4eea145b4be4105c3404efada974c"
+  },
+  "native_reference": {
+    "command": "python3 tools/minecraft/extract-squid-idle.py --output build/dev/native-squid-idle",
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "java_sources_sha256": {
+      "ExtractSquidIdle.java": "405ca5b3c9b8c5d341df358c93494ce50f2bdfa8bc96f08d7c6639c671abc9e5",
+      "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+      "ExtractEntityLocomotion.java": "9be1fea8689abb033b335536346f42fedbaee5a8fb2ebe928af2be022ebae03a",
+      "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09"
+    },
+    "fixture_sha256": "684ee3e51b34656058fb21f1dd25dc9d1e285fbfabe06a171cac95be351002d6",
+    "processes": [
+      {
+        "pid": 22570,
+        "seconds": 0.557643417,
+        "exit_code": 0,
+        "log": "compile.log",
+        "arguments": [
+          "/usr/bin/javac",
+          "-J-Xmx256m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-cp",
+          "<installed classpath: sha256 a603144db076df2b7e20a84444b4d0f39acbbe601ab8195eb7b1ac54a857d7c2>",
+          "-d",
+          "<LOCAL>/structura-squid-idle-j_bdie46",
+          "<PROJECT>/tools/minecraft/ExtractSquidIdle.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityIdle.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityLocomotion.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityAnimations.java"
+        ],
+        "classpath_entries": 65
+      },
+      {
+        "pid": 22571,
+        "seconds": 1.992063625,
+        "exit_code": 0,
+        "log": "capture.log",
+        "arguments": [
+          "/usr/bin/java",
+          "-Xmx256m",
+          "-XX:ActiveProcessorCount=2",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<installed classpath: sha256 a603144db076df2b7e20a84444b4d0f39acbbe601ab8195eb7b1ac54a857d7c2>",
+          "dev.structura.tools.ExtractSquidIdle"
+        ],
+        "classpath_entries": 65
+      }
+    ],
+    "scope": "Native SquidModel.setupAnim and Mth.sin, with a nominal 48-tick underwater cycle; timing is approximate, not saved or simulated; no world, window or client copy",
+    "samples": 16,
+    "part_pose_comparisons": 144,
+    "fixture_bytes": 11417,
+    "bytecode_checked": [
+      "cgd.m_: speed 0.2/(random+1), sine of squared normalized phase during first half-cycle, zero during second half",
+      "fxm.setupAnim: shared tentacle angle"
+    ],
+    "client_copy_created": false,
+    "intermediate_logs_and_directory_removed_after_compact_extraction": true
+  },
+  "evidence": [
+    "All eight tentacles match the native model at eight times for each species; body and source NBT stay unchanged.",
+    "The nominal 48-tick underwater-style cycle is labelled approximate in the native menu, scene context menu, hint and accessibility through one title owner.",
+    "Default Still, selected playback, duration 2.4 s, UUID phase, long-time rebuild stability and unsupported/foreign/dead targets are checked.",
+    "GPU preview and Isolate change between active moments, repeat identical paused frames, match CPU-baked matrices and retain static Still. The rest half-cycle matches Still pixels.",
+    "TerrainPacketCodec refuses joint-motion packets, including both new species; static geometry and ObjectModels fingerprint remain unchanged, avoiding a needless cache invalidation."
+  ],
+  "resources": {
+    "preflight_free_kib": 206000000,
+    "preflight_build_kib": 12213228,
+    "post_test_free_bytes": 210534400000,
+    "post_test_build_kib": 12218120,
+    "build_jobs": 2,
+    "native_heap_mib": 256,
+    "native_active_processors": 2,
+    "shared_runner_and_caches": true,
+    "other_builds_or_app_processes_at_preflight": false
+  },
+  "limits": [
+    "The 48-tick clock and UUID phase are a deterministic preview approximation; native runtime random timing, movement, body tilt and world water state are not reconstructed.",
+    "Other AN1-AN6 species, studio and live objects remain open. AN7/AN8 and the deferred 180-degree orientation decision are not enabled or changed.",
+    "No visible window, live input-to-present measurement, world A write, mod resource, download, new dependency, shader/ABI change or Release benchmark.",
+    "Existing user WIP and deferred UX11/0572/broad layout tests remain outside this block."
+  ]
+}

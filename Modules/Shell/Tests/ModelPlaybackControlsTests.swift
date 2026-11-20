@@ -153,6 +153,34 @@ import XCTest
         await root.shutdown()
     }
 
+    func testSquidMenuLabelsItsApproximateIdleAndKeepsStillAsTheDefault() async throws {
+        let fixture = try EditorFeedbackFixture(entityID: "minecraft:squid")
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
+        editing.select(entity)
+        await editing.waitForSelection()
+        XCTAssertEqual(session.modelPlayback.clip, .still)
+        let controls = ModelPlaybackControls(session: session, editing: editing, idleAvailable: true, reduceMotion: false)
+        let host = makeHost(controls, width: 320, height: 76)
+        await waitForLayout(host, when: { (try? self.animationMenu(host).itemTitles.contains("Idle (approximate)")) == true })
+        let menu = try animationMenu(host)
+        XCTAssertTrue(menu.itemTitles.contains("Idle (approximate)"))
+        XCTAssertTrue(controls.availabilityText.contains("Approximate idle"))
+        choose("Idle (approximate)", in: menu)
+        await session.modelPlayback.preparation.wait()
+        await waitForLayout(host)
+        XCTAssertEqual(session.modelPlayback.clip, .idle)
+        XCTAssertEqual(session.modelPlayback.duration, 2.4, accuracy: 0.000001)
+        XCTAssertFalse(editing.statusModel.isDirty)
+        XCTAssertEqual(editing.selectedEntity?.data, entity.data)
+        XCTAssertEqual(ModelPlayback.title(.idle, entity: entity), "Idle (approximate)")
+        XCTAssertEqual(ModelPlayback.title(.still, entity: entity), "Still")
+        await session.shutdown()
+    }
+
     private func livingFixture() throws -> (fixture: EditorFeedbackFixture, entities: [WorldEntity]) {
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:skeleton")
         var value = fixture.value

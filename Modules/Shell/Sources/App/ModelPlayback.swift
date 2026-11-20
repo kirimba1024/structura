@@ -9,6 +9,9 @@ import WorldModel
 
 @MainActor @Observable final class ModelPlayback {
     typealias Clip = EntityAnimationID
+    nonisolated static func title(_ clip: Clip, entity: WorldEntity?) -> String {
+        EntityAnimationClips.approximate(clip, entity: entity) ? clip.title + " (approximate)" : clip.title
+    }
     private(set) var clip = Clip.still
     private(set) var paused = false
     private(set) var revision = 0

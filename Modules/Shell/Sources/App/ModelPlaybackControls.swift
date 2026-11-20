@@ -1,5 +1,6 @@
 import Assets
 import Editing
+import Meshing
 import PixelUI
 import SwiftUI
 
@@ -27,7 +28,7 @@ struct ModelPlaybackControls: View {
             PixelActionGroup {
                 PixelChoiceMenu(
                     selection: Binding(get: { session.modelPlayback.clip }, set: { select($0) }),
-                    values: available, label: { $0.title }, title: "Animation"
+                    values: available, label: { ModelPlayback.title($0, entity: editing.selectedEntity) }, title: "Animation"
                 )
                 .workspaceToolControl().frame(maxWidth: .infinity)
                 .disabled(reduceMotion).accessibilityLabel("Animation").hoverHint(availabilityHint)
@@ -82,6 +83,8 @@ struct ModelPlaybackControls: View {
         if reduceMotion { return "Reduce Motion is on. The saved pose stays still. Animation previews are unavailable." }
         if available.count == 1 { return "This view has no supported creature animation. Still shows the saved pose." }
         return "Still shows the saved pose. Clips preview the selected creature without changing saved data."
+            + (idleAvailable && EntityAnimationClips.approximate(.idle, entity: editing.selectedEntity)
+                ? "\nApproximate idle: saved data does not include the squid's animation timing." : "")
             + (!idleAvailable ? "\nThis view has no supported idle animation." : "")
     }
     private var availabilityHint: String { "Animation\n" + availabilityText }

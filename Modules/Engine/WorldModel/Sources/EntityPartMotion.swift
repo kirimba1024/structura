@@ -67,6 +67,7 @@ package struct EntityPartMotion: Hashable, Sendable {
     package enum Visibility: Int, Hashable, Sendable { case frogCroak, armadilloBody, armadilloShell, armadilloRear }
     package enum Program: Int, Hashable, Sendable { case witherTail, endermanLimb, crystalOuter, crystalInner, crystalCore }
     package struct Channel: Hashable, Sendable {
+        package static let squidPulse = 4
         package let component: Int
         package let offset: Float
         package let amplitude: Float
@@ -85,7 +86,7 @@ package struct EntityPartMotion: Hashable, Sendable {
             self.absolute = absolute
         }
         var valid: Bool {
-            (0..<9).contains(component) && (0...3).contains(waveform)
+            (0..<9).contains(component) && (0...Self.squidPulse).contains(waveform)
                 && [offset, amplitude, frequency, phase].allSatisfy { $0.isFinite && abs($0) <= 65_536 }
         }
     }

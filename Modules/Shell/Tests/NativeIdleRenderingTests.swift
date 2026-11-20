@@ -5,6 +5,7 @@ import Meshing
 import Metal
 import RenderStyle
 import Rendering
+import Streaming
 import TestSupport
 import WorldModel
 import XCTest
@@ -20,7 +21,7 @@ final class NativeIdleRenderingTests: XCTestCase {
         descriptor.storageMode = .shared
         descriptor.usage = [.renderTarget, .shaderRead]
         let target = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
-        let kinds = ["blaze", "ghast", "salmon", "fox"]
+        let kinds = ["blaze", "ghast", "salmon", "fox", "squid", "glow_squid"]
         var gallery = [UInt8](repeating: 255, count: size * 3 * size * kinds.count * 4)
         for (row, kind) in kinds.enumerated() {
             var fields: [String: NBT] = [
@@ -53,6 +54,10 @@ final class NativeIdleRenderingTests: XCTestCase {
             let still = await image(4, animated: false, model: model)
             let later = await image(10, animated: false, model: model)
             XCTAssertEqual(still, later, kind)
+            if kind == "squid" || kind == "glow_squid" {
+                let resting = await image(1.8, animated: true, model: model)
+                XCTAssertEqual(resting, still, kind)
+            }
             func bake(_ vertices: [PreviewVertex]) -> [PreviewVertex] {
                 vertices.map { vertex in
                     let reference = UInt32(vertex.texture.w)
@@ -76,6 +81,7 @@ final class NativeIdleRenderingTests: XCTestCase {
             let source = TerrainPacket(
                 address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 16, sourceFingerprint: 0, approximateStates: [])
             let packet = try ObjectMesher(library: XCTUnwrap(materials.objects), materials: materials).attach(to: source, column: column, animate: true)
+            XCTAssertNil(try TerrainPacketCodec.encode(packet))
             let terrain = try await renderer.prepareIsolation([packet])
             func scene(_ time: Double) async -> [UInt8] {
                 let camera = CameraSnapshot(position: SIMD3<Double>(eye), forward: simd_normalize(selection.center - eye), aspect: 1, inputAt: nil)

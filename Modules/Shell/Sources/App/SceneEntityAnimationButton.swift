@@ -16,6 +16,7 @@ struct SceneEntityAnimationButton: View {
     private var clip: ModelPlayback.Clip {
         session.modelPlayback.entityKey(in: editing) == session.sceneAnimation.target?.key ? session.modelPlayback.clip : .still
     }
+    private var title: String { ModelPlayback.title(clip, entity: editing.selectedEntity) }
     private var unavailable: String? {
         if reduceMotion { return "Reduce Motion is on. The saved pose stays still." }
         if session.sceneAnimation.work.running || session.sceneAnimation.request != SceneEntityAnimation.Request(editing) {
@@ -37,15 +38,15 @@ struct SceneEntityAnimationButton: View {
                 .foregroundStyle(.white).shadow(color: .black, radius: 1)
         }
         .buttonStyle(.plain).disabled(unavailable != nil)
-        .accessibilityLabel("Entity animation").accessibilityValue(clip.title)
+        .accessibilityLabel("Entity animation").accessibilityValue(title)
         .hoverHint(
-            "Entity animation · \(clip.title)\n"
+            "Entity animation · \(title)\n"
                 + (unavailable ?? "Click to switch creature clips. Right-click to choose or pause. Saved data stays unchanged.")
         )
         .hintPopover(isPresented: $shown) { SceneEntityAnimationPanel(session: session, editing: editing) }
         .contextMenu {
             ForEach(clips, id: \.self) { value in
-                Button(value.title) { session.selectSceneEntityClip(value) }
+                Button(ModelPlayback.title(value, entity: editing.selectedEntity)) { session.selectSceneEntityClip(value) }
             }
             Button("Animation controls…") { shown = true }
             if clip != .still {
