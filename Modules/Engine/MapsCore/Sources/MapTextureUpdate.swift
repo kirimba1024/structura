@@ -246,8 +246,9 @@ package enum MapRasterChanges {
                 return rects
             }
         }
+        let merged = try coalesced(rects, check: check)
         return try pixels.withUnsafeBytes { bytes in
-            try rects.map { rect in
+            try merged.map { rect in
                 try check()
                 var data = Data(capacity: rect.width * rect.height * bytesPerPixel)
                 for row in rect.y..<rect.y + rect.height {
@@ -257,5 +258,33 @@ package enum MapRasterChanges {
                 return MapImagePatch(rect: rect, pixels: data)
             }
         }
+    }
+
+    private static func coalesced(_ rects: [MapPixelRect], check: @Sendable () throws -> Void) throws -> [MapPixelRect] {
+        guard rects.count > 1 else { return rects }
+        try check()
+        let sorted = rects.sorted { ($0.y, $0.height, $0.x) < ($1.y, $1.height, $1.x) }
+        var runs: [MapPixelRect] = []
+        for rect in sorted {
+            try check()
+            if let prior = runs.last, prior.y == rect.y, prior.height == rect.height, prior.x + prior.width == rect.x {
+                runs[runs.count - 1] = MapPixelRect(x: prior.x, y: prior.y, width: prior.width + rect.width, height: rect.height)
+            } else {
+                runs.append(rect)
+            }
+        }
+        var result: [MapPixelRect] = []
+        var columns: [SIMD2<Int>: Int] = [:]
+        for rect in runs {
+            try check()
+            let key = SIMD2(rect.x, rect.width)
+            if let index = columns[key], result[index].y + result[index].height == rect.y {
+                result[index].height += rect.height
+            } else {
+                columns[key] = result.count
+                result.append(rect)
+            }
+        }
+        return result
     }
 }

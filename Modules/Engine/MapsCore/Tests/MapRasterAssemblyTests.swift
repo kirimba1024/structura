@@ -6,6 +6,39 @@ import WorldModel
 import XCTest
 
 final class MapRasterAssemblyTests: XCTestCase {
+    func testAdjacentPatchesCoalesceWithoutBridgingUnchangedTiles() throws {
+        func rect(_ x: Int, _ y: Int, width: Int = 16, height: Int = 16) -> MapPixelRect {
+            MapPixelRect(x: x, y: y, width: width, height: height)
+        }
+        let cases: [([MapPixelRect], [MapPixelRect])] = [
+            ([rect(16, 16), rect(48, 48), rect(0, 0), rect(0, 16), rect(16, 0)], [rect(0, 0, width: 32, height: 32), rect(48, 48)]),
+            ([rect(0, 16), rect(16, 0), rect(0, 0)], [rect(0, 0, width: 32), rect(0, 16)]),
+            ([rect(16, 32), rect(0, 0), rect(0, 32), rect(16, 0)], [rect(0, 0, width: 32), rect(0, 32, width: 32)]),
+        ]
+        for (regions, expected) in cases {
+            let before = Data(count: 64 * 64)
+            var pixels = before
+            for region in regions {
+                for y in region.y..<region.y + region.height {
+                    for x in region.x..<region.x + region.width { pixels[x + y * 64] = 7 }
+                }
+            }
+            let patches = try MapRasterChanges.patches(
+                pixels, previous: before, size: SIMD2(64, 64), bytesPerPixel: 1, tileSize: 16, tileOffset: .zero, regions: regions, check: {})
+            XCTAssertEqual(patches.map(\.rect), expected)
+            XCTAssertEqual(patches.reduce(0) { $0 + $1.pixels.count }, regions.reduce(0) { $0 + $1.width * $1.height })
+            var restored = before
+            for patch in patches {
+                for y in 0..<patch.rect.height {
+                    let target = patch.rect.x + (patch.rect.y + y) * 64
+                    let start = y * patch.rect.width
+                    restored.replaceSubrange(target..<target + patch.rect.width, with: patch.pixels[start..<start + patch.rect.width])
+                }
+            }
+            XCTAssertEqual(restored, pixels)
+        }
+    }
+
     func testColorOnlyChangesKeepUnchangedDepthHeightAndKnowledgeStorage() throws {
         let (geometry, parts) = fixture(direction: .top, mode: .surface)
         let seed = try MapRasterAssembly.build(parts, geometry: geometry, check: {})

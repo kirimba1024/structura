@@ -1,3 +1,4 @@
+import Diagnostics
 import MapsCore
 import Meshing
 import Metal
@@ -468,6 +469,117 @@ final class MapTextureUpdateTests: XCTestCase {
         XCTAssertEqual(published.map(\.renderID), [latest.renderID])
         XCTAssertEqual(published.first?.entities.map(\.name), ["Pig"])
         XCTAssertEqual(published.first?.exactPosition(x: 0, z: 0), latest.exactPosition(x: 0, z: 0))
+    }
+
+    @MainActor func testLargeMapUpdatesMeasureAssemblyFrameUploadAndMemory() throws {
+        try ScenarioBenchmark.requireReleaseProfile()
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let geometry = MapGeometry(bounds: BlockSelection(.zero, .init(x: 1023, y: 15, z: 1023)), projection: .top, mode: .surface, plane: 0)
+        let products = [UInt8(80), 180].map { red in
+            let image = tile(red)
+            return MapRasterProduct(
+                raster: ProjectedMap(
+                    pixels: Data(image.pixels), depths: Array(repeating: 0, count: 256), known: Data(repeating: 255, count: 256),
+                    terrainHeights: Array(repeating: 15, count: 256)),
+                textures: MapTextureGrid(indices: Array(repeating: 1, count: 256), tiles: [image]))
+        }
+        let initial = (0..<4096).map { index in
+            let lower = BlockPosition(x: index % 64 * 16, y: 0, z: index / 64 * 16)
+            return (MapGeometry(bounds: BlockSelection(lower, lower + SIMD3(15, 15, 15)), projection: .top, mode: .surface, plane: 0), products[0])
+        }
+        func preparedFrame(_ product: MapRasterProduct) -> MapFrame {
+            var frame = MapFrame(
+                origin: .init(x: 0, z: 0), width: geometry.width, pixels: product.raster.pixels, loaded: 4096, total: 4096, geometry: geometry,
+                depths: product.raster.depths, terrainHeights: product.raster.terrainHeights, occupiedHeight: product.raster.occupiedHeight(in: geometry),
+                textures: product.textures, known: product.raster.known,
+                coverage: MapCoverage.rectangles(product.raster.known, width: geometry.width, height: geometry.height))
+            frame.rasterLayout = product.layout
+            return frame
+        }
+        var samples: [[String: Any]] = []
+        for side in [1, 16, 64] {
+            let dirty = side * side
+            var parts = initial
+            var seed = try MapRasterAssembly.build(parts, geometry: geometry, check: {})
+            let renderer = try MapMetalRenderer(device: device)
+            try renderer.prepare(preparedFrame(seed))
+            var state = renderer.textureState
+            for iteration in 0..<8 {
+                try autoreleasepool {
+                    let memoryBefore = try XCTUnwrap(ProcessMemory.read()).fields
+                    let began = ProcessInfo.processInfo.systemUptime
+                    let cpuBegan = ScenarioBenchmark.cpuTime()
+                    var changed = parts
+                    for z in 0..<side {
+                        for x in 0..<side { changed[x + z * 64].1 = products[(iteration + 1) % 2] }
+                    }
+                    let inputEnd = ProcessInfo.processInfo.systemUptime
+                    let cpuInput = ScenarioBenchmark.cpuTime()
+                    let product = try MapRasterAssembly.build(changed, geometry: geometry, previous: seed, check: {})
+                    let assemblyEnd = ProcessInfo.processInfo.systemUptime
+                    let cpuAssembly = ScenarioBenchmark.cpuTime()
+                    let memoryAssembly = try XCTUnwrap(ProcessMemory.read()).fields
+                    let frameBegan = ProcessInfo.processInfo.systemUptime
+                    let cpuFrameBegan = ScenarioBenchmark.cpuTime()
+                    let frame = preparedFrame(product)
+                    let frameEnd = ProcessInfo.processInfo.systemUptime
+                    let cpuFrame = ScenarioBenchmark.cpuTime()
+                    let update = try state.update(frame)
+                    let preparationEnd = ProcessInfo.processInfo.systemUptime
+                    let cpuPreparation = ScenarioBenchmark.cpuTime()
+                    try renderer.prepare(update, state: state)
+                    let actual = try renderer.snapshot(frame: frame, region: frame.region, width: 640, height: 640)
+                    let gpuEnd = ProcessInfo.processInfo.systemUptime
+                    let cpuGPU = ScenarioBenchmark.cpuTime()
+                    let uploaded = renderer.lastUploadBytes
+                    let memoryGPU = try XCTUnwrap(ProcessMemory.read()).fields
+                    let fullBegan = ProcessInfo.processInfo.systemUptime
+                    let cpuFullBegan = ScenarioBenchmark.cpuTime()
+                    let full = try MapRasterAssembly.build(changed, geometry: geometry, check: {})
+                    let fullEnd = ProcessInfo.processInfo.systemUptime
+                    let cpuFullEnd = ScenarioBenchmark.cpuTime()
+                    let expectedFrame = preparedFrame(full)
+                    let fullRenderer = try MapMetalRenderer(device: device)
+                    let fullGPUStart = ProcessInfo.processInfo.systemUptime
+                    let expected = try fullRenderer.snapshot(frame: expectedFrame, region: expectedFrame.region, width: 640, height: 640)
+                    let fullGPUEnd = ProcessInfo.processInfo.systemUptime
+                    XCTAssertEqual(actual.pixels, expected.pixels)
+                    XCTAssertEqual(product.raster.pixels, full.raster.pixels)
+                    XCTAssertEqual(product.raster.depths, full.raster.depths)
+                    XCTAssertEqual(product.raster.known, full.raster.known)
+                    XCTAssertEqual(product.raster.terrainHeights, full.raster.terrainHeights)
+                    samples.append([
+                        "changed_tiles": dirty, "iteration": iteration,
+                        "input_ms": (inputEnd - began) * 1000, "input_cpu_ms": cpuInput - cpuBegan,
+                        "assembly_ms": (assemblyEnd - inputEnd) * 1000, "assembly_cpu_ms": cpuAssembly - cpuInput,
+                        "frame_ms": (frameEnd - frameBegan) * 1000, "frame_cpu_ms": cpuFrame - cpuFrameBegan,
+                        "upload_preparation_ms": (preparationEnd - frameEnd) * 1000, "upload_preparation_cpu_ms": cpuPreparation - cpuFrame,
+                        "upload_draw_readback_ms": (gpuEnd - preparationEnd) * 1000, "upload_draw_readback_cpu_ms": cpuGPU - cpuPreparation,
+                        "ready_tiles_to_readback_ms": (gpuEnd - began) * 1000,
+                        "uploaded_bytes": uploaded, "color_patches": update.colors.count, "index_patches": update.indices.count,
+                        "texture_allocations": renderer.textureAllocations,
+                        "memory_before": memoryBefore, "memory_after_assembly": memoryAssembly, "memory_after_readback": memoryGPU,
+                        "fresh_full_assembly_ms": (fullEnd - fullBegan) * 1000, "fresh_full_assembly_cpu_ms": cpuFullEnd - cpuFullBegan,
+                        "fresh_full_upload_draw_readback_ms": (fullGPUEnd - fullGPUStart) * 1000,
+                    ])
+                    parts = changed
+                    seed = product
+                }
+            }
+        }
+        let report: [String: Any] = [
+            "scope": "1024x1024 Surface from 4096 ready 16x16 tiles; 8 color-only updates for each dirty fraction; one process, offscreen 640x640 readback",
+            "limitations": [
+                "No source I/O, Minecraft ray tracing, physical present, energy or process-isolated A/B comparison",
+                "Memory values are stage snapshots; peak_rss_bytes is the process lifetime high-water mark, not the operation peak",
+                "Fresh full GPU reference allocates resources and is a correctness reference, not a like-for-like upload latency baseline",
+            ],
+            "samples": samples,
+        ]
+        let directory = URL(fileURLWithPath: ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE_OUTPUT"] ?? "/tmp/structura-map-large-updates")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
+            .write(to: directory.appendingPathComponent("map-large-updates.json"))
     }
 
     func testR32ChunkUpdatePreparationAndGPUReadbackMeasurement() throws {

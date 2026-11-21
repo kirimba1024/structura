@@ -512,7 +512,7 @@
 | 0512 | [Конфликтующие источники правки отклоняются до I/O](0512-conflicting-edit-sources-before-io.md) | исправлено; целевые Debug/Release прошли по 38 проверок. |
 | 0513 | [Именованные этапы выделения и направляющих](0513-selection-and-guide-encoding-stages.md) | перенос принят; Debug — 5/5, Release — 8/8, все 24 кадра побайтно одинаковы. |
 | 0514 | [Сборкой тайлов карты владеет MapsCore](0514-map-tile-assembly-owner.md) | перенос выполнен; Debug/Release — по 56 успешных проверок из 58, |
-| 0515 | [Цена частичного обновления карты: ограниченный замер](0515-bounded-map-tile-update-cost.md) | существующий Release-замер прошёл 1/1; производственный код не изменён. |
+| 0515 | [Цена обновления карты и объединение соседних областей](0515-bounded-map-tile-update-cost.md) | принято; 22 функциональные Debug/ASan-проверки и два ограниченных Release-прогона. |
 | 0516 | [Градиент карты вычисляется только для Slope и Relief](0516-map-colors-only-compute-needed-gradient.md) | исправление принято; Debug — 10/10, Release — 11/11 и отдельный замер 1/1. |
 | 0517 | [Ручной Paint nether wart требует известную soul sand](0517-nether-wart-needs-known-soul-sand.md) | принято; Debug/Release и native-регрессия пройдены. |
 | 0518 | [Один источник патчей сущностей в RegionEdit](0518-one-scope-for-entity-patches.md) | принято; Debug/Release прошли по 30 проверок без пропусков. |
