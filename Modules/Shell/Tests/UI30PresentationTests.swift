@@ -132,11 +132,7 @@ import simd
             host.rootView = AnyView(
                 ResourceReferencePreview(entry: entries[index], materials: materials, preview: preview, kind: cases[index].1)
                     .id(index).environment(\.actionIconImages, art).hoverHints())
-            for _ in 0..<100 {
-                host.layoutSubtreeIfNeeded()
-                if ready(index) { break }
-                try await Task.sleep(for: .milliseconds(50))
-            }
+            await waitForLayout(host, when: { ready(index) })
             guard ready(index) else {
                 return XCTFail("Wiki preview did not finish: " + cases[index].0)
             }
@@ -155,12 +151,7 @@ import simd
             }
         }.padding(8).foregroundStyle(Appearance.ink).background(Appearance.paper).environment(\.actionIconImages, art).hoverHints()
         host.rootView = AnyView(root.frame(width: 560, height: 568))
-        host.layoutSubtreeIfNeeded()
-        for _ in 0..<100 {
-            host.layoutSubtreeIfNeeded()
-            if cases.indices.allSatisfy(ready) { break }
-            try await Task.sleep(for: .milliseconds(50))
-        }
+        await waitForLayout(host, when: { cases.indices.allSatisfy(ready) })
         for (index, preview) in previews.enumerated() {
             let name = cases[index].0
             XCTAssertFalse(preview.running, name)
@@ -198,8 +189,7 @@ import simd
                 XCTAssertLessThanOrEqual(preview.frames.count, 1, name)
             }
         }
-        try await Task.sleep(for: .milliseconds(100))
-        host.layoutSubtreeIfNeeded()
+        await waitForLayout(host)
         try save(host, name: "resource-models-and-type-symbols")
     }
 
@@ -238,13 +228,12 @@ import simd
             let window = NSWindow(contentRect: host.bounds, styleMask: [.titled], backing: .buffered, defer: false)
             window.isReleasedWhenClosed = false
             window.contentView = host
-            try await Task.sleep(for: .milliseconds(180))
-            host.layoutSubtreeIfNeeded()
+            await waitForLayout(host)
             let height = host.fittingSize.height
             XCTAssertGreaterThan(height, 28, name)
             XCTAssertLessThanOrEqual(height, maximum, name)
             window.setContentSize(CGSize(width: width, height: height))
-            host.layoutSubtreeIfNeeded()
+            await waitForLayout(host)
             try save(host, name: name)
             window.contentView = nil
             window.close()

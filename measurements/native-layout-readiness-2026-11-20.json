@@ -505,5 +505,192 @@
       "ASan/Release not repeated for test-only edits; paused 0572 and broad layout tests not resumed.",
       "Remaining ST3 loads and broader UX11 are not closed."
     ]
+  },
+  "presentation_followup": {
+    "date": "2026-11-21",
+    "base_commit": "6d5f1e6641cd94b07f6c35c60c45254147556a32",
+    "objective": "CLEAN03/ST3: Desktop appearance, Wiki preview and map/status tests use current state and shared native layout readiness.",
+    "status": "verified_three_methods_dense_inspector_deferred",
+    "source_sha256": "4946acad2d00be1ac23cb979d87efae281068899f0244ff2cb5ea5d4d31f93e8",
+    "files_sha256": {
+      "Modules/Shell/Tests/UI30PresentationTests.swift": "76653cc40bba05401e156dbb15a505b168981943ded14d79552bf171242829bd",
+      "Modules/Shell/Tests/DesktopAppearanceTests.swift": "6d649509013c831f8d13860bc35b3d4ca6127824b9c3dd885a5e392bdc17e048"
+    },
+    "shared_helper": {
+      "path": "Modules/Shell/Tests/UILayoutWait.swift",
+      "sha256": "c6075af3c2429b46da55b6c2f058c3ad750cf737cda5a7d11bba11ba672e4cd4",
+      "unchanged": true
+    },
+    "verification": {
+      "command": "test DesktopAppearanceTests UI30PresentationTests --configuration Debug",
+      "status": "failed",
+      "pid": 83599,
+      "seconds": 35.48,
+      "source_sha256": "8f601769f41fe20fa33f4a897113fc0b0a13f3431b4e97bb48f5b800a2c72ad8",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261121T193140.651725Z-1f95ca",
+      "head": "6d5f1e6641cd94b07f6c35c60c45254147556a32",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 83607,
+          "seconds": 35.126,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 4,
+            "passedTests": 3,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertLessThanOrEqual failed: (\"140.0\") is greater than (\"72.5\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "UI30PresentationTests/testDenseSavedTargetAndUnknownTypeKeepTheMiniInspectorWithinItsBudget()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UI30PresentationTests/testDenseSavedTargetAndUnknownTypeKeepTheMiniInspectorWithinItsBudget",
+                "testName": "testDenseSavedTargetAndUnknownTypeKeepTheMiniInspectorWithinItsBudget()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261121T193140.651725Z-1f95ca/tests.log",
+          "storage": {
+            "free_bytes": 216635338752,
+            "build_bytes": 12930453504,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log_sha256": "802d3d807e82bea28d53d0c5f9de8a19b2167b534d956838ebaeffaad3b52ff5",
+          "log_bytes": 2441
+        }
+      ],
+      "cases": [
+        {
+          "nodeIdentifier": "DesktopAppearanceTests/testControlsRemainReadableAndBoundedInBothSystemAppearancesAtBothScales()",
+          "result": "Passed",
+          "durationInSeconds": 1.4319689273834229
+        },
+        {
+          "nodeIdentifier": "UI30PresentationTests/testDenseSavedTargetAndUnknownTypeKeepTheMiniInspectorWithinItsBudget()",
+          "result": "Failed",
+          "durationInSeconds": 6.789742946624756,
+          "failures": [
+            {
+              "name": "XCTAssertLessThanOrEqual failed: (\"140.0\") is greater than (\"72.5\")",
+              "nodeType": "Failure Message",
+              "sourceLocation": {
+                "filePath": "<PROJECT>/Modules/Shell/Tests/UI30PresentationTests.swift",
+                "lineNumber": 80
+              }
+            },
+            {
+              "name": "XCTAssertLessThanOrEqual failed: (\"140.0\") is greater than (\"72.5\")",
+              "nodeType": "Failure Message",
+              "sourceLocation": {
+                "filePath": "<PROJECT>/Modules/Shell/Tests/UI30PresentationTests.swift",
+                "lineNumber": 80
+              }
+            },
+            {
+              "name": "XCTAssertLessThanOrEqual failed: (\"140.0\") is greater than (\"72.5\")",
+              "nodeType": "Failure Message",
+              "sourceLocation": {
+                "filePath": "<PROJECT>/Modules/Shell/Tests/UI30PresentationTests.swift",
+                "lineNumber": 80
+              }
+            },
+            {
+              "name": "XCTAssertLessThanOrEqual failed: (\"140.0\") is greater than (\"72.5\")",
+              "nodeType": "Failure Message",
+              "sourceLocation": {
+                "filePath": "<PROJECT>/Modules/Shell/Tests/UI30PresentationTests.swift",
+                "lineNumber": 80
+              }
+            }
+          ]
+        },
+        {
+          "nodeIdentifier": "UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea()",
+          "result": "Passed",
+          "durationInSeconds": 9.69864296913147
+        },
+        {
+          "nodeIdentifier": "UI30PresentationTests/testMapTypeListAndCompletedStatusUseCompactContentWithoutEmptyRows()",
+          "result": "Passed",
+          "durationInSeconds": 0.3674119710922241
+        }
+      ]
+    },
+    "accepted_distinct_debug_methods": 3,
+    "skipped_methods": 0,
+    "accepted_methods": [
+      "DesktopAppearanceTests/testControlsRemainReadableAndBoundedInBothSystemAppearancesAtBothScales",
+      "UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea",
+      "UI30PresentationTests/testMapTypeListAndCompletedStatusUseCompactContentWithoutEmptyRows"
+    ],
+    "accounting": {
+      "passed_methods_unchanged_since_run": true,
+      "deferred_method_restored_to_head": true,
+      "reverse_snapshot_sha256": "8f601769f41fe20fa33f4a897113fc0b0a13f3431b4e97bb48f5b800a2c72ad8",
+      "only_source_difference_after_run": "The failed dense-mini-inspector method was restored byte for byte to HEAD. The three passed methods and all other source files match the observed run.",
+      "repeats": 0,
+      "result_limit": "Three accepted methods from a 3/4 run; not a fully green four-method run."
+    },
+    "static_wait_counts": {
+      "before": {
+        "Modules/Shell/Tests/UI30PresentationTests.swift": 5,
+        "Modules/Shell/Tests/DesktopAppearanceTests.swift": 1
+      },
+      "after": {
+        "Modules/Shell/Tests/UI30PresentationTests.swift": 1,
+        "Modules/Shell/Tests/DesktopAppearanceTests.swift": 0
+      },
+      "removed_sleep_sites": 5,
+      "removed_unconditional_wait_sites": 3,
+      "consolidated_local_polling_loops": 2
+    },
+    "ready_conditions": [
+      "Desktop controls wait for all twelve native hint targets, then another layout after fitting-size resize.",
+      "Wiki previews wait for a finished matching identifier/kind (or the explicit effect-symbol state); grid layout waits for all current previews.",
+      "Prepared map filters and completed loading-status panels wait for native layout before and after resize."
+    ],
+    "coverage": {
+      "desktop": "Light/dark appearance at 1x/2x, twelve bounded 28-point controls, selected-text 4.5:1 contrast and readable pixels.",
+      "wiki": "Twelve resource/kind cases; models versus type symbols, one or 72 frames, uniform frame size, at least 80 percent useful coverage and three-pixel safety margins.",
+      "panels": "Empty/selected map filter and Saved/Terrain-ready panels retain their lower and upper fitting-height assertions.",
+      "unchanged_assertions": true,
+      "visible_windows": false,
+      "offscreen_containers": "Existing NSWindow containers are never ordered or shown; no physical input."
+    },
+    "deferred_dense_inspector": {
+      "method": "UI30PresentationTests/testDenseSavedTargetAndUnknownTypeKeepTheMiniInspectorWithinItsBudget",
+      "observed_height_pt": 140,
+      "test_maximum_pt": 72.5,
+      "source_model_side_pt": 80,
+      "canon_hover_portrait_pt": 52,
+      "source_path": "Modules/Features/Inspection/Composition/TargetMiniInspector.swift",
+      "canon_path": "docs/ui/presentation.md",
+      "status": "open_size_contract_and_post_layout_test_disagreement",
+      "action": "All changes in this method restored to HEAD; 180 ms delay remains. No assertion weakened and no application dimensions changed."
+    },
+    "resources": {
+      "free_kib_before": 211200000,
+      "build_kib_before": 12627120,
+      "runner_jobs": 1,
+      "compiler_jobs": 2,
+      "new_artifacts": false
+    },
+    "foreign_work_preserved": 58,
+    "commit_check": {
+      "command": "./dev check --quick",
+      "invocation": "Existing tracked pre-commit hook; its result is recorded by the shared dev runner."
+    },
+    "limits": [
+      "Test changes only; application, common helper and fixtures unchanged.",
+      "Existing shared five-second bound; static sleep counts do not establish a measured speedup or lack of flakiness.",
+      "No new PNGs, downloads, world A access, visible windows or physical input.",
+      "ASan/Release not repeated for test-only edits. Paused 0572, AN implementation and deferred broad layout tests not resumed.",
+      "Dense mini-inspector size agreement and remaining ST3 loads remain open."
+    ]
   }
 }

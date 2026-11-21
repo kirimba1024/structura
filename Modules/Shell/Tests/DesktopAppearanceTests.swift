@@ -9,12 +9,9 @@ import XCTest
             let host = NSHostingView(rootView: controls.preferredColorScheme(dark ? .dark : .light).hoverHints())
             host.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
             host.frame = CGRect(x: 0, y: 0, width: 320, height: 400)
-            for _ in 0..<6 {
-                host.layoutSubtreeIfNeeded()
-                try await Task.sleep(for: .milliseconds(20))
-            }
+            await waitForLayout(host, when: { self.targets(host).filter { !($0.accessibilityHelp() ?? "").isEmpty }.count == 12 })
             host.frame.size = host.fittingSize
-            host.layoutSubtreeIfNeeded()
+            await waitForLayout(host)
             XCTAssertEqual(host.bounds.width, 320, accuracy: 0.5)
             XCTAssertLessThan(host.bounds.height, 320)
             let controls = targets(host).filter { !($0.accessibilityHelp() ?? "").isEmpty }
