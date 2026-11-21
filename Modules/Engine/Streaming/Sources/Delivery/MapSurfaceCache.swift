@@ -51,6 +51,7 @@ package final class MapSurfaceCache: Sendable {
             return try MapProjectionRaster.build(geometry, columns: columns, materials: materials, check: check)
         }
         var tiles: [ColumnAddress: ProjectedMap] = [:]
+        let dependencies = geometry.rasterDependencies
         for address in geometry.columns {
             try check()
             guard let column = columns[address] else { continue }
@@ -61,7 +62,7 @@ package final class MapSurfaceCache: Sendable {
                 startsAtPlane: geometry.startsAtPlane,
                 source: column.fingerprint,
                 version: view.version(
-                    at: address, sections: geometry.bounds.lower.section...geometry.bounds.upper.section,
+                    at: address, sections: dependencies.lower.section...dependencies.upper.section,
                     entities: false), materials: materials.fingerprint)
             let cached = state.withLock { state -> ProjectedMap? in
                 guard let entry = state.entries[key] else { return nil }

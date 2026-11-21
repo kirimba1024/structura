@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "date": "2026-11-21",
+  "scope": "simp:S4 / A4: tile dependencies match clipped frame dependencies",
+  "base_commit": "671cda0c063c09065d1e6ad2563380f883cba023",
+  "source_sha256_before": "0c269bb0b7b5099974faf653586e0d47d6826065ad188e55400d9ac15b54a675",
+  "source_sha256_final": "8d5404b2fde2dbac00f51c7633bd543758599c1ce5276541ffdd373d4d348023",
+  "source_file_sha256": {
+    "Modules/Engine/Streaming/AGENTS.md": "4deb6d554952b39c0b5f966070a4778b514f88099666025e1f875475d64a7376",
+    "Modules/Engine/Streaming/Sources/Delivery/MapRasterCache.swift": "c47ef52a8260837521c6fa4b0e54a0361fc72211b2f8be0e39c19f1a4c296a79",
+    "Modules/Engine/Streaming/Sources/Delivery/MapSurfaceCache.swift": "c40b6e721f5f9dc8fe501ed58e28e338119e412059bedc0fa14c6b635b27d086",
+    "Modules/Shell/Tests/MapTileDependencyTests.swift": "05e2c5b633e5c5ca0f91bd520a6e61d3313917f26334786833d682818b32f730"
+  },
+  "preserved_foreign_working_files": 58,
+  "change": "MapRasterCache and MapSurfaceCache use section bounds from MapGeometry.rasterDependencies. Replace duplicated full-height / extra-whole-section dependency rules. Preserve raw fingerprints, baseline/quarantine versions, budgets and section granularity.",
+  "old_behavior_evidence": {
+    "path": "Modules/Engine/Streaming/Sources/Delivery/MapRasterCache.swift",
+    "base": "671cda0c063c09065d1e6ad2563380f883cba023",
+    "description": "Key sources selected bounds.lower.section through bounds.upper.section plus one entire section for textured side views; MapSurfaceCache selected the entire geometry height. This follows from the base source, not a timed before/after run."
+  },
+  "scenarios": {
+    "materials": "TestResources.java1211Materials(), installed native Java 1.21.1 resources, no downloads",
+    "clipped_views": {
+      "directions": 6,
+      "modes": [
+        "Slice",
+        "Projection from plane"
+      ],
+      "cases": 12,
+      "states": [
+        "cold",
+        "unread-depth edit",
+        "visible edit",
+        "undo visible edit",
+        "redo visible edit"
+      ],
+      "frames": 60,
+      "unknown_column": true,
+      "negative_coordinates": true,
+      "assertions": [
+        "Unread-depth edit: no needed source columns, same raster product identity, no tile builds and zero GPU upload bytes.",
+        "Visible edit: exactly one new tile build; undo/redo reuse earlier cached tiles.",
+        "Top/bottom MapSurfaceCache additionally matches all 20 state rasters."
+      ]
+    },
+    "upper_fluid": {
+      "directions": 4,
+      "modes": [
+        "Slice",
+        "Projection from plane"
+      ],
+      "viewport_upper_y": [
+        7,
+        15
+      ],
+      "edited_section_y": 1,
+      "cases": 16,
+      "states": [
+        "cold",
+        "water above edit",
+        "undo",
+        "redo"
+      ],
+      "frames": 64,
+      "pixels_per_block": 16,
+      "assertions": [
+        "Upper Y7: edited Y16 section does not contain immediate upper cell Y8; same identity, no tile build and zero GPU upload.",
+        "Upper Y15: edited Y16 cell covers water and changes texture/GPU image; exactly one tile rebuild; undo/redo restore results."
+      ]
+    },
+    "independent_references": "Each of 124 frames compares all pixels, depths, known, terrainHeights and unknownDepths to a full MapProjectionRaster build; exact pick at every pixel center; incremental GPU readback compared with a fresh renderer/full upload.",
+    "regression_classes": [
+      "MapProjectionDependencyTests",
+      "MapSurfaceMaterialTests",
+      "MapReuseTests",
+      "MapPlaneRegressionTests",
+      "MapSlidingProjectionTests"
+    ],
+    "source_world": "New scenarios use in-memory columns only. World A never opened by new tests. Existing fixtures are temporary and cleaned by their tests."
+  },
+  "verification": {
+    "asan": {
+      "command": "test --asan MapProjectionDependencyTests MapSurfaceMaterialTests MapReuseTests MapPlaneRegressionTests MapSlidingProjectionTests MapTileDependencyTests",
+      "directory": "<PROJECT>/build/dev/runs/20261121T160348.723262Z-418469",
+      "pid": 67951,
+      "started_utc": "20261121T160348.723262Z",
+      "status": "passed",
+      "seconds": 61.77,
+      "head": "671cda0c063c09065d1e6ad2563380f883cba023",
+      "source_sha256": "8d5404b2fde2dbac00f51c7633bd543758599c1ce5276541ffdd373d4d348023",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261121T160348.723262Z-418469/package-tests.log",
+          "storage": {
+            "free_bytes": 214359355392,
+            "build_bytes": 12961259520,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 67959,
+          "seconds": 12.261,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log_sha256": "f0c248da7fcddf6acb2ec4a465fd66947adfe68bc3f64a2c573db599e6d55f86",
+          "log_bytes": 11764
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261121T160348.723262Z-418469/tests.log",
+          "storage": {
+            "free_bytes": 214360571904,
+            "build_bytes": 12961374208,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 68147,
+          "seconds": 48.956,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 16,
+            "passedTests": 16,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261121T160348.723262Z-418469/debug-asan.xcresult",
+          "log_sha256": "7f43584b9dddbb713224fa2034d13b16d8b7c7b130af30c45e06e7b4c095d008",
+          "log_bytes": 2316
+        }
+      ]
+    },
+    "passed": 21,
+    "skipped": 0,
+    "failed": 0,
+    "review": "Range owner remains MapGeometry. Existing per-section versions and unknown coverage are retained; no per-cell hashes, budget change, new cache or public operation."
+  },
+  "limits": [
+    "Functional coverage, no latency/energy/memory-pressure or full S4/R7 acceptance claim.",
+    "Raw source fingerprint changes still invalidate their column; edits within a tracked section may rebuild a tile even when the changed cell is not read.",
+    "Cave/Auto/Cutaway/Isometric dependencies and other outside-viewport cases retain existing behavior.",
+    "No physical window, pointer interaction or physical present measured.",
+    "Snapshot includes preserved foreign working-tree sources; own changed source hashes are pinned separately."
+  ]
+}

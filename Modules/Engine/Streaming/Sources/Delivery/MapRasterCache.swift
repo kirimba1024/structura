@@ -99,10 +99,11 @@ package final class MapRasterCache: Sendable {
                 let bounds = BlockSelection(BlockPosition(x: low.x, y: low.y, z: low.z), BlockPosition(x: high.x, y: high.y, z: high.z))
                 let part = MapGeometry(
                     bounds: bounds, projection: geometry.projection, mode: geometry.mode, plane: geometry.plane, startsAtPlane: geometry.startsAtPlane)
+                let dependencies = part.rasterDependencies
                 let sources = part.columns.sorted().map {
-                    let topSection = bounds.upper.section + (textured && part.projection.depthAxis != 1 ? 1 : 0)
-                    return Source(
-                        address: $0, fingerprint: fingerprints[$0], version: view.version(at: $0, sections: bounds.lower.section...topSection, entities: false))
+                    Source(
+                        address: $0, fingerprint: fingerprints[$0],
+                        version: view.version(at: $0, sections: dependencies.lower.section...dependencies.upper.section, entities: false))
                 }
                 return (
                     part,

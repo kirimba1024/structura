@@ -1,7 +1,7 @@
 # Streaming
 
 Спрос, доставка, reuse, receipts и ограниченные производные кэши. Sources/Delivery содержит доставку, Sources/Cache — хранение результатов. Не владеет точными правками и GPU.
-MapRasterCache и MapHistoryCache хранят и инвалидируют тайлы; чистой сборкой MapRasterProduct владеет MapsCore.MapRasterAssembly.
+MapRasterCache и MapHistoryCache хранят и инвалидируют тайлы; сборкой MapRasterProduct владеет MapsCore.MapRasterAssembly. MapRasterCache и MapSurfaceCache берут секции версий из MapGeometry.rasterDependencies, как ключ кадра; верхний сосед жидкости — одна клетка, гранулярность версий секционная.
 Предыдущая сборка учитывается в прежнем бюджете своего кэша и уступает место тайлам; отдельного бюджета удержания нет.
 Отказ подготовки Surface, включая колонку без Anvil-источника, идёт в MapIssue с проверкой поколения конфигурации/ревизии. История и callback отказа сохраняют владельца при A→B→A; отказ не записывает готовый тайл.
 Отказ чтения не означает отсутствие колонки. NBT/распаковка удаляет receipt совпавшего digest ([0654](../../../docs/decisions/0654-retry-malformed-chunk-reads.md)); notGenerated и отмена отдельны.
