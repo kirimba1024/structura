@@ -51,7 +51,7 @@ extension BlockClipboard {
         -> Set<BlockAxis>
     {
         try check()
-        try validate()
+        try validate(check: check)
         var supported: Set<BlockAxis> = []
         for axis in BlockAxis.allCases {
             let transform = BlockTransform(axis: axis, mirror: false, allowLoss: allowLoss)
@@ -87,7 +87,7 @@ extension BlockClipboard {
     {
         try check()
         if transform.orientation == .identity { return self }
-        try validate()
+        try validate(check: check)
         let v = transform.vector(size)
         let dimensions = SIMD3(abs(v.x), abs(v.y), abs(v.z))
         var mapped: [BlockState] = []
@@ -103,17 +103,24 @@ extension BlockClipboard {
             paletteMap.append(lookup[next]!)
         }
         var output = [UInt32](repeating: Self.omitted, count: indices.count)
-        for (i, index) in indices.enumerated() where index != Self.omitted {
+        for (i, index) in indices.enumerated() {
             if i % 4096 == 0 { try check() }
+            guard index != Self.omitted else { continue }
             let p = BlockPosition(x: i % size.x, y: i / (size.x * size.z), z: i / size.x % size.z)
             let target = transform.point(p, size: size)
             output[target.x + target.z * dimensions.x + target.y * dimensions.x * dimensions.z] = paletteMap[Int(index)]
         }
-        let transformed = try objects.map { try transform.blockEntity($0, size: size, dataVersion: dataVersion) }
-        let nodes = try entities?.map { try transform.entity($0, size: size, dataVersion: dataVersion, scope: anchorScope) }
+        let transformed = try objects.map {
+            try check()
+            return try transform.blockEntity($0, size: size, dataVersion: dataVersion)
+        }
+        let nodes = try entities?.map {
+            try check()
+            return try transform.entity($0, size: size, dataVersion: dataVersion, scope: anchorScope)
+        }
         let result = Self(
             dataVersion: dataVersion, size: dimensions, palette: mapped, indices: output, objects: transformed, entities: nodes, entityScope: anchorScope)
-        try result.validate()
+        try result.validate(check: check)
         return result
     }
 }

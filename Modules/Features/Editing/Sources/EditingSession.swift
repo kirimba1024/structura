@@ -1097,12 +1097,13 @@ package enum CopyIntent { case copy, move, duplicate }
         placement.freezePlacement()
         let count = mirror ? 1 : (quarters % 4 + 4) % 4
         prepareAction(mirror ? "Mirror" : "Rotate") { _, _ in
-            try await files.run {
+            try await files.runCancellable { check in
                 var result = original
                 var anchor = originalAnchor
                 for _ in 0..<count {
+                    try check()
                     anchor = transform.point(anchor, size: result.clipboard.size)
-                    result = try result.transformed(transform, allowed: allowed)
+                    result = try result.transformed(transform, allowed: allowed, check: check)
                 }
                 return (result, anchor)
             }

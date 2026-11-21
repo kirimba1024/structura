@@ -41,14 +41,16 @@ package struct PlacementPlan: Sendable {
         return origin.vector + offset
     }
 
-    package func transformed(_ transform: BlockTransform, allowed: [String: [String: Set<String>]] = [:]) throws -> Self {
+    package func transformed(_ transform: BlockTransform, allowed: [String: [String: Set<String>]] = [:], check: @Sendable () throws -> Void = {}) throws
+        -> Self
+    {
         var result = self
-        result.clipboard = try clipboard.transformed(transform, allowed: allowed)
+        result.clipboard = try clipboard.transformed(transform, allowed: allowed, check: check)
         if let tail {
             let first = transform.point(BlockPosition.zero + tail.offset, size: clipboard.size)
             let last = transform.point(BlockPosition.zero + (tail.offset &+ tail.clipboard.size &- SIMD3(repeating: 1)), size: clipboard.size)
             let offset = SIMD3(min(first.x, last.x), min(first.y, last.y), min(first.z, last.z))
-            result.tail = Tail(clipboard: try tail.clipboard.transformed(transform, allowed: allowed), offset: offset)
+            result.tail = Tail(clipboard: try tail.clipboard.transformed(transform, allowed: allowed, check: check), offset: offset)
         }
         return result
     }

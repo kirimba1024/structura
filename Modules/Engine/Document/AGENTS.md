@@ -16,6 +16,7 @@ SelectionRequest.dependencyBounds включает контейнер пасса
 readEntities использует общий EntityCapture без массива блоков; группа читает только свои контейнеры и сохраняет UUID/владельца в EntityGroupEdit. NBTProperties.sharedEntityFlags пересекает поддержанные действия и сохраняет типы/чужие поля; список и замена сохраняют shape/cells/thickness. PlacementPlan передаёт выбранный Move тому же EntityTransformPlan. Неизменный смысл счётчика истории готовится один раз в DocumentCommand.
 EntityTransformPlan запрашивает рост проверяемым уточнением; DocumentContext разрешает его только обычной структуре, мир сохраняет высоту и доступность. Группа использует те же правки, удаление не расширяет объём; extent и сущности принимаются одной историей.
 PlacementPlan передаёт исходные shape/cells/thickness в очистку через RegionEdit.selecting; захват и удаление используют одну область, включая пустое пересечение ([0650](../../../docs/decisions/0650-selection-shape-survives-source-removal.md)).
+PlacementPlan.transformed передаёт одну отмену основному clipboard и tail; результат остаётся значением до принятия владельцем сессии ([0652](../../../docs/decisions/0652-cancellable-placement-transforms.md)).
 NBTProperty сообщает единицы и числовые ограничения по исходному NBT-типу и своим minimum/maximum; подсказка сохраняет исключённую верхнюю границу. Чтение этой метаинформации не изменяет значение или тип.
 
 Вход: WorldDocument, DocumentView, EditProposal; DocumentBacking/PreparedDocumentSave — порты.

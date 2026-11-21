@@ -7,7 +7,7 @@ Sources не зависят от Rendering или Metal. PreviewPresentation х�
 History хранит принятые данные и связанное выделение; UI/Preview шагов не создают. Выполняется через EditingOperations с kind history: общие busy, отмена и ожидание принятой записи; Save не ставится в очередь за Undo.
 SelectionAfterEdit задаёт одно намерение выделения после принятой правки; refreshStatus и запись выбора в историю сохраняют прежний порядок. Extend layer хранит собственное направление в EditingBrushModel; prepareExtrusion подбирает его по толщине. Результат идёт через PlacementPlan и существующую привязку выделения к одной команде Undo.
 EditingPreferences принадлежит Editing; общий applyMode передаётся явно, остальные модели и History создаются для документа. brushWidth — видимая ширина Paint/Erase/Terrain, brushRadius — внутренняя геометрия; второго смысла размера нет. PointerTool имеет внутренний setter; restorePointerTool сохраняет Preview и Terrain, отменяет старые pick/hover и отклоняет retirement. Sources не зависят от GUI; гизмо — в Composition.
-Числовые операции — в Engine; связывание DocumentSession — в Composition.
+Числовые операции — в Engine; связывание DocumentSession — в Composition. Rotate/Mirror для Preview и Stamp передают отмену WorkPool в PlacementPlan.transformed ([0652](../../../docs/decisions/0652-cancellable-placement-transforms.md)).
 Путь первого Save выбирает Shell; Editing получает URL и проверяет источник перед записью.
 Import/Export получают явный URL или EditingFileRequest через chooseFile; нативных диалогов здесь нет.
 Поздний выбор сверяется с clipboard/выделением; принятая запись завершается после retirement.

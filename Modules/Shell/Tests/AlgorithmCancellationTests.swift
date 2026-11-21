@@ -1,5 +1,6 @@
 import Assets
 import Concurrency
+import Document
 import Meshing
 import Synchronization
 import Voxel
@@ -94,6 +95,50 @@ final class AlgorithmCancellationTests: XCTestCase {
         await fulfillment(of: [stopped], timeout: 3)
         let next = try await pool.run { 42 }
         XCTAssertEqual(next, 42)
+    }
+
+    func testCancellingPlacementTransformReleasesTheWorkerForTheNextRequest() async throws {
+        let pool = WorkPool(name: "Transform cancellation", count: 1)
+        let clipboard = source()
+        let validation = Mutex(0)
+        try clipboard.validate { validation.withLock { $0 += 1 } }
+        let stopAt = validation.withLock { $0 } + clipboard.palette.count + 4
+        let original = PlacementPlan(clipboard: clipboard, origin: .zero)
+        let started = expectation(description: "Transform entered cell scan")
+        let stopped = expectation(description: "Transform worker released")
+        let gate = DispatchSemaphore(value: 0)
+        let calls = Mutex(0)
+        defer { gate.signal() }
+        let task = Task {
+            try await pool.runCancellable { check in
+                defer { stopped.fulfill() }
+                return try original.transformed(
+                    BlockTransform(axis: .y, mirror: false),
+                    check: {
+                        if calls.withLock({
+                            $0 += 1
+                            return $0 == stopAt
+                        }) {
+                            started.fulfill()
+                            gate.wait()
+                        }
+                        try check()
+                    })
+            }
+        }
+        await fulfillment(of: [started], timeout: 3)
+        task.cancel()
+        gate.signal()
+        do {
+            _ = try await task.value
+            XCTFail("Cancelled transform returned a result")
+        } catch is CancellationError {}
+        await fulfillment(of: [stopped], timeout: 3)
+        let next = try await pool.run { 42 }
+        XCTAssertEqual(next, 42)
+        XCTAssertEqual(calls.withLock { $0 }, stopAt)
+        XCTAssertEqual(original.clipboard.indices, clipboard.indices)
+        XCTAssertEqual(original.clipboard.objects, clipboard.objects)
     }
 
     func testCancellingPreviewMaskReleasesTheWorkerForTheNextPreparation() async throws {

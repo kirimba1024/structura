@@ -1,0 +1,135 @@
+{
+  "status": "accepted for cooperative cancellation during placement clipboard transforms; general R7/S4 remains open",
+  "baseline_commit": "cf9b1ea54fe2ad51a34adaaa68d47929a6265e1d",
+  "problem": "PlacementPlan dropped WorkPool cancellation for the main clipboard and tail. Stamp/entity-only transforms did not pass cancellation into the operation. Sparse transform scans skipped checkpoints when the checkpoint cell was omitted; payload validation also scanned indices without cancellation.",
+  "fix": "Forward the existing WorkPool check through both editor routes and PlacementPlan. Check every scanned 4096-cell window, before each block entity/entity root, and throughout the shared clipboard palette/index/block-entity validator.",
+  "files_sha256": {
+    "Modules/Engine/Document/AGENTS.md": "919d1d7456fdc2b0de4b78d16c7228353012b1d75a82247f7f69d37a12556da9",
+    "Modules/Engine/Document/Sources/PlacementPlan.swift": "f1007c4edb8e845b2e080e8d6e758173cff7c69110cbc4a3af2cbfcf658a7066",
+    "Modules/Engine/Document/Tests/PlacementTransformCancellationTests.swift": "376f5cb4cd13758d126d26075559182284eae42f5d2b26a8e2e45926548f4a78",
+    "Modules/Engine/Voxel/AGENTS.md": "4d1b88e2236333386fe756d6ab31a4fcbf239d293bc36f0d37b03d75a866e6a9",
+    "Modules/Engine/Voxel/Sources/BlockTransform.swift": "7ac85cde03b1f07d21496b0db544ad881bf19c5dff0b8fbd958f9088d7cde658",
+    "Modules/Engine/WorldModel/AGENTS.md": "0bce621d6b6df84973e599689115430dab0dcb388992cdbb5fc40069b0441400",
+    "Modules/Engine/WorldModel/Sources/BlockClipboard.swift": "b516b5ed817e5e5abd40bd191f24fa3c82d25497eb0da715ccb786288877ede1",
+    "Modules/Features/Editing/AGENTS.md": "0833522fad305f4c6d2b44c1f809f7d22d92727a040ed4a02c78e03e6b4055ac",
+    "Modules/Features/Editing/Sources/BlockTransformSession.swift": "014a9712052acda5f444ada5b36541716a782635a3ed77d5aa7cc130fd885981",
+    "Modules/Shell/Tests/AlgorithmCancellationTests.swift": "8305a5c40d5804c73041d6a26f64fd8da2419175a6b2a2ad4cc409d832e66163",
+    "docs/decisions/0652-cancellable-placement-transforms.md": "d5f1a21e3783d00b2f8c379481ebd60e34ebef84157ca5c268ed0b742940f3e2"
+  },
+  "shared_staged_file_sha256": {
+    "Modules/Features/Editing/Sources/EditingSession.swift": "70d822185fad51b56e9b9c1b695982b0b878fff6702064963e7aeb2e7c3a8481",
+    "docs/product/editing.md": "daca491da66530a782a85a1eb33eaabc214891116b01c60ea3b7c69ed99fab63",
+    "docs/plan.md": "b0e64502b85140db95a54b76e3d19ef44a3b62cf90330380bc0fda1b497264b4",
+    "docs/decisions/README.md": "efcc1c553bf5fe07f76160778b36dccd4b286ddcbfdbfcc0d953d53f9f75f80f"
+  },
+  "owned_production_diff_sha256": "4f6fff8781564b4030d7e04c9a807ce50271fa4e1e352f6f3c129a3d67fc694e",
+  "verification": {
+    "command": "./dev test --asan PlacementTransformCancellationTests ClipboardPreflightTests GridTransformTests BlockStateTransformTests AlgorithmCancellationTests EditingCancellationTests MirrorPlacementTests TransformPreviewTests",
+    "run": "build/dev/runs/20261121T001342.933008Z-6a6988/run.json",
+    "pid": 88886,
+    "seconds": 188.429,
+    "source_sha256": "ed80028edc3bdc78df52306acaa9a6791bd835ebd444b8c80ce65dff1dba3366",
+    "steps": [
+      {
+        "name": "package-tests",
+        "status": "passed",
+        "pid": 88896,
+        "seconds": 90.845,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 11,
+          "passedTests": 11,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "status": "passed",
+        "pid": 89832,
+        "seconds": 97.234,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 19,
+          "passedTests": 19,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "accepted_unique_tests": 30,
+    "skipped_tests": 0,
+    "after_tests_source_changes": [
+      "Modules/Engine/WorldModel/AGENTS.md",
+      "Modules/Engine/Voxel/AGENTS.md",
+      "Modules/Engine/Document/AGENTS.md",
+      "Modules/Features/Editing/AGENTS.md"
+    ],
+    "compiled_sources_unchanged_after_tests": true,
+    "quick": "Repository pre-commit hook runs ./dev check --quick before accepting the commit."
+  },
+  "coverage": {
+    "new_test_methods": [
+      "PlacementTransformCancellationTests/testDenseSparseAndEmptyCopiesCanStopDuringTheCellTransform",
+      "PlacementTransformCancellationTests/testPlanForwardsCancellationToItsTailAndKeepsTypedPayloads",
+      "AlgorithmCancellationTests/testCancellingPlacementTransformReleasesTheWorkerForTheNextRequest"
+    ],
+    "scenarios": [
+      "32 x 32 x 32 dense, sparse with no populated checkpoint cells, and all-omitted clipboards",
+      "Cancellation during the cell transform after input validation and palette mapping; equal scan checkpoint coverage for all three shapes",
+      "Main clipboard and tail cancellation, final validation and identity transform cancellation",
+      "Typed long and empty-list payloads survive successful transformation; cancelled preparation leaves original blocks/entities/tail/origin unchanged",
+      "One-worker WorkPool held in the cell scan, cancelled and released, then accepts a new request without returning a cancelled transform"
+    ],
+    "related": [
+      "ClipboardPreflightTests: malformed payload refusal before reads, typed data and Undo/Redo",
+      "GridTransformTests and BlockStateTransformTests: transform semantics",
+      "EditingCancellationTests, MirrorPlacementTests and TransformPreviewTests: cancellation, stale result rejection, pose/ready stamp, Apply and history"
+    ],
+    "scope": "Headless only. Deterministic cooperative cancellation, no timing or live input-to-present claim. Individual NBT-tree operations, palette Set construction and array allocation are not preempted internally."
+  },
+  "resources": {
+    "pre_test_free_bytes": 231833600000,
+    "pre_test_build_bytes": 12807663616,
+    "post_test_build_bytes": 12831006720,
+    "cache": [
+      "build/dev/derived/swift-debug-asan",
+      "build/dev/derived/debug-asan"
+    ],
+    "new_cache_worker_download_or_source_copy": false,
+    "successful_xcresult_retained": false,
+    "fixture": "Small in-memory clipboard values and existing temporary synthetic world fixtures; no writes to user worlds or World A."
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/corner-presentation-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "shared_files_verified_after_removing_only_0652_changes": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "08c8861827a13c3f8f22340c1c193821a6de1e90812d19c024ee7ed215c8fcc5",
+      "docs/decisions/README.md": "81347e5ca32e44b554a0570233bd9febe175eff49229125c75c47d5fe7389edc",
+      "docs/plan.md": "7fc7495da74905f420d033e6b54bb74d107b67e59623d6ab37c45a6c54020e1a",
+      "docs/product/editing.md": "91761d9935e0bc4a49c731a97c083624a0c1280a3b73dc76b245841afc28e197",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4dae9b4eaa026e36664db5cc1bb7c94873240c34f250259020aeada69d77f70f",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "96f5b8f5eaa04513b57751b3ae3e9c71e8fe625139d04f03caea2ab08fbfdb29",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true
+  },
+  "remaining": [
+    "General R7/S4 working-set pressure, energy and live input-to-present measurements remain open.",
+    "Visible tooltip, native dialog/focus and other live-window acceptance remains unverified under the no-windows instruction.",
+    "Parked animation work and user-deferred broad layout checks were not resumed."
+  ]
+}

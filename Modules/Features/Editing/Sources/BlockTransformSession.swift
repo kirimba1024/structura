@@ -245,7 +245,8 @@ import WorldModel
                     var plan = cached ?? original
                     if cached == nil, request.transform.orientation != .identity {
                         plan = try plan.transformed(
-                            BlockTransform(orientation: request.transform.orientation, allowLoss: !request.transform.orientation.reflected), allowed: allowed)
+                            BlockTransform(orientation: request.transform.orientation, allowLoss: !request.transform.orientation.reflected), allowed: allowed,
+                            check: check)
                     }
                     plan.origin = request.transform.origin(of: reference)
                     if original.source != nil {

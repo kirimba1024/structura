@@ -49,19 +49,34 @@ package struct BlockClipboard: Codable, Sendable {
         return index == Self.omitted ? nil : palette[Int(index)]
     }
 
-    package func validate() throws {
+    package func validate(check: @Sendable () throws -> Void = {}) throws {
+        try check()
         try WorldEntity.validateRoots(entities ?? [], dataVersion: dataVersion)
         guard dataVersion > 0, dataVersion <= Int32.max, size.x > 0, size.y > 0, size.z > 0, size.x <= 4_194_304, size.y <= 4096, size.z <= 4_194_304,
             size.x <= Self.cellLimit / size.z / size.y, indices.count == size.x * size.y * size.z,
-            !palette.isEmpty, !palette.contains(.omitted), palette.count <= 65536, Set(palette).count == palette.count,
-            indices.allSatisfy({ $0 == Self.omitted || Int($0) < palette.count }),
-            Set(objects.map(\.position)).count == objects.count, objects.count <= Self.objectLimit,
-            objects.allSatisfy({ o in
+            !palette.isEmpty, palette.count <= 65536,
+            try palette.allSatisfy({ state in
+                try check()
+                return state != .omitted
+            }), Set(palette).count == palette.count,
+            try indices.enumerated().allSatisfy({ i, index in
+                if i % 4096 == 0 { try check() }
+                return index == Self.omitted || Int(index) < palette.count
+            }), objects.count <= Self.objectLimit,
+            Set(
+                try objects.map { object in
+                    try check()
+                    return object.position
+                }
+            ).count == objects.count,
+            try objects.allSatisfy({ o in
+                try check()
                 let p = o.position
                 guard case .compound = o.data, let id = o.data["id"]?.text, !id.isEmpty else { return false }
                 return p.x >= 0 && p.x < size.x && p.y >= 0 && p.y < size.y && p.z >= 0 && p.z < size.z
             })
         else { throw WorldError.invalid("Invalid or oversized block clipboard") }
+        try check()
     }
     package init(
         dataVersion: Int, size: SIMD3<Int>, palette: [BlockState], indices: [UInt32], objects: [BlockEntity], entities: [NBT]? = nil,
