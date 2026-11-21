@@ -1,4 +1,5 @@
 import io
+import struct
 import unittest
 from unittest import mock
 
@@ -40,6 +41,41 @@ class GrowthClientTests(unittest.TestCase):
             client.run()
         self.assertFalse(client.play)
         self.assertIn("disconnected during login", client.error)
+
+    def test_item_use_matches_the_native_767_codec_and_waits_for_its_sequence_acknowledgement(self):
+        payload = bytes.fromhex("38000000004000001040013f0000003f8000003f0000000001")
+        for compressed in (False, True):
+            with self.subTest(compressed=compressed):
+                client = GrowthClient(mock.Mock())
+                client.play = True
+                client.compressed = compressed
+                client.connection = mock.Mock()
+                client.connection.sendall.side_effect = lambda _: client.handle_play(0x05, b"\x01")
+                result = client.use_on((1, 64, 1))
+                expected = bytes([len(payload) + int(compressed)]) + (b"\0" if compressed else b"") + payload
+                client.connection.sendall.assert_called_once_with(expected)
+                self.assertEqual(result, {"sent": 1, "sequence": 1, "acknowledged": 1})
+
+    def test_play_teleports_and_keepalives_receive_the_native_protocol_acknowledgements(self):
+        client = GrowthClient(mock.Mock())
+        client.connection = mock.Mock()
+        client.handle_play(0x40, bytes(33) + b"\xac\x02")
+        self.assertEqual(client.teleports, 1)
+        client.wait_teleport(0)
+        client.connection.sendall.assert_called_with(b"\x03\x00\xac\x02")
+        token = struct.pack(">q", 9007199254740993)
+        client.handle_play(0x26, token)
+        client.connection.sendall.assert_called_with(b"\x09\x18" + token)
+
+    def test_an_unexpected_action_acknowledgement_or_closed_player_cannot_look_ready(self):
+        client = GrowthClient(mock.Mock())
+        with self.assertRaisesRegex(ValueError, "unexpected block-action sequence"):
+            client.handle_play(0x05, b"\x01")
+        client.closed = True
+        with self.assertRaisesRegex(ValueError, "did not acknowledge"):
+            client.wait_teleport(0)
+        with self.assertRaisesRegex(ValueError, "connected player"):
+            client.use_on((1, 64, 1))
 
 
 if __name__ == "__main__":

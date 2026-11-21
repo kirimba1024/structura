@@ -1,3 +1,4 @@
+import io
 import re
 import socket
 import struct
@@ -34,6 +35,13 @@ class GrowthClient:
         self.stopped = threading.Event()
         self.error = None
         self.play = False
+        self.compressed = False
+        self.write_lock = threading.Lock()
+        self.changed = threading.Condition()
+        self.closed = False
+        self.teleports = 0
+        self.sequence = 0
+        self.acknowledged = 0
         self.thread = threading.Thread(target=self.run, name="Vanilla growth client", daemon=True)
 
     def start(self):
@@ -47,6 +55,54 @@ class GrowthClient:
                 raise EOFError("The local Minecraft connection closed")
             data.extend(value)
         return bytes(data)
+
+    def send(self, kind, payload=b""):
+        packet = varint(kind) + payload
+        if self.compressed:
+            packet = b"\0" + packet
+        with self.write_lock:
+            self.connection.sendall(varint(len(packet)) + packet)
+
+    def wait_for(self, predicate):
+        with self.changed:
+            ready = self.changed.wait_for(lambda: predicate() or self.closed or self.error, timeout=5)
+            if not ready or not predicate():
+                raise ValueError(self.error or "The local player did not acknowledge its action within five seconds")
+
+    def wait_teleport(self, previous):
+        self.wait_for(lambda: self.teleports > previous)
+
+    def use_on(self, point, count=1):
+        if not self.play or self.closed or not 1 <= count <= 64:
+            raise ValueError("Item use requires a connected player and a bounded action count")
+        x, y, z = point
+        position = ((x & 0x3ffffff) << 38) | ((z & 0x3ffffff) << 12) | (y & 0xfff)
+        hit = b"\0" + struct.pack(">Q", position) + varint(1) + struct.pack(">fff?", 0.5, 1.0, 0.5, False)
+        first = self.sequence + 1
+        self.sequence += count
+        for sequence in range(first, self.sequence + 1):
+            self.send(0x38, hit + varint(sequence))
+        self.wait_for(lambda: self.acknowledged >= self.sequence)
+        return {"sent": count, "sequence": self.sequence, "acknowledged": self.acknowledged}
+
+    def handle_play(self, kind, payload):
+        if kind == 0x40:
+            teleport = read_varint(io.BytesIO(payload[33:]).read)
+            self.send(0, varint(teleport))
+            with self.changed:
+                self.teleports += 1
+                self.changed.notify_all()
+        elif kind == 0x26:
+            self.send(0x18, payload)
+        elif kind == 0x05:
+            sequence = read_varint(io.BytesIO(payload).read)
+            if not self.acknowledged <= sequence <= self.sequence:
+                raise ValueError("The local server acknowledged an unexpected block-action sequence")
+            with self.changed:
+                self.acknowledged = sequence
+                self.changed.notify_all()
+        elif kind == 0x1d and self.sequence and not self.stopped.is_set():
+            raise ValueError("The local player was disconnected during play")
 
     def run(self):
         try:
@@ -62,25 +118,17 @@ class GrowthClient:
             if self.stopped.is_set():
                 return
             self.connection = socket.create_connection(("127.0.0.1", int(port[1])), timeout=30)
-            compressed = False
-
-            def send(kind, payload=b""):
-                packet = varint(kind) + payload
-                if compressed:
-                    packet = b"\0" + packet
-                self.connection.sendall(varint(len(packet)) + packet)
-
             host = b"localhost"
-            send(0, varint(767) + varint(len(host)) + host + struct.pack(">H", int(port[1])) + varint(2))
+            self.send(0, varint(767) + varint(len(host)) + host + struct.pack(">H", int(port[1])) + varint(2))
             name = self.name.encode()
-            send(0, varint(len(name)) + name + uuid.UUID(int=0).bytes)
+            self.send(0, varint(len(name)) + name + uuid.UUID(int=0).bytes)
             state = "login"
             while not self.stopped.is_set():
                 length = read_varint(self.read)
                 if not 0 < length <= 8 << 20:
                     raise ValueError("The local Minecraft packet exceeds its limit")
                 packet = self.read(length)
-                if compressed:
+                if self.compressed:
                     stream = iter(packet)
                     decoded = read_varint(lambda count: bytes(next(stream) for _ in range(count)))
                     payload = bytes(stream)
@@ -97,29 +145,34 @@ class GrowthClient:
                 payload = bytes(stream)
                 if state == "login":
                     if kind == 3:
-                        compressed = True
+                        self.compressed = True
                     elif kind == 2:
-                        send(3)
+                        self.send(3)
                         state = "configuration"
                     elif kind == 0:
                         raise ValueError("The local growth client was disconnected during login")
                 elif state == "configuration":
                     if kind == 14:
-                        send(7, varint(0))
+                        self.send(7, varint(0))
                     elif kind == 4:
-                        send(4, payload)
+                        self.send(4, payload)
                     elif kind == 3:
-                        send(3)
+                        self.send(3)
                         state = "play"
                         self.play = True
                     elif kind == 2:
                         raise ValueError("The local growth client was disconnected during configuration")
+                elif state == "play":
+                    self.handle_play(kind, payload)
         except (EOFError, OSError) as error:
             if not self.stopped.is_set() and not self.play:
                 self.error = str(error)
         except Exception as error:
             self.error = str(error)
         finally:
+            with self.changed:
+                self.closed = True
+                self.changed.notify_all()
             if self.connection:
                 self.connection.close()
 

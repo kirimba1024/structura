@@ -15,7 +15,7 @@ from server_sequence import roots
 from server_growth_client import GrowthClient
 from server_growth_cases import growth_cases, growth_edits, inspect_growth
 from server_ecosystem_growth import ecosystem_cases, ecosystem_edits, inspect_ecosystem
-from server_bone_meal import bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal
+from server_bone_meal import bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal, apply_player_bone_meal, read_player_bone_meal
 
 
 def plants(profile):
@@ -110,7 +110,7 @@ def paint(args):
     properties = server_properties("overworld")
     growth = args.profile in ["growth", "dark-growth", "other-growth", "ecosystem-growth"]
     dark = args.profile == "dark-growth"
-    if growth:
+    if growth or args.player:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
             reservation.bind(("127.0.0.1", 0))
             properties["server-port"] = str(reservation.getsockname()[1])
@@ -129,7 +129,7 @@ def paint(args):
     bone_meal = bone_meal_cases(args.profile) if args.profile.startswith("bone-meal") else None
     if bone_meal:
         cases = bone_meal
-        edits += [edit for case in cases for edit in bone_meal_edits(case)]
+        edits += [edit for case in cases for edit in bone_meal_edits(case, dispenser=not args.player)]
     if ecosystem:
         cases = ecosystem
         edits += [edit for case in cases for edit in ecosystem_edits(case)]
@@ -178,8 +178,9 @@ def paint(args):
         terrain, cache, states = roots(world, "region", columns), {}, []
         if bone_meal:
             entities = roots(world, "entities", columns) if any(case.get("drops") for case in cases) else None
+            player_items = (read_player_bone_meal(world) if grown else {}) if args.player else None
             return inspect_bone_meal(cases, lambda point: block_state(terrain, point, cache), defaults, terrain,
-                                     grown=grown, entities=entities)
+                                     grown=grown, entities=entities, player_items=player_items)
         if ecosystem:
             return inspect_ecosystem(cases, lambda point: block_state(terrain, point, cache), defaults, grown=grown)
         if extended:
@@ -223,17 +224,17 @@ def paint(args):
         before = inspect(removed=True)
     load = ["forceload add 496 0 527 31", "gamerule randomTickSpeed 0", "gamerule doMobSpawning false",
             "gamerule doWeatherCycle false", "gamerule doDaylightCycle false", "weather clear", "time set day"]
-    if growth:
+    if growth or args.player:
         load += ["setworldspawn 510 112 16", "say StructuraGrowthReady"]
     pulse = ["gamerule randomTickSpeed 4096"] if growth else []
     bone_ready = []
     if bone_meal:
-        setup, bone_ready, pulse = bone_meal_commands(cases)
+        setup, bone_ready, pulse = bone_meal_commands(cases, dispenser=not args.player)
         load = ["tick freeze", *load, *setup]
     for case in [] if extended or ecosystem or bone_meal else cases:
         x, y, z = case["point"]
         pulse += [f"setblock {x - 1} {y} {z} minecraft:structure_void", f"setblock {x - 1} {y} {z} minecraft:air"]
-    client = GrowthClient(work / "logs/latest.log") if growth else None
+    client = GrowthClient(work / "logs/latest.log") if growth or args.player else None
     ready = [f"execute if loaded {x * 16} 112 {z * 16}" for x, z in columns]
     ready += bone_ready
     if ecosystem:
@@ -248,8 +249,9 @@ def paint(args):
         client.start()
         ready.append("execute if entity @a[name=" + client.name + "]")
     try:
-        serve(server_command(args), work, pulse, [], args.version, 120, directory / "server.json", ticks=1000 if client else 200,
-              preparation=(load, ready))
+        interaction = (lambda send, confirm: apply_player_bone_meal(client, cases, send, confirm, directory / "player-bone-meal.json")) if args.player else None
+        serve(server_command(args), work, pulse, [], args.version, 120, directory / "server.json", ticks=1000 if growth else 200,
+              preparation=(load, ready), interaction=interaction)
     finally:
         if client:
             client.finish()
@@ -259,6 +261,7 @@ def paint(args):
     if (not growth and ((not bone_meal and before != after) or retained_before != retained_after)
             or review["errors"] or review["unclassified_warnings"] or inventory(source, 2 << 20) != original):
         raise ValueError("Plant Paint regression changed data, the source fixture, or produced unclassified server diagnostics")
+    runtime_hash = {"server_sha256": digest(args.server_jar)} if args.server_jar else {"installed_client_sha256": digest(args.installed_client / (args.version + ".jar"))}
     write_json(directory / "plant-paint.json", {"status": "passed", "profile": args.profile, "cases": cases, "states": after,
                "case_count": len(cases), "states_checked": len(after), "retained_original": retained_after, "source_inventory": original,
                "cells_checked": sum(value.get("cells_checked", 1) for value in after),
@@ -266,7 +269,7 @@ def paint(args):
                "support_removals": len(cases) if args.profile.endswith("supports") else 0,
                "growth_checked": growth or bool(bone_meal), "bone_meal_checked": bool(bone_meal), "darkness_checked": dark, "initial_states": before,
                "stopped_growth_cases": sum(bool(case.get("stopped")) for case in cases),
-               "source_unchanged": True, "review": review, "oracle_sha256": digest(args.oracle), "server_sha256": digest(args.server_jar)})
+               "source_unchanged": True, "review": review, "oracle_sha256": digest(args.oracle), "player_bone_meal": args.player, **runtime_hash})
     print(f"Plant Paint passed: {len(cases)} cases, {len(after)} states, Undo/Redo, Save/reopen and " +
           ("1000 growth ticks" if growth else "200 ticks"))
 
@@ -274,7 +277,9 @@ def paint(args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-directory", type=Path, required=True)
-    parser.add_argument("--server-jar", type=Path, required=True)
+    runtime = parser.add_mutually_exclusive_group(required=True)
+    runtime.add_argument("--server-jar", type=Path)
+    runtime.add_argument("--installed-client", type=Path)
     parser.add_argument("--eula-file", type=Path, required=True)
     parser.add_argument("--java", required=True)
     parser.add_argument("--version", choices=["1.21.1"], default="1.21.1")
@@ -282,10 +287,18 @@ def main():
     parser.add_argument("--paint-world", type=Path)
     parser.add_argument("--oracle", type=Path)
     parser.add_argument("--inspect-existing", action="store_true")
+    parser.add_argument("--player", action="store_true", help="Apply bone meal through the bounded 1.21.1 loopback player instead of dispensers")
     args = parser.parse_args()
     storage = require_storage_budget(ROOT)
     accepted_eula(args.eula_file)
-    validate_server(args.server_jar, args.version)
+    if args.server_jar:
+        validate_server(args.server_jar, args.version)
+    else:
+        server_command(args)
+    if args.installed_client and not args.paint_world:
+        raise ValueError("The installed-client runtime requires --paint-world")
+    if args.player and (not args.profile.startswith("bone-meal") or not args.paint_world):
+        raise ValueError("Player item use requires a saved bone-meal profile")
     if bool(args.paint_world) != bool(args.oracle) or args.paint_world and args.inspect_existing:
         raise ValueError("Paint verification requires both --paint-world and --oracle, without --inspect-existing")
     if (args.profile in ["growth", "dark-growth", "other-growth", "ecosystem-growth"] or args.profile.startswith("bone-meal")) and not args.paint_world:

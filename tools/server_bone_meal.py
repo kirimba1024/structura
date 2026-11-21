@@ -1,8 +1,12 @@
 from collections import Counter
+import gzip
 import hashlib
 from itertools import product
 import math
 import struct
+
+from dev_runs import write_json
+from world_contracts import decode
 
 
 def bone_meal_cases(profile="bone-meal"):
@@ -106,7 +110,7 @@ def plant_cases():
     return cases
 
 
-def bone_meal_edits(case):
+def bone_meal_edits(case, dispenser=True):
     x, y, z = case["point"]
     edits = []
 
@@ -153,30 +157,70 @@ def bone_meal_edits(case):
         put([x + 1, y - 1, z], [x + 1, y - 1, z], "dirt")
     for point in case["seeds"]:
         put(point, point, case["block"], paint=True)
-    for dx, block in ((-3, "observer[facing=east,powered=false]"), (-2, "observer[facing=west,powered=false]"),
-                      (-1, "dispenser[facing=east,triggered=false]")):
-        point = [x + dx, y, z]
-        put(point, point, block, paint=True)
+    if dispenser:
+        for dx, block in ((-3, "observer[facing=east,powered=false]"), (-2, "observer[facing=west,powered=false]"),
+                          (-1, "dispenser[facing=east,triggered=false]")):
+            point = [x + dx, y, z]
+            put(point, point, block, paint=True)
     return edits
 
 
-def bone_meal_commands(cases):
+def bone_meal_commands(cases, dispenser=True):
     setup, ready, pulse = [], [], []
     for case in cases:
         x, y, z = case["point"]
-        setup += [f"setblock {x - 3} {y} {z} minecraft:air",
-                  f"item replace block {x - 1} {y} {z} container.0 with minecraft:bone_meal 64"]
-        ready += [f'execute if data block {x - 1} {y} {z} {{Items:[{{Slot:0b,id:"minecraft:bone_meal",count:64}}]}}']
+        if dispenser:
+            setup += [f"setblock {x - 3} {y} {z} minecraft:air",
+                      f"item replace block {x - 1} {y} {z} container.0 with minecraft:bone_meal 64"]
+            ready += [f'execute if data block {x - 1} {y} {z} {{Items:[{{Slot:0b,id:"minecraft:bone_meal",count:64}}]}}']
         ready += [f"execute if block {px} {py} {pz} minecraft:{case['block']}" for px, py, pz in case["seeds"]]
         tree = "stem" in case and not case["id"].endswith(("mushroom", "fungus"))
         if tree or case["id"] in {"wheat", "carrots", "potatoes", "beetroots", "torchflower", "pitcher", "mature_wheat", "melon_stem", "pumpkin_stem"}:
             ready += [f"execute positioned {px} {py} {pz} if predicate " +
                       '{condition:"minecraft:location_check",predicate:{light:{light:{min:9}}}}' for px, py, pz in case["seeds"]]
-        pulse.append(f"setblock {x - 3} {y} {z} minecraft:observer[facing=east,powered=false]")
+        if dispenser:
+            pulse.append(f"setblock {x - 3} {y} {z} minecraft:observer[facing=east,powered=false]")
     return setup, ready, pulse
 
 
-def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None):
+def apply_player_bone_meal(client, cases, send, confirm, record):
+    result = {"status": "running", "player": client.name, "uses_per_case": 33, "cases": []}
+    write_json(record, result)
+    try:
+        client.wait_teleport(0)
+        send("gamemode survival " + client.name)
+        send("data modify storage structura:player_bone_meal cases set value {}")
+        for case in cases:
+            x, y, z = case["point"]
+            path = "cases." + case["id"]
+            send("data modify storage structura:player_bone_meal " + path + " set value {before:{},after:{},complete:0b}")
+            send("item replace entity " + client.name + " weapon.mainhand with minecraft:bone_meal 64")
+            previous = client.teleports
+            send(f"tp {client.name} {x + 0.5} {y + 2.0} {z + 0.5} 0 90")
+            send("data modify storage structura:player_bone_meal " + path + ".before set from entity " + client.name + " SelectedItem")
+            confirm(['execute if data entity ' + client.name + ' {SelectedItem:{id:"minecraft:bone_meal",count:64}}'])
+            client.wait_teleport(previous)
+            actions = [client.use_on(case["point"], count=11) for _ in range(3)]
+            send("data modify storage structura:player_bone_meal " + path + ".after set from entity " + client.name + " SelectedItem")
+            send("data modify storage structura:player_bone_meal " + path + ".complete set value 1b")
+            confirm(["execute if data storage structura:player_bone_meal {cases:{" + case["id"] + ":{complete:1b}}}"])
+            result["cases"].append({"id": case["id"], "point": case["point"], "teleports": client.teleports, "actions": actions})
+            write_json(record, result)
+        client.finish()
+        result["status"] = "passed"
+    except BaseException as error:
+        result.update(status="failed", reason=str(error))
+        raise
+    finally:
+        write_json(record, result)
+
+
+def read_player_bone_meal(world):
+    root = decode(gzip.decompress((world / "data/command_storage_structura.dat").read_bytes()))
+    return root["data"][1]["contents"][1]["player_bone_meal"][1]["cases"][1]
+
+
+def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None, player_items=None):
     objects = {tuple(node[axis][1] for axis in ("x", "y", "z")): node
                for root in terrain.values() for node in root.get("block_entities", (9, (10, [])))[1][1]}
     ticks = [node for root in terrain.values() for node in root.get("block_ticks", (9, (10, [])))[1][1]]
@@ -270,27 +314,43 @@ def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None)
                 wanted = expected(block if grown else initial[dy])
                 if value != wanted:
                     raise ValueError(f"Bone meal differs: {case['id']}, {value}, expected {wanted}")
-        machines = [inspect((x + dx, y, z)) for dx in (-3, -2, -1)]
-        if any(value[0] != "minecraft:observer" or dict(value[1])["facing"] != facing
-               for value, facing in zip(machines[:2], ("east", "west"))):
-            raise ValueError("Bone meal clock is disconnected: " + case["id"])
-        if machines[2][0] != "minecraft:dispenser" or dict(machines[2][1])["facing"] != "east":
-            raise ValueError("Bone meal dispenser points away from its input: " + case["id"])
-        if grown and dict(machines[2][1])["triggered"] != dict(machines[1][1])["powered"]:
-            raise ValueError("Bone meal dispenser is not powered by its clock: " + case["id"])
         remaining, clock_ticks = None, []
+        if player_items is None:
+            machines = [inspect((x + dx, y, z)) for dx in (-3, -2, -1)]
+            if any(value[0] != "minecraft:observer" or dict(value[1])["facing"] != facing
+                   for value, facing in zip(machines[:2], ("east", "west"))):
+                raise ValueError("Bone meal clock is disconnected: " + case["id"])
+            if machines[2][0] != "minecraft:dispenser" or dict(machines[2][1])["facing"] != "east":
+                raise ValueError("Bone meal dispenser points away from its input: " + case["id"])
+            if grown and dict(machines[2][1])["triggered"] != dict(machines[1][1])["powered"]:
+                raise ValueError("Bone meal dispenser is not powered by its clock: " + case["id"])
+            if grown:
+                clock_ticks = [node["t"][1] for node in ticks if node.get("i") == (8, "minecraft:observer")
+                               and tuple(node[axis][1] for axis in ("x", "y", "z")) in {(x - 3, y, z), (x - 2, y, z)}]
+                if not clock_ticks or any(not 0 <= delay <= 4 for delay in clock_ticks):
+                    raise ValueError("Bone meal clock did not keep ticking: " + case["id"])
+                container = objects.get((x - 1, y, z))
+                if container is None or container.get("id") != (8, "minecraft:dispenser"):
+                    raise ValueError("Bone meal dispenser lost its block data: " + case["id"])
+                items = container.get("Items", (9, (10, [])))[1][1]
+                if len(items) > 1 or items and (items[0].get("Slot") != (1, 0) or items[0].get("id") != (8, "minecraft:bone_meal")):
+                    raise ValueError("Bone meal inventory changed its slot or item: " + case["id"])
+                count = items[0].get("count") if items else (3, 0)
+        elif grown:
+            entry = player_items.get(case["id"])
+            if entry is None or entry[0] != 10 or entry[1].get("complete") != (1, 1):
+                raise ValueError("Player bone meal has no completed hand record: " + case["id"])
+            hands = entry[1]
+            for label in ("before", "after"):
+                hand = hands.get(label)
+                if hand is None or hand[0] != 10 or hand[1].get("id") != (8, "minecraft:bone_meal"):
+                    raise ValueError("Player bone meal has an invalid typed hand: " + case["id"])
+            if hands["before"][1].get("count") != (3, 64):
+                raise ValueError("Player bone meal did not start with the supplied full stack: " + case["id"])
+            count = hands["after"][1].get("count")
+            if count is None or count[0] != 3 or not 31 <= count[1] <= 64:
+                raise ValueError("Player bone meal has an invalid typed remaining count: " + case["id"])
         if grown:
-            clock_ticks = [node["t"][1] for node in ticks if node.get("i") == (8, "minecraft:observer")
-                           and tuple(node[axis][1] for axis in ("x", "y", "z")) in {(x - 3, y, z), (x - 2, y, z)}]
-            if not clock_ticks or any(not 0 <= delay <= 4 for delay in clock_ticks):
-                raise ValueError("Bone meal clock did not keep ticking: " + case["id"])
-            container = objects.get((x - 1, y, z))
-            if container is None or container.get("id") != (8, "minecraft:dispenser"):
-                raise ValueError("Bone meal dispenser lost its block data: " + case["id"])
-            items = container.get("Items", (9, (10, [])))[1][1]
-            if len(items) > 1 or items and (items[0].get("Slot") != (1, 0) or items[0].get("id") != (8, "minecraft:bone_meal")):
-                raise ValueError("Bone meal inventory changed its slot or item: " + case["id"])
-            count = items[0].get("count") if items else (3, 0)
             if count is None or count[0] != 3 or not 0 <= count[1] <= 64:
                 raise ValueError("Bone meal inventory has an invalid typed count: " + case["id"])
             remaining = count[1]
@@ -325,6 +385,7 @@ def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None)
             if not valid_drops:
                 raise ValueError("Bone meal flower drops differ: " + case["id"])
         reports.append({"id": case["id"], "point": case["point"], "stopped": case["stopped"],
+                        "route": "player" if player_items is not None else "dispenser",
                         "cells_checked": sum(counts.values()), "counts": dict(sorted(counts.items())),
                         "states_sha256": digest.hexdigest(), "bone_meal_remaining": remaining, "clock_ticks": clock_ticks,
                         "flower_drops": dropped})

@@ -584,7 +584,7 @@
 | 0587 | [Escape закрывает контекст раньше готового Preview](0587-escape-closes-context-before-preview.md) | принято; подпункт уровней Escape в UX11-00, 12.11.2026. |
 | 0588 | [Смена показанного Preview явно ждёт новый результат](0588-replacing-preview-waits-for-current-presentation.md) | принято в указанной области UX11-00, 12.11.2026. |
 | 0589 | [Костная мука для сохранённых растений](0589-native-bone-meal-through-saved-plants.md) | принято; 19 случаев vanilla 1.21.1 через диспенсеры, 12.11.2026. |
-| 0590 | [Костная мука: остальные растения и деревья](0590-native-bone-meal-plant-and-tree-families.md) | принято; 35 новых случаев vanilla 1.21.1 через диспенсеры, 12.11.2026. |
+| 0590 | [Костная мука: остальные растения и деревья](0590-native-bone-meal-plant-and-tree-families.md) | принято; 54 случая vanilla 1.21.1 через диспенсеры и игрока, дополнено 21.11.2026. |
 | 0591 | [Подсказки нативных меню сохраняются при валидации](0591-native-menu-hints-survive-validation.md) | принято для main menu и меню Select; 27 целевых ASan-сценариев, 12.11.2026. |
 | 0592 | [Отказ трансформации принадлежит текущему вводу](0592-transform-failures-keep-current-input-owner.md) | принято для Drag/Turn/Look at/Apply player; 12.11.2026. |
 | 0593 | [Пустой Preview — результат, а не ошибка](0593-empty-preview-is-a-result-not-a-failure.md) | принято для подготовленного Preview; 28 ASan-сценариев, 12.11.2026. |

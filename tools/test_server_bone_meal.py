@@ -91,6 +91,51 @@ class ServerBoneMealTests(unittest.TestCase):
                 x0, y0, z0, x1, y1, z1 = case["bounds"]
                 self.assertTrue(496 <= x0 <= x1 <= 527 and 0 <= z0 <= z1 <= 31 and -64 <= y0 <= y1 <= 319)
 
+    def player_hand(self, case, remaining):
+        return {case["id"]: (10, {"complete": (1, 1),
+                "before": (10, {"id": (8, "minecraft:bone_meal"), "count": (3, 64)}),
+                "after": (10, {"id": (8, "minecraft:bone_meal"), "count": (3, remaining)})})}
+
+    def inspect_player(self, case, hand):
+        board = self.board(case)
+        x, y, z = case["point"]
+        for dx in (-3, -2, -1):
+            board.pop((x + dx, y, z), None)
+        return inspect_bone_meal([case], lambda point: board.get(point, self.state("air")), self.catalog,
+                                 {}, grown=True, player_items=hand)
+
+    def test_player_growth_requires_the_native_typed_hand_and_actual_item_consumption(self):
+        case = self.case("wheat")
+        result = self.inspect_player(case, self.player_hand(case, 60))[0]
+        self.assertEqual(result["bone_meal_remaining"], 60)
+        self.assertEqual(result["clock_ticks"], [])
+        self.assertEqual(result["route"], "player")
+        with self.assertRaisesRegex(ValueError, "did not consume"):
+            self.inspect_player(case, self.player_hand(case, 64))
+        with self.assertRaisesRegex(ValueError, "no completed hand record"):
+            self.inspect_player(case, {})
+        hand = self.player_hand(case, 60)
+        hand[case["id"]][1]["after"][1]["count"] = (1, 60)
+        with self.assertRaisesRegex(ValueError, "invalid typed remaining count"):
+            self.inspect_player(case, hand)
+
+    def test_an_unsupported_player_target_keeps_the_full_stack(self):
+        case = self.case("nether_wart")
+        self.assertEqual(self.inspect_player(case, self.player_hand(case, 64))[0]["bone_meal_remaining"], 64)
+        with self.assertRaisesRegex(ValueError, "Unsupported bone meal input consumed"):
+            self.inspect_player(case, self.player_hand(case, 63))
+
+    def test_player_cases_have_no_dispenser_or_clock_that_could_cause_the_observed_growth(self):
+        cases = [case for profile in ("bone-meal", "bone-meal-plants", "bone-meal-trees") for case in bone_meal_cases(profile)]
+        self.assertEqual(len(cases), 54)
+        for case in cases:
+            for edit in bone_meal_edits(case, dispenser=False):
+                self.assertNotIn(edit["block"].split("[")[0], ("minecraft:observer", "minecraft:dispenser"))
+        setup, ready, pulse = bone_meal_commands(cases, dispenser=False)
+        self.assertEqual(setup, [])
+        self.assertEqual(pulse, [])
+        self.assertGreaterEqual(len(ready), 54)
+
     def testNativePreparationChecksTheSavedInputsAndFullBoneMealStack(self):
         setup, ready, pulse = bone_meal_commands(bone_meal_cases())
         self.assertEqual(len(pulse), 19)

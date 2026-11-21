@@ -449,6 +449,18 @@ if warning:
         self.verify_tick_advance(FAKE, expected=True)
         self.verify_tick_advance(FAKE.replace("clock += int(value.split()[2][:-1])", "clock += 0"), expected=False)
 
+    def test_failed_player_interaction_stops_the_owned_server_before_save(self):
+        fake, record = self.root / "interaction.py", self.root / "interaction.json"
+        fake.write_text(FAKE)
+        def interaction(send, confirm):
+            raise ValueError("Player hand did not match the required input")
+        with self.assertRaisesRegex(ValueError, "Player hand"):
+            oracle.serve([sys.executable, str(fake)], self.root, [], [], "1.21.1", 3, record, interaction=interaction)
+        saved = json.loads(record.read_text())
+        self.assertEqual(saved["status"], "failed")
+        self.assertNotIn("save-all flush", saved["commands"])
+        self.assertIsNotNone(saved["exit_code"])
+
     def test_a_condition_is_retried_while_the_server_publishes_its_entities(self):
         program = FAKE.replace("clock = 100", "clock = 100\nprobes = 0").replace(
             '    if " run say " in value:', '    if " run say " in value:\n        probes += 1\n        if probes == 1:\n            continue')

@@ -188,7 +188,7 @@ def server_command(args):
             "-jar", str(args.server_jar.resolve()), "nogui"]
 
 
-def serve(command, work, commands, conditions, version, timeout, record, ticks=0, preparation=None, checkpoints=None):
+def serve(command, work, commands, conditions, version, timeout, record, ticks=0, preparation=None, checkpoints=None, interaction=None):
     messages = queue.Queue(maxsize=256)
     process = subprocess.Popen(command, cwd=work, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True)
@@ -255,6 +255,8 @@ def serve(command, work, commands, conditions, version, timeout, record, ticks=0
         for value in commands:
             send(value)
         confirm(conditions)
+        if interaction:
+            interaction(send, confirm)
         if ticks or checkpoints:
             def game_time(minimum=0):
                 send("time query gametime")
