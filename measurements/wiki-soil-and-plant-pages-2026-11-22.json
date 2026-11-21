@@ -288,5 +288,239 @@
       "Other resource families, loot coverage and external reference pictures remain open.",
       "The prior 27 distinct methods are not counted again as newly added tests; this follow-up repeated only two methods required by changed bundled data."
     ]
+  },
+  "flower_family_followup": {
+    "date": "2026-11-22",
+    "result": "Three further families: 52 resources, 70 exact typed pages, 180 specific Related entries. Text/data only.",
+    "families": [
+      "minecraft:topic/small_flowers",
+      "minecraft:topic/tall_flowers",
+      "minecraft:topic/potted_plants"
+    ],
+    "source": {
+      "base_commit": "bdc4e378c16c79b35db6cda75ec13c87e03901b6",
+      "baseline_working_source_sha256": "4a47736ba3b63196eddd0efed08f9f9cc1b27784772a6b2881a842f710e98cce",
+      "tested_working_source_sha256": "c194e0144f44808309e9955980a1f8e0d16d5974a9c58dd850e3190106108d50",
+      "owned_file_sha256": {
+        "Modules/Engine/Assets/Sources/Wiki/articles/005-reference.json": "92c08a56ae582225f2db3aac9156847d51ea891c0b2d31570b7ee0d4d0428043",
+        "Modules/Engine/Assets/Sources/Wiki/catalog.json": "f28b52cb46508156203863e0937a98e682a12064f2bd51f6637173baff68afe5"
+      },
+      "foreign_files_byte_identical": 58
+    },
+    "content": [
+      "Small flowers identify color, shape, obtaining and their exact dye; torchflower links to its ancient seed.",
+      "Tall flowers distinguish ordinary bone-meal item renewal, sunflower eastward orientation and pitcher-crop harvesting.",
+      "All 34 potted forms link to their exact plant item and an empty flower pot; the identity is read from native loot rather than guessed from aliases.",
+      "Potted cactus and wither rose describe harmless contact, with direct Mojang provenance.",
+      "Dye yield is compact and exact, including white tulip to light gray dye and pitcher plant to two cyan dye."
+    ],
+    "evidence": {
+      "native_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "native_entry_sha256": {
+        "data/minecraft/recipe/blue_dye_from_cornflower.json": "4d6f2e16638a27cb337e5ca042c3e1fe43123489175d865ffb8e3acae68f6be4",
+        "data/minecraft/recipe/cyan_dye_from_pitcher_plant.json": "74380713990cd687166e05730755e39d9e7d233feb397e24a692a6c5390ff668",
+        "data/minecraft/recipe/light_blue_dye_from_blue_orchid.json": "7491715567e456015f2f1fcd8ad45aedb5b7d7fe6f1893f37665a9df7b9cfdb6",
+        "data/minecraft/recipe/light_gray_dye_from_azure_bluet.json": "9aaa535b843a91f99f1ebfbc75a80474e9f030b0478c7538d9a8f23e6fbd749c",
+        "data/minecraft/recipe/light_gray_dye_from_oxeye_daisy.json": "29a9ebbe56163681572bad6d4fa5950342d997e133a789320c80f478f13b46ff",
+        "data/minecraft/recipe/light_gray_dye_from_white_tulip.json": "1e1d0d01cea072b054568a8d9141302dd8ba4f323e75a12a0401105466ab8af9",
+        "data/minecraft/recipe/magenta_dye_from_allium.json": "6febda062d8ad611613e063fe05297d1a615afa5668ae6769271f9e4138476ea",
+        "data/minecraft/recipe/magenta_dye_from_lilac.json": "99541462844e9c248d4df32dd5bb0a2fa23cbc0a6bcf78f3ceb099fd3ae2babd",
+        "data/minecraft/recipe/orange_dye_from_orange_tulip.json": "75522eed8b77f0a500cd3443da32ed075b3aa9b33d8f6cbfd817af92d19b464b",
+        "data/minecraft/recipe/orange_dye_from_torchflower.json": "67225a3b294f3ea9ce0d77ccc514883401dcb7f9139e82c9684b8e7f57ce6e73",
+        "data/minecraft/recipe/pink_dye_from_peony.json": "2fb7fde921ea0069712ad35260efb369655413dbed5606b46ec27855bb53aa59",
+        "data/minecraft/recipe/pink_dye_from_pink_tulip.json": "9e608ba59e26a8618ccf791708967ca889fd0edafaf27822715f5c1c26c32a23",
+        "data/minecraft/recipe/red_dye_from_poppy.json": "89d1a21f4d33d3545deec2c9f4271f251681d51c918259a047daa5de68571343",
+        "data/minecraft/recipe/red_dye_from_rose_bush.json": "2d495cf843c56549922c9992d5ef39bfbf27344db81495803829c00511ab782c",
+        "data/minecraft/recipe/red_dye_from_tulip.json": "1bd32d8e821da3e13bf9a39577e04b3f5013da5bf94d47e6b7d75f60f510a923",
+        "data/minecraft/recipe/white_dye_from_lily_of_the_valley.json": "6bb54801c9558ea1c7e824764c1d9590fe40e79f122b6cf4b26308f0e7a67c7f",
+        "data/minecraft/recipe/yellow_dye_from_dandelion.json": "761860275993893262253377c84865781df78b6ce2af30eef9b7dc4aad020f7d",
+        "data/minecraft/recipe/yellow_dye_from_sunflower.json": "2056b16b3691944efbca84c4e694d418271fdad386a2e9a1801a02e1ff1a0c8b",
+        "data/minecraft/loot_table/blocks/potted_acacia_sapling.json": "8af418a56bbfaaef484569e2030739400fcea9b437fb72e1e2ea673542382765",
+        "data/minecraft/loot_table/blocks/potted_allium.json": "2be9fc3eb451adb86964d739e319a9ea2d5a471e019d7cf11d0e8f4775d77f7d",
+        "data/minecraft/loot_table/blocks/potted_azalea_bush.json": "a0208d793fbea2e476fdce3f0d3f1f76ab032de472cd4ca2f00182f5a87c25c1",
+        "data/minecraft/loot_table/blocks/potted_azure_bluet.json": "8f86ef08aa9fc111721459f84466127b95aaa408270569a609ad42eab255e2f3",
+        "data/minecraft/loot_table/blocks/potted_bamboo.json": "b3979c9f8c6f24b7866b7c61feefa2ce29beb6324ffc8e029b19da1b9b4209ec",
+        "data/minecraft/loot_table/blocks/potted_birch_sapling.json": "5431b4ab9744c87a5a7e9a9dd1e6d6b1458bc95130fdaa7fa1234b88ac8abb25",
+        "data/minecraft/loot_table/blocks/potted_blue_orchid.json": "24b75738567fd2896589bf40c5a4064b4bc3100819b936bc8ff8a9ce3cc27f52",
+        "data/minecraft/loot_table/blocks/potted_brown_mushroom.json": "041de19ce1861d76af2f9fb3c282b9a5f140d5102bdbc67a1483d4b687c9326a",
+        "data/minecraft/loot_table/blocks/potted_cactus.json": "70b9841f5e39d2ff7b2a7cf70f3319f246321765d0acb56dc6712825e0309f9f",
+        "data/minecraft/loot_table/blocks/potted_cherry_sapling.json": "ef2f457928ae4baecdaeaecdbf95c8d7be0c295177fff0c0101245509c84c93b",
+        "data/minecraft/loot_table/blocks/potted_cornflower.json": "d1bf21bdeed157eeae3d5b0a6d240c88454bcd64e35eb2afb63591ec4d163715",
+        "data/minecraft/loot_table/blocks/potted_crimson_fungus.json": "8720e53bd662b4caa2acc124de169194e7b73edd2e7500929221252bc0d2836d",
+        "data/minecraft/loot_table/blocks/potted_crimson_roots.json": "c25e26ef49307402ad32b2fffcfb2dec691bb09f1b2e79ec9cb5e51d0f4989eb",
+        "data/minecraft/loot_table/blocks/potted_dandelion.json": "2baa9397a46003179d199a6c8a5fec7e414534a22368a0c0acc049985ca59adc",
+        "data/minecraft/loot_table/blocks/potted_dark_oak_sapling.json": "3885343fe1320909595b1c9f7141b467e864c9bd2f9e98649cac51cc41bcb016",
+        "data/minecraft/loot_table/blocks/potted_dead_bush.json": "02a361f979fe301ebfd80cc33a2d7ac8e0c37dfb44e6fe9066a1123785206a87",
+        "data/minecraft/loot_table/blocks/potted_fern.json": "dc8111da095ed3acf34d0291671fbf80d6121e859d193f07543ab0c657601bbe",
+        "data/minecraft/loot_table/blocks/potted_flowering_azalea_bush.json": "e8d2d4e7f152c9063a8bc9b14377d57ff74e0ccbd80eb5b045fb52832941c70b",
+        "data/minecraft/loot_table/blocks/potted_jungle_sapling.json": "a7ec17a161a88774f97a00dda814ceedf1abe159ea37d29544f4eaa089f296db",
+        "data/minecraft/loot_table/blocks/potted_lily_of_the_valley.json": "b897237f0c558458dd3d0e944266024772210cf0a8a3eef264c447e124c2825f",
+        "data/minecraft/loot_table/blocks/potted_mangrove_propagule.json": "cfe937c3992f78c10701b2e79e11889ed4b46a68dbba3b9bcf988eae66ec9a34",
+        "data/minecraft/loot_table/blocks/potted_oak_sapling.json": "5e879cd73d728a4b178e811417725399da8ba81cf7b3fe2a63265669253b5840",
+        "data/minecraft/loot_table/blocks/potted_orange_tulip.json": "20ac6267d5e7953d148b993aaac3764ada779ae0c30b69a86858300f265baf1b",
+        "data/minecraft/loot_table/blocks/potted_oxeye_daisy.json": "752bbe31f0e101819aa57f96f648f3162f53580736fcafcea81265fda79d808d",
+        "data/minecraft/loot_table/blocks/potted_pink_tulip.json": "33e070210fdb3fcc0121bee3ccac40a93a4f5f1920c28011d726fc2b0ec1f347",
+        "data/minecraft/loot_table/blocks/potted_poppy.json": "066cde141d754f410d5c2d4625969b6227ff9a7dd47d37cd4b6f2b896d5378cd",
+        "data/minecraft/loot_table/blocks/potted_red_mushroom.json": "75538bc36069f4ddf82e7a45833e0b1f8f5afed4a2f9402be69dcc2392890a6f",
+        "data/minecraft/loot_table/blocks/potted_red_tulip.json": "65793f6b7d938849f5aca7aa0933ef67636bdea25e25c36d4790264fc74c9658",
+        "data/minecraft/loot_table/blocks/potted_spruce_sapling.json": "35d055d19d2a79d44834a005f8f0678d222453fa6432f8887175a10c09f3f830",
+        "data/minecraft/loot_table/blocks/potted_torchflower.json": "3997179ae60dd91519554ca7d8b8c504f45f0651f316721eb0510e0f91fadac9",
+        "data/minecraft/loot_table/blocks/potted_warped_fungus.json": "5e8598624ffcc16fdce5b322a7d604d20c3078147eab26941fd11145d4d096df",
+        "data/minecraft/loot_table/blocks/potted_warped_roots.json": "0b0fe6b4a3650cebc0f1ba12ab3f05c2ce08c5424695d2074eb7167d2e88d336",
+        "data/minecraft/loot_table/blocks/potted_white_tulip.json": "7b75a6dbf9199670f4a37a2dc568352efb9644e47b6a1353b1d34a33de91f0b7",
+        "data/minecraft/loot_table/blocks/potted_wither_rose.json": "852dd88c768d244381a28f66cb2e61ec36436e1f7cae198bfb7eae431f465fec",
+        "data/minecraft/loot_table/entities/iron_golem.json": "9ba05dfe32aa01beb1ad5f829cd5c26091cab9f0e59255eaab414a30e3139b02",
+        "data/minecraft/tags/item/flowers.json": "bbe31d1024c021e0ab4a315c1b3eef853360195b3d07215e3859287b8a6bf7ec"
+      },
+      "dye_results": {
+        "minecraft:cornflower": {
+          "result": "minecraft:blue_dye",
+          "count": 1
+        },
+        "minecraft:pitcher_plant": {
+          "result": "minecraft:cyan_dye",
+          "count": 2
+        },
+        "minecraft:blue_orchid": {
+          "result": "minecraft:light_blue_dye",
+          "count": 1
+        },
+        "minecraft:azure_bluet": {
+          "result": "minecraft:light_gray_dye",
+          "count": 1
+        },
+        "minecraft:oxeye_daisy": {
+          "result": "minecraft:light_gray_dye",
+          "count": 1
+        },
+        "minecraft:white_tulip": {
+          "result": "minecraft:light_gray_dye",
+          "count": 1
+        },
+        "minecraft:allium": {
+          "result": "minecraft:magenta_dye",
+          "count": 1
+        },
+        "minecraft:lilac": {
+          "result": "minecraft:magenta_dye",
+          "count": 2
+        },
+        "minecraft:orange_tulip": {
+          "result": "minecraft:orange_dye",
+          "count": 1
+        },
+        "minecraft:torchflower": {
+          "result": "minecraft:orange_dye",
+          "count": 1
+        },
+        "minecraft:peony": {
+          "result": "minecraft:pink_dye",
+          "count": 2
+        },
+        "minecraft:pink_tulip": {
+          "result": "minecraft:pink_dye",
+          "count": 1
+        },
+        "minecraft:poppy": {
+          "result": "minecraft:red_dye",
+          "count": 1
+        },
+        "minecraft:rose_bush": {
+          "result": "minecraft:red_dye",
+          "count": 2
+        },
+        "minecraft:red_tulip": {
+          "result": "minecraft:red_dye",
+          "count": 1
+        },
+        "minecraft:lily_of_the_valley": {
+          "result": "minecraft:white_dye",
+          "count": 1
+        },
+        "minecraft:dandelion": {
+          "result": "minecraft:yellow_dye",
+          "count": 1
+        },
+        "minecraft:sunflower": {
+          "result": "minecraft:yellow_dye",
+          "count": 2
+        }
+      },
+      "potted_contents": {
+        "minecraft:potted_acacia_sapling": "minecraft:acacia_sapling",
+        "minecraft:potted_allium": "minecraft:allium",
+        "minecraft:potted_azalea_bush": "minecraft:azalea",
+        "minecraft:potted_azure_bluet": "minecraft:azure_bluet",
+        "minecraft:potted_bamboo": "minecraft:bamboo",
+        "minecraft:potted_birch_sapling": "minecraft:birch_sapling",
+        "minecraft:potted_blue_orchid": "minecraft:blue_orchid",
+        "minecraft:potted_brown_mushroom": "minecraft:brown_mushroom",
+        "minecraft:potted_cactus": "minecraft:cactus",
+        "minecraft:potted_cherry_sapling": "minecraft:cherry_sapling",
+        "minecraft:potted_cornflower": "minecraft:cornflower",
+        "minecraft:potted_crimson_fungus": "minecraft:crimson_fungus",
+        "minecraft:potted_crimson_roots": "minecraft:crimson_roots",
+        "minecraft:potted_dandelion": "minecraft:dandelion",
+        "minecraft:potted_dark_oak_sapling": "minecraft:dark_oak_sapling",
+        "minecraft:potted_dead_bush": "minecraft:dead_bush",
+        "minecraft:potted_fern": "minecraft:fern",
+        "minecraft:potted_flowering_azalea_bush": "minecraft:flowering_azalea",
+        "minecraft:potted_jungle_sapling": "minecraft:jungle_sapling",
+        "minecraft:potted_lily_of_the_valley": "minecraft:lily_of_the_valley",
+        "minecraft:potted_mangrove_propagule": "minecraft:mangrove_propagule",
+        "minecraft:potted_oak_sapling": "minecraft:oak_sapling",
+        "minecraft:potted_orange_tulip": "minecraft:orange_tulip",
+        "minecraft:potted_oxeye_daisy": "minecraft:oxeye_daisy",
+        "minecraft:potted_pink_tulip": "minecraft:pink_tulip",
+        "minecraft:potted_poppy": "minecraft:poppy",
+        "minecraft:potted_red_mushroom": "minecraft:red_mushroom",
+        "minecraft:potted_red_tulip": "minecraft:red_tulip",
+        "minecraft:potted_spruce_sapling": "minecraft:spruce_sapling",
+        "minecraft:potted_torchflower": "minecraft:torchflower",
+        "minecraft:potted_warped_fungus": "minecraft:warped_fungus",
+        "minecraft:potted_warped_roots": "minecraft:warped_roots",
+        "minecraft:potted_white_tulip": "minecraft:white_tulip",
+        "minecraft:potted_wither_rose": "minecraft:wither_rose"
+      },
+      "primary_sources": [
+        "https://www.minecraft.net/en-us/article/torchflower",
+        "https://www.minecraft.net/en-us/article/taking-inventory-sunflower",
+        "https://www.minecraft.net/en-us/article/pitcher-pod",
+        "https://www.minecraft.net/en-us/article/taking-inventory-flower-pot"
+      ],
+      "new_native_world_run": false,
+      "client_copied_or_downloaded": false
+    },
+    "verification": {
+      "command": "./dev test WikiLibraryTests/testPreparedScopeVariantsAndReviewStatesStayExplicit WikiLibraryTests/testEveryPreparedRecipeAndTagAlternativeMatchesTheInstalledClient --configuration Debug",
+      "run": "20261121T214819.798773Z-ad0298",
+      "runner_pid": 97164,
+      "process_pid": 97172,
+      "seconds": 11.83,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "sources_unchanged_during_and_after_run": true,
+      "coverage": "Whole bundled set: 598 articles, 2562 typed pages, 1290 recipes and checked ingredient tags. Drafted state and independent-review boundary preserved.",
+      "unrelated_articles_byte_identical": true,
+      "existing_recipes_scope_preview_and_details_preserved": true,
+      "source_code_changed": false,
+      "new_tests": 0,
+      "visible_windows": 0,
+      "repository_check": "Required existing pre-commit ./dev check --quick; no duplicate run."
+    },
+    "cost": {
+      "package_byte_increase": 51842,
+      "preflight_free_bytes": 211763200000,
+      "preflight_build_kib": 12689768,
+      "maximum_build_jobs": 2,
+      "new_infrastructure": false,
+      "cache_limit_changed": false
+    },
+    "limits": [
+      "Targeted WIKI14-01/02 content work; independent editorial/visual acceptance remains deferred.",
+      "Obtaining gives supported routes, not a complete biome or loot atlas.",
+      "Other families, broader loot calculations and external reference pictures remain open."
+    ]
   }
 }
