@@ -1,0 +1,238 @@
+{
+  "status": "accepted",
+  "baseline_commit": "e81dcd214ea6e15c877a298d3a5274376a6e9d21",
+  "scope": "VISUAL14: Delete of blocks and an exact entity group through Preview, Apply, cancellation and partial mesh replacement; history pixels only after installing the requested revision.",
+  "production_changed": false,
+  "existing_behavior_clarification": "Before Apply, red removal faces mark the original. Accepted rendering hides those faces while retaining the original source mask until new terrain arrives. A cold Immediate operation uses red bounds without an operation-preview upload.",
+  "files_sha256": {
+    "Modules/Shell/Tests/DeletionPreviewContinuityTests.swift": "22c93b00051a194c080ad879076aa83175d118ee9c5e7a799500ee06badfd3d0",
+    "Modules/Shell/Tests/PreviewHandoffRenderingTests.swift": "199ba38d2fcd94fa0052fc2b26eb00a0e55148d3f47e6614d0f6121e9926f2fa",
+    "Modules/Engine/Rendering/AGENTS.md": "6c675b8b6e65c5eaa1fbaa1768b6613521fa61be0585ade41565458c9d1e0f52",
+    "docs/decisions/0658-deletion-preview-and-mesh-handoff.md": "2b9ab7ca0f01f3dd174914e433058d917c652b63d4c11106ddc54fd41f75678d",
+    "docs/research/2026-11-14-workspace-feedback.md": "4c64b1832d08736400bdfdabc80efc586089dbb1662d23c6b16b9e428f3a4f2d"
+  },
+  "shared_staged_file_sha256": {
+    "docs/decisions/README.md": "2ceba87a0f7bf421d3cbff641c01f4d6aba8713a4d74124c47702875f12e7bbb",
+    "docs/product/editing.md": "ecf8cd8ec8b6ee8637c7cdcd95625374258d06ddc6cb4f14c704f1250061757b"
+  },
+  "owned_test_diff_sha256": "1e4c3cc97ce9f4c1a48368274508beb119a792f9a5f1694a8100d5fe3c093931",
+  "verification": {
+    "runs": [
+      {
+        "command": "test --asan DeletionPreviewContinuityTests PreviewHandoffRenderingTests ExtrusionPreviewContinuityTests EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData EntityGroupWorkflowTests/testGroupPreviewMasksOnlyItsEntitiesAndDeletionUsesRemovalFaces PassengerEditingTests/testDeletingASelectedPassengerKeepsTheVehicleAndItsForeignNBT GlobalApplyModeTests/testPreviewApplyAndImmediateRemainInMemoryUntilExplicitSave",
+        "status": "failed",
+        "pid": 1830,
+        "started_utc": "20261121T030210.393357Z",
+        "seconds": 36.144,
+        "source_sha256": "08e39f75be845da3c08a2039f9e9ec7ddb91a7433030ff1aacec6c5a7a0627c6",
+        "id": "20261121T030210.393357Z-f96508",
+        "run_json_sha256": "4d797505102782e1da0bfea7fae512ef3e84947ff003db5d08e8b67e4c31b28d",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 1840,
+            "seconds": 35.809,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 18,
+              "passedTests": 16,
+              "failedTests": 2,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"39\") is not equal to (\"0\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "DeletionPreviewContinuityTests/testBlockAndEntityGroupRemovalKeepTheirShownBodyThroughPartialReplacementAndHistory()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/DeletionPreviewContinuityTests/testBlockAndEntityGroupRemovalKeepTheirShownBodyThroughPartialReplacementAndHistory",
+                  "testName": "testBlockAndEntityGroupRemovalKeepTheirShownBodyThroughPartialReplacementAndHistory()"
+                },
+                {
+                  "failureText": "failed: caught error: \"invalid(\"A selected entity changed; find the entities again. Nothing was changed\")\"",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 2,
+                  "testIdentifierString": "DeletionPreviewContinuityTests/testCancelBeforeAndAfterTheRemovalUploadKeepsTheOriginalFrameAndRejectsLateWork()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/DeletionPreviewContinuityTests/testCancelBeforeAndAfterTheRemovalUploadKeepsTheOriginalFrameAndRejectsLateWork",
+                  "testName": "testCancelBeforeAndAfterTheRemovalUploadKeepsTheOriginalFrameAndRejectsLateWork()"
+                }
+              ]
+            },
+            "log": "build/dev/runs/20261121T030210.393357Z-f96508/tests.log",
+            "log_sha256": "21f9f6fca240972f6a0232570c125e4275048ea12131a6465d3856530c0dd6cd",
+            "log_bytes": 2931
+          }
+        ]
+      },
+      {
+        "command": "test --asan DeletionPreviewContinuityTests",
+        "status": "passed",
+        "pid": 1962,
+        "started_utc": "20261121T030656.025982Z",
+        "seconds": 23.448,
+        "source_sha256": "aa9cd6d8722e0f98116ab09424d4b757cfac518380838a196b182cd0917ec84d",
+        "id": "20261121T030656.025982Z-347084",
+        "run_json_sha256": "f9cfe11fccc61fe051143ba29275ae0ce86c02f323e7462c847f42bafec979e1",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 1972,
+            "seconds": 23.109,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 3,
+              "passedTests": 3,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T030656.025982Z-347084/tests.log",
+            "log_sha256": "f744acfa9a209b998eaebb0ea58cbe8f386591b13b62211fab37d1d3fb42629e",
+            "log_bytes": 2309
+          }
+        ]
+      }
+    ],
+    "accepted_unique_debug_asan_methods": 18,
+    "accepted_unique_app_methods": 18,
+    "accepted_unique_package_methods": 0,
+    "new_methods": 3,
+    "related_methods": 15,
+    "skipped_methods": 0,
+    "accepted_failures": 0,
+    "first_run_failed_methods": 2,
+    "first_run_issue_records": [
+      {
+        "method": "testBlockAndEntityGroupRemovalKeepTheirShownBodyThroughPartialReplacementAndHistory()",
+        "message": "XCTAssertEqual failed: (\"39\") is not equal to (\"0\")",
+        "source": {
+          "filePath": "Modules/Shell/Tests/DeletionPreviewContinuityTests.swift",
+          "lineNumber": 41
+        }
+      },
+      {
+        "method": "testBlockAndEntityGroupRemovalKeepTheirShownBodyThroughPartialReplacementAndHistory()",
+        "message": "XCTAssertEqual failed: (\"39\") is not equal to (\"0\")",
+        "source": {
+          "filePath": "Modules/Shell/Tests/DeletionPreviewContinuityTests.swift",
+          "lineNumber": 46
+        }
+      },
+      {
+        "method": "testBlockAndEntityGroupRemovalKeepTheirShownBodyThroughPartialReplacementAndHistory()",
+        "message": "XCTAssertEqual failed: (\"39\") is not equal to (\"0\")",
+        "source": {
+          "filePath": "Modules/Shell/Tests/DeletionPreviewContinuityTests.swift",
+          "lineNumber": 50
+        }
+      },
+      {
+        "method": "testBlockAndEntityGroupRemovalKeepTheirShownBodyThroughPartialReplacementAndHistory()",
+        "message": "failed: caught error: \"invalid(\"A selected entity changed; find the entities again. Nothing was changed\")\"",
+        "source": {
+          "filePath": "Modules/Engine/Document/Sources/EntitySelection.swift",
+          "lineNumber": 93
+        }
+      },
+      {
+        "method": "testCancelBeforeAndAfterTheRemovalUploadKeepsTheOriginalFrameAndRejectsLateWork()",
+        "message": "failed: caught error: \"invalid(\"A selected entity changed; find the entities again. Nothing was changed\")\"",
+        "source": {
+          "filePath": "Modules/Engine/Document/Sources/EntitySelection.swift",
+          "lineNumber": 93
+        }
+      }
+    ],
+    "failure_causes": [
+      "Three image comparisons expected the red pre-Apply ghost to remain after acceptance. Terrain.metal deliberately maps RenderPreviewRemoved to RenderPreviewHidden for acceptedPreview.",
+      "Two fixture initializations selected entities read from a local-coordinate clipboard. The corrected fixture takes the original world-coordinate entities from document columns."
+    ],
+    "retry_scope": "Only the three new DeletionPreviewContinuityTests methods. All 15 related methods passed initially; production and the shared HandoffRenderFixture API were unchanged between runs.",
+    "only_source_change_between_runs": [
+      "Modules/Shell/Tests/DeletionPreviewContinuityTests.swift"
+    ],
+    "tested_source_sha256": "aa9cd6d8722e0f98116ab09424d4b757cfac518380838a196b182cd0917ec84d",
+    "final_source_sha256": "1baa010de624692632f2f7973333e97b67f1c8abb6cfdbebba0177cd1f31bc21",
+    "after_tests_source_changes": [
+      "Modules/Engine/Rendering/AGENTS.md"
+    ],
+    "compiled_code_unchanged_after_tests": true,
+    "quick": "Repository pre-commit hook runs ./dev check --quick before accepting the commit."
+  },
+  "new_coverage": {
+    "cases": 7,
+    "warm_apply_cases": 2,
+    "cancel_cases": 4,
+    "cold_immediate_cases": 1,
+    "offscreen_frames": 38,
+    "target_pixels": [
+      160,
+      120
+    ],
+    "comparison": "A differing pixel has at least one of its first three color bytes differing by more than 8; alpha and smaller deltas are ignored. Matching pairs require zero differing pixels. Visibility checks require more than eight.",
+    "red_intent_comparison": "Changed pixels additionally require red > blue+20 and red > green+20.",
+    "input": "Two adjacent retained columns hold selected blocks plus untouched neighbors, or two selected pig roots (one with a chicken passenger) plus a third untouched pig. The group uses the installed Java 1.21.1 client resources.",
+    "checks": [
+      "A prepared deletion has visible red removal faces. Apply keeps the exact vertex and mask buffer objects but hides those faces; the logical and presented Preview then clear.",
+      "The accepted frame equals the final installed terrain, the frame after rejecting stale installation and the frame with only the first replacement column installed. Selected old contents never return in those checkpoints.",
+      "Full installation matches a frame with pending edits disabled. Entity-group previews have no block-bounds marker.",
+      "Undo restores the original state digest and data; after installing its revision, the frame matches the original. Redo data and its installed frame match the deleted result.",
+      "Cancel before and after upload for both kinds restores original pixels/data/history. The original previewWork task is captured before cancellation and joined after releasing the gate; no late Preview or failure returns.",
+      "Cold Immediate performs no operation-preview preparation and retains red bounds through stale/partial updates until full installation.",
+      "Every cell and entity root is compared, including the unselected neighbor, passenger tree, long 9007199254740993, short and empty typed compound list."
+    ]
+  },
+  "related_coverage": [
+    "PreviewHandoffRenderingTests: retained first/remesh dependencies, installed revision rejection, removal tone, no spurious entity block bounds and shutdown.",
+    "ExtrusionPreviewContinuityTests: the unchanged default HandoffRenderFixture setup still covers extension acceptance/cancellation.",
+    "Selected EntityGroupWorkflow and PassengerEditing tests cover geometry removal flags, exact group deletion, passenger/vehicle preservation and Undo. The selected GlobalApplyMode test covers Preview/Immediate and unchanged disk bytes before explicit Save."
+  ],
+  "resources": {
+    "pre_test_free_bytes": 231014400000,
+    "pre_test_build_bytes": 12814811136,
+    "post_test_build_bytes_before_cleanup": 12887388160,
+    "cache": "build/dev/derived/debug-asan",
+    "parallel_build_jobs": 2,
+    "new_persistent_cache_pool_download_or_source_copy": false,
+    "fixtures": "Seven new small in-memory fixtures. Existing regressions use temporary files and remove them. Resource JARs are only read.",
+    "windows": false,
+    "pointer_moved": false,
+    "world_A_accessed": false,
+    "release": false,
+    "image_artifacts_written": false,
+    "successful_xcresults_retained": false,
+    "failed_xcresult_removed_after_extracting_five_causes": true,
+    "failed_xcresult_bytes_removed": 70389760
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/selection-actions-presentation-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "both_shared_files_verified_after_removing_only_0658_changes": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "08c8861827a13c3f8f22340c1c193821a6de1e90812d19c024ee7ed215c8fcc5",
+      "docs/decisions/README.md": "0d5a1deb19a6002134c059d0e0ec5ebc528b0c0dac77cb8a3657eb4d8d8e36f5",
+      "docs/plan.md": "942d9da2a63f27fb0dfde4e8267985c50ee82115ed518a0b35ea0997ed33656c",
+      "docs/product/editing.md": "5e0c61a7d4670d9c1640d9b337bd55805b2942547f6ccc823b2627fd02017fe5",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4ec5f4448316747a56717de9a07c239f33c5934698482bb50c58e738ee778af5",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "1d48e477af2e7496ec7320d9ad168cf462ea32b968355813cba5b86d9cca5148",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true,
+    "existing_untracked_file_count": 44
+  },
+  "limits": [
+    "This verifies existing behavior; no new production defect or rendering fix is claimed.",
+    "Undo/Redo pixels are checked after their full mesh installations, not at every intermediate history frame.",
+    "Other VISUAL14 actions, live input, physical screen behavior, CPU/GPU energy and memory-pressure acceptance remain open."
+  ]
+}

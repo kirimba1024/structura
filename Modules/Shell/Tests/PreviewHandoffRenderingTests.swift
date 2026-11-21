@@ -218,12 +218,13 @@ import simd
 
     init(
         focus: SIMD3<Double> = SIMD3(4, 0.5, 0.5),
+        materials supplied: MaterialLibrary? = nil,
         geometryAllocator: (@Sendable (UnsafeRawBufferPointer) -> (any MTLBuffer)?)? = nil
     ) async throws {
         self.focus = focus
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let allocations = allocations
-        materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0])
+        materials = supplied ?? MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0])
         let renderer = try MetalRenderer(
             device: device, materials: materials, openedAt: 0,
             geometryAllocator: { data in
