@@ -4,16 +4,16 @@
   "clientSHA256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
   "files": {
     "articles/001-exemplars.json": {
-      "bytes": 68195,
-      "sha256": "8bae971d27d990bb23e065bb951f43ac1228556234f838b5b4d8f27408a84afa"
+      "bytes": 89961,
+      "sha256": "51b6eecf9c295b17b26ce4e20031ebb2605421e0165c69e110b20f2f4781227e"
     },
     "articles/002-reference.json": {
-      "bytes": 508512,
-      "sha256": "255d4abc916c4b23bd4f0f2570136762dfe2d49d0b677bb01af3efacceb92441"
+      "bytes": 520178,
+      "sha256": "12b852e3b79008b050dc35cef781a70e1e7d052c9528513280a673d40b92341e"
     },
     "articles/003-reference.json": {
-      "bytes": 438252,
-      "sha256": "9831c36b9367bd682bbafff01f2f1bd2325d3c1b6748dd775990c7a124d55cd2"
+      "bytes": 473341,
+      "sha256": "34673df247ce663d63d44a500df35dff8a4bc2f1b46a56d353533002cd816317"
     },
     "articles/004-reference.json": {
       "bytes": 311025,
@@ -36,8 +36,8 @@
       "sha256": "f1a08c4c541e4b499c06c096c977db4e7dafbab17984d09c4664daf81ab00102"
     },
     "articles/009-reference.json": {
-      "bytes": 143612,
-      "sha256": "79dc0dfdb3efb1ac48b781fb2579259d6b50d91cd0382e545aeb7314b7f5e9e7"
+      "bytes": 246926,
+      "sha256": "57765098d8e4750048e41a1f80943751330a6d6390d820b07f033a16ca49050e"
     },
     "articles/010-reference.json": {
       "bytes": 128276,
@@ -95,9 +95,9 @@
     "minecraft:topic/logs": "articles/002-reference.json",
     "minecraft:topic/nether_stems": "articles/002-reference.json",
     "minecraft:topic/bamboo_blocks": "articles/002-reference.json",
-    "minecraft:topic/wood_slabs": "articles/002-reference.json",
+    "minecraft:topic/wood_slabs": "articles/009-reference.json",
     "minecraft:topic/stone_slabs": "articles/002-reference.json",
-    "minecraft:topic/wood_stairs": "articles/002-reference.json",
+    "minecraft:topic/wood_stairs": "articles/009-reference.json",
     "minecraft:topic/stone_stairs": "articles/002-reference.json",
     "minecraft:topic/walls": "articles/002-reference.json",
     "minecraft:topic/wood_fences": "articles/002-reference.json",
@@ -105,7 +105,7 @@
     "minecraft:topic/hanging_signs": "articles/002-reference.json",
     "minecraft:topic/wood_doors": "articles/002-reference.json",
     "minecraft:topic/wood_trapdoors": "articles/003-reference.json",
-    "minecraft:topic/wood_buttons": "articles/003-reference.json",
+    "minecraft:topic/wood_buttons": "articles/009-reference.json",
     "minecraft:topic/stone_buttons": "articles/003-reference.json",
     "minecraft:topic/wood_pressure_plates": "articles/003-reference.json",
     "minecraft:topic/stone_pressure_plates": "articles/003-reference.json",

@@ -952,5 +952,160 @@
       "Obtaining gives supported routes rather than an exhaustive structure/biome atlas.",
       "Other Wiki families, joint loot probabilities/components and external reference pictures remain open."
     ]
+  },
+  "wood_fittings_followup": {
+    "date": "2026-11-22",
+    "result": "8 families, 90 resource IDs, 180 typed pages, 672 meaningful Related entries; 72 incorrect fire labels corrected.",
+    "source": {
+      "base_commit": "75722f5c5359a310e016627494aa9cb2a1fd4fdf",
+      "baseline_working_source_sha256": "a126fc888ce8e00d2cf80667381f57c35b6a50e2101254990d1c2a9e3325c04c",
+      "tested_working_source_sha256": "cc1632b8de4ea1d87265fd92404a0759cc295a16597888c720cfcd80c6f491b1",
+      "owned_file_sha256": {
+        "Modules/Engine/Assets/Sources/Wiki/articles/001-exemplars.json": "51b6eecf9c295b17b26ce4e20031ebb2605421e0165c69e110b20f2f4781227e",
+        "Modules/Engine/Assets/Sources/Wiki/articles/002-reference.json": "12b852e3b79008b050dc35cef781a70e1e7d052c9528513280a673d40b92341e",
+        "Modules/Engine/Assets/Sources/Wiki/articles/003-reference.json": "34673df247ce663d63d44a500df35dff8a4bc2f1b46a56d353533002cd816317",
+        "Modules/Engine/Assets/Sources/Wiki/articles/009-reference.json": "57765098d8e4750048e41a1f80943751330a6d6390d820b07f033a16ca49050e",
+        "Modules/Engine/Assets/Sources/Wiki/catalog.json": "84ce2e0a8d134a1be10cf1a3e5ba5bbf2abe10fc01c7aaa5f1852facd0ce3c31",
+        "tools/minecraft/ExtractWikiFacts.java": "d3992c6e90f8c8e8daf993b64e30967fa3816e9950b3f85edea43b9ef2603103",
+        "tools/minecraft/wiki-facts.py": "f33f4748a2201cfedb975d51bf960a3412351b5a48fa038fa3f375743200ecfd"
+      },
+      "foreign_files_byte_identical": 58
+    },
+    "articles": [
+      "minecraft:topic/fence_gate",
+      "minecraft:topic/wood_slabs",
+      "minecraft:topic/wood_stairs",
+      "minecraft:topic/wood_fences",
+      "minecraft:topic/wood_doors",
+      "minecraft:topic/wood_trapdoors",
+      "minecraft:topic/wood_buttons",
+      "minecraft:topic/wood_pressure_plates"
+    ],
+    "content": [
+      "Slabs, stairs, fences, gates, doors, trapdoors, buttons and pressure plates have resource-specific summaries, exact ingredient/yield descriptions and typed material, shape and control links.",
+      "90 crafting recipes are preserved and checked against native input layouts, ingredients and result counts.",
+      "Wooden doors, trapdoors, buttons and pressure plates do not catch fire in Java 1.21.1. Their previous wooden-material fire label was incorrect on 72 typed pages.",
+      "Fire eligibility is read from the installed client default state through native FireBlock diy.f(dtc), independently of furnace fuel.",
+      "Three selected articles move from packages 002/003 to existing package 009. All article IDs, unrelated article lines, identity, previews, recipes and non-fire facts remain unchanged."
+    ],
+    "evidence": {
+      "native_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "native_registry": {
+        "run_id": "20261121T224544.787815Z-e23d3d",
+        "runner_pid": 3466,
+        "seconds": 2.753,
+        "source_sha256": "cfd787cbb8a6f0d7e2d9f5d1f97a47691997d84fbad80fc06bce9d974202bf8a",
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "compile-wiki-facts",
+            "pid": 3469,
+            "seconds": 0.456,
+            "status": "passed",
+            "log": "build/dev/runs/20261121T224544.787815Z-e23d3d/compile-wiki-facts.log",
+            "log_bytes": 480,
+            "log_sha256": "32a54b22d3774b3a881105a6d91bf37c8ba167a2677dfdde29530ed62a93cebd"
+          },
+          {
+            "name": "read-wiki-facts",
+            "pid": 3473,
+            "seconds": 2.04,
+            "status": "passed",
+            "log": "build/dev/runs/20261121T224544.787815Z-e23d3d/read-wiki-facts.log",
+            "log_bytes": 96,
+            "log_sha256": "edad2ff2a097fa883da586066d616c3845d30447f15427c591cf2e1b9ebe4893"
+          },
+          {
+            "name": "verify-wiki-facts",
+            "pid": 3474,
+            "seconds": 0.033,
+            "status": "passed",
+            "log": "build/dev/runs/20261121T224544.787815Z-e23d3d/verify-wiki-facts.log",
+            "log_bytes": 64,
+            "log_sha256": "d325ae2b86ef69c5734644869091c165d33b50fd305aafa5bcc76ddd41ef3599"
+          }
+        ],
+        "files": {
+          "blocks.json": {
+            "bytes": 183384,
+            "sha256": "aa334e3c2820146a68e55bd22ce3b3926430ed10fe0e1439469898f7134f8645"
+          },
+          "effects.json": {
+            "bytes": 2094,
+            "sha256": "0a99c253b4da270a46152bd039b4b738a7b07ed9ac8b75e29ba4678be498c677"
+          },
+          "entities.json": {
+            "bytes": 4655,
+            "sha256": "39492555cc5f8c246d8e1845dd5b32d171fbbf114632af1ae6fa5e39cfa37d3c"
+          },
+          "items.json": {
+            "bytes": 143805,
+            "sha256": "13f0a640f2c585c9a7df5bc84b9953a51990a86f700f20151744d331b9762edb"
+          }
+        },
+        "compiled_classes_removed": true,
+        "command": "python3 tools/minecraft/wiki-facts.py",
+        "environment": {
+          "JAVA_HOME": "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home",
+          "PATH_prepend": "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin"
+        },
+        "java_heap_mib": 384,
+        "compiler_heap_mib": 256,
+        "active_processors": 2,
+        "sanity_values": 20
+      },
+      "selected_default_fire_eligible": 38,
+      "selected_default_not_fire_eligible": 52,
+      "native_recipe_count": 90,
+      "native_recipe_hash_map_sha256": "7770297bdbe7922ffc2d8cb234b6ddfce357b94d7ac73c206e680b4bbceac19c",
+      "native_loot_table_count": 90,
+      "native_loot_hash_map_sha256": "98edb1ed317310594474974e1f704225152492265d09ebc8215c1a7b21b443c0"
+    },
+    "verification": {
+      "command": "./dev test WikiLibraryTests/testPreparedScopeVariantsAndReviewStatesStayExplicit WikiLibraryTests/testEveryPreparedRecipeAndTagAlternativeMatchesTheInstalledClient --configuration Debug",
+      "run_id": "20261121T225319.747888Z-7067b0",
+      "runner_pid": 3610,
+      "process_pid": 3618,
+      "seconds": 7.178,
+      "step_seconds": 6.888,
+      "status": "passed",
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 2,
+        "passedTests": 2,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      },
+      "source_sha256": "cc1632b8de4ea1d87265fd92404a0759cc295a16597888c720cfcd80c6f491b1",
+      "sources_unchanged": true,
+      "log": "build/dev/runs/20261121T225319.747888Z-7067b0/package-tests.log",
+      "log_bytes": 10448,
+      "log_sha256": "7e211e8f585431c8dbcbc6f3f6d1381e8450fb0145e20309e4c0366365dbc9d5",
+      "package_tests_passed_first_invocation": true,
+      "unselected_article_lines_byte_identical": true,
+      "non_fire_facts_and_recipes_preserved": true,
+      "visible_windows": 0,
+      "new_gameplay_world": false,
+      "new_unit_test_files": 0,
+      "repository_check": "Required existing pre-commit ./dev check --quick; no duplicate run."
+    },
+    "cost": {
+      "article_packages": 21,
+      "article_package_bytes": 3096002,
+      "maximum_package_bytes": 520178,
+      "preflight_free_bytes": 217731870720,
+      "preflight_build_bytes": 12999856128,
+      "native_registry_bytes": 333938,
+      "maximum_build_jobs": 2,
+      "new_infrastructure": false,
+      "cache_limit_changed": false
+    },
+    "limits": [
+      "Targeted WIKI14-01/02 content work; independent editorial/visual acceptance remains open and all articles remain drafted.",
+      "Fire eligibility is for default placed-block states. It is not an item lava-resistance or furnace-fuel property.",
+      "Other Wiki families, broader loot calculations and external reference images remain open."
+    ]
   }
 }

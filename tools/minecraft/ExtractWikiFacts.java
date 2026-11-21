@@ -41,6 +41,10 @@ public class ExtractWikiFacts {
         }
         JsonObject blockFacts=new JsonObject();
         Object origin=type("jd").getField("c").get(null);
+        Object fire=null;
+        for(Object block:registry("e"))if(identifier(blocks,block).equals("minecraft:fire"))fire=block;
+        if(fire==null)throw new IllegalStateException("Native fire block is missing");
+        Method canCatchFire=type("diy").getDeclaredMethod("f",type("dtc"));canCatchFire.setAccessible(true);
         for(Object block:registry("e")) {
             Object state=type("dfy").getMethod("o").invoke(block);
             JsonObject row=new JsonObject();
@@ -48,6 +52,7 @@ public class ExtractWikiFacts {
             row.addProperty("blastResistance",(Number)type("dfy").getMethod("e").invoke(block));
             row.addProperty("light",(Number)type("dtb$a").getMethod("h").invoke(state));
             row.addProperty("correctToolRequired",(Boolean)type("dtb$a").getMethod("y").invoke(state));
+            row.addProperty("canCatchFire",(Boolean)canCatchFire.invoke(fire,state));
             Object loot=type("dtb").getMethod("v").invoke(block);
             row.addProperty("lootTable",type("akq").getMethod("a").invoke(loot).toString());
             blockFacts.add(identifier(blocks,block),row);
