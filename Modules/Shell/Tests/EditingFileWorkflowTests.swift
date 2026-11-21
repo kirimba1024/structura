@@ -5,6 +5,7 @@ import Formats
 import Foundation
 import Synchronization
 import Voxel
+import WorldFiles
 import WorldModel
 import XCTest
 
@@ -90,6 +91,142 @@ import XCTest
         }
     }
 
+    func testVirtualExportKeepsItsOwnPayloadWithANewerOrEmptyClipboard() async throws {
+        for empty in [false, true] {
+            let root = try folder()
+            defer { try? FileManager.default.removeItem(at: root) }
+            let output = root.appendingPathComponent("visible.nbt")
+            let editing = EditingSession(document: WorldDocument(world: root) { _ in nil }) { _ in }
+            let original = clipboard()
+            let newer = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: [])
+            editing.showVirtual(original, name: "Visible copy")
+            let id = editing.virtualStructure?.id
+            editing.retainClipboard(empty ? nil : newer)
+            editing.exportSelection(to: output)
+            await editing.settleCurrentAction()
+            let actual = try StructureFormat.read(output)
+            XCTAssertEqual(actual.palette, original.palette)
+            XCTAssertEqual(actual.objects, original.objects.map { $0.moved(to: $0.position) })
+            XCTAssertEqual(editing.virtualStructure?.id, id)
+            XCTAssertEqual(editing.clipboard?.palette, empty ? nil : newer.palette)
+            if !empty {
+                let buffer = root.appendingPathComponent("clipboard.nbt")
+                editing.exportStructure(to: buffer)
+                await editing.settleCurrentAction()
+                XCTAssertEqual(try StructureFormat.read(buffer).palette, newer.palette)
+            }
+            let status = await editing.document.status()
+            XCTAssertFalse(status.isDirty)
+            XCTAssertFalse(status.canUndo)
+            await editing.finish()
+        }
+    }
+
+    func testVirtualAndClipboardExportChoicesKeepTheirOwnNameAndContents() async throws {
+        for virtual in [false, true] {
+            let root = try folder()
+            defer { try? FileManager.default.removeItem(at: root) }
+            let output = root.appendingPathComponent("output.nbt")
+            let original = clipboard()
+            let buffer = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: [])
+            let shown = expectation(description: "Export destination held")
+            let choice = EditingFileChoice(shown: shown)
+            let editing = EditingSession(
+                document: WorldDocument(world: root) { _ in nil },
+                chooseFile: { request in
+                    guard case .structure(let name, let sparse) = request else {
+                        XCTFail("Expected a structure destination")
+                        return nil
+                    }
+                    XCTAssertEqual(name, virtual ? "Visible copy" : "Clipboard")
+                    XCTAssertFalse(sparse)
+                    return await choice.file()
+                }
+            ) { _ in }
+            editing.showVirtual(original, name: "Visible copy")
+            editing.retainClipboard(buffer)
+            if virtual { editing.exportSelection() } else { editing.exportStructure() }
+            await fulfillment(of: [shown], timeout: 5)
+            let pending = editing.fileSelection.task
+            if virtual { editing.retainClipboard(nil) }
+            choice.finish(output)
+            await pending?.value
+            await editing.settleCurrentAction()
+            let actual = try StructureFormat.read(output)
+            XCTAssertEqual(actual.palette, virtual ? original.palette : buffer.palette)
+            XCTAssertEqual(actual.objects.count, virtual ? 1 : 0)
+            await editing.finish()
+        }
+    }
+
+    func testVirtualChangedCancelledOrRetiredWhileChoosingExportKeepsDestinationUntouched() async throws {
+        for change in ["replace", "clear", "cancel", "retire"] {
+            let root = try folder()
+            defer { try? FileManager.default.removeItem(at: root) }
+            let output = root.appendingPathComponent("output.nbt")
+            let bytes = Data("Existing destination".utf8)
+            try bytes.write(to: output)
+            let shown = expectation(description: "Virtual destination held")
+            let choice = EditingFileChoice(shown: shown)
+            let editing = EditingSession(document: WorldDocument(world: root) { _ in nil }, chooseFile: { _ in await choice.file() }) { _ in }
+            editing.showVirtual(clipboard(), name: "First")
+            editing.exportSelection()
+            await fulfillment(of: [shown], timeout: 5)
+            let pending = editing.fileSelection.task
+            if change == "replace" { editing.showVirtual(clipboard(), name: "Second") }
+            if change == "clear" { editing.clear() }
+            if change == "cancel" { editing.cancel() }
+            if change == "retire" { editing.retire() }
+            choice.finish(output)
+            await pending?.value
+            await editing.settleCurrentAction()
+            XCTAssertEqual(try Data(contentsOf: output), bytes)
+            XCTAssertFalse(editing.hasAcceptedWrites)
+            await editing.finish()
+        }
+    }
+
+    func testSelectionExportUsesShapeThicknessAndCellsWithoutCopyingUnselectedEntities() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(24, 6, 24), floorHeight: 0)
+        defer { fixture.remove() }
+        let bytes = try Data(contentsOf: fixture.file)
+        let source = try StructureSource(file: fixture.file)
+        let backing = DocumentPersistence.structure(source)
+        let document = WorldDocument(world: fixture.file, bounds: source.bounds, persistence: backing, read: { try backing.source($0) })
+        let output = fixture.root.appendingPathComponent("selection.nbt")
+        let editing = EditingSession(
+            document: document, structure: source,
+            chooseFile: { request in
+                guard case .structure(_, let sparse) = request else {
+                    XCTFail("Expected a structure destination")
+                    return nil
+                }
+                XCTAssertTrue(sparse)
+                return output
+            }
+        ) { _ in }
+        editing.select(BlockSelection(.zero, .init(x: 6, y: 3, z: 6)))
+        editing.selectionModel.shape = .walls
+        editing.selectionModel.thickness = 2
+        editing.selectedCells = [.init(x: 5, y: 1, z: 5)]
+        editing.exportSelection()
+        await editing.fileSelection.wait()
+        await editing.settleCurrentAction()
+        let actual = try StructureFormat.read(output)
+        XCTAssertEqual(actual.state(.init(x: 5, y: 1, z: 5))?.name, "minecraft:chest")
+        XCTAssertNil(actual.state(.zero))
+        XCTAssertEqual(actual.objects.count, 1)
+        XCTAssertEqual(actual.objects.first?.data["CustomChest"], .long(99))
+        XCTAssertEqual(actual.objects.first?.data["Items"], .list(type: 10, []))
+        XCTAssertTrue(actual.entities?.isEmpty ?? true)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        let status = await document.status()
+        XCTAssertFalse(status.isDirty)
+        XCTAssertFalse(status.canUndo)
+        await editing.finish()
+        await fixture.session.shutdown()
+    }
+
     func testSelectionChangedWhileChoosingExportKeepsDestinationUntouched() async throws {
         let root = try folder()
         defer { try? FileManager.default.removeItem(at: root) }
@@ -112,31 +249,38 @@ import XCTest
     }
 
     func testAnAcceptedExportFinishesAfterRetirement() async throws {
-        let root = try folder()
-        defer { try? FileManager.default.removeItem(at: root) }
-        let destination = root.appendingPathComponent("output.nbt")
-        let editing = EditingSession(document: WorldDocument(world: root) { _ in nil }) { _ in }
-        let value = clipboard()
-        editing.retainClipboard(value)
-        let release = DispatchSemaphore(value: 0)
-        let started = expectation(description: "File worker held")
-        defer { release.signal() }
-        let holding = Task {
-            try await editing.files.run {
-                started.fulfill()
-                release.wait()
+        for virtual in [false, true] {
+            let root = try folder()
+            defer { try? FileManager.default.removeItem(at: root) }
+            let destination = root.appendingPathComponent("output.nbt")
+            let editing = EditingSession(document: WorldDocument(world: root) { _ in nil }) { _ in }
+            let value = clipboard()
+            if virtual {
+                editing.showVirtual(value, name: "Visible copy")
+                editing.retainClipboard(nil)
+            } else {
+                editing.retainClipboard(value)
             }
+            let release = DispatchSemaphore(value: 0)
+            let started = expectation(description: "File worker held")
+            defer { release.signal() }
+            let holding = Task {
+                try await editing.files.run {
+                    started.fulfill()
+                    release.wait()
+                }
+            }
+            await fulfillment(of: [started], timeout: 5)
+            if virtual { editing.exportSelection(to: destination) } else { editing.exportStructure(to: destination) }
+            XCTAssertTrue(editing.hasAcceptedWrites)
+            editing.retire()
+            release.signal()
+            try await holding.value
+            await editing.waitForAcceptedWrites()
+            XCTAssertEqual(try StructureFormat.read(destination).objects.first?.data["custom"], .longs([1, UInt64.max]))
+            XCTAssertFalse(editing.hasAcceptedWrites)
+            await editing.finish()
         }
-        await fulfillment(of: [started], timeout: 5)
-        editing.exportStructure(to: destination)
-        XCTAssertTrue(editing.hasAcceptedWrites)
-        editing.retire()
-        release.signal()
-        try await holding.value
-        await editing.waitForAcceptedWrites()
-        XCTAssertEqual(try StructureFormat.read(destination).objects.first?.data["custom"], .longs([1, UInt64.max]))
-        XCTAssertFalse(editing.hasAcceptedWrites)
-        await editing.finish()
     }
 
     func testFinishingCancelsFileChoicesOnceAndRejectsLateDestinations() async throws {

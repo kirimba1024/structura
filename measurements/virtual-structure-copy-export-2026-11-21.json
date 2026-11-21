@@ -1,0 +1,89 @@
+{
+  "status": "accepted for prepared virtual copies and structure export source ownership; broader UX11 remains open",
+  "baseline_commit": "a8171a45fc1376af80b5eb9ae9944328e38c624d",
+  "files_sha256": {
+    "Modules/Features/Editing/AGENTS.md": "9e3ce6249e5f6a1dd9ecfe3678f6beb2ec0da4a747df5376aa8eb0362367f3eb",
+    "Modules/Features/Editing/Sources/EditingExports.swift": "68ef67d247a916b34e4849150213766424c15e52aa78b5efa478108751132ba7",
+    "Modules/Features/Editing/Sources/EditingFileOperations.swift": "66f7d9bf36c52f9c6e3cdfd996393dc3068c95f47914c265ce2cacd987db1006",
+    "Modules/Shell/Tests/EditingFileWorkflowTests.swift": "dfcb1dfae87a92fb7859b22d6ca9ed02fedb7e00c21dbfe637aec04611221411",
+    "Modules/Shell/Tests/PreparedClipboardWorkflowTests.swift": "8f85505aea3c41f23359f7f21c25968edeb8b6c0a28d62f100d62107f22ba08e",
+    "docs/product/save-and-export.md": "f342ad28e3ba3d8a794229761e0b662ae6e3846b919a9f912e0770377b9b024d",
+    "docs/decisions/0669-virtual-copy-and-export-source.md": "f7e980d6129486f40f87e92e97eac0f38af3be5223ffaf32d013c7d73a6898fb"
+  },
+  "shared_staged_file_sha256": {
+    "docs/decisions/README.md": "e686caeee5e40ab704ab1907a225384e4eb2cc5349b4e19548d42823aafe6619",
+    "docs/product/editing.md": "e6debc62e341dbb95d2d801028ea82ea327300b6d9a25856b888136ea01e52b3"
+  },
+  "owned_source_diff_sha256": "e598a4f5d770c9d2bb6587f3781683e19705fcd273b3c928fb6776fe01c12c6e",
+  "verification": {
+    "command": "test --asan EditingFileWorkflowTests PreparedClipboardWorkflowTests",
+    "run_id": "20261121T085216.393054Z-e375d6",
+    "pid": 28440,
+    "test_pid": 28448,
+    "status": "passed",
+    "seconds": 32.853,
+    "source_sha256": "40aa4668077555298a80d433d4386909cba273e33bb1a7970c844028762b59dc",
+    "sources_unchanged": true,
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 14,
+      "passedTests": 14,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "asan_findings": 0,
+    "log": "build/dev/runs/20261121T085216.393054Z-e375d6/tests.log",
+    "log_bytes": 2315,
+    "log_sha256": "1718eb13ac1a66be613b67395eab1785efd4e11dfab8514fd0c2c09d9fee0457",
+    "pre_commit_check": "mandatory ./dev check --quick hook; shared runner records its result",
+    "without_windows": true,
+    "scenarios": [
+      "Virtual export preserves its own chest payload with a different or empty clipboard; clipboard export writes its own air payload.",
+      "Mock destination picker receives the name of its actual owner; clearing clipboard does not invalidate virtual export.",
+      "Changing/clearing virtual target, Cancel or retirement while choosing a file keeps the existing destination unchanged.",
+      "Accepted clipboard and virtual exports finish after retirement; prior shutdown cases still wait for accepted writes.",
+      "Selection export preserves Walls thickness 2, explicit cells, chest long/typed empty list and omitted cells; unselected cows are excluded.",
+      "Trim/cleanup/Envelope copy use the virtual payload instead of the underlying one-cell world selection, with known and nil origins; source data and virtual identity stay intact.",
+      "Existing import/export, transformed-copy, Undo/Redo/Save and delayed clipboard regressions still pass."
+    ],
+    "limits": [
+      "No windows, native picker focus, physical pointer or raster continuity claim.",
+      "Only temporary NBT fixtures and one STL export were written; no World A changes, downloads, animations work or deferred layout tests."
+    ]
+  },
+  "resources": {
+    "before": {
+      "free_bytes": 210426224640,
+      "build_bytes": 12837933056,
+      "minimum_free_bytes": 32212254720,
+      "maximum_build_bytes": 21474836480
+    },
+    "after_build_kib": 12537304,
+    "no_new_cache_or_code_copy": true
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/cleanup-selection-scope-2026-11-21.json",
+    "all_11_preserved_after_removing_only_owned_additions": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "7d7fa332439591a10591ac2f8118713adb7a46c894dbe40f3035e99a64a7426d",
+      "docs/decisions/README.md": "520838bd212d4e288d4bd4f2eb9af6831551434c27287e0358a9c521bb0e9f1b",
+      "docs/plan.md": "942d9da2a63f27fb0dfde4e8267985c50ee82115ed518a0b35ea0997ed33656c",
+      "docs/product/editing.md": "011c2282d09c43cf2a4aece62d65a917f4dd12da3d0fa680a24530c90cb218a6",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4ec5f4448316747a56717de9a07c239f33c5934698482bb50c58e738ee778af5",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "c7e538d3639524bc5aa5a0cbd07c1a328b7f85b8eee0053729b55189b2e65d65",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "existing_untracked_file_count": 44,
+    "0572_and_broad_layout_tests_not_resumed": true
+  }
+}

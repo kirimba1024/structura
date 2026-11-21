@@ -82,34 +82,21 @@ extension EditingSession {
         _ label: String, message: String,
         work: @escaping @Sendable (BlockClipboard, @Sendable () throws -> Void) throws -> TrimmedClipboard
     ) {
-        guard !retired, !busy, preview == nil, let request = selectionRequest else { return }
-        if let reason = selectionCaptureUnavailable {
+        guard !retired, !busy, preview == nil, virtualStructure != nil || selectionRequest != nil else { return }
+        if virtualStructure == nil, let reason = selectionCaptureUnavailable {
             statusModel.showActionError(reason)
             return
         }
         clipboardWillCopy?()
         let ticket = beginClipboardRead()
-        let files = files
-        prepareAction(label, selection: request.selection) { document, id in
-            let raw: BlockClipboard
-            if request.isEntityTarget {
-                raw = try await document.readSelection(request).value
-            } else {
-                raw = try await document.copy(request.selection, id: id)
-            }
-            return try await files.runCancellable { check in
-                let captured =
-                    try request.isEntityTarget
-                    ? raw
-                    : raw.filtered(in: request.selection, shape: request.shape, cells: request.cells, thickness: request.thickness, check: check)
-                return try work(captured, check)
-            }
-        } receive: { [self] result in
+        prepareTarget(label) { value, _, check in
+            try work(value, check)
+        } receive: { [self] result, target in
             guard ticket == clipboardTicket else {
                 statusModel.message = "The clipboard changed; its newer contents were kept"
                 return
             }
-            retainClipboard(result.value, origin: request.selection.lower + result.offset)
+            retainClipboard(result.value, origin: target.origin.map { $0 + result.offset })
             clipboardCopied?(result.value)
             statusModel.message = message
         }

@@ -58,6 +58,45 @@ import XCTest
         await fixture.session.shutdown()
     }
 
+    func testPreparedCopiesUseVirtualContentsAndPreserveOptionalSourcePosition() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(24, 6, 24), floorHeight: 0)
+        defer { fixture.remove() }
+        let bytes = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let origins: [BlockPosition?] = [nil, .init(x: 40, y: 5, z: 40)]
+        for origin in origins {
+            for mode in 0..<3 {
+                editing.select(BlockSelection(.zero, .zero))
+                editing.showVirtual(fixture.value, name: "Separate copy", origin: origin)
+                let id = editing.virtualStructure?.id
+                prepare(mode, in: editing)
+                await editing.waitForAction()
+                let result = try XCTUnwrap(editing.clipboard, editing.statusModel.message)
+                XCTAssertEqual(result.objects.count, 1)
+                XCTAssertEqual(result.objects.first?.data["CustomChest"], .long(99))
+                XCTAssertEqual(result.objects.first?.data["Items"], .list(type: 10, []))
+                XCTAssertEqual(result.entities?.count, 2)
+                XCTAssertTrue(result.entities?.allSatisfy { $0["CustomCow"] == .long(42) } == true)
+                if let origin {
+                    let preparedOrigin = try XCTUnwrap(editing.clipboardOrigin)
+                    XCTAssertEqual(result.objects.first?.position, origin + chest - preparedOrigin)
+                    if mode != 2 { XCTAssertEqual(preparedOrigin, origin + .init(x: 2, y: 1, z: 2)) }
+                } else {
+                    XCTAssertNil(editing.clipboardOrigin)
+                }
+                XCTAssertEqual(editing.virtualStructure?.id, id)
+                XCTAssertEqual(editing.virtualStructure?.value.objects, fixture.value.objects)
+                XCTAssertNil(editing.preview)
+            }
+        }
+        let status = await editing.document.status()
+        XCTAssertFalse(status.isDirty)
+        XCTAssertFalse(status.canUndo)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        await fixture.session.shutdown()
+    }
+
     func testTrimmedCopyPreviewsAppliesUndoesRedoesAndSavesWithoutChangingItsSource() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(24, 6, 24), floorHeight: 0)
         defer { fixture.remove() }

@@ -45,7 +45,7 @@ extension EditingSession {
         guard let file else {
             let ticket = clipboardTicket
             requestFile(
-                { .structure(name: self.virtualStructure?.name ?? "Clipboard", sparse: clipboard.indices.contains(BlockClipboard.omitted)) },
+                { .structure(name: "Clipboard", sparse: clipboard.indices.contains(BlockClipboard.omitted)) },
                 current: { self.clipboardTicket == ticket }
             ) { self.exportStructure(to: $0) }
             return
@@ -57,26 +57,35 @@ extension EditingSession {
     }
 
     package func exportSelection(to file: URL? = nil) {
-        if virtualStructure != nil {
-            exportStructure(to: file)
-            return
-        }
-        guard !busy, !fileBusy, !retired, let request = selectionRequest else { return }
+        guard !busy, !fileBusy, !retired else { return }
+        let virtual = virtualStructure
+        let request = selectionRequest
+        guard virtual != nil || request != nil else { return }
         guard let file else {
             let version = selectionModel.targetVersion
             requestFile(
                 {
+                    if let virtual {
+                        return .structure(name: virtual.name, sparse: virtual.value.indices.contains(BlockClipboard.omitted))
+                    }
                     await self.selectionModel.information.wait()
-                    return .structure(name: self.selectionFileName, sparse: request.shape != .box || request.cells != nil)
+                    return .structure(name: self.selectionFileName, sparse: request?.shape != .box || request?.cells != nil)
                 },
-                current: { self.selectionModel.targetVersion == version && self.virtualStructure == nil }
+                current: { self.virtualStructure?.id == virtual?.id && (virtual != nil || self.selectionModel.targetVersion == version) }
             ) { self.exportSelection(to: $0) }
             return
         }
         fileAction("Writing structure…") {
-            let capture = try await self.document.readSelection(request)
-            try await self.files.run { try StructureFormat.write(capture.value, to: file) }
-            self.statusModel.fileMessage = "Selection exported as \(file.lastPathComponent)"
+            let value: BlockClipboard
+            if let virtual {
+                value = virtual.value
+            } else if let request {
+                value = try await self.document.readSelection(request).value
+            } else {
+                throw CancellationError()
+            }
+            try await self.files.run { try StructureFormat.write(value, to: file) }
+            self.statusModel.fileMessage = "\(virtual == nil ? "Selection" : "Virtual structure") exported as \(file.lastPathComponent)"
         }
     }
 
