@@ -173,9 +173,8 @@ import XCTest
         for (expanded, content) in [(false, AnyView(MapPanel(session: session))), (true, AnyView(MapWorkspace(session: session, usesMetal: false)))] {
             let host = NSHostingView(rootView: content.font(Appearance.body).hoverHints())
             host.frame = .init(x: 0, y: 0, width: 1040, height: 650)
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(150))
-            host.layoutSubtreeIfNeeded()
+            await waitForLayout(
+                host, when: { !expanded || self.hints(host).contains { $0.accessibilityHelp()?.hasPrefix("World atlas\n") == true } })
             let targets = hints(host)
             let atlas = targets.first { $0.accessibilityHelp()?.hasPrefix("World atlas\n") == true }
             if expanded {
@@ -210,11 +209,9 @@ import XCTest
                     .preferredColorScheme(.light).hoverHints())
             host.frame = CGRect(x: 0, y: 0, width: CGFloat(width), height: 480)
             host.appearance = NSAppearance(named: .aqua)
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(100))
+            await waitForLayout(host)
             await session.atlas.wait()
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(100))
+            await waitForLayout(host, until: { self.canvasColors($0).contains { $0.redComponent > $0.blueComponent + 0.1 } })
             XCTAssertNil(host.window)
             let targets = hints(host)
             for title in ["Back · Esc", "Refresh saved world", "Pause atlas", "Fit saved world", "Zoom atlas out", "Zoom atlas in", "Clear atlas cache"] {
@@ -231,9 +228,7 @@ import XCTest
                         hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
                 bitmap.size = host.bounds.size
                 host.cacheDisplay(in: host.bounds, to: bitmap)
-                let colors = stride(from: 180, to: 400, by: 8).compactMap {
-                    bitmap.colorAt(x: bitmap.pixelsWide / 2, y: Int(Double($0) * scale))?.usingColorSpace(.deviceRGB)
-                }
+                let colors = canvasColors(bitmap)
                 XCTAssertTrue(colors.contains { $0.redComponent > $0.blueComponent + 0.1 }, "Known stone coverage must reach the displayed canvas")
                 if let path = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
                     try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
@@ -261,17 +256,25 @@ import XCTest
                 .preferredColorScheme(.light).hoverHints())
         host.frame = CGRect(x: 0, y: 0, width: 304, height: 480)
         host.appearance = NSAppearance(named: .aqua)
-        host.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(100))
+        await waitForLayout(host)
         await session.atlas.wait()
-        host.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(100))
         XCTAssertNil(host.window)
         var resolvedPaper: NSColor?
         host.effectiveAppearance.performAsCurrentDrawingAppearance {
             resolvedPaper = NSColor(Appearance.paper).usingColorSpace(.deviceRGB)
         }
         let paper = try XCTUnwrap(resolvedPaper)
+        await waitForLayout(
+            host,
+            until: { bitmap in
+                let scale = Double(bitmap.pixelsHigh) / 480
+                return [220, 244, 268].allSatisfy { y in
+                    guard let color = bitmap.colorAt(x: Int(152 * scale), y: Int(Double(y) * scale))?.usingColorSpace(.deviceRGB) else { return false }
+                    return abs(color.redComponent - paper.redComponent) < 0.01
+                        && abs(color.greenComponent - paper.greenComponent) < 0.01
+                        && abs(color.blueComponent - paper.blueComponent) < 0.01
+                }
+            })
         for scale in [1.0, 2.0] {
             let bitmap = try XCTUnwrap(
                 NSBitmapImageRep(
@@ -310,7 +313,7 @@ import XCTest
             rootView: WorldAtlasWorkspace(session: session).font(Appearance.body).buttonStyle(PixelButtonStyle())
                 .foregroundStyle(Appearance.ink).preferredColorScheme(.light).hoverHints())
         earlyHost.frame = CGRect(x: 0, y: 0, width: 304, height: 480)
-        earlyHost.layoutSubtreeIfNeeded()
+        await waitForLayout(earlyHost)
         let footprint = try AtlasFootprint(catalog: AtlasCatalog.read(world: world, level: 2, side: 256))
         let encoded = try JSONEncoder().encode(WorldAtlasEvent.footprint(footprint)).base64EncodedString()
         let executable = root.appendingPathComponent("pending.py")
@@ -339,9 +342,7 @@ import XCTest
                         .buttonStyle(PixelButtonStyle()).foregroundStyle(Appearance.ink).preferredColorScheme(.light).hoverHints())
             host.frame = CGRect(x: 0, y: 0, width: CGFloat(width), height: 480)
             host.appearance = NSAppearance(named: .aqua)
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(100))
-            host.layoutSubtreeIfNeeded()
+            await waitForLayout(host, until: { self.canvasColors($0).contains { $0.blueComponent > $0.redComponent + 0.08 } })
             XCTAssertNil(host.window)
             for scale in [1.0, 2.0] {
                 let bitmap = try XCTUnwrap(
@@ -350,9 +351,7 @@ import XCTest
                         bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
                 bitmap.size = host.bounds.size
                 host.cacheDisplay(in: host.bounds, to: bitmap)
-                let colors = stride(from: 180, to: 400, by: 8).compactMap {
-                    bitmap.colorAt(x: bitmap.pixelsWide / 2, y: Int(Double($0) * scale))?.usingColorSpace(.deviceRGB)
-                }
+                let colors = canvasColors(bitmap)
                 XCTAssertTrue(colors.contains { $0.blueComponent > $0.redComponent + 0.08 }, "Provisional layout must be visible while terrain is unavailable")
                 if let path = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
                     try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
@@ -364,6 +363,13 @@ import XCTest
         XCTAssertTrue(session.atlas.images.isEmpty)
         XCTAssertEqual(session.atlas.footprint, footprint)
         await session.shutdown()
+    }
+
+    private func canvasColors(_ bitmap: NSBitmapImageRep) -> [NSColor] {
+        let scale = Double(bitmap.pixelsHigh) / 480
+        return stride(from: 180, to: 400, by: 8).compactMap {
+            bitmap.colorAt(x: bitmap.pixelsWide / 2, y: Int(Double($0) * scale))?.usingColorSpace(.deviceRGB)
+        }
     }
 
     private func assertAtlas(_ session: DocumentSession, file: StaticString = #filePath, line: UInt = #line) {

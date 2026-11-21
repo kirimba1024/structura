@@ -692,5 +692,236 @@
       "ASan/Release not repeated for test-only edits. Paused 0572, AN implementation and deferred broad layout tests not resumed.",
       "Dense mini-inspector size agreement and remaining ST3 loads remain open."
     ]
+  },
+  "map_atlas_followup": {
+    "date": "2026-11-21",
+    "base_commit": "08fbcc0bce7db516d960a33a3fdca6d1174cabd3",
+    "objective": "CLEAN03/ST3: Local map presentation waits for native layout; Atlas waits for its asynchronously prepared visible pixels.",
+    "status": "verified_eight_distinct_methods_after_targeted_corrections",
+    "source_sha256": "907b6e57df45d91ccbd03b4cdd61f470bd2fb3057dfbec0a559f8d659de4aa8f",
+    "files_sha256": {
+      "Modules/Shell/Tests/MapPresentationTests.swift": "b21b594d5262339a3a733afee8deb3e2181e969d163c45801124a65ad61e9b9c",
+      "Modules/Shell/Tests/WorldAtlasWorkflowTests.swift": "13452c0ace78856133afb8b61c7d0010a5e2872aeabb3989d03a47485548fde8"
+    },
+    "shared_helper": {
+      "path": "Modules/Shell/Tests/UILayoutWait.swift",
+      "sha256": "c6075af3c2429b46da55b6c2f058c3ad750cf737cda5a7d11bba11ba672e4cd4",
+      "unchanged": true
+    },
+    "verification": {
+      "runs": [
+        {
+          "command": "test MapPresentationTests/testEveryVisibleDotGetsAWhiteTitleAndNamesCanHideAllTitlesWithoutChangingTheFrame MapPresentationTests/testCameraAndOverlaySettingsUpdateAnExistingMapWithoutTimer MapPresentationTests/testAnAlreadyOpenMapDisplaysArrivingTerrainAtLocalAndOverviewZoom MapPresentationTests/testSelectionUsesItsPermanentAreaAndKeepsAllThreeMapsOnTheRight WorldAtlasWorkflowTests/testAtlasEntryBelongsToExpandedMapAndCanvasHelpBelongsToInformation WorldAtlasWorkflowTests/testAtlasCanvasAndCompactControlsRenderAtBothScalesWithoutAWindow WorldAtlasWorkflowTests/testKnownEmptyCoverageUsesPaperWhileMissingCoverageKeepsCheckerboard WorldAtlasWorkflowTests/testProvisionalSavedChunkLayoutRendersBeforeResourcesAndStaysVisibleAfterStop --configuration Debug",
+          "status": "failed",
+          "pid": 84808,
+          "seconds": 32.35,
+          "source_sha256": "beb7f662d75aefbef51ac8d9a44e0f2349dd20bd2e151e5b9a41c2acb5117478",
+          "sources_unchanged": true,
+          "directory": "<PROJECT>/build/dev/runs/20261121T194542.681327Z-ae2d82",
+          "head": "08fbcc0bce7db516d960a33a3fdca6d1174cabd3",
+          "steps": [
+            {
+              "name": "tests",
+              "status": "failed",
+              "pid": 84816,
+              "seconds": 32.007,
+              "tests": {
+                "result": "Failed",
+                "totalTestCount": 8,
+                "passedTests": 7,
+                "failedTests": 1,
+                "skippedTests": 0,
+                "testFailures": [
+                  {
+                    "testIdentifierString": "MapPresentationTests/testSelectionUsesItsPermanentAreaAndKeepsAllThreeMapsOnTheRight()",
+                    "failureText": "XCTAssertEqual failed: (\"0\") is not equal to (\"3\")"
+                  }
+                ]
+              },
+              "storage": {
+                "free_bytes": 216479600640,
+                "build_bytes": 12999561216,
+                "minimum_free_bytes": 32212254720,
+                "maximum_build_bytes": 21474836480
+              },
+              "log": "<PROJECT>/build/dev/runs/20261121T194542.681327Z-ae2d82/tests.log",
+              "log_sha256": "846f4b27433d842b48cf0eb8c30c065a0a04189efbd2af73f89b5b43c4bea183",
+              "log_bytes": 2697
+            }
+          ]
+        },
+        {
+          "command": "test MapPresentationTests/testSelectionUsesItsPermanentAreaAndKeepsAllThreeMapsOnTheRight --configuration Debug",
+          "status": "failed",
+          "pid": 85010,
+          "seconds": 15.197,
+          "source_sha256": "3060e8717c3dcc7b8be231af71c8be022fbea7e22aad3dda28e3df66a258c900",
+          "sources_unchanged": true,
+          "directory": "<PROJECT>/build/dev/runs/20261121T195120.511188Z-391872",
+          "head": "08fbcc0bce7db516d960a33a3fdca6d1174cabd3",
+          "steps": [
+            {
+              "name": "tests",
+              "status": "failed",
+              "pid": 85018,
+              "seconds": 14.846,
+              "tests": {
+                "result": "Failed",
+                "totalTestCount": 1,
+                "passedTests": 0,
+                "failedTests": 1,
+                "skippedTests": 0,
+                "testFailures": [
+                  {
+                    "testIdentifierString": "MapPresentationTests/testSelectionUsesItsPermanentAreaAndKeepsAllThreeMapsOnTheRight()",
+                    "failureText": "XCTUnwrap failed: expected non-nil value of type \"EditingSession\" - The world has no level.dat"
+                  }
+                ]
+              },
+              "storage": {
+                "free_bytes": 216297783296,
+                "build_bytes": 13068472320,
+                "minimum_free_bytes": 32212254720,
+                "maximum_build_bytes": 21474836480
+              },
+              "log": "<PROJECT>/build/dev/runs/20261121T195120.511188Z-391872/tests.log",
+              "log_sha256": "7ec24be1ca3577458f3d75d4282937588f289184e3357ef8ac972c2718962cc1",
+              "log_bytes": 2431
+            }
+          ]
+        },
+        {
+          "command": "test MapPresentationTests/testSelectionUsesItsPermanentAreaAndKeepsAllThreeMapsOnTheRight --configuration Debug",
+          "status": "passed",
+          "pid": 85116,
+          "seconds": 25.13,
+          "source_sha256": "907b6e57df45d91ccbd03b4cdd61f470bd2fb3057dfbec0a559f8d659de4aa8f",
+          "sources_unchanged": true,
+          "directory": "<PROJECT>/build/dev/runs/20261121T195251.505563Z-cde9d8",
+          "head": "08fbcc0bce7db516d960a33a3fdca6d1174cabd3",
+          "steps": [
+            {
+              "name": "tests",
+              "status": "passed",
+              "pid": 85124,
+              "seconds": 24.478,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 1,
+                "passedTests": 1,
+                "failedTests": 0,
+                "skippedTests": 0,
+                "testFailures": []
+              },
+              "storage": {
+                "free_bytes": 212912668672,
+                "build_bytes": 13139197952,
+                "minimum_free_bytes": 32212254720,
+                "maximum_build_bytes": 21474836480
+              },
+              "log": "<PROJECT>/build/dev/runs/20261121T195251.505563Z-cde9d8/tests.log",
+              "result_bundle_removed": "<PROJECT>/build/dev/runs/20261121T195251.505563Z-cde9d8/debug.xcresult",
+              "log_sha256": "a023e7ef4f97ecbe3979fbb57e062987cca7ee2745e539152ca32ebf9097e83b",
+              "log_bytes": 2311
+            }
+          ]
+        }
+      ],
+      "accepted_distinct_debug_methods": 8,
+      "skipped_methods": 0,
+      "accounting": "Seven unchanged methods passed initially. Only the failed selection method was repeated twice: the first targeted repeat exposed missing level.dat in the generated input; after adding it, the second targeted repeat passed. This is not one fully green eight-method run.",
+      "source_difference_between_runs": "Only the failed selection method and its import Formats changed. The other seven methods, both image helpers, terrainPixels, Atlas sample helper, shared layout helper and application sources are unchanged.",
+      "reverse_source_sha256": "beb7f662d75aefbef51ac8d9a44e0f2349dd20bd2e151e5b9a41c2acb5117478",
+      "reverse_proof": "Replacing the final selection method with the initial observed method and removing the new Formats import reproduces the entire initial run source SHA-256 without creating a source-tree copy.",
+      "accepted_methods": [
+        "MapPresentationTests/testAnAlreadyOpenMapDisplaysArrivingTerrainAtLocalAndOverviewZoom",
+        "MapPresentationTests/testCameraAndOverlaySettingsUpdateAnExistingMapWithoutTimer",
+        "MapPresentationTests/testEveryVisibleDotGetsAWhiteTitleAndNamesCanHideAllTitlesWithoutChangingTheFrame",
+        "MapPresentationTests/testSelectionUsesItsPermanentAreaAndKeepsAllThreeMapsOnTheRight",
+        "WorldAtlasWorkflowTests/testAtlasCanvasAndCompactControlsRenderAtBothScalesWithoutAWindow",
+        "WorldAtlasWorkflowTests/testAtlasEntryBelongsToExpandedMapAndCanvasHelpBelongsToInformation",
+        "WorldAtlasWorkflowTests/testKnownEmptyCoverageUsesPaperWhileMissingCoverageKeepsCheckerboard",
+        "WorldAtlasWorkflowTests/testProvisionalSavedChunkLayoutRendersBeforeResourcesAndStaysVisibleAfterStop"
+      ],
+      "initial_selection_failure_lines": [
+        200,
+        219,
+        222,
+        238
+      ]
+    },
+    "static_wait_counts": {
+      "before": {
+        "Modules/Shell/Tests/MapPresentationTests.swift": {
+          "Task.sleep": 1,
+          "Task.yield": 0,
+          "RunLoop.main.run": 3
+        },
+        "Modules/Shell/Tests/WorldAtlasWorkflowTests.swift": {
+          "Task.sleep": 8,
+          "Task.yield": 0,
+          "RunLoop.main.run": 0
+        }
+      },
+      "after": {
+        "Modules/Shell/Tests/MapPresentationTests.swift": {
+          "Task.sleep": 0,
+          "Task.yield": 0,
+          "RunLoop.main.run": 0
+        },
+        "Modules/Shell/Tests/WorldAtlasWorkflowTests.swift": {
+          "Task.sleep": 2,
+          "Task.yield": 0,
+          "RunLoop.main.run": 0
+        }
+      },
+      "removed_sleep_sites": 7,
+      "removed_timed_run_loop_sites": 3,
+      "limit": "Static site counts; no measured speedup or guarantee against flakiness."
+    },
+    "ready_conditions": [
+      "Local name/grid/marker/camera screenshots and terrain capture complete the native layout cycle.",
+      "Already open maps keep the existing data-owner waits, then complete layout before checking arriving terrain and zoom.",
+      "Atlas UI checks wait for the actual World atlas control after layout.",
+      "After loading Atlas images, raster preparation is verified by rendered known-stone colors or three known-empty paper samples.",
+      "Provisional footprint is visible before resources and stays visible after worker stop; its existing bounded process-event poll remains.",
+      "Selection waits for opened data, all three map controls, selected data, prepared projection and installed model/frame geometry."
+    ],
+    "coverage": {
+      "local_maps": "White marker titles and Names hiding; grid/marker/camera changes; terrain arriving at local, overview and extreme zoom; anchored zoom and return to close terrain.",
+      "atlas": "Canvas at 304/960 points and 1x/2x, seven bounded 28-point controls, known terrain versus known empty paper versus unknown checkerboard, provisional coverage after stop.",
+      "selection": "Actual WorkspaceView uses the native split. All three maps stay inside its panel and retain their frames; model fits the actual scene viewport; scene plus panel plus divider spans the root. Projection/Slice and exact planes remain checked.",
+      "input_correction": "Generated minimal level.dat contains typed DataVersion 3955 and spawn coordinates, enabling the full temporary-world Open path.",
+      "window": "Selection uses a hidden NSWindow container and asserts isVisible is false before and after. Other changed map/Atlas render tests remain unattached to windows.",
+      "production_changes": false
+    },
+    "preserved_waits": [
+      {
+        "path": "Modules/Shell/Tests/WorldAtlasWorkflowTests.swift",
+        "count": 2,
+        "purpose": "Bounded 10 ms polls for early footprint events from a separate process; intentionally outside native layout readiness. The scripted 10-second worker delay remains a controlled pending-worker input, terminated by cancellation."
+      }
+    ],
+    "resources": {
+      "free_bytes_before": 216268800000,
+      "build_kib_before": 12694608,
+      "runner_jobs": 1,
+      "compiler_jobs": 2,
+      "new_pngs": false,
+      "new_repository_fixtures": false,
+      "copied_source_tree": false
+    },
+    "foreign_work_preserved": 58,
+    "commit_check": {
+      "command": "./dev check --quick",
+      "invocation": "Existing tracked pre-commit hook; shared runner records its result."
+    },
+    "limits": [
+      "Test changes only; application code and common helper unchanged. No new runtime flags or dependencies.",
+      "Data-owner completion and SwiftUI raster completion are distinct; pixel waits are used only where pixels are the subject of the test.",
+      "No physical input, visible windows, downloads or world A access. Generated worlds and scripts are removed by existing fixture cleanup.",
+      "No ASan/Release repeat for test-only changes; paused 0572, AN implementation and broad WorkspaceToolDock tests were not resumed.",
+      "Dense mini-inspector size disagreement and remaining ST3 loads remain open."
+    ]
   }
 }

@@ -2,6 +2,7 @@ import Assets
 import Combine
 import Document
 import Editing
+import Formats
 import Maps
 import MapsCore
 import Meshing
@@ -89,10 +90,8 @@ import XCTest
         let host = NSHostingView(
             rootView: MapCanvas(session: session, frame: frame, image: nil, projection: .top, usesMetal: false).frame(width: 320, height: 320))
         host.frame = CGRect(x: 0, y: 0, width: 320, height: 320)
-        func image(_ name: String) throws -> NSBitmapImageRep {
-            host.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-            host.layoutSubtreeIfNeeded()
+        func image(_ name: String) async throws -> NSBitmapImageRep {
+            await waitForLayout(host)
             let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
             host.cacheDisplay(in: host.bounds, to: bitmap)
             if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
@@ -101,10 +100,10 @@ import XCTest
             }
             return bitmap
         }
-        let visible = try image("map-short-names")
+        let visible = try await image("map-short-names")
         let region = session.maps.region(.top)
         session.maps.names = false
-        let hidden = try image("map-names-hidden")
+        let hidden = try await image("map-names-hidden")
         XCTAssertNotEqual(
             visible.bitmapData.map { Data(bytes: $0, count: visible.bytesPerRow * visible.pixelsHigh) },
             hidden.bitmapData.map { Data(bytes: $0, count: hidden.bytesPerRow * hidden.pixelsHigh) })
@@ -137,28 +136,29 @@ import XCTest
         let host = NSHostingView(
             rootView: MapCanvas(session: session, frame: nil, image: nil, projection: .top, usesMetal: false).frame(width: 256, height: 256))
         host.frame = CGRect(x: 0, y: 0, width: 256, height: 256)
-        func image() throws -> Data {
-            host.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-            host.layoutSubtreeIfNeeded()
+        func image() async throws -> Data {
+            await waitForLayout(host)
             let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
             host.cacheDisplay(in: host.bounds, to: bitmap)
             return try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
         }
-        let initial = try image()
+        let initial = try await image()
         session.maps.chunkGrid = true
-        XCTAssertNotEqual(try image(), initial)
+        let gridded = try await image()
+        XCTAssertNotEqual(gridded, initial)
         session.maps.chunkGrid = false
-        XCTAssertEqual(try image(), initial)
+        let restored = try await image()
+        XCTAssertEqual(restored, initial)
         session.maps.marker = BlockPosition(x: 12, y: 100, z: 6)
-        let marked = try image()
+        let marked = try await image()
         XCTAssertNotEqual(marked, initial)
         session.camera.align(to: .x, time: 1)
-        let turned = try image()
+        let turned = try await image()
         XCTAssertNotEqual(turned, marked)
         session.camera.inputAt = 2
         session.camera.speed *= 2
-        XCTAssertEqual(try image(), turned)
+        let unchanged = try await image()
+        XCTAssertEqual(unchanged, turned)
         await session.shutdown()
     }
 
@@ -183,43 +183,68 @@ import XCTest
     func testSelectionUsesItsPermanentAreaAndKeepsAllThreeMapsOnTheRight() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let store = WorldStore(world: world)
-        let document = WorldDocument(world: world) { try await store.documentSource($0) }
-        let editing = EditingSession(document: document) { _ in }
+        let metadata: NBT = .compound([
+            "Data": .compound(["DataVersion": .int(3955), "SpawnX": .int(8), "SpawnY": .int(70), "SpawnZ": .int(8)])
+        ])
+        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: Array(repeating: 160, count: 1024))], layers: ["stone": 0])
-        editing.exportMaterials = materials
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--diagnostics", "off", "--logs", world.appendingPathComponent("logs").path]))
+        session.open(world, preparedMaterials: materials)
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing, session.details)
         editing.projections.mode = .model
-        let session = DocumentSession(options: try LaunchOptions([]))
+        session.choosePointerTool(.select)
         XCTAssertTrue(session.maps.crossSections.allSatisfy(\.projects))
-        await session.maps.connect(store: store, materials: materials, height: .overworld, document: document, bounds: nil)
         let host = NSHostingView(
-            rootView: WorkspaceOverlays(session: session, editing: editing).frame(width: 1200, height: 704)
+            rootView: WorkspaceView(session: session)
                 .font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()))
+        host.sizingOptions = []
         host.frame = CGRect(x: 0, y: 0, width: 1200, height: 704)
-        _ = try terrainPixels(in: host)
+        let window = NSWindow(contentRect: host.bounds, styleMask: [.titled, .resizable], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        defer {
+            window.contentView = nil
+            window.close()
+        }
+        await waitForLayout(host, when: { self.descendants(host).filter { $0 is MapScrollInput.Control }.count == 3 })
+        window.setContentSize(CGSize(width: 1200, height: 704))
+        await waitForLayout(host)
+        XCTAssertFalse(window.isVisible)
+        _ = try await terrainPixels(in: host)
         let before = descendants(host).filter { $0 is MapScrollInput.Control }.map { host.convert($0.bounds, from: $0) }
         XCTAssertEqual(before.count, 3)
+        let split = try XCTUnwrap(descendants(host).compactMap { $0 as? NSSplitView }.first)
+        let controller = try XCTUnwrap(split.delegate as? WorkspaceSplitController)
+        let panelBounds = host.convert(controller.panelHost.view.bounds, from: controller.panelHost.view)
+        XCTAssertTrue(before.allSatisfy { panelBounds.contains($0) })
         let scene = try XCTUnwrap(descendants(host).first { $0 is MetalViewport })
         let sceneBounds = host.convert(scene.bounds, from: scene)
-        XCTAssertEqual(sceneBounds, host.bounds)
+        XCTAssertEqual(sceneBounds, host.convert(controller.contentHost.view.bounds, from: controller.contentHost.view))
+        XCTAssertLessThanOrEqual(sceneBounds.maxX, panelBounds.minX)
+        XCTAssertEqual(sceneBounds.width + panelBounds.width + split.dividerThickness, host.bounds.width, accuracy: 0.5)
         session.camera.position = SIMD3(8, 70, 8)
         session.updateMap(force: true)
         await session.maps.waitUntilIdle()
         editing.choose(BlockPosition(x: 1, y: 1, z: 1), extending: false)
-        _ = try terrainPixels(in: host)
+        await editing.waitForSelection()
+        _ = try await terrainPixels(in: host)
         await editing.projections.waitUntilIdle()
-        _ = try terrainPixels(in: host, name: "selection-in-sidebar")
+        await waitForLayout(
+            host,
+            when: { self.descendants(host).contains { $0 is SelectionModelCanvas } && session.sceneOverlayFrames["overlay.selection.model"] != nil })
+        _ = try await terrainPixels(in: host, name: "selection-in-sidebar")
         let model = try XCTUnwrap(descendants(host).first { $0 is SelectionModelCanvas })
         let modelBounds = host.convert(model.bounds, from: model)
-        XCTAssertLessThanOrEqual(modelBounds.maxX, host.bounds.maxX)
-        XCTAssertGreaterThanOrEqual(modelBounds.minX, 0)
+        XCTAssertLessThanOrEqual(modelBounds.maxX, sceneBounds.maxX)
+        XCTAssertGreaterThanOrEqual(modelBounds.minX, sceneBounds.minX)
         let layout = try XCTUnwrap(session.sceneOverlayFrames["overlay.selection.model"])
-        XCTAssertEqual(modelBounds.minX, layout.minX, accuracy: 0.5)
+        XCTAssertEqual(modelBounds.minX, sceneBounds.minX + layout.minX, accuracy: 0.5)
         XCTAssertEqual(modelBounds.width, layout.width, accuracy: 0.5)
         let maps = descendants(host).filter { $0 is MapScrollInput.Control }
         XCTAssertEqual(maps.count, 3)
         XCTAssertEqual(maps.map { host.convert($0.bounds, from: $0) }, before)
-        _ = try terrainPixels(in: host, name: "map-restored-after-preview")
+        _ = try await terrainPixels(in: host, name: "map-restored-after-preview")
         XCTAssertEqual(descendants(host).filter { $0 is MapScrollInput.Control }.count, 3)
         session.camera.position = SIMD3(2, 70, 3)
         session.updateMap(force: true)
@@ -229,19 +254,20 @@ import XCTest
         for plane in session.maps.crossSections {
             let region = session.maps.miniRegion(
                 at: session.camera.position, projection: plane.projection,
-                size: CGSize(width: Appearance.mapWidth, height: WorkspaceMapLayout(height: 704).slice), frame: plane.frame)
+                size: CGSize(width: panelBounds.width, height: WorkspaceMapLayout(height: panelBounds.height, width: panelBounds.width).slice),
+                frame: plane.frame)
             session.maps.projectCrossSection(plane.projection, enabled: false, region: region)
         }
         await session.maps.waitUntilIdle()
         XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.mode }, [.slice, .slice])
         XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.plane }, [3, 2])
-        _ = try terrainPixels(in: host)
+        _ = try await terrainPixels(in: host)
         XCTAssertEqual(descendants(host).filter { $0 is MapScrollInput.Control }.count, 3)
         editing.clear()
-        _ = try terrainPixels(in: host)
+        _ = try await terrainPixels(in: host)
         XCTAssertEqual(host.convert(scene.bounds, from: scene), sceneBounds)
-        await session.maps.retire().value
-        await editing.finish()
+        XCTAssertFalse(window.isVisible)
+        await session.shutdown()
     }
 
     func testFlyingPastTheReadySliceKeepsItsEdgesCoveredUntilReplacement() {
@@ -280,10 +306,8 @@ import XCTest
 
 }
 
-@MainActor private func terrainPixels<V: View>(in host: NSHostingView<V>, name: String? = nil) throws -> Int {
-    host.layoutSubtreeIfNeeded()
-    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-    host.layoutSubtreeIfNeeded()
+@MainActor private func terrainPixels<V: View>(in host: NSHostingView<V>, name: String? = nil) async throws -> Int {
+    await waitForLayout(host)
     let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
     host.cacheDisplay(in: host.bounds, to: bitmap)
     if let name, let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
@@ -327,33 +351,35 @@ import XCTest
         session = DocumentSession(options: try LaunchOptions([]))
         let session = try XCTUnwrap(session)
         await session.maps.connect(store: store, materials: materials, height: .overworld, document: document, bounds: nil)
-        try openBeforeDelivery(radius: radius)
+        try await openBeforeDelivery(radius: radius)
         _ = try await store.read(ColumnAddress(x: 0, z: 0))
         session.updateMap(force: true)
         await session.maps.waitUntilIdle()
         await session.maps.waitUntilIdle()
         await session.maps.waitUntilIdle()
-        try await Task.sleep(for: .milliseconds(100))
-        try verifyDeliveryAndZoom(radius: radius)
+        await waitForLayout(try XCTUnwrap(host))
+        try await verifyDeliveryAndZoom(radius: radius)
         session.maps.radius = 1
         session.maps.centerOnCamera()
         await session.maps.waitUntilIdle()
-        XCTAssertGreaterThan(try terrainPixels(in: makeHost(session)), 8, "Returning to a close view must keep the prepared map")
+        let pixels = try await terrainPixels(in: makeHost(session))
+        XCTAssertGreaterThan(pixels, 8, "Returning to a close view must keep the prepared map")
         await session.maps.retire().value
         host = nil
         self.session = nil
     }
 
-    private func openBeforeDelivery(radius: Double) throws {
+    private func openBeforeDelivery(radius: Double) async throws {
         let session = try XCTUnwrap(session)
         session.maps.shown = true
         session.maps.radius = radius
         session.camera.position = temporary ? SIMD3(8, 124, 8) : SIMD3(-188, 124, 190)
         host = makeHost(session)
-        XCTAssertLessThanOrEqual(try terrainPixels(in: XCTUnwrap(host)), 8)
+        let pixels = try await terrainPixels(in: XCTUnwrap(host))
+        XCTAssertLessThanOrEqual(pixels, 8)
     }
 
-    private func verifyDeliveryAndZoom(radius: Double) throws {
+    private func verifyDeliveryAndZoom(radius: Double) async throws {
         let session = try XCTUnwrap(session)
         if temporary {
             XCTAssertEqual(session.maps.region(.top).span, min((radius * 2 + 1) * 16, LocalMapGeometry.span), accuracy: 1e-9)
@@ -362,8 +388,8 @@ import XCTest
         }
         XCTAssertNil(session.maps.status(.top), "A calm map repeats nothing from its controls")
         if radius <= 32 {
-            XCTAssertGreaterThan(
-                try terrainPixels(in: XCTUnwrap(host), name: "map-restored-\(Int(radius))"), 8, "Already open M must display the delivered image")
+            let pixels = try await terrainPixels(in: XCTUnwrap(host), name: "map-restored-\(Int(radius))")
+            XCTAssertGreaterThan(pixels, 8, "Already open M must display the delivered image")
         } else {
             XCTAssertFalse(try XCTUnwrap(session.maps.frame).coverage.isEmpty)
         }
