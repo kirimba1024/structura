@@ -101,6 +101,8 @@ Quick и шесть Release-контрактов, Create/Check и негатив
 native-состояния и освобождения контроллера. [0625](decisions/0625-data-forms-wait-for-owned-content.md)
 добавляет Info/Fields/Inventory: 16 разных Debug-сценариев; явное начальное условие,
 смена выбора/владельца, Apply и нативные поля. Готовность остальных загрузок открыта.
+Дополнение 21.11 к 0625: формы DataEntryBoundaryTests и готовые сведения здоровья
+ждут layout вместо 400/100 ms; восемь Debug-сценариев прошли без пропусков.
 
 <a id="queue-simplification"></a>
 

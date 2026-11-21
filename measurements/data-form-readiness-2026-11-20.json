@@ -197,5 +197,157 @@
     "Offscreen NSHostingView/deferred unshown NSWindow only; no live focus, mouse, native sheets or visible application window acceptance.",
     "Other ST3 loading views and paused UX11/0572/broad layout tests remain open and were not resumed.",
     "World A, user sources, installed resources, dependencies and caches were not modified by this block; existing user WIP remains outside the commit."
-  ]
+  ],
+  "data_entry_followup": {
+    "date": "2026-11-21",
+    "status": "verified_scoped_ST3_data_entry_and_health_layout",
+    "base_commit": "1167c2fda4aab0c2d5c031b15f77cba65d9d48f1",
+    "source_sha256": "324a78f0976606f25a24ac2e54803879c51fe2736bdf1af4710c41bd4948b0da",
+    "baseline_source_sha256": "854d81f21eb4b111018c6c950dfa57baef3900329556a4274393144a1db22b31",
+    "owned_source_diff_sha256": "50dff28e21f21eeccfcb28d1f628209c772678094291c301ff4df7cc432997f3",
+    "owned_files_sha256": {
+      "Modules/Shell/Tests/DataEntryBoundaryTests.swift": "42a62b261d96068813ab9456a93803891ca2f4f07086f62a4a63c12dce1be0e3",
+      "Modules/Shell/Tests/EntityReferenceUITests.swift": "443f0cc6b34d95432e2d7eb35588e96057b5f36dfa786723d5827eabe96f5619",
+      "docs/decisions/0625-data-forms-wait-for-owned-content.md": "5b68d36d1d2e4b08025356d5c65dde81ac995eea01f5c1438c93c83d599c2f85",
+      "docs/debt.md": "f8712798b7bb05facd4e5399becedda62de1a400b092fe41e92ca612b6628adf"
+    },
+    "owned_source_before_sha256": {
+      "Modules/Shell/Tests/DataEntryBoundaryTests.swift": "4f917cffef03dba2e62f9f02f23113dcfe61017d1a49ddd1f2e6f38b66bbf1f0",
+      "Modules/Shell/Tests/EntityReferenceUITests.swift": "3817ac0a22b97e8aa568177dc43440528a567d549a182a5e500dd20b92a9253b"
+    },
+    "command": "./dev test DataEntryBoundaryTests EntityReferenceUITests",
+    "pid": 47012,
+    "run": "build/dev/runs/20261121T120146.266242Z-fe9c38/run.json",
+    "result": {
+      "status": "passed",
+      "seconds": 175.957,
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 47020,
+          "status": "passed",
+          "seconds": 175.172,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "build/dev/runs/20261121T120146.266242Z-fe9c38/tests.log",
+          "successful_result_bundle_removed": true,
+          "log_sha256": "bab0c9ad2a18bbcfc9ab9ee654af4d9a1c73b0581e4e03b0e7ef48b1df54b5b7",
+          "log_bytes": 2311
+        }
+      ]
+    },
+    "accepted_unique_methods": [
+      "DataEntryBoundaryTests/testInvalidSectionInputKeepsTheEditorsActualRefusalVisibleWithoutAcceptingData",
+      "DataEntryBoundaryTests/testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListFormAndNativeMenu",
+      "DataEntryBoundaryTests/testDataActionsKeepTheSameCellsBeforeDuringAndAfterPreview",
+      "DataEntryBoundaryTests/testPlayerListRoutesToTheSharedFormWithPendingSlotAndSeparateSave",
+      "DataEntryBoundaryTests/testInspectorAndObjectToolsOpenTheSameInventoryDraftWithoutAcceptingInput",
+      "DataEntryBoundaryTests/testTemplatePlacementRemainsVisibleInEveryFormAndUsesPendingInput",
+      "DataEntryBoundaryTests/testSharedDataRemovalKeepsTheBlockAndOtherEntitiesAndRejectsAnOldForm",
+      "EntityReferenceUITests/testSavedHealthUsesOneCompactHeartRowWithoutInventingMaximumOrRepeatingTheFact"
+    ],
+    "static_counts": {
+      "before": {
+        "Task_sleep": 2
+      },
+      "after": {
+        "Task_sleep": 0
+      },
+      "DataEntryBoundaryTests_layout_call_sites": 16,
+      "scope": "Two edited test files; layout call sites can execute repeatedly within a method."
+    },
+    "scope": [
+      "DataEntryBoundaryTests awaits prepared players, selected data, drafts or Preview at their owners before rendering; the shared local host helper now awaits waitForLayout instead of a fixed 400 ms.",
+      "EntityReferenceUITests creates three complete typed entity fixtures before rendering and awaits layout instead of 100 ms; health hint, dimensions and unchanged NBT assertions are preserved.",
+      "Existing tests still verify invalid input refusal, Save player target and actual file writes, stable Apply/Cancel cells, pending inventory ownership, item placement with foreign typed fields, block/entity data removal and Undo.",
+      "No production source, common waitForLayout implementation, fixture, binary asset or dependency was changed."
+    ],
+    "foreign_work": {
+      "unchanged_after_tests": true,
+      "files_checked": 58,
+      "file_sha256": {
+        "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+        "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+        "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+        "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+        "Modules/Features/Editing/Sources/EditingSession.swift": "124369e0f11726dc6aa2006976a4803868ec4cbbdc06f23489cca5fad4b0a09a",
+        "Modules/UI/PixelUI/AGENTS.md": "a18531b2d16117d535ad12c69988058bccab1a0cecfd7dbfca940d305f3624d0",
+        "docs/decisions/0572-stable-tool-controls-and-current-hints.md": "d8923c9468fba434a7f29e20c440925a5f126c057ba196c963a926c6bdab3d25",
+        "docs/decisions/0671-gradual-author-pixel-command-icons.md": "d397b6449c4c125ddb43ca8d489a715ae53b8ce6805c4423978185122ef6e5ba",
+        "docs/decisions/README.md": "ddd04c5ac584b5f95503671302b85169c3921ab0ff5edb5433225ab3f7684899",
+        "docs/plan.md": "942d9da2a63f27fb0dfde4e8267985c50ee82115ed518a0b35ea0997ed33656c",
+        "docs/product/editing.md": "644cff9624283977756aae6f8160b6487e2393f5e5944acc85215afc29eb8df8",
+        "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+        "docs/ui.md": "2aa6bc9468bb3628cf801e941708be9334b0f4c4f2a303173792d4a5b3d125ae",
+        "docs/ui/editing.md": "8eba3cb16dd9812001a13638b1814373ca5571c07cea34ecff0b6fb250349d1d",
+        "measurements/automatic-connections-input-2026-11-10.patch": "2b1464aa355ca489a6d88c5e18bf87289ef26d732c3a512405dcec95f7b74aab",
+        "measurements/berry-paint-soil-2026-11-10.patch": "f402d5a2b0e2d5540b1e29e781366cd3820c01a7b8b168b4b8cd256e7b42cd99",
+        "measurements/berry-soil-native-probe-2026-11-10.patch": "ac32ae60c8d9034f1b9fd529c79cea7444ac1d53cdb027232fb9ddc74e5b00ac",
+        "measurements/catalog-preview-2026-11-10.patch": "0ab2f25510c0912d1c8cfc21b6954a04740be37c440c471b47bafa616999c103",
+        "measurements/clipboard-preflight-2026-11-10.patch": "b71ac0a8d001d641f645281d4526015f88abf60860067d256d4beaece3f8fb8f",
+        "measurements/crop-paint-support-2026-11-10.patch": "2a64fc5b8b398a58de7b91de0d362ff67d27def2cfd151de8c5efd38a99c1c7c",
+        "measurements/dimension-fluid-semantics-2026-11-09.patch": "7eaa6d08d12cc173505bcd1ed8dd58daa1c482e7eb9d7eef483bc394e72cea9e",
+        "measurements/document-column-state-2026-11-09.patch": "00b86e86ea31b6874217fe269bb02caf85d961e2a43efc4f61e0e0daa24319e2",
+        "measurements/document-shutdown-2026-11-10.patch": "0755794ffe64b118b4bb88b66c53d9471ecb1e7627f0fcbd11572d0bbcd8f813",
+        "measurements/entity-patch-columns-2026-11-10.patch": "48a4553463ac3bff1e5f165f1dd8bd712e0375ecf0711280ce5a2fbfea2fe35b",
+        "measurements/entity-patch-scope-2026-11-10.patch": "f91eac195b0a422d2e621e115d8192064d53135d7ec276a0e8b340800badae80",
+        "measurements/file-bookmarks-2026-11-09.patch": "54fde8cb0c950d7b5dc9f3740eb7a524e23a92b49325ef65540a9fce9f1c9479",
+        "measurements/fluid-levels-2026-11-09.patch": "23773d0ee58e0fb8a4ec3dd04001444b2e24d46e29d9407bfc1fc0aa42622d3d",
+        "measurements/fluid-semantics-2026-11-09.patch": "c2c24102bf85a0784301c5b90960e193f3e3e938ea1872ba361a34f9c7ff6e87",
+        "measurements/fox-sleeping-idle-2026-11-10.patch": "eb114edd3d8576379fadbfe1062f832e7c39b6d0764a99ca5adcfeb337100fb2",
+        "measurements/ground-plant-soil-2026-11-10.patch": "63e30e70bab67289ce55da15d19b15737f3231d4ba6cb60f05f3e16c8933d6b4",
+        "measurements/individual-catalog-2026-11-10.patch": "4c7bf43b4e8396370938eff29efd076ac5a1b9b5e6fa382fe25cd5a0e2940f3d",
+        "measurements/isolate-capture-freshness-2026-11-10.patch": "42ca2461315a6e4691184994eb79db9b4e66772d48f6fc18ef22423024de6b62",
+        "measurements/isolate-entity-growth-2026-11-10.patch": "2b6ca4c0b2734439140a890bae5d5be1aaff02763dd5c0e4815b94849f192c0c",
+        "measurements/layout-ready-callback-2026-11-10.patch": "930f07c44d7a073d35945cad8f4fa1c49cbf290ea2f7032f1c5317e82cee8e13",
+        "measurements/map-coloring-2026-11-10.patch": "31f708a1ec83caeec8e46c23f03f6aea3c4bc36643cdca05eff32cad40a8f219",
+        "measurements/map-raster-owner-2026-11-10.patch": "2bcc9d0572498a9ff42beb8b9600c2ca0da48f4b6379072d303b3decb922d19c",
+        "measurements/material-cache-2026-11-10.patch": "db61f4b93323f639bee8c8e46c805712b7d1af0e5a707f276f0bf9a9afc1256d",
+        "measurements/material-catalog-2026-11-10.patch": "9efc2c0477470a3adc3115d5c12b8d4bd36cdfc39824a5bcdbb554b99032cf36",
+        "measurements/material-replacement-input-2026-11-09.patch": "421ecfbec2b0e6e7c33241df6541fa05242e1bedcf5ec72f456579d39ee13cdc",
+        "measurements/native-help-2026-11-09.patch": "a2f1c17d779913db795d25552fe0eb59fb64e3cbb90d320c213238d9c030a85e",
+        "measurements/native-pane-2026-11-10.patch": "0426ec647cc6f1e82076a61e571fe10758ecf239e1a58a3fb4b58340bf01d000",
+        "measurements/native-toolbar-2026-11-10.patch": "695e9962424cf345c9698961ac546e5cec30bb2701f195d839cd3e88286c3004",
+        "measurements/nether-wart-soil-2026-11-10.patch": "30dde169a8d3983764c4f529a42583ddb0c69460cc84b32a4b390c6138ce67c2",
+        "measurements/plant-support-removal-2026-11-10.patch": "f84b3fdef9af366ebfbf32c88e109b56a66c3cacbfebd4015838796f024562af",
+        "measurements/plant-support-semantics-2026-11-10.patch": "7c1d04cf1e862add66d8648903ab1986a1265616454b487c2e4396d5c882d934",
+        "measurements/projection-refresh-2026-11-10.patch": "f6494aab16e870a3c10e4ff9a087bafba696dc95214ea685605fe55de35fbc25",
+        "measurements/r1-apply-2026-11-08.patch": "1aabd2f91ca3d32feaf8135d8c47908636406aea5e33e098a383e9304eaf53bc",
+        "measurements/readability-2026-11-11.patch": "ccef5f701f10ec9d6933dc60c97965d447ab1bfa47d3a1bb597700b5bf492429",
+        "measurements/readability-continuation-2026-11-11.patch": "3a96a27cc9fc6fb8e06db68338902b23d3ff9dabe5e7abc3f1da12e8829bf364",
+        "measurements/reference-warning-2026-11-09.patch": "f82512b234bb74190012a4832a49a5ab0822fae28bc7bbce2f329ac6abecbcde",
+        "measurements/region-edit-input-2026-11-10.patch": "febc182884e28f3d681db89869e53fa44dceb056af4d2b418c3e03fa3cea9c81",
+        "measurements/reliability-semantics-map-2026-11-10.patch": "bd00054e014628c3a559d295659ec92519fc1de0a967ac13c8f82fff2082fb14",
+        "measurements/scene-guide-stages-2026-11-10.patch": "edf06ac787434399ab95204d83af24fc52b45b0f6a324b147fa2c7cb51aa336b",
+        "measurements/special-plant-soil-2026-11-10.patch": "ea2b4584e6785ab102e88eb4ed80ea98cab83f6110497c5373f1db85f1a405a8",
+        "measurements/stroke-geometry-stage-2026-11-10.patch": "f88b2f00e2d59b41fdcba75d33133011843e20c3dd1451e1722ae3665e69d642",
+        "measurements/trait-catalog-2026-11-10.patch": "7e025e8f38100c518d1b77a3fd2ed5d2b02beff986542ec24f01edf28bb4011a",
+        "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b",
+        "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+      },
+      "index_diff_sha256_before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "resources": {
+      "minimum_free_gib": 30,
+      "maximum_build_gib": 20,
+      "free_kib_before": 210400000,
+      "build_kib_before": 12578484,
+      "build_kib_after": 12623648,
+      "no_other_build_jobs_before_run": true,
+      "runner_jobs": 1
+    },
+    "limits": [
+      "Eight Debug methods passed once without failures or skips; this is not acceptance of all ST3 loading views or all UX11 requirements.",
+      "Only offscreen NSHostingView tests were selected; no visible window or computer use. Paused 0572, broad layout tests and animations were not resumed.",
+      "No new ASan or Release run selected for this test-only change; static removal of two sleep sites is not a measured latency improvement.",
+      "World A and user data were not used. Temporary worlds and structures are the existing test fixtures; the common build cache is retained within budget."
+    ]
+  }
 }

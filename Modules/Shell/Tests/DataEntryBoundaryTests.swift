@@ -475,9 +475,7 @@ import XCTest
                 .buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle()).hoverHints())
         host.appearance = NSAppearance(named: .aqua)
         host.frame = NSRect(origin: .zero, size: size)
-        host.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(400))
-        host.layoutSubtreeIfNeeded()
+        await waitForLayout(host)
         if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
             let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
             host.cacheDisplay(in: host.bounds, to: bitmap)

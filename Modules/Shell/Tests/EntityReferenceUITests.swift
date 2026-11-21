@@ -21,9 +21,7 @@ import XCTest
             let host = NSHostingView(
                 rootView: ResourceEntityFacts(entity: entity).frame(width: 304, height: 80, alignment: .topLeading).background(Appearance.paper).hoverHints())
             host.frame = CGRect(x: 0, y: 0, width: 304, height: 80)
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(100))
-            host.layoutSubtreeIfNeeded()
+            await waitForLayout(host)
             func targets(_ view: NSView) -> [HoverHintTarget] {
                 (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(targets)
             }
