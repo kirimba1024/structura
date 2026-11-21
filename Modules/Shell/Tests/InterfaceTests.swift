@@ -2276,7 +2276,8 @@ import XCTest
         let message = try XCTUnwrap(editing.saveRestriction)
         let size = CGSize(width: 1040 - Appearance.panelWidth * 2, height: Appearance.controlHeight)
         let actual = try await loadedLayout(
-            SaveRestrictionNotice(message: message, export: {}, canExport: true).frame(width: size.width), size: size, name: "world-save-restriction-minimum")
+            SaveRestrictionNotice(message: message, export: {}, canExport: true).frame(width: size.width), size: size, name: "world-save-restriction-minimum",
+            contentReady: true)
         XCTAssertEqual(actual, size)
         let profile = try PlayerSaveScenario(nested: false)
         defer { profile.remove() }
@@ -2287,7 +2288,7 @@ import XCTest
         let profileSize = CGSize(width: 476, height: Appearance.controlHeight)
         let profileActual = try await loadedLayout(
             SaveRestrictionNotice(message: try XCTUnwrap(playerSaveRestriction(for: future))).frame(width: profileSize.width), size: profileSize,
-            name: "profile-save-restriction-minimum")
+            name: "profile-save-restriction-minimum", contentReady: true)
         XCTAssertEqual(profileActual, profileSize)
         await editing.finish()
     }
@@ -2310,7 +2311,7 @@ import XCTest
                     XCTAssertTrue(host.bounds.insetBy(dx: -1, dy: -1).contains(action.convert(action.bounds, to: host)))
                     XCTAssertEqual(action.bounds.width, 28)
                     XCTAssertEqual(action.bounds.height, 28)
-                })
+                }, contentReady: true)
             XCTAssertEqual(actual, size)
         }
     }
@@ -2569,12 +2570,12 @@ import XCTest
             .entities(SelectionRequest(selection: BlockSelection(.zero, BlockPosition(x: 16, y: 255, z: 16)))), revision: 0, text: "{}", reload: false)
         drafts.entityText = "{Entities: []}"
         let size = CGSize(width: 560, height: 320)
-        let panel = try await loadedLayout(PendingNBTDraftsPanel(session: session, drafts: drafts), size: size, name: "pending-nbt-drafts")
+        let panel = try await loadedLayout(PendingNBTDraftsPanel(session: session, drafts: drafts), size: size, name: "pending-nbt-drafts", contentReady: true)
         XCTAssertEqual(panel, size)
         let statusSize = CGSize(width: 1040, height: 28)
         let status = try await loadedLayout(
             WorkspaceToolbar(session: session, editing: editing).frame(width: statusSize.width, height: statusSize.height), size: statusSize,
-            name: "pending-drafts-status")
+            name: "pending-drafts-status", contentReady: true)
         XCTAssertEqual(status, statusSize)
         await session.shutdown()
     }
@@ -2584,7 +2585,10 @@ import XCTest
         let size = CGSize(width: 476, height: 386)
         let grid = InventoryGridPanel(text: .constant(try SNBT.encode(root)), dataVersion: 3955, copyItem: { _ in true })
         let actual = try await loadedLayout(
-            ScrollView { grid.padding(12) }.frame(width: size.width, height: size.height), size: size, name: "inventory-item-copy-minimum")
+            ScrollView { grid.padding(12) }.frame(width: size.width, height: size.height), size: size, name: "inventory-item-copy-minimum",
+            when: { host in
+                self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.hasPrefix("Slot 0: Diamond Sword\n") == true }
+            })
         XCTAssertEqual(actual, size)
     }
 
@@ -2593,7 +2597,8 @@ import XCTest
         let editing = EditingSession(document: document) { _ in }
         editing.statusModel.history = DocumentHistory(entries: [.init(index: 1, label: "Fill", changedBlocks: 1)], cursor: 1, worldActions: 4096)
         let size = CGSize(width: Appearance.panelWidth - 16, height: 360)
-        let actual = try await loadedLayout(HistoryPanel(editing: editing).frame(width: size.width), size: size, name: "history-capacity-warning")
+        let actual = try await loadedLayout(
+            HistoryPanel(editing: editing).frame(width: size.width), size: size, name: "history-capacity-warning", contentReady: true)
         XCTAssertEqual(actual.width, size.width)
         XCTAssertLessThanOrEqual(actual.height, size.height)
         await editing.finish()
@@ -2604,12 +2609,13 @@ import XCTest
         let root = try InventoryEditing.update(.compound(["id": .string("minecraft:chest")]), slot: 0, item: "minecraft:diamond", count: 64, dataVersion: 3955)
         let grid = try await loadedLayout(
             InventoryGridPanel(text: .constant(try SNBT.encode(root)), dataVersion: 3955, materials: materials).frame(width: 304),
-            size: CGSize(width: 304, height: 180), name: "inventory-direct-cells")
+            size: CGSize(width: 304, height: 180), name: "inventory-direct-cells",
+            when: { host in self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.hasPrefix("Slot 0: Diamond\n") == true } })
         XCTAssertEqual(grid.width, 304)
         XCTAssertLessThanOrEqual(grid.height, 260)
         _ = try await loadedLayout(
             InventoryStackCount(value: .constant("64"), editing: true, begin: {}, accept: {}, cancel: {}), size: CGSize(width: 30, height: 18),
-            name: "inventory-direct-quantity")
+            name: "inventory-direct-quantity", contentReady: true)
         let guide = try XCTUnwrap(materials.guide)
         _ = try await loadedLayout(
             ResourceGuidePanel(guide: guide, selected: "minecraft:pig", materials: materials), size: CGSize(width: 650, height: 520),
@@ -2619,7 +2625,8 @@ import XCTest
                 Toggle("Grid", isOn: .constant(true)).fixedSize()
                 PixelPicker(title: "Creatures", selection: .constant(CreatureMarkers.auto), values: CreatureMarkers.allCases, label: { $0.title }).frame(
                     width: 200)
-            }.toggleStyle(PixelToggleStyle()).background(Appearance.paper), size: CGSize(width: 304, height: 28), name: "map-controls-one-type-style")
+            }.toggleStyle(PixelToggleStyle()).background(Appearance.paper), size: CGSize(width: 304, height: 28), name: "map-controls-one-type-style",
+            contentReady: true)
     }
 
     func testPointReadFailureIsVisibleOnTheExpandedMap() async throws {
@@ -2845,7 +2852,7 @@ import XCTest
                         XCTAssertEqual(center, size.height / 2, accuracy: 0.75, name + " · " + values[index])
                         XCTAssertLessThan(CGFloat(last - first + 1) / scale, 20, name + " · " + values[index])
                     }
-                })
+                }, contentReady: true)
         }
     }
 
@@ -2859,7 +2866,7 @@ import XCTest
         let size = CGSize(width: Appearance.panelWidth - 16, height: 440)
         let actual = try await loadedLayout(
             ChangedFilesPanel(list: ChangedFilesList(files: files, root: root)).frame(width: size.width),
-            size: size, name: "changed-files-transfer")
+            size: size, name: "changed-files-transfer", contentReady: true)
         XCTAssertEqual(actual.width, size.width)
         XCTAssertLessThanOrEqual(actual.height, size.height)
     }
@@ -2884,6 +2891,13 @@ import XCTest
             inspect: { host in
                 let reason = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp() == editor.message })
                 XCTAssertGreaterThan(reason.visibleRect.height, 10)
+            },
+            when: { host in
+                self.textFieldValues(host).contains("bad")
+                    && self.reviewHintTargets(host).contains {
+                        let help = $0.accessibilityHelp() ?? ""
+                        return help.hasPrefix("Quantity · ") && !help.contains("Unavailable:")
+                    }
             })
         XCTAssertEqual(actual, size)
         XCTAssertEqual(editor.selected, -128)
@@ -2917,6 +2931,13 @@ import XCTest
                     XCTAssertGreaterThanOrEqual(rect.minX, 0)
                     XCTAssertLessThanOrEqual(rect.maxX, size.width + 0.5)
                     XCTAssertLessThanOrEqual(rect.maxY, size.height + 0.5)
+                },
+                when: { host in
+                    self.textFieldValues(host).contains(value)
+                        && self.reviewHintTargets(host).contains {
+                            let help = $0.accessibilityHelp() ?? ""
+                            return help.hasPrefix("Quantity · ") && !help.contains("Unavailable:")
+                        }
                 })
             XCTAssertEqual(editor.selected, 26)
             XCTAssertEqual(editor.countText, value)

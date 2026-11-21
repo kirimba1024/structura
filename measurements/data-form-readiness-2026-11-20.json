@@ -349,5 +349,117 @@
       "No new ASan or Release run selected for this test-only change; static removal of two sleep sites is not a measured latency improvement.",
       "World A and user data were not used. Temporary worlds and structures are the existing test fixtures; the common build cache is retained within budget."
     ]
+  },
+  "prepared_panels_followup": {
+    "date": "2026-11-21",
+    "status": "verified_scoped_ST3_prepared_save_history_and_inventory_panels",
+    "base_commit": "1869e1969d7b38e998e397644d4bc6b61676c53b",
+    "baseline_source_sha256": "e2703c7ab26c7fed30dfff5ec5001d70e4a4029c328d203d820d655668bf1ecd",
+    "source_sha256": "55dc97b4b28b72abc83d833c220682a9605a53394d4d5b673aebac644cb8a476",
+    "owned_source_diff_sha256": "99d9bb11cc933898697e8235d638258d19fe305a88ba1453bf396e92932156e2",
+    "owned_source_before_sha256": {
+      "Modules/Shell/Tests/InterfaceTests.swift": "5c1e053d2e6a5e30e3ba32a0e4bedd84489bf4cc24f3c2299b2699b1d45d6f64"
+    },
+    "owned_files_sha256": {
+      "Modules/Shell/Tests/InterfaceTests.swift": "f2164da4f19d0c824e580bbd2b79a21a386773010c72e929a82fe40281267ae5",
+      "docs/decisions/0625-data-forms-wait-for-owned-content.md": "86834a251873812b9578a713a627b015af111aa365f6871a725eec6d5e4a7a59",
+      "docs/debt.md": "4924eaf25319904caef8fcdee2f0468e34ce5e347a43cb8119eefbcb489e65f6"
+    },
+    "verification": {
+      "run": "build/dev/runs/20261121T123104.777245Z-156d07/run.json",
+      "command": "./dev test InterfaceTests/testSaveRestrictionsFitTheMinimumWindowWithoutHidingTheirAction InterfaceTests/testSaveFailureReasonAndSelectionExportFitTheMinimumSceneWidth InterfaceTests/testPendingDraftReviewAndWorkspaceStatusFitTheFixedPanels InterfaceTests/testInventoryItemCopyFitsTheMinimumIndividualDataPanel InterfaceTests/testHistoryCapacityWarningAndClearActionFitTheNarrowPanel InterfaceTests/testInventoryCellsAndResourceListsUseCompactVisualEntries InterfaceTests/testSharedNumericCellsKeepDigitsOnOneCenteredLine InterfaceTests/testChangedFilesAndTransferActionsFitTheNarrowPanel InterfaceTests/testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel InterfaceTests/testModernInventoryQuantityRefusalIsVisibleAndCorrectionKeepsTheOwner",
+      "status": "passed",
+      "pid": 50863,
+      "seconds": 33.563,
+      "source_sha256": "55dc97b4b28b72abc83d833c220682a9605a53394d4d5b673aebac644cb8a476",
+      "sources_unchanged": true,
+      "current_source_sha256": "55dc97b4b28b72abc83d833c220682a9605a53394d4d5b673aebac644cb8a476",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 50876,
+          "seconds": 32.026,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "build/dev/runs/20261121T123104.777245Z-156d07/tests.log",
+          "log_sha256": "1dd91932c10a74dee320f10c8a620c9c88d83b677fe95864e0aaa877148c383e",
+          "log_bytes": 2310,
+          "successful_result_bundle_removed": true
+        }
+      ],
+      "owned_source_diff_sha256": "99d9bb11cc933898697e8235d638258d19fe305a88ba1453bf396e92932156e2"
+    },
+    "accepted_unique_methods": [
+      "InterfaceTests/testSaveRestrictionsFitTheMinimumWindowWithoutHidingTheirAction",
+      "InterfaceTests/testSaveFailureReasonAndSelectionExportFitTheMinimumSceneWidth",
+      "InterfaceTests/testPendingDraftReviewAndWorkspaceStatusFitTheFixedPanels",
+      "InterfaceTests/testInventoryItemCopyFitsTheMinimumIndividualDataPanel",
+      "InterfaceTests/testHistoryCapacityWarningAndClearActionFitTheNarrowPanel",
+      "InterfaceTests/testInventoryCellsAndResourceListsUseCompactVisualEntries",
+      "InterfaceTests/testSharedNumericCellsKeepDigitsOnOneCenteredLine",
+      "InterfaceTests/testChangedFilesAndTransferActionsFitTheNarrowPanel",
+      "InterfaceTests/testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel",
+      "InterfaceTests/testModernInventoryQuantityRefusalIsVisibleAndCorrectionKeepsTheOwner"
+    ],
+    "readiness": {
+      "migrated_layout_call_sites": 14,
+      "prepared_value_call_sites": 10,
+      "explicit_data_condition_call_sites": 4,
+      "loaded_layout_helper_unchanged": true,
+      "loaded_layout_helper_sha256": "8310220a2d133b4bc0547699151341d36e66a7309852fa9ab4546e297d998d3f",
+      "prepared_calls_before": 7,
+      "prepared_calls_after": 17,
+      "conditions_before": 10,
+      "conditions_after": 14
+    },
+    "coverage": [
+      "Save restriction notices for world and player receive prepared reasons; export remains visible within its minimum area.",
+      "Pending NBT drafts, history capacity warning, changed-file list and numeric fields receive complete in-memory inputs before layout; prior frame and numeric optical-center assertions are preserved.",
+      "Inventory item-copy and direct-cell layouts wait for the loaded Diamond Sword/Diamond in Slot 0, not an empty initial panel.",
+      "Invalid quantity tests wait for enabled Quantity and the actual pending text in native fields, preserving custom slot -128 and rejected 100/bad/Unicode-minus-one input.",
+      "After quantity correction to 5, the selected slot and foreign mod:keep long field remain exact."
+    ],
+    "foreign_work": {
+      "files_checked": 58,
+      "unchanged_count": 56,
+      "concurrent_document_changes": [
+        {
+          "path": "docs/decisions/0671-gradual-author-pixel-command-icons.md",
+          "before_sha256": "d397b6449c4c125ddb43ca8d489a715ae53b8ce6805c4423978185122ef6e5ba",
+          "after_sha256": "6d8385ff81d860851b645a87238cd56b65898ceffacc969f39724a1791050546"
+        },
+        {
+          "path": "docs/ui.md",
+          "before_sha256": "2aa6bc9468bb3628cf801e941708be9334b0f4c4f2a303173792d4a5b3d125ae",
+          "after_sha256": "aee279072a8d3d804bbcf7c66edac3efbd04013461bd0d7c46001e88679d561f"
+        }
+      ],
+      "working_file_hash_map_sha256_at_report": "91ff23c119d47ba61e6249b0aa8c5ead3e4847f75e7f059ced26912d40256b0e",
+      "baseline_hash_map_sha256": "c66ad78601635e107b2163c1292fdb63ae2fc3c1fa48153625b88583197b3a54",
+      "index_diff_sha256_before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "note": "Two icon-planning documents changed concurrently outside this block. They were read for scope, preserved unstaged and do not change the verified executable source snapshot."
+    },
+    "resources": {
+      "minimum_free_gib": 30,
+      "maximum_build_gib": 20,
+      "free_kib_before": 210000000,
+      "build_kib_before": 12690604,
+      "build_kib_after": 12691156,
+      "simultaneous_runner_jobs": 1,
+      "no_other_build_jobs_before_run": true
+    },
+    "limits": [
+      "Ten targeted Debug methods passed once with zero skips; this is not a full InterfaceTests or ST3 pass.",
+      "Unknown loading paths retain the existing 400/100 ms fallback, including the reference-view control inside one selected method.",
+      "No production source, shared helper implementation, fixture, dependency or cache layer changed; no ASan/Release or latency claim.",
+      "Offscreen hosting with deferred unshown native routing where already used; no visible windows, computer use or World A. Paused 0572, broad layout tests and animation work remain outside this block."
+    ]
   }
 }
