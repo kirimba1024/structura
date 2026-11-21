@@ -1,0 +1,203 @@
+{
+  "status": "accepted",
+  "baseline_commit": "247a8bfd43b2e1fc4c69c961579723c8b3c30ecd",
+  "scope": "VISUAL14/GEO07: preserve the published Ground/Dome while updated calculation and upload are held; cancel late upload; accept through stale/partial/full terrain installation and verify installed history frames.",
+  "production_changed": false,
+  "test_helper_change": "Move the existing ReplacementUploadProbe to shared HandoffUploadProbe; method bodies and fields are identical. Both Replace and generation fixtures use this one upload barrier.",
+  "shared_upload_helper_body_unchanged": true,
+  "files_sha256": {
+    "Modules/Shell/Tests/GenerationPreviewContinuityTests.swift": "b101464595000748aa5899f5d90206a9638917a93ccb270325cb9e0fdbcccdb8",
+    "Modules/Shell/Tests/PreviewHandoffRenderingTests.swift": "8bf5c0594b84cb7b3823e986c4c4297cf86f65ae34cd4d1b82b15354e01fdf8c",
+    "Modules/Shell/Tests/ReplacementPreviewContinuityTests.swift": "c8e244196b5644ccd902b5d797c5ed2266a2b549b0b2140545b3654772a88dfc",
+    "docs/decisions/0660-generation-preview-continuity.md": "8348b51ddced7c3e995eaae9672956c1e6ec0d6150e8c7af800e06cd40cb51e8",
+    "docs/research/2026-11-14-workspace-feedback.md": "44c08076c64144e3873755fac7ed1bf6d2796fd72d0e111b2034aa91768d7a56"
+  },
+  "shared_staged_file_sha256": {
+    "docs/decisions/README.md": "41270ae6e6d53a8d4388a3536ef24361d6374d60dbe1666bd7789b094a7914f5"
+  },
+  "owned_test_diff_sha256": "82ef722d8381b7a04c33e8cde0d8ffd782331507586bf879517e56dfa3d257d9",
+  "verification": {
+    "runs": [
+      {
+        "command": "test --asan GenerationPreviewContinuityTests GenerationWorkflowTests ReplacementPreviewContinuityTests PreviewHandoffRenderingTests",
+        "status": "failed",
+        "pid": 4873,
+        "started_utc": "20261121T034717.586321Z",
+        "seconds": 6.304,
+        "source_sha256": "d954d8ef3de179cbf51e75ada210ffa2fd8fcc8e541d23acd36ab20607df433f",
+        "id": "20261121T034717.586321Z-c27fc0",
+        "run_json_sha256": "310ac36f052ea9cb1fe4bcb92bb86dfa795ba451c19964c958aa9defe192a0f7",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 4881,
+            "seconds": 5.98,
+            "exit_code": 65,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T034717.586321Z-c27fc0/tests.log",
+            "log_sha256": "a1e9d784162aef27742fec3011e13b779b6883d72ba5cefe10718b0f52ade401",
+            "log_bytes": 52401
+          }
+        ]
+      },
+      {
+        "command": "test --asan GenerationPreviewContinuityTests GenerationWorkflowTests ReplacementPreviewContinuityTests PreviewHandoffRenderingTests",
+        "status": "passed",
+        "pid": 4938,
+        "started_utc": "20261121T034804.447004Z",
+        "seconds": 45.979,
+        "source_sha256": "cb95cd9a1caf92b1d6d441dbd6413dee480b965bd21c1ab00737f6a93fcfde83",
+        "id": "20261121T034804.447004Z-936a54",
+        "run_json_sha256": "8ed17fce2b1ecf2cb8e97d86f977f93ca3d4b8b3bedd91694f664a7c60612bb4",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 4946,
+            "seconds": 45.649,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 20,
+              "passedTests": 20,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T034804.447004Z-936a54/tests.log",
+            "log_sha256": "8aee3c589b83ee247d2703132245adeb4524edbc08c44f771d7a009cd958f280",
+            "log_bytes": 2310
+          }
+        ]
+      },
+      {
+        "command": "test --asan GenerationPreviewContinuityTests",
+        "status": "passed",
+        "pid": 5070,
+        "started_utc": "20261121T035239.403533Z",
+        "seconds": 28.961,
+        "source_sha256": "8a7fc7f506ae7a68b0cd5d9b2afd898a2b642f89e14a3ee559fc2491a30bf351",
+        "id": "20261121T035239.403533Z-0a3cef",
+        "run_json_sha256": "c6fe4a00eea9cf9c34cad399977e2a3709e6988d3aa74eafbbec19195d9989da",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 5078,
+            "seconds": 28.633,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 3,
+              "passedTests": 3,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T035239.403533Z-0a3cef/tests.log",
+            "log_sha256": "d3b07e0e32f12344abc0c3b16e8d1d3856a623ba0b250c4933ce1e0f2188ea66",
+            "log_bytes": 2309
+          }
+        ]
+      }
+    ],
+    "accepted_unique_debug_asan_methods": 20,
+    "accepted_unique_app_methods": 20,
+    "accepted_unique_package_methods": 0,
+    "new_methods": 3,
+    "related_methods": 17,
+    "skipped_methods": 0,
+    "runtime_failed_methods": 0,
+    "compile_failures": 1,
+    "compile_failure": "Missing WorldFiles import for StructureSource in GenerationPreviewContinuityTests.swift:194. No tests ran. Adding the import allowed the same full set to pass.",
+    "targeted_repeat_reason": "After the full set passed, require the first partial packet to be an original column with an existing mesh, leaving new retained columns uninstalled. This directly checks premature retirement of the body. Only the three changed new methods were repeated.",
+    "only_source_change_after_first_runtime_set": [
+      "Modules/Shell/Tests/GenerationPreviewContinuityTests.swift"
+    ],
+    "tested_source_sha256": "8a7fc7f506ae7a68b0cd5d9b2afd898a2b642f89e14a3ee559fc2491a30bf351",
+    "entire_source_snapshot_unchanged_after_tests": true,
+    "quick": "Repository pre-commit hook runs ./dev check --quick before accepting the commit."
+  },
+  "new_coverage": {
+    "fixtures": 6,
+    "generators": [
+      "ground",
+      "dome"
+    ],
+    "offscreen_frames": 36,
+    "target_pixels": [
+      160,
+      120
+    ],
+    "input": "A hollow stone 8x6x8 structure exists only in memory. Profile requests depth=4, rim=0, bulge=0, soil=1, clearance=1 with one glass layer; the generator applies its existing normalization. Refresh increases applicable clearance.",
+    "comparison": "A differing pixel has at least one of its first three color bytes differing by more than 8; alpha and smaller deltas are ignored. Matching pairs require zero differing pixels; visible-change checks require more than eight.",
+    "checks": [
+      "Occupy the existing single Editor files worker while a current generated Preview refreshes. The shown render identity and frame remain and Apply is disabled.",
+      "After CPU completion, hold upload through the shared barrier. The same body/frame remain, no nil show callback occurs, and Apply remains disabled until exact publication.",
+      "The released upload publishes a distinct render handle and visibly changed geometry. Preview creation/refresh leave stateDigest/history unchanged.",
+      "Cancel of a held upload restores the original structure frame. Joining the captured old previewWork task after release proves that late results/failures/history do not return.",
+      "Apply accepts the exact prepared command and vertex/mask buffers. An old terrain installation is rejected. The original column is installed first while new retained columns still have no meshes; the complete body and pending bounds remain.",
+      "Accepted, stale, partial and final terrain frames match. The full result also matches pending edits disabled; pending bounds then retire.",
+      "Undo/Redo restore exact stateDigests and frames after installing their revisions. Missing columns are materialized as exterior air only outside the explicit finite structure bounds, never for unknown interior data."
+    ]
+  },
+  "related_coverage": [
+    "Five GenerationWorkflowTests cover effective parameter normalization, variation, generator switch, cancellation/retargeting, exact Apply readiness, batch and Save/reopen with foreign root/object/entity NBT.",
+    "Three ReplacementPreviewContinuityTests verify the shared upload helper through valid refresh, late cancellation, invalid input, partial meshes and accepting new inputs before upload.",
+    "Nine PreviewHandoffRenderingTests verify first/remesh dependencies, stale installations, removal tone, retained bounds and shutdown."
+  ],
+  "resources": {
+    "pre_test_free_bytes": 231014400000,
+    "pre_test_build_bytes": 12819349504,
+    "post_test_build_bytes_before_cleanup": 12821929984,
+    "cache": "build/dev/derived/debug-asan",
+    "parallel_build_jobs": 2,
+    "new_persistent_cache_pool_download_or_source_copy": false,
+    "fixtures": "Six new small in-memory structures. Existing GenerationWorkflow regressions use temporary NBT files and remove them. Installed Java 1.21.1 resources are read only.",
+    "windows": false,
+    "pointer_moved": false,
+    "world_A_accessed": false,
+    "downloads": false,
+    "release": false,
+    "image_artifacts_written": false,
+    "successful_xcresults_retained": false,
+    "compile_failed_xcresult_removed_after_extracting_cause": true,
+    "compile_failed_xcresult_bytes_removed": 360448
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/replacement-preview-continuity-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "registry_verified_after_removing_only_0660_entry": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "7d7fa332439591a10591ac2f8118713adb7a46c894dbe40f3035e99a64a7426d",
+      "docs/decisions/README.md": "44a7b3a3779593d9410f4099acd717212585287aa1d7dcb9e2179cf6a9716a2c",
+      "docs/plan.md": "942d9da2a63f27fb0dfde4e8267985c50ee82115ed518a0b35ea0997ed33656c",
+      "docs/product/editing.md": "763c596e5ade11cba78df04120e845d855db5e0ca4786ac0c16ddad199773330",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4ec5f4448316747a56717de9a07c239f33c5934698482bb50c58e738ee778af5",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "26050d2508325dea2f4de7d147a2d58346e918edc1306f341978879a944514a5",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true,
+    "existing_untracked_file_count": 44
+  },
+  "limits": [
+    "This verifies existing generation behavior; no new production defect or runtime fix is claimed.",
+    "The new cancellation images cover upload; CPU cancellation/retargeting rely on the related existing workflow test.",
+    "Undo/Redo pixels are checked after their mesh installation; all intermediate history frames are not accepted.",
+    "The opt-in full appearance study, other VISUAL14 actions, physical screen/input, memory pressure and CPU/GPU energy remain unverified here."
+  ]
+}

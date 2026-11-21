@@ -208,6 +208,24 @@ import simd
     }
 }
 
+@MainActor final class HandoffUploadProbe {
+    var next: PlacementBodyReadGate?
+    var active: PlacementBodyReadGate?
+    var clears = 0
+    func show(_ geometry: PreviewGeometry?, renderer: MetalRenderer) async throws -> PreparedPreview? {
+        guard let geometry else {
+            clears += 1
+            return nil
+        }
+        let gate = next
+        next = nil
+        active = gate
+        await gate?.wait()
+        active = nil
+        return try await renderer.prepareEditorPreview(geometry)
+    }
+}
+
 @MainActor final class HandoffRenderFixture {
     let renderer: MetalRenderer
     let body: RenderPlacementBody

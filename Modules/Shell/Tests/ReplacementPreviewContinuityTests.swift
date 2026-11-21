@@ -210,28 +210,10 @@ import XCTest
     }
 }
 
-@MainActor private final class ReplacementUploadProbe {
-    var next: PlacementBodyReadGate?
-    var active: PlacementBodyReadGate?
-    var clears = 0
-    func show(_ geometry: PreviewGeometry?, renderer: MetalRenderer) async throws -> PreparedPreview? {
-        guard let geometry else {
-            clears += 1
-            return nil
-        }
-        let gate = next
-        next = nil
-        active = gate
-        await gate?.wait()
-        active = nil
-        return try await renderer.prepareEditorPreview(geometry)
-    }
-}
-
 @MainActor private final class ReplacementContinuityFixture {
     let scene: HandoffRenderFixture
     let editing: EditingSession
-    let uploads = ReplacementUploadProbe()
+    let uploads = HandoffUploadProbe()
     let probe = PlacementBodyProbe()
     let bounds = BlockSelection(.init(x: 14, y: 4, z: 0), .init(x: 17, y: 4, z: 1))
     let selection = BlockSelection(.init(x: 15, y: 4, z: 0), .init(x: 16, y: 4, z: 1))
