@@ -191,5 +191,102 @@
     "Only two resource families edited; full WIKI14-01/02 editorial coverage remains open.",
     "No independent editorial/visual acceptance, external reference pictures or physical pointer/focus test.",
     "No screenshots, source archive, new cache or new dependencies; common runner retains compact reports/logs under its existing policy."
-  ]
+  ],
+  "growth_family_followup": {
+    "date": "2026-11-22",
+    "result": "Seven further families: 30 resources, 50 exact typed pages and 156 specific Related entries. Existing runtime code reused.",
+    "families": [
+      "minecraft:topic/saplings",
+      "minecraft:topic/azaleas",
+      "minecraft:topic/nether_fungi",
+      "minecraft:topic/mushrooms",
+      "minecraft:topic/mushroom_blocks",
+      "minecraft:topic/fruit_crops",
+      "minecraft:topic/crop_seeds"
+    ],
+    "source": {
+      "base_commit": "e762b45e747a5ec73d0275007f84bbb9d9da605c",
+      "baseline_working_source_sha256": "b4f7510f95a9c8969cf432845256d23529834dfae858c16c80f0b94bc1f2ed4b",
+      "tested_working_source_sha256": "c5f69c18a3785c8a0e7ef0588e025b01b944423698a99194ae5c82429a495b1f",
+      "final_working_source_sha256": "4a47736ba3b63196eddd0efed08f9f9cc1b27784772a6b2881a842f710e98cce",
+      "owned_file_sha256": {
+        "Modules/Engine/Assets/Sources/Wiki/articles/004-reference.json": "4ce2b155302022e649e7aec9b00c5d5e1388ecc0cd69361a4cb1429710539863",
+        "Modules/Engine/Assets/Sources/Wiki/articles/005-reference.json": "50170b3241722a37c0fef1225553ee0316930866b37bca9fbcd2acc19f50d11c",
+        "Modules/Engine/Assets/Sources/Wiki/articles/009-reference.json": "e4ba842320911a562bd705742689f0cb268f9513537fcfe2f7003eaf2df7d826",
+        "Modules/Engine/Assets/Sources/Wiki/articles/013-reference.json": "8c019b6dcbba974f0cf5052ca0d46c863dfd7a8b67ce55d6999431ca016d285d",
+        "Modules/Engine/Assets/Sources/Wiki/catalog.json": "43293047ce549c42779e7174dda595e18d6c2b777e36c1edd184b5ee0cc0cd42"
+      },
+      "foreign_files_byte_identical": 58
+    },
+    "content": [
+      "Saplings name the grown species and single/2×2 planting layout; dark oak requires four saplings.",
+      "Azaleas distinguish flowering appearance, tree growth, leaves and rooted dirt.",
+      "Nether fungi name their matching nylium and huge-fungus outputs; small mushrooms and cap/stem blocks distinguish growth, recipes and Silk Touch.",
+      "Crop seeds name the exact crop and source, including adult sniffer finds; melon/pumpkin pages distinguish stems, attached forms, fruit, carving and crafting.",
+      "Every selected resource has its own obtaining method; fruit variants override unrelated generic family facts without losing recipes or mining information."
+    ],
+    "evidence": {
+      "native_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "native_entry_sha256": {
+        "data/minecraft/loot_table/blocks/oak_leaves.json": "4f0cf4479222e71d1bec0e310698fdc5672b9cef1f9f83a0eb0321648082f18c",
+        "data/minecraft/loot_table/blocks/birch_leaves.json": "a123290998ffc4802cd4634efd6e6d9ae570c74023b257132f665eedb16d617d",
+        "data/minecraft/loot_table/blocks/spruce_leaves.json": "3d094a14ce1666dc6a5f85f4bdf504b829114479d516887a09bddeb6f589f0e5",
+        "data/minecraft/loot_table/blocks/jungle_leaves.json": "f3e3719ff38e522917355719d82acb808d24094c33a4e4be18fd56b6c1d9d00d",
+        "data/minecraft/loot_table/blocks/acacia_leaves.json": "4c71789a4733e043153b392d66961d3fdf213b36bb4b478e5d5339a153d5fa48",
+        "data/minecraft/loot_table/blocks/dark_oak_leaves.json": "72cd45319c3c3a71a2b10331115f2aa59969b037f146e5a1e4499b6958e0b32e",
+        "data/minecraft/loot_table/blocks/cherry_leaves.json": "1bc7723558aada6822c11765a4055fd8c8d0e22866cd138a9319bb84452bf187",
+        "data/minecraft/loot_table/blocks/brown_mushroom_block.json": "752759f05c549bc7cf5f8911fc958da718b102ecfe86f7fca88abfdbfc6f1791",
+        "data/minecraft/loot_table/blocks/red_mushroom_block.json": "ada07f122662339738c8aeb5154ace393147fe32ea5bc9dc86345da8eae34907",
+        "data/minecraft/loot_table/blocks/mushroom_stem.json": "cebef8c2586eca8c09fcb40c325d39ca667e59b16a98d5c04be7941aec90c457",
+        "data/minecraft/loot_table/blocks/melon.json": "e722fc2021ac5068b5cf9fcf1e15e9a6d6ae4939774796d7d262d32b877b183f",
+        "data/minecraft/loot_table/blocks/pumpkin.json": "4c7b141c72b9293fcfc465852c242dd0275649ef3c40ceb2e94e633547486602",
+        "data/minecraft/loot_table/gameplay/sniffer_digging.json": "1bb93f002904d5f7baa982754d2e47b0779d841eb04f9da809a1c278dad3b4a0",
+        "data/minecraft/recipe/melon.json": "2538a8e400cea2d03134b75a8c5506d1bbd39b5e71e10f9bd292bc996bc155f3",
+        "data/minecraft/recipe/jack_o_lantern.json": "7a547d383725188ebf8247f279109c427544eb78d4a2d81b4e35675df41aaf1d",
+        "data/minecraft/recipe/melon_seeds.json": "4c97e8ed94f435a433bca4d99c0b8c8587a85d39f86eb8d25327461c44e09de5",
+        "data/minecraft/recipe/pumpkin_seeds.json": "4d0ad7c78e426662ccb613f4d50e47680e82eabd04217d5b9c90ee26eebb97f9"
+      },
+      "existing_accepted_growth_corpora": {
+        "measurements/player-bone-meal-2026-11-21.json": "41bc34115e8da851057869214c8a4027e80b0131c276374f3cc57dfd07826716",
+        "measurements/giant-tree-growth-2026-11-21.json": "caed7e276d26eee05699c617e6a4a87e27ab73370a2fd99d1b0fe0b633ebc7ab",
+        "measurements/ecosystem-growth-2026-11-12.json": "a1030faafda22231738219b28aa2c293271a2fd3142d82fda06e2ed978272174",
+        "measurements/other-growth-2026-11-12.json": "d0b11be9d4a73bc16aafdbb201db93ee382dba7b8f3d449da61523b9c1459948"
+      },
+      "new_native_world_run": false,
+      "client_copied_or_downloaded": false
+    },
+    "verification": {
+      "command": "./dev test WikiLibraryTests/testPreparedScopeVariantsAndReviewStatesStayExplicit WikiLibraryTests/testEveryPreparedRecipeAndTagAlternativeMatchesTheInstalledClient --configuration Debug",
+      "run": "20261121T213230.615438Z-dd1d81",
+      "runner_pid": 95676,
+      "process_pid": 95684,
+      "seconds": 10.589,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "sources_unchanged_during_run": true,
+      "coverage": "Whole bundled set: 598 articles, 2562 typed pages, 1290 recipes and checked ingredient tags; review state remains drafted.",
+      "post_test_text_only_change": "One natural-growth text qualifier and the checked package descriptor; JSON types and references unchanged.",
+      "post_test_check": "Compared decoded JSON: only the sapling growth sentence changed, stays within the existing text limit; updated byte count and SHA-256. Restoring tested file hashes reproduces the tested whole-source SHA. No further build needed for this local wording change.",
+      "unrelated_articles_byte_identical": true,
+      "existing_recipes_scope_preview_and_details_preserved": true,
+      "source_code_changed": false,
+      "visible_windows": 0,
+      "repository_check": "Required existing pre-commit ./dev check --quick; no duplicate run."
+    },
+    "cost": {
+      "package_byte_increase_before_final_qualifier": 42650,
+      "preflight_free_bytes": 206848000000,
+      "preflight_build_kib": 12688948,
+      "maximum_build_jobs": 2,
+      "new_tests": 0,
+      "new_infrastructure": false,
+      "cache_limit_changed": false
+    },
+    "limits": [
+      "Targeted WIKI14-01/02 content work, not independent editorial acceptance.",
+      "Other resource families, loot coverage and external reference pictures remain open.",
+      "The prior 27 distinct methods are not counted again as newly added tests; this follow-up repeated only two methods required by changed bundled data."
+    ]
+  }
 }
