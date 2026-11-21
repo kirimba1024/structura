@@ -11,14 +11,14 @@
 Продолжение: [History, Wiki, формы, Extrude и перенос в Isolate](2026-11-14-history-wiki-and-analysis-feedback.md).
 Там также разделены принятые исправления и оставшиеся проверки общих механизмов.
 
-## Актуальный статус — 20.11
+## Актуальный статус — 21.11
 
 | Замечания | Принятый результат и оставшийся охват |
 |---|---|
 | START14-01…04, PAINT14-01 | [0609](../decisions/0609-home-toolbar-and-paint-default.md): миры без отдельных ярлыков измерений, три Open, работающий New structure и первый Save, исходный Place. Повторно не брать как нереализованные. |
 | BAR14-01 | [0600](../decisions/0600-natural-terrain-and-stable-editing-controls.md) и [0609](../decisions/0609-home-toolbar-and-paint-default.md): отступы/размеры, отсутствие общей капсулы, overflow и offscreen 1×/2× проверены. Физический экран и системное меню отдельно не приняты. |
 | PAINT14-02/03 | [0620](../decisions/0620-continuous-brush-preview-handoff.md): переход hover → мазок → Preview/Immediate → установка мешей проверен для Paint/Erase. Общий VISUAL14 этим не закрыт. |
-| VISUAL14-01 | [0643](../decisions/0643-presented-entity-group-bounds.md): рамка/гизма группы согласованы с телом; [0644](../decisions/0644-trackpad-world-light.md): временный поворот сохраняет World-свет; [0645](../decisions/0645-placement-body-world-light.md): движение копии сохраняет готовый свет; [0649](../decisions/0649-transform-body-and-placement-continuity.md): тело Move/Rotate/Mirror, маска источника и привязка копии. Остальные действия Select и промежуточные кадры открыты; локальные результаты не доказывают одну причину всех вспышек. |
+| VISUAL14-01 | [0643](../decisions/0643-presented-entity-group-bounds.md): рамка/гизма группы согласованы с телом; [0644](../decisions/0644-trackpad-world-light.md): временный поворот сохраняет World-свет; [0645](../decisions/0645-placement-body-world-light.md): движение копии сохраняет готовый свет; [0649](../decisions/0649-transform-body-and-placement-continuity.md): тело Move/Rotate/Mirror, маска источника и привязка копии; [0656](../decisions/0656-extrusion-preview-continuity.md): Extend layer, Apply и Cancel при задержанном upload и частичной установке мешей проверены offscreen. Остальные действия Select и неохваченные промежуточные кадры открыты; локальные результаты не доказывают одну причину всех вспышек. |
 | VISUAL14-02, LABEL14-01 | [0617](../decisions/0617-passive-selection-and-head-anchored-names.md): пассивный выбор и якорь головы проверены. Исходный живой рывок лошади отдельно не воспроизведён. |
 
 Ниже сохранены исходные наблюдения и требования 14.11. Они не отменяют принятые

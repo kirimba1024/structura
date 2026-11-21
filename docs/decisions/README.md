@@ -649,3 +649,4 @@
 | 0653 | [Рабочий набор Preview в загруженном мире R512](0653-preview-working-set-in-a-loaded-r512-world.md) | принято для headless R512 с Java 1.21.1; восемь Debug/ASan-проверок и один Release-замер. Давление памяти, live и полная энергия открыты. |
 | 0654 | [Повтор чтения после повреждённого чанка](0654-retry-malformed-chunk-reads.md) | принято; 35 уникальных Debug/ASan-проверок без пропусков. Причины исторических 4943 отказов остаются открытыми. |
 | 0655 | [Восстановление Surface после повреждённого источника](0655-recover-surface-after-malformed-input.md) | принято; 43 Debug/ASan-проверки без окон и пропусков. |
+| 0656 | [Непрерывный показ Extend layer](0656-extrusion-preview-continuity.md) | проверено; 26 Debug/ASan-сценариев без окон и пропусков. Production не менялся. |
