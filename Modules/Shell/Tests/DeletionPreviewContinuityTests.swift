@@ -237,6 +237,7 @@ import XCTest
         await editing.previewWork.wait()
         _ = await renderer.retain(Set(bounds.columns), revision: 2)
         let packets = try await packets()
+        if entities { XCTAssertTrue(packets.allSatisfy { !$0.entityRanges.isEmpty }) }
         _ = try await renderer.install(packets, documentRevision: seed.revision)
     }
 
@@ -254,7 +255,10 @@ import XCTest
         var columns: [ColumnAddress: ChunkColumn] = [:]
         for address in bounds.columns { columns[address] = try await editing.document.column(address) }
         return try bounds.columns.sorted().map { address in
-            TerrainMesher.build(try XCTUnwrap(columns[address]), neighbors: columns, materials: scene.materials)
+            let column = try XCTUnwrap(columns[address])
+            let packet = TerrainMesher.build(column, neighbors: columns, materials: scene.materials)
+            guard let library = scene.materials.objects else { return packet }
+            return try ObjectMesher(library: library, materials: scene.materials).attach(to: packet, column: column, neighbors: columns)
         }
     }
 

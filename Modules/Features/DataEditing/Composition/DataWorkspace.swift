@@ -149,8 +149,11 @@ extension DocumentSession {
         else { return }
         cancelDataPreview()
         if editing.preview != nil, editing.canApplyPreview { return }
-        if editing.preview != nil { editing.cancel() }
-        guard let draft = context.draft(in: editing)?.snapshot(), draft.isDirty else { return }
+        let draft = context.draft(in: editing)?.snapshot()
+        let updatingOwnPreview =
+            draft?.isDirty == true && draft?.id == editing.pendingNBTDraft?.id && draft?.target == editing.pendingNBTDraft?.target
+        if editing.preview != nil, !updatingOwnPreview { editing.cancel() }
+        guard let draft, draft.isDirty else { return }
         let navigation = workspaceRevision
         let revision = editing.objectModel.drafts.revision
         dataWork.preview.start { [weak self, weak editing] ticket in

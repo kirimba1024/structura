@@ -651,6 +651,7 @@
 | 0655 | [Восстановление Surface после повреждённого источника](0655-recover-surface-after-malformed-input.md) | принято; 43 Debug/ASan-проверки без окон и пропусков. |
 | 0656 | [Непрерывный показ Extend layer](0656-extrusion-preview-continuity.md) | проверено; 26 Debug/ASan-сценариев без окон и пропусков. Production не менялся. |
 | 0657 | [Меню действий следует показанному Preview](0657-selection-actions-follow-presented-preview.md) | принято; 9 Debug/ASan-проверок без окон и пропусков. |
-| 0658 | [Удаление между Preview и установкой мешей](0658-deletion-preview-and-mesh-handoff.md) | проверено; 18 уникальных Debug/ASan-сценариев без окон и пропусков. Production не менялся. |
+| 0658 | [Удаление между Preview и установкой мешей](0658-deletion-preview-and-mesh-handoff.md) | проверено; 18 Debug/ASan-сценариев. Native-слой уточнён и повторён в 0661; без окон и пропусков. |
 | 0659 | [Replace без пустого перехода при смене параметров](0659-continuous-replacement-preview-refresh.md) | принято; 20 Debug/ASan-проверок без окон и пропусков. |
 | 0660 | [Ground/Dome между расчётом, загрузкой и заменой мешей](0660-generation-preview-continuity.md) | проверено; 20 Debug/ASan-сценариев без окон и пропусков. Production не менялся. |
+| 0661 | [Автопревью данных без пустого перехода](0661-continuous-data-preview-refresh.md) | принято; 21 уникальная Debug/ASan-проверка без окон и пропусков. |

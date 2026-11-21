@@ -1,0 +1,291 @@
+{
+  "status": "accepted",
+  "baseline_commit": "69bf1413f1c851c3064956072de66107c2ab1728",
+  "scope": "VISUAL14: continuous auto-NBT refresh for the same dirty draft, exact input acceptance and Reject; correct and rerun Delete rendering with the actual native object layer.",
+  "production_changed": true,
+  "production_change": "Keep the existing preview only while a dirty current draft has the same ID and target as pendingNBTDraft. Existing complete Snapshot matching still rejects stale Apply. No new state, timers, pools or queues.",
+  "files_sha256": {
+    "Modules/Features/DataEditing/AGENTS.md": "432ddeb44fc5b56cfea5811d463f9f8ce44e13415ebae7e77e34e0fc070cbb13",
+    "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "d7ce5f9f67bdd0c36c771f6a767091a7da903761ca64861c3db39ecc2fe26c0a",
+    "Modules/Shell/Tests/DataPreviewContinuityTests.swift": "b533d997d8325dd5fc0dde20ae21e25e3469c6fd9338723c5c5e6caf3edb7707",
+    "Modules/Shell/Tests/DeletionPreviewContinuityTests.swift": "5c71737d20c1d1d1b11f8539377bc993b4fa1ebace2b0248e7c66ff6a058eb70",
+    "docs/decisions/0658-deletion-preview-and-mesh-handoff.md": "e8106a9c0c78bc5e4e86e513dcf2ac6cba69343e2b5eb3c09914f8a366d763ca",
+    "docs/decisions/0661-continuous-data-preview-refresh.md": "b96148f2e2f7d7c764a778b0f820dfb38485dc438aa40d30bc7be44a5f92df3e",
+    "docs/product/data-and-individual.md": "1bc9d954310728a8a1e120555aa9869e103c8cf411df1874de549a8ade4b32ed",
+    "docs/research/2026-11-14-workspace-feedback.md": "9a93c24ab978041832f88d1d675a5e38ae8e5e54af0efb2d728b152e68aec7bc"
+  },
+  "shared_staged_file_sha256": {
+    "docs/decisions/README.md": "3ae0d38ffa88ba4090d4a1b5f5bf5099e88945537227f0fe39359d71dc4e7c33"
+  },
+  "owned_test_diff_sha256": "8c32244324b61e04755de5d838e0c9863db37c4e7766d33f5d33e82bec56f471",
+  "verification": {
+    "runs": [
+      {
+        "command": "test --asan DataPreviewContinuityTests DeletionPreviewContinuityTests NBTPreviewAcceptanceTests DataRejectionTests EntityNBTTargetTests DataEditorWorkLifetimeTests",
+        "status": "failed",
+        "pid": 6669,
+        "started_utc": "20261121T041425.576755Z",
+        "seconds": 8.497,
+        "source_sha256": "7ce9171f20b6f162cb6279437b92c66283cb0892d5b9b239e474b1efb3128d57",
+        "id": "20261121T041425.576755Z-9b4350",
+        "run_json_sha256": "4ac161f63eeb2738f6e7376dfccc8c46016cf186c34626b9f5ba1e13996a5f03",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 6679,
+            "seconds": 8.171,
+            "exit_code": 65,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0
+            },
+            "log": "build/dev/runs/20261121T041425.576755Z-9b4350/tests.log",
+            "log_bytes": 11024,
+            "log_sha256": "c38c5834d9de1fc38b0a6096b15f0d98aba0a8cf4bbadbcb13bc8fea8d68d30c"
+          }
+        ],
+        "xcresult_bytes_removed_after_extracting_summary": 296764
+      },
+      {
+        "command": "test --asan DataPreviewContinuityTests DeletionPreviewContinuityTests NBTPreviewAcceptanceTests DataRejectionTests EntityNBTTargetTests DataEditorWorkLifetimeTests",
+        "status": "failed",
+        "pid": 6744,
+        "started_utc": "20261121T041452.487644Z",
+        "seconds": 44.642,
+        "source_sha256": "bd5ad1dead5533681567562e8c9910861123675b713f9e81f8b2314c9bf70c8f",
+        "id": "20261121T041452.487644Z-d907a1",
+        "run_json_sha256": "5af4851963cc1583a250e14b01d65fd0391667ebd19760f3e3272925120cc294",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 6752,
+            "seconds": 44.3,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 21,
+              "passedTests": 20,
+              "failedTests": 1,
+              "skippedTests": 0
+            },
+            "log": "build/dev/runs/20261121T041452.487644Z-d907a1/tests.log",
+            "log_bytes": 2548,
+            "log_sha256": "0d6f7901168b97571a2e7f2bd67d1fcadce938dfdfea982f58ad4b9986605038"
+          }
+        ],
+        "xcresult_bytes_removed_after_extracting_summary": 65521992
+      },
+      {
+        "command": "test --asan DataPreviewContinuityTests/testSameDraftRefreshKeepsThePublishedPreviewAndApplyWaitsForTheNewInput",
+        "status": "failed",
+        "pid": 6813,
+        "started_utc": "20261121T041621.165560Z",
+        "seconds": 31.594,
+        "source_sha256": "41ac6394a527725073937152457d4d185e9d837c3338ceb2da075d18889c8ce5",
+        "id": "20261121T041621.165560Z-9c01a2",
+        "run_json_sha256": "0123393016ea1a3bacb69da7d6d0162392b2db44fff85e334bc0054c2b44c6fd",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 6821,
+            "seconds": 31.259,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0
+            },
+            "log": "build/dev/runs/20261121T041621.165560Z-9c01a2/tests.log",
+            "log_bytes": 2447,
+            "log_sha256": "ff44abe20890454d6c0ea4b854579825050aaddf979780d72ab606135256cb18"
+          }
+        ],
+        "xcresult_bytes_removed_after_extracting_summary": 64227556
+      },
+      {
+        "command": "test --asan DataPreviewContinuityTests/testSameDraftRefreshKeepsThePublishedPreviewAndApplyWaitsForTheNewInput",
+        "status": "passed",
+        "pid": 6882,
+        "started_utc": "20261121T041727.611933Z",
+        "seconds": 23.089,
+        "source_sha256": "66e1b16e634eeac8da1d30bbd9075a9e3aca189d926be2f05b6359c57b1b381d",
+        "id": "20261121T041727.611933Z-8b0d2b",
+        "run_json_sha256": "5ac7cbe6933a407bdd4e7fbff2f41f5cf6960b9869a3c1d6f2fca363ec7686f7",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 6892,
+            "seconds": 22.76,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0
+            },
+            "log": "build/dev/runs/20261121T041727.611933Z-8b0d2b/tests.log",
+            "log_bytes": 2309,
+            "log_sha256": "167ff34f5f271ebbd6c1e4cc1da30fd86332b5ba58959950b58b22316cc4e717"
+          }
+        ],
+        "xcresult_bytes_removed_after_extracting_summary": 0
+      }
+    ],
+    "accepted_unique_tests": 21,
+    "skipped_tests": 0,
+    "full_runtime_set": {
+      "total": 21,
+      "passed": 20,
+      "failed": 1,
+      "id": "20261121T041452.487644Z-d907a1"
+    },
+    "targeted_final_pass": {
+      "total": 1,
+      "passed": 1,
+      "id": "20261121T041727.611933Z-8b0d2b"
+    },
+    "compile_failure": "Missing try for NBTPath string initializer in new test helper, before any tests ran. Replaced with nonthrowing components initializer.",
+    "runtime_failure_records": [
+      {
+        "run": "20261121T041452.487644Z-d907a1",
+        "message": "XCTAssertEqual failed: (\"[0: WorldModel.SectionPage(y: 0, palette: [WorldModel.BlockState(name: \"minecraft:stone\", properties: [:]), WorldModel.BlockState(name: \"minecraft:air\", properties: [:]), WorldModel.BlockState(name: \"minecraft:chest\", properties: [:])]",
+        "location": {
+          "filePath": "<PROJECT>/Modules/Shell/Tests/DataPreviewContinuityTests.swift",
+          "lineNumber": 230
+        }
+      },
+      {
+        "run": "20261121T041452.487644Z-d907a1",
+        "message": "XCTAssertEqual failed: (\"[0: WorldModel.SectionPage(y: 0, palette: [WorldModel.BlockState(name: \"minecraft:stone\", properties: [:]), WorldModel.BlockState(name: \"minecraft:air\", properties: [:]), WorldModel.BlockState(name: \"minecraft:chest\", properties: [:])]",
+        "location": {
+          "filePath": "<PROJECT>/Modules/Shell/Tests/DataPreviewContinuityTests.swift",
+          "lineNumber": 230
+        }
+      },
+      {
+        "run": "20261121T041452.487644Z-d907a1",
+        "message": "failed: caught error: \"invalid(\"NBT field does not exist: NoAI\")\"",
+        "location": {
+          "filePath": "<PROJECT>/Modules/Shell/Tests/DataPreviewContinuityTests.swift",
+          "lineNumber": 213
+        }
+      },
+      {
+        "run": "20261121T041621.165560Z-9c01a2",
+        "message": "failed: caught error: \"invalid(\"NBT field does not exist: NoAI\")\"",
+        "location": {
+          "filePath": "<PROJECT>/Modules/Shell/Tests/DataPreviewContinuityTests.swift",
+          "lineNumber": 213
+        }
+      }
+    ],
+    "runtime_failure_explanation": "The new test compared structural SectionPage values, including palette order, instead of actual cell states. Its expected NoAI insertion also called NBTPath.replacing on a missing key. Correct the semantic terrain oracle and construct the expected compound with its new typed byte flag.",
+    "repeat_explanation": "Only the failing method was repeated. The first targeted repeat passed semantic terrain checks but still hit the missed expected-NoAI error; the second targeted repeat passed. Other 20 methods and production were unchanged after the full runtime set.",
+    "only_source_change_after_full_runtime_set": "Modules/Shell/Tests/DataPreviewContinuityTests.swift, private assertContent helper used only by the repeated first method.",
+    "tested_source_sha256": "66e1b16e634eeac8da1d30bbd9075a9e3aca189d926be2f05b6359c57b1b381d",
+    "entire_source_snapshot_unchanged_after_tests": true,
+    "quick": "The repository pre-commit hook runs the final ./dev check --quick before accepting the commit.",
+    "precommit_quick_failure": {
+      "command": "check --quick",
+      "pid": 7061,
+      "seconds": 7.332,
+      "status": "failed",
+      "source_sha256": "66e1b16e634eeac8da1d30bbd9075a9e3aca189d926be2f05b6359c57b1b381d",
+      "id": "20261121T042140.049639Z-1998b8",
+      "stage": "module-map",
+      "cause": "Manual decision index statuses differed from generated source metadata. Generate only owned rows and preserve foreign 0572 row; no application or test source changed."
+    }
+  },
+  "new_coverage": {
+    "methods": 3,
+    "fixtures": 6,
+    "targets": [
+      "one block entity",
+      "one selected entity"
+    ],
+    "uses_real_DocumentSession_refreshDataPreview": true,
+    "checks": [
+      "Initial Raw update publishes a prepared command/render. New Raw input and a typed NoAI property edit disable acceptance of the previous snapshot.",
+      "The existing single previewPool is held. Command and render identity remain both immediately during debounce and after the next proposal enters preparation.",
+      "Apply issued while the newer preview is queued accepts only new Raw/property data. Exact entity/object records and every actual terrain cell are checked through Apply, Undo and Redo; source file bytes remain unchanged without Save.",
+      "Invalid Raw retains the last ready presentation with a visible error, cannot apply old data, and can recover. Returning to the original input clears logical/presented preview and the pending draft.",
+      "Reject during a held automatic refresh clears the preview and restores the baseline. Captured original scheduler and preparation tasks are joined after release; no late preview, failure, history or file change returns."
+    ],
+    "new_NBT_rendering_frames": 0,
+    "presentation_acceptance_limit": "New tests inspect actual published command/render identity and data acceptance. They do not claim pixel/frame continuity through every NBT mesh handoff."
+  },
+  "delete_evidence_correction": {
+    "previous_decision": "0658",
+    "previous_fixture_gap": "TerrainMesher.build does not attach native entity objects. The original tests proved data and removal-preview geometry, not masking of already rendered native creatures.",
+    "corrected_fixture": "Attach ObjectMesher with installed native materials and default animate=false. Initial entity packets must have nonempty entityRanges in both columns.",
+    "rerun_methods": 3,
+    "fixtures": 7,
+    "offscreen_frames": 38,
+    "target_pixels": [
+      160,
+      120
+    ],
+    "checks": "Warm Delete, cold/warm Cancel, partial/stale/full installation, installed Undo/Redo frames, native group and unselected neighbor. Cold Immediate remains a block case.",
+    "comparison": "A differing pixel has a first-three-channel delta greater than 8/255; matching pairs require zero such pixels. This is not byte-identical comparison."
+  },
+  "related_coverage": [
+    "NBTPreviewAcceptanceTests (3): draft ownership, cancelled Apply, exact newer-input rejection and explicit Save.",
+    "DataRejectionTests (6): concurrent rejection, cancelled Apply, committed changes, typed pending input, navigation ownership.",
+    "EntityNBTTargetTests (4): exact selected scope, typed passengers and neighbors, Preview/Immediate, document coordinates and Save/reopen.",
+    "DataEditorWorkLifetimeTests (2): retirement and cancellation generation ownership."
+  ],
+  "resources": {
+    "pre_test_free_bytes": 231014400000,
+    "pre_test_build_bytes": 12821581824,
+    "post_test_build_bytes_after_cleanup": 12823482368,
+    "cache": "build/dev/derived/debug-asan",
+    "parallel_build_jobs": 2,
+    "new_persistent_cache_pool_download_or_source_copy": false,
+    "failed_xcresult_bytes_removed_after_extracting_causes": 130046312,
+    "successful_xcresults_retained": false,
+    "windows": false,
+    "pointer_moved": false,
+    "world_A_accessed": false,
+    "downloads": false,
+    "release": false,
+    "animation_development_resumed": false,
+    "image_artifacts_written": false
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/generation-preview-continuity-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "registry_verified_after_removing_only_0661_changes": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "7d7fa332439591a10591ac2f8118713adb7a46c894dbe40f3035e99a64a7426d",
+      "docs/decisions/README.md": "29545e8d247d7e8e08e21ac596757abfd2ad7c21192035dd241db5114b4aa648",
+      "docs/plan.md": "942d9da2a63f27fb0dfde4e8267985c50ee82115ed518a0b35ea0997ed33656c",
+      "docs/product/editing.md": "763c596e5ade11cba78df04120e845d855db5e0ca4786ac0c16ddad199773330",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4ec5f4448316747a56717de9a07c239f33c5934698482bb50c58e738ee778af5",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "80901bf8186b62f22e1b4b1e7b7e06c95f4acfd56fe07b56f296a1491161141f",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true,
+    "existing_untracked_file_count": 44
+  },
+  "remaining": [
+    "General VISUAL14 and remaining Select actions",
+    "Every intermediate frame of other NBT operations and History",
+    "Live input, hover and dialogs",
+    "Memory pressure and full CPU/GPU energy"
+  ]
+}
