@@ -352,6 +352,73 @@ import XCTest
         XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.contains("Unknown item data change: minecraft:set_components") == true })
     }
 
+    func testWikiAndReferenceShowNativeCaptainSizeFrogAndLightningConditionsAtCompactWidths() async throws {
+        let materials = try TestResources.java1211Materials()
+        let guide = try XCTUnwrap(materials.guide)
+        let source = try XCTUnwrap(guide.recipes)
+        let library = try XCTUnwrap(WikiLibrary.bundled(clientVersion: "1.21.1"))
+        for name in ["pillager", "slime", "magma_cube", "turtle"] {
+            let id = "minecraft:" + name
+            let loot = try XCTUnwrap(source.loot(for: id, entity: true))
+            let expected = loot.drops.map {
+                "Loot conditions · " + $0.identifier + "\n" + ($0.conditions.isEmpty ? "No additional loot condition" : $0.conditions.joined(separator: " · "))
+            }.sorted()
+            XCTAssertFalse(expected.isEmpty)
+            if name == "pillager" { XCTAssertTrue(expected.contains { $0.contains("raid captain without an assigned or nearby raid") }) }
+            if name == "slime" { XCTAssertTrue(expected.contains { $0.contains("size = 1 (slimes and magma cubes)") }) }
+            if name == "magma_cube" {
+                for variant in ["Warm", "Cold", "Temperate"] { XCTAssertTrue(expected.contains { $0.contains("frog variant: " + variant) }) }
+            }
+            if name == "turtle" { XCTAssertTrue(expected.contains { $0.contains("Damage type tag: Lightning") }) }
+            for width in [CGFloat(304), 416] {
+                var shown: [[String]] = []
+                for reference in [false, true] {
+                    let content: AnyView
+                    if reference {
+                        content = AnyView(
+                            ResourceReference(
+                                entry: try XCTUnwrap(guide.entry(id)), materials: materials, failed: { XCTFail($0.localizedDescription) },
+                                kind: "entity", openResource: { _ in }))
+                    } else {
+                        content = AnyView(
+                            WikiResourceFacts(
+                                resource: .init(resourceID: id, kind: .entity), library: library, materials: materials,
+                                open: { _ in }, failed: { XCTFail($0) }))
+                    }
+                    let host = host(content, width: width)
+                    await waitForLayout(
+                        host,
+                        when: {
+                            let rules = self.hints(host).compactMap { $0.accessibilityHelp() }.filter { $0.hasPrefix("Loot conditions · ") }.sorted()
+                            return rules == expected && !self.hints(host).contains { $0.accessibilityHelp()?.contains("Type symbol.") == true }
+                        })
+                    host.frame.size.height = ceil(host.fittingSize.height)
+                    await waitForLayout(host)
+                    let rows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot conditions · ") == true }
+                    let rules = rows.compactMap { $0.accessibilityHelp() }.sorted()
+                    XCTAssertEqual(rules, expected)
+                    shown.append(rules)
+                    for row in rows {
+                        let rect = row.convert(row.bounds, to: host)
+                        XCTAssertGreaterThan(rect.width, 0)
+                        XCTAssertGreaterThan(rect.height, 10)
+                        XCTAssertGreaterThanOrEqual(rect.minX, -0.5)
+                        XCTAssertLessThanOrEqual(rect.maxX, width + 0.5)
+                        XCTAssertGreaterThanOrEqual(rect.minY, -0.5)
+                        XCTAssertLessThanOrEqual(rect.maxY, host.bounds.height + 0.5)
+                    }
+                    if !reference, let folder = ProcessInfo.processInfo.environment["STRUCTURA_LOOT_ENTITY_CONDITIONS_OUTPUT"] {
+                        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                        host.cacheDisplay(in: host.bounds, to: bitmap)
+                        try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                            to: URL(fileURLWithPath: folder).appendingPathComponent("entity-conditions-\(name)-\(Int(width)).png"))
+                    }
+                }
+                XCTAssertEqual(shown[0], shown[1])
+            }
+        }
+    }
+
     func testUnsupportedFunctionsRemainAnExplicitIncompleteResultInTheSharedCard() async throws {
         let loot = try ResourceRecipes.loot([
             "pools": [["entries": [["type": "minecraft:item", "name": "example:raw", "functions": [["function": "example:unknown"]]]]]]

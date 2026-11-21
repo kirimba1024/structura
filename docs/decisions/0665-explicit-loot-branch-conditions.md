@@ -47,3 +47,44 @@ empty/tag/table/count = 0, одинаковые надписи разных pred
 четыре изменённых bitmap просмотрены без обрезки, шесть прежних совпали по SHA-256.
 
 [Команды, снимок и границы проверки](../../measurements/loot-branch-conditions-2026-11-21.json).
+
+<a id="entity-and-damage"></a>
+
+## Entity и damage predicates
+
+21.11.2026. После численных шансов и Item data rules надпись Additional entity
+properties скрывала условия ominous bottle и размеров slimes/magma cubes,
+а Damage source properties не объясняла frog variants и bowl от молнии.
+Один общий разбор entity predicate теперь используется entity_properties
+и source_entity/direct_entity внутри damage_source_properties.
+
+Raider учитывает два обязательных Boolean-значения с native-default false:
+is_captain и has_raid. Последнее проверяет назначенный рейд либо raid у позиции,
+а не только участие в рейде. Поэтому Pillager требует капитана без обоих рейдов.
+Slime сохраняет точные целочисленные границы и охватывает Magma Cube как подкласс;
+frog variant сохраняет ID/tag и роль источника урона. Damage tags сохраняют expected.
+Отсутствующий entity predicate — true даже без цели; пустой объект требует цели.
+Damage-source condition не становится true при отсутствующем predicate: native
+сначала требует источник урона и origin. Общие подписи заменены этими правилами.
+
+Известные части сохраняются рядом с Additional для неизвестных полей/форм.
+Malformed поддержанные flags, bounds, targets и tags дают видимый resource failure.
+Числа проверяются прежним общим 32-bit integer-кодом; обход использует общий
+16 384-step бюджет и отмену. Entity/subtype/damage объекты, flags/bounds,
+equipment slots и списки tags ограничены 64 элементами; прежние лимиты
+выражения и текста пути сохранены. Кэшей, worker и симулятора мира нет.
+
+Native-проверка read-only: evf/bv, dr/coj, dy, bx и generic variant predicate,
+euv/bk/ed из установленного клиента 1.21.1. В 1082 block/entity tables найдены
+44 entity_properties (7 профилей) и 7 damage_source_properties (5 профилей).
+Все эти 51 условия получают конкретные подписи; остальные условия WIKI14-07,
+совместные исходы и полный раздел добычи остаются открытыми.
+
+Проверка: 63 пакетных и 10 app-сценариев — 73/73 с ASan на одном неизменном
+снимке, без пропусков. Перед ними одна попытка остановилась при компиляции:
+Swift вывел AnyHashable для пустого словаря flags; явный тип исправил ошибку,
+тесты до этого не выполнялись. Финальный набор включает прежние regressions,
+все 12 native-профилей/51 условие, malformed/partial/cancel и различие none/{}.
+Wiki/Reference совпадают на 304/416 pt; 8 bitmap осмотрены без обрезки,
+два сохранены, временные удалены. Окон, кликов, скачиваний и игрового oracle нет.
+[Команды, снимок и границы](../../measurements/loot-entity-conditions-2026-11-21.json).

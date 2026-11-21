@@ -104,6 +104,12 @@ indirect enum LootCondition {
         case "minecraft:inverted":
             guard let term = value["term"] as? [String: Any] else { throw WorldError.invalid("Inverted loot condition has no readable term") }
             return try read(term, depth: depth + 1, check: check).negated
+        case "minecraft:entity_properties":
+            let targets = ["this": "Entity", "attacker": "Killer", "direct_attacker": "Direct attacker", "attacking_player": "Attacking player"]
+            guard let target = value["entity"] as? String, let subject = targets[target] else { throw WorldError.invalid("Loot entity target is invalid") }
+            guard let predicate = value["predicate"] else { return .constant(true) }
+            let rules = try entityRules(predicate, subject: subject, check: check)
+            return .rule(rules.count == 1 ? rules[0] : "(" + rules.joined(separator: " and ") + ")")
         case "minecraft:any_of", "minecraft:all_of":
             guard let terms = value["terms"] as? [[String: Any]], terms.count <= 64 else { throw WorldError.invalid("Loot condition terms are invalid") }
             let values = try terms.map { try read($0, depth: depth + 1, check: check) }
@@ -115,6 +121,170 @@ indirect enum LootCondition {
     private static func name(_ identifier: String) throws -> String {
         guard identifier.utf8.count <= 256 else { throw WorldError.invalid("Loot condition identifier exceeds 256 bytes") }
         return ResourceIdentifier(identifier).path.replacingOccurrences(of: "_", with: " ").capitalized
+    }
+
+    private static func integer(_ raw: Any, field: String) throws -> Int {
+        guard let value = raw as? NSNumber, CFGetTypeID(value) != CFBooleanGetTypeID(), value.doubleValue.isFinite,
+            value.doubleValue.rounded(.towardZero) == value.doubleValue,
+            value.doubleValue >= Double(Int32.min), value.doubleValue <= Double(Int32.max)
+        else { throw WorldError.invalid("Loot " + field + " must be a 32-bit integer") }
+        return value.intValue
+    }
+
+    private static func boolean(_ raw: Any, field: String) throws -> Bool {
+        guard let value = raw as? NSNumber, CFGetTypeID(value) == CFBooleanGetTypeID() else {
+            throw WorldError.invalid("Loot " + field + " must be a Boolean")
+        }
+        return value.boolValue
+    }
+
+    private static func identifier(_ raw: Any?, field: String) throws -> String {
+        guard let value = raw as? String, !value.isEmpty, value.utf8.count <= 256 else {
+            throw WorldError.invalid("Loot " + field + " is invalid or exceeds 256 bytes")
+        }
+        let id = ResourceIdentifier(value)
+        guard !id.namespace.isEmpty, !id.path.isEmpty else { throw WorldError.invalid("Loot " + field + " has an empty namespace or path") }
+        return id.identifier
+    }
+
+    private static func entityRules(_ raw: Any, subject: String, check: () throws -> Void) throws -> [String] {
+        try check()
+        guard let predicate = raw as? [String: Any], predicate.count <= 64 else {
+            throw WorldError.invalid("Loot entity predicate is invalid or exceeds 64 fields")
+        }
+        var rules: [String] = []
+        let flags: [String: Any] =
+            try predicate["flags"].map { raw in
+                guard let flags = raw as? [String: Any], flags.count <= 64 else {
+                    throw WorldError.invalid("Loot entity flags are invalid or exceed 64 fields")
+                }
+                return flags
+            } ?? [:]
+        if let raw = flags["is_on_fire"] {
+            let fire = try boolean(raw, field: "entity fire flag")
+            rules.append(fire ? subject + " is on fire" : subject + " is not on fire")
+        }
+        if let raw = predicate["type"] {
+            if raw is String {
+                rules.append(subject + ": " + (try name(identifier(raw, field: "entity type"))))
+            } else {
+                rules.append("Additional " + subject.lowercased() + " type conditions")
+            }
+        }
+        if let raw = predicate["equipment"] {
+            guard let equipment = raw as? [String: [String: Any]], equipment.count <= 64 else {
+                throw WorldError.invalid("Loot equipment predicate is invalid or exceeds 64 slots")
+            }
+            for (slot, stack) in equipment.sorted(by: { $0.key < $1.key }) {
+                try check()
+                let slotName = try ["mainhand": "main hand", "offhand": "off hand"][slot] ?? name(slot)
+                for enchantment in try enchantments(stack, check: check) { rules.append(subject + " " + slotName + " enchantment: " + enchantment) }
+                if stack.keys.contains(where: { !["enchantments", "predicates"].contains($0) })
+                    || (stack["predicates"] as? [String: Any] ?? [:]).keys.contains(where: { $0 != "minecraft:enchantments" })
+                    || (stack["predicates"] != nil && !(stack["predicates"] is [String: Any]))
+                {
+                    rules.append("Additional " + subject.lowercased() + " " + slotName + " conditions")
+                }
+            }
+        }
+        if let raw = predicate["type_specific"] { rules += try subtypeRules(raw, subject: subject, check: check) }
+        if predicate.keys.contains(where: { !["flags", "type", "equipment", "type_specific"].contains($0) })
+            || flags.keys.contains(where: { $0 != "is_on_fire" })
+        {
+            rules.append("Additional " + subject.lowercased() + " properties")
+        }
+        return rules.isEmpty ? [subject + " is present"] : rules
+    }
+
+    private static func subtypeRules(_ raw: Any, subject: String, check: () throws -> Void) throws -> [String] {
+        try check()
+        guard let value = raw as? [String: Any], value.count <= 64 else { throw WorldError.invalid("Loot entity subtype is invalid or exceeds 64 fields") }
+        let type = try identifier(value["type"], field: "entity subtype")
+        let known: Set<String>
+        var rules: [String]
+        switch type {
+        case "minecraft:raider":
+            known = ["type", "is_captain", "has_raid"]
+            let captain = try boolean(value["is_captain"] ?? false, field: "raid captain flag")
+            let raid = try boolean(value["has_raid"] ?? false, field: "raid presence flag")
+            let role = captain ? subject + " is a raid captain" : subject + " is a raider (not a captain)"
+            rules = [role + (raid ? " with an assigned or nearby raid" : " without an assigned or nearby raid")]
+        case "minecraft:slime":
+            known = ["type", "size"]
+            rules = try slimeRules(value["size"], subject: subject, check: check)
+        case "minecraft:frog":
+            known = ["type", "variant"]
+            guard let raw = value["variant"] else { throw WorldError.invalid("Loot frog predicate is missing its variant") }
+            if let variant = raw as? String {
+                let tag = variant.hasPrefix("#")
+                let id = try identifier(tag ? String(variant.dropFirst()) : variant, field: "frog variant")
+                let label = ResourceIdentifier(id).namespace == "minecraft" ? try name(id) : id
+                rules = [subject + " frog variant" + (tag ? " tag: " : ": ") + label]
+            } else {
+                rules = [subject + " is a frog", "Additional " + subject.lowercased() + " frog variant conditions"]
+            }
+        default:
+            return ["Additional " + subject.lowercased() + " subtype conditions (" + type + ")"]
+        }
+        if value.keys.contains(where: { !known.contains($0) }) { rules.append("Additional " + subject.lowercased() + " subtype properties") }
+        return rules
+    }
+
+    private static func slimeRules(_ raw: Any?, subject: String, check: () throws -> Void) throws -> [String] {
+        try check()
+        guard let raw else { return [subject + " is a slime or magma cube"] }
+        let lower: Int?
+        let upper: Int?
+        var additional = false
+        if let bounds = raw as? [String: Any] {
+            guard bounds.count <= 64 else { throw WorldError.invalid("Loot slime size exceeds 64 fields") }
+            lower = try bounds["min"].map { try integer($0, field: "slime size") }
+            upper = try bounds["max"].map { try integer($0, field: "slime size") }
+            additional = bounds.keys.contains(where: { !["min", "max"].contains($0) })
+        } else {
+            lower = try integer(raw, field: "slime size")
+            upper = lower
+        }
+        let size: String
+        if let lower, let upper {
+            guard lower <= upper else { throw WorldError.invalid("Loot slime size has reversed bounds") }
+            size = lower == upper ? " = \(lower)" : " \(lower)…\(upper)"
+        } else if let lower {
+            size = " ≥ \(lower)"
+        } else if let upper {
+            size = " ≤ \(upper)"
+        } else {
+            size = ""
+        }
+        var rules = [size.isEmpty ? subject + " is a slime or magma cube" : subject + " size" + size + " (slimes and magma cubes)"]
+        if additional { rules.append("Additional " + subject.lowercased() + " slime size conditions") }
+        return rules
+    }
+
+    private static func damageRules(_ raw: Any?, check: () throws -> Void) throws -> [String] {
+        try check()
+        guard let raw else { return ["Damage source is present"] }
+        guard let predicate = raw as? [String: Any], predicate.count <= 64 else {
+            throw WorldError.invalid("Loot damage predicate is invalid or exceeds 64 fields")
+        }
+        var rules: [String] = []
+        if let raw = predicate["tags"] {
+            guard let tags = raw as? [[String: Any]], tags.count <= 64 else { throw WorldError.invalid("Loot damage tags are invalid or exceed 64 entries") }
+            for tag in tags {
+                try check()
+                let id = try identifier(tag["id"], field: "damage tag")
+                guard let raw = tag["expected"] else { throw WorldError.invalid("Loot damage tag is missing its expected value") }
+                let expected = try boolean(raw, field: "damage tag expectation")
+                let title = id.hasPrefix("minecraft:is_") ? try name("minecraft:" + String(id.dropFirst("minecraft:is_".count))) : id
+                rules.append((expected ? "Damage type tag: " : "Damage type excludes tag: ") + title)
+                if tag.keys.contains(where: { !["id", "expected"].contains($0) }) { rules.append("Additional damage tag conditions") }
+            }
+        }
+        for (key, subject) in [("source_entity", "Damage source entity"), ("direct_entity", "Direct damage entity")] {
+            if let raw = predicate[key] { rules += try entityRules(raw, subject: subject, check: check) }
+        }
+        if predicate.keys.contains(where: { !["tags", "source_entity", "direct_entity"].contains($0) }) { rules.append("Additional damage source properties") }
+        return rules.isEmpty ? ["Damage source is present"] : rules
     }
 
     private static func enchantments(_ predicate: [String: Any], check: () throws -> Void) throws -> [String] {
@@ -138,17 +308,10 @@ indirect enum LootCondition {
             }
             let group = ids.count > 1 ? "(" + names + ")" : names
             guard let raw = value["levels"] else { return group }
-            func integer(_ raw: Any) throws -> Int {
-                guard let number = raw as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(), number.doubleValue.isFinite,
-                    number.doubleValue.rounded(.towardZero) == number.doubleValue,
-                    number.doubleValue >= Double(Int32.min), number.doubleValue <= Double(Int32.max)
-                else { throw WorldError.invalid("Loot enchantment level must be a 32-bit integer") }
-                return number.intValue
-            }
             let levels: String
             if let range = raw as? [String: Any] {
-                let lower = try range["min"].map(integer)
-                let upper = try range["max"].map(integer)
+                let lower = try range["min"].map { try integer($0, field: "enchantment level") }
+                let upper = try range["max"].map { try integer($0, field: "enchantment level") }
                 if let lower, let upper {
                     levels = lower == upper ? "level \(lower)" : "level \(lower)…\(upper)"
                 } else if let lower {
@@ -159,7 +322,7 @@ indirect enum LootCondition {
                     levels = "any level"
                 }
             } else {
-                levels = "level \(try integer(raw))"
+                levels = "level \(try integer(raw, field: "enchantment level"))"
             }
             return group + " (" + levels + ")"
         }
@@ -192,34 +355,9 @@ indirect enum LootCondition {
             }
             if rules.isEmpty { return "Requires matching tool and enchantment conditions" }
             return rules.count == 1 ? rules[0] : "(" + rules.joined(separator: " and ") + ")"
-        case "minecraft:entity_properties":
-            let subject =
-                ["this": "Entity", "attacker": "Killer", "direct_attacker": "Direct attacker", "attacking_player": "Attacking player"][
-                    value["entity"] as? String ?? "this"] ?? "Entity"
-            if let predicate = value["predicate"] as? [String: Any] {
-                var rules: [String] = []
-                let flags = predicate["flags"] as? [String: Any] ?? [:]
-                if let fire = flags["is_on_fire"] as? Bool { rules.append(fire ? subject + " is on fire" : subject + " is not on fire") }
-                if let type = predicate["type"] as? String { rules.append(subject + ": " + (try name(type))) }
-                if let equipment = predicate["equipment"] as? [String: [String: Any]] {
-                    guard equipment.count <= 64 else { throw WorldError.invalid("Loot equipment predicate exceeds 64 slots") }
-                    for (slot, stack) in equipment.sorted(by: { $0.key < $1.key }) {
-                        try check()
-                        let slotName = try ["mainhand": "main hand", "offhand": "off hand"][slot] ?? name(slot)
-                        for enchantment in try enchantments(stack, check: check) { rules.append(subject + " " + slotName + " enchantment: " + enchantment) }
-                        if stack.keys.contains(where: { !["enchantments", "predicates"].contains($0) })
-                            || (stack["predicates"] as? [String: Any] ?? [:]).keys.contains(where: { $0 != "minecraft:enchantments" })
-                        {
-                            rules.append("Additional " + subject.lowercased() + " " + slotName + " conditions")
-                        }
-                    }
-                }
-                if predicate.keys.contains(where: { !["flags", "type", "equipment"].contains($0) }) || flags.keys.contains(where: { $0 != "is_on_fire" }) {
-                    rules.append("Additional " + subject.lowercased() + " properties")
-                }
-                if !rules.isEmpty { return rules.count == 1 ? rules[0] : "(" + rules.joined(separator: " and ") + ")" }
-            }
-            return "Requires matching " + subject.lowercased() + " properties"
+        case "minecraft:damage_source_properties":
+            let rules = try damageRules(value["predicate"], check: check)
+            return rules.count == 1 ? rules[0] : "(" + rules.joined(separator: " and ") + ")"
         case "minecraft:block_state_property":
             guard let block = value["block"] as? String, let properties = value["properties"] as? [String: Any], properties.count <= 64 else {
                 return "Requires matching block states"

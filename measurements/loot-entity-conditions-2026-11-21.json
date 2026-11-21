@@ -1,0 +1,261 @@
+{
+  "status": "accepted for native entity/damage condition explanations in Java 1.21.1; full WIKI14-07 remains open",
+  "baseline_commit": "7361fcba6915fd3936de7979b9294aa6685b34a3",
+  "source_sha256": "4394f693f9a31612121c7a35524d289944699d23efae3652771dbaab1285de6d",
+  "files_sha256": {
+    "Modules/Engine/Assets/AGENTS.md": "92fa47febdb910ad5a4a3d47cec8e10b49fcda04fa160a2aa4c8d24d8bb5784a",
+    "Modules/Engine/Assets/Sources/LootCondition.swift": "eba38553a2363bbed1963b08d24ffb855bd4aa84e2c6e7e734625046c620d721",
+    "Modules/Engine/Assets/Tests/ResourceLootEntityConditionTests.swift": "10ac8862708fdc392534feb7741165ee50428cbff4fdfbbcbdbc76446f19510a",
+    "Modules/Shell/Tests/ResourceLootPresentationTests.swift": "6389766a44874dba370242a487f4bc7ea3e52719c8f1aa1a15a767c06fb158a9",
+    "docs/decisions/0665-explicit-loot-branch-conditions.md": "f67a9928eb45c9c8a9e8087fd579e14521638cc8370473f4629caef379fea6ab",
+    "docs/product/local-wiki.md": "cc706281ca789728b0d38ddcd29eb1c3d99e43b2bd998b9f2a5a0cae599c1506",
+    "docs/research/2026-11-14-history-wiki-and-analysis-feedback.md": "d2dfdae9c83c83921b100f37b08276e698dc8d4b4df54ce587f066c5a9227011",
+    "measurements/loot-entity-conditions-magma-cube-304-2026-11-21.png": "886b363cdc4b0ff2f0c39eea17dcadd60c6c7885879553fb1027ecb44b57c7a7",
+    "measurements/loot-entity-conditions-pillager-304-2026-11-21.png": "a269d298fc15dfd812b8fa9045f1f4f798d9716cacfb7db909ad9a7ff26fad8f"
+  },
+  "scope": "One entity-predicate reader for entity_properties and damage-source source_entity/direct_entity; concrete captain/raid, slime-size, frog-variant, lightning-tag and context-presence explanations.",
+  "native_source": {
+    "path": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "classes": {
+      "evf": "06ed13992fc16dffd70390e825b68ead01391ca60094ac3625020aa81459cf14",
+      "bv": "9fb69bef1c6947327b3a7a204de596f473473ea5848cda750af40bb8b06d2601",
+      "dr": "bf1b100049920f63c19da780674cc3b87c1230a31d5764a953df1118c872ef28",
+      "coj": "99f4cd820427a5a0041189305cbfe69c8bd48d05c1f57d7fc1f01cee1c2883cb",
+      "dy": "5dfb91d4c10ba19d13cbdcdd2859edda6794046ed38eea8f782eb3550f1aed62",
+      "ckm": "aff230d6126955109fa274950a6f3dd3e229daf1d544cb50a17d7f465adee184",
+      "ckc": "c6d8a66e3c26c6cf0116cc3d1de2504d2430bf1e64ad9959c61c8b35d255aa3b",
+      "bx": "b5b34bf1d171b503f17566806b20e156a7e8acbc1c17d39807786e4c39e603f4",
+      "bx$a": "de584de0df84be6519c0cba2bbeee81a358e403c635973a9f7dd5ee75224c71e",
+      "bx$a$a": "0b7e389b1c77a03e5c5e35e7cfc054ee172eed1bccd447633227d201563aedf1",
+      "euv": "aee5c81bbc47304d5d5871441c726c1efc1a9e58b2b12936eb7b6b9ac0f4e36d",
+      "bk": "c34bed799efd12709f4e24424d2f4b2291a18894788243bb869bffced173f802",
+      "ed": "532e755e238e18517a122cda271564e0300f9ab6f355bb5a55a67eff60b2a762"
+    },
+    "version": "Java 1.21.1",
+    "tables": 1082,
+    "entity_conditions": 44,
+    "entity_profiles": 7,
+    "damage_conditions": 7,
+    "damage_profiles": 5,
+    "findings": [
+      "dr defaults has_raid and is_captain to false; both comparisons are required after the Raider instance check.",
+      "coj.gA returns true for an assigned raid or a raid at the entity position; gz checks patrol leader and the raid banner.",
+      "dy checks Slime size; Magma Cube ckc extends Slime ckm.",
+      "evf with no predicate is true; bv with an empty predicate still rejects a missing entity.",
+      "euv first requires damage source and origin, even with no predicate. bk distinguishes causing and direct entities and checks damage type tags.",
+      "Frog variants use the registry-backed variant predicate; tag ID and expected Boolean are preserved."
+    ]
+  },
+  "verification": {
+    "unique_tests": 73,
+    "package_tests": 63,
+    "app_tests": 10,
+    "skipped": 0,
+    "final_run": {
+      "command": "test --asan ResourceLootEntityConditionTests ResourceLootItemDataTests ResourceLootChanceTests ResourceLootConditionTests ResourceLootCountTests ResourceLootBonusTests ResourceLootFunctionTests ResourceLootReferenceTests ResourceRecipesTests ResourceReferenceFailureTests ResourceLootPresentationTests",
+      "pid": 63310,
+      "status": "passed",
+      "directory": "<PROJECT>/build/dev/runs/20261121T145558.575962Z-1f3f93",
+      "source_sha256": "4394f693f9a31612121c7a35524d289944699d23efae3652771dbaab1285de6d",
+      "sources_unchanged": true,
+      "seconds": 97.354,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.ResourceLootBonusTests|AssetsTests\\.ResourceLootChanceTests|AssetsTests\\.ResourceLootConditionTests|AssetsTests\\.ResourceLootCountTests|AssetsTests\\.ResourceLootEntityConditionTests|AssetsTests\\.ResourceLootFunctionTests|AssetsTests\\.ResourceLootItemDataTests|AssetsTests\\.ResourceLootReferenceTests|AssetsTests\\.ResourceRecipesTests|AssetsTests\\.ResourceReferenceFailureTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 63318,
+          "status": "passed",
+          "seconds": 55.105,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 63,
+            "passedTests": 63,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261121T145558.575962Z-1f3f93/package-tests.log",
+          "log_sha256": "52ed09ba52a0196ffe35d5134206b74ab3d2869250cb0202ea6f68b08bc9059a",
+          "log_bytes": 33143
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261121T145558.575962Z-1f3f93/debug-asan.xcresult",
+            "-only-testing:StructuraTests/ResourceLootPresentationTests",
+            "test"
+          ],
+          "pid": 63850,
+          "status": "passed",
+          "seconds": 41.69,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261121T145558.575962Z-1f3f93/tests.log",
+          "log_sha256": "a69cf31de5bab2cfc0b9b04f80a27eaf32a559b6a00abe63018acb53403b9388",
+          "log_bytes": 2315
+        }
+      ]
+    },
+    "compile_attempt": {
+      "command": "test --asan ResourceLootEntityConditionTests ResourceLootItemDataTests ResourceLootChanceTests ResourceLootConditionTests ResourceLootCountTests ResourceLootBonusTests ResourceLootFunctionTests ResourceLootReferenceTests ResourceRecipesTests ResourceReferenceFailureTests ResourceLootPresentationTests",
+      "pid": 63210,
+      "status": "failed",
+      "directory": "<PROJECT>/build/dev/runs/20261121T145418.113497Z-917dee",
+      "source_sha256": "d89e096b853b0c87e339b53185f941f29f5b525449d8498b7caf3a56a133e3e3",
+      "sources_unchanged": true,
+      "seconds": 8.125,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.ResourceLootBonusTests|AssetsTests\\.ResourceLootChanceTests|AssetsTests\\.ResourceLootConditionTests|AssetsTests\\.ResourceLootCountTests|AssetsTests\\.ResourceLootEntityConditionTests|AssetsTests\\.ResourceLootFunctionTests|AssetsTests\\.ResourceLootItemDataTests|AssetsTests\\.ResourceLootReferenceTests|AssetsTests\\.ResourceRecipesTests|AssetsTests\\.ResourceReferenceFailureTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 63218,
+          "status": "failed",
+          "seconds": 7.79,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261121T145418.113497Z-917dee/package-tests.log",
+          "log_sha256": "0eb08011708f124b07f12f30ced1ea1b8a65b9f6bccaa006595ce44fa55939c8",
+          "log_bytes": 12862
+        }
+      ],
+      "tests_executed": 0,
+      "reason": "Optional-map/empty-dictionary inference gave flags an AnyHashable key. An explicit [String: Any] type fixed compilation; the full chosen suite then passed on the final immutable snapshot."
+    },
+    "environment": {
+      "TEST_RUNNER_STRUCTURA_LOOT_ENTITY_CONDITIONS_OUTPUT": "/private/tmp/structura-loot-entity-conditions-20261121-7361fcba"
+    }
+  },
+  "coverage": [
+    "All 1082 native tables scanned: 44 entity predicates in seven profiles and seven damage predicates in five profiles have concrete labels. Actual Pillager, Slime, Magma Cube and Turtle drop conditions are asserted.",
+    "Both Raider booleans and their false defaults; exact/lower/upper/closed slime bounds and Magma Cube inclusion; actor roles, absent versus empty entity predicates and unreachable alternatives.",
+    "Damage causing/direct entities, three native frog variants, variant tags/custom IDs, positive/negative damage tags and negation of the whole condition.",
+    "Known facts remain beside explicit additional unknown fields/forms; supported malformed targets/flags/bounds/tags fail. Name/field/list bounds and cancellation remain bounded.",
+    "All prior loot chance/count/bonus/function/reference/item-data and resource-failure scenarios rerun. Shared Wiki/Reference condition rows match at 304/416 pt, including both same-ID Slimeball outcomes."
+  ],
+  "visual_review": {
+    "captures": [
+      {
+        "file": "entity-conditions-magma_cube-304.png",
+        "bytes": 181292,
+        "sha256": "886b363cdc4b0ff2f0c39eea17dcadd60c6c7885879553fb1027ecb44b57c7a7",
+        "retained": "measurements/loot-entity-conditions-magma-cube-304-2026-11-21.png"
+      },
+      {
+        "file": "entity-conditions-magma_cube-416.png",
+        "bytes": 177627,
+        "sha256": "518ed69cfbb618d6d18f51af25ce017a5783daa8cf15942c139543ddf0128fca",
+        "retained": null
+      },
+      {
+        "file": "entity-conditions-pillager-304.png",
+        "bytes": 108267,
+        "sha256": "a269d298fc15dfd812b8fa9045f1f4f798d9716cacfb7db909ad9a7ff26fad8f",
+        "retained": "measurements/loot-entity-conditions-pillager-304-2026-11-21.png"
+      },
+      {
+        "file": "entity-conditions-pillager-416.png",
+        "bytes": 107028,
+        "sha256": "a682e0a18e64204f32e45d6728c06bb33161dccf31529a231fd58c699ec6c3a3",
+        "retained": null
+      },
+      {
+        "file": "entity-conditions-slime-304.png",
+        "bytes": 111942,
+        "sha256": "b3c79da056a83cc4a1c77883d75cc1d4a8e4af1da7cde89ecf5554cd1e56f2ab",
+        "retained": null
+      },
+      {
+        "file": "entity-conditions-slime-416.png",
+        "bytes": 110612,
+        "sha256": "e484b16f2d2b399311408c95461b8e358e08b92148b8aeee258aaf93d6f420b2",
+        "retained": null
+      },
+      {
+        "file": "entity-conditions-turtle-304.png",
+        "bytes": 86101,
+        "sha256": "3b4afbbcc97303d98aff2a0d58601ae49bef32638f91e19645bf079d8a2a6ac9",
+        "retained": null
+      },
+      {
+        "file": "entity-conditions-turtle-416.png",
+        "bytes": 86959,
+        "sha256": "f75d6a71212676434da0a9bd8d89363178c4760c27b1c7725cab2fbf58568cb1",
+        "retained": null
+      }
+    ],
+    "finding": "All eight Wiki-facts captures inspected: captain/raid, size, frog variants and lightning conditions wrap without clipping. Both surfaces were checked in layout. This is the rendered theme, not a light/dark matrix.",
+    "temporary_directory_removed": true
+  },
+  "foreign_work": {
+    "files_checked": 58,
+    "unchanged": true,
+    "working_file_hash_map_sha256": "91ff23c119d47ba61e6249b0aa8c5ead3e4847f75e7f059ced26912d40256b0e"
+  },
+  "resources": {
+    "free_kib_before": 200000000,
+    "build_kib_before": 12647744,
+    "build_kib_after": 12651344,
+    "runner_jobs": 1,
+    "compiler_jobs": 2
+  },
+  "limits": [
+    "No visible windows, real pointer/hint acceptance, game execution, downloads, user-world writes, Release or performance claim. The client JAR was read only; no bytecode archive or source-tree copy was made.",
+    "Condition labels describe requirements, not a simulation of a concrete world context or a combined drop probability. Additional predicates, historic-version compatibility and the rest of WIKI14-07 remain open.",
+    "Paused 0572, broad workspace-layout tests and animation work remain untouched."
+  ]
+}

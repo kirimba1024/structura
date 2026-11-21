@@ -36,6 +36,9 @@
 дополняет WIKI14-07 пояснениями potion, уровня ominous bottle и копирования
 компонентов/состояния из источника. Другие преобразования данных, вычисление
 конкретного stack и совместных исходов остаются открытыми.
+Тот же остаток WIKI14-07 уточнён для [entity/damage predicates](../decisions/0665-explicit-loot-branch-conditions.md#entity-and-damage):
+капитан без назначенного/ближайшего рейда, размеры slimes/magma cubes, frog variants
+и lightning tag получают конкретные пояснения. Это не завершение всего раздела добычи.
 
 [0648](../decisions/0648-reference-book-opens-the-typed-local-resource.md) исправляет
 книгу открытого справочника: точные ID/kind идут через ту же команду, что и добыча,
