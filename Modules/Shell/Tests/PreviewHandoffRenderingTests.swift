@@ -212,11 +212,13 @@ import simd
     var next: PlacementBodyReadGate?
     var active: PlacementBodyReadGate?
     var clears = 0
+    var requests = 0
     func show(_ geometry: PreviewGeometry?, renderer: MetalRenderer) async throws -> PreparedPreview? {
         guard let geometry else {
             clears += 1
             return nil
         }
+        requests += 1
         let gate = next
         next = nil
         active = gate

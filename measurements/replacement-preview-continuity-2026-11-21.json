@@ -133,5 +133,70 @@
     "This fixes one demonstrated Replace transition and does not establish a single cause of all VISUAL14 flashes.",
     "Undo/Redo pixels are checked after their mesh installation; every intermediate history frame is not accepted.",
     "Physical menus/tooltips, live input-to-present, CPU/GPU energy and memory-pressure acceptance remain open."
-  ]
+  ],
+  "from_all_followup": {
+    "baseline_commit": "0ce7a3a52850c340a6e7951664da7546fffea635",
+    "status": "passed",
+    "scope": "From All and From Stone in the actual Replace workflow; mixed known stone/dirt/air across two columns",
+    "production_code_changed": false,
+    "files_sha256": {
+      "Modules/Shell/Tests/ReplacementPreviewContinuityTests.swift": "32bf2ba43b5774f247e5e5069e9d8eea64768b5dcf1d922565020a2787ae4c6c",
+      "Modules/Shell/Tests/PreviewHandoffRenderingTests.swift": "976d2032d235fbde5fc70217e11c3a2908062b13030a3a9cd9bb3b4e577110f5",
+      "docs/dev.md": "d3e057c6ec5b14cb3636c8a8a76e7a50b833b6ec7fbbb5c8b88f76dcf12d1493",
+      "docs/decisions/0019-optimization-complexity.md": "01e774ae490fa51e1fbf7c9e6b82409df8ee2c4d77b9a81621e151ad5b0614f0",
+      "docs/decisions/0659-continuous-replacement-preview-refresh.md": "0fdbfad6bbccbe87207fcb52cfd37c2877e218274ce84b5277b261babcd6db9d",
+      "docs/research/2026-11-14-workspace-feedback.md": "62811f23bbfd99edfbe2bf7b7016db3a2f4819c3204c02dc8e538026c72f0bc9"
+    },
+    "owned_test_diff_sha256": "74a636751a5e30b945a8f28a67da976aa44fbd438d9fcc838ac4125b90ed5bca",
+    "source_sha256": "e1954c1956f3004e958456bdf1c6e41ff5eeb70a23acfd39fea185e0bb1211b9",
+    "sources_unchanged": true,
+    "verification": {
+      "run": "build/dev/runs/20261121T101756.667340Z-195675/run.json",
+      "command": "./dev test --asan ReplacementPreviewContinuityTests FillScopeTests PreviewHandoffRenderingTests",
+      "pid": 34496,
+      "step_pid": 34504,
+      "seconds": 28.591,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 14,
+        "passedTests": 14,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "log": "build/dev/runs/20261121T101756.667340Z-195675/tests.log",
+      "log_sha256": "76f322fdb695f587acd5110c5b339ca07d29f1605a60eabd125da0c69c6045a7",
+      "log_bytes": 2316,
+      "successful_xcresult_removed": true
+    },
+    "coverage": [
+      "4 replacement methods execute 10 cases with From Stone and From All",
+      "Held material uploads retain the published body; Cancel and invalid input reject it correctly",
+      "Dirt/Air acceptance keeps the same buffers through stale and partial terrain installation",
+      "Undo/Redo restore cells and rendered terrain after installation",
+      "Apply during a held upload accepts the changed input without retaining the old body",
+      "Cold Immediate makes zero detailed preview requests and retains bounds until both meshes install",
+      "14 related methods pass once with ASan; image comparison threshold remains 8/255 RGB"
+    ],
+    "resources": {
+      "pre_test_free_bytes": 221184000000,
+      "pre_test_build_bytes": 12976021504,
+      "parallel_build_jobs": 2,
+      "other_builds_running": false,
+      "post_test_build_bytes": 12975845376,
+      "new_source_copies_caches_downloads_or_images": false,
+      "windows_opened": false
+    },
+    "foreign_work": {
+      "baseline_report": "measurements/prepared-import-2026-11-21.json",
+      "all_11_file_hashes_and_2_parked_files_match": true,
+      "unstaged_diff_sha256": "620ac2ffe01207423bc62a0ba9a227c9eb6e587070c13c9259d836dba66ea22e",
+      "existing_untracked_count": 44,
+      "existing_untracked_paths_sha256": "b6ac844a87c36bf2545c061dfcb438497937c7886e41a6edadff24ed44d931d1"
+    },
+    "limits": [
+      "This adds automatic coverage and demonstrates no new production defect in this scope",
+      "Whole VISUAL14, physical input and native windows remain outside this result"
+    ]
+  }
 }
