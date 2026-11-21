@@ -83,6 +83,24 @@ indirect enum LootCondition {
         guard depth < 16 else { throw WorldError.invalid("Loot condition nesting exceeds 16 levels") }
         let id = value["condition"] as? String ?? "unknown condition"
         switch id {
+        case "minecraft:random_chance":
+            guard let chance = try LootChance.constant(value["chance"], check: check) else { return .rule("Condition chance: Unknown (number provider)") }
+            if chance <= 0 { return .constant(false) }
+            if chance >= 1 { return .constant(true) }
+            return .rule("Condition chance: " + LootChance.percent(chance))
+        case "minecraft:random_chance_with_enchanted_bonus", "minecraft:table_bonus":
+            guard let enchantment = value["enchantment"] as? String, !enchantment.isEmpty else {
+                throw WorldError.invalid("Loot chance has no enchantment identifier")
+            }
+            let enchantmentName = try name(enchantment)
+            let chances: LootChance
+            if id == "minecraft:table_bonus" {
+                chances = try LootChance.table(value["chances"], check: check)
+            } else {
+                chances = try LootChance.enchanted(value, check: check)
+            }
+            if let fixed = chances.fixed { return .constant(fixed) }
+            return .rule(chances.text(enchantment: enchantmentName))
         case "minecraft:inverted":
             guard let term = value["term"] as? [String: Any] else { throw WorldError.invalid("Inverted loot condition has no readable term") }
             return try read(term, depth: depth + 1, check: check).negated
@@ -151,9 +169,6 @@ indirect enum LootCondition {
         switch id {
         case "minecraft:killed_by_player": return "Killed by a player"
         case "minecraft:survives_explosion": return "Survives the explosion"
-        case "minecraft:random_chance":
-            if let chance = value["chance"] as? Double, chance.isFinite, (0...1).contains(chance) { return String(format: "%g%% chance", chance * 100) }
-        case "minecraft:random_chance_with_enchanted_bonus": return "Chance depends on enchantments"
         case "minecraft:match_tool":
             let predicate = value["predicate"] as? [String: Any] ?? [:]
             var rules: [String] = []
@@ -219,7 +234,6 @@ indirect enum LootCondition {
                 return "matching " + key
             }
             return "Block state: " + (try name(block)) + (states.isEmpty ? "" : " · " + states.joined(separator: ", "))
-        case "minecraft:table_bonus": return "Chance depends on the tool enchantment level"
         default: break
         }
         guard id.utf8.count <= 256 else { throw WorldError.invalid("Loot condition identifier exceeds 256 bytes") }

@@ -161,6 +161,9 @@ import XCTest
             for item in ["oak_sapling", "stick", "apple"] {
                 XCTAssertTrue(try XCTUnwrap(rules["minecraft:" + item]).contains("Not: " + positive))
             }
+            XCTAssertTrue(try XCTUnwrap(rules["minecraft:oak_sapling"]).contains("Condition chance without Fortune: 5%; I: 6.25%; II: ≈8.333%; III: 10%"))
+            XCTAssertTrue(try XCTUnwrap(rules["minecraft:stick"]).contains("Condition chance without Fortune: 2%; I: ≈2.222%; II: 2.5%; III: ≈3.333%"))
+            XCTAssertTrue(try XCTUnwrap(rules["minecraft:apple"]).contains("Condition chance without Fortune: 0.5%; I: ≈0.5556%; II: 0.625%; III: ≈0.8333%"))
             XCTAssertFalse(rules.values.contains { $0.contains("Earlier alternatives") })
             let targets = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot conditions · ") == true }
             XCTAssertEqual(targets.count, 4)
@@ -178,6 +181,53 @@ import XCTest
                 host.cacheDisplay(in: host.bounds, to: bitmap)
                 try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
                     to: URL(fileURLWithPath: folder).appendingPathComponent("loot-branches-\(Int(width)).png"))
+            }
+        }
+    }
+
+    func testNativeLootingChancesStayReadableForRareMobDropsAtCompactWidths() async throws {
+        let materials = try TestResources.java1211Materials()
+        let guide = try XCTUnwrap(materials.guide)
+        let source = try XCTUnwrap(guide.recipes)
+        let examples = [
+            ("zombie", "iron_ingot", "Condition chance without Looting: 2.5%; I: 3.5%; II: 4.5%; III: 5.5%"),
+            ("drowned", "copper_ingot", "Condition chance without Looting: 11%; I: 13%; II: 15%; III: 17%"),
+            ("rabbit", "rabbit_foot", "Condition chance without Looting: 10%; I: 13%; II: 16%; III: 19%"),
+            ("shulker", "shulker_shell", "Condition chance without Looting: 50%; I: 56.25%; II: 62.5%; III: 68.75%"),
+        ]
+        var drops: [ResourceRecipes.Drop] = []
+        for (target, item, expected) in examples {
+            let loot = try XCTUnwrap(source.loot(for: "minecraft:" + target, entity: true))
+            let drop = try XCTUnwrap(
+                loot.drops.first { $0.identifier == "minecraft:" + item && $0.conditions.contains { $0.hasPrefix("Condition chance without Looting:") } })
+            XCTAssertTrue(drop.conditions.contains(expected))
+            drops.append(drop)
+        }
+        let loot = ResourceRecipes.Loot(found: true, drops: drops, unresolved: [])
+        for width in [CGFloat(304), 416] {
+            let host = host(AnyView(ResourceLootCard(.ready(loot), materials: materials, itemName: { guide.entry($0)?.name }, open: { _ in })), width: width)
+            await waitForLayout(
+                host, when: { self.conditions(host).count == 4 && !self.hints(host).contains { $0.accessibilityHelp()?.contains("Type symbol.") == true } })
+            host.frame.size.height = ceil(host.fittingSize.height)
+            await waitForLayout(host)
+            let rules = conditions(host)
+            for (_, item, expected) in examples { XCTAssertTrue(try XCTUnwrap(rules["minecraft:" + item]).contains(expected)) }
+            let targets = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot conditions · ") == true }
+            XCTAssertEqual(targets.count, 4)
+            for target in targets {
+                let rect = target.convert(target.bounds, to: host)
+                XCTAssertGreaterThan(rect.width, 0)
+                XCTAssertGreaterThan(rect.height, 0)
+                XCTAssertGreaterThanOrEqual(rect.minX, -0.5)
+                XCTAssertLessThanOrEqual(rect.maxX, width + 0.5)
+                XCTAssertGreaterThanOrEqual(rect.minY, -0.5)
+                XCTAssertLessThanOrEqual(rect.maxY, host.bounds.height + 0.5)
+            }
+            if let folder = ProcessInfo.processInfo.environment["STRUCTURA_LOOT_CARD_OUTPUT"] {
+                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                    to: URL(fileURLWithPath: folder).appendingPathComponent("loot-chances-\(Int(width)).png"))
             }
         }
     }

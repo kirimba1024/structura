@@ -71,7 +71,7 @@ package struct ResourceLootCard: View {
                         Text("The local loot table has no item outcomes.").font(Appearance.note)
                     }
                     Text(
-                        "Base amounts are per result, before bonuses or explosion losses. Bonuses show levels I–III; count limits still apply. Rolls, conditions and world data packs can change totals."
+                        "Base amounts are per result, before bonuses or explosion losses. Bonuses show levels I–III; count limits still apply. Chances apply to individual conditions. Item selection, other conditions, rolls and world data packs affect totals."
                     )
                     .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
                 }

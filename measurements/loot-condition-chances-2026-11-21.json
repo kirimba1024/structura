@@ -1,0 +1,572 @@
+{
+  "status": "accepted for per-condition chance profiles without enchantment and at levels I–III; full WIKI14-07 remains open",
+  "baseline_commit": "07d1412cb6010b762c0ffd367c097b1153612881",
+  "scope": "Native scalar/constant-provider random chance, table bonus and constant/linear enchanted chance; explicit per-condition percentages in shared Wiki/Reference card",
+  "files_sha256": {
+    "Modules/Engine/Assets/Sources/LootChance.swift": "97153ed11a86f9cfe978e361ecdb6bd39bc0fd7912c867c35e9fbd1abea55e26",
+    "Modules/Engine/Assets/Sources/LootCondition.swift": "408f58f992edfec39ef83d5f31b95a78fed00253e36bf95b82ab43f9e6806b26",
+    "Modules/Engine/Assets/Tests/ResourceLootChanceTests.swift": "6ce42cbdc9841732dce63200952ec791ba35891c2f10b98a96e24deab1527ba1",
+    "Modules/Engine/Assets/Tests/ResourceLootCountTests.swift": "8f4993dbff7c747891760e7e6956d9acc47f5045558733978520cebe337ddd9e",
+    "Modules/UI/DataUI/Sources/ResourceLootCard.swift": "b05bf34e1f1676a361acccef835a62ce0584e1ef6e1e38fb2655225eb6bd6804",
+    "Modules/Shell/Tests/ResourceLootPresentationTests.swift": "245d919423465dc4f84ca70d63000f6b618c8579cebc5184e34feab468a561df",
+    "Modules/Engine/Assets/AGENTS.md": "1edf9188f0415938b6c9b26dcde5695e295762b8f38b710e692dda399800eb03",
+    "Modules/UI/DataUI/AGENTS.md": "d773b5941001221d76630bb1d74ab09e3923a58217ab942659736e3f15921066",
+    "docs/product/local-wiki.md": "8b008f044a837e9228ac6fb18e38973f02a933765504b6e57c71f1c549d149e2",
+    "docs/research/2026-11-14-history-wiki-and-analysis-feedback.md": "5603b24789efdfe3106ee3b00908fa91d6bff0af407827cefc2cfc0b00efb02b",
+    "docs/decisions/0666-loot-condition-chances.md": "bf919fbfd10284024324c9459ec38e33b38a569182237ee6b9734236d95168d1",
+    "measurements/loot-condition-chances-mobs-304-2026-11-21.png": "ad11837c737bdf47c0b1b65dbee0d71e08fd8614c83daa6c7b5933506331cfdb",
+    "measurements/loot-condition-chances-leaves-304-2026-11-21.png": "fb808a4addb0328986cc87599856a28e7e2d32745efe25581220e671b48c798b"
+  },
+  "shared_staged_file_sha256": {
+    "docs/decisions/README.md": "a1f76ebc71a12a10d26eee63a56e777ac42851d059c0ddf2ee5d44ce278e1e84"
+  },
+  "owned_source_diff_sha256": "4740e00eb6d6f5f65c934eabfde94a1ee3820efe47a3674161741de975eefe52",
+  "verification": {
+    "unique_tests": 59,
+    "package_unique_tests": 51,
+    "app_tests": 8,
+    "skipped": 0,
+    "asan_findings": 0,
+    "runs": [
+      {
+        "command": "test --asan ResourceLootChanceTests ResourceLootConditionTests ResourceLootCountTests ResourceLootBonusTests ResourceLootFunctionTests ResourceLootReferenceTests ResourceRecipesTests ResourceReferenceFailureTests ResourceLootPresentationTests",
+        "pid": 20426,
+        "status": "failed",
+        "started_utc": "20261121T072819.914132Z",
+        "source_sha256": "3f3536dbc3d5114daf6e6c4adba05c0a9345116712e7b7e0e5d01a6656eb0b23",
+        "head": "07d1412cb6010b762c0ffd367c097b1153612881",
+        "sources_unchanged": true,
+        "seconds": 98.029,
+        "exit_code": 1,
+        "run_id": "20261121T072819.914132Z-60100d",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 20436,
+            "status": "failed",
+            "seconds": 97.734,
+            "exit_code": 1,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 51,
+              "passedTests": 50,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 1,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[AssetsTests.ResourceLootChanceTests testScalarAndConstantProviderChancesUseNativeFloatsAndKeepPositiveTinyValuesVisible]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            },
+            "log": "build/dev/runs/20261121T072819.914132Z-60100d/package-tests.log",
+            "log_bytes": 32859,
+            "log_sha256": "4dca778042221a7dedf685c730a8aa3ff3c2b66f2fe348085ef66dfa39bdfecd"
+          }
+        ]
+      },
+      {
+        "command": "test --asan ResourceLootChanceTests ResourceLootPresentationTests",
+        "pid": 21258,
+        "status": "passed",
+        "started_utc": "20261121T073113.327446Z",
+        "source_sha256": "7db836a5e0784d40565398d50f89cc0193e56ebd086fc3643f95e225b009a5f5",
+        "head": "07d1412cb6010b762c0ffd367c097b1153612881",
+        "sources_unchanged": true,
+        "seconds": 102.866,
+        "exit_code": 0,
+        "run_id": "20261121T073113.327446Z-382012",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 21268,
+            "status": "passed",
+            "seconds": 9.482,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 8,
+              "passedTests": 8,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T073113.327446Z-382012/package-tests.log",
+            "log_bytes": 12283,
+            "log_sha256": "73a0fd7a0a4e2dce6a0725ca4f5a2c04dc5ac935aa42c3b520b635bdd4230db7"
+          },
+          {
+            "name": "tests",
+            "pid": 21412,
+            "status": "passed",
+            "seconds": 93.048,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 8,
+              "passedTests": 8,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T073113.327446Z-382012/tests.log",
+            "log_bytes": 2315,
+            "log_sha256": "54a5c94498af0a89d448b9908ab249c2876ade96a1bf6e774a61d50b886b2379"
+          }
+        ]
+      }
+    ],
+    "tested_source_sha256": "7db836a5e0784d40565398d50f89cc0193e56ebd086fc3643f95e225b009a5f5",
+    "final_source_sha256": "4b11f06edd82b37d2e6a5fb3c5257e9caea7b34941829cba44c62e402d82d269",
+    "owned_runtime_and_test_file_sha256": {
+      "Modules/Engine/Assets/Sources/LootChance.swift": "97153ed11a86f9cfe978e361ecdb6bd39bc0fd7912c867c35e9fbd1abea55e26",
+      "Modules/Engine/Assets/Sources/LootCondition.swift": "408f58f992edfec39ef83d5f31b95a78fed00253e36bf95b82ab43f9e6806b26",
+      "Modules/Engine/Assets/Tests/ResourceLootChanceTests.swift": "6ce42cbdc9841732dce63200952ec791ba35891c2f10b98a96e24deab1527ba1",
+      "Modules/Engine/Assets/Tests/ResourceLootCountTests.swift": "8f4993dbff7c747891760e7e6956d9acc47f5045558733978520cebe337ddd9e",
+      "Modules/UI/DataUI/Sources/ResourceLootCard.swift": "b05bf34e1f1676a361acccef835a62ce0584e1ef6e1e38fb2655225eb6bd6804",
+      "Modules/Shell/Tests/ResourceLootPresentationTests.swift": "245d919423465dc4f84ca70d63000f6b618c8579cebc5184e34feab468a561df"
+    },
+    "production_unchanged_between_runs": true,
+    "repeat_reason": "Only the tiny-value scientific-exponent assertion normalized E/e after Foundation emitted valid uppercase E. Initial suite passed 43 unchanged regression cases and 7 of 8 new chance cases; reran only the 8 chance cases, then first ran 8 app cases. Runtime sources never changed.",
+    "post_test_documentation_only_changes": {
+      "Modules/UI/DataUI/AGENTS.md": {
+        "tested": "109073fc38506ce65090ac6075d69923dc5c6a067f9548d1535c5519d8b1bdc7",
+        "final": "d773b5941001221d76630bb1d74ab09e3923a58217ab942659736e3f15921066"
+      },
+      "Modules/Engine/Assets/AGENTS.md": {
+        "tested": "b8d7d013f567c652d4124308a1b60c717047bd1b28589cc62f4b46f9c47edf48",
+        "final": "1edf9188f0415938b6c9b26dcde5695e295762b8f38b710e692dda399800eb03"
+      }
+    },
+    "documentation_validation": "diff, python3 tools/agent-map.py --check and mandatory pre-commit quick; owner cards are outside compiled Sources; runtime/test hashes unchanged",
+    "test_environment": {
+      "STRUCTURA_LOOT_CARD_OUTPUT": "/private/tmp/structura-0666-loot",
+      "TEST_RUNNER_STRUCTURA_LOOT_CARD_OUTPUT": "/private/tmp/structura-0666-loot"
+    },
+    "mandatory_precommit_quick": "./dev check --quick runs once through tools/hooks/pre-commit; command/PID/log/result/final source SHA retained in build/dev/runs"
+  },
+  "native_source": {
+    "path": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "bytes": 26836906,
+    "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "version": "Java 1.21.1",
+    "data_version": 3955,
+    "entity_tables": 100,
+    "block_tables": 982,
+    "class_sha256": {
+      "eve": "e45e1261b63c93aa3f68bc8ba0d90e6c347bf4365d8607a3c211048497bf3c37",
+      "evh": "6afa58dac678267d82cbfe14ceffb9ebf3ac0b11e2cef81b9513abc5cc8dcb29",
+      "evi": "8782f0edabd85be8305e0c8ad030e3ecc96265b87188833539563d12233ac904",
+      "eur": "d371ce7ef9609bba957f80f6c59991b439872b2022f1a6c666bce5ad84d79dc3",
+      "daj": "82af60faf95911bdc6e676819068617bd875edc071b2cc9118e5b00bb11b6e86",
+      "daj$e": "2b3a7ef4f54cff2a10fcf266666a5cd0155d19d6b5c2d815c1559b99c9475e60",
+      "evy": "044ae7de3b7162b0e573b4ebac0b948e1fb3745f72507822ce55cbf74e1c5e02",
+      "evv": "d640d22079624ab09d68a3458769e1ced2fd2ecec3fc907c956ba1b30f52702e"
+    },
+    "condition_inventory": {
+      "minecraft:random_chance": [
+        {
+          "condition": {
+            "chance": 0.125,
+            "condition": "minecraft:random_chance"
+          },
+          "occurrences": 6
+        },
+        {
+          "condition": {
+            "chance": 0.02,
+            "condition": "minecraft:random_chance"
+          },
+          "occurrences": 1
+        },
+        {
+          "condition": {
+            "chance": 0.05,
+            "condition": "minecraft:random_chance"
+          },
+          "occurrences": 4
+        }
+      ],
+      "minecraft:random_chance_with_enchanted_bonus": [
+        {
+          "condition": {
+            "condition": "minecraft:random_chance_with_enchanted_bonus",
+            "enchanted_chance": {
+              "base": 0.13,
+              "per_level_above_first": 0.02,
+              "type": "minecraft:linear"
+            },
+            "enchantment": "minecraft:looting",
+            "unenchanted_chance": 0.11
+          },
+          "occurrences": 1
+        },
+        {
+          "condition": {
+            "condition": "minecraft:random_chance_with_enchanted_bonus",
+            "enchanted_chance": {
+              "base": 0.035,
+              "per_level_above_first": 0.01,
+              "type": "minecraft:linear"
+            },
+            "enchantment": "minecraft:looting",
+            "unenchanted_chance": 0.025
+          },
+          "occurrences": 7
+        },
+        {
+          "condition": {
+            "condition": "minecraft:random_chance_with_enchanted_bonus",
+            "enchanted_chance": {
+              "base": 0.13,
+              "per_level_above_first": 0.03,
+              "type": "minecraft:linear"
+            },
+            "enchantment": "minecraft:looting",
+            "unenchanted_chance": 0.1
+          },
+          "occurrences": 1
+        },
+        {
+          "condition": {
+            "condition": "minecraft:random_chance_with_enchanted_bonus",
+            "enchanted_chance": {
+              "base": 0.5625,
+              "per_level_above_first": 0.0625,
+              "type": "minecraft:linear"
+            },
+            "enchantment": "minecraft:looting",
+            "unenchanted_chance": 0.5
+          },
+          "occurrences": 1
+        }
+      ],
+      "minecraft:table_bonus": [
+        {
+          "condition": {
+            "chances": [
+              0.05,
+              0.0625,
+              0.083333336,
+              0.1
+            ],
+            "condition": "minecraft:table_bonus",
+            "enchantment": "minecraft:fortune"
+          },
+          "occurrences": 8
+        },
+        {
+          "condition": {
+            "chances": [
+              0.02,
+              0.022222223,
+              0.025,
+              0.033333335,
+              0.1
+            ],
+            "condition": "minecraft:table_bonus",
+            "enchantment": "minecraft:fortune"
+          },
+          "occurrences": 10
+        },
+        {
+          "condition": {
+            "chances": [
+              0.005,
+              0.0055555557,
+              0.00625,
+              0.008333334,
+              0.025
+            ],
+            "condition": "minecraft:table_bonus",
+            "enchantment": "minecraft:fortune"
+          },
+          "occurrences": 2
+        },
+        {
+          "condition": {
+            "chances": [
+              0.1,
+              0.14285715,
+              0.25,
+              1.0
+            ],
+            "condition": "minecraft:table_bonus",
+            "enchantment": "minecraft:fortune"
+          },
+          "occurrences": 2
+        },
+        {
+          "condition": {
+            "chances": [
+              0.025,
+              0.027777778,
+              0.03125,
+              0.041666668,
+              0.1
+            ],
+            "condition": "minecraft:table_bonus",
+            "enchantment": "minecraft:fortune"
+          },
+          "occurrences": 1
+        },
+        {
+          "condition": {
+            "chances": [
+              0.33,
+              0.55,
+              0.77,
+              1.0
+            ],
+            "condition": "minecraft:table_bonus",
+            "enchantment": "minecraft:fortune"
+          },
+          "occurrences": 4
+        }
+      ]
+    },
+    "javap": {
+      "command": [
+        "javap",
+        "-J-Xmx128m",
+        "-J-XX:ActiveProcessorCount=2",
+        "-p",
+        "-c",
+        "-classpath",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+        "eve",
+        "evh",
+        "evi",
+        "eur",
+        "daj",
+        "daj$e"
+      ],
+      "pid": 21182,
+      "exit_code": 0,
+      "log_bytes": 39384,
+      "log_sha256": "e213a5a876b83a3ff8e075a704e5ff4f17e8b75ab83e71705110f1db8377c194"
+    },
+    "game_client_or_classes_executed": false,
+    "semantics": {
+      "evh": "NumberProvider.getFloat then random.nextFloat < threshold",
+      "evi": "Living killer enchantment level >0 uses LevelBasedValue; otherwise unenchanted_chance; base codec is floatRange(0,1)",
+      "eur": "Tool enchantment level or 0; chances[min(level,lastIndex)], nonempty Float list",
+      "daj$e": "Separate Float32 fmul/fadd: base + per_level_above_first * (level - 1)"
+    }
+  },
+  "coverage": [
+    "Scalar and constant NumberProvider, Float32 cutoff, positive tiny values, four-significant-digit approximate text and E/e scientific notation",
+    "Table indices, short-array clamping, unshown higher levels, finite thresholds outside 0…1; native unenchanted range 0…1",
+    "All four native Looting linear profiles and all six native Fortune table profiles; representative Zombie/Drowned/Rabbit/Shulker and leaf outcomes",
+    "Always/never proof uses all table entries and both enchanted/unenchant branches plus linear slope; no pruning from only three displayed samples",
+    "Unknown number provider remains Unknown; unknown level value preserves known baseline and Unknown levels; compound inversion keeps logical scope",
+    "Malformed numeric fields, Boolean, NaN/infinity, missing fields, array64 limit, global16384 work limit and cancellation",
+    "1082 native block/entity tables retain known base/roll counts, specific branches and no generic/unknown static chance profiles",
+    "Wiki/Reference identity/navigation/refresh, actual compact-width mob and leaf percentages, previous bonuses/rolls; 12 ready frames at 304/416 pt"
+  ],
+  "bounds": [
+    "Percentages represent rounded nominal native Float thresholds for each predicate; exact discrete RNG acceptance, seeds and joint drop probability are not calculated",
+    "Item selection/weights, other conditions, rolls, explosions and data packs still affect final item drop rate; Zombie rare-pool 2.5% is not promised as iron-ingot probability",
+    "Supported level values are scalar constant and linear; unrepresented formats retain known baseline plus Unknown",
+    "Displayed enchantment levels are examples without an active tool/killer selector; certainty checks include unshown table levels and linear direction",
+    "No new persistent AST/cache/worker/UI state; existing 32-result cache, reading limits and cancellable query remain",
+    "Other client versions/data packs, non-table drops, components and editorial completeness are not accepted"
+  ],
+  "visual_qa": {
+    "frames": [
+      {
+        "name": "loot-bonuses-304.png",
+        "pixels": [
+          608,
+          896
+        ],
+        "width_pt": 304,
+        "bytes": 169607,
+        "sha256": "f4725c0981fb425e3db47881c1b706cdf5885237ab7a9efd29f963a777171354",
+        "retained": false
+      },
+      {
+        "name": "loot-bonuses-416.png",
+        "pixels": [
+          832,
+          686
+        ],
+        "width_pt": 416,
+        "bytes": 166275,
+        "sha256": "f56c17c7f0f3f0f70a23b297d930e0f4cbee3d7618e352567b4089f6f3d6abfb",
+        "retained": false
+      },
+      {
+        "name": "loot-branches-304.png",
+        "pixels": [
+          608,
+          902
+        ],
+        "width_pt": 304,
+        "bytes": 212295,
+        "sha256": "fb808a4addb0328986cc87599856a28e7e2d32745efe25581220e671b48c798b",
+        "retained": true
+      },
+      {
+        "name": "loot-branches-416.png",
+        "pixels": [
+          832,
+          662
+        ],
+        "width_pt": 416,
+        "bytes": 201613,
+        "sha256": "79f9fe6e13c102856d1d206c9f6b0979aab576b0eb179ae6921f114f89fdc32c",
+        "retained": false
+      },
+      {
+        "name": "loot-chances-304.png",
+        "pixels": [
+          608,
+          718
+        ],
+        "width_pt": 304,
+        "bytes": 163875,
+        "sha256": "ad11837c737bdf47c0b1b65dbee0d71e08fd8614c83daa6c7b5933506331cfdb",
+        "retained": true
+      },
+      {
+        "name": "loot-chances-416.png",
+        "pixels": [
+          832,
+          568
+        ],
+        "width_pt": 416,
+        "bytes": 160859,
+        "sha256": "23b172c3f1d18c03e8f84dde662c16bae4831fe75369ebe54fdc555c449423d5",
+        "retained": false
+      },
+      {
+        "name": "loot-reference-304.png",
+        "pixels": [
+          608,
+          856
+        ],
+        "width_pt": 304,
+        "bytes": 171517,
+        "sha256": "ff503e913192e792bca678ae9165f2eaa02e0077b4f3fc88fd5762df44db9a92",
+        "retained": false
+      },
+      {
+        "name": "loot-reference-416.png",
+        "pixels": [
+          832,
+          796
+        ],
+        "width_pt": 416,
+        "bytes": 175701,
+        "sha256": "146f7da4e5f7d3cf6fab6a1d83a26a11c8dac8469cfdcfb3a25f9089d400ae6d",
+        "retained": false
+      },
+      {
+        "name": "loot-rolls-304.png",
+        "pixels": [
+          608,
+          368
+        ],
+        "width_pt": 304,
+        "bytes": 80262,
+        "sha256": "b332724d2e9cf37dcaaad0fba7a02fcfdfb9361db5c8102c9f0abc72fcde694c",
+        "retained": false
+      },
+      {
+        "name": "loot-rolls-416.png",
+        "pixels": [
+          832,
+          338
+        ],
+        "width_pt": 416,
+        "bytes": 80965,
+        "sha256": "08f58089048b9a7542fe37a4b0d20bcee84193eba810c29404afaccff815dc63",
+        "retained": false
+      },
+      {
+        "name": "loot-wiki-304.png",
+        "pixels": [
+          608,
+          598
+        ],
+        "width_pt": 304,
+        "bytes": 132096,
+        "sha256": "dcc0e75f2941f5be76b184a1889e0683be8bbe8d92740931baade301c2450c9a",
+        "retained": false
+      },
+      {
+        "name": "loot-wiki-416.png",
+        "pixels": [
+          832,
+          538
+        ],
+        "width_pt": 416,
+        "bytes": 134481,
+        "sha256": "d91e22991a70273653dfe30b669bda4b10ad96399d63925bcdfc36899bad4c52",
+        "retained": false
+      }
+    ],
+    "retained": {
+      "loot-chances-304.png": "loot-condition-chances-mobs-304-2026-11-21.png",
+      "loot-branches-304.png": "loot-condition-chances-leaves-304-2026-11-21.png"
+    },
+    "all_twelve_ready_frames_reviewed": true,
+    "clipping_or_overlap": false,
+    "backing_scale": 2
+  },
+  "resources": {
+    "pre_test_storage": {
+      "free_bytes": 230088126464,
+      "build_bytes": 12857905152,
+      "minimum_free_bytes": 32212254720,
+      "maximum_build_bytes": 21474836480
+    },
+    "post_test_build_bytes": 12861968384,
+    "caches": [
+      "build/dev/derived/swift-debug-asan",
+      "build/dev/derived/debug-asan"
+    ],
+    "parallel_build_jobs": 2,
+    "source_or_world_copies": 0,
+    "windows": 0,
+    "pointer_moved": false,
+    "world_A_accessed": false,
+    "downloads": 0,
+    "release": false,
+    "animation_development_resumed": false,
+    "successful_xcresults_retained": 0,
+    "temporary_png_bytes_removed": 1473376
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/loot-branch-conditions-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "registry_verified_after_removing_only_0666_entry": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "7d7fa332439591a10591ac2f8118713adb7a46c894dbe40f3035e99a64a7426d",
+      "docs/decisions/README.md": "ab38d41a2924871ea9aa806ea9af46b443c67c7aca75985c353cc2c3488a8ca9",
+      "docs/plan.md": "942d9da2a63f27fb0dfde4e8267985c50ee82115ed518a0b35ea0997ed33656c",
+      "docs/product/editing.md": "763c596e5ade11cba78df04120e845d855db5e0ca4786ac0c16ddad199773330",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4ec5f4448316747a56717de9a07c239f33c5934698482bb50c58e738ee778af5",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "d5995a355f8b163e9bd5bc543ce663aad38f580926c3296fa735df60d9f1bcd4",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true,
+    "existing_untracked_file_count": 44
+  },
+  "remaining": [
+    "WIKI14-07: final joint quantities/probabilities, weights/conditions interaction, unrepresented providers/predicates, components, non-table drops and content/editorial review",
+    "Live hints/focus/pointer/dialogs excluded by user; animations and deferred tests remain parked"
+  ]
+}
