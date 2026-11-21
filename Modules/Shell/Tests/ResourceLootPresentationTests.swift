@@ -52,9 +52,10 @@ import XCTest
                 actual.append(conditions)
                 let amounts = hints(host).compactMap { $0.accessibilityHelp() }.filter { $0.hasPrefix("Loot amount · ") }.sorted()
                 XCTAssertEqual(amounts.count, 3)
-                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:beef\nBase amount: 1–3\nLooting I: +0–1; II: +0–2; III: +0–3") })
-                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:cooked_beef\nBase amount: 1–3\nLooting I: +0–1; II: +0–2; III: +0–3") })
-                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:leather\nBase amount: 0–2\nLooting I: +0–1; II: +0–2; III: +0–3") })
+                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:beef\nBase amount: 1–3\nWith Looting I: 1–4; II: 1–5; III: 1–6") })
+                XCTAssertTrue(
+                    amounts.contains { $0.hasPrefix("Loot amount · minecraft:cooked_beef\nBase amount: 1–3\nWith Looting I: 1–4; II: 1–5; III: 1–6") })
+                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:leather\nBase amount: 0–2\nWith Looting I: 0–3; II: 0–4; III: 0–5") })
                 actualAmounts.append(amounts)
                 let rows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot conditions · ") == true }
                 let amountRows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot amount · ") == true }

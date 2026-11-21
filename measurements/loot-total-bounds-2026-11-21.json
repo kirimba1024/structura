@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "date": "2026-11-21",
+  "status": "passed",
+  "baseline_commit": "9cf867d38592f1aa0f40aa548bd50912960c2a64",
+  "source_sha256_before": "8d5404b2fde2dbac00f51c7633bd543758599c1ce5276541ffdd373d4d348023",
+  "source_sha256": "1db7b48766e488dfd97c0ed8451338ed858e1661d6b852f229c51e2dc55d90c0",
+  "files_sha256": {
+    "Modules/Engine/Assets/AGENTS.md": "c6284db359517110ef98cb44e2b0d2572510978ca57cfa4f38cbe941eff6499f",
+    "Modules/Engine/Assets/Sources/LootCount.swift": "45c1317d9047033492c2adf412f858e97e9158fe9531e6e73c26c7c110374a3a",
+    "Modules/Engine/Assets/Sources/ResourceRecipes.swift": "860b8e680ee8b1ceab3b17d3c79bf4306ade84c892ab47e080a98e9944946698",
+    "Modules/Engine/Assets/Tests/ResourceLootTotalTests.swift": "e66a2e86f69254710662cabefbeb18d71638338bbe5c196aed91f67a2b5e77b3",
+    "Modules/UI/DataUI/AGENTS.md": "2569dda1faf2db9ebeb3208a58ba0543dcfac8ca521a4065a5ff68517785802b",
+    "Modules/UI/DataUI/Sources/ResourceLootCard.swift": "443231230f0b5389d74df3743d1d45b69d8ded22297eafc234d201b3d44232d0",
+    "Modules/Shell/Tests/ResourceLootPresentationTests.swift": "f6d07639604c5aa37142831fe41dccc6e055e71bee345716ef6e60ac62c11f25"
+  },
+  "scope": "WIKI14-07: combined count bounds of one item outcome at Looting/Fortune I–III, before explosion losses",
+  "changes": [
+    "LootCount alone owns base and three ordered enchantment ranges. Later add/limit and conditional cap retain their position; set_count replacement restarts state.",
+    "One enchantment context per combined profile; unknown providers/formulas or mixed contexts retain explicit rules. Namespace retained for custom contexts.",
+    "ResourceRecipes uses LootCount.nonempty to restrict all smelted bounds together. Ore multiplication retains prior bonuses that may revive an empty base.",
+    "ResourceLootCard replaces separate bonus amounts with computed bounds; original rules remain in hint, count caps/limits remain visible. Wiki and resource reference share the same card."
+  ],
+  "native_source": {
+    "path": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "scope": "1082 blocks/entities loot tables of Java 1.21.1; chest/equipment/gameplay functions are outside current card lookup.",
+    "affected_tables": 76,
+    "bonus_functions": {
+      "minecraft:enchanted_count_increase": 72,
+      "minecraft:apply_bonus": 31
+    },
+    "read_only": true,
+    "downloads": false
+  },
+  "verification": {
+    "command": "STRUCTURA_LOOT_CARD_OUTPUT=/private/tmp/structura-loot-totals-20261121 ./dev test --asan ResourceLootTotalTests ResourceLootBonusTests ResourceLootCountTests ResourceLootItemDataTests ResourceLootFunctionTests ResourceLootReferenceTests ResourceLootPresentationTests",
+    "unique_passed": 47,
+    "skipped": 0,
+    "failed": 0,
+    "main": {
+      "directory": "<PROJECT>/build/dev/runs/20261121T162803.056456Z-590641",
+      "command": "test --asan ResourceLootTotalTests ResourceLootBonusTests ResourceLootCountTests ResourceLootItemDataTests ResourceLootFunctionTests ResourceLootReferenceTests ResourceLootPresentationTests",
+      "pid": 69375,
+      "status": "passed",
+      "source_sha256": "1db7b48766e488dfd97c0ed8451338ed858e1661d6b852f229c51e2dc55d90c0",
+      "sources_unchanged": true,
+      "seconds": 192.9,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261121T162803.056456Z-590641/package-tests.log",
+          "storage": {
+            "free_bytes": 214317588480,
+            "build_bytes": 12962766848,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 69384,
+          "seconds": 89.298,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 37,
+            "passedTests": 37,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log_sha256": "e4ad02d6d68c124597cbaa55d5d2483938134df2b249cf2471e5b90814d4e515",
+          "log_bytes": 28595
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261121T162803.056456Z-590641/tests.log",
+          "storage": {
+            "free_bytes": 214290530304,
+            "build_bytes": 12965318656,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 70185,
+          "seconds": 103.058,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261121T162803.056456Z-590641/debug-asan.xcresult",
+          "log_sha256": "8dfe166c0c9c3608adb597b56bf95c2da72d802963ccb4611e04afe5b4cd34d6",
+          "log_bytes": 2316
+        }
+      ]
+    },
+    "capture_repeat": {
+      "reason": "Initial unprefixed output variable was not forwarded to test app, so no PNGs were written. Repeat two passed hosted methods with TEST_RUNNER_ prefix on unchanged sources.",
+      "command": "TEST_RUNNER_STRUCTURA_LOOT_CARD_OUTPUT=/private/tmp/structura-loot-totals-20261121 ./dev test --asan ResourceLootPresentationTests/testWikiAndReferenceShowTheSameConditionalRawAndCookedItemsAtCompactWidths ResourceLootPresentationTests/testNativeFortuneBonusesAndLootingCapsStayReadableAtCompactWidths",
+      "run": {
+        "directory": "<PROJECT>/build/dev/runs/20261121T163250.262358Z-2aee75",
+        "command": "test --asan ResourceLootPresentationTests/testWikiAndReferenceShowTheSameConditionalRawAndCookedItemsAtCompactWidths ResourceLootPresentationTests/testNativeFortuneBonusesAndLootingCapsStayReadableAtCompactWidths",
+        "pid": 70507,
+        "status": "passed",
+        "source_sha256": "1db7b48766e488dfd97c0ed8451338ed858e1661d6b852f229c51e2dc55d90c0",
+        "sources_unchanged": true,
+        "seconds": 17.541,
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261121T163250.262358Z-2aee75/tests.log",
+            "storage": {
+              "free_bytes": 214289104896,
+              "build_bytes": 12965711872,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 70515,
+            "seconds": 17.186,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 2,
+              "passedTests": 2,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "result_bundle_removed": "<PROJECT>/build/dev/runs/20261121T163250.262358Z-2aee75/debug-asan.xcresult",
+            "log_sha256": "50e32eeee1455d70ee558cde321f018e8ee5858afadd0257309213e7256de653",
+            "log_bytes": 2315
+          }
+        ]
+      },
+      "additional_unique_tests": 0
+    }
+  },
+  "coverage": {
+    "independent_small_chain_enumeration": {
+      "chains": 40,
+      "level_profiles": 120,
+      "enumerated_results": 1960,
+      "operations": [
+        "base",
+        "uniform addition",
+        "ore multiplier",
+        "later negative/positive addition",
+        "count limit"
+      ],
+      "comparison": "Exhaustively enumerate discrete outcomes and compare their minimum/maximum, not a replay of interval formulas."
+    },
+    "edge_cases": [
+      "conditional cap before/after addition",
+      "negative rounded Looting",
+      "binomial extra after earlier bonus",
+      "identity bonus",
+      "unknown provider",
+      "mixed enchantments/namespaces",
+      "replacement reset",
+      "32-bit overflow",
+      "known limit after unknown range",
+      "conditional count branches",
+      "external reference function order",
+      "positive smelted ranges",
+      "explosion excluded from profiles"
+    ],
+    "examples": {
+      "chicken/feather": "Looting III: 0–5",
+      "cow/leather": "Looting III: 0–5",
+      "redstone_ore/redstone": "Fortune I: 4–6; II: 4–7; III: 4–8",
+      "diamond_ore/diamond": "Fortune I: 1–2; II: 1–3; III: 1–4",
+      "stray/tipped_arrow": "Looting I–III: 0–1"
+    },
+    "compact_widths_pt": [
+      304,
+      416
+    ]
+  },
+  "visual_review": {
+    "images": [
+      {
+        "path": "measurements/loot-total-bounds-2026-11-21.png",
+        "bytes": 218203,
+        "sha256": "1610430aadfeffd3309a400463264a99e6355cbf69362894267ad074ecc6afb5",
+        "pixel_width": 608,
+        "pixel_height": 1096,
+        "logical_width_pt": 304
+      },
+      {
+        "path": "measurements/loot-total-wiki-2026-11-21.png",
+        "bytes": 145819,
+        "sha256": "6ad01ed04bf3b3b8db701b4dd68b35e9281ed5806daa5074b0ec7fcd2ff7ee8b",
+        "pixel_width": 608,
+        "pixel_height": 628,
+        "logical_width_pt": 304
+      }
+    ],
+    "review": "Viewed both native rendered PNGs at logical 304 pt / 2x: text wraps, no clipping, conditions/cap remain readable. Layout assertions also passed at 416 pt. No physical windows or tooltips observed."
+  },
+  "foreign_work": {
+    "preserved_files": 58
+  },
+  "resources": {
+    "free_kib_before": 209200000,
+    "build_kib_before": 12658676,
+    "runner_jobs": 1,
+    "compiler_jobs": 2,
+    "temporary_png_directory_removed": true,
+    "retained_png_bytes": 364022
+  },
+  "limits": [
+    "Bounds are extrema, not a distribution or a promise of every intermediate count.",
+    "One outcome under its displayed branch conditions; before explosion losses. Rolls, item choice and joint chance are not multiplied into a table total.",
+    "Combined profiles cover one enchantment at levels I–III. Unknown/mixed contexts retain old explicit rules; overflow remains Unknown unless a later known limit bounds it.",
+    "No game RNG execution, new download, world write or physical window.",
+    "Full WIKI14-07, editorial acceptance, loot outside tables, other component transformations and other versions/data packs remain open.",
+    "Snapshot includes preserved foreign working sources; own source pins are listed separately."
+  ]
+}

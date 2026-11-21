@@ -38,7 +38,8 @@ package struct ResourceLootCard: View {
                         let rules = drop.conditions.isEmpty ? "No additional loot condition" : drop.conditions.joined(separator: " · ")
                         let amount = "Base amount: " + drop.amount.text
                         let rolls = drop.rolls.isEmpty ? nil : "Rolls: " + drop.rolls.map(\.text).joined(separator: " × ")
-                        let details = drop.amount.details + drop.rolls.flatMap(\.details)
+                        let details = drop.amount.resultDetails + drop.rolls.flatMap(\.details)
+                        let bonusRules = drop.amount.details.filter { !details.contains($0) }
                         HStack(alignment: .top, spacing: 8) {
                             if let open {
                                 Button {
@@ -53,7 +54,8 @@ package struct ResourceLootCard: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(amount).font(Appearance.note.weight(.medium)).fixedSize(horizontal: false, vertical: true)
                                     .hoverHint(
-                                        "Loot amount · " + drop.identifier + "\n" + ([amount] + (rolls.map { [$0] } ?? []) + details).joined(separator: "\n"))
+                                        "Loot amount · " + drop.identifier + "\n"
+                                            + ([amount] + (rolls.map { [$0] } ?? []) + details + bonusRules).joined(separator: "\n"))
                                 if let rolls { Text(rolls).font(Appearance.note).fixedSize(horizontal: false, vertical: true) }
                                 Text(rules).font(Appearance.note).fixedSize(horizontal: false, vertical: true)
                                     .hoverHint("Loot conditions · " + drop.identifier + "\n" + rules)
@@ -76,7 +78,7 @@ package struct ResourceLootCard: View {
                         Text("The local loot table has no item outcomes.").font(Appearance.note)
                     }
                     Text(
-                        "Base amounts are per result, before bonuses or explosion losses. Bonuses show levels I–III; count limits still apply. Chances apply to individual conditions. Item selection, other conditions, rolls and world data packs affect totals."
+                        "Amounts are per result, before explosion losses. Base excludes enchantment bonuses; With Looting/Fortune includes known rules in order at levels I–III. Chances apply to individual conditions. Item selection, other conditions, rolls and world data packs affect totals."
                     )
                     .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
                     if loot.drops.contains(where: { !$0.itemDataRules.isEmpty }) {

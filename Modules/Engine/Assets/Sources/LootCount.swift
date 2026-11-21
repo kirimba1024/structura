@@ -1,5 +1,6 @@
 import CoreFoundation
 import Foundation
+import Minecraft
 import WorldModel
 
 package struct LootCount: Hashable, Sendable {
@@ -57,16 +58,38 @@ package struct LootCount: Hashable, Sendable {
         }
     }
 
-    package var range: ClosedRange<Int>?
-    package var adjustments: [Adjustment]
+    private struct Enchanted: Hashable, Sendable {
+        let identifier: String
+        let name: String
+        var levels: [ClosedRange<Int>?]
+    }
+
+    package private(set) var range: ClosedRange<Int>?
+    package private(set) var adjustments: [Adjustment]
+    private var enchanted: Enchanted?
+    private var evaluatesBonuses: Bool
 
     package init(range: ClosedRange<Int>? = 1...1, adjustments: [Adjustment] = []) {
         self.range = range
         self.adjustments = adjustments
+        evaluatesBonuses = adjustments.isEmpty
     }
 
     package var text: String { range.map(Self.text) ?? "Unknown" }
     package var details: [String] { adjustments.map(\.text) }
+    package var resultDetails: [String] {
+        guard let enchanted else { return details }
+        let totals = zip(["I", "II", "III"], enchanted.levels).enumerated().map { index, value in
+            (index == 0 ? "With " + enchanted.name + " " : "") + value.0 + ": " + (value.1.map(Self.text) ?? "Unknown")
+        }.joined(separator: "; ")
+        return [totals]
+            + adjustments.compactMap { adjustment in
+                if case .bonus(let name, _, let limit) = adjustment {
+                    return limit.map { name + " rule count cap: \($0)" }
+                }
+                return adjustment.text
+            }
+    }
     var canProduceItems: Bool {
         range?.upperBound != 0 || adjustments.contains(where: \.canReviveEmpty)
     }
@@ -78,6 +101,17 @@ package struct LootCount: Hashable, Sendable {
     static func integerRange(_ raw: Any, check: () throws -> Void) throws -> ClosedRange<Int>? {
         var budget = 256
         return try Number.read(raw, budget: &budget, check: check).integers()
+    }
+
+    func nonempty() -> Self {
+        var result = self
+        result.range = range.flatMap { $0.upperBound > 0 ? max(1, $0.lowerBound)...$0.upperBound : nil }
+        if let enchanted {
+            result.enchanted!.levels = enchanted.levels.map { value in
+                value.map { $0.upperBound > 0 ? max(1, $0.lowerBound)...$0.upperBound : 0...0 }
+            }
+        }
+        return result
     }
 
     static func rolls(_ pool: [String: Any], check: () throws -> Void) throws -> Self {
@@ -116,13 +150,40 @@ package struct LootCount: Hashable, Sendable {
             for level in 1...3 {
                 try check()
                 guard let value = try atLevel(level) else {
+                    result.enchanted = nil
+                    result.evaluatesBonuses = false
                     let adjustment = Adjustment.context(name)
                     if !result.adjustments.contains(adjustment) { result.adjustments.append(adjustment) }
                     return
                 }
                 levels.append(value)
             }
-            if limit != nil || !levels.allSatisfy(\.isIdentity) { result.adjustments.append(.bonus(name, levels, limit: limit)) }
+            guard limit != nil || !levels.allSatisfy(\.isIdentity) else { return }
+            result.adjustments.append(.bonus(name, levels, limit: limit))
+            guard result.evaluatesBonuses else { return }
+            let id = ResourceIdentifier(identifier)
+            if result.enchanted == nil {
+                result.enchanted = Enchanted(
+                    identifier: id.identifier, name: id.namespace == "minecraft" ? name : id.identifier, levels: Array(repeating: result.range, count: 3))
+            }
+            guard result.enchanted?.identifier == id.identifier else {
+                result.enchanted = nil
+                result.evaluatesBonuses = false
+                return
+            }
+            for index in levels.indices {
+                let current = result.enchanted!.levels[index]
+                let updated: ClosedRange<Int>?
+                switch levels[index] {
+                case .add(let count): updated = Self.add(current, count)
+                case .multiply(let factor): updated = Self.multiply(current, factor)
+                }
+                if let limit, let updated {
+                    result.enchanted!.levels[index] = min(limit, updated.lowerBound)...min(limit, updated.upperBound)
+                } else {
+                    result.enchanted!.levels[index] = updated
+                }
+            }
         }
         switch effect["function"] as? String {
         case "minecraft:set_count":
@@ -138,6 +199,7 @@ package struct LootCount: Hashable, Sendable {
             }
             if add {
                 result.range = Self.add(result.range, value)
+                if let enchanted = result.enchanted { result.enchanted!.levels = enchanted.levels.map { Self.add($0, value) } }
             } else {
                 result = Self(range: value.map(Self.nonnegative))
             }
@@ -155,11 +217,11 @@ package struct LootCount: Hashable, Sendable {
                 maximum = count
             }
             let inconsistent = minimum.map { low in maximum.map { low.upperBound > $0.lowerBound } ?? false } ?? false
-            if limits?["min"] != nil && minimum == nil || limits?["max"] != nil && maximum == nil || inconsistent {
-                result.range = nil
-            } else {
-                var lower = result.range?.lowerBound ?? 0
-                var upper = result.range?.upperBound ?? Int(Int32.max)
+            let unknown = limits?["min"] != nil && minimum == nil || limits?["max"] != nil && maximum == nil || inconsistent
+            func clamp(_ value: ClosedRange<Int>?) throws -> ClosedRange<Int>? {
+                guard !unknown else { return nil }
+                var lower = value?.lowerBound ?? 0
+                var upper = value?.upperBound ?? Int(Int32.max)
                 if let minimum {
                     lower = max(lower, minimum.lowerBound)
                     upper = max(upper, minimum.upperBound)
@@ -169,10 +231,14 @@ package struct LootCount: Hashable, Sendable {
                     upper = min(upper, maximum.upperBound)
                 }
                 guard lower <= upper else { throw WorldError.invalid("Loot amount limits are reversed") }
-                result.range = Self.nonnegative(lower...upper)
+                return Self.nonnegative(lower...upper)
             }
+            result.range = try clamp(result.range)
+            if let enchanted = result.enchanted { result.enchanted!.levels = try enchanted.levels.map(clamp) }
             if let maximum, maximum.upperBound <= 0 {
                 result.adjustments.removeAll(where: \.isContextual)
+                result.enchanted = nil
+                result.evaluatesBonuses = result.range == 0...0
             }
             if !result.adjustments.isEmpty {
                 let label = minimum.map(Self.text) ?? (limits?["min"] == nil ? "0" : "unknown")
@@ -193,7 +259,7 @@ package struct LootCount: Hashable, Sendable {
             let enchantment = effect["enchantment"] as? String ?? "minecraft:fortune"
             switch effect["formula"] as? String {
             case "minecraft:ore_drops":
-                if result.range?.upperBound == 0 { return result }
+                if !result.canProduceItems { return result }
                 try bonus(enchantment) { .multiply(1...($0 + 1)) }
             case "minecraft:uniform_bonus_count":
                 let multiplier = try integer(parameters["bonusMultiplier"])
@@ -205,7 +271,9 @@ package struct LootCount: Hashable, Sendable {
             case "minecraft:binomial_with_bonus_count":
                 let extra = try integer(parameters["extra"])
                 let probability = try number(parameters["probability"]).floats()
-                result.range = Self.add(result.range, Number.binomialBounds(extra...extra, probability))
+                let base = Number.binomialBounds(extra...extra, probability)
+                result.range = Self.add(result.range, base)
+                if let enchanted = result.enchanted { result.enchanted!.levels = enchanted.levels.map { Self.add($0, base) } }
                 try bonus(enchantment) { level in
                     guard extra + level <= Int(Int32.max) else { return nil }
                     let additional = max(0, extra + level) - max(0, extra)
@@ -213,6 +281,8 @@ package struct LootCount: Hashable, Sendable {
                 }
             default:
                 result.range = nil
+                result.enchanted = nil
+                result.evaluatesBonuses = false
                 let adjustment = Adjustment.context(try contextName(enchantment))
                 if !result.adjustments.contains(adjustment) { result.adjustments.append(adjustment) }
             }
@@ -231,6 +301,14 @@ package struct LootCount: Hashable, Sendable {
         guard let first, let second else { return nil }
         let lower = first.lowerBound + second.lowerBound
         let upper = first.upperBound + second.upperBound
+        guard lower >= Int(Int32.min), upper <= Int(Int32.max) else { return nil }
+        return nonnegative(lower...upper)
+    }
+
+    private static func multiply(_ first: ClosedRange<Int>?, _ second: ClosedRange<Int>) -> ClosedRange<Int>? {
+        guard let first else { return nil }
+        let lower = first.lowerBound * second.lowerBound
+        let upper = first.upperBound * second.upperBound
         guard lower >= Int(Int32.min), upper <= Int(Int32.max) else { return nil }
         return nonnegative(lower...upper)
     }

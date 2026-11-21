@@ -297,7 +297,7 @@ package final class ResourceRecipes: Sendable {
                                 Drop(
                                     identifier: value.identifier, conditions: value.conditions + (condition.map { [$0] } ?? []),
                                     amount: LootCount(range: 0...0), rolls: value.rolls, itemDataRules: value.itemDataRules))
-                            cookedAmount.range = value.amount.range.flatMap { $0.upperBound > 0 ? 1...$0.upperBound : nil }
+                            cookedAmount = value.amount.nonempty()
                         }
                         for output in outputs {
                             next.append(
