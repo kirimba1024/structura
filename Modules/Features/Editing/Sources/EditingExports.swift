@@ -60,29 +60,58 @@ extension EditingSession {
     }
 
     package func copyProtectedSpace(_ space: PlacementSpace) {
-        guard let selection else { return }
-        clipboardWillCopy?()
-        prepareClipboard("Preparing " + space.rawValue) { source, check in
+        prepareSelectionCopy(
+            "Preparing " + space.rawValue,
+            message: space.rawValue + " copied with explicit protected air. Paste to review before Apply, or export it."
+        ) { source, check in
             try space.prepare(source, check: check)
-        } receive: { result in
-            self.retainClipboard(result.value, origin: selection.lower + result.offset)
-            self.clipboardCopied?(result.value)
-            self.statusModel.message = space.rawValue + " copied with explicit protected air. Paste to review before Apply, or export it."
         }
     }
 
     package func preparePlacementClipboard(trimOnly: Bool) {
+        let message =
+            trimOnly
+            ? "Trimmed clipboard; choose a destination and Paste, or export it"
+            : "Placement-ready clipboard: bedrock replaced with cobblestone, air included at door approaches. Paste to review before Apply, or export it."
+        prepareSelectionCopy(trimOnly ? "Trimming" : "Preparing placement", message: message) { value, check in
+            try trimOnly ? PlacementCleanup.trim(value, check: check) : PlacementCleanup.cleanup(value, check: check)
+        }
+    }
+
+    private func prepareSelectionCopy(
+        _ label: String, message: String,
+        work: @escaping @Sendable (BlockClipboard, @Sendable () throws -> Void) throws -> TrimmedClipboard
+    ) {
+        guard !retired, !busy, preview == nil, let request = selectionRequest else { return }
+        if let reason = selectionCaptureUnavailable {
+            statusModel.showActionError(reason)
+            return
+        }
         clipboardWillCopy?()
-        prepareClipboard(trimOnly ? "Trimming" : "Preparing placement") { value, check in
-            let result = try trimOnly ? PlacementCleanup.trim(value, check: check) : PlacementCleanup.cleanup(value, check: check)
-            return result.value
-        } receive: { clipboard in
-            self.retainClipboard(clipboard)
-            self.clipboardCopied?(clipboard)
-            self.statusModel.message =
-                trimOnly
-                ? "Trimmed clipboard; choose a destination and Paste, or export it"
-                : "Placement-ready clipboard: bedrock replaced with cobblestone, air included at door approaches. Paste to review before Apply, or export it."
+        let ticket = beginClipboardRead()
+        let files = files
+        prepareAction(label, selection: request.selection) { document, id in
+            let raw: BlockClipboard
+            if request.isEntityTarget {
+                raw = try await document.readSelection(request).value
+            } else {
+                raw = try await document.copy(request.selection, id: id)
+            }
+            return try await files.runCancellable { check in
+                let captured =
+                    try request.isEntityTarget
+                    ? raw
+                    : raw.filtered(in: request.selection, shape: request.shape, cells: request.cells, thickness: request.thickness, check: check)
+                return try work(captured, check)
+            }
+        } receive: { [self] result in
+            guard ticket == clipboardTicket else {
+                statusModel.message = "The clipboard changed; its newer contents were kept"
+                return
+            }
+            retainClipboard(result.value, origin: request.selection.lower + result.offset)
+            clipboardCopied?(result.value)
+            statusModel.message = message
         }
     }
 
