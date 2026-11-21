@@ -126,20 +126,20 @@ extension EditingSession {
     }
 
     package func proposePreparation(largest: Bool) {
-        guard let selection else { return }
-        prepareProposal(largest ? "Keeping largest part" : "Preparing placement") { source, check in
-            var result = try largest ? PlacementAnalysis.largestComponent(source, check: check) : PlacementCleanup.prepare(source, check: check)
-            result.entities = nil
-            return .edit(RegionEdit(selection: selection, pasting: result), label: largest ? "Keep largest part" : "Prepare placement")
+        guard selectedEntity == nil, selectedGroup == nil else { return }
+        prepareTarget(largest ? "Keeping largest part" : "Preparing placement") { source, _, check in
+            try largest ? PlacementAnalysis.largestComponent(source, check: check) : PlacementCleanup.prepare(source, check: check)
+        } receive: { value, target in
+            self.acceptTarget(value, target: target, label: largest ? "Keep largest part" : "Prepare placement")
         }
     }
 
     package func filterSmallParts() {
-        guard let selection else { return }
-        prepareProposal("Removing small parts") { value, check in
-            var result = try ComponentFilter.keeping(value, minimum: 8, check: check)
-            result.entities = nil
-            return .edit(RegionEdit(selection: selection, pasting: result), label: "Remove parts smaller than 8 blocks")
+        guard selectedEntity == nil, selectedGroup == nil else { return }
+        prepareTarget("Removing small parts") { value, _, check in
+            try ComponentFilter.keeping(value, minimum: 8, check: check)
+        } receive: { value, target in
+            self.acceptTarget(value, target: target, label: "Remove parts smaller than 8 blocks")
         }
     }
 
@@ -212,18 +212,18 @@ extension EditingSession {
     }
 
     package func proposeMorphology(dilate: Bool) {
-        guard let selection, selectedEntity == nil, selectedGroup == nil else { return }
+        guard selectedEntity == nil, selectedGroup == nil else { return }
         let radius = groundModel.morphologyRadius
         let chosen = groundModel.shapeMaterial.trimmingCharacters(in: .whitespacesAndNewlines)
-        prepareClipboard("Preparing shape") { value, check in
-            var replacement = try SpatialAnalysis.morphology(
+        prepareTarget("Preparing shape") { value, _, check in
+            try SpatialAnalysis.morphology(
                 value, radius: radius, dilate: dilate, material: dilate ? BlockCatalog.resolve(chosen) : .air, check: check)
-            replacement.entities = nil
-            return EditProposal.edit(
-                RegionEdit(selection: selection, pasting: replacement), label: dilate ? "Expand shape" : "Shrink shape")
-        } receive: { proposal in
-            self.acceptProposal(proposal)
-            self.statusModel.fileMessage = "Shape ready; Apply accepts it as one Undo action"
+        } receive: { value, target in
+            self.acceptTarget(value, target: target, label: dilate ? "Expand shape" : "Shrink shape")
+            switch target {
+            case .virtual: self.statusModel.fileMessage = "Virtual copy · Shape updated"
+            case .selection: self.statusModel.fileMessage = "Shape ready; Apply accepts it as one Undo action"
+            }
         }
     }
 

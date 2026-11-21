@@ -70,7 +70,11 @@ extension EditingSession {
         case .virtual:
             showVirtual(value, name: target.name, origin: target.origin)
         case .selection(let request):
-            acceptProposal(.edit(RegionEdit(selection: request.selection, pasting: value.withoutEntities), label: label))
+            acceptProposal(
+                .edit(
+                    RegionEdit(
+                        selection: request.selection, pasting: value.withoutEntities, shape: request.shape, cells: request.cells, thickness: request.thickness),
+                    label: label))
         }
     }
 }

@@ -1,0 +1,86 @@
+{
+  "status": "accepted for Cleanup selection/virtual ownership and write boundary; broader UX11 remains open",
+  "baseline_commit": "6a7d34f14627ef763549e598d3fefc13bde59604",
+  "files_sha256": {
+    "Modules/Features/Editing/AGENTS.md": "70cc523782331614acee6a13f7e28e7732ea97d88a452e962b00cd17fb731f88",
+    "Modules/Features/Editing/Sources/EditingExports.swift": "44a3a3328c04d188f4575ef2e2d2230d33908071b84230427342ac9602329270",
+    "Modules/Features/Editing/Sources/EditingTarget.swift": "3b632029b7837f6e8e16bdccd96f85b51c42c7bbfd754dafbd37fde9e072f731",
+    "Modules/Shell/Tests/SelectionCleanupWorkflowTests.swift": "3dde0cad0ae55c3e3d4e59919415b2f23e54d477097f39c78ed72b8ea818049c",
+    "docs/decisions/0668-cleanup-respects-selection-scope.md": "d25f83eda842586c23f966604c739ccfb93541cd25abac6631ac8f1d695c9ca7"
+  },
+  "shared_staged_file_sha256": {
+    "docs/decisions/README.md": "1889a2562c7721a66707002225f3aa8c88c18b48f20a2e3a5c451c62e9805205",
+    "docs/product/editing.md": "ec10d751a2a76ece0e10738e574d670640318d9de24d1d4ddf413efe033c5117"
+  },
+  "owned_source_diff_sha256": "9447da8d2e60ba8962a2d5e31311f3687c5e6f8839f6cc8c2213465c4beb467a",
+  "verification": {
+    "command": "test --asan SelectionCleanupWorkflowTests EditingTargetTests PreparedClipboardWorkflowTests",
+    "run_id": "20261121T083802.728183Z-3380ab",
+    "pid": 26906,
+    "test_pid": 26915,
+    "status": "passed",
+    "seconds": 40.228,
+    "source_sha256": "0f80cfba85f08948290f6203129a92edc5f74cc77f19a2fa58dbf289334bfdb2",
+    "sources_unchanged": true,
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 17,
+      "passedTests": 17,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "asan_findings": 0,
+    "log": "build/dev/runs/20261121T083802.728183Z-3380ab/tests.log",
+    "log_bytes": 2316,
+    "log_sha256": "e624fb027c89fb77a3e816fced01a7e8cf066f5d7099c95ce5b65a6dabb3a02e",
+    "pre_commit_check": "mandatory ./dev check --quick hook; shared runner records its result",
+    "without_windows": true,
+    "scenarios": [
+      "Largest/small components, block cleanup, Expand/Shrink: explicit cells plus Floor thickness 2, Preview/Immediate, one Undo entry, Undo/Redo and explicit Save/StructureSource reopen.",
+      "Unselected bedrock, chest native long/typed empty list, and both entities remain unchanged.",
+      "Excluded center of a 3x3x3 bedrock shell survives air completion from Block cleanup.",
+      "All five virtual operations use their own contents/name/origin without editing the document.",
+      "Changed shape, Cancel and retire reject queued cleanup; existing EditingTarget and prepared-copy cases pass."
+    ],
+    "limits": [
+      "No live pointer, hints, raster continuity or deferred layout verification.",
+      "No World A, downloads, animation work, Release or new caches."
+    ]
+  },
+  "resources": {
+    "before": {
+      "free_bytes": 213137633280,
+      "build_bytes": 12838567936,
+      "minimum_free_bytes": 32212254720,
+      "maximum_build_bytes": 21474836480
+    },
+    "after_build_kib": 12537352,
+    "no_code_copy_or_new_fixture_file": true
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/prepared-copy-scope-and-origin-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "all_11_preserved_after_removing_only_owned_additions": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "7d7fa332439591a10591ac2f8118713adb7a46c894dbe40f3035e99a64a7426d",
+      "docs/decisions/README.md": "cedf7a0a57e145de10c539c6e3bbbf320a9a1be5e93dd253517e27ca9f5e908a",
+      "docs/plan.md": "942d9da2a63f27fb0dfde4e8267985c50ee82115ed518a0b35ea0997ed33656c",
+      "docs/product/editing.md": "d519c0e725af7c63e201f4a9d54891fb270f091c538c00dfed964bddbed09161",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4ec5f4448316747a56717de9a07c239f33c5934698482bb50c58e738ee778af5",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "56da5da3abf482dfc2de09eabf6ee8d89dab78329af7af02b54f79b9304dfa4e",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "existing_untracked_file_count": 44,
+    "0572_and_broad_layout_tests_not_resumed": true
+  }
+}
