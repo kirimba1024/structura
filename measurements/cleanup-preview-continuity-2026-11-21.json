@@ -1,0 +1,128 @@
+{
+  "date": "2026-11-21",
+  "result": "Seven distinct Debug test methods passed without skips; existing Cleanup handoff confirmed, no production code changed.",
+  "scope": {
+    "new_methods": 3,
+    "new_fixture_cases": 8,
+    "existing_methods": 4,
+    "cleanup_operations": [
+      "Keep largest part",
+      "Remove small parts",
+      "Clean up selected blocks",
+      "Expand shape",
+      "Shrink shape"
+    ]
+  },
+  "source": {
+    "base_commit": "4589440d2f68efea87f55e864b862fdf0b89c6d5",
+    "final_working_source_sha256": "90412f2226f3289ff68e757b810861c9f70cae9668c625dfe70d8074f8024c27",
+    "new_test": "Modules/Shell/Tests/CleanupPreviewContinuityTests.swift",
+    "new_test_sha256": "5d8b45c9036adbabaa172a497b8c9c4c8ea43b319fc00d94051f153b26e077aa",
+    "working_source_without_new_test_sha256": "3337ab215b70e2e86df8688d9b3498301c6916c57794893ccdd70a6df769d109",
+    "baseline_working_source_sha256": "3337ab215b70e2e86df8688d9b3498301c6916c57794893ccdd70a6df769d109",
+    "source_unchanged_during_each_run": true,
+    "foreign_files_preserved_byte_for_byte": 58
+  },
+  "fixture": {
+    "temporary_structure_size": [
+      32,
+      6,
+      16
+    ],
+    "columns": 2,
+    "selection_min": [
+      12,
+      0,
+      0
+    ],
+    "selection_max": [
+      22,
+      3,
+      10
+    ],
+    "shape": "floor",
+    "thickness": 2,
+    "selected_cells": 11,
+    "protected_unselected_neighbor": true,
+    "protected_cell_above_floor": true,
+    "entities": "Two native cow models, one per column; UUID, Health, NoAI and custom long preserved.",
+    "block_entity": "Chest with typed Items and custom long preserved.",
+    "render_target": [
+      160,
+      120
+    ],
+    "visible_windows": 0
+  },
+  "assertions": [
+    "All five operations show a changed detailed Preview without editing the document or file before Apply.",
+    "Apply accepts exactly the prepared command and retains geometry and mask buffers.",
+    "Stale mesh installation is rejected; first-column replacement keeps the accepted frame; both new columns retire the body and match the native-only reference.",
+    "Every unedited cell, block entity and entity remains semantically equal, including after Save and reopen.",
+    "Undo and Redo after Save restore semantic data and frames; Undo does not write the saved file.",
+    "Cancel during calculation and upload rejects late work without edits, history entries or file writes.",
+    "Cold Immediate accepts while an optional upload gate remains held; intent retires only after both replacement columns arrive."
+  ],
+  "verification": {
+    "initial_attempt": {
+      "run": "20261121T205704.406774Z-3aca5a",
+      "command": "./dev test CleanupPreviewContinuityTests SelectionCleanupWorkflowTests --configuration Debug",
+      "runner_pid": 90771,
+      "xcode_pid": 90779,
+      "seconds": 8.006,
+      "source_sha256": "b95839bbcac5f12cfb3a9a602d99b5fea276c2ef26f1b70fedfa678828a58b8b",
+      "result": "Compilation failed before tests: missing import Streaming in the new test.",
+      "log": "build/dev/runs/20261121T205704.406774Z-3aca5a/tests.log"
+    },
+    "combined_attempt": {
+      "run": "20261121T205753.197803Z-9be173",
+      "command": "./dev test CleanupPreviewContinuityTests SelectionCleanupWorkflowTests --configuration Debug",
+      "runner_pid": 90922,
+      "xcode_pid": 90930,
+      "seconds": 32.126,
+      "source_sha256": "73cd8e4e6bd00c1429f084cc58f1687084c4b9604ed7b76e528a20e5717615e4",
+      "passed": 5,
+      "failed": 2,
+      "skipped": 0,
+      "failures": [
+        {
+          "method": "CleanupPreviewContinuityTests/testColdImmediateCleanupAcceptsWithoutWaitingForUploadAndKeepsIntentUntilBothMeshesArrive()",
+          "reason": "XCTAssertGreaterThan failed: (\"2\") is not greater than (\"8\")"
+        },
+        {
+          "method": "CleanupPreviewContinuityTests/testFiveCleanupResultsKeepTheirBodiesThroughPartialReplacementSaveAndHistory()",
+          "reason": "XCTAssertGreaterThan failed: (\"2\") is not greater than (\"8\") - expand"
+        }
+      ],
+      "resolution": "Expand changed only two visible pixels because its new cell was obscured. Moved the growth cell from (15,1,2) to visible (19,1,4), retaining the >8 changed-pixel assertion. Production code and four existing methods stayed unchanged.",
+      "log": "build/dev/runs/20261121T205753.197803Z-9be173/tests.log"
+    },
+    "final_new_suite": {
+      "run": "20261121T205900.330414Z-f75d4d",
+      "command": "./dev test CleanupPreviewContinuityTests --configuration Debug",
+      "runner_pid": 91044,
+      "xcode_pid": 91052,
+      "seconds": 22.023,
+      "source_sha256": "90412f2226f3289ff68e757b810861c9f70cae9668c625dfe70d8074f8024c27",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "reason_for_repeat": "Shared new fixture changed; reran all three affected methods. Four unchanged SelectionCleanupWorkflowTests already passed in the combined run.",
+      "log": "build/dev/runs/20261121T205900.330414Z-f75d4d/tests.log"
+    },
+    "repository_check": "Commit requires the existing pre-commit ./dev check --quick; no separate duplicate check.",
+    "resources": {
+      "preflight_free_bytes": 204390400000,
+      "preflight_build_kib": 12628612,
+      "after_tests_free_bytes": 203161600000,
+      "after_tests_build_kib": 12697900,
+      "maximum_build_jobs": 2,
+      "shared_cache": true
+    }
+  },
+  "boundaries": [
+    "Only the listed five Cleanup operations; general VISUAL14 remains open.",
+    "Offscreen frames do not validate physical-screen flicker, live pointer/focus or native sheets.",
+    "Debug acceptance, not a performance measurement; no production change requiring Release or sanitizer repetition.",
+    "Compact run reports and logs retained under the common runner policy; no screenshots, source archive or successful xcresult retained."
+  ]
+}
