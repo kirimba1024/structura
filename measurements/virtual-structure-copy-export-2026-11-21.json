@@ -85,5 +85,68 @@
     },
     "existing_untracked_file_count": 44,
     "0572_and_broad_layout_tests_not_resumed": true
+  },
+  "model_export_followup": {
+    "baseline_commit": "55fb1d5b695121c61a4244abd6f22438542526ce",
+    "status": "passed",
+    "problem": "Export model rejected an unchanged virtual target when the unrelated clipboard changed during destination choice",
+    "fix": "Reuse the existing virtual UUID / selection version check; remove the irrelevant clipboard ticket dependency",
+    "files_sha256": {
+      "Modules/Features/Editing/AGENTS.md": "1721065d6e81ed4f5fb02e3834a133421b2f558d887d429fc05c8d9cd868c97d",
+      "Modules/Features/Editing/Sources/EditingFileOperations.swift": "daef70b55ee1ef3bc64a836baa14f616f95081d272a5ff2d77c5c4a34f9e7ead",
+      "Modules/Shell/Tests/EditingFileWorkflowTests.swift": "7d6fc7ec344888cc5399cb55b14a4dc867fc97baf96795923c31ce907fb6e9f5",
+      "docs/product/save-and-export.md": "89182c5d260be642a59a89b0d9d9fc837668c309c7414a8aae30889701e1db6c",
+      "docs/decisions/0669-virtual-copy-and-export-source.md": "bbf7e8196ac975dccd94db64c6e2e65037949d3f2876cdf1de21a9b56b122680"
+    },
+    "owned_source_diff_sha256": "89625f59f384fc8c4cd5a47b45fb9a6ea3d98981081324e9df07dae6ede91d32",
+    "source_sha256": "aa1962d1ee4fbf41e0debd0f1a2e8c38ee97b3733ec8cdc02b6b8cc52383b455",
+    "sources_unchanged": true,
+    "verification": {
+      "run": "build/dev/runs/20261121T102726.720560Z-e778b6/run.json",
+      "command": "./dev test --asan EditingFileWorkflowTests ExportPublicationTests",
+      "pid": 36205,
+      "step_pid": 36214,
+      "seconds": 22.839,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 15,
+        "passedTests": 15,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "log": "build/dev/runs/20261121T102726.720560Z-e778b6/tests.log",
+      "log_sha256": "d74f4f97bd1d592ec094fcd795f5fb9a5f8ff4b32976e984b12625d7f3fca3f3",
+      "log_bytes": 2312,
+      "successful_xcresult_removed": true
+    },
+    "coverage": [
+      "Held destination choice accepts unchanged virtual contents after a new or empty clipboard",
+      "OBJ vertex extent proves the two-block virtual source was exported instead of the one-cell empty buffer",
+      "Replacing or clearing the virtual target, Cancel and retirement preserve the existing destination and create no companions",
+      "All six cases preserve the document history and dirty state",
+      "15 related file-workflow and export-publication methods pass once with ASan"
+    ],
+    "resources": {
+      "pre_test_free_bytes": 221184000000,
+      "pre_test_build_bytes": 12905734144,
+      "parallel_build_jobs": 2,
+      "other_builds_or_application_running": false,
+      "post_test_build_bytes": 12837470208,
+      "new_source_copies_caches_or_downloads": false,
+      "windows_opened": false,
+      "temporary_models_removed": true
+    },
+    "foreign_work": {
+      "baseline_report": "measurements/prepared-import-2026-11-21.json",
+      "all_11_file_hashes_and_2_parked_files_match": true,
+      "unstaged_diff_sha256": "620ac2ffe01207423bc62a0ba9a227c9eb6e587070c13c9259d836dba66ea22e",
+      "existing_untracked_count": 44,
+      "existing_untracked_paths_sha256": "b6ac844a87c36bf2545c061dfcb438497937c7886e41a6edadff24ed44d931d1"
+    },
+    "limits": [
+      "Native file pickers were replaced by the existing chooseFile callback; physical windows and input were not exercised",
+      "The format writer and accepted-export lifetime are unchanged"
+    ]
   }
 }

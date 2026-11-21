@@ -122,14 +122,13 @@ extension EditingSession {
         guard virtual != nil || request != nil else { return }
         guard let file else {
             let version = selectionModel.targetVersion
-            let ticket = clipboardTicket
             requestFile(
                 {
                     if virtual == nil { await self.selectionModel.information.wait() }
                     return .model(name: self.selectionFileName, virtual: virtual != nil)
                 },
                 current: {
-                    self.virtualStructure?.id == virtual?.id && (virtual != nil ? self.clipboardTicket == ticket : self.selectionModel.targetVersion == version)
+                    self.virtualStructure?.id == virtual?.id && (virtual != nil || self.selectionModel.targetVersion == version)
                 }
             ) { self.exportModel(to: $0) }
             return

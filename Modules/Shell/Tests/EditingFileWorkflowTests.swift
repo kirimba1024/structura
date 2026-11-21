@@ -186,6 +186,71 @@ import XCTest
         }
     }
 
+    func testVirtualModelExportUsesItsOwnContentsAndRejectsOnlyChangedOrCancelledTargets() async throws {
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(2, 1, 1), palette: [.init(name: "minecraft:stone", properties: [:])], indices: [0, 0], objects: [])
+        let buffer = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: [])
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: Array(repeating: 255, count: 16 * 16 * 4))], layers: ["stone": 0])
+        for change in ["clipboard", "empty", "replace", "clear", "cancel", "retire"] {
+            let root = try folder()
+            defer { try? FileManager.default.removeItem(at: root) }
+            let output = root.appendingPathComponent("output.obj")
+            let previous = Data("Existing destination".utf8)
+            try previous.write(to: output)
+            let shown = expectation(description: "Virtual model destination held")
+            let choice = EditingFileChoice(shown: shown)
+            let document = WorldDocument(world: root) { _ in nil }
+            let editing = EditingSession(
+                document: document,
+                chooseFile: { request in
+                    guard case .model(let name, let virtual) = request else {
+                        XCTFail("Expected a model destination")
+                        return nil
+                    }
+                    XCTAssertEqual(name, "Visible copy")
+                    XCTAssertTrue(virtual)
+                    return await choice.file()
+                }
+            ) { _ in }
+            editing.exportMaterials = materials
+            editing.showVirtual(value, name: "Visible copy")
+            let id = editing.virtualStructure?.id
+            editing.exportModel()
+            await fulfillment(of: [shown], timeout: 5)
+            let pending = editing.fileSelection.task
+            switch change {
+            case "clipboard": editing.retainClipboard(buffer)
+            case "empty": editing.retainClipboard(nil)
+            case "replace": editing.showVirtual(value, name: "Another copy")
+            case "clear": editing.clear()
+            case "cancel": editing.cancel()
+            default: editing.retire()
+            }
+            choice.finish(output)
+            await pending?.value
+            await editing.settleCurrentAction()
+            if change == "clipboard" || change == "empty" {
+                let model = try String(contentsOf: output, encoding: .utf8)
+                let xs = model.split(separator: "\n").filter { $0.hasPrefix("v ") }.compactMap { line in
+                    line.split(separator: " ").dropFirst().first.flatMap { Float($0) }
+                }
+                XCTAssertEqual(try XCTUnwrap(xs.max()) - XCTUnwrap(xs.min()), 2)
+                XCTAssertEqual(editing.virtualStructure?.id, id)
+                XCTAssertEqual(editing.clipboard?.indices, change == "empty" ? nil : buffer.indices)
+                XCTAssertTrue(editing.statusModel.fileMessage.contains("Exported output.obj"))
+            } else {
+                XCTAssertEqual(try Data(contentsOf: output), previous)
+                XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.path), ["output.obj"])
+            }
+            let history = await document.history()
+            let status = await document.status()
+            XCTAssertTrue(history.entries.isEmpty)
+            XCTAssertFalse(status.isDirty)
+            XCTAssertFalse(editing.hasAcceptedWrites)
+            await editing.finish()
+        }
+    }
+
     func testSelectionExportUsesShapeThicknessAndCellsWithoutCopyingUnselectedEntities() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(24, 6, 24), floorHeight: 0)
         defer { fixture.remove() }
