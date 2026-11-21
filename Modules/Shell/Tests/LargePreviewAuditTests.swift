@@ -297,7 +297,7 @@ func previewAuditDistribution(_ values: [Double]) -> [String: Double] {
     init(_ value: PreparedPreview.Resource) { self.value = value }
 }
 
-private func previewAuditValue(size: SIMD3<Int>, kind: String) throws -> BlockClipboard {
+func previewAuditValue(size: SIMD3<Int>, kind: String) throws -> BlockClipboard {
     let palette = try ["air", "stone", "glass", "ice", "water[level=0]", "birch_leaves[persistent=true]", "oak_slab[type=bottom]", "chest"].map {
         try BlockCatalog.resolve("minecraft:" + $0)
     }
@@ -305,6 +305,7 @@ private func previewAuditValue(size: SIMD3<Int>, kind: String) throws -> BlockCl
         let x = index % size.x
         let z = index / size.x % size.z
         let y = index / (size.x * size.z)
+        if kind == "sparse" { return x % 8 == 1 && y % 8 == 1 && z % 8 == 1 ? 1 : BlockClipboard.omitted }
         if kind == "dense" { return 1 }
         if kind == "transparent" { return x < size.x / 2 ? 2 : 3 }
         if y == 0 { return 1 }

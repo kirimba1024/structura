@@ -29,7 +29,7 @@ DocumentAtlas связывает Atlas с сохранённым миром, в�
 
 Перед изменением: [контракт](../../docs/product/README.md), [проверки](../../docs/dev.md).
 Для видимого поведения: [общие UI-каноны](../../docs/ui.md), [окно и ввод](../../docs/ui/workspace.md); остальные темы — по задаче.
-Из корня: `./dev map Shell`; тесты — `./dev test opening editing save NavigationRegressionTests`.
+Из корня: `./dev map Shell`; тесты — `./dev test opening editing save NavigationRegressionTests`. Память Preview с готовым R512/картой — PreviewWorkingSetMeasurementsTests, [0653](../../docs/decisions/0653-preview-working-set-in-a-loaded-r512-world.md).
 Подробности и открытые находки: [долг](../../docs/debt.md).
 
 DocumentCatalog готовит владельцев миров и недавние пути вне GUI; устаревший ответ не перезаписывает новые настройки. Locate заменяет старый ярлык после успешного Open, а отмена/отказ сохраняют его.

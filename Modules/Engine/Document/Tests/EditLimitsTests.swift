@@ -29,4 +29,22 @@ final class EditLimitsTests: XCTestCase {
         placement.repeatCount += 1
         XCTAssertThrowsError(try EditProposal.placement(placement).validatedEdits())
     }
+
+    func testFullWidthCopyMovesOnTheChunkGridAndRefusesAnExtraColumn() throws {
+        let clipboard = BlockClipboard(dataVersion: 3955, size: SIMD3(128, 1, 128), palette: [.air], indices: Array(repeating: 0, count: 16_384), objects: [])
+        var plan = PlacementPlan(clipboard: clipboard, origin: .init(x: 16, y: 98, z: 16))
+        let original = try XCTUnwrap(try EditProposal.placement(plan).validatedEdits().first)
+        XCTAssertEqual(original.selection.columnCount, 64)
+        plan.origin = .init(x: 17, y: 98, z: 16)
+        XCTAssertEqual(plan.selection.columnCount, 72)
+        XCTAssertThrowsError(try EditProposal.placement(plan).validatedEdits()) { error in
+            XCTAssertTrue(error.localizedDescription.contains("64 chunk columns"))
+        }
+        plan.origin = .init(x: 32, y: 98, z: 16)
+        let moved = try XCTUnwrap(try EditProposal.placement(plan).validatedEdits().first)
+        XCTAssertEqual(moved.selection.columnCount, 64)
+        XCTAssertEqual(original.selection.lower, .init(x: 16, y: 98, z: 16))
+        XCTAssertEqual(moved.selection.lower, plan.origin)
+        XCTAssertEqual(plan.clipboard.indices, clipboard.indices)
+    }
 }

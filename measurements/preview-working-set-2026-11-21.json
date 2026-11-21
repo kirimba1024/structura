@@ -1,0 +1,1292 @@
+{
+  "status": "accepted for the loaded headless R512 working set with native map and preview cycles; pressure, live input and whole-system energy remain open",
+  "baseline_commit": "ed723e88833a53e2cc38e8590f70e1af6d5fc67f",
+  "production_code_changed": false,
+  "purpose": "Measure resources, 3357 ready terrain columns, native map, repeated clipboard previews and shutdown in one application process; assert cleanup, history/camera stability and zero extra terrain mesh builds.",
+  "files_sha256": {
+    "Modules/Engine/Document/Tests/EditLimitsTests.swift": "5483103a03db2dc7655addeed102d902b78dabf389f1b97fd820a5eefecb07b1",
+    "Modules/Shell/AGENTS.md": "b70dafdb91e70fc49d0e27029cb662a9b2284724c20446d7fb411b583bbe24d1",
+    "Modules/Shell/Tests/LargePreviewAuditTests.swift": "3b617d7b8dffc70eced4e6c2cb48681210980877e52ad7500b7e42d2c9767e8c",
+    "Modules/Shell/Tests/PreviewWorkingSetMeasurementsTests.swift": "35332701ab037b97d0e64842da7939d3d8951dcfad545c32c662c688ec65a9d9",
+    "docs/decisions/0653-preview-working-set-in-a-loaded-r512-world.md": "42610438ccfa350fad63c68722d1fa416fc076adf5a80c40db7d6d4d2a698fe3",
+    "docs/product/scenarios.md": "568745a21f5146057511733dde5dd78d57d1c5d79648c2bf6383eba73368f8eb",
+    "docs/research/2026-11-13-remeshing-preview-audit.md": "a0ba6cd93961113e7762c9a2ba89548b941c922bc60687dd26139d59811bff41"
+  },
+  "shared_staged_file_sha256": {
+    "docs/plan.md": "792b7ef0817aa99600a29be10f6d98142bb0d9dd59872411e6ea310249e395de",
+    "docs/decisions/README.md": "d6b0e3964f7eab291529eb90713cf9b86943b3e85e2bf8df2c72bff0e98c4a58"
+  },
+  "owned_test_diff_sha256": "d7254ff0578df6a475d1330ce9e23e982abe5885fad0daa489cfc6ddc9f13da4",
+  "verification": {
+    "accepted_unique_tests": 9,
+    "accepted_unique_debug_asan_tests": 8,
+    "accepted_release_measurements": 1,
+    "skipped_tests": 0,
+    "final_runs": [
+      {
+        "status": "passed",
+        "command": "test --asan EditLimitsTests/testFullWidthCopyMovesOnTheChunkGridAndRefusesAnExtraColumn PreviewWorkingSetMeasurementsTests/testSmallWorldCancelCyclesReleasePreviewBuffersAndSessionOwners",
+        "pid": 92678,
+        "seconds": 36.675,
+        "source_sha256": "d7d9008e0d99b6c4476b19a415490211eff5c62a4a88c54bd75c571368d6eb01",
+        "head": "ed723e88833a53e2cc38e8590f70e1af6d5fc67f",
+        "directory": "build/dev/runs/20261121T010553.964113Z-e18397",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 92687,
+            "seconds": 10.134,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 92832,
+            "seconds": 26.207,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "status": "passed",
+        "command": "test PreviewWorkingSetMeasurementsTests/testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet --configuration Release",
+        "pid": 92674,
+        "seconds": 151.577,
+        "source_sha256": "d7d9008e0d99b6c4476b19a415490211eff5c62a4a88c54bd75c571368d6eb01",
+        "head": "ed723e88833a53e2cc38e8590f70e1af6d5fc67f",
+        "directory": "build/dev/runs/20261121T010630.886471Z-a99cb1",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 92873,
+            "seconds": 151.232,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      }
+    ],
+    "earlier_unchanged_checks": "ProcessMemoryObservationTests: 4 passes; ProcessMemoryTests: 2 passes in the initial ASan run. Only the new measurement test and EditLimitsTests were subsequently changed; production code and both memory-test classes were unchanged.",
+    "initial_run_and_retries": [
+      {
+        "status": "failed",
+        "command": "test --asan PreviewWorkingSetMeasurementsTests/testSmallWorldCancelCyclesReleasePreviewBuffersAndSessionOwners ProcessMemoryTests ProcessMemoryObservationTests",
+        "pid": 91604,
+        "seconds": 42.735,
+        "source_sha256": "2f9ffc3c4379f13aa8b7a833b434b8529054476659e8ab2faa7ae12261be96db",
+        "head": "ed723e88833a53e2cc38e8590f70e1af6d5fc67f",
+        "directory": "build/dev/runs/20261121T003403.041929Z-ad2933",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 91615,
+            "seconds": 8.354,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 4,
+              "passedTests": 4,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 91740,
+            "seconds": 34.035,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 3,
+              "passedTests": 2,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "failed: caught error: \"invalid(\"The measured preview did not become ready\")\"",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "PreviewWorkingSetMeasurementsTests/testSmallWorldCancelCyclesReleasePreviewBuffersAndSessionOwners()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreviewWorkingSetMeasurementsTests/testSmallWorldCancelCyclesReleasePreviewBuffersAndSessionOwners",
+                  "testName": "testSmallWorldCancelCyclesReleasePreviewBuffersAndSessionOwners()"
+                }
+              ]
+            }
+          }
+        ],
+        "reason_for_retry": "Small corpus placement/extent crossed the single generated column; centred 8-cube cases stay inside the fixture.",
+        "measurement_failure": {
+          "reason": "The measured preview did not become ready",
+          "owners_released": true,
+          "live_preview_handles": 0,
+          "live_observed_preview_buffers": 0
+        },
+        "observed_peak_at_failure": {
+          "max_observed_rss_bytes": 1813725184,
+          "max_observed_footprint_bytes": 1890934872,
+          "elapsed_ms": 14753.45250000828
+        },
+        "source_changes_after_failure": [
+          "Modules/Shell/Tests/PreviewWorkingSetMeasurementsTests.swift",
+          "Modules/Engine/Document/Tests/EditLimitsTests.swift"
+        ]
+      },
+      {
+        "status": "failed",
+        "command": "test PreviewWorkingSetMeasurementsTests/testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet --configuration Release",
+        "pid": 91912,
+        "seconds": 383.808,
+        "source_sha256": "2e73d2b1443ec9c7f9ff869638c792b5f0b5e4cb23fa010678456719348ccf67",
+        "head": "ed723e88833a53e2cc38e8590f70e1af6d5fc67f",
+        "directory": "build/dev/runs/20261121T003919.900276Z-a30dfd",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 91923,
+            "seconds": 383.456,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "failed: caught error: \"invalid(\"Preview cycles changed the loaded terrain or camera\")\"",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "PreviewWorkingSetMeasurementsTests/testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreviewWorkingSetMeasurementsTests/testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet",
+                  "testName": "testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet()"
+                }
+              ]
+            }
+          }
+        ],
+        "reason_for_retry": "The oracle wrongly equated WorldStore retained source-cache bytes with unchanged terrain; replaced by the real meshBuilds counter.",
+        "measurement_failure": {
+          "reason": "Preview cycles changed the loaded terrain or camera",
+          "owners_released": true,
+          "live_preview_handles": 0,
+          "live_observed_preview_buffers": 0
+        },
+        "observed_peak_at_failure": {
+          "max_observed_rss_bytes": 1370931200,
+          "max_observed_footprint_bytes": 1943177040,
+          "elapsed_ms": 6994.328875007341
+        },
+        "source_changes_after_failure": [
+          "Modules/Shell/Tests/PreviewWorkingSetMeasurementsTests.swift",
+          "Modules/Engine/Document/Tests/EditLimitsTests.swift"
+        ]
+      },
+      {
+        "status": "failed",
+        "command": "test PreviewWorkingSetMeasurementsTests/testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet --configuration Release",
+        "pid": 92332,
+        "seconds": 150.067,
+        "source_sha256": "2fa6db5e599173cb3631af4f27deb5849a0bc085dfebf9ec4a1f1491dab30c5e",
+        "head": "ed723e88833a53e2cc38e8590f70e1af6d5fc67f",
+        "directory": "build/dev/runs/20261121T005042.804104Z-533169",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 92343,
+            "seconds": 149.72,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "failed: caught error: \"invalid(\"Preview not ready at sparse round -1 Preview: Move the preview, click to fix its position, then Apply; Paste · 4,045 blocks · Large preview: bounds only above 131,072 cells; ; edit=true, render=false\")\"",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "PreviewWorkingSetMeasurementsTests/testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreviewWorkingSetMeasurementsTests/testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet",
+                  "testName": "testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet()"
+                }
+              ]
+            }
+          }
+        ],
+        "reason_for_retry": "128-cube exact preview is intentionally bounds-only above 131072 cells; assert that explicit reason and retain the full extent.",
+        "measurement_failure": {
+          "reason": "Preview not ready at sparse round -1 Preview: Move the preview, click to fix its position, then Apply; Paste · 4,045 blocks · Large preview: bounds only above 131,072 cells; ; edit=true, render=false",
+          "owners_released": true,
+          "live_preview_handles": 0,
+          "live_observed_preview_buffers": 0,
+          "last_terrain_observation": {
+            "camera_after": [
+              16,
+              114,
+              16
+            ],
+            "camera_before": [
+              16,
+              114,
+              16
+            ],
+            "kind": "transparent",
+            "loaded_after": 3357,
+            "loaded_before": 3357,
+            "mesh_builds_after": 3357,
+            "mesh_builds_before": 3357,
+            "round": -1,
+            "source_cache_bytes_after": 268388279,
+            "source_cache_bytes_before": 268365685
+          }
+        },
+        "observed_peak_at_failure": {
+          "max_observed_rss_bytes": 1398177792,
+          "max_observed_footprint_bytes": 1967556432,
+          "elapsed_ms": 8128.965291674831
+        },
+        "source_changes_after_failure": [
+          "Modules/Shell/Tests/PreviewWorkingSetMeasurementsTests.swift",
+          "Modules/Engine/Document/Tests/EditLimitsTests.swift"
+        ]
+      },
+      {
+        "status": "failed",
+        "command": "test PreviewWorkingSetMeasurementsTests/testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet --configuration Release",
+        "pid": 92461,
+        "seconds": 148.632,
+        "source_sha256": "ef443b4db165098838feeec5b5351bbfa4207243393a5f9303583c520687b9e3",
+        "head": "ed723e88833a53e2cc38e8590f70e1af6d5fc67f",
+        "directory": "build/dev/runs/20261121T005743.364105Z-cf22a2",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 92516,
+            "seconds": 148.286,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "failed: caught error: \"invalid(\"Preview refused its measured movement\")\"",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "PreviewWorkingSetMeasurementsTests/testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreviewWorkingSetMeasurementsTests/testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet",
+                  "testName": "testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet()"
+                }
+              ]
+            }
+          }
+        ],
+        "reason_for_retry": "A one-block shift of aligned 128-wide content spans 72 columns; keep the existing 64-column limit and move by 16 blocks. The refusal is covered separately using a 64 KiB flat clipboard.",
+        "measurement_failure": {
+          "reason": "Preview refused its measured movement",
+          "owners_released": true,
+          "live_preview_handles": 0,
+          "live_observed_preview_buffers": 0,
+          "last_terrain_observation": {
+            "camera_after": [
+              16,
+              114,
+              16
+            ],
+            "camera_before": [
+              16,
+              114,
+              16
+            ],
+            "kind": "transparent",
+            "loaded_after": 3357,
+            "loaded_before": 3357,
+            "mesh_builds_after": 3357,
+            "mesh_builds_before": 3357,
+            "round": -1,
+            "source_cache_bytes_after": 268388279,
+            "source_cache_bytes_before": 268365685
+          }
+        },
+        "observed_peak_at_failure": {
+          "max_observed_rss_bytes": 1384300544,
+          "max_observed_footprint_bytes": 1958119272,
+          "elapsed_ms": 8172.700666676974
+        },
+        "source_changes_after_failure": [
+          "Modules/Shell/Tests/PreviewWorkingSetMeasurementsTests.swift",
+          "Modules/Engine/Document/Tests/EditLimitsTests.swift"
+        ]
+      }
+    ],
+    "intermediate_small_passes": [
+      {
+        "status": "passed",
+        "command": "test --asan PreviewWorkingSetMeasurementsTests/testSmallWorldCancelCyclesReleasePreviewBuffersAndSessionOwners",
+        "pid": 91846,
+        "seconds": 26.54,
+        "source_sha256": "2e73d2b1443ec9c7f9ff869638c792b5f0b5e4cb23fa010678456719348ccf67",
+        "head": "ed723e88833a53e2cc38e8590f70e1af6d5fc67f",
+        "directory": "build/dev/runs/20261121T003736.156251Z-baccba",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 91857,
+            "seconds": 26.2,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "status": "passed",
+        "command": "test --asan PreviewWorkingSetMeasurementsTests/testSmallWorldCancelCyclesReleasePreviewBuffersAndSessionOwners",
+        "pid": 92277,
+        "seconds": 27.276,
+        "source_sha256": "2fa6db5e599173cb3631af4f27deb5849a0bc085dfebf9ec4a1f1491dab30c5e",
+        "head": "ed723e88833a53e2cc38e8590f70e1af6d5fc67f",
+        "directory": "build/dev/runs/20261121T004908.450421Z-6a1f2c",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 92289,
+            "seconds": 26.939,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "status": "passed",
+        "command": "test --asan PreviewWorkingSetMeasurementsTests/testSmallWorldCancelCyclesReleasePreviewBuffersAndSessionOwners",
+        "pid": 92466,
+        "seconds": 26.801,
+        "source_sha256": "ef443b4db165098838feeec5b5351bbfa4207243393a5f9303583c520687b9e3",
+        "head": "ed723e88833a53e2cc38e8590f70e1af6d5fc67f",
+        "directory": "build/dev/runs/20261121T005716.303161Z-615e4b",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 92475,
+            "seconds": 26.464,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      }
+    ],
+    "after_tests_source_changes": [
+      "Modules/Shell/AGENTS.md"
+    ],
+    "final_compiled_sources_unchanged_after_tests": true,
+    "quick": "Repository pre-commit hook runs ./dev check --quick before accepting the commit."
+  },
+  "coverage": {
+    "large": "One warmup and three measured rounds of dense 64x32x64, mixed 48x32x48 with entities/block entity, transparent 64x16x64, and sparse 128x128x128. Native map first, then Preview/Move/Rotate-or-Mirror/Cancel with completed 1280x720 offscreen frames.",
+    "bounds": "All four 128-cube rounds retain the production bounds-only result and explicit reason above 131072 cells; no increase to limits or decrease in corpus extent.",
+    "movement": "128-cube moves by 16 blocks and stays within 64 columns; other cases move by one block. A separate 128x1x128 clipboard test accepts 64 columns, rejects the one-block shift to 72 and accepts a 16-block shift, retaining original clipboard data.",
+    "retention": "Weak DocumentSession, EditingSession and renderer released after shutdown; observed PreparedPreview handles and opaque/overlay/BLEND vertex plus mask buffers released after each Cancel. Internal motion/order buffers are outside this weak-buffer observation.",
+    "source_cache": "StreamingStatus.cpuBytes is WorldStore retained source-cache bytes, not terrain-mesh memory. Source-cache bytes may vary; products.meshBuilds is the no-remeshing oracle. Cache bounds are not summed to infer RSS.",
+    "scope": "One existing Java 1.21.1 profile and world A; no windows, Apply, Save, source copy, downloads, artificial memory pressure, native input-to-present or full-energy measurement. OS page cache is uncontrolled and warmed by input hashing; no speedup claim."
+  },
+  "r512_measurement": {
+    "bounds": {
+      "footprint_bytes": 3221225472,
+      "maximum_sample_gap_ms": 100,
+      "resident_bytes": 2147483648
+    },
+    "cases": [
+      {
+        "cancel_gpu_ms": 9.16487499489449,
+        "cells": 131072,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          64,
+          32,
+          64
+        ],
+        "kind": "dense",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1370226688,
+          "physical_footprint_bytes": 1852098384,
+          "rss_bytes": 1353990144,
+          "virtual_bytes": 501594226688
+        },
+        "movement_blocks": 1,
+        "preview_mode": "geometry",
+        "process_cpu_ms": 1288.7020000000011,
+        "round": -1,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 19.34287500625942,
+        "wall_ms": 1212.61208334181,
+        "warmup": true
+      },
+      {
+        "cancel_gpu_ms": 6.007624993799254,
+        "cells": 73728,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          48,
+          32,
+          48
+        ],
+        "kind": "mixed",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1370685440,
+          "physical_footprint_bytes": 1842448184,
+          "rss_bytes": 1344438272,
+          "virtual_bytes": 501584199680
+        },
+        "movement_blocks": 1,
+        "preview_mode": "geometry",
+        "process_cpu_ms": 392.38600000000224,
+        "round": -1,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 17.149708335637115,
+        "wall_ms": 431.8575416546082,
+        "warmup": true
+      },
+      {
+        "cancel_gpu_ms": 9.243249995051883,
+        "cells": 65536,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          64,
+          16,
+          64
+        ],
+        "kind": "transparent",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1370685440,
+          "physical_footprint_bytes": 1846724408,
+          "rss_bytes": 1349386240,
+          "virtual_bytes": 501589000192
+        },
+        "movement_blocks": 1,
+        "preview_mode": "geometry",
+        "process_cpu_ms": 740.5730000000003,
+        "round": -1,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 17.48599999700673,
+        "wall_ms": 760.6343749939697,
+        "warmup": true
+      },
+      {
+        "cancel_gpu_ms": 6.210083331097849,
+        "cells": 2097152,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          128,
+          128,
+          128
+        ],
+        "kind": "sparse",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1370685440,
+          "physical_footprint_bytes": 1839613752,
+          "rss_bytes": 1342308352,
+          "virtual_bytes": 501581168640
+        },
+        "movement_blocks": 16,
+        "preview_mode": "bounds",
+        "process_cpu_ms": 183.15199999999822,
+        "round": -1,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 17.00495832483284,
+        "wall_ms": 238.34062498644926,
+        "warmup": true
+      },
+      {
+        "cancel_gpu_ms": 6.045000001904555,
+        "cells": 131072,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          64,
+          32,
+          64
+        ],
+        "kind": "dense",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1397456896,
+          "physical_footprint_bytes": 1865418600,
+          "rss_bytes": 1368113152,
+          "virtual_bytes": 501607071744
+        },
+        "movement_blocks": 1,
+        "preview_mode": "geometry",
+        "process_cpu_ms": 1175.2959999999985,
+        "round": 0,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 21.91312500508502,
+        "wall_ms": 1193.1877916649682,
+        "warmup": false
+      },
+      {
+        "cancel_gpu_ms": 7.264375002705492,
+        "cells": 73728,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          48,
+          32,
+          48
+        ],
+        "kind": "mixed",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1397456896,
+          "physical_footprint_bytes": 1858455400,
+          "rss_bytes": 1361084416,
+          "virtual_bytes": 501599518720
+        },
+        "movement_blocks": 1,
+        "preview_mode": "geometry",
+        "process_cpu_ms": 393.7360000000008,
+        "round": 0,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 17.580375002580695,
+        "wall_ms": 432.1779166784836,
+        "warmup": false
+      },
+      {
+        "cancel_gpu_ms": 8.986999993794598,
+        "cells": 65536,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          64,
+          16,
+          64
+        ],
+        "kind": "transparent",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1397456896,
+          "physical_footprint_bytes": 1859831632,
+          "rss_bytes": 1362247680,
+          "virtual_bytes": 501598126080
+        },
+        "movement_blocks": 1,
+        "preview_mode": "geometry",
+        "process_cpu_ms": 740.9190000000017,
+        "round": 0,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 16.462875006254762,
+        "wall_ms": 761.4543333329493,
+        "warmup": false
+      },
+      {
+        "cancel_gpu_ms": 9.238500002538785,
+        "cells": 2097152,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          128,
+          128,
+          128
+        ],
+        "kind": "sparse",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1397456896,
+          "physical_footprint_bytes": 1852262224,
+          "rss_bytes": 1354678272,
+          "virtual_bytes": 501590540288
+        },
+        "movement_blocks": 16,
+        "preview_mode": "bounds",
+        "process_cpu_ms": 182.17099999999482,
+        "round": 0,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 16.77449999260716,
+        "wall_ms": 241.41570832580328,
+        "warmup": false
+      },
+      {
+        "cancel_gpu_ms": 8.753250003792346,
+        "cells": 131072,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          64,
+          32,
+          64
+        ],
+        "kind": "dense",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1397456896,
+          "physical_footprint_bytes": 1865402216,
+          "rss_bytes": 1367801856,
+          "virtual_bytes": 501603631104
+        },
+        "movement_blocks": 1,
+        "preview_mode": "geometry",
+        "process_cpu_ms": 1173.0089999999982,
+        "round": 1,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 14.67995833081659,
+        "wall_ms": 1192.2822083433857,
+        "warmup": false
+      },
+      {
+        "cancel_gpu_ms": 6.063624998205341,
+        "cells": 73728,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          48,
+          32,
+          48
+        ],
+        "kind": "mixed",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1397456896,
+          "physical_footprint_bytes": 1857111888,
+          "rss_bytes": 1359527936,
+          "virtual_bytes": 501593571328
+        },
+        "movement_blocks": 1,
+        "preview_mode": "geometry",
+        "process_cpu_ms": 391.2189999999973,
+        "round": 1,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 16.097874991828576,
+        "wall_ms": 430.8538333280012,
+        "warmup": false
+      },
+      {
+        "cancel_gpu_ms": 9.132833336479962,
+        "cells": 65536,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          64,
+          16,
+          64
+        ],
+        "kind": "transparent",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1397456896,
+          "physical_footprint_bytes": 1864370024,
+          "rss_bytes": 1366769664,
+          "virtual_bytes": 501598371840
+        },
+        "movement_blocks": 1,
+        "preview_mode": "geometry",
+        "process_cpu_ms": 736.7930000000051,
+        "round": 1,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 17.925125008332543,
+        "wall_ms": 760.1204583334038,
+        "warmup": false
+      },
+      {
+        "cancel_gpu_ms": 6.049375006114133,
+        "cells": 2097152,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          128,
+          128,
+          128
+        ],
+        "kind": "sparse",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1397456896,
+          "physical_footprint_bytes": 1856505704,
+          "rss_bytes": 1358938112,
+          "virtual_bytes": 501590540288
+        },
+        "movement_blocks": 16,
+        "preview_mode": "bounds",
+        "process_cpu_ms": 186.73500000000058,
+        "round": 1,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 16.20125000772532,
+        "wall_ms": 238.9287499972852,
+        "warmup": false
+      },
+      {
+        "cancel_gpu_ms": 8.657250000396743,
+        "cells": 131072,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          64,
+          32,
+          64
+        ],
+        "kind": "dense",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1401389056,
+          "physical_footprint_bytes": 1869612928,
+          "rss_bytes": 1372028928,
+          "virtual_bytes": 501603631104
+        },
+        "movement_blocks": 1,
+        "preview_mode": "geometry",
+        "process_cpu_ms": 1168.8830000000016,
+        "round": 2,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 14.788625005166978,
+        "wall_ms": 1186.764875004883,
+        "warmup": false
+      },
+      {
+        "cancel_gpu_ms": 7.599125005071983,
+        "cells": 73728,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          48,
+          32,
+          48
+        ],
+        "kind": "mixed",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1401389056,
+          "physical_footprint_bytes": 1862715264,
+          "rss_bytes": 1365098496,
+          "virtual_bytes": 501596651520
+        },
+        "movement_blocks": 1,
+        "preview_mode": "geometry",
+        "process_cpu_ms": 394.262999999999,
+        "round": 2,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 18.026499994448386,
+        "wall_ms": 438.40579167590477,
+        "warmup": false
+      },
+      {
+        "cancel_gpu_ms": 6.06050000351388,
+        "cells": 65536,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          64,
+          16,
+          64
+        ],
+        "kind": "transparent",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1401389056,
+          "physical_footprint_bytes": 1864173416,
+          "rss_bytes": 1366573056,
+          "virtual_bytes": 501598126080
+        },
+        "movement_blocks": 1,
+        "preview_mode": "geometry",
+        "process_cpu_ms": 742.4660000000003,
+        "round": 2,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 16.306249992339872,
+        "wall_ms": 758.3775416569551,
+        "warmup": false
+      },
+      {
+        "cancel_gpu_ms": 6.179916672408581,
+        "cells": 2097152,
+        "device_allocated_bytes_after_cancel": 486539264,
+        "extent": [
+          128,
+          128,
+          128
+        ],
+        "kind": "sparse",
+        "live_observed_preview_buffers_after_cancel": 0,
+        "live_preview_handles_after_cancel": 0,
+        "loaded_columns": 3357,
+        "memory_after_cancel": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1401389056,
+          "physical_footprint_bytes": 1856604008,
+          "rss_bytes": 1359003648,
+          "virtual_bytes": 501590540288
+        },
+        "movement_blocks": 16,
+        "preview_mode": "bounds",
+        "process_cpu_ms": 183.73500000000058,
+        "round": 2,
+        "source_cache_bytes": 268388279,
+        "source_reads_since_start": 4,
+        "terrain_mesh_builds": 3357,
+        "terrain_mesh_builds_since_start": 0,
+        "transform_gpu_ms": 16.625166666926816,
+        "wall_ms": 241.19274999247864,
+        "warmup": false
+      }
+    ],
+    "frames": 67,
+    "last_terrain_observation": {
+      "camera_after": [
+        16,
+        114,
+        16
+      ],
+      "camera_before": [
+        16,
+        114,
+        16
+      ],
+      "kind": "sparse",
+      "loaded_after": 3357,
+      "loaded_before": 3357,
+      "mesh_builds_after": 3357,
+      "mesh_builds_before": 3357,
+      "round": 2,
+      "source_cache_bytes_after": 268388279,
+      "source_cache_bytes_before": 268365685
+    },
+    "limits": [
+      "Sampled process memory is a lower bound on the peak; allocator retention is not a live-resource count.",
+      "One warmup and three measured rounds; descriptive samples, no causal speed or unbounded-retention claim.",
+      "Weak buffer observations cover opaque/overlay/BLEND vertices and masks, not internal animation/order buffers.",
+      "No artificial memory pressure, visible window, input-to-present or whole-system energy measurement.",
+      "No Apply, Save or source-world write is submitted."
+    ],
+    "live_observed_preview_buffers": 0,
+    "live_preview_handles": 0,
+    "loaded_columns": 3357,
+    "memory": {
+      "after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1401389056,
+        "physical_footprint_bytes": 1587169032,
+        "rss_bytes": 1256603648,
+        "virtual_bytes": 501460926464
+      },
+      "attempted_samples": 1148,
+      "before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 39436288,
+        "physical_footprint_bytes": 12124880,
+        "rss_bytes": 39436288,
+        "virtual_bytes": 500722581504
+      },
+      "elapsed_ms": 16225.995541666634,
+      "interval_ms": 10,
+      "max_gap_ms": 15.157416666625068,
+      "max_observed_compressed_bytes": 0,
+      "max_observed_footprint_bytes": 1936459600,
+      "max_observed_rss_bytes": 1401389056,
+      "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+      "sampling_cancelled": false,
+      "unavailable_samples": 0,
+      "unobserved_intervals_lower_bound": 0
+    },
+    "memory_after_owner_release": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 1401389056,
+      "physical_footprint_bytes": 327435800,
+      "rss_bytes": 785367040,
+      "virtual_bytes": 500984807424
+    },
+    "native_map": {
+      "lastUploadBytes": 3691520,
+      "outputTextureBytes": 11993088,
+      "textureAllocations": 3,
+      "uploadedBytes": 3691520,
+      "uploads": 1
+    },
+    "native_map_gpu_ms": 10.507166662137024,
+    "owners_released": true,
+    "pid": 92921,
+    "scope": "Read-only R512 terrain with completed Preview/Move/Rotate-or-Mirror/Cancel cycles",
+    "source_cache_bytes": 268365685,
+    "source_sha256": null,
+    "status": "complete",
+    "terrain_mesh_builds": 3357,
+    "world": "<LOCAL>/Library/Application Support/minecraft/saves/A"
+  },
+  "small_asan_measurement": {
+    "bounds": {
+      "footprint_bytes": 4294967296,
+      "maximum_sample_gap_ms": 100,
+      "resident_bytes": 4294967296
+    },
+    "frames": 67,
+    "limits": [
+      "Sampled process memory is a lower bound on the peak; allocator retention is not a live-resource count.",
+      "One warmup and three measured rounds; descriptive samples, no causal speed or unbounded-retention claim.",
+      "Weak buffer observations cover opaque/overlay/BLEND vertices and masks, not internal animation/order buffers.",
+      "No artificial memory pressure, visible window, input-to-present or whole-system energy measurement.",
+      "No Apply, Save or source-world write is submitted."
+    ],
+    "live_observed_preview_buffers": 0,
+    "live_preview_handles": 0,
+    "loaded_columns": 1,
+    "memory": {
+      "after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1815298048,
+        "physical_footprint_bytes": 1810964568,
+        "rss_bytes": 1802960896,
+        "virtual_bytes": 22491407941632
+      },
+      "attempted_samples": 1164,
+      "before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 150241280,
+        "physical_footprint_bytes": 74766624,
+        "rss_bytes": 150241280,
+        "virtual_bytes": 22491173765120
+      },
+      "elapsed_ms": 16920.96283333376,
+      "interval_ms": 10,
+      "max_gap_ms": 15.108624997083098,
+      "max_observed_compressed_bytes": 0,
+      "max_observed_footprint_bytes": 1895112792,
+      "max_observed_rss_bytes": 1815298048,
+      "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+      "sampling_cancelled": false,
+      "unavailable_samples": 0,
+      "unobserved_intervals_lower_bound": 0
+    },
+    "memory_after_owner_release": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 1815298048,
+      "physical_footprint_bytes": 1771642968,
+      "rss_bytes": 1802174464,
+      "virtual_bytes": 22491404140544
+    },
+    "native_map": {
+      "lastUploadBytes": 2360320,
+      "outputTextureBytes": 344064,
+      "textureAllocations": 3,
+      "uploadedBytes": 2360320,
+      "uploads": 1
+    },
+    "native_map_gpu_ms": 0.3223750100005418,
+    "owners_released": true,
+    "pid": 92862,
+    "scope": "Synthetic one-column world using the same preview-cycle lifecycle",
+    "source_cache_bytes": 913418,
+    "status": "complete",
+    "terrain_mesh_builds": 1,
+    "cases": 16,
+    "all_preview_resources_released_after_each_cancel": true
+  },
+  "descriptive_timings": {
+    "method": "Nearest-rank percentiles; three measured samples per kind, descriptive only; warmup excluded. Process CPU includes the scenario and memory sampler. GPU times are for the named completed frame, not input-to-present.",
+    "milliseconds": {
+      "dense": {
+        "wall_ms": {
+          "samples": 3,
+          "p50": 1192.2822083433857,
+          "p95": 1193.1877916649682,
+          "max": 1193.1877916649682
+        },
+        "process_cpu_ms": {
+          "samples": 3,
+          "p50": 1173.0089999999982,
+          "p95": 1175.2959999999985,
+          "max": 1175.2959999999985
+        },
+        "transform_gpu_ms": {
+          "samples": 3,
+          "p50": 14.788625005166978,
+          "p95": 21.91312500508502,
+          "max": 21.91312500508502
+        },
+        "cancel_gpu_ms": {
+          "samples": 3,
+          "p50": 8.657250000396743,
+          "p95": 8.753250003792346,
+          "max": 8.753250003792346
+        }
+      },
+      "mixed": {
+        "wall_ms": {
+          "samples": 3,
+          "p50": 432.1779166784836,
+          "p95": 438.40579167590477,
+          "max": 438.40579167590477
+        },
+        "process_cpu_ms": {
+          "samples": 3,
+          "p50": 393.7360000000008,
+          "p95": 394.262999999999,
+          "max": 394.262999999999
+        },
+        "transform_gpu_ms": {
+          "samples": 3,
+          "p50": 17.580375002580695,
+          "p95": 18.026499994448386,
+          "max": 18.026499994448386
+        },
+        "cancel_gpu_ms": {
+          "samples": 3,
+          "p50": 7.264375002705492,
+          "p95": 7.599125005071983,
+          "max": 7.599125005071983
+        }
+      },
+      "transparent": {
+        "wall_ms": {
+          "samples": 3,
+          "p50": 760.1204583334038,
+          "p95": 761.4543333329493,
+          "max": 761.4543333329493
+        },
+        "process_cpu_ms": {
+          "samples": 3,
+          "p50": 740.9190000000017,
+          "p95": 742.4660000000003,
+          "max": 742.4660000000003
+        },
+        "transform_gpu_ms": {
+          "samples": 3,
+          "p50": 16.462875006254762,
+          "p95": 17.925125008332543,
+          "max": 17.925125008332543
+        },
+        "cancel_gpu_ms": {
+          "samples": 3,
+          "p50": 8.986999993794598,
+          "p95": 9.132833336479962,
+          "max": 9.132833336479962
+        }
+      },
+      "sparse": {
+        "wall_ms": {
+          "samples": 3,
+          "p50": 241.19274999247864,
+          "p95": 241.41570832580328,
+          "max": 241.41570832580328
+        },
+        "process_cpu_ms": {
+          "samples": 3,
+          "p50": 183.73500000000058,
+          "p95": 186.73500000000058,
+          "max": 186.73500000000058
+        },
+        "transform_gpu_ms": {
+          "samples": 3,
+          "p50": 16.625166666926816,
+          "p95": 16.77449999260716,
+          "max": 16.77449999260716
+        },
+        "cancel_gpu_ms": {
+          "samples": 3,
+          "p50": 6.179916672408581,
+          "p95": 9.238500002538785,
+          "max": 9.238500002538785
+        }
+      }
+    }
+  },
+  "input_integrity": {
+    "before": {
+      "world": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+      "files": 799,
+      "bytes": 2042792939,
+      "sha256": "f38dcf54be6e3269495a7611024a115aff49104872693008689c5554aac90cba",
+      "seconds": 1.177231125,
+      "method": "SHA-256 of ordered relative path/size headers and all file bytes; no source copy"
+    },
+    "after": {
+      "world": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+      "files": 799,
+      "bytes": 2042792939,
+      "sha256": "f38dcf54be6e3269495a7611024a115aff49104872693008689c5554aac90cba",
+      "seconds": 1.150035833
+    },
+    "unchanged": true,
+    "world_copies_created": 0
+  },
+  "resources": {
+    "host_ram_bytes": 25769803776,
+    "free_disk_minimum_bytes": 32212254720,
+    "build_limit_bytes": 21474836480,
+    "post_cleanup_build_bytes": 12810096640,
+    "shared_caches": [
+      "build/dev/derived/debug-asan",
+      "build/dev/derived/swift-debug-asan",
+      "build/dev/derived/release"
+    ],
+    "new_cache_or_download": false,
+    "fixture": "One approximately 12 KiB synthetic single-column world per small run, removed on both success and failure; pure column-limit test uses a 64 KiB in-memory clipboard.",
+    "failed_xcresults_removed_after_compact_extraction": [
+      {
+        "path": "build/dev/runs/20261121T005042.804104Z-533169/release.xcresult",
+        "bytes": 70811648
+      },
+      {
+        "path": "build/dev/runs/20261121T005743.364105Z-cf22a2/release.xcresult",
+        "bytes": 70934528
+      }
+    ],
+    "successful_xcresults_retained": false
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/placement-transform-cancellation-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "shared_files_verified_after_removing_only_0653_changes": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "08c8861827a13c3f8f22340c1c193821a6de1e90812d19c024ee7ed215c8fcc5",
+      "docs/decisions/README.md": "c6029f41debc43406ad156372613753f65e3065b39e97ba3008880d60a126a9d",
+      "docs/plan.md": "e009d8cd0781b67c29095f86aab3a17823576bb02c66d3451579c537d40f253d",
+      "docs/product/editing.md": "91761d9935e0bc4a49c731a97c083624a0c1280a3b73dc76b245841afc28e197",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4dae9b4eaa026e36664db5cc1bb7c94873240c34f250259020aeada69d77f70f",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "fb979ec5fe4cbdfcb1147f868a25d96ef85ee5d17041af1b6002853ec8725c12",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true
+  },
+  "remaining": [
+    "Cycles under memory pressure and whole-system CPU/GPU energy.",
+    "Live input-to-present, physical hover/tooltips and native dialog/focus acceptance remain unverified under the no-windows instruction.",
+    "Other queue directions, parked animation work and user-deferred broad layout tests remain unchanged."
+  ]
+}
