@@ -198,16 +198,11 @@ package final class ResourceRecipes: Sendable {
         var seenDrops = Set<Drop>()
         var unresolved = Set<String>()
         var visited = 0
-        var amountSteps = 0
-        func checkAmount() throws {
+        var ruleSteps = 0
+        func checkRules() throws {
             try check()
-            amountSteps += 1
-            guard amountSteps <= 16_384 else { throw WorldError.invalid("Loot amounts exceed 16384 work steps") }
-        }
-        func conditions(_ object: [String: Any]) throws -> [String] {
-            guard let raw = object["conditions"] else { return [] }
-            guard let values = raw as? [[String: Any]], values.count <= 64 else { throw WorldError.invalid("Loot conditions are invalid or exceed 64 entries") }
-            return try values.map { try lootCondition($0, depth: 0) }
+            ruleSteps += 1
+            guard ruleSteps <= 16_384 else { throw WorldError.invalid("Loot rules exceed 16384 work steps") }
         }
         func functions(_ object: [String: Any]) throws -> [[String: Any]] {
             guard let raw = object["functions"] else { return [] }
@@ -226,7 +221,9 @@ package final class ResourceRecipes: Sendable {
                 guard !outcomes.isEmpty else { break }
                 let type = effect["function"] as? String ?? "unknown function"
                 if metadata.contains(type) { continue }
-                let terms = try conditions(effect)
+                let predicate = try LootCondition.read(effect, check: checkRules)
+                if predicate.isNever { continue }
+                let terms = try predicate.rules(check: checkRules)
                 let condition: String?
                 switch terms.count {
                 case 0: condition = nil
@@ -236,7 +233,7 @@ package final class ResourceRecipes: Sendable {
                 var next: [Drop] = []
                 for value in outcomes {
                     try check()
-                    if let amount = try value.amount.applying(effect, check: checkAmount) {
+                    if let amount = try value.amount.applying(effect, check: checkRules) {
                         if amount == value.amount {
                             guard next.count < 4096 else { throw WorldError.invalid("Loot functions exceed 4096 possible outcomes") }
                             next.append(value)
@@ -303,7 +300,9 @@ package final class ResourceRecipes: Sendable {
             for outcome in outcomes {
                 try check()
                 guard outcome.amount.canProduceItems, outcome.rolls.allSatisfy(\.canProduceItems) else { continue }
-                guard outcome.conditions.count <= 128 else { throw WorldError.invalid("A loot path exceeds 128 conditions") }
+                guard outcome.conditions.count <= 128, outcome.conditions.reduce(0, { $0 + $1.utf8.count }) <= 16_384 else {
+                    throw WorldError.invalid("A loot path exceeds 128 conditions or 16384 text bytes")
+                }
                 var seen = Set<String>()
                 let drop = Drop(
                     identifier: outcome.identifier, conditions: outcome.conditions.filter { seen.insert($0).inserted }, amount: outcome.amount,
@@ -343,51 +342,86 @@ package final class ResourceRecipes: Sendable {
                 }
             }
         }
-        func entries(_ values: [[String: Any]], inherited: [String], effects: [[String: Any]], rolls: [LootCount], depth: Int, active: Set<String>) throws {
+        func entry(_ value: [String: Any], inherited: [String], effects: [[String: Any]], rolls: [LootCount], depth: Int, active: Set<String>) throws
+            -> LootCondition
+        {
+            try checkRules()
             guard depth < 32 else { throw WorldError.invalid("Loot table nesting exceeds 32 levels") }
-            for entry in values {
-                try check()
-                visited += 1
-                guard visited <= 4096 else { throw WorldError.invalid("Loot table contains too many entries") }
-                let rules = inherited + (try conditions(entry))
-                let effects = try functions(entry) + effects
-                guard rules.count <= 128 else { throw WorldError.invalid("A loot path exceeds 128 conditions") }
-                guard effects.count <= 128 else { throw WorldError.invalid("A loot path exceeds 128 functions") }
-                let type = entry["type"] as? String ?? "unknown entry"
-                if type == "minecraft:item", let id = entry["name"] as? String {
-                    try item(id, rules: rules, effects: effects, rolls: rolls)
-                } else if type == "minecraft:tag", let id = entry["name"] as? String {
-                    try tag(id, rules: rules, effects: effects, rolls: rolls, depth: depth + 1, active: active)
-                } else if type == "minecraft:loot_table" {
-                    if let inline = entry["value"] as? [String: Any] {
-                        try table(inline, inherited: rules, effects: effects, rolls: rolls, depth: depth + 1, active: active)
-                    } else if let name = entry["value"] as? String ?? entry["name"] as? String {
-                        let id = ResourceIdentifier(name).identifier
-                        let key = "table:" + id
-                        if active.contains(key) {
-                            unresolved.insert("Cyclic loot table · " + id)
-                        } else if let root = try tables(id) {
-                            try table(root, inherited: rules, effects: effects, rolls: rolls, depth: depth + 1, active: active.union([key]))
-                        } else {
-                            unresolved.insert("Missing loot table · " + id)
-                        }
-                    } else {
-                        unresolved.insert("Loot table reference has no readable value")
-                    }
-                } else if !["minecraft:empty", "minecraft:alternatives", "minecraft:sequence", "minecraft:group"].contains(type) {
-                    unresolved.insert(type + (entry["name"].map { " · \($0)" } ?? ""))
-                }
-                if let children = entry["children"] as? [[String: Any]] {
-                    for (index, child) in children.enumerated() {
-                        var preceding: [String] = []
-                        if index > 0 {
-                            if type == "minecraft:alternatives" { preceding = ["Earlier alternatives did not match"] }
-                            if type == "minecraft:sequence" { preceding = ["Earlier sequence entries succeeded"] }
-                        }
-                        try entries([child], inherited: rules + preceding, effects: effects, rolls: rolls, depth: depth + 1, active: active)
-                    }
-                }
+            visited += 1
+            guard visited <= 4096 else { throw WorldError.invalid("Loot table contains too many entries") }
+            let predicate = try LootCondition.read(value, check: checkRules)
+            if predicate.isNever { return predicate }
+            let rules = inherited + (try predicate.rules(check: checkRules))
+            let effects = try functions(value) + effects
+            guard rules.count <= 128, rules.reduce(0, { $0 + $1.utf8.count }) <= 16_384 else {
+                throw WorldError.invalid("A loot path exceeds 128 conditions or 16384 text bytes")
             }
+            guard effects.count <= 128 else { throw WorldError.invalid("A loot path exceeds 128 functions") }
+            let type = value["type"] as? String ?? "unknown entry"
+            guard type.utf8.count <= 256 else { throw WorldError.invalid("Loot entry type exceeds 256 bytes") }
+            switch type {
+            case "minecraft:item":
+                if let id = value["name"] as? String {
+                    try item(id, rules: rules, effects: effects, rolls: rolls)
+                } else {
+                    unresolved.insert("Loot item has no readable identifier")
+                    return .all([predicate, .rule("Previous item entry expansion is unknown")])
+                }
+            case "minecraft:tag":
+                if let id = value["name"] as? String {
+                    try tag(id, rules: rules, effects: effects, rolls: rolls, depth: depth + 1, active: active)
+                } else {
+                    unresolved.insert("Loot item tag has no readable identifier")
+                    return .all([predicate, .rule("Previous tag entry expansion is unknown")])
+                }
+            case "minecraft:loot_table":
+                if let inline = value["value"] as? [String: Any] {
+                    try table(inline, inherited: rules, effects: effects, rolls: rolls, depth: depth + 1, active: active)
+                } else if let name = value["value"] as? String ?? value["name"] as? String {
+                    let id = ResourceIdentifier(name).identifier
+                    let key = "table:" + id
+                    if active.contains(key) {
+                        unresolved.insert("Cyclic loot table · " + id)
+                    } else if let root = try tables(id) {
+                        try table(root, inherited: rules, effects: effects, rolls: rolls, depth: depth + 1, active: active.union([key]))
+                    } else {
+                        unresolved.insert("Missing loot table · " + id)
+                    }
+                } else {
+                    unresolved.insert("Loot table reference has no readable value")
+                    return .all([predicate, .rule("Previous table entry expansion is unknown")])
+                }
+            case "minecraft:empty": break
+            case "minecraft:alternatives", "minecraft:sequence", "minecraft:group":
+                guard let children = value["children"] as? [[String: Any]], children.count <= 4096 else {
+                    throw WorldError.invalid("Loot entry children are invalid or exceed 4096 entries")
+                }
+                var success = LootCondition.constant(type != "minecraft:alternatives")
+                for child in children {
+                    let preceding: LootCondition
+                    switch type {
+                    case "minecraft:alternatives": preceding = success.negated
+                    case "minecraft:sequence": preceding = success
+                    default: preceding = .constant(true)
+                    }
+                    if preceding.isNever { break }
+                    let childResult = try entry(
+                        child, inherited: rules + preceding.rules(check: checkRules), effects: effects, rolls: rolls, depth: depth + 1, active: active)
+                    if type == "minecraft:alternatives" {
+                        success = .any([success, childResult])
+                    } else if type == "minecraft:sequence" {
+                        success = .all([success, childResult])
+                    } else if children.count == 1 {
+                        success = childResult
+                    }
+                }
+                return .all([predicate, success])
+            case "minecraft:dynamic": unresolved.insert(type + (value["name"].map { " · \($0)" } ?? ""))
+            default:
+                unresolved.insert(type + (value["name"].map { " · \($0)" } ?? ""))
+                return .all([predicate, .rule("Previous " + type + " entry expanded")])
+            }
+            return predicate
         }
         func table(_ root: [String: Any], inherited: [String], effects: [[String: Any]], rolls: [LootCount], depth: Int, active: Set<String>) throws {
             try check()
@@ -405,77 +439,19 @@ package final class ResourceRecipes: Sendable {
             }
             for pool in pools {
                 guard let values = pool["entries"] as? [[String: Any]] else { throw WorldError.invalid("Loot pool has no readable entries") }
-                let count = try LootCount.rolls(pool, check: checkAmount)
+                let predicate = try LootCondition.read(pool, check: checkRules)
+                if predicate.isNever { continue }
+                let rules = inherited + (try predicate.rules(check: checkRules))
+                let count = try LootCount.rolls(pool, check: checkRules)
                 let pathRolls = count.range == 1...1 && count.adjustments.isEmpty ? rolls : rolls + [count]
-                try entries(values, inherited: inherited + conditions(pool), effects: functions(pool) + effects, rolls: pathRolls, depth: depth, active: active)
+                let effects = try functions(pool) + effects
+                for value in values {
+                    _ = try entry(value, inherited: rules, effects: effects, rolls: pathRolls, depth: depth, active: active)
+                }
             }
         }
         try table(root, inherited: [], effects: [], rolls: [], depth: 0, active: [])
         return Loot(found: true, drops: result, unresolved: unresolved.sorted())
-    }
-
-    private static func lootName(_ identifier: String) -> String {
-        ResourceIdentifier(identifier).path.replacingOccurrences(of: "_", with: " ").capitalized
-    }
-
-    private static func lootEnchantments(_ predicate: [String: Any]) -> [String] {
-        let predicates = predicate["predicates"] as? [String: Any]
-        let enchantments = (predicates?["minecraft:enchantments"] ?? predicate["enchantments"]) as? [[String: Any]] ?? []
-        return enchantments.flatMap { value in
-            value["enchantments"] as? [String] ?? (value["enchantments"] as? String).map { [$0] }
-                ?? (value["enchantment"] as? String).map { [$0] } ?? []
-        }
-    }
-
-    private static func lootCondition(_ value: [String: Any], depth: Int) throws -> String {
-        guard depth < 16 else { throw WorldError.invalid("Loot condition nesting exceeds 16 levels") }
-        let id = value["condition"] as? String ?? "unknown condition"
-        switch id {
-        case "minecraft:killed_by_player": return "Killed by a player"
-        case "minecraft:survives_explosion": return "Survives the explosion"
-        case "minecraft:random_chance":
-            if let chance = value["chance"] as? Double, chance.isFinite, (0...1).contains(chance) { return String(format: "%g%% chance", chance * 100) }
-        case "minecraft:random_chance_with_enchanted_bonus": return "Chance depends on enchantments"
-        case "minecraft:match_tool":
-            let predicate = value["predicate"] as? [String: Any] ?? [:]
-            var rules: [String] = []
-            let items = predicate["items"] as? [String] ?? (predicate["items"] as? String).map { [$0] } ?? []
-            if !items.isEmpty { rules.append("Tool: " + items.map(lootName).joined(separator: " or ")) }
-            let enchantments = lootEnchantments(predicate)
-            if !enchantments.isEmpty { rules.append("Enchantment: " + enchantments.map(lootName).joined(separator: " or ")) }
-            return rules.isEmpty ? "Requires matching tool and enchantment conditions" : rules.joined(separator: " · ")
-        case "minecraft:entity_properties":
-            let subject =
-                ["this": "Entity", "attacker": "Killer", "direct_attacker": "Direct attacker", "attacking_player": "Attacking player"][
-                    value["entity"] as? String ?? "this"] ?? "Entity"
-            if let predicate = value["predicate"] as? [String: Any] {
-                var rules: [String] = []
-                if let flags = predicate["flags"] as? [String: Any], let fire = flags["is_on_fire"] as? Bool {
-                    rules.append(fire ? subject + " is on fire" : subject + " is not on fire")
-                }
-                if let type = predicate["type"] as? String { rules.append(subject + ": " + lootName(type)) }
-                if let equipment = predicate["equipment"] as? [String: [String: Any]] {
-                    for (slot, stack) in equipment.sorted(by: { $0.key < $1.key }) {
-                        let names = ["mainhand": "main hand", "offhand": "off hand"][slot] ?? slot
-                        for enchantment in lootEnchantments(stack) {
-                            rules.append(subject + " " + names + " enchantment: " + lootName(enchantment))
-                        }
-                    }
-                }
-                if !rules.isEmpty { return rules.count == 1 ? rules[0] : "(" + rules.joined(separator: " and ") + ")" }
-            }
-            return "Requires matching " + subject.lowercased() + " properties"
-        case "minecraft:block_state_property": return "Requires matching block states"
-        case "minecraft:table_bonus": return "Chance depends on the tool enchantment level"
-        case "minecraft:inverted":
-            if let term = value["term"] as? [String: Any] { return "Not: " + (try lootCondition(term, depth: depth + 1)) }
-        case "minecraft:any_of", "minecraft:all_of":
-            if let terms = value["terms"] as? [[String: Any]], terms.count <= 64 {
-                return "(" + (try terms.map { try lootCondition($0, depth: depth + 1) }.joined(separator: id == "minecraft:any_of" ? " or " : " and ")) + ")"
-            }
-        default: break
-        }
-        return "Loot condition: " + ResourceIdentifier(id).path.replacingOccurrences(of: "_", with: " ")
     }
 
     package static func recipe(_ root: [String: Any], id: String) throws -> Recipe? {

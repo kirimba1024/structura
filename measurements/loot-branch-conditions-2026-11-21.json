@@ -1,0 +1,398 @@
+{
+  "status": "accepted for concrete loot branch preconditions and native expand semantics; full WIKI14-07 remains open",
+  "baseline_commit": "a3f826dd6109acc08bff8e1a1be7c07161ccab58",
+  "scope": "Replace generic preceding-branch labels with concrete tool/state conditions; preserve alternatives, sequence and group expansion separately from produced item counts",
+  "files_sha256": {
+    "Modules/Engine/Assets/Sources/ResourceRecipes.swift": "fd39826bd3575743724a3b70727bcbd930b263a5b28184609cd84f411164ea61",
+    "Modules/Engine/Assets/Sources/LootCondition.swift": "f990ded7913478dc2e2d45bbc88a9af195cb142fe9deb9daeebe963400b4ce28",
+    "Modules/Engine/Assets/Tests/ResourceRecipesTests.swift": "14eadbbfecb847e306193d02857435864a603ff168c0a469d692ac56b9593817",
+    "Modules/Engine/Assets/Tests/ResourceLootCountTests.swift": "cc8480f67297187d03dae356638cd88e81274e87fcaf6b8ca2cb181552d2cf3a",
+    "Modules/Engine/Assets/Tests/ResourceLootConditionTests.swift": "73faeaf98cded85da23b06371badacde48d8dc240b0f179ca4ae7f0a60ad540c",
+    "Modules/Shell/Tests/ResourceLootPresentationTests.swift": "c6b10b7d239dcbd0450ff5edc12a2c43c510c3542cb7b0198fe1454770b0fd88",
+    "Modules/Engine/Assets/AGENTS.md": "ab033a0d80782a2555371fae8aa734d7f08fd1ff8506cf853b18a65d11765bc5",
+    "docs/product/local-wiki.md": "e31d2cc3413150114761986e1704ea3841401f8551df2071a9a55d26191d2cc1",
+    "docs/research/2026-11-14-history-wiki-and-analysis-feedback.md": "260d31c6bb158a8472c4df7d577018741b36b5be51a10d28b3f5016a3e2b69b3",
+    "docs/decisions/0665-explicit-loot-branch-conditions.md": "27a649eab542d079126cd2dbeb8dd8886ce5030c58cc389cc2e64670c308b69a",
+    "measurements/loot-branch-bonuses-304-2026-11-21.png": "6239fee7b084c1979f3c4d53173858a2936f6de4008379da4a26dc20d2dad566",
+    "measurements/loot-branch-leaves-304-2026-11-21.png": "ec7a4326ea423124005b3ae064a4617986b1333f7bb18d5c9d1c8ae3e3e1e6a5"
+  },
+  "shared_staged_file_sha256": {
+    "docs/decisions/README.md": "05a45f00fc8e1ad4c98b94b2442641d12ea772cb0e35b26444c6653b00030e5e"
+  },
+  "owned_source_diff_sha256": "3b1c9ee304d77f6231fe7cdb24a78dccc098e6183693eeaf962460048d746e2b",
+  "verification": {
+    "unique_tests": 50,
+    "package_tests": 43,
+    "app_tests": 7,
+    "skipped": 0,
+    "asan_findings": 0,
+    "runs": [
+      {
+        "command": "test --asan ResourceLootConditionTests ResourceLootCountTests ResourceLootBonusTests ResourceLootFunctionTests ResourceLootReferenceTests ResourceRecipesTests ResourceReferenceFailureTests ResourceLootPresentationTests",
+        "pid": 17720,
+        "status": "passed",
+        "started_utc": "20261121T065354.875458Z",
+        "source_sha256": "d64822331274d58b7340820764967cbabae04345e64c8d878785b9dbf18d8fb6",
+        "head": "a3f826dd6109acc08bff8e1a1be7c07161ccab58",
+        "sources_unchanged": true,
+        "seconds": 194.669,
+        "exit_code": 0,
+        "run_id": "20261121T065354.875458Z-a792d3",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 17730,
+            "status": "passed",
+            "seconds": 97.58,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 43,
+              "passedTests": 43,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T065354.875458Z-a792d3/package-tests.log",
+            "log_bytes": 30071,
+            "log_sha256": "e9f7919b635450d48d8121b36ceac57423f4736fef93a056996d394c4c631bb6"
+          },
+          {
+            "name": "tests",
+            "pid": 18549,
+            "status": "passed",
+            "seconds": 96.75,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 7,
+              "passedTests": 7,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T065354.875458Z-a792d3/tests.log",
+            "log_bytes": 2316,
+            "log_sha256": "4eed062713856ce9a3c6b3c27f8d029d597addb76653485319515633c50add7f"
+          }
+        ]
+      }
+    ],
+    "final_source_sha256": "d64822331274d58b7340820764967cbabae04345e64c8d878785b9dbf18d8fb6",
+    "repeat_runs": 0,
+    "test_environment": {
+      "STRUCTURA_LOOT_CARD_OUTPUT": "/private/tmp/structura-0665-loot",
+      "TEST_RUNNER_STRUCTURA_LOOT_CARD_OUTPUT": "/private/tmp/structura-0665-loot"
+    },
+    "mandatory_precommit_quick": "./dev check --quick runs once through tools/hooks/pre-commit; build/dev/runs retains command/PID/log/result/source SHA"
+  },
+  "native_source": {
+    "path": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "bytes": 26836906,
+    "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "version": "Java 1.21.1",
+    "data_version": 3955,
+    "entity_tables": 100,
+    "block_tables": 982,
+    "composites": {
+      "minecraft:alternatives": 77,
+      "nested_alternative_children": 5,
+      "maximum_children": 8,
+      "dynamic_children": 1
+    },
+    "class_sha256": {
+      "esf": "55061920a1692bf94b13f7e89ad26926270bc1ec9a6c0dd50e363810001463e5",
+      "ery": "c3685d9b2d7778f917c27e044dde184f7bb9958f25fdf7f69caa871371f3461e",
+      "esl": "eeb38df5a67af873c860ab009adca5ef52ac95bd72d1b4fa45f003b352fbde89",
+      "esd": "ef97c9fb47c536f09ad6b92c793c55ba7602162f86d76c7c2f30c0634b81df87",
+      "esa": "2e643d47e8021f1e07c4d966e162a0daa16f0859d29eb121ca4f22924944e37f",
+      "esj": "ab886cd29f255d9d9def1f63af9d7590cbbaa50bc5ea016e3f8366e30cac9f34",
+      "erz": "e3321f7e0bae7e38548aa6bad46b644ecb28e1f90b059d7e6be5e9eaf1609621",
+      "esm": "959a9bc0499c4e5e635bcb6a0738ffbd12465695565f9c12d1ff10c043c63714",
+      "esb": "945c9d8c970d8ea2a3577453360717f1f2425f6852ead0116fc41b32429f0897",
+      "esc": "3bd5c7172a19c85c12fc908240f28ac0b96f45ca0ab08d33e2bb4a93e153803c",
+      "ese": "7b7a20877f24d29cc53fc77f960987d9621763353155ee34140a8c4b862b68b0",
+      "esk": "f524fb13c3646e876acbc5676311e4aa0644b26e09e1ba63d7271b5a3cfb12f9"
+    },
+    "representative_table_sha256": {
+      "data/minecraft/loot_table/blocks/diamond_ore.json": "9a4eb009e79778bd768fc6ab5bcdd0ea1b662fb7fa674c80e485edf1e1540b78",
+      "data/minecraft/loot_table/blocks/oak_leaves.json": "4f0cf4479222e71d1bec0e310698fdc5672b9cef1f9f83a0eb0321648082f18c",
+      "data/minecraft/loot_table/blocks/wheat.json": "c676888e1768a4902cd1e64396b1b0303ab653b4abf3274f9c517537b06afff0",
+      "data/minecraft/loot_table/entities/cow.json": "b4fed92e5c0068f160f28e54bfcf52120dc97646d202244420ebf24600cf5a28"
+    },
+    "javap": [
+      {
+        "command": [
+          "javap",
+          "-J-Xmx128m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-p",
+          "-c",
+          "-classpath",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+          "esf",
+          "ery",
+          "esl",
+          "esd",
+          "esa",
+          "esj",
+          "erz",
+          "esm"
+        ],
+        "pid": 17687,
+        "exit_code": 0,
+        "log_bytes": 41817,
+        "log_sha256": "150150955d2ee196f957cb8c17557e34289e062019c5e2240d003e165d65db7b"
+      },
+      {
+        "command": [
+          "javap",
+          "-J-Xmx128m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-p",
+          "-c",
+          "-v",
+          "-classpath",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+          "erz"
+        ],
+        "pid": 18824,
+        "exit_code": 0,
+        "log_bytes": 14021,
+        "log_sha256": "0df01e81580b8169f22d6a2368d2fa3edcb8a1f5489c9631334895cbf8d06c1d"
+      },
+      {
+        "command": [
+          "javap",
+          "-J-Xmx128m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-p",
+          "-c",
+          "-classpath",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+          "esb",
+          "esc",
+          "ese",
+          "esk"
+        ],
+        "pid": 18901,
+        "exit_code": 0,
+        "log_bytes": 21915,
+        "log_sha256": "4cb265851d3a485a836a9ab17e6adc3b0f4a091f44916113303ecc3df8b9c47b",
+        "headers": [
+          "public class esb extends esj {",
+          "public class esc extends esj {",
+          "public class ese extends esj {",
+          "public class esk extends esj {"
+        ]
+      }
+    ],
+    "game_client_or_classes_executed": false,
+    "native_semantics": {
+      "alternatives": "First successful child; no success for zero children",
+      "sequence": "Stop on first failed child; already emitted candidates remain; zero children succeeds",
+      "group": "Zero children succeeds; one child returns its result; two or more visit all children and return true",
+      "singletons": "Item, empty, dynamic and table extend esj: passing the entry conditions succeeds independently of item count/content; tag also returns true after passing conditions, even with no members",
+      "constants": "erz.b is false via bootstrap target erz.b; erz.c is true via erz.a"
+    }
+  },
+  "coverage": [
+    "45 truth-table subcases: alternatives/sequence/group, 0–3 children, every Boolean input, outer fallback, emitted order and partial sequence candidates",
+    "Nested composite own conditions; whole conjunction negation and all preceding alternatives; double inversion",
+    "Successful empty entry, zero item count, empty tag and empty table prevent reading the unreachable next reference",
+    "Unknown entry expansion stays partial; equal display strings for distinct predicates are not Boolean identity",
+    "Tool item/enchantment predicates, explicit levels, wheat age state; additional unrepresented tool/entity properties remain visible",
+    "Malformed terms/levels, depth 16, expression 256 nodes, global 16384 work steps and cancellation",
+    "All 1082 native block/entity tables retain known base/roll ranges and contain no generic preceding alternative/sequence labels",
+    "Wiki/Reference cow data and exact item navigation/resource refresh; native ore/redstone/mature wheat/Stray; oak leaves/shears/Silk Touch and inverse conditions; repeated rolls at 304/416 pt"
+  ],
+  "behavior_changes": [
+    "Unconditional successful earlier branches suppress impossible later alternatives; two historical synthetic fixtures corrected accordingly",
+    "The fallback negates the whole earlier expansion condition; composite group cardinality follows native bytecode",
+    "Empty count/content is independent of expansion success; unknown expansion remains an explicit conditional partial result",
+    "Block state properties and supplied enchantment levels are visible; missing native level field stays omitted, including Smelts Loot"
+  ],
+  "bounds": [
+    "Catalog of possible results: final joint quantities, RNG realization and probabilities are not simulated",
+    "Condition AST is local to one query; existing worker, 32-result loot cache and read budgets unchanged",
+    "Global 16384 rule/number work steps with cancellation; existing 4096 entries/outcomes, entry depth32 and condition depth16; rendered expression256 nodes/8192 bytes; condition path128 terms/16384 bytes",
+    "Full content/editorial acceptance, unknown predicate interpretation, components and game drops outside loot tables remain open",
+    "Physical hints, focus, mouse, windows, other versions and data-pack behavior not accepted by this block"
+  ],
+  "visual_qa": {
+    "frames": [
+      {
+        "name": "loot-bonuses-304.png",
+        "bytes": 159761,
+        "pixels": [
+          608,
+          866
+        ],
+        "width_pt": 304,
+        "sha256": "6239fee7b084c1979f3c4d53173858a2936f6de4008379da4a26dc20d2dad566",
+        "identical_to_previous_reviewed_frame": false
+      },
+      {
+        "name": "loot-bonuses-416.png",
+        "bytes": 156427,
+        "pixels": [
+          832,
+          656
+        ],
+        "width_pt": 416,
+        "sha256": "422555827beba60128e4743afdb60137e8d8eb41d30394d0fcf9ca58def97109",
+        "identical_to_previous_reviewed_frame": false
+      },
+      {
+        "name": "loot-branches-304.png",
+        "bytes": 179523,
+        "pixels": [
+          608,
+          782
+        ],
+        "width_pt": 304,
+        "sha256": "ec7a4326ea423124005b3ae064a4617986b1333f7bb18d5c9d1c8ae3e3e1e6a5",
+        "identical_to_previous_reviewed_frame": false
+      },
+      {
+        "name": "loot-branches-416.png",
+        "bytes": 171963,
+        "pixels": [
+          832,
+          602
+        ],
+        "width_pt": 416,
+        "sha256": "4c2f76b607422cf1e4652f6f57d42b7da52ce6443a8328a6ee495a7176f3434a",
+        "identical_to_previous_reviewed_frame": false
+      },
+      {
+        "name": "loot-reference-304.png",
+        "bytes": 161697,
+        "pixels": [
+          608,
+          826
+        ],
+        "width_pt": 304,
+        "sha256": "eb7eec5870711aea7f7e37d28d8023374473f673ba972be5eb4a2d1fd106afb0",
+        "identical_to_previous_reviewed_frame": true
+      },
+      {
+        "name": "loot-reference-416.png",
+        "bytes": 165927,
+        "pixels": [
+          832,
+          766
+        ],
+        "width_pt": 416,
+        "sha256": "d85f5a2b629c4429eeb2e18e5c78c427bd57d9d5ca573446e3bebb2655499c88",
+        "identical_to_previous_reviewed_frame": true
+      },
+      {
+        "name": "loot-rolls-304.png",
+        "bytes": 70493,
+        "pixels": [
+          608,
+          338
+        ],
+        "width_pt": 304,
+        "sha256": "ff02ce62b9a955363528493c7fbf29d185489d1363760459eafa5d903bec1931",
+        "identical_to_previous_reviewed_frame": true
+      },
+      {
+        "name": "loot-rolls-416.png",
+        "bytes": 71125,
+        "pixels": [
+          832,
+          308
+        ],
+        "width_pt": 416,
+        "sha256": "de028d2bca85bfa4dc8bdbd85cdfeb556abee56e7ec964a829303aa2a172e519",
+        "identical_to_previous_reviewed_frame": true
+      },
+      {
+        "name": "loot-wiki-304.png",
+        "bytes": 122367,
+        "pixels": [
+          608,
+          568
+        ],
+        "width_pt": 304,
+        "sha256": "6d66f7cf6e8b870878476871cadda3573a39bd529e8d51bf08f92390e03b2746",
+        "identical_to_previous_reviewed_frame": true
+      },
+      {
+        "name": "loot-wiki-416.png",
+        "bytes": 124634,
+        "pixels": [
+          832,
+          508
+        ],
+        "width_pt": 416,
+        "sha256": "c35b0ec2c2e55841344d73435b8f5b4618569db5b310c8296a78ea308dbefc69",
+        "identical_to_previous_reviewed_frame": true
+      }
+    ],
+    "prior_visual_report": "measurements/loot-enchantment-bounds-2026-11-21.json",
+    "retained": {
+      "loot-bonuses-304.png": "loot-branch-bonuses-304-2026-11-21.png",
+      "loot-branches-304.png": "loot-branch-leaves-304-2026-11-21.png"
+    },
+    "changed_frames_reviewed": 4,
+    "unchanged_frames_reused_by_sha256": 6,
+    "clipping_or_overlap": false,
+    "backing_scale": 2
+  },
+  "resources": {
+    "pre_test_storage": {
+      "free_bytes": 230168788992,
+      "build_bytes": 12836487168,
+      "minimum_free_bytes": 32212254720,
+      "maximum_build_bytes": 21474836480
+    },
+    "post_test_build_bytes": 12857638912,
+    "caches": [
+      "build/dev/derived/swift-debug-asan",
+      "build/dev/derived/debug-asan"
+    ],
+    "parallel_build_jobs": 2,
+    "source_or_world_copies": 0,
+    "windows": 0,
+    "pointer_moved": false,
+    "world_A_accessed": false,
+    "downloads": 0,
+    "release": false,
+    "animation_development_resumed": false,
+    "successful_xcresults_retained": 0,
+    "temporary_png_bytes_removed": 1044633
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/loot-enchantment-bounds-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "registry_verified_after_removing_only_0665_entry": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "7d7fa332439591a10591ac2f8118713adb7a46c894dbe40f3035e99a64a7426d",
+      "docs/decisions/README.md": "ec63a3aaddf3ede75eec9e733b8f818476b16f4a89281c8939ff456a9d2d6f43",
+      "docs/plan.md": "942d9da2a63f27fb0dfde4e8267985c50ee82115ed518a0b35ea0997ed33656c",
+      "docs/product/editing.md": "763c596e5ade11cba78df04120e845d855db5e0ca4786ac0c16ddad199773330",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4ec5f4448316747a56717de9a07c239f33c5934698482bb50c58e738ee778af5",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "285e5c0271a382f6cef4ca05de085a14b312257f305d3ba67e8eb581942091c8",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true,
+    "existing_untracked_file_count": 44
+  },
+  "remaining": [
+    "WIKI14-07: joint quantities/probabilities, unrepresented predicates, components, non-table drops and full content/editorial review",
+    "Live hints/focus/pointer/dialogs excluded by user; animations and deferred tests remain parked"
+  ]
+}

@@ -27,7 +27,7 @@ final class ResourceRecipesTests: XCTestCase {
             #"{"pools":[{"entries":[{"type":"minecraft:alternatives","children":[{"type":"minecraft:item","name":"minecraft:stone"},{"type":"minecraft:item","name":"minecraft:cobblestone"}]}]},{"entries":[{"type":"minecraft:item","name":"minecraft:stone"},{"type":"minecraft:loot_table","name":"minecraft:other"}]}]}"#
                 .utf8)
         let root = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        XCTAssertEqual(try ResourceRecipes.drops(root), ["minecraft:cobblestone", "minecraft:stone"])
+        XCTAssertEqual(try ResourceRecipes.drops(root), ["minecraft:stone"])
         XCTAssertThrowsError(try ResourceRecipes.drops(root, check: { throw CancellationError() }))
     }
     func testLootKeepsPoolAndAlternativeConditionsAndUnresolvedReferences() throws {
@@ -44,9 +44,9 @@ final class ResourceRecipesTests: XCTestCase {
                                     "conditions": [["condition": "minecraft:match_tool", "predicate": ["items": ["minecraft:shears"]]]],
                                 ],
                                 ["type": "minecraft:item", "name": "minecraft:cobblestone"],
-                                ["type": "minecraft:loot_table", "name": "minecraft:other"],
                             ],
-                        ]
+                        ],
+                        ["type": "minecraft:loot_table", "name": "minecraft:other"],
                     ],
                 ]
             ]
@@ -56,7 +56,7 @@ final class ResourceRecipesTests: XCTestCase {
         XCTAssertEqual(loot.drops.map(\.identifier), ["minecraft:stone", "minecraft:cobblestone"])
         XCTAssertTrue(loot.drops[0].conditions.contains("Killed by a player"))
         XCTAssertTrue(loot.drops[0].conditions.contains("Tool: Shears"))
-        XCTAssertTrue(loot.drops[1].conditions.contains("Earlier alternatives did not match"))
+        XCTAssertTrue(loot.drops[1].conditions.contains("Not: Tool: Shears"))
         XCTAssertFalse(loot.unresolved.isEmpty)
         XCTAssertTrue(try ResourceRecipes.loot(["pools": []]).drops.isEmpty)
         XCTAssertTrue(try ResourceRecipes.loot([:]).drops.isEmpty)

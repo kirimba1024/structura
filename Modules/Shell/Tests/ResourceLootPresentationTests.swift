@@ -105,6 +105,9 @@ import XCTest
             "minecraft:tipped_arrow": "Looting I: +0–1; II: +0–2; III: +0–3 (count cap: 1)",
         ]
         for drop in drops { XCTAssertTrue(drop.amount.details.contains(try XCTUnwrap(expected[drop.identifier]))) }
+        XCTAssertEqual(drops[0].conditions, ["Not: Enchantment: Silk Touch (level ≥ 1)"])
+        XCTAssertEqual(drops[1].conditions, ["Not: Enchantment: Silk Touch (level ≥ 1)"])
+        XCTAssertEqual(drops[2].conditions, ["Block state: Wheat · age = 7"])
         let loot = ResourceRecipes.Loot(found: true, drops: drops, unresolved: [])
         for width in [CGFloat(304), 416] {
             let host = host(AnyView(ResourceLootCard(.ready(loot), materials: materials, itemName: { guide.entry($0)?.name })), width: width)
@@ -132,6 +135,49 @@ import XCTest
                 host.cacheDisplay(in: host.bounds, to: bitmap)
                 try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
                     to: URL(fileURLWithPath: folder).appendingPathComponent("loot-bonuses-\(Int(width)).png"))
+            }
+        }
+    }
+
+    func testLeafDropsShowTheToolBranchAndItsNegationWithoutGenericAlternativeLabels() async throws {
+        let materials = try TestResources.java1211Materials()
+        let guide = try XCTUnwrap(materials.guide)
+        let source = try XCTUnwrap(guide.recipes)
+        let loot = try XCTUnwrap(source.loot(for: "minecraft:oak_leaves", entity: false))
+        let positive = "(Tool: Shears or Enchantment: Silk Touch (level ≥ 1))"
+        for width in [CGFloat(304), 416] {
+            let host = host(
+                AnyView(ResourceLootCard(.ready(loot), materials: materials, itemName: { guide.entry($0)?.name }, open: { _ in })), width: width)
+            await waitForLayout(
+                host,
+                when: {
+                    self.conditions(host).count == 4
+                        && !self.hints(host).contains { $0.accessibilityHelp()?.contains("Type symbol.") == true }
+                })
+            host.frame.size.height = ceil(host.fittingSize.height)
+            await waitForLayout(host)
+            let rules = conditions(host)
+            XCTAssertEqual(rules["minecraft:oak_leaves"], positive)
+            for item in ["oak_sapling", "stick", "apple"] {
+                XCTAssertTrue(try XCTUnwrap(rules["minecraft:" + item]).contains("Not: " + positive))
+            }
+            XCTAssertFalse(rules.values.contains { $0.contains("Earlier alternatives") })
+            let targets = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot conditions · ") == true }
+            XCTAssertEqual(targets.count, 4)
+            for target in targets {
+                let rect = target.convert(target.bounds, to: host)
+                XCTAssertGreaterThan(rect.width, 0)
+                XCTAssertGreaterThan(rect.height, 0)
+                XCTAssertGreaterThanOrEqual(rect.minX, -0.5)
+                XCTAssertLessThanOrEqual(rect.maxX, width + 0.5)
+                XCTAssertGreaterThanOrEqual(rect.minY, -0.5)
+                XCTAssertLessThanOrEqual(rect.maxY, host.bounds.height + 0.5)
+            }
+            if let folder = ProcessInfo.processInfo.environment["STRUCTURA_LOOT_CARD_OUTPUT"] {
+                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                    to: URL(fileURLWithPath: folder).appendingPathComponent("loot-branches-\(Int(width)).png"))
             }
         }
     }

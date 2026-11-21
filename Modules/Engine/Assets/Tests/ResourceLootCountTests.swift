@@ -171,6 +171,7 @@ final class ResourceLootCountTests: XCTestCase {
                 XCTUnwrap(object(path)), tables: { try object("data/minecraft/loot_table/" + ResourceIdentifier($0).path + ".json") },
                 tags: { try object("data/minecraft/tags/item/" + ResourceIdentifier($0).path + ".json") }, smelting: { _ in [] })
             for drop in loot.drops {
+                XCTAssertFalse(drop.conditions.contains { $0.contains("Earlier alternatives") || $0.contains("Earlier sequence") }, path)
                 XCTAssertNotNil(drop.amount.range, "\(path): \(drop.identifier)")
                 XCTAssertTrue(drop.rolls.allSatisfy { $0.range != nil }, path)
                 XCTAssertFalse(drop.amount.adjustments.contains(.context("Fortune")), path)
