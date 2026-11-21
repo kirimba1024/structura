@@ -4,9 +4,9 @@
 MapRasterCache и MapHistoryCache хранят и инвалидируют тайлы; чистой сборкой MapRasterProduct владеет MapsCore.MapRasterAssembly.
 Предыдущая сборка учитывается в прежнем бюджете своего кэша и уступает место тайлам; отдельного бюджета удержания нет.
 Отказ подготовки Surface, включая колонку без Anvil-источника, идёт в MapIssue с проверкой поколения конфигурации/ревизии. История и callback отказа сохраняют владельца при A→B→A; отказ не записывает готовый тайл.
-Отказ чтения региона не кэшируется как отсутствующая колонка или готовый mapCatalog;
-после исправления источника тот же WorldStore допускает повтор. При ошибке NBT/распаковки discardFailedReceipt удаляет только receipt совпавшего digest; notGenerated и отмена сохраняют отдельные исходы ([0654](../../../docs/decisions/0654-retry-malformed-chunk-reads.md)). Отмена задачи каталога
-передаётся в файловый обход через runCancellable, поколения по-прежнему защищают публикацию.
+Отказ чтения не означает отсутствие колонки. NBT/распаковка удаляет receipt совпавшего digest ([0654](../../../docs/decisions/0654-retry-malformed-chunk-reads.md)); notGenerated и отмена отдельны.
+Surface ждёт смены terrain/entities; отказ каталога сохраняет bytes ([0655](../../../docs/decisions/0655-recover-surface-after-malformed-input.md)).
+Отмена каталога передаётся в файловый обход через runCancellable; поколения защищают публикацию.
 
 Исходники — [Modules/Engine/Streaming/Sources](Sources).
 Доступ package, зависимости заданы в Package.swift; внешний вход только Launcher.

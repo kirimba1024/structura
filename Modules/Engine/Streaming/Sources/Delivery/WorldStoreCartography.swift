@@ -196,8 +196,8 @@ extension WorldStore {
         }
     }
 
-    package func markCartographyUnavailable(at address: ColumnAddress, terrain: Data) {
-        guard let source = cartographySources[address], source.terrain.digest == terrain else { return }
+    package func markCartographyUnavailable(at address: ColumnAddress, terrain: Data, entities: Data? = nil) {
+        guard let source = cartographySources[address], source.terrain.digest == terrain, entities == nil || source.entities?.digest == entities else { return }
         cartographySources.markUnavailable(at: address, revision: source.revision)
     }
 

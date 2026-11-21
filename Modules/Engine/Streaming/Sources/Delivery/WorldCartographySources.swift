@@ -58,7 +58,8 @@ package struct WorldCartographySources {
         retain(
             Source(
                 terrain: terrain, entities: entities, entitiesLoaded: entitiesLoaded, revision: revision, entityValues: values,
-                unavailable: sameTerrain && previous?.unavailable == true, entityQuarantined: sameTerrain && sameEntities ? previous?.entityQuarantined : nil,
+                unavailable: sameTerrain && sameEntities && previous?.unavailable == true,
+                entityQuarantined: sameTerrain && sameEntities ? previous?.entityQuarantined : nil,
                 terrainFingerprint: sameTerrain ? previous?.terrainFingerprint : nil), at: address)
     }
 

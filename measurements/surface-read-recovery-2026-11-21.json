@@ -1,0 +1,177 @@
+{
+  "status": "accepted",
+  "baseline_commit": "cbdb9e06a2bd31204d0ac98be7aab0fda950f3c1",
+  "problem": "Surface retried the same malformed raw snapshot, duplicated Issues and retained the failed receipt. Entity-only repair kept cartography unavailable while terrain bytes remained unchanged.",
+  "fix": [
+    "Track only the failed decode phase in the existing operation. Forward the original thrown error through WorkPool and MapIssue.",
+    "Evict the matching terrain receipt for a decode WorldError; require matching entity bytes for entity decode failure. Keep the failed surface signature and unavailable backoff.",
+    "Clear unavailable when either terrain or entity digest changes. Reject a late unavailable mark carrying old entity bytes.",
+    "Keep valid raw bytes on catalog/material failure. Preserve cancellation and notGenerated semantics, configuration guards and all cache limits."
+  ],
+  "files_sha256": {
+    "Modules/Engine/Streaming/AGENTS.md": "0519729cf50b4cd7fec7def73f652d40cfd0b6e89b1b9a37fe5a3306c5afe52c",
+    "Modules/Engine/Streaming/Sources/Delivery/MapCachedSurface.swift": "cc946bf45e8d70a12043e45ac20bada40c30957006c66eed6192d775a40250af",
+    "Modules/Engine/Streaming/Sources/Delivery/WorldCartographySources.swift": "6851b806f1216a1056b6228ff337bdc9cf1728d26dbb60e18b183b646d450100",
+    "Modules/Engine/Streaming/Sources/Delivery/WorldStoreCartography.swift": "c6f1583aa5f31ac9ad581a24c1e05d007fcf105b1fb35c365cab6b7f1e13fe61",
+    "Modules/Engine/Streaming/Tests/MapIssueTests.swift": "e9dff20456b2f5916c448305ddb48169d22d367e9a25ed6778e7bc6d193628a9",
+    "docs/decisions/0655-recover-surface-after-malformed-input.md": "35a59a6a041117655979ba821d595b84661e9a1000936c870de8cdd23f03e511",
+    "docs/product/maps.md": "cfb6959938a7c022542e58f8d82e9dc039fc4cd0f3c3e5444c4e7307151556b6"
+  },
+  "shared_staged_file_sha256": {
+    "docs/decisions/README.md": "627ec4ecf257d70a6226c02cd965c99edb13eba565718485c02d2a2cac9e32a8",
+    "docs/plan.md": "dc2a3b325e5e688e53d120c7f5ec010d0cdd3a708d1e67dc476b42ddd98263e9"
+  },
+  "owned_production_diff_sha256": "facb1d37f99dc6aba9df7137941eb69ed34109c9128dc1ab065a47b372760a99",
+  "owned_test_diff_sha256": "b66ff76e65e2904f86f932f8fdb73781c09fc997815ae4b1ab65610b993cd424",
+  "verification": {
+    "runs": [
+      {
+        "command": "test --asan MapIssueTests WorldStoreInvalidationTests MapCachedTerrainTests MapIssueDeliveryTests",
+        "status": "failed",
+        "pid": 96685,
+        "started_utc": "20261121T021618.620658Z",
+        "seconds": 38.169,
+        "source_sha256": "ab710907954c74712017ec026062130440e8e7bec5cfab3b284a3516bbf5fb41",
+        "id": "20261121T021618.620658Z-8e8aa6",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 96695,
+            "seconds": 37.876,
+            "exit_code": 1,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 37,
+              "passedTests": 36,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 3,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[StreamingTests.MapIssueTests testCachedSurfaceEntityFailureRecoversAndCannotDisableNewerEntityBytes]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            },
+            "log": "build/dev/runs/20261121T021618.620658Z-8e8aa6/package-tests.log",
+            "log_sha256": "50ed1f9763b568bc22d8377f2998863f7bad6e05bce6bf9206341ee175c1f7f5",
+            "log_bytes": 22414
+          }
+        ]
+      },
+      {
+        "command": "test --asan MapIssueTests WorldStoreInvalidationTests MapCachedTerrainTests WorldCartographySourcesTests MapIssueDeliveryTests",
+        "status": "passed",
+        "pid": 97017,
+        "started_utc": "20261121T021739.779397Z",
+        "seconds": 77.736,
+        "source_sha256": "e7115e0e7022d8c73a175ff4c006509327df3c4aa9eea958d404fbb65323b529",
+        "id": "20261121T021739.779397Z-e7e5d3",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 97027,
+            "seconds": 11.48,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 40,
+              "passedTests": 40,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T021739.779397Z-e7e5d3/package-tests.log",
+            "log_sha256": "ee3a4506a4200e4948d63acff592339728b6b9a485496343432641f958a6b7d4",
+            "log_bytes": 21334
+          },
+          {
+            "name": "tests",
+            "pid": 97209,
+            "seconds": 65.915,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 3,
+              "passedTests": 3,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T021739.779397Z-e7e5d3/tests.log",
+            "log_sha256": "c27c36bd575e72bca6c38aca42f3520c8f62189f5a18431a4d88fd2b372df79a",
+            "log_bytes": 2316
+          }
+        ]
+      }
+    ],
+    "accepted_unique_debug_asan_methods": 43,
+    "accepted_unique_package_methods": 40,
+    "accepted_unique_app_methods": 3,
+    "skipped_methods": 0,
+    "first_failure": "36/37 passed; the new entity recovery test had three assertions: repaired same-terrain snapshot remained unavailable, no ready tile, no prepared tile.",
+    "change_after_failure": [
+      "Modules/Engine/Streaming/Sources/Delivery/WorldCartographySources.swift"
+    ],
+    "retry_reason": "Confirmed production failure in unavailable retention; rerun the affected set and include the three existing WorldCartographySourcesTests. The app tests had not run after the failed package step.",
+    "compiled_source_sha256": "e7115e0e7022d8c73a175ff4c006509327df3c4aa9eea958d404fbb65323b529",
+    "after_tests_source_changes": [
+      "Modules/Engine/Streaming/AGENTS.md"
+    ],
+    "compiled_sources_unchanged_after_tests": true,
+    "quick": "Repository pre-commit hook runs ./dev check --quick before accepting the commit."
+  },
+  "coverage": [
+    "Malformed terrain NBT: three Surface requests produce one Issue, one failed preparation, one source read and an evicted byte receipt. A new read after repair produces a ready tile in the same store.",
+    "Malformed entity container: three Surface requests produce one failure/Issue and an evicted receipt. Entity-only repair changes the entity digest, a stale unavailable mark is rejected and Surface recovers with unchanged terrain.",
+    "Material/catalog refusal preserves the exact valid raw receipt digest, emits the original cause and recovers after replacing materials.",
+    "Existing tests cover late configuration changes including A→B→A, stale refresh, cancellation, unknown coverage, byte budgets, teleport reuse, source/entity cache replacement and delivery of Issues to the application."
+  ],
+  "resources": {
+    "pre_test_free_bytes": 231014400000,
+    "pre_test_build_bytes": 12811378688,
+    "post_test_build_bytes": 12812173312,
+    "cache": [
+      "build/dev/derived/swift-debug-asan",
+      "build/dev/derived/debug-asan"
+    ],
+    "parallel_build_jobs": 2,
+    "new_cache_worker_download_or_source_copy": false,
+    "fixtures": "Small temporary region/entity files created by SaveWorldFixture and removed by tests.",
+    "windows": false,
+    "world_A_accessed": false,
+    "release": false,
+    "successful_xcresults_retained": false
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/chunk-read-recovery-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "shared_files_verified_after_removing_only_0655_changes": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "08c8861827a13c3f8f22340c1c193821a6de1e90812d19c024ee7ed215c8fcc5",
+      "docs/decisions/README.md": "842032cd0f0d9ef14f92a315d9ac1d1fd864dfdf8636bc04dc3aede84ad22102",
+      "docs/plan.md": "ce2af7848aa9eb9d29aeef33441fad00b34e9ecab0174586f97eed2af006f743",
+      "docs/product/editing.md": "91761d9935e0bc4a49c731a97c083624a0c1280a3b73dc76b245841afc28e197",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4dae9b4eaa026e36664db5cc1bb7c94873240c34f250259020aeada69d77f70f",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "e71b7b68debc6e82a284dc7574c25ab6e3fcd3bc5f464bffaa5a3374fa44d20e",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true,
+    "existing_untracked_file_count": 44
+  },
+  "limits": [
+    "The old historical counter of 4943 World reading failures retained no individual causes and remains unresolved.",
+    "Unavailable cartography may retain raw metadata within the existing bounded cache; eviction here removes the matching WorldStore receipt, not every immutable reference.",
+    "No visible UI, native focus/tooltips/dialogs, live input-to-present, memory-pressure, game-tick or CPU/GPU energy acceptance is claimed."
+  ]
+}

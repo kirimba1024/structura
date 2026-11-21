@@ -2,6 +2,7 @@ import Document
 import Foundation
 import MapsCore
 import Meshing
+import Synchronization
 import WorldFiles
 import WorldModel
 
@@ -81,6 +82,8 @@ package struct MapSurfaceSourceMetrics: Codable, Sendable {
         self.lastPreparationMilliseconds = lastPreparationMilliseconds
     }
 }
+
+private enum MapSurfaceDecodeFailure: Equatable, Sendable { case terrain, entities }
 
 extension MapOverview {
     package func offerCachedSource(_ request: MapSurfaceSource, onlyMissing: Bool = false) async {
@@ -203,13 +206,18 @@ extension MapOverview {
         let materials = materials
         let signature = request.signature
         let reportIssue = reportSurfaceIssue
+        let decodeFailure = Mutex<MapSurfaceDecodeFailure?>(nil)
         do {
             let result = try await compute.runCancellable { check in
                 let started = ProcessInfo.processInfo.systemUptime
+                var phase: MapSurfaceDecodeFailure? = .terrain
+                defer { if let phase { decodeFailure.withLock { $0 = phase } } }
                 var column = try request.volume?.column() ?? request.column ?? AnvilReader.decode(request.source, address: request.address)
                 let volume = request.volume ?? MapColumnVolume(column)
+                phase = .entities
                 let entities = try request.entityRecords ?? request.entities.map { try AnvilReader.entityRecords($0, address: request.address) }
                 if let entities { column = entities.applying(to: column) }
+                phase = nil
                 try check()
                 let decoded = ProcessInfo.processInfo.systemUptime
                 var colors: [BlockState: UInt32] = [:]
@@ -244,7 +252,14 @@ extension MapOverview {
                 await store.markCartographyUnavailable(at: request.address, terrain: signature.digest)
                 return
             }
-            surfaceSourceSignatures[request.address] = nil
+            if let phase = decodeFailure.withLock({ $0 }), error is WorldError {
+                let entities = phase == .entities ? signature.entities : nil
+                await store.discardFailedReceipt(terrain: signature.digest, entities: entities, at: request.address)
+                await store.markCartographyUnavailable(at: request.address, terrain: signature.digest, entities: entities)
+                guard !Task.isCancelled, surfaceRequestsAllowed, surfaceSourceSignatures[request.address] == signature else { return }
+            } else {
+                surfaceSourceSignatures[request.address] = nil
+            }
             surfaceSourceMetrics.failed += 1
             await reportIssue(MapIssue(error, at: request.address))
         }

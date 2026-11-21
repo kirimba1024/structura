@@ -136,7 +136,8 @@ import XCTest
         let refused = MaterialLibrary(textures: [], layers: [:], blockCatalog: .failure(WorldError.invalid("Cached terrain catalog refused")))
         let overview = MapOverview(store: store, materials: refused)
         await store.configureCartography(materials: refused, history: overview, view: DocumentView()) { received.issues.append($0) }
-        _ = try await store.source(address)
+        let sourceRead = try await store.source(address)
+        let originalSource = try XCTUnwrap(sourceRead)
         await store.prepareCartographySurface([address])
         await overview.waitUntilIdle()
         XCTAssertEqual(received.issues.count, 1)
@@ -146,6 +147,8 @@ import XCTest
         XCTAssertEqual(failed.failed, 1)
         let unknown = await overview.historyTiles[address]
         XCTAssertNil(unknown)
+        let retainedSource = await store.entries[address]?.source
+        XCTAssertEqual(retainedSource?.digest, originalSource.digest)
         await overview.stop()
         let ready = MaterialLibrary(textures: [], layers: [:])
         let retry = MapOverview(store: store, materials: ready)
@@ -247,6 +250,8 @@ import XCTest
     func testCachedSurfaceReportsTheOriginalReadFailure() async throws {
         let fixture = try SaveWorldFixture()
         defer { fixture.remove() }
+        let file = fixture.world.appendingPathComponent("region/r.0.0.mca")
+        let original = try Data(contentsOf: file)
         _ = try damage(fixture)
         let store = WorldStore(world: fixture.world)
         let received = MapIssueResults()
@@ -254,13 +259,70 @@ import XCTest
         let overview = MapOverview(store: store, materials: materials)
         await store.configureCartography(materials: materials, history: overview, view: DocumentView()) { received.issues.append($0) }
         _ = try await store.source(SaveWorldFixture.first)
-        await store.prepareCartographySurface([SaveWorldFixture.first])
-        await overview.waitUntilIdle()
+        for _ in 0..<3 {
+            await store.prepareCartographySurface([SaveWorldFixture.first])
+            await overview.waitUntilIdle()
+        }
         XCTAssertEqual(received.issues.count, 1)
         XCTAssertEqual(received.issues.first?.address, SaveWorldFixture.first)
         XCTAssertTrue(received.issues.first?.message.contains("NBT root must be a compound") == true)
         let statistics = await overview.cachedSurfaceStatistics()
         XCTAssertEqual(statistics.failed, 1)
+        let failed = await store.entries[SaveWorldFixture.first]
+        let reads = await store.statistics()
+        XCTAssertNil(failed)
+        XCTAssertEqual(reads.reads, 1)
+        try original.write(to: file)
+        _ = try await store.source(SaveWorldFixture.first)
+        await store.prepareCartographySurface([SaveWorldFixture.first])
+        await overview.waitUntilIdle()
+        let ready = await overview.historyTiles[SaveWorldFixture.first]
+        let recovered = await overview.cachedSurfaceStatistics()
+        XCTAssertNotNil(ready)
+        XCTAssertEqual(recovered.prepared, 1)
+        XCTAssertEqual(recovered.failed, 1)
+        XCTAssertEqual(received.issues.count, 1)
+        await overview.stop()
+    }
+
+    func testCachedSurfaceEntityFailureRecoversAndCannotDisableNewerEntityBytes() async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        let file = fixture.world.appendingPathComponent("entities/r.0.0.mca")
+        let original = try Data(contentsOf: file)
+        _ = try damage(fixture, folder: "entities")
+        let failedEntities = try XCTUnwrap(try AnvilReader(world: fixture.world).source(SaveWorldFixture.first, folder: "entities"))
+        let store = WorldStore(world: fixture.world)
+        let received = MapIssueResults()
+        let materials = MaterialLibrary(textures: [], layers: [:])
+        let overview = MapOverview(store: store, materials: materials)
+        await store.configureCartography(materials: materials, history: overview, view: DocumentView()) { received.issues.append($0) }
+        _ = try await store.inputs(SaveWorldFixture.first)
+        for _ in 0..<3 {
+            await store.prepareCartographySurface([SaveWorldFixture.first])
+            await overview.waitUntilIdle()
+        }
+        let failed = await store.entries[SaveWorldFixture.first]
+        let refused = await overview.cachedSurfaceStatistics()
+        XCTAssertNil(failed)
+        XCTAssertEqual(refused.failed, 1)
+        XCTAssertEqual(received.issues.count, 1)
+        XCTAssertTrue(received.issues.first?.message.contains("NBT root must be a compound") == true)
+        try original.write(to: file)
+        let repaired = try await store.inputs(SaveWorldFixture.first)
+        let current = try XCTUnwrap(repaired)
+        XCTAssertNotEqual(current.entities?.digest, failedEntities.digest)
+        await store.markCartographyUnavailable(at: SaveWorldFixture.first, terrain: current.source.digest, entities: failedEntities.digest)
+        let known = await store.knownCartographySources([SaveWorldFixture.first])
+        XCTAssertEqual(known, 1)
+        await store.prepareCartographySurface([SaveWorldFixture.first])
+        await overview.waitUntilIdle()
+        let ready = await overview.historyTiles[SaveWorldFixture.first]
+        let statistics = await overview.cachedSurfaceStatistics()
+        XCTAssertNotNil(ready)
+        XCTAssertEqual(statistics.prepared, 1)
+        XCTAssertEqual(statistics.failed, 1)
+        XCTAssertEqual(received.issues.count, 1)
         await overview.stop()
     }
 
@@ -329,8 +391,8 @@ import XCTest
         await overview.stop()
     }
 
-    private func damage(_ fixture: SaveWorldFixture) throws -> Data {
-        let file = fixture.world.appendingPathComponent("region/r.0.0.mca")
+    private func damage(_ fixture: SaveWorldFixture, folder: String = "region") throws -> Data {
+        let file = fixture.world.appendingPathComponent(folder + "/r.0.0.mca")
         var data = try Data(contentsOf: file)
         let offset = (Int(data[0]) << 16 | Int(data[1]) << 8 | Int(data[2])) * 4096
         data[offset + 4] = 3
