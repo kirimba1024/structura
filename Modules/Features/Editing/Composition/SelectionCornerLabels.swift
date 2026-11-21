@@ -63,7 +63,7 @@ import WorldModel
             }
             return
         }
-        let placed = editing.preview?.placement
+        let placed = editing.presentedPreview?.proposal.placement
         let points: [BlockPosition]
         if let placed {
             points = placed.selection.volume == 1 ? [placed.selection.lower] : [placed.selection.lower, placed.selection.upper]

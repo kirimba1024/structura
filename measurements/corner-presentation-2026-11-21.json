@@ -1,0 +1,147 @@
+{
+  "status": "accepted for A/B callouts following the published block placement",
+  "baseline_commit": "6f389d67a25b9338e28547117a5e78bf6a27b1cd",
+  "problem": "SelectionCornerLabels used the next logical preview while MetalViewport gizmo placement used presentedPreview. Delayed exact/repeated placement could move the native corner callouts ahead of the published pose.",
+  "fix": "Read PlacementPlan from presentedPreview.proposal, reusing the existing points-based layout key and original-corner fallback.",
+  "files_sha256": {
+    "Modules/Features/Editing/Composition/SelectionCornerLabels.swift": "9020ab081ad4a568948c5d25ee3dabbc012bd1da9db53b9cb36a2481d7d26ec3",
+    "Modules/Shell/AGENTS.md": "d7c7beb59a14011544040598f4d93a34018e36aadcb306b14966753400c83d42",
+    "Modules/Shell/Tests/CornerPresentationTests.swift": "51a789c0c60471144c9b485a10dc5ecbb623583ff0c2d21b072731129c9895ac",
+    "docs/decisions/0651-corner-labels-follow-the-published-placement.md": "d4c47d5cca4f5a7d63d33d9f7de59892c284a54cbbbe84226c920e47714f9e7f"
+  },
+  "shared_staged_file_sha256": {
+    "docs/ui/editing.md": "2e7569799c1488b488ef7ef6a449a6084aee6c931009030118b3cfaf6341bb1b",
+    "docs/plan.md": "7b624ff7ebecaac35b7253a9e55c9989c172d700d0e0508bc8f7ebc04fa4c6db",
+    "docs/decisions/README.md": "31100393e886acbc46b7cc0aa7bcd8bb14032915fd2ca7e32b6f17e8001fa44e"
+  },
+  "owned_production_diff_sha256": "8b39d17414474a3c8719a3953718388308d2f1885975a78427e1ac173c95ad40",
+  "verification": {
+    "initial_command": "./dev test --asan CornerPresentationTests EntityGroupPresentationTests SelectionBoundsHandleTests TransformPreviewTests PlacementBodyTests SelectionSceneControlsTests/testCornerReadoutsAvoidTheirBlockAndOtherControls SelectionSceneControlsTests/testCornerReadoutFieldsFitTheirWholeNumbers",
+    "retry_command": "./dev test --asan CornerPresentationTests",
+    "runs": [
+      {
+        "status": "failed",
+        "pid": 87269,
+        "seconds": 41.465,
+        "source_sha256": "7290babeb8f51b88453b4d1203063bdffadb0477b8346f3753f26b3fd546d873",
+        "sources_unchanged": true,
+        "id": "20261120T235433.151885Z-02f1b2",
+        "reason": "28/29 passed. The new test expected a geometric center instead of the existing block-grid pivot for mixed-parity dimensions; corner coordinates/layout assertions passed.",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 87279,
+            "seconds": 41.128,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 29,
+              "passedTests": 28,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"Optional(SIMD3<Double>(3.5, 1.5, 2.5))\") is not equal to (\"Optional(SIMD3<Double>(3.5, 2.0, 2.5))\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "CornerPresentationTests/testCornersAndGizmoKeepThePublishedPlacementDuringFirstRepeatedAndCancelledUploads()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/CornerPresentationTests/testCornersAndGizmoKeepThePublishedPlacementDuringFirstRepeatedAndCancelledUploads",
+                  "testName": "testCornersAndGizmoKeepThePublishedPlacementDuringFirstRepeatedAndCancelledUploads()"
+                }
+              ]
+            },
+            "log": "build/dev/runs/20261120T235433.151885Z-02f1b2/tests.log"
+          }
+        ]
+      },
+      {
+        "status": "passed",
+        "pid": 87347,
+        "seconds": 10.143,
+        "source_sha256": "1cf4641651d7db12893e3907dc604514e51bd3591b74c2aedc39f9c87cd4c5a5",
+        "sources_unchanged": true,
+        "id": "20261120T235645.570459Z-092f22",
+        "reason": "Only the corrected native-corner scenario rerun. First/repeated/cancelled publication states passed; production and other tests unchanged.",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 87357,
+            "seconds": 9.805,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261120T235645.570459Z-092f22/tests.log"
+          }
+        ]
+      }
+    ],
+    "accepted_unique_tests": 29,
+    "skipped_tests": 0,
+    "production_unchanged_between_runs": true,
+    "only_source_change_between_runs": [
+      "Modules/Shell/Tests/CornerPresentationTests.swift"
+    ],
+    "after_tests_source_changes": [
+      "Modules/Shell/AGENTS.md"
+    ],
+    "quick": "Repository pre-commit hook runs ./dev check --quick before accepting the commit."
+  },
+  "coverage": {
+    "new_test_methods": 1,
+    "native_layout_states": 8,
+    "scenario": "A repeated block placement without the reusable fast body, with first upload, replacement upload, and third cancelled upload held at the publication boundary.",
+    "assertions": [
+      "A/B coordinate text read from actual native callouts",
+      "unchanged callout rectangles during all three waits",
+      "gizmo center at the displayed selection block-grid pivot",
+      "resource identity changes only after publication",
+      "original A/B restored before and after a cancelled late upload",
+      "document revision 0, empty history and original temporary source bytes retained"
+    ],
+    "related": "Existing group-presentation tests include offscreen Metal frames; resize, bounds, callout geometry and placement/transform regressions also pass.",
+    "scope": "The new test controls publication with PreparedPreview resources without GPU data. It checks native readouts and geometry, not physical tooltip display, focus, pointer input or whole-frame pixel stability."
+  },
+  "resources": {
+    "post_test_build_bytes": 12878913536,
+    "cache": "build/dev/derived/debug-asan",
+    "new_cache_worker_download_or_source_copy": false,
+    "fixture": "One generated 32x8x8 structure; directory removed after the test."
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/shaped-transform-source-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "shared_files_verified_after_removing_only_0651_changes": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "85a830c846fb3a92f391bb97b8390bed63f6d7b0d39d6334b9cf4b2181a213a3",
+      "docs/decisions/README.md": "99f67e5d917670c3850389299a181e8811015cab91b35172fa8468d2e0860c72",
+      "docs/plan.md": "8f9611a719c2425b8310c84582db0d45d11bbb93b51cbe555bacb2a2214a5da3",
+      "docs/product/editing.md": "a00206369bac839a02b289d03aadb203c631e62b5b0d76f571f41ba69fc1e892",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4dae9b4eaa026e36664db5cc1bb7c94873240c34f250259020aeada69d77f70f",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "b16c6c8497c5914f83435fc65fd1fb94019c9573623b8033d5e9b897d7a0684a",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true
+  },
+  "remaining": [
+    "Other Select presentation paths and the wider VISUAL14 scope remain open.",
+    "Live focus, native tooltip appearance and hardware input-to-present were not tested.",
+    "No visible window, system pointer movement, download or write to a user source/world."
+  ]
+}
