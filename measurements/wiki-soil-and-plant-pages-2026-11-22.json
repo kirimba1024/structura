@@ -522,5 +522,163 @@
       "Obtaining gives supported routes, not a complete biome or loot atlas.",
       "Other families, broader loot calculations and external reference pictures remain open."
     ]
+  },
+  "coral_family_followup": {
+    "date": "2026-11-22",
+    "result": "40 coral resources, 70 typed pages and 245 exact Related entries; living/dead, block/upright/floor/wall forms stay distinct.",
+    "source": {
+      "base_commit": "d2c7168d7ba8c1c88d4b0458ef6d55a7e6d31f86",
+      "baseline_working_source_sha256": "c194e0144f44808309e9955980a1f8e0d16d5974a9c58dd850e3190106108d50",
+      "tested_working_source_sha256": "6292c172fcd644d8878b2ac1f822605d2a58f853224279ad8ca2bfc0657536f8",
+      "owned_file_sha256": {
+        "Modules/Engine/Assets/Sources/Wiki/articles/004-reference.json": "775c3c53f2c2fbf68b7a6fbcb0a04328d9076a66c2c5af1409a6e2ca5f855893",
+        "Modules/Engine/Assets/Sources/Wiki/catalog.json": "33f1a9fc05bb2bd8be2c6b14344476d5a9492c581bff47088e91c2b9185263d8"
+      },
+      "foreign_files_byte_identical": 58
+    },
+    "content": [
+      "All five living types have their actual color; dead forms remain gray and do not revive in water.",
+      "Solid living blocks require neighboring water; small living forms can be waterlogged or next to water.",
+      "A correct pickaxe without Silk Touch drops a dead coral block from a living block; Silk Touch retains the living block.",
+      "Living small corals/fans accept a Silk Touch tool; dead small forms require a correctly harvesting pickaxe plus Silk Touch.",
+      "Wall fans are placed/recovered as the matching fan item; missing direct wall-fan table paths are resolved through registry aliases, never treated as empty."
+    ],
+    "evidence": {
+      "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "native_registry": {
+        "command": "python3 tools/minecraft/wiki-facts.py",
+        "java_home": "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home",
+        "run": "20261121T215709.339027Z-2c5cc1",
+        "runner_pid": 98456,
+        "seconds": 3.679,
+        "steps": [
+          {
+            "name": "compile-wiki-facts",
+            "pid": 98459,
+            "seconds": 0.727,
+            "status": "passed"
+          },
+          {
+            "name": "read-wiki-facts",
+            "pid": 98464,
+            "seconds": 2.454,
+            "status": "passed"
+          },
+          {
+            "name": "verify-wiki-facts",
+            "pid": 98467,
+            "seconds": 0.035,
+            "status": "passed"
+          }
+        ],
+        "source_sha256": "c194e0144f44808309e9955980a1f8e0d16d5974a9c58dd850e3190106108d50",
+        "source_unchanged": true,
+        "output": {
+          "blocks.json": {
+            "bytes": 161298,
+            "sha256": "1c4f98e308d6c90ba93beae766b5c2217368fc65946d2102dc7e3eba96f4187e"
+          },
+          "effects.json": {
+            "bytes": 2094,
+            "sha256": "0a99c253b4da270a46152bd039b4b738a7b07ed9ac8b75e29ba4678be498c677"
+          },
+          "entities.json": {
+            "bytes": 4655,
+            "sha256": "39492555cc5f8c246d8e1845dd5b32d171fbbf114632af1ae6fa5e39cfa37d3c"
+          },
+          "items.json": {
+            "bytes": 143805,
+            "sha256": "4edcee58fcaafc3deaa68623049f7dd03d392e6744fa643c0e0afdff35edf657"
+          }
+        },
+        "output_bytes": 311852,
+        "temporary_classes_removed": true,
+        "jvm_heap_mib": 384,
+        "javac_heap_mib": 256,
+        "active_processors": 2,
+        "world_opened": false
+      },
+      "checked_registry_rows": 40,
+      "required_tool_rows": 25,
+      "wall_aliases": {
+        "minecraft:brain_coral_wall_fan": "minecraft:blocks/brain_coral_fan",
+        "minecraft:bubble_coral_wall_fan": "minecraft:blocks/bubble_coral_fan",
+        "minecraft:dead_brain_coral_wall_fan": "minecraft:blocks/dead_brain_coral_fan",
+        "minecraft:dead_bubble_coral_wall_fan": "minecraft:blocks/dead_bubble_coral_fan",
+        "minecraft:dead_fire_coral_wall_fan": "minecraft:blocks/dead_fire_coral_fan",
+        "minecraft:dead_horn_coral_wall_fan": "minecraft:blocks/dead_horn_coral_fan",
+        "minecraft:dead_tube_coral_wall_fan": "minecraft:blocks/dead_tube_coral_fan",
+        "minecraft:fire_coral_wall_fan": "minecraft:blocks/fire_coral_fan",
+        "minecraft:horn_coral_wall_fan": "minecraft:blocks/horn_coral_fan",
+        "minecraft:tube_coral_wall_fan": "minecraft:blocks/tube_coral_fan"
+      },
+      "native_loot_table_sha256": {
+        "minecraft:blocks/brain_coral": "bbd58e612720a52fe6288e0e80e4a441e2c321adc967fc6d734865e404eaa14d",
+        "minecraft:blocks/brain_coral_block": "fd41c1a5149b8b6b1b0957b0ea6b44de93c24c44734af3cb4007142faa2ab009",
+        "minecraft:blocks/brain_coral_fan": "e3f0752ed37e94c20463cb38c1cc02d922b8e34548078aa291dbb98c17cea096",
+        "minecraft:blocks/bubble_coral": "2a00aa90e179711dd6e071397d4a4c2b09942f17f5910174bad8df04128b52b0",
+        "minecraft:blocks/bubble_coral_block": "febb017de7226590633f484bd162865657eedabbd038dabc6a1947b1e7784ac0",
+        "minecraft:blocks/bubble_coral_fan": "8586e234f44b01223f355963e9202db1aba673fb8138cca5103a659d90fd29bb",
+        "minecraft:blocks/dead_brain_coral": "aab70a8e331d1111265940b983565ef0a03ac39c9b60c85233c025f5eb1467ab",
+        "minecraft:blocks/dead_brain_coral_block": "8f48ba656de98d5e340bfa284cbf5db3462427f7ff2b0693c3b861d1bb0376cc",
+        "minecraft:blocks/dead_brain_coral_fan": "10cbc97c31ff91a60686890f805f324d805c1093b724662fdae378d9cd3e09d1",
+        "minecraft:blocks/dead_bubble_coral": "d5f8997008db1d02f7e82264a50a6b2238de595cd49eedc10f9afa982d17d9a4",
+        "minecraft:blocks/dead_bubble_coral_block": "1de79d248da151e44adfcc290535b2831cfe3907f74811383327079487a0a160",
+        "minecraft:blocks/dead_bubble_coral_fan": "2b25092c15ef9d79f5235461560e6329ebad54b966147c8255b6d3393f840b50",
+        "minecraft:blocks/dead_fire_coral": "5f6e640026a522c450f7a90b480d7b1c9c81856328e967e14479fb86dab7e72b",
+        "minecraft:blocks/dead_fire_coral_block": "fc36dc9243f8545aa82dbb713da54fe204372cbe8b15601cd4a4bd7a1d7c5401",
+        "minecraft:blocks/dead_fire_coral_fan": "29932e3592e784df2ffe87e89bd146d09f49c086b169f5ffd446cf01ee189d86",
+        "minecraft:blocks/dead_horn_coral": "c578119adbd3cddb50af60fb266f702f2b7140a4abe0731050ac712c4073a005",
+        "minecraft:blocks/dead_horn_coral_block": "3646ffa0e8a0475d4ec3fc3518abfef2a9eef01dbf34676fa06aaa9e1b494a32",
+        "minecraft:blocks/dead_horn_coral_fan": "d7a1ee0f26a3ee6f2cd13cb4d926549712ad17e82698447af67731b4593f4ee4",
+        "minecraft:blocks/dead_tube_coral": "ce1cb9ac97ffde1a11506d11f86017a1f4e2bb575f9e8858117c86fb2efe0c8d",
+        "minecraft:blocks/dead_tube_coral_block": "e9a56865da2297697242677f176f8c1d3a8484dd62935d7e88667e25fcb4de1e",
+        "minecraft:blocks/dead_tube_coral_fan": "710ba1d1445574684152ce61b8fb50b1dcba30331bcc90c35c5e578aff2689c9",
+        "minecraft:blocks/fire_coral": "2306020a133df1c71c4c510119a0d9cfacb0bd503bd447c0f46b430d13cc9841",
+        "minecraft:blocks/fire_coral_block": "1fef14091932389f2c38d4c3651453a84c5c5f9e4bf70bdd38453ca1e63eeb15",
+        "minecraft:blocks/fire_coral_fan": "7ec2e9403cf6e6a00adad28305f997d6ff94fab91bcf23a33e30688b2e238da8",
+        "minecraft:blocks/horn_coral": "a58973cc6d59f58f1f5be7aa1681eead40a921d0d0a0892bfef1d6fa2b127fea",
+        "minecraft:blocks/horn_coral_block": "6c0cdfff3ef616d49009a19273aaf50e3a14c60cf442639413808558e5e7a0ae",
+        "minecraft:blocks/horn_coral_fan": "a8c970f8cfeb76f7c98cab5acf0716e26ee4cb4e6651afb391814f894eba0756",
+        "minecraft:blocks/tube_coral": "212ebfa6a919369731dafaf8363e106f15840c4ab09827ecd0d3643d9e412b71",
+        "minecraft:blocks/tube_coral_block": "dbe2ed02e23fdb0c012b50a966f82303be27246d216c9ada4c262ba743d88455",
+        "minecraft:blocks/tube_coral_fan": "c6174071972c6c495f030107dc501d68705b296ddd819418d06db1ef74422640"
+      },
+      "pickaxe_tag_sha256": "e31b952f7df00a46e2e442e601b1139e87085314364e9137381c71e66f55700f",
+      "primary_source": "https://www.minecraft.net/en-us/article/taking-inventory--coral",
+      "new_gameplay_world_run": false,
+      "downloads": false
+    },
+    "verification": {
+      "command": "./dev test WikiLibraryTests/testPreparedScopeVariantsAndReviewStatesStayExplicit WikiLibraryTests/testEveryPreparedRecipeAndTagAlternativeMatchesTheInstalledClient --configuration Debug",
+      "run": "20261121T220439.818029Z-bed035",
+      "runner_pid": 98575,
+      "process_pid": 98583,
+      "seconds": 12.193,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "sources_unchanged_during_and_after_run": true,
+      "coverage": "Whole bundled set: 598 articles, 2562 typed pages, 1290 recipes and checked ingredient tags. Drafted state preserved.",
+      "existing_scope_recipes_preview_and_details_preserved": true,
+      "unrelated_articles_byte_identical": true,
+      "source_code_changed": false,
+      "new_tests": 0,
+      "visible_windows": 0,
+      "repository_check": "Required existing pre-commit ./dev check --quick; no duplicate run."
+    },
+    "cost": {
+      "package_byte_increase": 54526,
+      "preflight_free_bytes": 201113600000,
+      "preflight_build_kib": 12691008,
+      "maximum_build_jobs": 2,
+      "new_infrastructure": false,
+      "cache_limit_changed": false
+    },
+    "limits": [
+      "Targeted WIKI14-01/02 data work, not independent editorial/visual acceptance.",
+      "Fresh native capture reads registry defaults, tool flags and table aliases; it does not simulate coral survival or harvest in a world.",
+      "Other resource families, loot calculations and external reference pictures remain open."
+    ]
   }
 }
