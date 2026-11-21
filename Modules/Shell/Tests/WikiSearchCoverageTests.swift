@@ -137,14 +137,13 @@ import XCTest
     }
 
     private func settle(_ host: NSView, browser: ResourceBrowserSession) async {
-        for _ in 0..<150 {
-            host.layoutSubtreeIfNeeded()
-            try? await Task.sleep(for: .milliseconds(20))
-            guard browser.isCurrent, let content = browser.content else { continue }
-            let hint = content.entries.first.map { $0.name + "\n" + $0.id } ?? "Search resources\n"
-            if targets(host).contains(where: { !$0.visibleRect.isEmpty && $0.accessibilityHelp()?.hasPrefix(hint) == true }) { return }
-        }
-        XCTFail("The current resource query and its visible controls did not finish")
+        await waitForLayout(
+            host,
+            when: {
+                guard browser.isCurrent, let content = browser.content else { return false }
+                let hint = content.entries.first.map { $0.name + "\n" + $0.id } ?? "Search resources\n"
+                return self.targets(host).contains { !$0.visibleRect.isEmpty && $0.accessibilityHelp()?.hasPrefix(hint) == true }
+            })
     }
 
     private func targets(_ view: NSView) -> [HoverHintTarget] {

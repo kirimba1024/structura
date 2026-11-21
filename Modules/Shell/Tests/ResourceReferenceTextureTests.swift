@@ -19,10 +19,7 @@ import XCTest
         var failures = 0
         let host = NSHostingView(rootView: ResourceTexturesPanel(materials: nil, failed: { _ in failures += 1 }))
         host.frame = CGRect(x: 0, y: 0, width: 416, height: 120)
-        for _ in 0..<8 {
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        await waitForLayout(host)
         XCTAssertEqual(failures, 0)
         XCTAssertGreaterThan(host.fittingSize.height, 0)
     }
@@ -264,10 +261,10 @@ import XCTest
         let pig = try XCTUnwrap(materials.guide?.entry("minecraft:pig"))
         let skeleton = try XCTUnwrap(materials.guide?.entry("minecraft:skeleton"))
         let host = makeHost(ResourceTexturesPanel(reference: pig, materials: materials, export: { _ in }))
-        try await waitForTexture("entity/pig/pig.png", in: host)
+        await waitForTexture("entity/pig/pig.png", in: host)
         try snapshot(host, name: "reference-pig-original")
         host.rootView = galleryRoot(ResourceTexturesPanel(reference: skeleton, materials: materials, export: { _ in }))
-        try await waitForTexture("entity/skeleton/skeleton.png", in: host)
+        await waitForTexture("entity/skeleton/skeleton.png", in: host)
         XCTAssertFalse(targets(host).contains { $0.accessibilityHelp()?.contains("entity/pig/pig.png") == true })
         let save = try XCTUnwrap(targets(host).first { $0.accessibilityHelp()?.hasPrefix("Save original PNG\n") == true })
         let rect = save.convert(save.bounds, to: host)
@@ -325,13 +322,8 @@ import XCTest
         (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(targets)
     }
 
-    private func waitForTexture(_ suffix: String, in host: NSView) async throws {
-        for _ in 0..<250 {
-            host.layoutSubtreeIfNeeded()
-            if targets(host).contains(where: { $0.accessibilityHelp()?.hasSuffix(suffix) == true }) { return }
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        XCTFail("Original texture did not finish loading: " + suffix)
+    private func waitForTexture(_ suffix: String, in host: NSView) async {
+        await waitForLayout(host, when: { self.targets(host).contains { $0.accessibilityHelp()?.hasSuffix(suffix) == true } })
     }
 
     private func snapshot(_ view: NSView, name: String) throws {

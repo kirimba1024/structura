@@ -33,8 +33,7 @@ import XCTest
         for (id, root, count) in cases {
             let recipe = try XCTUnwrap(ResourceRecipes.recipe(root, id: id))
             let view = host(recipe)
-            await Task.yield()
-            view.layoutSubtreeIfNeeded()
+            await waitForLayout(view)
             view.frame.size = view.fittingSize
             heights[id] = view.fittingSize.height
             let ingredients = hints(view).filter { $0.accessibilityHelp()?.hasPrefix("Ingredient · ") == true }
@@ -95,11 +94,14 @@ import XCTest
                 rootView: WikiRecipeView(recipe: recipe, library: library, materials: materials, openResource: { _ in })
                     .frame(width: 288).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper).hoverHints())
             wiki.frame.size = wiki.fittingSize
-            for _ in 0..<30 {
-                legacy.layoutSubtreeIfNeeded()
-                wiki.layoutSubtreeIfNeeded()
-                try await Task.sleep(for: .milliseconds(20))
-                if WorkPool.inventory.outstanding == 0 { break }
+            for view in [legacy as NSView, wiki as NSView] {
+                await waitForLayout(
+                    view,
+                    when: {
+                        let hints = self.hints(view)
+                        return WorkPool.inventory.outstanding == 0 && !hints.isEmpty
+                            && !hints.contains { $0.accessibilityHelp()?.contains("Type symbol.") == true }
+                    })
             }
             legacy.frame.size = legacy.fittingSize
             wiki.frame.size = wiki.fittingSize

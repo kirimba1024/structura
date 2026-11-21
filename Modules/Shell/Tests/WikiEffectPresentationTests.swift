@@ -77,18 +77,20 @@ import XCTest
         session.wiki.open(.resource(entry, kind: "effect"))
         session.wiki.open(.resource(entry, kind: "entity"))
         let view = host(WikiWorkspace(session: session, editing: editing, height: 500))
-        for _ in 0..<100 {
-            view.layoutSubtreeIfNeeded()
-            if targets(view).contains(where: { $0.accessibilityHelp()?.contains("3D model\n") == true }) { break }
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        await waitForLayout(
+            view,
+            when: {
+                session.wiki.article?.resource?.kind == .entity && !session.wiki.loading
+                    && self.targets(view).contains { $0.accessibilityHelp()?.contains("3D model\n") == true }
+            })
         XCTAssertTrue(targets(view).contains { $0.accessibilityHelp()?.contains("3D model\n") == true })
         XCTAssertTrue(session.wiki.goBack())
-        for _ in 0..<100 {
-            view.layoutSubtreeIfNeeded()
-            if session.wiki.article?.resource?.kind == .effect, !session.wiki.loading { break }
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        await waitForLayout(
+            view,
+            when: {
+                session.wiki.article?.resource?.kind == .effect && !session.wiki.loading
+                    && !self.targets(view).contains { $0.accessibilityHelp()?.contains("3D model\n") == true }
+            })
         XCTAssertEqual(session.wiki.entryKind, "effect")
         XCTAssertEqual(session.wiki.entryID, entry.id)
         XCTAssertEqual(session.wiki.article?.resource?.kind, .effect)

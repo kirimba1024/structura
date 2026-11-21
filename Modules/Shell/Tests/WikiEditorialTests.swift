@@ -143,11 +143,7 @@ import XCTest
         session.openWiki("minecraft:oak_planks")
         let view = host(WikiWorkspace(session: session, editing: editing, height: 450))
         defer { view.rootView = AnyView(EmptyView()) }
-        for _ in 0..<100 {
-            view.layoutSubtreeIfNeeded()
-            if wiki.article != nil, !wiki.loading { break }
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        await waitForLayout(view, when: { wiki.article?.article.identity.articleID == "minecraft:topic/planks" && !wiki.loading })
         XCTAssertEqual(wiki.article?.article.identity.articleID, "minecraft:topic/planks")
         let firstBrowser = try XCTUnwrap(wiki.index)
         firstBrowser.search = "Oak"
@@ -155,11 +151,7 @@ import XCTest
         XCTAssertTrue(wiki.index === firstBrowser)
         XCTAssertEqual(wiki.index?.search, "Oak")
         editing.exportMaterials = replacement
-        for _ in 0..<100 {
-            view.layoutSubtreeIfNeeded()
-            if wiki.index?.materials?.identity == replacement.identity, !wiki.loading { break }
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        await waitForLayout(view, when: { wiki.index?.materials?.identity == replacement.identity && !wiki.loading && wiki.article == nil })
         XCTAssertTrue(wiki.article == nil, "Changing clients must discard the previous prepared article")
         XCTAssertNil(wiki.library)
         let browser = try XCTUnwrap(wiki.index)
@@ -223,22 +215,26 @@ import XCTest
             window.close()
         }
         XCTAssertFalse(window.isVisible)
-        try await settleReader(view, wiki: session.wiki)
+        await settleReader(view, wiki: session.wiki)
         view.layoutSubtreeIfNeeded()
         let scroll = try XCTUnwrap(scrolls(view).first)
         scroll.contentView.scroll(to: CGPoint(x: 0, y: 180))
         scroll.reflectScrolledClipView(scroll.contentView)
-        try await Task.sleep(for: .milliseconds(80))
-        view.layoutSubtreeIfNeeded()
+        let requested = scroll.contentView.bounds.minY
+        await waitForLayout(view, when: { abs(session.wiki.scrollOffset - requested) < 1 })
         let saved = session.wiki.scrollOffset
         XCTAssertGreaterThan(saved, 100, "clip=\(scroll.contentView.bounds), document=\(scroll.documentView?.bounds ?? .zero)")
         session.wiki.open(.init(resourceID: "minecraft:stone", kind: .block))
         await session.wiki.load(materials: materials)
         await waitForLayout(view)
         XCTAssertTrue(session.wiki.goBack())
-        try await settleReader(view, wiki: session.wiki, preview: false)
-        try await Task.sleep(for: .milliseconds(80))
-        view.layoutSubtreeIfNeeded()
+        await settleReader(view, wiki: session.wiki, preview: false)
+        await waitForLayout(
+            view,
+            when: {
+                guard let scroll = self.scrolls(view).first else { return false }
+                return abs(session.wiki.scrollOffset - saved) < 1 && abs(scroll.contentView.bounds.minY - saved) < 1
+            })
         XCTAssertEqual(session.wiki.scrollOffset, saved, accuracy: 2)
         XCTAssertEqual(try XCTUnwrap(scrolls(view).first).contentView.bounds.minY, saved, accuracy: 2)
         XCTAssertFalse(window.isVisible)
@@ -260,22 +256,16 @@ import XCTest
                 )
                 .padding(8).frame(width: 304))
             view.frame.size = view.fittingSize
-            var ready = false
-            for _ in 0..<100 {
-                view.layoutSubtreeIfNeeded()
-                await Task.yield()
-                if WorkPool.inventory.outstanding == 0,
-                    !hints(view).contains(where: {
-                        let hint = $0.accessibilityHelp() ?? ""
-                        return hint.contains("Preparing the local 3D model") || hint.contains("Type symbol.")
-                    })
-                {
-                    ready = true
-                    break
-                }
-                try await Task.sleep(for: .milliseconds(20))
-            }
-            XCTAssertTrue(ready, "Native artwork did not replace its loading symbol: " + id)
+            await waitForLayout(
+                view,
+                when: {
+                    let hints = self.hints(view)
+                    return WorkPool.inventory.outstanding == 0 && !hints.isEmpty
+                        && !hints.contains(where: {
+                            let hint = $0.accessibilityHelp() ?? ""
+                            return hint.contains("Preparing the local 3D model") || hint.contains("Type symbol.")
+                        })
+                })
             view.frame.size = view.fittingSize
             view.layoutSubtreeIfNeeded()
             for child in hints(view) {
@@ -304,22 +294,15 @@ import XCTest
     }
     private func hints(_ view: NSView) -> [HoverHintTarget] { (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints) }
     private func scrolls(_ view: NSView) -> [NSScrollView] { (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrolls) }
-    private func settleReader(_ view: NSView, wiki: WikiSession, preview: Bool = true) async throws {
-        for _ in 0..<200 {
-            view.layoutSubtreeIfNeeded()
-            if !wiki.loading, wiki.article != nil, let scroll = scrolls(view).first,
-                scroll.contentView.bounds.height > 100,
-                preview
-                    ? hints(view).contains(where: { $0.accessibilityHelp()?.hasPrefix("3D model\n") == true })
+    private func settleReader(_ view: NSView, wiki: WikiSession, preview: Bool = true) async {
+        await waitForLayout(
+            view,
+            when: {
+                guard !wiki.loading, wiki.article != nil, let scroll = self.scrolls(view).first, scroll.contentView.bounds.height > 100 else { return false }
+                return preview
+                    ? self.hints(view).contains { $0.accessibilityHelp()?.hasPrefix("3D model\n") == true }
                     : abs(scroll.contentView.bounds.minY - wiki.scrollOffset) < 1
-            {
-                return
-            }
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        XCTFail(
-            "Wiki reader not ready: title=\(wiki.selectedTitle ?? "none"), article=\(wiki.article?.name ?? "none"), profile=\(wiki.library?.index.clientVersion ?? "none"), loading=\(wiki.loading), error=\(wiki.failure), scroll=\(scrolls(view).map { "\($0.contentView.bounds) / \($0.documentView?.bounds ?? .zero)" })"
-        )
+            })
     }
     private func capture(_ view: NSView, scale: Int) throws -> Data {
         let image = try XCTUnwrap(

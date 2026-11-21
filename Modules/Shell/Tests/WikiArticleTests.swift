@@ -194,12 +194,15 @@ import XCTest
         session.openWiki("minecraft:stone")
         let host = NSHostingView(rootView: WikiWorkspace(session: session, editing: editing, height: 650).buttonStyle(PixelButtonStyle()).hoverHints())
         host.frame = NSRect(x: 0, y: 0, width: 320, height: 650)
-        host.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(180))
-        host.layoutSubtreeIfNeeded()
         func hints(_ view: NSView) -> [HoverHintTarget] {
             (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
         }
+        await waitForLayout(
+            host,
+            when: {
+                !session.wiki.loading && session.wiki.article?.resource?.resourceID == "minecraft:stone"
+                    && hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Open current wiki article on the web\n") == true }
+            })
         let targets = hints(host)
         let text = targets.compactMap { $0.accessibilityHelp() }
         XCTAssertTrue(text.contains { $0.hasPrefix("Wiki index\n") })

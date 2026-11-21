@@ -15,7 +15,7 @@ import XCTest
         let preview = CatalogPreview()
         let entry = try XCTUnwrap(materials.guide?.entry("minecraft:cow"))
         let host = makeHost(ResourceReferencePreview(entry: entry, materials: materials, preview: preview), width: 152, height: 92)
-        try await waitForFrames(preview, identifier: entry.id, host: host)
+        await waitForFrames(preview, identifier: entry.id, host: host)
         let icon = try target("2D icon", in: host)
         let model = try target("3D overview", in: host)
         let left = icon.convert(icon.bounds, to: host)
@@ -74,17 +74,18 @@ import XCTest
         let cow = try XCTUnwrap(materials.guide?.entry("minecraft:cow"))
         let stone = try XCTUnwrap(materials.guide?.entry("minecraft:stone"))
         let host = makeHost(ResourceReferencePreview(entry: cow, materials: materials, preview: preview), width: 152, height: 92)
-        try await Task.sleep(for: .milliseconds(20))
+        await waitForLayout(host, when: { preview.identifier == cow.id })
         host.rootView = AnyView(ResourceReferencePreview(entry: stone, materials: materials, preview: preview).hoverHints())
-        try await waitForFrames(preview, identifier: stone.id, host: host)
+        await waitForFrames(preview, identifier: stone.id, host: host)
         XCTAssertEqual(preview.identifier, stone.id)
         let missing = ResourceGuide.Entry(id: "example:missing", name: "Missing", kinds: ["entity"], description: "", tags: [], properties: [:])
         host.rootView = AnyView(ResourceReferencePreview(entry: missing, materials: materials, preview: preview).hoverHints())
-        for _ in 0..<100 {
-            host.layoutSubtreeIfNeeded()
-            if targets(host).contains(where: { $0.accessibilityHelp()?.contains("No supported local model") == true }) { break }
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        await waitForLayout(
+            host,
+            when: {
+                preview.identifier == missing.id && !preview.running
+                    && self.targets(host).contains { $0.accessibilityHelp()?.contains("No supported local model") == true }
+            })
         XCTAssertEqual(preview.identifier, missing.id)
         XCTAssertTrue(preview.frames.isEmpty)
         XCTAssertTrue(try target("3D overview", in: host).accessibilityHelp()?.contains("No supported local model") == true)
@@ -100,13 +101,12 @@ import XCTest
         return host
     }
 
-    private func waitForFrames(_ preview: CatalogPreview, identifier: String, host: NSView) async throws {
-        for _ in 0..<250 {
-            host.layoutSubtreeIfNeeded()
-            if preview.identifier == identifier, !preview.running, [1, 72].contains(preview.frames.count) { return }
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        XCTFail("Local preview did not finish within five seconds")
+    private func waitForFrames(_ preview: CatalogPreview, identifier: String, host: NSView) async {
+        await waitForLayout(
+            host,
+            when: {
+                preview.identifier == identifier && !preview.running && [1, 72].contains(preview.frames.count)
+            })
     }
 
     private func targets(_ view: NSView) -> [HoverHintTarget] {

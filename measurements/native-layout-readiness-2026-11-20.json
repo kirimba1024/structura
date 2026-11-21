@@ -337,5 +337,173 @@
       "All selected views were offscreen. Live focus, mouse, tooltips, dialogs, other ST3 loading paths, paused 0572/broad layout tests and animation work remain outside this block.",
       "World A and user data were not used; existing test fixtures and bounded shared cache were used."
     ]
+  },
+  "wiki_resources_followup": {
+    "date": "2026-11-21",
+    "base_commit": "7d35f9269810f0c05f2341019ef3c49c1e784fbc",
+    "objective": "CLEAN03/ST3: Wiki and resource views wait for their state and native layout.",
+    "status": "passed",
+    "source_sha256": "28e7e1816b53b25c2ce55ca465fb7aaa7284bc5d17e2a8cf9f0fb83c90b61b55",
+    "sources_unchanged": true,
+    "files_sha256": {
+      "Modules/Shell/Tests/WikiArticleTests.swift": "a789d71bc821c9f0be0059e7ceb63d544a1e995abf902de176a2b36b8326ff8d",
+      "Modules/Shell/Tests/WikiEditorialTests.swift": "7e321136ea9ecad6442f9441a1434b5b48b3fda5d222a2f4275d56de2c7a9098",
+      "Modules/Shell/Tests/WikiEffectPresentationTests.swift": "5b093dbcbe031e493603a36168e52cb704fd4a94e3dce51d2804fba637c4d3cd",
+      "Modules/Shell/Tests/WikiPreviewTests.swift": "75468cbaaad00e33daaa8b3186fba5ae098193b6fa42a77f476df41cb8394eb8",
+      "Modules/Shell/Tests/WikiSearchCoverageTests.swift": "4b2369068c8e8454bee5f0d1772137fcdf8198a42431505630514d39cf6c0c31",
+      "Modules/Shell/Tests/ResourceRecipePresentationTests.swift": "97b66c90078f79c31ab77e3478036de4a930f72cb3ede699434ef4918d7ff48c",
+      "Modules/Shell/Tests/ResourceReferenceTextureTests.swift": "16221d1edae1dab296de69b77511edf48e1323f388c449b2c1f6174184357581"
+    },
+    "shared_helper": {
+      "path": "Modules/Shell/Tests/UILayoutWait.swift",
+      "sha256": "c6075af3c2429b46da55b6c2f058c3ad750cf737cda5a7d11bba11ba672e4cd4",
+      "unchanged": true
+    },
+    "command": "./dev test WikiArticleTests/testWikiShowsLocalReferenceWithoutCacheDownloadRefreshOrRawStateControls WikiEffectPresentationTests/testWitherEffectKeepsItsTypedArticleWhenReturningFromTheCreature WikiEditorialTests/testChangingClientWithTheSameSurfaceFingerprintDropsTheOldArticleAndCatalog WikiEditorialTests/testRenderedBackRestoresTheActualScrollPosition WikiEditorialTests/testProcessingSmithingDynamicRecipesAndLongVariantsFit304Points WikiPreviewTests/testStaticIconAndRotatingModelStaySideBySideWithinThePreviewBudget WikiPreviewTests/testFastEntryReplacementKeepsOnlyTheLatestModelAndUnavailableDoesNotBecomeReady WikiSearchCoverageTests/testSharedSearchAndEmptyResultsStayVisibleAt304Points WikiSearchCoverageTests/testMissingClientExplainsThatTheFallbackContainsOnlyBlocks ResourceRecipePresentationTests ResourceReferenceTextureTests/testEmptyTextureInspectorIsAnInstructionWithoutAnIssue ResourceReferenceTextureTests/testGalleryChangesItsReferenceTargetAndKeepsActionsInside304Points",
+    "verification": {
+      "directory": "<PROJECT>/build/dev/runs/20261121T165753.413928Z-0b0312",
+      "pid": 71723,
+      "status": "passed",
+      "seconds": 88.842,
+      "distinct_debug_methods": 13,
+      "skipped": 0,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261121T165753.413928Z-0b0312/tests.log",
+          "storage": {
+            "free_bytes": 214260383744,
+            "build_bytes": 12965703680,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 71731,
+          "seconds": 88.335,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261121T165753.413928Z-0b0312/debug.xcresult",
+          "log_sha256": "04466d401030e35df98f6fe53c96ed7e6c1e0978f633850e2f829d34b62ed296",
+          "log_bytes": 2311
+        }
+      ]
+    },
+    "static_wait_counts": {
+      "before": {
+        "Modules/Shell/Tests/WikiArticleTests.swift": {
+          "sleep": 2,
+          "yield": 0
+        },
+        "Modules/Shell/Tests/WikiEditorialTests.swift": {
+          "sleep": 6,
+          "yield": 1
+        },
+        "Modules/Shell/Tests/WikiEffectPresentationTests.swift": {
+          "sleep": 3,
+          "yield": 0
+        },
+        "Modules/Shell/Tests/WikiPreviewTests.swift": {
+          "sleep": 3,
+          "yield": 0
+        },
+        "Modules/Shell/Tests/WikiSearchCoverageTests.swift": {
+          "sleep": 1,
+          "yield": 0
+        },
+        "Modules/Shell/Tests/ResourceRecipePresentationTests.swift": {
+          "sleep": 1,
+          "yield": 1
+        },
+        "Modules/Shell/Tests/ResourceReferenceTextureTests.swift": {
+          "sleep": 2,
+          "yield": 0
+        }
+      },
+      "after": {
+        "Modules/Shell/Tests/WikiArticleTests.swift": {
+          "sleep": 1,
+          "yield": 0
+        },
+        "Modules/Shell/Tests/WikiEditorialTests.swift": {
+          "sleep": 0,
+          "yield": 0
+        },
+        "Modules/Shell/Tests/WikiEffectPresentationTests.swift": {
+          "sleep": 1,
+          "yield": 0
+        },
+        "Modules/Shell/Tests/WikiPreviewTests.swift": {
+          "sleep": 0,
+          "yield": 0
+        },
+        "Modules/Shell/Tests/WikiSearchCoverageTests.swift": {
+          "sleep": 0,
+          "yield": 0
+        },
+        "Modules/Shell/Tests/ResourceRecipePresentationTests.swift": {
+          "sleep": 0,
+          "yield": 0
+        },
+        "Modules/Shell/Tests/ResourceReferenceTextureTests.swift": {
+          "sleep": 0,
+          "yield": 0
+        }
+      },
+      "removed_sleep_sites": 16,
+      "removed_yield_sites": 2,
+      "removed_unconditional_wait_sites": 5,
+      "consolidated_local_polling_loops": 11
+    },
+    "ready_conditions": [
+      "Article target and load completion plus installed Web control.",
+      "Entity/effect article kind and the matching model control after Back.",
+      "Replacement client identity and retirement of the prior article.",
+      "Catalog query isCurrent and its matching visible resource/search control.",
+      "Preview request identifier, finished frames or explicit unavailable result.",
+      "Exact texture suffix after a changed gallery target.",
+      "Actual saved scroll offset and restored native clip position.",
+      "Prepared recipe/empty texture inspector layout; existing inventory/placeholder checks retained for native artwork."
+    ],
+    "coverage": {
+      "classes": 7,
+      "changed_methods": 13,
+      "previews": "Static/3D geometry, finished frame count and 5 MiB bound, latest target, unavailable model.",
+      "scroll": "Existing invisible NSWindow container stays invisible, asserted before/after. No visible window opened.",
+      "recipes": "Prepared grids, internal holes, counts, processing geometry and reference/Wiki density.",
+      "search": "Search and empty results, missing-client fallback; native resource controls remain visible.",
+      "unchanged_assertions": "Document bytes/history, current target/typed kind, model budget, no unsupported ready state, text/geometry and Back remain checked."
+    },
+    "preserved_waits": [
+      {
+        "path": "Modules/Shell/Tests/WikiArticleTests.swift",
+        "purpose": "150 ms observation interval for absence of HTTP; intentionally not changed or rerun in this block."
+      },
+      {
+        "path": "Modules/Shell/Tests/WikiEffectPresentationTests.swift",
+        "purpose": "Bounded 1x bitmap color probe for actual native pixels; intentionally not changed or rerun in this block."
+      }
+    ],
+    "resources": {
+      "free_kib_before": 209200000,
+      "build_kib_before": 12661544,
+      "runner_jobs": 1,
+      "compiler_jobs": 2,
+      "new_artifacts": false
+    },
+    "foreign_work_preserved": 58,
+    "limits": [
+      "Test changes only; production code, common helper and fixtures unchanged.",
+      "Shared helper has an existing five-second bound. Static sleep/yield counts are not a measured speedup or a flakiness guarantee.",
+      "Pixel sampling and absence intervals have different purposes from readiness; WorkPool saturation and measurement loops outside this scope remain unchanged.",
+      "No screenshots emitted, no world A access, no downloads, no physical input or visible windows.",
+      "ASan/Release not repeated for test-only edits; paused 0572 and broad layout tests not resumed.",
+      "Remaining ST3 loads and broader UX11 are not closed."
+    ]
   }
 }
