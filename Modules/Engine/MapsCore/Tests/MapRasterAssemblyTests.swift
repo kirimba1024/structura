@@ -58,6 +58,34 @@ final class MapRasterAssemblyTests: XCTestCase {
         XCTAssertNil(result.raster.unknownDepths)
     }
 
+    func testClippedHeightRowsAndShortHeightSourcesPreserveTheirExactCells() throws {
+        let geometry = MapGeometry(bounds: BlockSelection(.init(x: 8, y: 0, z: 8), .init(x: 23, y: 15, z: 23)), projection: .top, mode: .surface, plane: 0)
+        let part = MapGeometry(bounds: BlockSelection(.zero, .init(x: 31, y: 15, z: 31)), projection: .top, mode: .surface, plane: 0)
+        let count = part.width * part.height
+        func product(_ heights: [Int32]) -> MapRasterProduct {
+            MapRasterProduct(
+                raster: ProjectedMap(
+                    pixels: Data(count: count * 4), depths: Array(repeating: 0, count: count), known: Data(repeating: 255, count: count),
+                    terrainHeights: heights),
+                textures: nil)
+        }
+        let seed = try MapRasterAssembly.build([(part, product(Array(repeating: 3, count: count)))], geometry: geometry, check: {})
+        for length in [count, 300] {
+            let values = (0..<length).map { Int32($0 + 100) }
+            let actual = try MapRasterAssembly.build([(part, product(values))], geometry: geometry, previous: seed, check: {})
+            let expected = (0..<geometry.width * geometry.height).map { index -> Int32 in
+                let point = geometry.position(x: index % geometry.width, y: index / geometry.width, depth: 0)
+                let coordinate = part.coordinate(point)
+                let source = coordinate.x + coordinate.y * part.width
+                return values.indices.contains(source) ? values[source] : 3
+            }
+            XCTAssertEqual(actual.raster.terrainHeights, expected)
+            XCTAssertEqual(seed.raster.terrainHeights, Array(repeating: 3, count: geometry.width * geometry.height))
+            XCTAssertEqual(actual.raster.depths, seed.raster.depths)
+            XCTAssertEqual(actual.raster.known, seed.raster.known)
+        }
+    }
+
     func testLocalAssemblyPreservesAndClearsUnknownDepthIntervals() throws {
         for direction in [OrthographicProjection.north, .south, .east, .west] {
             let (geometry, parts) = fixture(direction: direction, mode: .projection)

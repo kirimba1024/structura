@@ -118,11 +118,15 @@ package enum MapRasterAssembly {
                 }
             }
             if let heights = product.raster.terrainHeights {
-                for y in y0..<y1 {
-                    for x in x0..<x1 {
-                        let source = x - offset.x + (y - offset.y) * part.width
-                        if heights.indices.contains(source), terrainHeights?[x + y * geometry.width] != heights[source] {
-                            terrainHeights?[x + y * geometry.width] = heights[source]
+                if terrainHeights != nil, heights.count >= part.width * part.height {
+                    copy.replace(heights, in: &terrainHeights!)
+                } else {
+                    for y in y0..<y1 {
+                        for x in x0..<x1 {
+                            let source = x - offset.x + (y - offset.y) * part.width
+                            if heights.indices.contains(source), terrainHeights?[x + y * geometry.width] != heights[source] {
+                                terrainHeights?[x + y * geometry.width] = heights[source]
+                            }
                         }
                     }
                 }
