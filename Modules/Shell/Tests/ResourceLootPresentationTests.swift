@@ -24,6 +24,7 @@ import XCTest
         XCTAssertEqual(expected.count, 3)
         for width in [CGFloat(304), 416] {
             var actual: [[String: String]] = []
+            var actualAmounts: [[String]] = []
             for reference in [false, true] {
                 let content: AnyView
                 if reference {
@@ -49,10 +50,17 @@ import XCTest
                 let conditions = conditions(host)
                 XCTAssertEqual(conditions, expected)
                 actual.append(conditions)
+                let amounts = hints(host).compactMap { $0.accessibilityHelp() }.filter { $0.hasPrefix("Loot amount · ") }.sorted()
+                XCTAssertEqual(amounts.count, 3)
+                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:beef\nBase amount: 1–3\nAffected by Looting") })
+                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:cooked_beef\nBase amount: 1–3\nAffected by Looting") })
+                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:leather\nBase amount: 0–2\nAffected by Looting") })
+                actualAmounts.append(amounts)
                 let rows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot conditions · ") == true }
+                let amountRows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot amount · ") == true }
                 let buttons = hints(host).filter { $0.accessibilityHelp()?.hasSuffix("\nOpen the exact local item article.") == true }
                 XCTAssertEqual(buttons.count, expected.count)
-                for target in rows + buttons {
+                for target in rows + amountRows + buttons {
                     let rect = target.convert(target.bounds, to: host)
                     XCTAssertGreaterThan(rect.width, 0)
                     XCTAssertGreaterThan(rect.height, 0)
@@ -69,6 +77,59 @@ import XCTest
                 }
             }
             XCTAssertEqual(actual[0], actual[1])
+            XCTAssertEqual(actualAmounts[0], actualAmounts[1])
+        }
+    }
+
+    func testRepeatedDrawsAndSeparateAmountsForTheSameItemStayReadableAtCompactWidths() async throws {
+        let materials = try TestResources.java1211Materials()
+        let loot = try ResourceRecipes.loot([
+            "pools": [
+                [
+                    "rolls": ["type": "minecraft:uniform", "min": 1, "max": 3],
+                    "entries": [
+                        [
+                            "type": "minecraft:item", "name": "minecraft:stick",
+                            "functions": [["function": "minecraft:set_count", "count": ["type": "minecraft:uniform", "min": 0, "max": 2]]],
+                        ]
+                    ],
+                ],
+                [
+                    "rolls": 1,
+                    "entries": [["type": "minecraft:item", "name": "minecraft:stick", "functions": [["function": "minecraft:set_count", "count": 2]]]],
+                ],
+            ]
+        ])
+        XCTAssertEqual(loot.drops.count, 2)
+        for width in [CGFloat(304), 416] {
+            let host = host(AnyView(ResourceLootCard(.ready(loot), materials: materials, itemName: { _ in "Stick" }, open: { _ in })), width: width)
+            await waitForLayout(
+                host,
+                when: {
+                    self.hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot amount · ") == true }.count == 2
+                        && !self.hints(host).contains { $0.accessibilityHelp()?.contains("Type symbol.") == true }
+                })
+            host.frame.size.height = ceil(host.fittingSize.height)
+            await waitForLayout(host)
+            let rows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot amount · ") == true }
+            XCTAssertEqual(
+                Set(rows.compactMap { $0.accessibilityHelp() }),
+                [
+                    "Loot amount · minecraft:stick\nBase amount: 0–2\nRolls: 1–3", "Loot amount · minecraft:stick\nBase amount: 2",
+                ])
+            for target in rows {
+                let rect = target.convert(target.bounds, to: host)
+                XCTAssertGreaterThan(rect.width, 0)
+                XCTAssertGreaterThan(rect.height, 0)
+                XCTAssertGreaterThanOrEqual(rect.minX, -0.5)
+                XCTAssertLessThanOrEqual(rect.maxX, width + 0.5)
+            }
+            if let folder = ProcessInfo.processInfo.environment["STRUCTURA_LOOT_CARD_OUTPUT"] {
+                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                    to: URL(fileURLWithPath: folder).appendingPathComponent("loot-rolls-\(Int(width)).png"))
+            }
         }
     }
 

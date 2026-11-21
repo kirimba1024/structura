@@ -36,6 +36,9 @@ package struct ResourceLootCard: View {
                     ForEach(Array(loot.drops.prefix(24).enumerated()), id: \.offset) { _, drop in
                         let name = itemName(drop.identifier)
                         let rules = drop.conditions.isEmpty ? "No additional loot condition" : drop.conditions.joined(separator: " · ")
+                        let amount = "Base amount: " + drop.amount.text
+                        let rolls = drop.rolls.isEmpty ? nil : "Rolls: " + drop.rolls.map(\.text).joined(separator: " × ")
+                        let details = drop.amount.details + drop.rolls.flatMap(\.details)
                         HStack(alignment: .top, spacing: 8) {
                             if let open {
                                 Button {
@@ -47,8 +50,17 @@ package struct ResourceLootCard: View {
                             } else {
                                 label(drop.identifier, name: name).hoverHint(drop.identifier)
                             }
-                            Text(rules).font(Appearance.note).fixedSize(horizontal: false, vertical: true)
-                                .hoverHint("Loot conditions · " + drop.identifier + "\n" + rules)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(amount).font(Appearance.note.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                                    .hoverHint(
+                                        "Loot amount · " + drop.identifier + "\n" + ([amount] + (rolls.map { [$0] } ?? []) + details).joined(separator: "\n"))
+                                if let rolls { Text(rolls).font(Appearance.note).fixedSize(horizontal: false, vertical: true) }
+                                Text(rules).font(Appearance.note).fixedSize(horizontal: false, vertical: true)
+                                    .hoverHint("Loot conditions · " + drop.identifier + "\n" + rules)
+                                ForEach(Array(details.enumerated()), id: \.offset) { _, detail in
+                                    Text(detail).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
                         }
                     }
                     if loot.drops.count > 24 { Text("\(loot.drops.count - 24) more outcomes in the local loot table.").font(Appearance.note) }
@@ -56,9 +68,9 @@ package struct ResourceLootCard: View {
                         Text("Some loot rules could not be resolved. This list is incomplete.")
                             .font(Appearance.note).fixedSize(horizontal: false, vertical: true).hoverHint(loot.unresolved.joined(separator: "\n"))
                     } else if loot.drops.isEmpty {
-                        Text("The local loot table has no item entries.").font(Appearance.note)
+                        Text("The local loot table has no item outcomes.").font(Appearance.note)
                     }
-                    Text("Local client loot; tools, enchantments and world data packs can change the outcome.")
+                    Text("Base amounts are per result, before bonuses or explosion losses. Rolls, conditions and world data packs can change totals.")
                         .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
                 }
             }

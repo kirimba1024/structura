@@ -1,0 +1,519 @@
+{
+  "status": "accepted",
+  "baseline_commit": "449ea02c4158d53c31b77d6bd75a0017511f76a2",
+  "scope": "WIKI14-07: base item-count ranges, separate pool-roll multiplicity and context modifiers in the shared Wiki/Reference card. Not a final-total or probability prediction.",
+  "production_changed": true,
+  "files_sha256": {
+    "Modules/Engine/Assets/AGENTS.md": "4aa54f60ee8eaaaa473a2be87909cf80abe2e148d1a75656e389ab8c932b669e",
+    "Modules/Engine/Assets/Sources/LootCount.swift": "663381790fade2b4ce6f35fe49e2d03ade82d6255c262c994283e1ff133e7126",
+    "Modules/Engine/Assets/Sources/ResourceRecipes.swift": "53fdb348a14f8d54203605e32e71e7b8b537ca77d32a4923046826d2874bf5b2",
+    "Modules/Engine/Assets/Tests/ResourceLootCountTests.swift": "e3ee0b42887f759b653ad2860a013232624177032e72ac78093f64dc0b4180fe",
+    "Modules/Shell/Tests/ResourceLootPresentationTests.swift": "a5c3d468693cd8dd3aae17d9084e6fdb462950e33c610142ae0af9474c5da80c",
+    "Modules/UI/DataUI/AGENTS.md": "f10dfef8a66122f9a625ad0cce9d7113d9df5d84a5bfda952d0830439fc7a90d",
+    "Modules/UI/DataUI/Sources/ResourceLootCard.swift": "3096396eafaeff4e43817e27e974c69f7abf4834fd3840a953a9ab4175102c6c",
+    "docs/decisions/0663-loot-base-amounts-and-rolls.md": "a66004454c1c27683a727c434ce5ce56e6167eedd650d649211e7712698d666c",
+    "docs/product/local-wiki.md": "d4bac39b2bf023cad5b2b7c240ee58dda941f534cffa7eed19603439946b34eb",
+    "docs/research/2026-11-14-history-wiki-and-analysis-feedback.md": "ac7d0985deee7137d0abedba15fa025d8de48739a2143cbad9c2e9bee1de5333",
+    "measurements/loot-base-amounts-rolls-304-2026-11-21.png": "9c7e9ed710baec5ef0e66955a52b39e0c165c3f33cebefdb4b64bb3aceefbd86",
+    "measurements/loot-base-amounts-wiki-304-2026-11-21.png": "d028a62d31971e2cb4827630c384418ad46374e3f56c6b2fe9831e2302e938de"
+  },
+  "shared_staged_file_sha256": {
+    "docs/decisions/README.md": "27c80d8829927ea0cc5eedd55fa09dbaabe73858e3c606ca137b7a1ab821a4a9"
+  },
+  "owned_production_diff_sha256": "92ab05df204cf5f188cb854b7bb1c220bc0dc8a6c7aea1a3b5032ba7387392a7",
+  "verification": {
+    "runs": [
+      {
+        "command": "test --asan ResourceLootCountTests ResourceLootFunctionTests ResourceLootReferenceTests ResourceRecipesTests ResourceReferenceFailureTests ResourceLootPresentationTests",
+        "status": "passed",
+        "pid": 10324,
+        "seconds": 193.79,
+        "source_sha256": "8495b68ad4faf753f6429e6137646572a1e25203ab9d8f13638ab7f80e44bf95",
+        "id": "20261121T052720.542334Z-aa98f6",
+        "run_json_sha256": "6ce5b3969ab6fb7cb6384b7de0ac70f27946a8b5f2be33508dc0f52e375b70e4",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 10334,
+            "seconds": 99.7,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 29,
+              "passedTests": 29,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T052720.542334Z-aa98f6/package-tests.log",
+            "log_bytes": 25653,
+            "log_sha256": "fe8d8d3cd84acbce6a3386659bea9bfcb86706aa164852797bc99c15dd334eb1"
+          },
+          {
+            "name": "tests",
+            "pid": 11129,
+            "seconds": 93.754,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 5,
+              "passedTests": 5,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T052720.542334Z-aa98f6/tests.log",
+            "log_bytes": 2315,
+            "log_sha256": "6ea1197f7164d4bd8668e29e69358b03168d0a8126af7be02ed24307a4674875"
+          }
+        ]
+      },
+      {
+        "command": "test --asan ResourceLootCountTests",
+        "status": "passed",
+        "pid": 11552,
+        "seconds": 21.046,
+        "source_sha256": "166d026eb0671dfd4abdf77ca6717a6d020862d7888c1667076b67768ce82e53",
+        "id": "20261121T054133.399695Z-5204ea",
+        "run_json_sha256": "7670dbf75c2249e256ed6fee4f1db2942a4af235a70aa667a7e2fc19f4f22e4f",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 11560,
+            "seconds": 20.754,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 7,
+              "passedTests": 7,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T054133.399695Z-5204ea/package-tests.log",
+            "log_bytes": 13169,
+            "log_sha256": "b510f60b0d20f3dda34430ee604dea01f908ba312b490127dad293d8d1093e9f"
+          }
+        ]
+      },
+      {
+        "command": "test --asan ResourceLootCountTests ResourceLootFunctionTests ResourceLootReferenceTests ResourceRecipesTests ResourceReferenceFailureTests",
+        "status": "passed",
+        "pid": 12103,
+        "seconds": 36.564,
+        "source_sha256": "85239bf4310ea674ab746f17083bc005f4a130d33ea99c30772fa67a5377d440",
+        "id": "20261121T054813.243264Z-d97843",
+        "run_json_sha256": "016b26061a30c9b477bb563e6fa60ea874ae53032f0f283cfcaab8623d309921",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 12111,
+            "seconds": 36.272,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 29,
+              "passedTests": 29,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T054813.243264Z-d97843/package-tests.log",
+            "log_bytes": 20101,
+            "log_sha256": "72a463e03aac9d25f51af3c61e53af86aa18f6ab0f325106f9eccd891b94c032"
+          }
+        ]
+      },
+      {
+        "command": "test --asan ResourceLootCountTests",
+        "status": "passed",
+        "pid": 12686,
+        "seconds": 21.156,
+        "source_sha256": "9856b482ca37532866c369776f50513f1b30d12065e2c333e57de76e4f53b2a9",
+        "id": "20261121T055423.292995Z-fcb4ab",
+        "run_json_sha256": "6c482f45250e0161814424c3c460777893f562c53990f7ac541281393fa2f1da",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 12694,
+            "seconds": 20.87,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 7,
+              "passedTests": 7,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T055423.292995Z-fcb4ab/package-tests.log",
+            "log_bytes": 13149,
+            "log_sha256": "dcaa41541a0b4ef88e50c7456ee90e187b31fad8cbac70d814f49db5efcc3e05"
+          }
+        ]
+      },
+      {
+        "command": "test --asan ResourceLootCountTests",
+        "status": "passed",
+        "pid": 13233,
+        "seconds": 33.516,
+        "source_sha256": "4dc70c2d58b1b27b0d3c5f417790aad9a4317f43a6daea261d0a3205d4d61b28",
+        "id": "20261121T055821.024299Z-2b535d",
+        "run_json_sha256": "c7bcd637299cf48760ad4994019ad44e278d59550f21884fab112e66142b1744",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 13243,
+            "seconds": 33.235,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 7,
+              "passedTests": 7,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T055821.024299Z-2b535d/package-tests.log",
+            "log_bytes": 14923,
+            "log_sha256": "5eac9ed992788ced881a9848eb7719492aa1c1f5d3c217eace072a0969039277"
+          }
+        ]
+      }
+    ],
+    "accepted_unique_tests": 34,
+    "package_tests": 29,
+    "app_tests": 5,
+    "skipped_tests": 0,
+    "compile_failures": 0,
+    "runtime_failures": 0,
+    "final_tested_source_sha256": "4dc70c2d58b1b27b0d3c5f417790aad9a4317f43a6daea261d0a3205d4d61b28",
+    "entire_source_snapshot_unchanged_after_final_tests": true,
+    "repeat_reasons": [
+      "Read-only Mth bytecode review found the reversed-bound float-uniform guard. Correct one range formula and add a binomial probability example; repeat the seven numeric tests.",
+      "Extend the query budget to amount operations as well as provider nodes, and cap context identifiers before capitalizing. Add noop-operation and long-label regressions; repeat all 29 package tests.",
+      "Guard overflow of native nextInt(max-min+1); repeat numeric tests with an invalid integer range.",
+      "Apply the overflow check at the actual integer getter, preserving valid wide floating providers. Add the paired binomial-float example and repeat seven numeric tests."
+    ],
+    "ui_source_and_fixture_data_unchanged_after_first_set": true,
+    "ui_equivalence": "The later edits affect reversed/overflowing numeric ranges and work/label bounds. Captured cow and repeated-stick fixtures use short IDs and small ordered ranges. DataUI and app-test sources remain unchanged after the first successful set.",
+    "quick": "The repository pre-commit hook runs final ./dev check --quick before accepting the commit."
+  },
+  "native_source": {
+    "path": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "bytes": 26836906,
+    "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "version_metadata_sha1_matched": true,
+    "data_version": 3955,
+    "entity_tables": 100,
+    "block_tables": 982,
+    "function_inventory": {
+      "minecraft:set_count": 292,
+      "minecraft:explosion_decay": 139,
+      "minecraft:apply_bonus": 31,
+      "minecraft:copy_components": 49,
+      "minecraft:copy_state": 2,
+      "minecraft:limit_count": 5,
+      "minecraft:enchanted_count_increase": 72,
+      "minecraft:set_potion": 2,
+      "minecraft:furnace_smelt": 19,
+      "minecraft:set_ominous_bottle_amplifier": 1
+    },
+    "number_provider_inventory": {
+      "minecraft:uniform": 172,
+      "minecraft:binomial": 18
+    },
+    "pool_roll_inventory": {
+      "1.0": 1148,
+      "{\"max\": 3.0, \"min\": 1.0, \"type\": \"minecraft:uniform\"}": 1
+    },
+    "class_sha256": {
+      "eth": "f9852df7c23a3ddc9836334052869f177d8d1f964beb36faee97b083f3e43c23",
+      "etw": "227aa53daa576a23fd45bc1e8ad8dd2ff3c5476a1101fecfeca53356283968ee",
+      "etc": "5326bf1d5b910ed02fa2f734394b8eb596fdaa66640f6a2b2bb3d177cdba23e8",
+      "eso": "8e2db332501997f12df38bc82e4a412ba2398a9bfc4affc7e065a48fa7635765",
+      "eso$a": "3fb16bb4cfba5603165c26c09aead6c6679632909d3011134530110e11b4fd2a",
+      "eso$d": "715d14d2a0a4640a7abd3bf037e96f7d5abf0c5935d5fd76ba0a84338684b68f",
+      "eso$e": "f447ac4c9b4815f56fdc799bc13492b17e399b212f0e7345654100a5fd188b26",
+      "esw": "5c2070ed0726a3fa12b83b26a15c351b2b779cf0f52e1989e3bc9f3e07e2a045",
+      "evy": "044ae7de3b7162b0e573b4ebac0b948e1fb3745f72507822ce55cbf74e1c5e02",
+      "evv": "d640d22079624ab09d68a3458769e1ced2fd2ecec3fc907c956ba1b30f52702e",
+      "ewc": "a61f79389bbb4685ab7901c4e4fb04d4de3ed216b140b79b6c865a9800305f4e",
+      "evu": "88a4d1a64b2212473f2a811da27e0a1a526d4298e7682d72b20ecfd0bb7507b2",
+      "evz": "baddc64517ff6ac701dd8ae11a2db5c7df10bb96286ab9e3f092a5197907fb91",
+      "erq": "dd957ddb9619bbb31cb87f72ab5748ea2b03d0347493442ffe9b32eb1de70b49",
+      "cuq": "a34b9141828bd62fa74ad6a5d3b9b47a81df18b4a86866827c8f73d3ab97f901",
+      "eug": "ab3803d6b313c44b9acb7cc13a209275ddec863d4eda800ca32330357585b3c6",
+      "ayo": "f9417695604144fcb88ae34ce68c47743f169cbbd72a3fccad94cdb5ea305ab1"
+    },
+    "javap_commands": [
+      {
+        "command": [
+          "javap",
+          "-J-Xmx128m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-p",
+          "-c",
+          "-classpath",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+          "etw",
+          "etc",
+          "eso",
+          "esw",
+          "eso$a",
+          "eso$b",
+          "eso$c",
+          "eso$d",
+          "eso$e"
+        ],
+        "pid": 9851,
+        "exit_code": 0,
+        "log_bytes": 43511,
+        "log_sha256": "6e664c00da93d48d8282318107a5e4339f5225ab5413d3e9b448907056a442f6",
+        "full_log_retained": false
+      },
+      {
+        "command": [
+          "javap",
+          "-J-Xmx128m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-p",
+          "-c",
+          "-classpath",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+          "evy",
+          "erq",
+          "cuq"
+        ],
+        "pid": 9855,
+        "exit_code": 0,
+        "log_bytes": 119738,
+        "log_sha256": "e1092cc9b04e92480a00ee2ce6a3355f5f2c37a882e9d4d0714597a9c6621066",
+        "full_log_retained": false
+      },
+      {
+        "command": [
+          "javap",
+          "-J-Xmx128m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-p",
+          "-c",
+          "-classpath",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+          "evz",
+          "eug"
+        ],
+        "pid": 9878,
+        "exit_code": 0,
+        "log_bytes": 10568,
+        "log_sha256": "fcc619c5319d530f8e98a05f87f56f0f44d622d51e0e322fe5974c3497a7a4bf",
+        "full_log_retained": false
+      },
+      {
+        "command": [
+          "javap",
+          "-J-Xmx128m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-p",
+          "-c",
+          "-classpath",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+          "evv",
+          "ewc",
+          "evu"
+        ],
+        "pid": 9881,
+        "exit_code": 0,
+        "log_bytes": 17215,
+        "log_sha256": "5bebdc001424f73ce8bcc7803429491eb246f24afa1c34f97c6140697d9b1f2b",
+        "full_log_retained": false
+      },
+      {
+        "command": [
+          "javap",
+          "-J-Xmx128m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-p",
+          "-c",
+          "-classpath",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+          "ayo"
+        ],
+        "pid": 11518,
+        "exit_code": 0,
+        "log_bytes": 61697,
+        "log_sha256": "9e7d9c64b0fcd29b06ed0464551b6ad27e050a174859dfe262a376709e28d9bc",
+        "full_log_retained": false
+      }
+    ],
+    "game_client_executed": false,
+    "client_copied": false,
+    "downloads": false,
+    "checks": [
+      "Default number getInt rounds the Float32 value; uniform uses its endpoints through the matching getter; binomial uses integer trials and floating probability.",
+      "Both Mth random-between methods return min for reversed bounds; only the integer path calls nextInt(max-min+1).",
+      "set_count reads the current count only for add=true. ItemStack.getCount returns zero for an empty/negative stack; setCount stores the new value.",
+      "At enchantment level zero, ore/uniform bonuses add nothing, but binomial bonus still has extra trials in normal block context with a tool stack.",
+      "enchanted_count_increase returns unchanged at level zero; furnace_smelt returns the original empty stack before recipe lookup."
+    ]
+  },
+  "coverage": {
+    "numeric_tests": 7,
+    "native_table_queries": 1082,
+    "corpus_limit": "One shared archive is read directly for number-provider coverage; smelting is left unchanged in that corpus. Production-resolver representative queries and existing reference/function tests separately check actual ID transformations and referenced data.",
+    "representatives": {
+      "wheat_seeds": "1–4 in the mature base branch",
+      "melon_slice": "3–7 before Fortune bonus, with later count limit 9",
+      "brown_mushroom": "0–2 after nonnegative limit",
+      "iron_ingot": "3–5 from iron golem",
+      "feather": "0–2 from chicken",
+      "witch": "1–3 pool rolls preserved separately"
+    },
+    "other_checks": [
+      "Function order across leaf/pool/table/reference and tags",
+      "Conditional quantities retain opposite/direct conditions",
+      "Same ID with different roll paths stays distinct",
+      "Zero-roll pools and Luck-dependent rolls remain different",
+      "Empty smelting cannot transform an item revived by a later count",
+      "Unknown score provider, overflow, bounded recovery, malformed values, cancellation and work/depth bounds",
+      "Two compact widths with equal Wiki/Reference quantities, exact item navigation, stale resource rejection and no document writes"
+    ]
+  },
+  "bounds": {
+    "provider_nodes": 256,
+    "provider_depth": 16,
+    "amount_work_steps_per_query": 16384,
+    "context_identifier_utf8_bytes": 256,
+    "possible_outcomes": 4096,
+    "existing_loot_cache_entries": 32,
+    "new_persistent_cache_worker_or_ast": false
+  },
+  "visual_qa": {
+    "captures": {
+      "loot-reference-304.png": {
+        "bytes": 151163,
+        "sha256": "f9ea828b961c43c703ec2a015f39d0eabf55553ef639b75330b20ec09f4a260e",
+        "pixels": [
+          608,
+          796
+        ],
+        "logical_width_pt": 304,
+        "visually_reviewed": true,
+        "retained_path": null
+      },
+      "loot-reference-416.png": {
+        "bytes": 154916,
+        "sha256": "672c892cfcf339d24b28ef190e76c7006b87732d1f75bbc28f2fb103fbe07634",
+        "pixels": [
+          832,
+          736
+        ],
+        "logical_width_pt": 416,
+        "visually_reviewed": true,
+        "retained_path": null
+      },
+      "loot-rolls-304.png": {
+        "bytes": 61751,
+        "sha256": "9c7e9ed710baec5ef0e66955a52b39e0c165c3f33cebefdb4b64bb3aceefbd86",
+        "pixels": [
+          608,
+          308
+        ],
+        "logical_width_pt": 304,
+        "visually_reviewed": true,
+        "retained_path": "measurements/loot-base-amounts-rolls-304-2026-11-21.png"
+      },
+      "loot-rolls-416.png": {
+        "bytes": 61755,
+        "sha256": "e74034a1f00903f1e64b94a0dda36bff498be2dc0d84d2ce2a5224ad2a1afdaf",
+        "pixels": [
+          832,
+          278
+        ],
+        "logical_width_pt": 416,
+        "visually_reviewed": true,
+        "retained_path": null
+      },
+      "loot-wiki-304.png": {
+        "bytes": 111704,
+        "sha256": "d028a62d31971e2cb4827630c384418ad46374e3f56c6b2fe9831e2302e938de",
+        "pixels": [
+          608,
+          538
+        ],
+        "logical_width_pt": 304,
+        "visually_reviewed": true,
+        "retained_path": "measurements/loot-base-amounts-wiki-304-2026-11-21.png"
+      },
+      "loot-wiki-416.png": {
+        "bytes": 113431,
+        "sha256": "a7a3c13c1ea2bb5bb152a7a20d518e276a674a980d7063cf7427acaabbfd3e88",
+        "pixels": [
+          832,
+          478
+        ],
+        "logical_width_pt": 416,
+        "visually_reviewed": true,
+        "retained_path": null
+      }
+    },
+    "all_six_reviewed": true,
+    "backing_scale": 2,
+    "findings": "Amounts and conditions match between Wiki and Reference. Numbers, buttons, icons, notes and footer fit at 304/416 pt without clipping. Two unique useful captures retained; the other four removed after review."
+  },
+  "resources": {
+    "pre_test_free_bytes": 230604800000,
+    "pre_test_build_bytes": 12824711168,
+    "post_test_build_bytes": 12833693696,
+    "caches": [
+      "build/dev/derived/swift-debug-asan",
+      "build/dev/derived/debug-asan"
+    ],
+    "parallel_build_jobs": 2,
+    "source_or_world_copies": 0,
+    "windows": false,
+    "pointer_moved": false,
+    "world_A_accessed": false,
+    "downloads": false,
+    "release": false,
+    "animation_development_resumed": false,
+    "successful_xcresults_retained": false,
+    "temporary_png_bytes_removed": 481265
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/reported-ice-replay-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "registry_verified_after_removing_only_0663_entry": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "7d7fa332439591a10591ac2f8118713adb7a46c894dbe40f3035e99a64a7426d",
+      "docs/decisions/README.md": "67a137acc1a3583ed08597f57b62f93363cf2823e916bc53446adb9a2273f442",
+      "docs/plan.md": "942d9da2a63f27fb0dfde4e8267985c50ee82115ed518a0b35ea0997ed33656c",
+      "docs/product/editing.md": "763c596e5ade11cba78df04120e845d855db5e0ca4786ac0c16ddad199773330",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4ec5f4448316747a56717de9a07c239f33c5934698482bb50c58e738ee778af5",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "8a3bb0e9bcfff2dafebb96fa3a6b350073a7f9d886c2cb08ef60fe2b04a495ad",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true,
+    "existing_untracked_file_count": 44
+  },
+  "remaining": [
+    "Exact bonuses for a selected level/tool/context",
+    "Probabilities, joint outcomes and final totals across independent events",
+    "Components, non-table sources and full WIKI14-07",
+    "Independent editorial review and physical hints/clicks"
+  ]
+}
