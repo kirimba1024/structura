@@ -1,5 +1,4 @@
 import AppKit
-import Assets
 import DataUI
 import Formats
 import Observation
@@ -8,6 +7,7 @@ import SwiftUI
 import TestSupport
 import XCTest
 
+@testable import Assets
 @testable import Shell
 
 @MainActor final class ResourceLootPresentationTests: XCTestCase {
@@ -52,9 +52,9 @@ import XCTest
                 actual.append(conditions)
                 let amounts = hints(host).compactMap { $0.accessibilityHelp() }.filter { $0.hasPrefix("Loot amount · ") }.sorted()
                 XCTAssertEqual(amounts.count, 3)
-                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:beef\nBase amount: 1–3\nAffected by Looting") })
-                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:cooked_beef\nBase amount: 1–3\nAffected by Looting") })
-                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:leather\nBase amount: 0–2\nAffected by Looting") })
+                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:beef\nBase amount: 1–3\nLooting I: +0–1; II: +0–2; III: +0–3") })
+                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:cooked_beef\nBase amount: 1–3\nLooting I: +0–1; II: +0–2; III: +0–3") })
+                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:leather\nBase amount: 0–2\nLooting I: +0–1; II: +0–2; III: +0–3") })
                 actualAmounts.append(amounts)
                 let rows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot conditions · ") == true }
                 let amountRows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot amount · ") == true }
@@ -78,6 +78,61 @@ import XCTest
             }
             XCTAssertEqual(actual[0], actual[1])
             XCTAssertEqual(actualAmounts[0], actualAmounts[1])
+        }
+    }
+
+    func testNativeFortuneBonusesAndLootingCapsStayReadableAtCompactWidths() async throws {
+        let materials = try TestResources.java1211Materials()
+        let guide = try XCTUnwrap(materials.guide)
+        let source = try XCTUnwrap(guide.recipes)
+        let targets = [
+            ("diamond_ore", "diamond", false), ("redstone_ore", "redstone", false), ("wheat", "wheat_seeds", false), ("stray", "tipped_arrow", true),
+        ]
+        var drops: [ResourceRecipes.Drop] = []
+        for (target, item, entity) in targets {
+            let loot = try XCTUnwrap(source.loot(for: "minecraft:" + target, entity: entity))
+            drops.append(
+                try XCTUnwrap(
+                    loot.drops.first {
+                        $0.identifier == "minecraft:" + item
+                            && $0.amount.adjustments.contains { if case .bonus = $0 { true } else { false } }
+                    }))
+        }
+        let expected = [
+            "minecraft:diamond": "Fortune I: ×1–2; II: ×1–3; III: ×1–4",
+            "minecraft:redstone": "Fortune I: +0–1; II: +0–2; III: +0–3",
+            "minecraft:wheat_seeds": "Fortune I: +0–1; II: +0–2; III: +0–3",
+            "minecraft:tipped_arrow": "Looting I: +0–1; II: +0–2; III: +0–3 (count cap: 1)",
+        ]
+        for drop in drops { XCTAssertTrue(drop.amount.details.contains(try XCTUnwrap(expected[drop.identifier]))) }
+        let loot = ResourceRecipes.Loot(found: true, drops: drops, unresolved: [])
+        for width in [CGFloat(304), 416] {
+            let host = host(AnyView(ResourceLootCard(.ready(loot), materials: materials, itemName: { guide.entry($0)?.name })), width: width)
+            await waitForLayout(
+                host,
+                when: {
+                    self.hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot amount · ") == true }.count == 4
+                        && !self.hints(host).contains { $0.accessibilityHelp()?.contains("Type symbol.") == true }
+                })
+            host.frame.size.height = ceil(host.fittingSize.height)
+            await waitForLayout(host)
+            let rows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot amount · ") == true }
+            for target in rows {
+                let help = try XCTUnwrap(target.accessibilityHelp())
+                let id = String(help.components(separatedBy: "\n")[0].dropFirst("Loot amount · ".count))
+                XCTAssertTrue(help.contains(try XCTUnwrap(expected[id])))
+                let rect = target.convert(target.bounds, to: host)
+                XCTAssertGreaterThanOrEqual(rect.minX, -0.5)
+                XCTAssertLessThanOrEqual(rect.maxX, width + 0.5)
+                XCTAssertGreaterThanOrEqual(rect.minY, -0.5)
+                XCTAssertLessThanOrEqual(rect.maxY, host.bounds.height + 0.5)
+            }
+            if let folder = ProcessInfo.processInfo.environment["STRUCTURA_LOOT_CARD_OUTPUT"] {
+                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                    to: URL(fileURLWithPath: folder).appendingPathComponent("loot-bonuses-\(Int(width)).png"))
+            }
         }
     }
 

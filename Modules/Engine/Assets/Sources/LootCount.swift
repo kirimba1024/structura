@@ -3,16 +3,56 @@ import Foundation
 import WorldModel
 
 package struct LootCount: Hashable, Sendable {
+    package enum Bonus: Hashable, Sendable {
+        case add(ClosedRange<Int>)
+        case multiply(ClosedRange<Int>)
+
+        var text: String {
+            switch self {
+            case .add(let range): (range.lowerBound >= 0 ? "+" : "") + LootCount.text(range)
+            case .multiply(let range): "×" + LootCount.text(range)
+            }
+        }
+
+        var canReviveEmpty: Bool { if case .add(let range) = self { range.upperBound > 0 } else { false } }
+        var isIdentity: Bool {
+            switch self {
+            case .add(let range): range == 0...0
+            case .multiply(let range): range == 1...1
+            }
+        }
+    }
+
     package enum Adjustment: Hashable, Sendable {
         case context(String)
+        case bonus(String, [Bonus], limit: Int?)
         case explosion
         case limit(String)
 
         var text: String {
             switch self {
             case .context(let name): "Affected by " + name
+            case .bonus(let name, let levels, let limit):
+                zip(["I", "II", "III"], levels).enumerated().map { index, value in
+                    (index == 0 ? name + " " : "") + value.0 + ": " + value.1.text
+                }.joined(separator: "; ") + (limit.map { " (count cap: \($0))" } ?? "")
             case .explosion: "Explosions can reduce the amount"
             case .limit(let value): "Count limit: " + value
+            }
+        }
+
+        var isContextual: Bool {
+            switch self {
+            case .context, .bonus: true
+            case .explosion, .limit: false
+            }
+        }
+
+        var canReviveEmpty: Bool {
+            switch self {
+            case .context: true
+            case .bonus(_, let levels, _): levels.contains(where: \.canReviveEmpty)
+            case .explosion, .limit: false
             }
         }
     }
@@ -28,7 +68,7 @@ package struct LootCount: Hashable, Sendable {
     package var text: String { range.map(Self.text) ?? "Unknown" }
     package var details: [String] { adjustments.map(\.text) }
     var canProduceItems: Bool {
-        range?.upperBound != 0 || adjustments.contains { if case .context = $0 { true } else { false } }
+        range?.upperBound != 0 || adjustments.contains(where: \.canReviveEmpty)
     }
 
     package static func text(_ range: ClosedRange<Int>) -> String {
@@ -54,11 +94,30 @@ package struct LootCount: Hashable, Sendable {
             guard let raw else { throw WorldError.invalid("Loot amount rule is missing a number provider") }
             return try Number.read(raw, budget: &budget, check: check)
         }
-        func context(_ identifier: String) throws {
+        func contextName(_ identifier: String) throws -> String {
             guard identifier.utf8.count <= 256 else { throw WorldError.invalid("Loot amount context identifier exceeds 256 bytes") }
-            let name = identifier.split(separator: ":").last.map(String.init)?.replacingOccurrences(of: "_", with: " ").capitalized ?? identifier
-            let adjustment = Adjustment.context(name)
-            if !result.adjustments.contains(adjustment) { result.adjustments.append(adjustment) }
+            return identifier.split(separator: ":").last.map(String.init)?.replacingOccurrences(of: "_", with: " ").capitalized ?? identifier
+        }
+        func integer(_ raw: Any?) throws -> Int {
+            guard let value = raw as? NSNumber, CFGetTypeID(value) != CFBooleanGetTypeID(), value.doubleValue.isFinite,
+                value.doubleValue.rounded(.towardZero) == value.doubleValue,
+                value.doubleValue >= Double(Int32.min), value.doubleValue <= Double(Int32.max)
+            else { throw WorldError.invalid("Loot bonus parameter must be a 32-bit integer") }
+            return value.intValue
+        }
+        func bonus(_ identifier: String, limit: Int? = nil, atLevel: (Int) throws -> Bonus?) throws {
+            let name = try contextName(identifier)
+            var levels: [Bonus] = []
+            for level in 1...3 {
+                try check()
+                guard let value = try atLevel(level) else {
+                    let adjustment = Adjustment.context(name)
+                    if !result.adjustments.contains(adjustment) { result.adjustments.append(adjustment) }
+                    return
+                }
+                levels.append(value)
+            }
+            if limit != nil || !levels.allSatisfy(\.isIdentity) { result.adjustments.append(.bonus(name, levels, limit: limit)) }
         }
         switch effect["function"] as? String {
         case "minecraft:set_count":
@@ -108,7 +167,7 @@ package struct LootCount: Hashable, Sendable {
                 result.range = Self.nonnegative(lower...upper)
             }
             if let maximum, maximum.upperBound <= 0 {
-                result.adjustments.removeAll { if case .context = $0 { true } else { false } }
+                result.adjustments.removeAll(where: \.isContextual)
             }
             if !result.adjustments.isEmpty {
                 let label = minimum.map(Self.text) ?? (limits?["min"] == nil ? "0" : "unknown")
@@ -116,22 +175,42 @@ package struct LootCount: Hashable, Sendable {
                 result.adjustments.append(.limit(label + "…" + cap))
             }
         case "minecraft:enchanted_count_increase", "minecraft:looting_enchant":
-            let bonus = try number(effect["count"]).floats()
-            if bonus == 0...0 || result.range?.upperBound == 0 && bonus.map({ $0.upperBound <= 0 }) == true { return result }
-            try context(effect["enchantment"] as? String ?? "minecraft:looting")
+            let count = try number(effect["count"]).floats()
+            let limit = try effect["limit"].map(integer).flatMap { $0 > 0 ? $0 : nil }
+            try bonus(effect["enchantment"] as? String ?? "minecraft:looting", limit: limit) { level in
+                guard let count else { return nil }
+                let lower = Number.round(Float(Double(count.lowerBound) * Double(level)))
+                let upper = Number.round(Float(Double(count.upperBound) * Double(level)))
+                return .add(lower...upper)
+            }
         case "minecraft:apply_bonus":
             let parameters = effect["parameters"] as? [String: Any] ?? [:]
+            let enchantment = effect["enchantment"] as? String ?? "minecraft:fortune"
             switch effect["formula"] as? String {
             case "minecraft:ore_drops":
                 if result.range?.upperBound == 0 { return result }
-            case "minecraft:uniform_bonus_count": _ = try number(parameters["bonusMultiplier"])
+                try bonus(enchantment) { .multiply(1...($0 + 1)) }
+            case "minecraft:uniform_bonus_count":
+                let multiplier = try integer(parameters["bonusMultiplier"])
+                try bonus(enchantment) { level in
+                    let maximum = multiplier * level
+                    guard maximum >= 0, maximum < Int(Int32.max) else { return nil }
+                    return .add(0...maximum)
+                }
             case "minecraft:binomial_with_bonus_count":
-                let trials = try number(parameters["extra"]).integers()
+                let extra = try integer(parameters["extra"])
                 let probability = try number(parameters["probability"]).floats()
-                result.range = Self.add(result.range, Number.binomialBounds(trials, probability))
-            default: result.range = nil
+                result.range = Self.add(result.range, Number.binomialBounds(extra...extra, probability))
+                try bonus(enchantment) { level in
+                    guard extra + level <= Int(Int32.max) else { return nil }
+                    let additional = max(0, extra + level) - max(0, extra)
+                    return Number.binomialBounds(additional...additional, probability).map(Bonus.add)
+                }
+            default:
+                result.range = nil
+                let adjustment = Adjustment.context(try contextName(enchantment))
+                if !result.adjustments.contains(adjustment) { result.adjustments.append(adjustment) }
             }
-            try context(effect["enchantment"] as? String ?? "minecraft:fortune")
         case "minecraft:explosion_decay":
             if !result.adjustments.contains(.explosion) { result.adjustments.append(.explosion) }
         default: return nil
@@ -186,8 +265,7 @@ package struct LootCount: Hashable, Sendable {
         func integers() throws -> ClosedRange<Int>? {
             switch self {
             case .constant(let value):
-                let rounded = min(Double(Int32.max), max(Double(Int32.min), floor(Double(value) + 0.5)))
-                let count = Int(rounded)
+                let count = Self.round(value)
                 return count...count
             case .uniform(let minimum, let maximum):
                 guard let lower = try minimum.integers(), let upper = try maximum.integers() else { return nil }
@@ -209,11 +287,21 @@ package struct LootCount: Hashable, Sendable {
             case .constant(let value): return value...value
             case .uniform(let minimum, let maximum):
                 guard let lower = try minimum.floats(), let upper = try maximum.floats() else { return nil }
-                return lower.lowerBound...max(lower.upperBound, upper.upperBound)
+                guard lower.lowerBound == lower.upperBound, upper.lowerBound == upper.upperBound else { return nil }
+                if lower.lowerBound >= upper.upperBound { return lower }
+                let width = Float(Double(upper.upperBound) - Double(lower.lowerBound))
+                let product = Float(Double(Float(1).nextDown) * Double(width))
+                let highest = Float(Double(product) + Double(lower.lowerBound))
+                guard highest.isFinite else { return nil }
+                return lower.lowerBound...max(lower.lowerBound, highest)
             case .binomial:
                 return try integers().map { Float($0.lowerBound)...Float($0.upperBound) }
             case .unknown: return nil
             }
+        }
+
+        static func round(_ value: Float) -> Int {
+            Int(min(Double(Int32.max), max(Double(Int32.min), floor(Double(value) + 0.5))))
         }
 
         static func binomialBounds(_ trials: ClosedRange<Int>?, _ probability: ClosedRange<Float>?) -> ClosedRange<Int>? {

@@ -1,0 +1,495 @@
+{
+  "status": "accepted for enchantment modifier bounds at levels I–III; full WIKI14-07 remains open",
+  "baseline_commit": "5c266bdfe65d03324d0caf98074f3c0c0bac1f65",
+  "scope": "Shared Wiki/Reference card: Looting increments/caps and three Fortune formulas; read-only modifier examples, not a final yield simulation",
+  "files_sha256": {
+    "Modules/Engine/Assets/Sources/LootCount.swift": "7ce4660940603f263112addab3664f42d0072ef5d405a9f3f0621f858fc11d90",
+    "Modules/Engine/Assets/Tests/ResourceLootCountTests.swift": "8632aabaecb8c5a2ed52903ad72e778c544e193aa99fe288e9902403832af14d",
+    "Modules/Engine/Assets/Tests/ResourceLootBonusTests.swift": "a0b08f76ea7a92d868710e53044453540f5ae5bd7158c8f0b0050871e1344ab8",
+    "Modules/UI/DataUI/Sources/ResourceLootCard.swift": "4a3d329c27d78a3f3ef010bd0bfca2e55108632caba072f78a421241fb9a8ae9",
+    "Modules/Shell/Tests/ResourceLootPresentationTests.swift": "dd8b2b0aadbc65f2c2214bdad9a3af777c581b6d85050ed4b67dfa3ec4d6187b",
+    "Modules/Engine/Assets/AGENTS.md": "7067f70c2ae7f7b3e370ba591a4aa55bbe78b68fd504e3792a131e1e698a3e9f",
+    "Modules/UI/DataUI/AGENTS.md": "7a940875d359edd61769259f919d2619821b9c69548962d3d1caa4bcb653a5d5",
+    "docs/product/local-wiki.md": "45628d49a7ce62dbe7dc3a73ac94e12e7d60a0a185d635d61e8dc5f9d333eb39",
+    "docs/research/2026-11-14-history-wiki-and-analysis-feedback.md": "9e0ec7a1f06e9e1261c79d91ed2fdd1cd0e45a6eccec76641b7b03ef9ec0cad5",
+    "docs/decisions/0664-loot-enchantment-bounds.md": "cc3a7fef1db175a084f253d47a57f7478da843f2f8ef5c4b5a393c44e4f3ed2f",
+    "measurements/loot-enchantment-wiki-304-2026-11-21.png": "6d66f7cf6e8b870878476871cadda3573a39bd529e8d51bf08f92390e03b2746",
+    "measurements/loot-enchantment-bonuses-304-2026-11-21.png": "3d7b49369e28ffa58cf7a3a05438915565ad302c7c4a1def3a63e934133be869"
+  },
+  "shared_staged_file_sha256": {
+    "docs/decisions/README.md": "d2eb0fee4c16fe469a516d22923e101bddf176bbfef60e0f24ae51eddfee58f5"
+  },
+  "owned_production_diff_sha256": "2f64b5ff51f086f770b07503639b8c7726922d3bd9f0f7d47c53c64073512dae",
+  "verification": {
+    "unique_tests": 41,
+    "package_tests": 35,
+    "app_tests": 6,
+    "skipped": 0,
+    "asan_findings": 0,
+    "final_source_sha256": "e51450ab1acb05b618fc027c1387684712c697955f61d1c374acbf0cfbef4ce5",
+    "production_unchanged_across_all_runs": true,
+    "runs": [
+      {
+        "command": "test --asan ResourceLootBonusTests ResourceLootCountTests ResourceLootFunctionTests ResourceLootReferenceTests ResourceRecipesTests ResourceReferenceFailureTests ResourceLootPresentationTests",
+        "status": "failed",
+        "pid": 15217,
+        "started_utc": "20261121T062354.301875Z",
+        "source_sha256": "9f91d0438afbb7598096432ebab843cb379ec2c3328d01091805cb88f725cf48",
+        "head": "5c266bdfe65d03324d0caf98074f3c0c0bac1f65",
+        "sources_unchanged": true,
+        "seconds": 51.535,
+        "exit_code": 1,
+        "run_id": "20261121T062354.301875Z-6cf179",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "failed",
+            "log": "build/dev/runs/20261121T062354.301875Z-6cf179/package-tests.log",
+            "pid": 15227,
+            "seconds": 51.243,
+            "exit_code": 1,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 35,
+              "passedTests": 34,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 10,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[AssetsTests.ResourceLootBonusTests testUnsupportedProvidersOverflowMalformedParametersAndCancellationDoNotInventBonuses]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            },
+            "log_bytes": 27296,
+            "log_sha256": "34ed5845c260fbda01befac94a3cf2aa15fb21526a903a65c1d71f693a2bd820"
+          }
+        ]
+      },
+      {
+        "command": "test --asan ResourceLootBonusTests ResourceLootCountTests ResourceLootFunctionTests ResourceLootReferenceTests ResourceRecipesTests ResourceReferenceFailureTests ResourceLootPresentationTests",
+        "status": "failed",
+        "pid": 15784,
+        "started_utc": "20261121T062535.924539Z",
+        "source_sha256": "a4d28df0b349615a394c06e21d6dbe9ea85dd02813eeba9e6d70ed6369604ca8",
+        "head": "5c266bdfe65d03324d0caf98074f3c0c0bac1f65",
+        "sources_unchanged": true,
+        "seconds": 66.806,
+        "exit_code": 65,
+        "run_id": "20261121T062535.924539Z-5c6120",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "log": "build/dev/runs/20261121T062535.924539Z-5c6120/package-tests.log",
+            "pid": 15794,
+            "seconds": 25.171,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 35,
+              "passedTests": 35,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log_bytes": 20829,
+            "log_sha256": "0acc136f6e421d6ce552c9326f4a116569e286db52ced9446a25bb2f4ff4f83a"
+          },
+          {
+            "name": "tests",
+            "status": "failed",
+            "log": "build/dev/runs/20261121T062535.924539Z-5c6120/tests.log",
+            "pid": 15941,
+            "seconds": 41.289,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 6,
+              "passedTests": 5,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertTrue failed",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "ResourceLootPresentationTests/testNativeFortuneBonusesAndLootingCapsStayReadableAtCompactWidths()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ResourceLootPresentationTests/testNativeFortuneBonusesAndLootingCapsStayReadableAtCompactWidths",
+                  "testName": "testNativeFortuneBonusesAndLootingCapsStayReadableAtCompactWidths()"
+                }
+              ]
+            },
+            "log_bytes": 2549,
+            "log_sha256": "7ab90ec6331f157af6064b60344088725fb5fdb9bb2d7f8e19e8cb640713e004"
+          }
+        ]
+      },
+      {
+        "command": "test --asan ResourceLootPresentationTests",
+        "status": "passed",
+        "pid": 16037,
+        "started_utc": "20261121T062742.345437Z",
+        "source_sha256": "845ed0d2ec7462edb45f38b0a7a1637615aa4fa6f3dcc9ceb8e1ff2d4a106ca6",
+        "head": "5c266bdfe65d03324d0caf98074f3c0c0bac1f65",
+        "sources_unchanged": true,
+        "seconds": 23.715,
+        "exit_code": 0,
+        "run_id": "20261121T062742.345437Z-a76f3b",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "log": "build/dev/runs/20261121T062742.345437Z-a76f3b/tests.log",
+            "pid": 16047,
+            "seconds": 23.386,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 6,
+              "passedTests": 6,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "result_bundle_removed": "<PROJECT>/build/dev/runs/20261121T062742.345437Z-a76f3b/debug-asan.xcresult",
+            "log_bytes": 2316,
+            "log_sha256": "cf964bd6b419dc663eb5fe014c19b05b499826c0625676203b871a429d130269"
+          }
+        ]
+      },
+      {
+        "command": "test --asan ResourceLootPresentationTests/testNativeFortuneBonusesAndLootingCapsStayReadableAtCompactWidths",
+        "status": "passed",
+        "pid": 16105,
+        "started_utc": "20261121T062855.374910Z",
+        "source_sha256": "e51450ab1acb05b618fc027c1387684712c697955f61d1c374acbf0cfbef4ce5",
+        "head": "5c266bdfe65d03324d0caf98074f3c0c0bac1f65",
+        "sources_unchanged": true,
+        "seconds": 21.878,
+        "exit_code": 0,
+        "run_id": "20261121T062855.374910Z-fcdb68",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "log": "build/dev/runs/20261121T062855.374910Z-fcdb68/tests.log",
+            "pid": 16115,
+            "seconds": 21.548,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "result_bundle_removed": "<PROJECT>/build/dev/runs/20261121T062855.374910Z-fcdb68/debug-asan.xcresult",
+            "log_bytes": 2316,
+            "log_sha256": "4d706e0df72daa5aec2170e07012e9bb90d21834cdf0f55cf000f864b6520e71"
+          }
+        ]
+      }
+    ],
+    "repeat_reasons": [
+      {
+        "from_run": "20261121T062354.301875Z-6cf179",
+        "reason": "Expected parser failures were wrapped inside XCTUnwrap in the new test helper, recording ten assertion failures. Parse before XCTUnwrap; production unchanged. Repeated the same bounded suite."
+      },
+      {
+        "from_run": "20261121T062535.924539Z-5c6120",
+        "reason": "New presentation fixture selected immature wheat seeds with only explosion metadata. Select the native outcome with an enchantment adjustment, then validate its independent expected numeric text. Repeated only six app tests; package sources/tests unchanged."
+      },
+      {
+        "from_run": "20261121T062742.345437Z-a76f3b",
+        "reason": "Visual review found generic icons in the new snapshot before asynchronous icon readiness. Wait for loaded icons; repeat only the affected method, then inspect both final snapshots."
+      }
+    ],
+    "package_snapshot_remains_applicable": "Final changes after the 35-test package pass affect only ResourceLootPresentationTests.swift. All Assets, DataUI and package-test sources are unchanged.",
+    "mandatory_precommit_quick": "./dev check --quick runs exactly once through tools/hooks/pre-commit; run metadata retains command/PID/log/result/source SHA in build/dev/runs"
+  },
+  "native_source": {
+    "path": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "bytes": 26836906,
+    "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "version": "Java 1.21.1",
+    "data_version": 3955,
+    "prior_base_amount_evidence": "measurements/loot-base-amounts-2026-11-21.json",
+    "class_sha256": {
+      "esw": "5c2070ed0726a3fa12b83b26a15c351b2b779cf0f52e1989e3bc9f3e07e2a045",
+      "eso$a": "3fb16bb4cfba5603165c26c09aead6c6679632909d3011134530110e11b4fd2a",
+      "eso$d": "715d14d2a0a4640a7abd3bf037e96f7d5abf0c5935d5fd76ba0a84338684b68f",
+      "eso$e": "f447ac4c9b4815f56fdc799bc13492b17e399b212f0e7345654100a5fd188b26",
+      "ewc": "a61f79389bbb4685ab7901c4e4fb04d4de3ed216b140b79b6c865a9800305f4e",
+      "ayo": "f9417695604144fcb88ae34ce68c47743f169cbbd72a3fccad94cdb5ea305ab1"
+    },
+    "enchantments": {
+      "looting": {
+        "max_level": 3,
+        "sha256": "f64afaac94f9cff217c39dd36898404249bceae09ed79a30869299435a93b2af"
+      },
+      "fortune": {
+        "max_level": 3,
+        "sha256": "0ab69b0bfcd4a66ea99c3c467d1150cf921df7ad8098f9067682a209bb5509fc"
+      }
+    },
+    "entity_tables": 100,
+    "block_tables": 982,
+    "enchanted_count_increase_functions": 72,
+    "apply_bonus_functions": 31,
+    "looting_count_providers": {
+      "uniform_0_1": 71,
+      "uniform_1_2": 1
+    },
+    "looting_count_caps": {
+      "1": 2
+    },
+    "fortune_formula_inventory": {
+      "ore_drops": 17,
+      "binomial_extra3_p05714286": 4,
+      "uniform_multiplier1": 8,
+      "uniform_multiplier2": 2
+    },
+    "javap": {
+      "command": [
+        "javap",
+        "-J-Xmx128m",
+        "-J-XX:ActiveProcessorCount=2",
+        "-p",
+        "-c",
+        "-classpath",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+        "esw",
+        "eso$a",
+        "eso$d",
+        "eso$e"
+      ],
+      "pid": 15018,
+      "exit_code": 0,
+      "log_sha256": "020c02b94cc370be03026f4c267fc12aea55b5997d48e1c7ab916537f9ed1b31",
+      "log_bytes": 19650
+    },
+    "java_float_round_probe": {
+      "command": [
+        "java",
+        "-Xmx128m",
+        "-XX:ActiveProcessorCount=2",
+        "/private/tmp/structura-0664-LootBounds.java"
+      ],
+      "pid": 15208,
+      "exit_code": 0,
+      "duration_seconds": 0.227,
+      "source_sha256": "11acdf71aa38d65b826c0e40907fed41bffc63a85d55da66f25862b5c46d1298",
+      "stdout_sha256": "f9231cbcf8e3fd36a3c0b99f8cd6efd1ed3d83221ebb66f9c3fd8d5d510266d9",
+      "values": [
+        {
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "sampleMaximum": 0.99999994,
+          "roundedLevels": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "minimum": 1.0,
+          "maximum": 2.0,
+          "sampleMaximum": 2.0,
+          "roundedLevels": [
+            2,
+            4,
+            6
+          ]
+        },
+        {
+          "minimum": 0.0,
+          "maximum": 0.5,
+          "sampleMaximum": 0.49999997,
+          "roundedLevels": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "minimum": 1.0,
+          "maximum": 0.0,
+          "sampleMaximum": 1.0,
+          "roundedLevels": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "game_classes_executed": false
+    },
+    "game_client_or_classes_executed": false
+  },
+  "coverage": [
+    "Four native modifier rules at levels I/II/III, Float32 multiplication and Math.round; uniform exclusive upper bound; reversed bounds",
+    "Extra binomial trials in base only once, positive/zero probability, negative extra; uniform multiplier zero/two",
+    "Enchantment-only cap, subsequent limit/reset, repeated modifier order; zero outcomes and conditional branches",
+    "Unknown/dynamic providers, unsupported formulas, integer overflow, malformed numeric types, cancellation and existing work/reading limits",
+    "1082 native block/entity tables retain known base/roll ranges and no unresolved Looting/Fortune modifier",
+    "Wiki and Reference identical cow facts at 304/416 pt; same item with distinct rolls; native Diamond/Redstone/Wheat/Stray modifier examples; exact item navigation and resource refresh"
+  ],
+  "bounds": [
+    "Modifier ranges and caps are separate from base counts and rolls; joint outcomes and final totals are not calculated",
+    "Levels I–III are examples, with normal native Fortune/Looting max_level verified as 3; no enchantment selector or context simulator",
+    "Unknown/dynamic float endpoints and unsupported rules retain a general context note; invalid integer parameters fail visibly",
+    "No probability, components, non-table game drops, other client versions/data packs or full editorial content acceptance"
+  ],
+  "visual_qa": {
+    "frames": [
+      {
+        "name": "loot-bonuses-304.png",
+        "bytes": 157235,
+        "pixels": [
+          608,
+          836
+        ],
+        "width_pt": 304,
+        "sha256": "3d7b49369e28ffa58cf7a3a05438915565ad302c7c4a1def3a63e934133be869",
+        "retained": true
+      },
+      {
+        "name": "loot-bonuses-416.png",
+        "bytes": 154686,
+        "pixels": [
+          832,
+          656
+        ],
+        "width_pt": 416,
+        "sha256": "b59170c6bc2798e1217522bc2203e54c0da3345e9038db6fba55afe8b35cc2c6",
+        "retained": false
+      },
+      {
+        "name": "loot-reference-304.png",
+        "bytes": 161697,
+        "pixels": [
+          608,
+          826
+        ],
+        "width_pt": 304,
+        "sha256": "eb7eec5870711aea7f7e37d28d8023374473f673ba972be5eb4a2d1fd106afb0",
+        "retained": false
+      },
+      {
+        "name": "loot-reference-416.png",
+        "bytes": 165927,
+        "pixels": [
+          832,
+          766
+        ],
+        "width_pt": 416,
+        "sha256": "d85f5a2b629c4429eeb2e18e5c78c427bd57d9d5ca573446e3bebb2655499c88",
+        "retained": false
+      },
+      {
+        "name": "loot-rolls-304.png",
+        "bytes": 70493,
+        "pixels": [
+          608,
+          338
+        ],
+        "width_pt": 304,
+        "sha256": "ff02ce62b9a955363528493c7fbf29d185489d1363760459eafa5d903bec1931",
+        "retained": false
+      },
+      {
+        "name": "loot-rolls-416.png",
+        "bytes": 71125,
+        "pixels": [
+          832,
+          308
+        ],
+        "width_pt": 416,
+        "sha256": "de028d2bca85bfa4dc8bdbd85cdfeb556abee56e7ec964a829303aa2a172e519",
+        "retained": false
+      },
+      {
+        "name": "loot-wiki-304.png",
+        "bytes": 122367,
+        "pixels": [
+          608,
+          568
+        ],
+        "width_pt": 304,
+        "sha256": "6d66f7cf6e8b870878476871cadda3573a39bd529e8d51bf08f92390e03b2746",
+        "retained": true
+      },
+      {
+        "name": "loot-wiki-416.png",
+        "bytes": 124634,
+        "pixels": [
+          832,
+          508
+        ],
+        "width_pt": 416,
+        "sha256": "c35b0ec2c2e55841344d73435b8f5b4618569db5b310c8296a78ea308dbefc69",
+        "retained": false
+      }
+    ],
+    "retained": {
+      "loot-wiki-304.png": "loot-enchantment-wiki-304-2026-11-21.png",
+      "loot-bonuses-304.png": "loot-enchantment-bonuses-304-2026-11-21.png"
+    },
+    "all_eight_final_frames_reviewed": true,
+    "clipping_or_overlap": false,
+    "backing_scale": 2
+  },
+  "resources": {
+    "pre_test_free_bytes": 230434455552,
+    "pre_test_build_bytes": 12833955840,
+    "post_test_build_bytes": 12836208640,
+    "caches": [
+      "build/dev/derived/swift-debug-asan",
+      "build/dev/derived/debug-asan"
+    ],
+    "parallel_build_jobs": 2,
+    "source_or_world_copies": 0,
+    "windows": 0,
+    "pointer_moved": false,
+    "world_A_accessed": false,
+    "downloads": 0,
+    "release": false,
+    "animation_development_resumed": false,
+    "successful_xcresults_retained": 0,
+    "known_failure_xcresult_bytes_removed_after_summary": 64542141,
+    "temporary_png_bytes_removed": 2079717
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/loot-base-amounts-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "registry_verified_after_removing_only_0664_entry": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "7d7fa332439591a10591ac2f8118713adb7a46c894dbe40f3035e99a64a7426d",
+      "docs/decisions/README.md": "f0721245654a29e0707403b162bbbb10dd0cbd57728951539baa6bf9c05f9b15",
+      "docs/plan.md": "942d9da2a63f27fb0dfde4e8267985c50ee82115ed518a0b35ea0997ed33656c",
+      "docs/product/editing.md": "763c596e5ade11cba78df04120e845d855db5e0ca4786ac0c16ddad199773330",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4ec5f4448316747a56717de9a07c239f33c5934698482bb50c58e738ee778af5",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "d273d37ffedcebac441ea58d96e66d5729d309be95f60ad7ad0a2d2ef35d24a7",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true,
+    "existing_untracked_file_count": 44
+  },
+  "remaining": [
+    "WIKI14-07: joint quantities/probabilities, components and non-table drops, content completeness/editorial review",
+    "Live hints, focus, pointer and dialogs excluded by user; animations and deferred tests remain parked"
+  ]
+}

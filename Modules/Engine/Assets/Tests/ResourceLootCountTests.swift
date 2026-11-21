@@ -77,11 +77,11 @@ final class ResourceLootCountTests: XCTestCase {
         ]
         let increased = try XCTUnwrap(result([bonus]).drops.first)
         XCTAssertEqual(increased.amount.range, 1...4)
-        XCTAssertEqual(increased.amount.details, ["Affected by Fortune"])
+        XCTAssertEqual(increased.amount.details, ["Fortune I: +0–1; II: +0–2; III: +0–3"])
         let limit: [String: Any] = ["function": "minecraft:limit_count", "limit": ["min": 2, "max": 3]]
         let limited = try XCTUnwrap(result([bonus, limit]).drops.first)
         XCTAssertEqual(limited.amount.range, 2...3)
-        XCTAssertEqual(limited.amount.details, ["Affected by Fortune", "Count limit: 2…3"])
+        XCTAssertEqual(limited.amount.details, ["Fortune I: +0–1; II: +0–2; III: +0–3", "Count limit: 2…3"])
         let reset = try XCTUnwrap(result([bonus, limit, set(7)]).drops.first)
         XCTAssertEqual(reset.amount.range, 7...7)
         XCTAssertTrue(reset.amount.details.isEmpty)
@@ -173,6 +173,8 @@ final class ResourceLootCountTests: XCTestCase {
             for drop in loot.drops {
                 XCTAssertNotNil(drop.amount.range, "\(path): \(drop.identifier)")
                 XCTAssertTrue(drop.rolls.allSatisfy { $0.range != nil }, path)
+                XCTAssertFalse(drop.amount.adjustments.contains(.context("Fortune")), path)
+                XCTAssertFalse(drop.amount.adjustments.contains(.context("Looting")), path)
             }
             total += loot.drops.count
         }
@@ -191,6 +193,9 @@ final class ResourceLootCountTests: XCTestCase {
         }
         let witch = try XCTUnwrap(source.loot(for: "minecraft:witch", entity: true))
         XCTAssertTrue(witch.drops.contains { $0.rolls.map(\.range) == [1...3] })
+        for name in ["looting", "fortune"] {
+            XCTAssertEqual(try object("data/minecraft/enchantment/" + name + ".json")?["max_level"] as? Int, 3)
+        }
     }
 
     private func uniform(_ minimum: Any, _ maximum: Any) -> [String: Any] {
