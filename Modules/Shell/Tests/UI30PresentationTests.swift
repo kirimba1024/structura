@@ -74,11 +74,13 @@ import simd
                 let content = TargetInspectorContent(
                     name: status.name, image: nil, status: status, facts: [], materials: materials,
                     model: AnyView(Image(decorative: image, scale: 1).resizable().interpolation(.none).scaledToFit()))
-                let card = NSHostingView(rootView: content.environment(\.actionIconImages, art).hoverHints())
-                card.frame = CGRect(x: 0, y: 0, width: 224, height: 72)
-                card.layoutSubtreeIfNeeded()
-                XCTAssertLessThanOrEqual(card.fittingSize.height, 72.5)
-                XCTAssertLessThanOrEqual(card.fittingSize.width, 224.5)
+                let card = NSHostingView(
+                    rootView: content.environment(\.actionIconImages, art).preferredColorScheme(dark ? .dark : .light).hoverHints())
+                card.frame = CGRect(x: 0, y: 0, width: TargetMiniInspector.width, height: TargetMiniInspector.maximumHeight)
+                await waitForLayout(card)
+                XCTAssertGreaterThanOrEqual(card.fittingSize.height, TargetMiniInspector.modelSide)
+                XCTAssertLessThanOrEqual(card.fittingSize.height, TargetMiniInspector.maximumHeight + 0.5)
+                XCTAssertLessThanOrEqual(card.fittingSize.width, TargetMiniInspector.width + 0.5)
                 let root = ZStack(alignment: .topTrailing) {
                     (dark ? Color(red: 0.10, green: 0.13, blue: 0.18) : Color(red: 0.72, green: 0.84, blue: 0.90))
                     VStack(alignment: .trailing, spacing: 4) {
@@ -86,19 +88,18 @@ import simd
                         content
                         TargetInspectorContent(name: unknown.name, image: nil, status: unknown, facts: [], materials: materials)
                     }.padding(.top, 128).padding(.trailing, 328)
-                }.environment(\.actionIconImages, art).hoverHints()
+                }.environment(\.actionIconImages, art).preferredColorScheme(dark ? .dark : .light).hoverHints()
                 let host = NSHostingView(rootView: root.frame(width: size.width, height: size.height))
                 host.frame = CGRect(origin: .zero, size: size)
-                host.layoutSubtreeIfNeeded()
-                try await Task.sleep(for: .milliseconds(180))
-                host.layoutSubtreeIfNeeded()
+                await waitForLayout(host)
                 try save(host, name: "target-dense-\(Int(size.width))-\(dark ? "dark" : "light")")
             }
         }
         let small = NSHostingView(rootView: TargetInspectorContent(name: unknown.name, image: nil, status: unknown, facts: [], materials: materials))
-        small.frame = CGRect(x: 0, y: 0, width: 224, height: 72)
-        small.layoutSubtreeIfNeeded()
+        small.frame = CGRect(x: 0, y: 0, width: TargetMiniInspector.width, height: TargetMiniInspector.maximumHeight)
+        await waitForLayout(small)
         XCTAssertLessThan(small.fittingSize.height, 52)
+        XCTAssertLessThanOrEqual(small.fittingSize.width, TargetMiniInspector.width + 0.5)
         XCTAssertNil(unknown.maximumHealth)
         XCTAssertTrue(unknown.name.contains("workshop:cloud_sheep"))
         XCTAssertEqual(entity.data, .compound(fields))

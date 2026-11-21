@@ -12,7 +12,7 @@ struct TargetMiniInspector: View {
     @Bindable var preview: CursorPreview
     static let width = WorkspaceSelectionLayout.hudWidth
     static let modelSide: CGFloat = 80
-    static let maximumHeight = modelSide + 40
+    static let maximumHeight: CGFloat = 140
 
     var body: some View {
         if session.cursorMode, !session.maps.shown {

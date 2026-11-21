@@ -923,5 +923,158 @@
       "No ASan/Release repeat for test-only changes; paused 0572, AN implementation and broad WorkspaceToolDock tests were not resumed.",
       "Dense mini-inspector size disagreement and remaining ST3 loads remain open."
     ]
+  },
+  "dense_inspector_followup": {
+    "date": "2026-11-21",
+    "base_commit": "828eafcec3e8d5490bcf27036429d5c5068b7f86",
+    "objective": "Resolve the previously deferred hover-inspector size disagreement against the already accepted 0453 behavior and complete its post-layout checks.",
+    "status": "passed_four_scoped_methods",
+    "source_sha256": "44c08f52f441b1c6d238a7aa418b75f32f48d65a4fa28d0c15ecd25d0a665d3e",
+    "files_sha256": {
+      "Modules/Features/Inspection/Composition/TargetMiniInspector.swift": "4be6cdfd7f753035f533bb9998bec95886756aa7685a2b9921b86f46ce6159cd",
+      "Modules/Shell/Tests/UI30PresentationTests.swift": "e466e978b48e294850cd495be8f4d931b223cd029963050e7c16ae2cbac7d19d",
+      "Modules/Shell/Tests/UnavailableHoverTests.swift": "019df45e0d375cd96580e43acd315bfa4d6985dedaa4a7b8f7f426b14d1a40d8"
+    },
+    "authority": {
+      "product": "docs/product/selection-and-inspection.md",
+      "explicit_replacement": "docs/decisions/0453-scene-triple-click-and-hover-preview.md",
+      "canon": "docs/ui/presentation.md",
+      "reason": "0453 explicitly enlarged the portrait from 52 to 80 points and retained its caption above it; the product contract already says 80. The stale 224x72 test and 52-point canon did not describe the accepted layout.",
+      "current_budget_pt": {
+        "width": 160,
+        "maximum_height": 140,
+        "portrait": 80,
+        "caption_maximum": 44,
+        "gap": 4,
+        "vertical_padding": 12
+      }
+    },
+    "implementation": {
+      "production_change": "Only TargetMiniInspector.maximumHeight metadata changes from 120 to 140; its consumers are test containers.",
+      "runtime_layout_body_unchanged": true,
+      "test_owner": "Dense and unknown cards now use the owner width/height, wait for layout and retain data/max-health checks. Dense cards also require at least the portrait height; both window geometries explicitly select light/dark appearance.",
+      "readiness": "Remove the last 180 ms sleep in UI30PresentationTests. The unavailable HUD waits for native text presence/absence through when; two bitmap-only state probes are removed.",
+      "shared_helper": {
+        "path": "Modules/Shell/Tests/UILayoutWait.swift",
+        "sha256": "c6075af3c2429b46da55b6c2f058c3ad750cf737cda5a7d11bba11ba672e4cd4",
+        "unchanged": true
+      },
+      "unchanged_consumer_tests": {
+        "path": "Modules/Shell/Tests/WorkspaceToolDockTests.swift",
+        "sha256": "595b9290ea570a2e04e35db697235162c5aa84952fe0b1b25d236e9773a99904"
+      }
+    },
+    "verification": {
+      "command": "test UI30PresentationTests/testDenseSavedTargetAndUnknownTypeKeepTheMiniInspectorWithinItsBudget UnavailableHoverTests/testUnavailableStatusIsVisibleInTheCursorHUDAndClearsWithTheTarget WorkspaceToolDockTests/testSuppressedHoverPortraitKeepsTheTargetDetailsAndReleasesItsSpace WorkspaceToolDockTests/testHoverPictureStaysCenteredBelowItsCaptionWhenNamesAndPropertiesChange --configuration Debug",
+      "status": "passed",
+      "pid": 86471,
+      "seconds": 28.896,
+      "source_sha256": "44c08f52f441b1c6d238a7aa418b75f32f48d65a4fa28d0c15ecd25d0a665d3e",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261121T200439.652719Z-9e70fd",
+      "head": "828eafcec3e8d5490bcf27036429d5c5068b7f86",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 86479,
+          "seconds": 28.317,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261121T200439.652719Z-9e70fd/tests.log",
+          "storage": {
+            "free_bytes": 211874414592,
+            "build_bytes": 13070008320,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261121T200439.652719Z-9e70fd/debug.xcresult",
+          "log_sha256": "3be022dc41f0ebd9b6063f571049e27ba0bff775c4bd4047813e65cc74888b44",
+          "log_bytes": 2311
+        }
+      ]
+    },
+    "accepted_distinct_debug_methods": 4,
+    "skipped_methods": 0,
+    "repeats": 0,
+    "accepted_methods": [
+      "UI30PresentationTests/testDenseSavedTargetAndUnknownTypeKeepTheMiniInspectorWithinItsBudget",
+      "UnavailableHoverTests/testUnavailableStatusIsVisibleInTheCursorHUDAndClearsWithTheTarget",
+      "WorkspaceToolDockTests/testSuppressedHoverPortraitKeepsTheTargetDetailsAndReleasesItsSpace",
+      "WorkspaceToolDockTests/testHoverPictureStaysCenteredBelowItsCaptionWhenNamesAndPropertiesChange"
+    ],
+    "coverage": {
+      "dense_card": "Saved skeleton has HP 17.5/40, two equipment slots and two effects; layout fits the current 160x140 budget in light/dark at 1040x480 and 1480x900.",
+      "unknown_type": "No portrait keeps the card below 52 points; maximum health remains unknown, namespaced identity and original saved NBT remain checked.",
+      "portrait_geometry": "Existing narrow test measures an actual 80x80 NSView, centered below its caption, at the same position for three different names.",
+      "suppressed_portrait": "Removing the duplicate portrait removes its view while keeping target details available.",
+      "unavailable_hud": "Native status target has nonempty bounded geometry and clears with the target.",
+      "windows": "Dense/unavailable hosts are windowless; two unchanged narrow Dock tests use hidden NSWindow containers that are never ordered or shown."
+    },
+    "static_wait_counts": {
+      "before": {
+        "Modules/Features/Inspection/Composition/TargetMiniInspector.swift": {
+          "Task.sleep": 0,
+          "Task.yield": 0,
+          "RunLoop.main.run": 0
+        },
+        "Modules/Shell/Tests/UI30PresentationTests.swift": {
+          "Task.sleep": 1,
+          "Task.yield": 0,
+          "RunLoop.main.run": 0
+        },
+        "Modules/Shell/Tests/UnavailableHoverTests.swift": {
+          "Task.sleep": 0,
+          "Task.yield": 0,
+          "RunLoop.main.run": 0
+        }
+      },
+      "after": {
+        "Modules/Features/Inspection/Composition/TargetMiniInspector.swift": {
+          "Task.sleep": 0,
+          "Task.yield": 0,
+          "RunLoop.main.run": 0
+        },
+        "Modules/Shell/Tests/UI30PresentationTests.swift": {
+          "Task.sleep": 0,
+          "Task.yield": 0,
+          "RunLoop.main.run": 0
+        },
+        "Modules/Shell/Tests/UnavailableHoverTests.swift": {
+          "Task.sleep": 0,
+          "Task.yield": 0,
+          "RunLoop.main.run": 0
+        }
+      },
+      "removed_sleep_sites": 1,
+      "state_checks_no_longer_capture_bitmaps": 2
+    },
+    "resources": {
+      "free_bytes_before": 211763200000,
+      "build_kib_before": 12763404,
+      "runner_jobs": 1,
+      "compiler_jobs": 2,
+      "new_pngs": false,
+      "new_repository_fixtures": false
+    },
+    "foreign_work_preserved": 58,
+    "commit_check": {
+      "command": "./dev check --quick",
+      "invocation": "Existing tracked pre-commit hook; shared runner records its result."
+    },
+    "limits": [
+      "This explicitly closes the size disagreement deferred in presentation_followup and left open in map_atlas_followup.",
+      "No new visual sizing choice: the current layout body remains byte-identical; metadata, canon and old tests are aligned with the already accepted product behavior.",
+      "The test does not establish physical tooltip display, live focus/mouse behavior or a measured performance improvement.",
+      "No visible windows, physical input, downloads or world A access; no new screenshots or source copies.",
+      "No ASan/Release for a local size-metadata/test change. The two broad WorkspaceToolDock failures, 0572 and AN implementation were not resumed.",
+      "Remaining ST3 loads and broader UX11 stay open."
+    ]
   }
 }

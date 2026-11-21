@@ -73,7 +73,7 @@ import XCTest
         func hints(_ view: NSView) -> [HoverHintTarget] {
             ([view] + view.subviews.flatMap(descendants)).compactMap { $0 as? HoverHintTarget }
         }
-        await waitForLayout(host, until: { _ in hints(host).contains { $0.accessibilityHelp() == "Terrain is unavailable here" } })
+        await waitForLayout(host, when: { hints(host).contains { $0.accessibilityHelp() == "Terrain is unavailable here" } })
         let status = try XCTUnwrap(hints(host).first { $0.accessibilityHelp() == "Terrain is unavailable here" })
         let frame = status.convert(status.bounds, to: host)
         XCTAssertGreaterThan(frame.width, 0)
@@ -85,7 +85,7 @@ import XCTest
             try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to: URL(fileURLWithPath: path))
         }
         inspection.clear()
-        await waitForLayout(host, until: { _ in hints(host).allSatisfy { $0.accessibilityHelp() != "Terrain is unavailable here" } })
+        await waitForLayout(host, when: { hints(host).allSatisfy { $0.accessibilityHelp() != "Terrain is unavailable here" } })
         XCTAssertFalse(hints(host).contains { $0.accessibilityHelp() == "Terrain is unavailable here" })
         await session.shutdown()
     }
