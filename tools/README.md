@@ -96,14 +96,20 @@ python3 tools/atlas-measure.py --binary build/dev/derived/swift-release/release/
 
 `server-check.py` готовит T1/T8 с локальным vanilla server JAR 1.20.1/1.21.1,
 Java 21 и уже принятой пользователем `eula.txt`. Файлы не скачивает, EULA не принимает;
-клиентские/installer JAR отклоняет. Запуск headless — [официальная инструкция](https://www.minecraft.net/en-us/download/server).
-Сначала `./dev test WorldOracle --configuration Release`: бинарник
-`build/dev/derived/swift-release/release/structura-world-oracle` использует обычные
-Document/WorldFiles; приложение не зависит от этого development target.
+`--server-jar` отклоняет клиентские/installer JAR. Для установленной vanilla 1.21.1
+вместо него разрешён `--installed-client /path/versions/1.21.1`: запускается только
+`net.minecraft.server.Main --nogui`, с headless Java и проверенными по локальному
+manifest библиотеками. Отсутствующий обычный JAR — отказ; отсутствующие платформенные
+classifiers не скачиваются. Запуск headless — [официальная инструкция](https://www.minecraft.net/en-us/download/server).
+Собрать нужный продукт в общем кэше:
+`swift build --jobs 2 --package-path Modules --scratch-path build/dev/derived/swift-debug --product structura-world-oracle`.
+Бинарник `build/dev/derived/swift-debug/debug/structura-world-oracle` использует обычные
+Document/WorldFiles; приложение не зависит от этого development target. Release
+выбирается по конкретному риску проверки.
 
 ```sh
-python3 tools/server-check.py create --version 1.21.1 --server-jar /path/server.jar --java /path/java --eula-file /path/eula.txt --oracle build/dev/derived/swift-release/release/structura-world-oracle --dry-run
-python3 tools/server-check.py check --version 1.21.1 --server-jar /path/server.jar --java /path/java --eula-file /path/eula.txt --oracle build/dev/derived/swift-release/release/structura-world-oracle --world /path/generated-corpus --dry-run
+python3 tools/server-check.py create --version 1.21.1 --server-jar /path/server.jar --java /path/java --eula-file /path/eula.txt --oracle build/dev/derived/swift-debug/debug/structura-world-oracle --dry-run
+python3 tools/server-check.py check --version 1.21.1 --server-jar /path/server.jar --java /path/java --eula-file /path/eula.txt --oracle build/dev/derived/swift-debug/debug/structura-world-oracle --world /path/generated-corpus --dry-run
 ```
 
 Без `--dry-run` нужен разрешённый пользователем запуск сервера. Create сохраняет
@@ -118,6 +124,17 @@ Check копирует корпус, меняет один блок и пере�
 `--semantics`, — 2, inconclusive; timeout останавливает процесс.
 Startup/команды/логи 1.21.1 откалиброваны в ограниченном R3:
 [102 тика и независимая проверка](../measurements/r3-game-rewrite-2026-11-08.json).
+
+Первое обновление жидкости проверяет `check --fluid-timing --version 1.21.1
+--installed-client /path/versions/1.21.1 --world fixtures/vanilla-server/1.21.1-semantics`
+с теми же обязательными `--java`, `--eula-file` и `--oracle`. Шесть правок проходят
+Undo/Redo/Save/reopen, независимый NBT-читатель проверяет задержки и пустые клетки
+рядом с источниками. Только временная копия получает custom dimension type при
+прежнем имени Overworld. `--ultrawarm` выбирает горячий тип: lava 10 вместо 30,
+water 5 в обоих случаях. До загрузки дальних колонок время замораживается;
+пошаговый `tick step` и контрольные точки 0/4/5/9/10 либо 0/4/5/29/30 требуют точного game time и
+первого растекания, затем независимого чтения сохранённого результата. Это один
+ограниченный сценарий 1.21.1, без повторения матрицы установившихся жидкостей.
 
 `probe_plant_soils.py --profile other-growth --paint-world fixtures/vanilla-server/1.21.1-plants`
 использует те же обязательные `--server-jar`, `--java`, `--eula-file`, `--oracle` и

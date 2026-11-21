@@ -1,4 +1,5 @@
 import gzip
+import hashlib
 import json
 import math
 import os
@@ -7,6 +8,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 import zipfile
@@ -15,6 +17,7 @@ import server_oracle as oracle
 import server_semantics
 import server_plants
 import server_fluid_interactions
+import server_fluid_timing
 
 
 FAKE = '''import sys
@@ -32,6 +35,9 @@ for line in sys.stdin:
     elif value.startswith("tick sprint "):
         clock += int(value.split()[2][:-1])
         print("[Server thread/INFO]: Sprint completed with 2000 ticks per second, or 0.5 ms per tick", flush=True)
+    elif value.startswith("tick step "):
+        clock += int(value.split()[2][:-1])
+        print("[Server thread/INFO]: Stepping " + value.split()[2][:-1] + " tick(s)", flush=True)
     elif value == "stop":
         break
 '''
@@ -333,6 +339,95 @@ if warning:
             else:
                 with self.assertRaises(ValueError):
                     oracle.validate_server(file, "1.21.1")
+
+    def installed_client(self):
+        directory = self.root / "minecraft/versions/1.21.1"
+        directory.mkdir(parents=True)
+        client = directory / "1.21.1.jar"
+        with zipfile.ZipFile(client, "w") as jar:
+            jar.writestr("version.json", json.dumps({"id": "1.21.1"}))
+            jar.writestr("net/minecraft/server/Main.class", b"local class")
+        library = self.root / "minecraft/libraries/example/library.jar"
+        library.parent.mkdir(parents=True)
+        library.write_bytes(b"local library")
+        def artifact(file):
+            return {"size": file.stat().st_size, "sha1": hashlib.sha1(file.read_bytes()).hexdigest()}
+        dependency = {"path": "example/library.jar", **artifact(library)}
+        manifest = {"id": "1.21.1", "downloads": {"client": artifact(client)}, "libraries": [
+            {"name": "example:library:1", "downloads": {"artifact": dependency}},
+            {"name": "example:library:1:natives-linux", "downloads": {"artifact": {"path": "absent-native.jar", "size": 1, "sha1": "unused"}}}]}
+        (directory / "1.21.1.json").write_text(json.dumps(manifest))
+        args = oracle.parser().parse_args(["check", "--version", "1.21.1", "--installed-client", str(directory),
+                                          "--eula-file", "existing-eula.txt", "--oracle", "structura-world-oracle"])
+        return args, manifest, library
+
+    def test_installed_client_runs_only_the_server_entry_point_using_verified_local_artifacts(self):
+        args, _, library = self.installed_client()
+        command = oracle.server_command(args)
+        self.assertEqual(command[-2:], ["net.minecraft.server.Main", "--nogui"])
+        self.assertIn("-Djava.awt.headless=true", command)
+        self.assertNotIn("-jar", command)
+        self.assertEqual(command[command.index("-cp") + 1].split(os.pathsep),
+                         [str((args.installed_client / "1.21.1.jar").resolve()), str(library.resolve())])
+        library.write_bytes(b"changed local library")
+        with self.assertRaisesRegex(ValueError, "artifact is missing or differs"):
+            oracle.server_command(args)
+
+    def test_installed_runtime_refuses_missing_java_libraries_and_paths_outside_its_library_directory(self):
+        args, manifest, library = self.installed_client()
+        library.unlink()
+        with self.assertRaisesRegex(ValueError, "artifact is missing or differs"):
+            oracle.server_command(args)
+        manifest["libraries"][0]["downloads"]["artifact"]["path"] = "../../outside.jar"
+        (args.installed_client / "1.21.1.json").write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "path leaves"):
+            oracle.server_command(args)
+
+    def test_existing_plant_probe_can_still_use_server_arguments_without_installed_client_fields(self):
+        args = SimpleNamespace(java="java", version="1.21.1", server_jar=self.root / "server.jar")
+        command = oracle.server_command(args)
+        self.assertEqual(command[-3:], ["-jar", str(args.server_jar.resolve()), "nogui"])
+        self.assertNotIn("net.minecraft.server.Main", command)
+
+    def test_exact_tick_checkpoints_refuse_overshoot_before_any_success_can_be_saved(self):
+        fake = self.root / "clock.py"
+        record = self.root / "clock.json"
+        fake.write_text(FAKE)
+        oracle.serve([sys.executable, str(fake)], self.root, ["tick freeze"], [], "1.21.1", 3, record,
+                     checkpoints=server_fluid_timing.checkpoints(False))
+        saved = json.loads(record.read_text())
+        self.assertEqual([entry["game_time"] for entry in saved["checkpoints"]], [100, 104, 105, 129, 130])
+        fake.write_text(FAKE.replace("clock += int(value.split()[2][:-1])", "clock += int(value.split()[2][:-1]) + 1"))
+        with self.assertRaisesRegex(ValueError, "missed exact checkpoint 4"):
+            oracle.serve([sys.executable, str(fake)], self.root, ["tick freeze"], [], "1.21.1", 3, record,
+                         checkpoints=server_fluid_timing.checkpoints(True))
+        saved = json.loads(record.read_text())
+        self.assertEqual(saved["status"], "failed")
+        self.assertNotIn("save-all flush", saved["commands"])
+
+    def test_first_tick_gate_rejects_a_correct_fluid_with_an_incorrect_saved_delay(self):
+        center = server_fluid_timing.CASES[0][1]
+        tick = {**{axis: (3, value) for axis, value in zip(("x", "y", "z"), center)},
+                "i": (8, "minecraft:water"), "t": (3, 4)}
+        terrain = {(center[0] // 16, center[2] // 16): {"fluid_ticks": (9, (10, [tick]))}}
+        with mock.patch.object(server_fluid_timing, "roots", return_value=terrain), \
+             mock.patch.object(server_fluid_timing, "block_state", side_effect=[("minecraft:water", (("level", "0"),)), ("minecraft:air", ())]):
+            with self.assertRaisesRegex(ValueError, "Saved first-tick delay differs"):
+                server_fluid_timing.verify_before_ticks(self.root, False)
+
+    def test_exact_tick_gate_waits_for_observed_step_completion_after_the_console_acknowledgement(self):
+        program = FAKE.replace("clock = 100", "clock = 100\npending = 0")
+        program = program.replace('    elif value == "time query gametime":',
+                                  '    elif value == "time query gametime":\n        if pending:\n            clock += 1\n            pending -= 1')
+        program = program.replace('    elif value.startswith("tick step "):\n        clock += int(value.split()[2][:-1])',
+                                  '    elif value.startswith("tick step "):\n        pending = int(value.split()[2][:-1])')
+        fake, record = self.root / "delayed-clock.py", self.root / "delayed-clock.json"
+        fake.write_text(program)
+        oracle.serve([sys.executable, str(fake)], self.root, ["tick freeze"], [], "1.21.1", 3, record,
+                     checkpoints=server_fluid_timing.checkpoints(False)[:3])
+        saved = json.loads(record.read_text())
+        self.assertEqual([entry["game_time"] for entry in saved["checkpoints"]], [100, 104, 105])
+        self.assertGreater(saved["commands"].count("time query gametime"), 7)
 
     def test_console_acknowledgements_flush_stop_and_save_exact_command_pid_log(self):
         fake = self.root / "fake.py"

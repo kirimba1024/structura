@@ -1,0 +1,1671 @@
+{
+  "task": "PRED18-04: native first saved water/lava update",
+  "date": "2026-11-21",
+  "status": "passed",
+  "parent_commit": "84236edfad4175c222df607258f0ed9b0c36d663",
+  "source_before_sha256": "28e7e1816b53b25c2ce55ca465fb7aaa7284bc5d17e2a8cf9f0fb83c90b61b55",
+  "tested_source_sha256": "c9d630b5fc02b07abdb49488e8086701de85ed3cd321739b65fed1a8cb4ca7c5",
+  "changed_source_files": {
+    "tools/server_oracle.py": "b2e23e54660bcdb2d95ef8ade325ef3c3142a2d221b66b4c9d90125ec9ae9844",
+    "tools/server_fluid_timing.py": "68d1709af39f211bb1b79d768ed31e0f961b785af669f91446a41fa9c15ea4d7",
+    "tools/test_server_oracle.py": "746be563b1872672ddfb7932e4d5ca0635a682664a589532eccbbca7b11efd87",
+    "tools/README.md": "376096ceeab30c98888ad4d2037eab890df8e5a42508384d59c6f632f7a29ef8"
+  },
+  "scenario": {
+    "version": "1.21.1",
+    "dimension_name": "minecraft:overworld",
+    "dimension_type": "structura:fluid_timing",
+    "profiles": [
+      {
+        "ultrawarm": false,
+        "water": 5,
+        "lava": 30
+      },
+      {
+        "ultrawarm": true,
+        "water": 5,
+        "lava": 10
+      }
+    ],
+    "edits_per_profile": 6,
+    "save_route": "WorldOracle edit-blocks -> Document/WorldFiles; Undo all, Redo all, Save, reopen",
+    "witnesses": "Cardinal adjacent cells in isolated stone trays; air before deadline, native flowing fluid at deadline",
+    "readers": "Independent Python Anvil/NBT before launch and after native save; native execute-if-block markers at exact game times",
+    "native_checkpoints": 10,
+    "native_block_conditions": 40
+  },
+  "runtime": {
+    "installed_client": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "version_manifest_sha256": "5603a965deddb519da59866f3df784ed11c4fef81953d22781e76cebefeac8c3",
+    "client_manifest_sha1": "30c73b1c5da787909b2f73340419fdf13b9def88",
+    "existing_library_artifacts": 63,
+    "library_manifest_entries": 97,
+    "artifact_validation": "Installed manifest SHA-1 and size; no downloads, optional missing platform classifiers skipped",
+    "entry_point": "net.minecraft.server.Main --nogui",
+    "java": "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+    "java_version": [
+      "openjdk version \"21.0.10\" 2026-01-20 LTS",
+      "OpenJDK Runtime Environment Corretto-21.0.10.7.1 (build 21.0.10+7-LTS)",
+      "OpenJDK 64-Bit Server VM Corretto-21.0.10.7.1 (build 21.0.10+7-LTS, mixed mode, sharing)"
+    ],
+    "java_heap_limit_bytes": 1073741824,
+    "java_active_processors": 2,
+    "eula": {
+      "path": "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+      "sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+      "bytes": 10,
+      "restored": true,
+      "authorization": "Previously user-accepted input recorded by docs/decisions/0499-fluid-oracle-readiness.md and measurements/fluid-semantics-2026-11-09.json; restored exact bytes after cache pruning, not a new acceptance."
+    }
+  },
+  "build": {
+    "run": {
+      "command": "PRED18-04 final snapshot; repeat after temporary-path test correction",
+      "status": "passed",
+      "pid": 74871,
+      "head": "84236edfad4175c222df607258f0ed9b0c36d663",
+      "source_sha256": "b9661ca894405ab0a472e0a8b81d22527b520f8c3efaa4decd0779062c99d7e5",
+      "sources_unchanged": true,
+      "seconds": 31.718,
+      "started_utc": "20261121T173847.680362Z",
+      "steps": [
+        {
+          "name": "server-oracle-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_server_oracle.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261121T173847.680362Z-63bd58/server-oracle-tests.log",
+          "pid": 74874,
+          "seconds": 1.556,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "world-oracle-build",
+          "command": [
+            "swift",
+            "build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "Modules",
+            "--scratch-path",
+            "build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--product",
+            "structura-world-oracle"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261121T173847.680362Z-63bd58/world-oracle-build.log",
+          "storage": {
+            "free_bytes": 212189773824,
+            "build_bytes": 12974260224,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 74901,
+          "seconds": 29.709,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "directory": "<PROJECT>/build/dev/runs/20261121T173847.680362Z-63bd58"
+    },
+    "logs": {
+      "server-oracle-tests": {
+        "path": "build/dev/runs/20261121T173847.680362Z-63bd58/server-oracle-tests.log",
+        "bytes": 128,
+        "sha256": "a908ceea4f97b32a8afff27ae4bd394eb2d13a810ffca3cc3b7a0c60d8c8e0f3"
+      },
+      "world-oracle-build": {
+        "path": "build/dev/runs/20261121T173847.680362Z-63bd58/world-oracle-build.log",
+        "bytes": 2089,
+        "sha256": "92bc8693d584f077dcd4700fa5efc7da56dc49619636e9859fa79092f5a28bb2"
+      }
+    },
+    "binary": {
+      "path": "build/dev/derived/swift-debug/debug/structura-world-oracle",
+      "bytes": 14612128,
+      "sha256": "0d4275b12e529087592ac66f6ef20d9dd138d40df59ab0da123fd22ad733dc2c"
+    },
+    "changed_after_build": [
+      "tools/server_oracle.py",
+      "tools/README.md",
+      "tools/test_server_oracle.py"
+    ],
+    "compiled_sources_unchanged_for_native_run": true
+  },
+  "final_run": {
+    "command": "PRED18-04 final check after preserving the existing plant-probe launcher arguments",
+    "status": "passed",
+    "pid": 75681,
+    "head": "84236edfad4175c222df607258f0ed9b0c36d663",
+    "source_sha256": "c9d630b5fc02b07abdb49488e8086701de85ed3cd321739b65fed1a8cb4ca7c5",
+    "sources_unchanged": true,
+    "seconds": 22.569,
+    "started_utc": "20261121T174636.403115Z",
+    "steps": [
+      {
+        "name": "launcher-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_server_oracle.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261121T174636.403115Z-ea8d46/launcher-tests.log",
+        "pid": 75686,
+        "seconds": 2.164,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "cold",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "tools/server-check.py",
+          "check",
+          "--fluid-timing",
+          "--version",
+          "1.21.1",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--world",
+          "fixtures/vanilla-server/1.21.1-semantics",
+          "--timeout",
+          "90",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261121T174636.403115Z-ea8d46/cold"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261121T174636.403115Z-ea8d46/cold.log",
+        "pid": 75725,
+        "seconds": 11.298,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "warm",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "tools/server-check.py",
+          "check",
+          "--fluid-timing",
+          "--version",
+          "1.21.1",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--world",
+          "fixtures/vanilla-server/1.21.1-semantics",
+          "--timeout",
+          "90",
+          "--ultrawarm",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261121T174636.403115Z-ea8d46/warm"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261121T174636.403115Z-ea8d46/warm.log",
+        "pid": 75774,
+        "seconds": 8.248,
+        "exit_code": 0,
+        "tests": null
+      }
+    ],
+    "directory": "<PROJECT>/build/dev/runs/20261121T174636.403115Z-ea8d46"
+  },
+  "python_tests": {
+    "passed": 31,
+    "failed": 0,
+    "skipped": 0,
+    "log": {
+      "path": "build/dev/runs/20261121T174636.403115Z-ea8d46/launcher-tests.log",
+      "bytes": 130,
+      "sha256": "a8ae6d60d85df6074a483cf2b6e02d6ede1a750b28f94a18c51d1dc9a4cc96cb"
+    }
+  },
+  "profiles": {
+    "cold": {
+      "oracle": {
+        "status": "passed",
+        "action": "check",
+        "source_world": "<PROJECT>/fixtures/vanilla-server/1.21.1-semantics",
+        "source_inventory": {
+          "provenance.json": "d1c07b4f1c0476707b514da0f82ce61954c96177d828b9f28902391eb6cea101",
+          "level.dat": "7e56a0c0926cd2772487deeeddfde102ea3c95772e85e06b92ac60d4b61517b3",
+          "region/r.0.0.mca": "3312a40d1be7ff4607d7ed12a06d2d66c662b3ef2bb1f1d9155c39c2e37a9881",
+          "region/r.1.0.mca": "4a6c713da3b980924a38f4bf64a465033ecf084bdfc785ec97ab2e7be50aee28"
+        },
+        "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+        "version": "1.21.1",
+        "dimension": "overworld",
+        "installed_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+        "storage": {
+          "free_bytes": 205266681856,
+          "build_bytes": 12959117312,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "dimension_type": {
+          "dimension": "minecraft:overworld",
+          "type": "structura:fluid_timing",
+          "ultrawarm": false,
+          "definition": {
+            "ambient_light": 0.0,
+            "bed_works": true,
+            "coordinate_scale": 1.0,
+            "effects": "minecraft:overworld",
+            "has_ceiling": false,
+            "has_raids": true,
+            "has_skylight": true,
+            "height": 384,
+            "infiniburn": "#minecraft:infiniburn_overworld",
+            "logical_height": 384,
+            "min_y": -64,
+            "monster_spawn_block_light_limit": 0,
+            "monster_spawn_light_level": {
+              "type": "minecraft:uniform",
+              "max_inclusive": 7,
+              "min_inclusive": 0
+            },
+            "natural": true,
+            "piglin_safe": false,
+            "respawn_anchor_works": false,
+            "ultrawarm": false
+          }
+        },
+        "before_ticks": {
+          "reader": "independent Python Anvil/NBT",
+          "cases": [
+            {
+              "kind": "water",
+              "center": [
+                502,
+                141,
+                6
+              ],
+              "witness": [
+                501,
+                141,
+                6
+              ],
+              "delay": 5
+            },
+            {
+              "kind": "lava",
+              "center": [
+                512,
+                141,
+                6
+              ],
+              "witness": [
+                511,
+                141,
+                6
+              ],
+              "delay": 30
+            }
+          ]
+        },
+        "after_ticks": {
+          "reader": "independent Python Anvil/NBT",
+          "cases": [
+            {
+              "witness": [
+                501,
+                141,
+                6
+              ],
+              "state": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "1"
+                  ]
+                ]
+              ]
+            },
+            {
+              "witness": [
+                511,
+                141,
+                6
+              ],
+              "state": [
+                "minecraft:lava",
+                [
+                  [
+                    "level",
+                    "2"
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "unclassified_warnings": [],
+        "source_unchanged": true
+      },
+      "server": {
+        "command": [
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "net.minecraft.server.Main",
+          "--nogui"
+        ],
+        "pid": 75740,
+        "cwd": "<PROJECT>/build/dev/runs/20261121T174636.403115Z-ea8d46/cold/server",
+        "status": "passed",
+        "commands": [
+          "tick freeze",
+          "forceload add 496 0 527 31",
+          "execute if loaded 496 141 0 run say STRUCTURA_302dc8dc35e74b00bba10e59519af737",
+          "execute if loaded 496 141 0 run say STRUCTURA_302dc8dc35e74b00bba10e59519af737",
+          "execute if loaded 496 141 0 run say STRUCTURA_302dc8dc35e74b00bba10e59519af737",
+          "execute if loaded 496 141 0 run say STRUCTURA_302dc8dc35e74b00bba10e59519af737",
+          "execute if loaded 512 141 0 run say STRUCTURA_0e974c02473040e3815c08faac9ab55b",
+          "execute if loaded 496 141 16 run say STRUCTURA_73d2beb479664b03a7dea2848b1dc771",
+          "execute if loaded 512 141 16 run say STRUCTURA_97121533a7014b11a58468a56d009e42",
+          "time query gametime",
+          "time query gametime",
+          "execute if block 501 141 6 minecraft:air run say STRUCTURA_818787d3e3da40979364577df0eace49",
+          "execute if block 502 141 6 minecraft:water[level=0] run say STRUCTURA_cdcb85eae2a14b398011465ed25735f6",
+          "execute if block 511 141 6 minecraft:air run say STRUCTURA_7eb9c0173798400c85d4c3f972d8890c",
+          "execute if block 512 141 6 minecraft:lava[level=0] run say STRUCTURA_f3a8871e6c844305821dcad7445fa7fc",
+          "time query gametime",
+          "tick step 4t",
+          "time query gametime",
+          "time query gametime",
+          "execute if block 501 141 6 minecraft:air run say STRUCTURA_543b644bb409427ebbed7968f7e39c4a",
+          "execute if block 502 141 6 minecraft:water[level=0] run say STRUCTURA_4749a7509fbe456985f52b846ede5021",
+          "execute if block 511 141 6 minecraft:air run say STRUCTURA_ff4fc5cbfe4241ca91792f3a0131b112",
+          "execute if block 512 141 6 minecraft:lava[level=0] run say STRUCTURA_f1509023931248e4b0afeb66a1843f7a",
+          "time query gametime",
+          "tick step 1t",
+          "time query gametime",
+          "execute if block 501 141 6 minecraft:water run say STRUCTURA_f1f89f9ceba74ebab75a0b756e045a5f",
+          "execute if block 502 141 6 minecraft:water[level=0] run say STRUCTURA_0a9088faf0c74674a9b6ed8fa4729559",
+          "execute if block 511 141 6 minecraft:air run say STRUCTURA_cebf07e602744692883bae42f33fb3de",
+          "execute if block 512 141 6 minecraft:lava[level=0] run say STRUCTURA_c83ca50f542748b4bee219cd7a06efc7",
+          "time query gametime",
+          "tick step 24t",
+          "time query gametime",
+          "time query gametime",
+          "time query gametime",
+          "time query gametime",
+          "time query gametime",
+          "time query gametime",
+          "time query gametime",
+          "time query gametime",
+          "time query gametime",
+          "execute if block 501 141 6 minecraft:water run say STRUCTURA_77c4249516f8471e957e849bbfe5ca3c",
+          "execute if block 502 141 6 minecraft:water[level=0] run say STRUCTURA_abfae934bae94185b8e283e0de7393f5",
+          "execute if block 511 141 6 minecraft:air run say STRUCTURA_23ae4345ef2a4c58b0070b7bd9cda8e4",
+          "execute if block 512 141 6 minecraft:lava[level=0] run say STRUCTURA_ff865583773e486f88d7789c58cc9759",
+          "time query gametime",
+          "tick step 1t",
+          "time query gametime",
+          "execute if block 501 141 6 minecraft:water run say STRUCTURA_dd0ce50ab47f4141bf2778e99dd2262b",
+          "execute if block 502 141 6 minecraft:water[level=0] run say STRUCTURA_531366900bf14870b6ffd67f59ead59e",
+          "execute if block 511 141 6 minecraft:lava run say STRUCTURA_bc0bebcf0d994a6b8aa984c715228d07",
+          "execute if block 512 141 6 minecraft:lava[level=0] run say STRUCTURA_ef8ad1e79519496dbcdf9f954f068083",
+          "time query gametime",
+          "save-all flush",
+          "say STRUCTURA_FLUSH_ad4a2d0f2fe8471c93505eb83306daea",
+          "stop"
+        ],
+        "version": "1.21.1",
+        "preparation_conditions": [
+          {
+            "condition": "execute if loaded 496 141 0",
+            "attempts": 4,
+            "seconds": 0.356521
+          },
+          {
+            "condition": "execute if loaded 512 141 0",
+            "attempts": 1,
+            "seconds": 0.043867
+          },
+          {
+            "condition": "execute if loaded 496 141 16",
+            "attempts": 1,
+            "seconds": 0.050139
+          },
+          {
+            "condition": "execute if loaded 512 141 16",
+            "attempts": 1,
+            "seconds": 0.050076
+          }
+        ],
+        "checkpoint_conditions": [
+          {
+            "condition": "execute if block 501 141 6 minecraft:air",
+            "attempts": 1,
+            "seconds": 0.051556
+          },
+          {
+            "condition": "execute if block 502 141 6 minecraft:water[level=0]",
+            "attempts": 1,
+            "seconds": 0.048709
+          },
+          {
+            "condition": "execute if block 511 141 6 minecraft:air",
+            "attempts": 1,
+            "seconds": 0.050015
+          },
+          {
+            "condition": "execute if block 512 141 6 minecraft:lava[level=0]",
+            "attempts": 1,
+            "seconds": 0.050065
+          },
+          {
+            "condition": "execute if block 501 141 6 minecraft:air",
+            "attempts": 1,
+            "seconds": 0.049994
+          },
+          {
+            "condition": "execute if block 502 141 6 minecraft:water[level=0]",
+            "attempts": 1,
+            "seconds": 0.049873
+          },
+          {
+            "condition": "execute if block 511 141 6 minecraft:air",
+            "attempts": 1,
+            "seconds": 0.049781
+          },
+          {
+            "condition": "execute if block 512 141 6 minecraft:lava[level=0]",
+            "attempts": 1,
+            "seconds": 0.050058
+          },
+          {
+            "condition": "execute if block 501 141 6 minecraft:water",
+            "attempts": 1,
+            "seconds": 0.045217
+          },
+          {
+            "condition": "execute if block 502 141 6 minecraft:water[level=0]",
+            "attempts": 1,
+            "seconds": 0.050418
+          },
+          {
+            "condition": "execute if block 511 141 6 minecraft:air",
+            "attempts": 1,
+            "seconds": 0.049364
+          },
+          {
+            "condition": "execute if block 512 141 6 minecraft:lava[level=0]",
+            "attempts": 1,
+            "seconds": 0.050037
+          },
+          {
+            "condition": "execute if block 501 141 6 minecraft:water",
+            "attempts": 1,
+            "seconds": 0.050231
+          },
+          {
+            "condition": "execute if block 502 141 6 minecraft:water[level=0]",
+            "attempts": 1,
+            "seconds": 0.050004
+          },
+          {
+            "condition": "execute if block 511 141 6 minecraft:air",
+            "attempts": 1,
+            "seconds": 0.050045
+          },
+          {
+            "condition": "execute if block 512 141 6 minecraft:lava[level=0]",
+            "attempts": 1,
+            "seconds": 0.049981
+          },
+          {
+            "condition": "execute if block 501 141 6 minecraft:water",
+            "attempts": 1,
+            "seconds": 0.04929
+          },
+          {
+            "condition": "execute if block 502 141 6 minecraft:water[level=0]",
+            "attempts": 1,
+            "seconds": 0.049896
+          },
+          {
+            "condition": "execute if block 511 141 6 minecraft:lava",
+            "attempts": 1,
+            "seconds": 0.049917
+          },
+          {
+            "condition": "execute if block 512 141 6 minecraft:lava[level=0]",
+            "attempts": 1,
+            "seconds": 0.049942
+          }
+        ],
+        "checkpoints": [
+          {
+            "offset": 0,
+            "game_time": 206,
+            "conditions": [
+              "execute if block 501 141 6 minecraft:air",
+              "execute if block 502 141 6 minecraft:water[level=0]",
+              "execute if block 511 141 6 minecraft:air",
+              "execute if block 512 141 6 minecraft:lava[level=0]"
+            ]
+          },
+          {
+            "offset": 4,
+            "game_time": 210,
+            "conditions": [
+              "execute if block 501 141 6 minecraft:air",
+              "execute if block 502 141 6 minecraft:water[level=0]",
+              "execute if block 511 141 6 minecraft:air",
+              "execute if block 512 141 6 minecraft:lava[level=0]"
+            ]
+          },
+          {
+            "offset": 5,
+            "game_time": 211,
+            "conditions": [
+              "execute if block 501 141 6 minecraft:water",
+              "execute if block 502 141 6 minecraft:water[level=0]",
+              "execute if block 511 141 6 minecraft:air",
+              "execute if block 512 141 6 minecraft:lava[level=0]"
+            ]
+          },
+          {
+            "offset": 29,
+            "game_time": 235,
+            "conditions": [
+              "execute if block 501 141 6 minecraft:water",
+              "execute if block 502 141 6 minecraft:water[level=0]",
+              "execute if block 511 141 6 minecraft:air",
+              "execute if block 512 141 6 minecraft:lava[level=0]"
+            ]
+          },
+          {
+            "offset": 30,
+            "game_time": 236,
+            "conditions": [
+              "execute if block 501 141 6 minecraft:water",
+              "execute if block 502 141 6 minecraft:water[level=0]",
+              "execute if block 511 141 6 minecraft:lava",
+              "execute if block 512 141 6 minecraft:lava[level=0]"
+            ]
+          }
+        ],
+        "exit_code": 0
+      },
+      "stdout": {
+        "path": "build/dev/runs/20261121T174636.403115Z-ea8d46/cold/server.log",
+        "bytes": 6491,
+        "sha256": "c127c40057748cc7d7737bdc56aa48be00155fe5eb7a2b9a3e2dda9f985e0efa"
+      },
+      "latest_log": {
+        "path": "build/dev/runs/20261121T174636.403115Z-ea8d46/cold/server/logs/latest.log",
+        "bytes": 6491,
+        "sha256": "c127c40057748cc7d7737bdc56aa48be00155fe5eb7a2b9a3e2dda9f985e0efa"
+      },
+      "stdout_review": {
+        "errors": [],
+        "unclassified_warnings": []
+      },
+      "latest_log_review": {
+        "errors": [],
+        "unclassified_warnings": []
+      }
+    },
+    "warm": {
+      "oracle": {
+        "status": "passed",
+        "action": "check",
+        "source_world": "<PROJECT>/fixtures/vanilla-server/1.21.1-semantics",
+        "source_inventory": {
+          "provenance.json": "d1c07b4f1c0476707b514da0f82ce61954c96177d828b9f28902391eb6cea101",
+          "level.dat": "7e56a0c0926cd2772487deeeddfde102ea3c95772e85e06b92ac60d4b61517b3",
+          "region/r.0.0.mca": "3312a40d1be7ff4607d7ed12a06d2d66c662b3ef2bb1f1d9155c39c2e37a9881",
+          "region/r.1.0.mca": "4a6c713da3b980924a38f4bf64a465033ecf084bdfc785ec97ab2e7be50aee28"
+        },
+        "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+        "version": "1.21.1",
+        "dimension": "overworld",
+        "installed_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+        "storage": {
+          "free_bytes": 207408984064,
+          "build_bytes": 12962676736,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "dimension_type": {
+          "dimension": "minecraft:overworld",
+          "type": "structura:fluid_timing",
+          "ultrawarm": true,
+          "definition": {
+            "ambient_light": 0.0,
+            "bed_works": true,
+            "coordinate_scale": 1.0,
+            "effects": "minecraft:overworld",
+            "has_ceiling": false,
+            "has_raids": true,
+            "has_skylight": true,
+            "height": 384,
+            "infiniburn": "#minecraft:infiniburn_overworld",
+            "logical_height": 384,
+            "min_y": -64,
+            "monster_spawn_block_light_limit": 0,
+            "monster_spawn_light_level": {
+              "type": "minecraft:uniform",
+              "max_inclusive": 7,
+              "min_inclusive": 0
+            },
+            "natural": true,
+            "piglin_safe": false,
+            "respawn_anchor_works": false,
+            "ultrawarm": true
+          }
+        },
+        "before_ticks": {
+          "reader": "independent Python Anvil/NBT",
+          "cases": [
+            {
+              "kind": "water",
+              "center": [
+                502,
+                141,
+                6
+              ],
+              "witness": [
+                501,
+                141,
+                6
+              ],
+              "delay": 5
+            },
+            {
+              "kind": "lava",
+              "center": [
+                512,
+                141,
+                6
+              ],
+              "witness": [
+                511,
+                141,
+                6
+              ],
+              "delay": 10
+            }
+          ]
+        },
+        "after_ticks": {
+          "reader": "independent Python Anvil/NBT",
+          "cases": [
+            {
+              "witness": [
+                501,
+                141,
+                6
+              ],
+              "state": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "1"
+                  ]
+                ]
+              ]
+            },
+            {
+              "witness": [
+                511,
+                141,
+                6
+              ],
+              "state": [
+                "minecraft:lava",
+                [
+                  [
+                    "level",
+                    "1"
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "unclassified_warnings": [],
+        "source_unchanged": true
+      },
+      "server": {
+        "command": [
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "net.minecraft.server.Main",
+          "--nogui"
+        ],
+        "pid": 75782,
+        "cwd": "<PROJECT>/build/dev/runs/20261121T174636.403115Z-ea8d46/warm/server",
+        "status": "passed",
+        "commands": [
+          "tick freeze",
+          "forceload add 496 0 527 31",
+          "execute if loaded 496 141 0 run say STRUCTURA_d935782bf4ab43439e600e0fe92c9dd8",
+          "execute if loaded 496 141 0 run say STRUCTURA_d935782bf4ab43439e600e0fe92c9dd8",
+          "execute if loaded 496 141 0 run say STRUCTURA_d935782bf4ab43439e600e0fe92c9dd8",
+          "execute if loaded 496 141 0 run say STRUCTURA_d935782bf4ab43439e600e0fe92c9dd8",
+          "execute if loaded 512 141 0 run say STRUCTURA_c70fe5876ece4102815ce0808301669a",
+          "execute if loaded 496 141 16 run say STRUCTURA_2f7c2c5bcfa24705bcec69b058eaa999",
+          "execute if loaded 512 141 16 run say STRUCTURA_be5ccfeae7a84d37a5032661f89fd1ea",
+          "time query gametime",
+          "time query gametime",
+          "execute if block 501 141 6 minecraft:air run say STRUCTURA_fe983c9191f5414aad6dfb2109038489",
+          "execute if block 502 141 6 minecraft:water[level=0] run say STRUCTURA_811ebbe0de52443582c112dee4a2efbc",
+          "execute if block 511 141 6 minecraft:air run say STRUCTURA_6c21061182bc4b2e81e64790f0052ba5",
+          "execute if block 512 141 6 minecraft:lava[level=0] run say STRUCTURA_21a408a767284768b65c96220ec9a7ef",
+          "time query gametime",
+          "tick step 4t",
+          "time query gametime",
+          "time query gametime",
+          "execute if block 501 141 6 minecraft:air run say STRUCTURA_ed3f6e4a35234d758e8ae1e7c384ab95",
+          "execute if block 502 141 6 minecraft:water[level=0] run say STRUCTURA_d2da3de35641426ca828888ea3976ad5",
+          "execute if block 511 141 6 minecraft:air run say STRUCTURA_3ada7b81ad2b49d395085698847d4e7a",
+          "execute if block 512 141 6 minecraft:lava[level=0] run say STRUCTURA_e14303f235174e65ba7ec0462affce2b",
+          "time query gametime",
+          "tick step 1t",
+          "time query gametime",
+          "execute if block 501 141 6 minecraft:water run say STRUCTURA_7a92bcb08cd84fc1917e81c378dddd75",
+          "execute if block 502 141 6 minecraft:water[level=0] run say STRUCTURA_61914948d34d4ea18bb54e01bcd658e0",
+          "execute if block 511 141 6 minecraft:air run say STRUCTURA_cd2a2cea0edf4cc5b13b3c1541b533e4",
+          "execute if block 512 141 6 minecraft:lava[level=0] run say STRUCTURA_b1845a5f6a0d4bcabff29563cf95bd88",
+          "time query gametime",
+          "tick step 4t",
+          "time query gametime",
+          "time query gametime",
+          "execute if block 501 141 6 minecraft:water run say STRUCTURA_987d1a8cbcda4f25b1c174042b347809",
+          "execute if block 502 141 6 minecraft:water[level=0] run say STRUCTURA_9bbb0ac293f242e88d5402ff12ebdf55",
+          "execute if block 511 141 6 minecraft:air run say STRUCTURA_d5362b594fb14874a2878137e15aa290",
+          "execute if block 512 141 6 minecraft:lava[level=0] run say STRUCTURA_399eeb635fcb44bb8534209a25fd4913",
+          "time query gametime",
+          "tick step 1t",
+          "time query gametime",
+          "execute if block 501 141 6 minecraft:water run say STRUCTURA_42e7e0ae325d4b58b12aeb7b9cd4bd61",
+          "execute if block 502 141 6 minecraft:water[level=0] run say STRUCTURA_6e126f46f6344d3e9967ddf9d334a443",
+          "execute if block 511 141 6 minecraft:lava run say STRUCTURA_17d7b1bd97a04bc3a27a1f5f9812a4b6",
+          "execute if block 512 141 6 minecraft:lava[level=0] run say STRUCTURA_8a0f2da597b44f72bd255057ad3b657a",
+          "time query gametime",
+          "save-all flush",
+          "say STRUCTURA_FLUSH_4b288e7b175c46d28c9c1df12dd6b4cc",
+          "stop"
+        ],
+        "version": "1.21.1",
+        "preparation_conditions": [
+          {
+            "condition": "execute if loaded 496 141 0",
+            "attempts": 4,
+            "seconds": 0.353062
+          },
+          {
+            "condition": "execute if loaded 512 141 0",
+            "attempts": 1,
+            "seconds": 0.000364
+          },
+          {
+            "condition": "execute if loaded 496 141 16",
+            "attempts": 1,
+            "seconds": 0.046984
+          },
+          {
+            "condition": "execute if loaded 512 141 16",
+            "attempts": 1,
+            "seconds": 0.049705
+          }
+        ],
+        "checkpoint_conditions": [
+          {
+            "condition": "execute if block 501 141 6 minecraft:air",
+            "attempts": 1,
+            "seconds": 0.051751
+          },
+          {
+            "condition": "execute if block 502 141 6 minecraft:water[level=0]",
+            "attempts": 1,
+            "seconds": 0.048708
+          },
+          {
+            "condition": "execute if block 511 141 6 minecraft:air",
+            "attempts": 1,
+            "seconds": 0.049606
+          },
+          {
+            "condition": "execute if block 512 141 6 minecraft:lava[level=0]",
+            "attempts": 1,
+            "seconds": 0.049986
+          },
+          {
+            "condition": "execute if block 501 141 6 minecraft:air",
+            "attempts": 1,
+            "seconds": 0.049812
+          },
+          {
+            "condition": "execute if block 502 141 6 minecraft:water[level=0]",
+            "attempts": 1,
+            "seconds": 0.050032
+          },
+          {
+            "condition": "execute if block 511 141 6 minecraft:air",
+            "attempts": 1,
+            "seconds": 0.049986
+          },
+          {
+            "condition": "execute if block 512 141 6 minecraft:lava[level=0]",
+            "attempts": 1,
+            "seconds": 0.04988
+          },
+          {
+            "condition": "execute if block 501 141 6 minecraft:water",
+            "attempts": 1,
+            "seconds": 0.044723
+          },
+          {
+            "condition": "execute if block 502 141 6 minecraft:water[level=0]",
+            "attempts": 1,
+            "seconds": 0.049898
+          },
+          {
+            "condition": "execute if block 511 141 6 minecraft:air",
+            "attempts": 1,
+            "seconds": 0.049925
+          },
+          {
+            "condition": "execute if block 512 141 6 minecraft:lava[level=0]",
+            "attempts": 1,
+            "seconds": 0.049727
+          },
+          {
+            "condition": "execute if block 501 141 6 minecraft:water",
+            "attempts": 1,
+            "seconds": 0.050004
+          },
+          {
+            "condition": "execute if block 502 141 6 minecraft:water[level=0]",
+            "attempts": 1,
+            "seconds": 0.049913
+          },
+          {
+            "condition": "execute if block 511 141 6 minecraft:air",
+            "attempts": 1,
+            "seconds": 0.050033
+          },
+          {
+            "condition": "execute if block 512 141 6 minecraft:lava[level=0]",
+            "attempts": 1,
+            "seconds": 0.049902
+          },
+          {
+            "condition": "execute if block 501 141 6 minecraft:water",
+            "attempts": 1,
+            "seconds": 0.048463
+          },
+          {
+            "condition": "execute if block 502 141 6 minecraft:water[level=0]",
+            "attempts": 1,
+            "seconds": 0.050064
+          },
+          {
+            "condition": "execute if block 511 141 6 minecraft:lava",
+            "attempts": 1,
+            "seconds": 0.049846
+          },
+          {
+            "condition": "execute if block 512 141 6 minecraft:lava[level=0]",
+            "attempts": 1,
+            "seconds": 0.049897
+          }
+        ],
+        "checkpoints": [
+          {
+            "offset": 0,
+            "game_time": 206,
+            "conditions": [
+              "execute if block 501 141 6 minecraft:air",
+              "execute if block 502 141 6 minecraft:water[level=0]",
+              "execute if block 511 141 6 minecraft:air",
+              "execute if block 512 141 6 minecraft:lava[level=0]"
+            ]
+          },
+          {
+            "offset": 4,
+            "game_time": 210,
+            "conditions": [
+              "execute if block 501 141 6 minecraft:air",
+              "execute if block 502 141 6 minecraft:water[level=0]",
+              "execute if block 511 141 6 minecraft:air",
+              "execute if block 512 141 6 minecraft:lava[level=0]"
+            ]
+          },
+          {
+            "offset": 5,
+            "game_time": 211,
+            "conditions": [
+              "execute if block 501 141 6 minecraft:water",
+              "execute if block 502 141 6 minecraft:water[level=0]",
+              "execute if block 511 141 6 minecraft:air",
+              "execute if block 512 141 6 minecraft:lava[level=0]"
+            ]
+          },
+          {
+            "offset": 9,
+            "game_time": 215,
+            "conditions": [
+              "execute if block 501 141 6 minecraft:water",
+              "execute if block 502 141 6 minecraft:water[level=0]",
+              "execute if block 511 141 6 minecraft:air",
+              "execute if block 512 141 6 minecraft:lava[level=0]"
+            ]
+          },
+          {
+            "offset": 10,
+            "game_time": 216,
+            "conditions": [
+              "execute if block 501 141 6 minecraft:water",
+              "execute if block 502 141 6 minecraft:water[level=0]",
+              "execute if block 511 141 6 minecraft:lava",
+              "execute if block 512 141 6 minecraft:lava[level=0]"
+            ]
+          }
+        ],
+        "exit_code": 0
+      },
+      "stdout": {
+        "path": "build/dev/runs/20261121T174636.403115Z-ea8d46/warm/server.log",
+        "bytes": 6147,
+        "sha256": "7ed5ddad614581f9c5124e3050a9f65b99eff9202a961d6290d03ed99f7635d1"
+      },
+      "latest_log": {
+        "path": "build/dev/runs/20261121T174636.403115Z-ea8d46/warm/server/logs/latest.log",
+        "bytes": 6147,
+        "sha256": "7ed5ddad614581f9c5124e3050a9f65b99eff9202a961d6290d03ed99f7635d1"
+      },
+      "stdout_review": {
+        "errors": [],
+        "unclassified_warnings": []
+      },
+      "latest_log_review": {
+        "errors": [],
+        "unclassified_warnings": []
+      }
+    }
+  },
+  "calibration_failures": [
+    {
+      "kind": "Unit test path expectation",
+      "run": {
+        "command": "PRED18-04 installed runtime and exact first-fluid checkpoints",
+        "status": "failed",
+        "pid": 74813,
+        "head": "84236edfad4175c222df607258f0ed9b0c36d663",
+        "source_sha256": "3db04f2fe0ea00d88966e3b877dad334fad19e32f2384d2a96cfaec425057a90",
+        "sources_unchanged": true,
+        "seconds": 2.226,
+        "started_utc": "20261121T173742.356232Z",
+        "steps": [
+          {
+            "name": "server-oracle-tests",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tools",
+              "-p",
+              "test_server_oracle.py"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261121T173742.356232Z-4e12b8/server-oracle-tests.log",
+            "pid": 74816,
+            "seconds": 1.758,
+            "exit_code": 1,
+            "tests": null
+          }
+        ],
+        "directory": "<PROJECT>/build/dev/runs/20261121T173742.356232Z-4e12b8"
+      },
+      "log": {
+        "path": "build/dev/runs/20261121T173742.356232Z-4e12b8/server-oracle-tests.log",
+        "bytes": 1470,
+        "sha256": "7c52b218eb3f8da8b20aea0b51b3a046a39d59f7bed6a7feb1735c215c40c6fd"
+      },
+      "reason": "Unit expectation used /var instead of resolved /private/var for macOS temporary paths; production command already resolved paths correctly. Build and native run had not started.",
+      "repeat": "Corrected only expected resolved macOS temporary paths; all 29 then passed, build ran once."
+    },
+    {
+      "kind": "Native sprint overshoot",
+      "run": {
+        "command": "PRED18-04 native first water/lava update; two custom types under the Overworld name",
+        "status": "failed",
+        "pid": 75237,
+        "head": "84236edfad4175c222df607258f0ed9b0c36d663",
+        "source_sha256": "b9661ca894405ab0a472e0a8b81d22527b520f8c3efaa4decd0779062c99d7e5",
+        "sources_unchanged": true,
+        "seconds": 7.819,
+        "started_utc": "20261121T173953.596213Z",
+        "steps": [
+          {
+            "name": "cold",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "tools/server-check.py",
+              "check",
+              "--fluid-timing",
+              "--version",
+              "1.21.1",
+              "--installed-client",
+              "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+              "--java",
+              "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+              "--eula-file",
+              "build/minecraft-runtime/1.21.1/eula.txt",
+              "--oracle",
+              "build/dev/derived/swift-debug/debug/structura-world-oracle",
+              "--world",
+              "fixtures/vanilla-server/1.21.1-semantics",
+              "--timeout",
+              "90",
+              "--run-directory",
+              "<PROJECT>/build/dev/runs/20261121T173953.596213Z-c425d8/cold"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261121T173953.596213Z-c425d8/cold.log",
+            "pid": 75240,
+            "seconds": 7.583,
+            "exit_code": 1,
+            "tests": null
+          }
+        ],
+        "directory": "<PROJECT>/build/dev/runs/20261121T173953.596213Z-c425d8"
+      },
+      "server_pid": 75250,
+      "reason": "The server clock missed exact checkpoint 4: 5",
+      "commands": [
+        "tick freeze",
+        "forceload add 496 0 527 31",
+        "execute if loaded 496 141 0 run say STRUCTURA_ae336ad1754d4cbca12d0bfdf783c097",
+        "execute if loaded 496 141 0 run say STRUCTURA_ae336ad1754d4cbca12d0bfdf783c097",
+        "execute if loaded 496 141 0 run say STRUCTURA_ae336ad1754d4cbca12d0bfdf783c097",
+        "execute if loaded 496 141 0 run say STRUCTURA_ae336ad1754d4cbca12d0bfdf783c097",
+        "execute if loaded 512 141 0 run say STRUCTURA_df2a2cee7dc5459ea6efefe1d1ce1467",
+        "execute if loaded 496 141 16 run say STRUCTURA_7f348dcce925403daa3f11b95cc368ee",
+        "execute if loaded 512 141 16 run say STRUCTURA_90933715ab9247898b3ec8f780134a03",
+        "time query gametime",
+        "time query gametime",
+        "execute if block 501 141 6 minecraft:air run say STRUCTURA_ed8edb4badb34b639fa24e06c413015b",
+        "execute if block 502 141 6 minecraft:water[level=0] run say STRUCTURA_df01d45e950b4697b35aa0ff6995cf6d",
+        "execute if block 511 141 6 minecraft:air run say STRUCTURA_c5eb042a4a11411081aa3ce4c2de5c84",
+        "execute if block 512 141 6 minecraft:lava[level=0] run say STRUCTURA_dd1e04af6ceb4e2dadbb70910bc85ffb",
+        "time query gametime",
+        "tick sprint 4t",
+        "time query gametime"
+      ],
+      "passed_checkpoints": [
+        {
+          "offset": 0,
+          "game_time": 206,
+          "conditions": [
+            "execute if block 501 141 6 minecraft:air",
+            "execute if block 502 141 6 minecraft:water[level=0]",
+            "execute if block 511 141 6 minecraft:air",
+            "execute if block 512 141 6 minecraft:lava[level=0]"
+          ]
+        }
+      ],
+      "before_ticks": {
+        "reader": "independent Python Anvil/NBT",
+        "cases": [
+          {
+            "kind": "water",
+            "center": [
+              502,
+              141,
+              6
+            ],
+            "witness": [
+              501,
+              141,
+              6
+            ],
+            "delay": 5
+          },
+          {
+            "kind": "lava",
+            "center": [
+              512,
+              141,
+              6
+            ],
+            "witness": [
+              511,
+              141,
+              6
+            ],
+            "delay": 30
+          }
+        ]
+      },
+      "source_unchanged": true,
+      "log": {
+        "path": "build/dev/runs/20261121T173953.596213Z-c425d8/cold/server.log",
+        "bytes": 2663,
+        "sha256": "abc6ebe1cc70b096c490090f7417193f61541c349f6ee4295ce204aec71ef1ba"
+      },
+      "repeat": "Exact gate rejected 5 observed ticks for sprint 4t. Checkpoint control changed to tick step with clock readiness. Current Swift binary reused; no broad matrix repeated."
+    }
+  ],
+  "limits": [
+    "Only first updates of two source fluids in Java 1.21.1 under two custom types, keeping the Overworld name.",
+    "Does not add coverage for other Java versions, plants, coral, player bone meal or the complete fluid matrix.",
+    "No UI/window, application source changes, user-world writes, downloads or new dependencies."
+  ],
+  "cleanup": {
+    "temporary_server_directories": [
+      "build/dev/runs/20261121T174200.499115Z-5d924f/cold/server",
+      "build/dev/runs/20261121T174200.499115Z-5d924f/warm/server",
+      "build/dev/runs/20261121T173953.596213Z-c425d8/cold/server",
+      "build/dev/runs/20261121T174636.403115Z-ea8d46/cold/server",
+      "build/dev/runs/20261121T174636.403115Z-ea8d46/warm/server"
+    ],
+    "temporary_server_bytes": 16297166,
+    "removed": true,
+    "retained": "Shared Debug WorldOracle cache, compact run metadata/logs, exact reused 10-byte EULA input; no temporary worlds retained."
+  },
+  "earlier_passed_native_run": {
+    "run": {
+      "command": "PRED18-04 repeat after native sprint overshoot; exact tick step and two dimension types",
+      "status": "passed",
+      "pid": 75370,
+      "head": "84236edfad4175c222df607258f0ed9b0c36d663",
+      "source_sha256": "64d5abfff131c156c9b1926b45e81988af616904faa98294aa1687b0e32ed81f",
+      "sources_unchanged": true,
+      "seconds": 25.299,
+      "started_utc": "20261121T174200.499115Z",
+      "steps": [
+        {
+          "name": "clock-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_server_oracle.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261121T174200.499115Z-5d924f/clock-tests.log",
+          "pid": 75373,
+          "seconds": 2.93,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "cold",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "tools/server-check.py",
+            "check",
+            "--fluid-timing",
+            "--version",
+            "1.21.1",
+            "--installed-client",
+            "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+            "--java",
+            "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+            "--eula-file",
+            "build/minecraft-runtime/1.21.1/eula.txt",
+            "--oracle",
+            "build/dev/derived/swift-debug/debug/structura-world-oracle",
+            "--world",
+            "fixtures/vanilla-server/1.21.1-semantics",
+            "--timeout",
+            "90",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261121T174200.499115Z-5d924f/cold"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261121T174200.499115Z-5d924f/cold.log",
+          "pid": 75432,
+          "seconds": 12.28,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "warm",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "tools/server-check.py",
+            "check",
+            "--fluid-timing",
+            "--version",
+            "1.21.1",
+            "--installed-client",
+            "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+            "--java",
+            "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+            "--eula-file",
+            "build/minecraft-runtime/1.21.1/eula.txt",
+            "--oracle",
+            "build/dev/derived/swift-debug/debug/structura-world-oracle",
+            "--world",
+            "fixtures/vanilla-server/1.21.1-semantics",
+            "--timeout",
+            "90",
+            "--ultrawarm",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261121T174200.499115Z-5d924f/warm"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261121T174200.499115Z-5d924f/warm.log",
+          "pid": 75456,
+          "seconds": 9.591,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "directory": "<PROJECT>/build/dev/runs/20261121T174200.499115Z-5d924f"
+    },
+    "python_tests": {
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "log": {
+        "path": "build/dev/runs/20261121T174200.499115Z-5d924f/clock-tests.log",
+        "bytes": 129,
+        "sha256": "ac4fdb9407508428b1668947cb28eab5070a9c5ca78fda4f576a0ba505334c28"
+      }
+    },
+    "logs": {
+      "cold": {
+        "stdout": {
+          "path": "build/dev/runs/20261121T174200.499115Z-5d924f/cold/server.log",
+          "bytes": 6491,
+          "sha256": "e1ba196a69252d52cd4a785743cb4f5402bd010e22bd7023622c0fbe4127423e"
+        },
+        "latest_log": {
+          "path": "build/dev/runs/20261121T174200.499115Z-5d924f/cold/server/logs/latest.log",
+          "bytes": 6491,
+          "sha256": "e1ba196a69252d52cd4a785743cb4f5402bd010e22bd7023622c0fbe4127423e"
+        },
+        "stdout_review": {
+          "errors": [],
+          "unclassified_warnings": []
+        },
+        "latest_log_review": {
+          "errors": [],
+          "unclassified_warnings": []
+        }
+      },
+      "warm": {
+        "stdout": {
+          "path": "build/dev/runs/20261121T174200.499115Z-5d924f/warm/server.log",
+          "bytes": 6147,
+          "sha256": "00334eb3587fd1fc6a267e49fff4cb35f50c8be4bf6edd4d9ab01afefedacc99"
+        },
+        "latest_log": {
+          "path": "build/dev/runs/20261121T174200.499115Z-5d924f/warm/server/logs/latest.log",
+          "bytes": 6147,
+          "sha256": "00334eb3587fd1fc6a267e49fff4cb35f50c8be4bf6edd4d9ab01afefedacc99"
+        },
+        "stdout_review": {
+          "errors": [],
+          "unclassified_warnings": []
+        },
+        "latest_log_review": {
+          "errors": [],
+          "unclassified_warnings": []
+        }
+      }
+    },
+    "repeat_reason": "Final review found that the existing probe_plant_soils launcher has no installed_client field. Preserve that legacy argument shape with getattr, add one regression, and repeat the bounded native profiles on the final snapshot without rebuilding Swift."
+  },
+  "foreign_inputs": {
+    "verified": true,
+    "files": [
+      {
+        "status": " M",
+        "path": "Modules/Features/Editing/Composition/ClipboardPanel.swift",
+        "sha256": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690"
+      },
+      {
+        "status": " M",
+        "path": "Modules/Features/Editing/Composition/PlacementSettings.swift",
+        "sha256": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c"
+      },
+      {
+        "status": " M",
+        "path": "Modules/Features/Editing/Composition/TerrainBrushPanel.swift",
+        "sha256": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858"
+      },
+      {
+        "status": " M",
+        "path": "Modules/Features/Editing/Sources/EditingPreview.swift",
+        "sha256": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78"
+      },
+      {
+        "status": " M",
+        "path": "Modules/Features/Editing/Sources/EditingSession.swift",
+        "sha256": "124369e0f11726dc6aa2006976a4803868ec4cbbdc06f23489cca5fad4b0a09a"
+      },
+      {
+        "status": " M",
+        "path": "Modules/UI/PixelUI/AGENTS.md",
+        "sha256": "a18531b2d16117d535ad12c69988058bccab1a0cecfd7dbfca940d305f3624d0"
+      },
+      {
+        "status": " M",
+        "path": "docs/decisions/README.md",
+        "sha256": "e4842a2704a80ec972345dd1d4bb91ade1518b615fa1387a0ab4c8089d3b037b"
+      },
+      {
+        "status": " M",
+        "path": "docs/plan.md",
+        "sha256": "942d9da2a63f27fb0dfde4e8267985c50ee82115ed518a0b35ea0997ed33656c"
+      },
+      {
+        "status": " M",
+        "path": "docs/product/editing.md",
+        "sha256": "644cff9624283977756aae6f8160b6487e2393f5e5944acc85215afc29eb8df8"
+      },
+      {
+        "status": " M",
+        "path": "docs/research/2026-11-11-editor-simplification.md",
+        "sha256": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314"
+      },
+      {
+        "status": " M",
+        "path": "docs/ui.md",
+        "sha256": "aee279072a8d3d804bbcf7c66edac3efbd04013461bd0d7c46001e88679d561f"
+      },
+      {
+        "status": " M",
+        "path": "docs/ui/editing.md",
+        "sha256": "8eba3cb16dd9812001a13638b1814373ca5571c07cea34ecff0b6fb250349d1d"
+      },
+      {
+        "status": " M",
+        "path": "tools/minecraft/extract-idle-families.py",
+        "sha256": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+      },
+      {
+        "status": "??",
+        "path": "docs/decisions/0572-stable-tool-controls-and-current-hints.md",
+        "sha256": "d8923c9468fba434a7f29e20c440925a5f126c057ba196c963a926c6bdab3d25"
+      },
+      {
+        "status": "??",
+        "path": "docs/decisions/0671-gradual-author-pixel-command-icons.md",
+        "sha256": "6d8385ff81d860851b645a87238cd56b65898ceffacc969f39724a1791050546"
+      },
+      {
+        "status": "??",
+        "path": "measurements/automatic-connections-input-2026-11-10.patch",
+        "sha256": "2b1464aa355ca489a6d88c5e18bf87289ef26d732c3a512405dcec95f7b74aab"
+      },
+      {
+        "status": "??",
+        "path": "measurements/berry-paint-soil-2026-11-10.patch",
+        "sha256": "f402d5a2b0e2d5540b1e29e781366cd3820c01a7b8b168b4b8cd256e7b42cd99"
+      },
+      {
+        "status": "??",
+        "path": "measurements/berry-soil-native-probe-2026-11-10.patch",
+        "sha256": "ac32ae60c8d9034f1b9fd529c79cea7444ac1d53cdb027232fb9ddc74e5b00ac"
+      },
+      {
+        "status": "??",
+        "path": "measurements/catalog-preview-2026-11-10.patch",
+        "sha256": "0ab2f25510c0912d1c8cfc21b6954a04740be37c440c471b47bafa616999c103"
+      },
+      {
+        "status": "??",
+        "path": "measurements/clipboard-preflight-2026-11-10.patch",
+        "sha256": "b71ac0a8d001d641f645281d4526015f88abf60860067d256d4beaece3f8fb8f"
+      },
+      {
+        "status": "??",
+        "path": "measurements/crop-paint-support-2026-11-10.patch",
+        "sha256": "2a64fc5b8b398a58de7b91de0d362ff67d27def2cfd151de8c5efd38a99c1c7c"
+      },
+      {
+        "status": "??",
+        "path": "measurements/dimension-fluid-semantics-2026-11-09.patch",
+        "sha256": "7eaa6d08d12cc173505bcd1ed8dd58daa1c482e7eb9d7eef483bc394e72cea9e"
+      },
+      {
+        "status": "??",
+        "path": "measurements/document-column-state-2026-11-09.patch",
+        "sha256": "00b86e86ea31b6874217fe269bb02caf85d961e2a43efc4f61e0e0daa24319e2"
+      },
+      {
+        "status": "??",
+        "path": "measurements/document-shutdown-2026-11-10.patch",
+        "sha256": "0755794ffe64b118b4bb88b66c53d9471ecb1e7627f0fcbd11572d0bbcd8f813"
+      },
+      {
+        "status": "??",
+        "path": "measurements/entity-patch-columns-2026-11-10.patch",
+        "sha256": "48a4553463ac3bff1e5f165f1dd8bd712e0375ecf0711280ce5a2fbfea2fe35b"
+      },
+      {
+        "status": "??",
+        "path": "measurements/entity-patch-scope-2026-11-10.patch",
+        "sha256": "f91eac195b0a422d2e621e115d8192064d53135d7ec276a0e8b340800badae80"
+      },
+      {
+        "status": "??",
+        "path": "measurements/file-bookmarks-2026-11-09.patch",
+        "sha256": "54fde8cb0c950d7b5dc9f3740eb7a524e23a92b49325ef65540a9fce9f1c9479"
+      },
+      {
+        "status": "??",
+        "path": "measurements/fluid-levels-2026-11-09.patch",
+        "sha256": "23773d0ee58e0fb8a4ec3dd04001444b2e24d46e29d9407bfc1fc0aa42622d3d"
+      },
+      {
+        "status": "??",
+        "path": "measurements/fluid-semantics-2026-11-09.patch",
+        "sha256": "c2c24102bf85a0784301c5b90960e193f3e3e938ea1872ba361a34f9c7ff6e87"
+      },
+      {
+        "status": "??",
+        "path": "measurements/fox-sleeping-idle-2026-11-10.patch",
+        "sha256": "eb114edd3d8576379fadbfe1062f832e7c39b6d0764a99ca5adcfeb337100fb2"
+      },
+      {
+        "status": "??",
+        "path": "measurements/ground-plant-soil-2026-11-10.patch",
+        "sha256": "63e30e70bab67289ce55da15d19b15737f3231d4ba6cb60f05f3e16c8933d6b4"
+      },
+      {
+        "status": "??",
+        "path": "measurements/individual-catalog-2026-11-10.patch",
+        "sha256": "4c7bf43b4e8396370938eff29efd076ac5a1b9b5e6fa382fe25cd5a0e2940f3d"
+      },
+      {
+        "status": "??",
+        "path": "measurements/isolate-capture-freshness-2026-11-10.patch",
+        "sha256": "42ca2461315a6e4691184994eb79db9b4e66772d48f6fc18ef22423024de6b62"
+      },
+      {
+        "status": "??",
+        "path": "measurements/isolate-entity-growth-2026-11-10.patch",
+        "sha256": "2b6ca4c0b2734439140a890bae5d5be1aaff02763dd5c0e4815b94849f192c0c"
+      },
+      {
+        "status": "??",
+        "path": "measurements/layout-ready-callback-2026-11-10.patch",
+        "sha256": "930f07c44d7a073d35945cad8f4fa1c49cbf290ea2f7032f1c5317e82cee8e13"
+      },
+      {
+        "status": "??",
+        "path": "measurements/map-coloring-2026-11-10.patch",
+        "sha256": "31f708a1ec83caeec8e46c23f03f6aea3c4bc36643cdca05eff32cad40a8f219"
+      },
+      {
+        "status": "??",
+        "path": "measurements/map-raster-owner-2026-11-10.patch",
+        "sha256": "2bcc9d0572498a9ff42beb8b9600c2ca0da48f4b6379072d303b3decb922d19c"
+      },
+      {
+        "status": "??",
+        "path": "measurements/material-cache-2026-11-10.patch",
+        "sha256": "db61f4b93323f639bee8c8e46c805712b7d1af0e5a707f276f0bf9a9afc1256d"
+      },
+      {
+        "status": "??",
+        "path": "measurements/material-catalog-2026-11-10.patch",
+        "sha256": "9efc2c0477470a3adc3115d5c12b8d4bd36cdfc39824a5bcdbb554b99032cf36"
+      },
+      {
+        "status": "??",
+        "path": "measurements/material-replacement-input-2026-11-09.patch",
+        "sha256": "421ecfbec2b0e6e7c33241df6541fa05242e1bedcf5ec72f456579d39ee13cdc"
+      },
+      {
+        "status": "??",
+        "path": "measurements/native-help-2026-11-09.patch",
+        "sha256": "a2f1c17d779913db795d25552fe0eb59fb64e3cbb90d320c213238d9c030a85e"
+      },
+      {
+        "status": "??",
+        "path": "measurements/native-pane-2026-11-10.patch",
+        "sha256": "0426ec647cc6f1e82076a61e571fe10758ecf239e1a58a3fb4b58340bf01d000"
+      },
+      {
+        "status": "??",
+        "path": "measurements/native-toolbar-2026-11-10.patch",
+        "sha256": "695e9962424cf345c9698961ac546e5cec30bb2701f195d839cd3e88286c3004"
+      },
+      {
+        "status": "??",
+        "path": "measurements/nether-wart-soil-2026-11-10.patch",
+        "sha256": "30dde169a8d3983764c4f529a42583ddb0c69460cc84b32a4b390c6138ce67c2"
+      },
+      {
+        "status": "??",
+        "path": "measurements/plant-support-removal-2026-11-10.patch",
+        "sha256": "f84b3fdef9af366ebfbf32c88e109b56a66c3cacbfebd4015838796f024562af"
+      },
+      {
+        "status": "??",
+        "path": "measurements/plant-support-semantics-2026-11-10.patch",
+        "sha256": "7c1d04cf1e862add66d8648903ab1986a1265616454b487c2e4396d5c882d934"
+      },
+      {
+        "status": "??",
+        "path": "measurements/projection-refresh-2026-11-10.patch",
+        "sha256": "f6494aab16e870a3c10e4ff9a087bafba696dc95214ea685605fe55de35fbc25"
+      },
+      {
+        "status": "??",
+        "path": "measurements/r1-apply-2026-11-08.patch",
+        "sha256": "1aabd2f91ca3d32feaf8135d8c47908636406aea5e33e098a383e9304eaf53bc"
+      },
+      {
+        "status": "??",
+        "path": "measurements/readability-2026-11-11.patch",
+        "sha256": "ccef5f701f10ec9d6933dc60c97965d447ab1bfa47d3a1bb597700b5bf492429"
+      },
+      {
+        "status": "??",
+        "path": "measurements/readability-continuation-2026-11-11.patch",
+        "sha256": "3a96a27cc9fc6fb8e06db68338902b23d3ff9dabe5e7abc3f1da12e8829bf364"
+      },
+      {
+        "status": "??",
+        "path": "measurements/reference-warning-2026-11-09.patch",
+        "sha256": "f82512b234bb74190012a4832a49a5ab0822fae28bc7bbce2f329ac6abecbcde"
+      },
+      {
+        "status": "??",
+        "path": "measurements/region-edit-input-2026-11-10.patch",
+        "sha256": "febc182884e28f3d681db89869e53fa44dceb056af4d2b418c3e03fa3cea9c81"
+      },
+      {
+        "status": "??",
+        "path": "measurements/reliability-semantics-map-2026-11-10.patch",
+        "sha256": "bd00054e014628c3a559d295659ec92519fc1de0a967ac13c8f82fff2082fb14"
+      },
+      {
+        "status": "??",
+        "path": "measurements/scene-guide-stages-2026-11-10.patch",
+        "sha256": "edf06ac787434399ab95204d83af24fc52b45b0f6a324b147fa2c7cb51aa336b"
+      },
+      {
+        "status": "??",
+        "path": "measurements/special-plant-soil-2026-11-10.patch",
+        "sha256": "ea2b4584e6785ab102e88eb4ed80ea98cab83f6110497c5373f1db85f1a405a8"
+      },
+      {
+        "status": "??",
+        "path": "measurements/stroke-geometry-stage-2026-11-10.patch",
+        "sha256": "f88b2f00e2d59b41fdcba75d33133011843e20c3dd1451e1722ae3665e69d642"
+      },
+      {
+        "status": "??",
+        "path": "measurements/trait-catalog-2026-11-10.patch",
+        "sha256": "7e025e8f38100c518d1b77a3fd2ed5d2b02beff986542ec24f01edf28bb4011a"
+      },
+      {
+        "status": "??",
+        "path": "tools/minecraft/ExtractSleepingRoots.java",
+        "sha256": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+      }
+    ],
+    "scope": "58 pre-existing WIP files preserved; only completed-fluid wording changes within the existing unstaged queue summary. Stage own PRED18 line and decision-index status, leaving foreign simplification unstaged."
+  }
+}

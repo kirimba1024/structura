@@ -616,7 +616,7 @@
 | 0620 | [Непрерывная передача hover-превью в мазок](0620-continuous-brush-preview-handoff.md) | принято; 64 разных Debug/ASan-сценария и целевой Release-замер проверены. |
 | 0621 | [Native solid жидкости и единое окружение света Preview](0621-native-fluid-solidity-and-preview-light-context.md) | принято; LGM18-01/02 закрыты в проверенных сценариях — 43 native-случая, 72 различных Debug/ASan-сценария и ограниченный Release-замер. |
 | 0622 | [Физическая точка света и однозначные модели](0622-physical-saved-light-and-unambiguous-models.md) | принято; LGM18-03/04/05/06/07 закрыты — 105 Debug/ASan-сценариев, 12 native-эталонов и ограниченный Release-замер. |
-| 0623 | [Явное соответствие NBT, палитры и клеток луча](0623-explicit-nbt-palette-and-visibility-mapping.md) | принято; PRED18-01/02/03/05 закрыты, PRED18-04 проверен до игры; native первого обновления открыт. |
+| 0623 | [Явное соответствие NBT, палитры и клеток луча](0623-explicit-nbt-palette-and-visibility-mapping.md) | принято; PRED18-01/02/03/04/05 закрыты, включая native первого обновления жидкости в 1.21.1. |
 | 0624 | [Готовность нативных видов и освобождение контроллеров](0624-native-layout-with-explicit-readiness.md) | принято в указанной области CLEAN03/ST3; 28 Debug-сценариев без пропусков. |
 | 0625 | [Формы данных ожидают свой результат](0625-data-forms-wait-for-owned-content.md) | принято в указанной области CLEAN03/ST3; 16 разных Debug-сценариев без пропусков. |
 | 0626 | [Неизвестное покрытие карты остаётся видимым](0626-unknown-map-coverage-stays-visible.md) | принято; визуальный остаток UX04/MAP04-07 закрыт, 32 Debug/ASan-сценария без пропусков. |

@@ -21,6 +21,7 @@ import server_sequence
 import server_semantics
 import server_plants
 import server_fluid_interactions
+import server_fluid_timing
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -158,12 +159,36 @@ def review_log(file):
 
 
 def server_command(args):
+    if getattr(args, "installed_client", None):
+        directory = args.installed_client.resolve()
+        manifest = json.loads((directory / (args.version + ".json")).read_text())
+        client = directory / (args.version + ".jar")
+        if manifest.get("id") != args.version:
+            raise ValueError("Installed client version differs from the requested version")
+        with zipfile.ZipFile(client) as archive:
+            if json.loads(archive.read("version.json"))["id"] != args.version or "net/minecraft/server/Main.class" not in archive.namelist():
+                raise ValueError("Installed client does not contain the requested vanilla server entry point")
+        libraries = directory.parent.parent / "libraries"
+        artifacts = [(client, manifest["downloads"]["client"])]
+        for library in manifest["libraries"]:
+            artifact = library["downloads"]["artifact"]
+            file = (libraries / artifact["path"]).resolve()
+            if not file.is_relative_to(libraries.resolve()):
+                raise ValueError("Installed library path leaves the Minecraft libraries directory")
+            if not file.is_file() and len(library["name"].split(":")) == 4:
+                continue
+            artifacts.append((file, artifact))
+        for file, artifact in artifacts:
+            if not file.is_file() or file.stat().st_size != artifact["size"] or hashlib.sha1(file.read_bytes()).hexdigest() != artifact["sha1"]:
+                raise ValueError("Installed Minecraft artifact is missing or differs from its manifest: " + str(file))
+        return [args.java, "-Xms256M", "-Xmx1G", "-XX:ActiveProcessorCount=2", "-Djava.awt.headless=true",
+                "-cp", os.pathsep.join(str(file) for file, _ in artifacts), "net.minecraft.server.Main", "--nogui"]
     runtime = ROOT / "build/minecraft-runtime" / args.version
     return [args.java, "-Xms256M", "-Xmx1G", "-XX:ActiveProcessorCount=2", "-DbundlerRepoDir=" + str(runtime),
             "-jar", str(args.server_jar.resolve()), "nogui"]
 
 
-def serve(command, work, commands, conditions, version, timeout, record, ticks=0, preparation=None):
+def serve(command, work, commands, conditions, version, timeout, record, ticks=0, preparation=None, checkpoints=None):
     messages = queue.Queue(maxsize=256)
     process = subprocess.Popen(command, cwd=work, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True)
@@ -230,11 +255,29 @@ def serve(command, work, commands, conditions, version, timeout, record, ticks=0
         for value in commands:
             send(value)
         confirm(conditions)
-        if ticks:
-            def game_time():
+        if ticks or checkpoints:
+            def game_time(minimum=0):
                 send("time query gametime")
-                line = wait(lambda line: re.search(r"The time is (\d+)$", line) is not None)
+                line = wait(lambda line: (match := re.search(r"The time is (\d+)$", line)) is not None and int(match.group(1)) >= minimum,
+                            retry=(lambda: send("time query gametime")) if minimum else None)
                 return int(re.search(r"The time is (\d+)$", line).group(1))
+        if checkpoints:
+            start = game_time()
+            previous = 0
+            for offset, expected in checkpoints:
+                if offset > previous:
+                    send(f"tick step {offset - previous}t")
+                    wait(lambda line: re.search(r"Stepping \d+ tick\(s\)$", line) is not None)
+                actual = game_time(start + offset)
+                if actual != start + offset:
+                    raise ValueError(f"The server clock missed exact checkpoint {offset}: {actual - start}")
+                confirm(expected, key="checkpoint_conditions")
+                if game_time() != actual:
+                    raise ValueError("The server clock advanced during a frozen checkpoint")
+                metadata.setdefault("checkpoints", []).append({"offset": offset, "game_time": actual, "conditions": expected})
+                write_json(record, metadata)
+                previous = offset
+        if ticks:
             before = game_time()
             send(f"tick sprint {ticks}t")
             wait(lambda line: "Sprint completed with " in line)
@@ -309,7 +352,9 @@ def parser():
     value = argparse.ArgumentParser(description="T1/T8 local vanilla server harness; no downloads or EULA acceptance")
     value.add_argument("action", choices=["create", "check"])
     value.add_argument("--version", required=True, choices=["1.20.1", "1.21.1"])
-    value.add_argument("--server-jar", type=Path, required=True)
+    runtime = value.add_mutually_exclusive_group(required=True)
+    runtime.add_argument("--server-jar", type=Path)
+    runtime.add_argument("--installed-client", type=Path, help="Existing vanilla version directory; runs its server Main with installed libraries, without downloads or GUI")
     value.add_argument("--java", default="java")
     value.add_argument("--eula-file", type=Path, required=True)
     value.add_argument("--oracle", type=Path, required=True)
@@ -321,6 +366,8 @@ def parser():
     value.add_argument("--semantics", action="store_true", help="Compare lighting, Paint connections, plants, water and lava flow with vanilla 1.21.1")
     value.add_argument("--plants", action="store_true", help="Compare supported Paint plants and attachments with vanilla 1.21.1")
     value.add_argument("--fluid-interactions", action="store_true", help="Compare five bounded water/lava and basalt interactions with vanilla 1.21.1")
+    value.add_argument("--fluid-timing", action="store_true", help="Check the first saved water/lava updates at exact frozen 1.21.1 game ticks")
+    value.add_argument("--ultrawarm", action="store_true", help="Use a custom hot dimension type for --fluid-timing, keeping the Overworld name")
     value.add_argument("--dimension", choices=list(server_semantics.DIMENSIONS), default="overworld", help="Dimension for the 1.21.1 semantics corpus")
     value.add_argument("--run-directory", type=Path, help=argparse.SUPPRESS)
     return value
@@ -336,6 +383,8 @@ def server_properties(dimension):
 
 
 def semantics_profile(args):
+    if args.fluid_timing:
+        return server_fluid_timing
     if args.fluid_interactions:
         return server_fluid_interactions
     return server_plants if args.plants else server_semantics if args.semantics else None
@@ -348,7 +397,8 @@ def execute(args):
     work = directory / "server"
     work.mkdir()
     accepted_eula(args.eula_file)
-    validate_server(args.server_jar, args.version)
+    if args.server_jar:
+        validate_server(args.server_jar, args.version)
     shutil.copy2(args.eula_file, work / "eula.txt")
     properties = server_properties(args.dimension)
     (work / "server.properties").write_text("\n".join(key + "=" + value for key, value in properties.items()) + "\n")
@@ -358,8 +408,12 @@ def execute(args):
     runtime = ROOT / "build/minecraft-runtime" / args.version
     runtime.mkdir(parents=True, exist_ok=True)
     command = server_command(args)
-    report = {"status": "running", "action": args.action, "server_sha256": digest(args.server_jar), "source_world": str(source) if source else None,
+    report = {"status": "running", "action": args.action, "source_world": str(source) if source else None,
               "source_inventory": original, "eula_sha256": digest(args.eula_file), "version": args.version, "dimension": args.dimension}
+    if args.server_jar:
+        report["server_sha256"] = digest(args.server_jar)
+    else:
+        report["installed_client_sha256"] = digest(args.installed_client / (args.version + ".jar"))
     write_json(directory / "oracle.json", report)
     report["storage"] = storage
     try:
@@ -369,6 +423,8 @@ def execute(args):
         expected = directory / "expected.json"
         if args.action == "check":
             shutil.copytree(source, world, ignore=shutil.ignore_patterns("session.lock", ".structura-oracle-copy"))
+            if args.fluid_timing:
+                report["dimension_type"] = server_fluid_timing.configure(world, args.installed_client / (args.version + ".jar"), args.ultrawarm)
             edit_world = server_semantics.dimension_storage(world, args.dimension)
             (edit_world / ".structura-oracle-copy").write_text("Managed temporary copy of " + str(source) + "\n")
             operation = "edit-blocks" if semantics else "edit-sequence" if args.sequence else "edit"
@@ -376,7 +432,7 @@ def execute(args):
             if args.sequence:
                 report["before_ticks"] = server_sequence.verify(source, world)
             if semantics:
-                report["before_ticks"] = semantics.verify_before_ticks(edit_world)
+                report["before_ticks"] = semantics.verify_before_ticks(edit_world, args.ultrawarm) if args.fluid_timing else semantics.verify_before_ticks(edit_world)
         conditions = ["execute if block 1 64 1 minecraft:chest", "execute if block 2 64 1 minecraft:oak_sign",
                       'execute if data block 1 64 1 Items[{id:"minecraft:stone"}]',
                       "execute if entity @e[tag=structura-parent]", "execute if entity @e[tag=structura-passenger]",
@@ -390,7 +446,8 @@ def execute(args):
         before = semantics.preparation(load, args.dimension) if semantics else None
         commands = ([] if before else load) + (seed if args.action == "create" or args.plants or args.fluid_interactions else [])
         review = serve(command, work, commands, conditions, args.version, args.timeout,
-                       directory / "server.json", ticks=200 if semantics else 100 if args.sequence and args.action == "check" else 0, preparation=before)
+                       directory / "server.json", ticks=200 if semantics and not args.fluid_timing else 100 if args.sequence and args.action == "check" else 0,
+                       preparation=before, checkpoints=server_fluid_timing.checkpoints(args.ultrawarm) if args.fluid_timing else None)
         latest = work / "logs/latest.log"
         if not latest.is_file():
             raise ValueError("Minecraft latest.log is missing")
@@ -400,7 +457,9 @@ def execute(args):
             raise ValueError("Minecraft latest.log contains load/save/UUID errors")
         warnings = review["unclassified_warnings"] + latest_review["unclassified_warnings"]
         if args.action == "check":
-            if semantics:
+            if args.fluid_timing:
+                report["after_ticks"] = server_fluid_timing.verify_after_ticks(world)
+            elif semantics:
                 report["comparison"] = compare_reference(semantics, args, directory, work, world, command)
                 warnings += report["comparison"]["reference_unclassified_warnings"]
             elif args.sequence:
@@ -434,6 +493,12 @@ def execute(args):
 
 def main():
     args = parser().parse_args()
+    if args.fluid_timing and (args.action != "check" or args.version != "1.21.1" or not args.installed_client or args.sequence or args.semantics or args.plants or args.fluid_interactions or args.dimension != "overworld"):
+        raise SystemExit("Fluid timing requires check, installed client 1.21.1 and the Overworld name, without other profiles")
+    if args.ultrawarm and not args.fluid_timing:
+        raise SystemExit("--ultrawarm belongs to --fluid-timing")
+    if args.installed_client and args.version != "1.21.1":
+        raise SystemExit("The installed-client server entry point is verified only for 1.21.1")
     if args.fluid_interactions and (args.version != "1.21.1" or args.sequence or args.semantics or args.plants or args.dimension != "overworld"):
         raise SystemExit("The mixed-fluid comparison requires Overworld 1.21.1 and cannot be combined with other profiles")
     if args.plants and (args.version != "1.21.1" or args.sequence or args.semantics or args.dimension != "overworld"):
@@ -460,10 +525,12 @@ def main():
                           "eula_file": str(args.eula_file), "oracle": str(args.oracle), "world": str(args.world) if args.world else None, "dimension": args.dimension,
                           "scenario": semantics.SCENARIO if semantics else server_sequence.SCENARIO if args.sequence else SCENARIO,
                           "preparation_conditions": before[1] if before else [],
+                          "exact_checkpoints": server_fluid_timing.checkpoints(args.ultrawarm) if args.fluid_timing else [],
                           "console": load + (seed if args.action == "create" or args.plants else []) + conditions + (["tick sprint 100t"] if args.sequence and args.action == "check" else []) + ["save-all flush", "stop"],
                           "limits": "Vanilla only; real startup, conditional markers and log patterns require calibration; no execution or files written"}, indent=2))
         return 0
-    for file in (args.server_jar, args.eula_file, args.oracle):
+    runtime_file = args.server_jar or args.installed_client / (args.version + ".jar")
+    for file in (runtime_file, args.eula_file, args.oracle):
         if not file.is_file():
             raise SystemExit("Required local file is missing: " + str(file))
     if args.world and not (args.world / "level.dat").is_file():
@@ -471,7 +538,10 @@ def main():
     if args.output and (args.output.exists() or (args.world and args.output.resolve().is_relative_to(args.world.resolve()))):
         raise SystemExit("Output must be new and outside the original world")
     accepted_eula(args.eula_file)
-    validate_server(args.server_jar, args.version)
+    if args.server_jar:
+        validate_server(args.server_jar, args.version)
+    else:
+        server_command(args)
     if args.oracle.name != "structura-world-oracle":
         raise SystemExit("--oracle must name the prepared structura-world-oracle executable")
     if args.run_directory:
