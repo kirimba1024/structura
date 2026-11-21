@@ -161,6 +161,65 @@ class ServerBoneMealTests(unittest.TestCase):
         self.assertEqual(len([c for c in commands if c.startswith("tp ")]), 1)
         self.assertEqual(sequence, 33)
 
+    def giant_fixture(self, case, grown=True, thin=False, flat=False, decorated=True, vines=True):
+        x, y, z = case["point"]
+        seeds = {tuple(point) for point in case["seeds"]}
+        columns = {(point[0], point[2]) for point in case["seeds"]}
+        height = case["minimum_trunk_layers"]
+        def read(point):
+            px, py, pz = point
+            if not grown and point in seeds:
+                return self.state(case["block"])
+            if grown and (px, pz) in columns and y <= py < y + height:
+                if not thin or py == y or (px, pz) == (x, z):
+                    return self.state(case["stem"].removeprefix("minecraft:"))
+            crown_y = (y + height,) if flat else range(y + height - 2, y + height + 1)
+            if grown and 506 <= px <= 517 and 10 <= pz <= 21 and py in crown_y:
+                return self.state(case["crown"].removeprefix("minecraft:"))
+            if py == y - 1 and abs(px - x) <= 7 and abs(pz - z) <= 7:
+                return self.state("podzol" if grown and decorated and case.get("ground_decoration") else "dirt")
+            if grown and vines and case.get("vines") and point == (510, y + 1, 15):
+                return self.state("vine[east=true]")
+            return self.state("air")
+        return read
+
+    def test_giant_inputs_cover_four_clicked_corners_without_losing_a_cross_region_sapling(self):
+        for kind in ("spruce", "jungle"):
+            cases = bone_meal_cases("bone-meal-giant-" + kind)
+            self.assertEqual({(c["point"][0], c["point"][2]) for c in cases}, {(511, 15), (512, 15), (511, 16), (512, 16)})
+            for case in cases:
+                self.assertEqual({(p[0] // 16, p[2] // 16) for p in case["seeds"]}, {(31, 0), (32, 0), (31, 1), (32, 1)})
+                inspect_bone_meal([case], self.giant_fixture(case, grown=False), self.catalog, {}, player_items={})
+                for edit in bone_meal_edits(case, dispenser=False):
+                    self.assertTrue(all(b - a < 32 for a, b in zip(edit["lower"], edit["upper"])))
+
+    def test_four_base_logs_and_one_tall_column_cannot_pass_as_a_giant_trunk(self):
+        for kind in ("spruce", "jungle"):
+            case = bone_meal_cases("bone-meal-giant-" + kind)[0]
+            hand = self.player_hand(case, 60)
+            result = inspect_bone_meal([case], self.giant_fixture(case), self.catalog, {}, grown=True, player_items=hand)[0]
+            self.assertEqual(result["trunk_layers"], case["minimum_trunk_layers"])
+            self.assertEqual(result["trunk_columns"], 4)
+            with self.assertRaisesRegex(ValueError, "common 2x2 trunk"):
+                inspect_bone_meal([case], self.giant_fixture(case, thin=True), self.catalog, {}, grown=True, player_items=hand)
+
+    def test_giant_trees_require_a_layered_crown_and_their_own_ground_or_vines(self):
+        spruce = bone_meal_cases("bone-meal-giant-spruce")[0]
+        for fixture, message in [(self.giant_fixture(spruce, flat=True), "layered crown"),
+                                 (self.giant_fixture(spruce, decorated=False), "decorate its ground")]:
+            with self.assertRaisesRegex(ValueError, message):
+                inspect_bone_meal([spruce], fixture, self.catalog, {}, grown=True, player_items=self.player_hand(spruce, 60))
+        jungle = bone_meal_cases("bone-meal-giant-jungle")[0]
+        with self.assertRaisesRegex(ValueError, "produce vines"):
+            inspect_bone_meal([jungle], self.giant_fixture(jungle, vines=False), self.catalog, {}, grown=True, player_items=self.player_hand(jungle, 60))
+
+    def test_a_missing_saved_sapling_fails_before_giant_growth(self):
+        case = bone_meal_cases("bone-meal-giant-jungle")[0]
+        read = self.giant_fixture(case, grown=False)
+        missing = tuple(case["seeds"][-1])
+        with self.assertRaisesRegex(ValueError, "Bone meal input changed"):
+            inspect_bone_meal([case], lambda p: self.state("air") if p == missing else read(p), self.catalog, {}, player_items={})
+
     def testNativePreparationChecksTheSavedInputsAndFullBoneMealStack(self):
         setup, ready, pulse = bone_meal_commands(bone_meal_cases())
         self.assertEqual(len(pulse), 19)

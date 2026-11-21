@@ -11,6 +11,8 @@ from world_contracts import decode
 
 
 def bone_meal_cases(profile="bone-meal"):
+    if profile in ("bone-meal-giant-spruce", "bone-meal-giant-jungle"):
+        return giant_cases(profile.removeprefix("bone-meal-giant-"))
     if profile == "bone-meal-plants":
         return plant_cases()
     if profile == "bone-meal-trees":
@@ -72,6 +74,20 @@ def tree_cases():
     return cases
 
 
+def giant_cases(kind):
+    minimum = {"spruce": 12, "jungle": 9}[kind]
+    cases = []
+    for corner, y in enumerate((-48, 0, 160, 240)):
+        seeds = [[511 + dx, y, 15 + dz] for dz in (0, 1) for dx in (0, 1)]
+        cases.append({"id": f"giant_{kind}_{corner}", "point": seeds[corner], "block": kind + "_sapling[stage=0]",
+                      "soil": "dirt", "soil_radius": 7, "light_distance": 2, "seeds": seeds, "stopped": False,
+                      "stem": "minecraft:" + kind + "_log", "crown": "minecraft:" + kind + "_leaves",
+                      "bounds": [496, y, 0, 527, y + 47, 31], "minimum_trunk_layers": minimum,
+                      "ground_decoration": "minecraft:podzol" if kind == "spruce" else None,
+                      "vines": kind == "jungle"})
+    return cases
+
+
 def plant_cases():
     cases = []
 
@@ -118,14 +134,19 @@ def bone_meal_edits(case, dispenser=True):
     def put(lower, upper, block, paint=False):
         edits.append({"lower": lower, "upper": upper, "block": "minecraft:" + block, "paint": paint})
 
+    if case.get("minimum_trunk_layers"):
+        x0, y0, z0, x1, y1, z1 = case["bounds"]
+        for start in range(y0, y1 + 1, 32):
+            put([x0, start, z0], [x1, min(start + 31, y1), z1], "air")
     if case["soil"] == "sand":
         put([x - 2, y - 2, z - 2], [x + 2, y - 2, z + 2], "stone")
     if case["soil"] is not None:
         floor = y if case.get("surface") else y - 1
-        radius = 4 if case["id"] == "mangrove" else 2
+        radius = case.get("soil_radius", 4 if case["id"] == "mangrove" else 2)
         put([x - radius, floor, z - radius], [x + radius, floor, z + radius], case["soil"])
     if case["id"] not in {"red_mushroom", "brown_mushroom"}:
-        for dx, dz in ((4, 0), (0, 4)):
+        light = case.get("light_distance", 4)
+        for dx, dz in ((light, 0), (0, light)):
             put([x + dx, y - 1, z + dz], [x + dx, y - 1, z + dz], "sea_lantern")
     if case["id"] == "cocoa":
         put([x + 1, y, z], [x + 1, y, z], "jungle_log")
@@ -277,6 +298,7 @@ def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None,
     for case in cases:
         x, y, z = case["point"]
         counts, digest, visited = Counter(), hashlib.sha256(), set()
+        crown_points, structure = [], {}
 
         def inspect(point):
             point = tuple(point)
@@ -285,6 +307,8 @@ def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None,
                 visited.add(point)
                 counts[value[0]] += 1
                 digest.update(f"{point}:{value!r}\n".encode())
+                if case.get("minimum_trunk_layers") and value[0] == case["crown"]:
+                    crown_points.append(point)
             return value
 
         seeds = [inspect(point) for point in case["seeds"]]
@@ -300,6 +324,30 @@ def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None,
                           or any(value[0] != case["stem"] if case.get("stem_at_seed", True)
                                  else value[0] == expected(case["block"])[0] for value in seeds)):
                 raise ValueError("Bone meal did not produce a complete structure: " + case["id"])
+            if case.get("minimum_trunk_layers"):
+                radius = case["soil_radius"]
+                soil_counts = Counter()
+                for point in product(range(x - radius, x + radius + 1), [y - 1], range(z - radius, z + radius + 1)):
+                    soil_counts[inspect(point)[0]] += 1
+                if grown:
+                    layers = 0
+                    for dy in range(y1 - y + 1):
+                        layer = [inspect((sx, y + dy, sz)) for sx, _, sz in case["seeds"]]
+                        if any(value[0] != case["stem"] or dict(value[1]).get("axis") != "y" for value in layer):
+                            break
+                        layers += 1
+                    if layers < case["minimum_trunk_layers"]:
+                        raise ValueError("Giant tree did not form its common 2x2 trunk: " + case["id"])
+                    lower = [min(point[axis] for point in crown_points) for axis in range(3)]
+                    upper = [max(point[axis] for point in crown_points) for axis in range(3)]
+                    if upper[0] - lower[0] < 2 or upper[2] - lower[2] < 2 or upper[1] == lower[1]:
+                        raise ValueError("Giant tree did not spread a layered crown: " + case["id"])
+                    if case.get("ground_decoration") and not soil_counts[case["ground_decoration"]]:
+                        raise ValueError("Giant tree did not decorate its ground: " + case["id"])
+                    if case.get("vines") and not counts["minecraft:vine"]:
+                        raise ValueError("Giant jungle tree did not produce vines: " + case["id"])
+                    structure = {"trunk_layers": layers, "trunk_columns": len(case["seeds"]), "crown_bounds": [lower, upper],
+                                 "soil_counts": dict(sorted(soil_counts.items()))}
         elif "column" in case:
             column = case["column"]
             for offset in range(5):
@@ -407,5 +455,5 @@ def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None,
                         "route": "player" if player_items is not None else "dispenser",
                         "cells_checked": sum(counts.values()), "counts": dict(sorted(counts.items())),
                         "states_sha256": digest.hexdigest(), "bone_meal_remaining": remaining, "clock_ticks": clock_ticks,
-                        "flower_drops": dropped})
+                        "flower_drops": dropped, **structure})
     return reports

@@ -1,0 +1,3283 @@
+{
+  "task": "Native giant spruce/jungle from saved 2x2 saplings; every selected corner",
+  "date": "2026-11-21",
+  "status": "passed",
+  "parent_commit": "87d858b0f86c472adfc1c0c49da3876b6e5cec71",
+  "source_before_sha256": "e10d86ab3b3f561339ebbc2bf00b3e6cb3faadb48c38a65d0e524dfb0d32c49a",
+  "baseline_note": "Verified pre-edit snapshot reconstructed by restoring only the two just-edited tool hashes to HEAD; all 58 existing WIP files retained. An initial read-only assumption that the plot was all air found a 32-block water column instead.",
+  "tested_source_sha256": "af613af6da129745da4803a6c4dce8036179d56b101b2ddf3116e6374bec4491",
+  "source_proof": {
+    "source_sha256": "af613af6da129745da4803a6c4dce8036179d56b101b2ddf3116e6374bec4491",
+    "files": {
+      "tools/server_bone_meal.py": "dc5f55160faa67fae43232779ab7cb444057df12be7ceff92d1245b16b810f01",
+      "tools/probe_plant_soils.py": "23c2ce8b86b8e18db065c6063fe91bab4d87e362d78c8dd08788b7c87ce824a1",
+      "tools/test_server_bone_meal.py": "7ebf3d3e8a4fb81bc9f78f4d0951c8b122fbd1edb0f08462afee4943ebc002b2",
+      "tools/README.md": "0262f3f989cc1a856c2bf353a6cb99f9b390e59084cb0c283dced7a42841d68c"
+    },
+    "reused_binary_sha256": "0d4275b12e529087592ac66f6ef20d9dd138d40df59ab0da123fd22ad733dc2c",
+    "non_tools_match": "build/dev/runs/20261121T184614.408255Z-049eba/sources.json",
+    "profiles": {
+      "spruce": {
+        "cases": [
+          {
+            "id": "giant_spruce_0",
+            "point": [
+              511,
+              -48,
+              15
+            ],
+            "block": "spruce_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                -48,
+                15
+              ],
+              [
+                512,
+                -48,
+                15
+              ],
+              [
+                511,
+                -48,
+                16
+              ],
+              [
+                512,
+                -48,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:spruce_log",
+            "crown": "minecraft:spruce_leaves",
+            "bounds": [
+              496,
+              -48,
+              0,
+              527,
+              -1,
+              31
+            ],
+            "minimum_trunk_layers": 12,
+            "ground_decoration": "minecraft:podzol",
+            "vines": false
+          },
+          {
+            "id": "giant_spruce_1",
+            "point": [
+              512,
+              0,
+              15
+            ],
+            "block": "spruce_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                0,
+                15
+              ],
+              [
+                512,
+                0,
+                15
+              ],
+              [
+                511,
+                0,
+                16
+              ],
+              [
+                512,
+                0,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:spruce_log",
+            "crown": "minecraft:spruce_leaves",
+            "bounds": [
+              496,
+              0,
+              0,
+              527,
+              47,
+              31
+            ],
+            "minimum_trunk_layers": 12,
+            "ground_decoration": "minecraft:podzol",
+            "vines": false
+          },
+          {
+            "id": "giant_spruce_2",
+            "point": [
+              511,
+              160,
+              16
+            ],
+            "block": "spruce_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                160,
+                15
+              ],
+              [
+                512,
+                160,
+                15
+              ],
+              [
+                511,
+                160,
+                16
+              ],
+              [
+                512,
+                160,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:spruce_log",
+            "crown": "minecraft:spruce_leaves",
+            "bounds": [
+              496,
+              160,
+              0,
+              527,
+              207,
+              31
+            ],
+            "minimum_trunk_layers": 12,
+            "ground_decoration": "minecraft:podzol",
+            "vines": false
+          },
+          {
+            "id": "giant_spruce_3",
+            "point": [
+              512,
+              240,
+              16
+            ],
+            "block": "spruce_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                240,
+                15
+              ],
+              [
+                512,
+                240,
+                15
+              ],
+              [
+                511,
+                240,
+                16
+              ],
+              [
+                512,
+                240,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:spruce_log",
+            "crown": "minecraft:spruce_leaves",
+            "bounds": [
+              496,
+              240,
+              0,
+              527,
+              287,
+              31
+            ],
+            "minimum_trunk_layers": 12,
+            "ground_decoration": "minecraft:podzol",
+            "vines": false
+          }
+        ],
+        "edit_requests": 69
+      },
+      "jungle": {
+        "cases": [
+          {
+            "id": "giant_jungle_0",
+            "point": [
+              511,
+              -48,
+              15
+            ],
+            "block": "jungle_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                -48,
+                15
+              ],
+              [
+                512,
+                -48,
+                15
+              ],
+              [
+                511,
+                -48,
+                16
+              ],
+              [
+                512,
+                -48,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:jungle_log",
+            "crown": "minecraft:jungle_leaves",
+            "bounds": [
+              496,
+              -48,
+              0,
+              527,
+              -1,
+              31
+            ],
+            "minimum_trunk_layers": 9,
+            "ground_decoration": null,
+            "vines": true
+          },
+          {
+            "id": "giant_jungle_1",
+            "point": [
+              512,
+              0,
+              15
+            ],
+            "block": "jungle_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                0,
+                15
+              ],
+              [
+                512,
+                0,
+                15
+              ],
+              [
+                511,
+                0,
+                16
+              ],
+              [
+                512,
+                0,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:jungle_log",
+            "crown": "minecraft:jungle_leaves",
+            "bounds": [
+              496,
+              0,
+              0,
+              527,
+              47,
+              31
+            ],
+            "minimum_trunk_layers": 9,
+            "ground_decoration": null,
+            "vines": true
+          },
+          {
+            "id": "giant_jungle_2",
+            "point": [
+              511,
+              160,
+              16
+            ],
+            "block": "jungle_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                160,
+                15
+              ],
+              [
+                512,
+                160,
+                15
+              ],
+              [
+                511,
+                160,
+                16
+              ],
+              [
+                512,
+                160,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:jungle_log",
+            "crown": "minecraft:jungle_leaves",
+            "bounds": [
+              496,
+              160,
+              0,
+              527,
+              207,
+              31
+            ],
+            "minimum_trunk_layers": 9,
+            "ground_decoration": null,
+            "vines": true
+          },
+          {
+            "id": "giant_jungle_3",
+            "point": [
+              512,
+              240,
+              16
+            ],
+            "block": "jungle_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                240,
+                15
+              ],
+              [
+                512,
+                240,
+                15
+              ],
+              [
+                511,
+                240,
+                16
+              ],
+              [
+                512,
+                240,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:jungle_log",
+            "crown": "minecraft:jungle_leaves",
+            "bounds": [
+              496,
+              240,
+              0,
+              527,
+              287,
+              31
+            ],
+            "minimum_trunk_layers": 9,
+            "ground_decoration": null,
+            "vines": true
+          }
+        ],
+        "edit_requests": 69
+      }
+    }
+  },
+  "summary": {
+    "native_cases": 8,
+    "species": 2,
+    "clicked_corners_per_species": 4,
+    "edit_requests": 138,
+    "accepted_history_entries": 126,
+    "native_item_use_packets": 264,
+    "cell_checks_before": 395016,
+    "cell_checks_after": 395016,
+    "distinct_cell_addresses_per_world": 197283,
+    "counting_note": "The lower growth volume overlaps the next floor by 225 addresses in each world; check counts intentionally include both assertions.",
+    "retained_original_states_per_profile": 42,
+    "source_fixture_unchanged": true,
+    "unit_tests_passed": 24,
+    "first_pass": true,
+    "swift_builds": 0,
+    "errors": 0,
+    "unclassified_warnings": 0
+  },
+  "mechanism": {
+    "source": "Two bounded four-column copies; Sapling group crosses X 511/512 and Z 15/16. Growth bounds cleared with bounded Air edits; each group stage=0 and no trunk/crown before game.",
+    "route": "Survival player, 64 bone meal, three bursts of 11 on exactly one selected corner per group. Four saved saplings must form the giant together; randomTickSpeed stays zero.",
+    "validator": "Independent Anvil/NBT scans full tree bounds and the own soil plot. Four contiguous vertical log columns require 12 spruce or 9 jungle layers, a crown spreading in both axes across multiple levels, local podzol or jungle vines, and typed item consumption.",
+    "source_world": "fixtures/vanilla-server/1.21.1-plants",
+    "source_inventory": {
+      "provenance.json": "78cb93a7f8aa9685373ef62505ea7ca539da744d7f8e1c28f9ed8930ca6b1073",
+      "level.dat": "e0e68973328c630b03287ecfcc6015b35b4664352ebd06a2a96418d2f7a7dd75",
+      "region/r.0.0.mca": "3aa21ea0fb9be8da62077faeaebaaf413e140a58fce02685582146abeca31662",
+      "region/r.1.0.mca": "891b025d96ab528bf9c97a01d7252709a67bbc413f5431ae8fcc584232b6ef34"
+    }
+  },
+  "runtime": {
+    "client": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "manifest_sha256": "5603a965deddb519da59866f3df784ed11c4fef81953d22781e76cebefeac8c3",
+    "entry_point": "net.minecraft.server.Main --nogui",
+    "java": "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+    "java_heap_limit_bytes": 1073741824,
+    "active_java_processors": 2,
+    "eula": {
+      "path": "build/minecraft-runtime/1.21.1/eula.txt",
+      "sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+      "bytes": 10,
+      "authorization": "Existing user-accepted input reused unchanged"
+    },
+    "primary_configured_features": {
+      "mega_pine": {
+        "type": "minecraft:tree",
+        "config": {
+          "decorators": [
+            {
+              "type": "minecraft:alter_ground",
+              "provider": {
+                "type": "minecraft:simple_state_provider",
+                "state": {
+                  "Name": "minecraft:podzol",
+                  "Properties": {
+                    "snowy": "false"
+                  }
+                }
+              }
+            }
+          ],
+          "dirt_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:dirt"
+            }
+          },
+          "foliage_placer": {
+            "type": "minecraft:mega_pine_foliage_placer",
+            "crown_height": {
+              "type": "minecraft:uniform",
+              "max_inclusive": 7,
+              "min_inclusive": 3
+            },
+            "offset": 0,
+            "radius": 0
+          },
+          "foliage_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:spruce_leaves",
+              "Properties": {
+                "distance": "7",
+                "persistent": "false",
+                "waterlogged": "false"
+              }
+            }
+          },
+          "force_dirt": false,
+          "ignore_vines": false,
+          "minimum_size": {
+            "type": "minecraft:two_layers_feature_size",
+            "limit": 1,
+            "lower_size": 1,
+            "upper_size": 2
+          },
+          "trunk_placer": {
+            "type": "minecraft:giant_trunk_placer",
+            "base_height": 13,
+            "height_rand_a": 2,
+            "height_rand_b": 14
+          },
+          "trunk_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:spruce_log",
+              "Properties": {
+                "axis": "y"
+              }
+            }
+          }
+        }
+      },
+      "mega_spruce": {
+        "type": "minecraft:tree",
+        "config": {
+          "decorators": [
+            {
+              "type": "minecraft:alter_ground",
+              "provider": {
+                "type": "minecraft:simple_state_provider",
+                "state": {
+                  "Name": "minecraft:podzol",
+                  "Properties": {
+                    "snowy": "false"
+                  }
+                }
+              }
+            }
+          ],
+          "dirt_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:dirt"
+            }
+          },
+          "foliage_placer": {
+            "type": "minecraft:mega_pine_foliage_placer",
+            "crown_height": {
+              "type": "minecraft:uniform",
+              "max_inclusive": 17,
+              "min_inclusive": 13
+            },
+            "offset": 0,
+            "radius": 0
+          },
+          "foliage_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:spruce_leaves",
+              "Properties": {
+                "distance": "7",
+                "persistent": "false",
+                "waterlogged": "false"
+              }
+            }
+          },
+          "force_dirt": false,
+          "ignore_vines": false,
+          "minimum_size": {
+            "type": "minecraft:two_layers_feature_size",
+            "limit": 1,
+            "lower_size": 1,
+            "upper_size": 2
+          },
+          "trunk_placer": {
+            "type": "minecraft:giant_trunk_placer",
+            "base_height": 13,
+            "height_rand_a": 2,
+            "height_rand_b": 14
+          },
+          "trunk_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:spruce_log",
+              "Properties": {
+                "axis": "y"
+              }
+            }
+          }
+        }
+      },
+      "mega_jungle_tree": {
+        "type": "minecraft:tree",
+        "config": {
+          "decorators": [
+            {
+              "type": "minecraft:trunk_vine"
+            },
+            {
+              "type": "minecraft:leave_vine",
+              "probability": 0.25
+            }
+          ],
+          "dirt_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:dirt"
+            }
+          },
+          "foliage_placer": {
+            "type": "minecraft:jungle_foliage_placer",
+            "height": 2,
+            "offset": 0,
+            "radius": 2
+          },
+          "foliage_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:jungle_leaves",
+              "Properties": {
+                "distance": "7",
+                "persistent": "false",
+                "waterlogged": "false"
+              }
+            }
+          },
+          "force_dirt": false,
+          "ignore_vines": false,
+          "minimum_size": {
+            "type": "minecraft:two_layers_feature_size",
+            "limit": 1,
+            "lower_size": 1,
+            "upper_size": 2
+          },
+          "trunk_placer": {
+            "type": "minecraft:mega_jungle_trunk_placer",
+            "base_height": 10,
+            "height_rand_a": 2,
+            "height_rand_b": 19
+          },
+          "trunk_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:jungle_log",
+              "Properties": {
+                "axis": "y"
+              }
+            }
+          }
+        }
+      }
+    },
+    "primary_classes_sha256": {
+      "ehj.class": "d117933463104c52e9d1bde309773bb38fce375d29c34337da7569156acd512c",
+      "ehk.class": "59ea8843fb91650d6c868ab42c7ab29fa5acc3b7669ba46ed5fdcf9378559aa4",
+      "ehn.class": "8bad4b67aedc5a3cf35c5e42b6cf2734e8383c9f2fd3f682c968bc32ebc5789f"
+    },
+    "trunk_minimum_basis": "GiantTrunkPlacer ehj fills one column through height, three only below height-1. MegaJungle ehk delegates to it. Native base_height 13/10 therefore gives 12/9 common full-width layers."
+  },
+  "unit_tests": {
+    "passed": 24,
+    "log": {
+      "path": "build/dev/runs/20261121T191519.197233Z-13334d/giant-validator-tests.log",
+      "bytes": 123,
+      "sha256": "b28886143077c7ff4142ff680b2efdd318de7419c32b713948e6b29d6e6b3e95"
+    }
+  },
+  "run": {
+    "command": "Native giant trees: eight saved 2x2 groups and all clicked corners, no Swift rebuild",
+    "status": "passed",
+    "pid": 82245,
+    "head": "87d858b0f86c472adfc1c0c49da3876b6e5cec71",
+    "source_sha256": "af613af6da129745da4803a6c4dce8036179d56b101b2ddf3116e6374bec4491",
+    "sources_unchanged": true,
+    "seconds": 28.858,
+    "started_utc": "20261121T191519.197233Z",
+    "steps": [
+      {
+        "name": "giant-validator-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_server_bone_meal.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261121T191519.197233Z-13334d/giant-validator-tests.log",
+        "pid": 82250,
+        "seconds": 1.555,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "spruce",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "tools/probe_plant_soils.py",
+          "--player",
+          "--paint-world",
+          "fixtures/vanilla-server/1.21.1-plants",
+          "--oracle",
+          "build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "build/minecraft-runtime/1.21.1/eula.txt",
+          "--profile",
+          "bone-meal-giant-spruce",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261121T191519.197233Z-13334d/spruce"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261121T191519.197233Z-13334d/spruce.log",
+        "pid": 82252,
+        "seconds": 13.874,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "jungle",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "tools/probe_plant_soils.py",
+          "--player",
+          "--paint-world",
+          "fixtures/vanilla-server/1.21.1-plants",
+          "--oracle",
+          "build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "build/minecraft-runtime/1.21.1/eula.txt",
+          "--profile",
+          "bone-meal-giant-jungle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261121T191519.197233Z-13334d/jungle"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261121T191519.197233Z-13334d/jungle.log",
+        "pid": 82275,
+        "seconds": 12.561,
+        "exit_code": 0,
+        "tests": null
+      }
+    ],
+    "directory": "<PROJECT>/build/dev/runs/20261121T191519.197233Z-13334d"
+  },
+  "profiles": {
+    "spruce": {
+      "plant_result": {
+        "status": "passed",
+        "profile": "bone-meal-giant-spruce",
+        "cases": [
+          {
+            "id": "giant_spruce_0",
+            "point": [
+              511,
+              -48,
+              15
+            ],
+            "block": "spruce_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                -48,
+                15
+              ],
+              [
+                512,
+                -48,
+                15
+              ],
+              [
+                511,
+                -48,
+                16
+              ],
+              [
+                512,
+                -48,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:spruce_log",
+            "crown": "minecraft:spruce_leaves",
+            "bounds": [
+              496,
+              -48,
+              0,
+              527,
+              -1,
+              31
+            ],
+            "minimum_trunk_layers": 12,
+            "ground_decoration": "minecraft:podzol",
+            "vines": false
+          },
+          {
+            "id": "giant_spruce_1",
+            "point": [
+              512,
+              0,
+              15
+            ],
+            "block": "spruce_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                0,
+                15
+              ],
+              [
+                512,
+                0,
+                15
+              ],
+              [
+                511,
+                0,
+                16
+              ],
+              [
+                512,
+                0,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:spruce_log",
+            "crown": "minecraft:spruce_leaves",
+            "bounds": [
+              496,
+              0,
+              0,
+              527,
+              47,
+              31
+            ],
+            "minimum_trunk_layers": 12,
+            "ground_decoration": "minecraft:podzol",
+            "vines": false
+          },
+          {
+            "id": "giant_spruce_2",
+            "point": [
+              511,
+              160,
+              16
+            ],
+            "block": "spruce_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                160,
+                15
+              ],
+              [
+                512,
+                160,
+                15
+              ],
+              [
+                511,
+                160,
+                16
+              ],
+              [
+                512,
+                160,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:spruce_log",
+            "crown": "minecraft:spruce_leaves",
+            "bounds": [
+              496,
+              160,
+              0,
+              527,
+              207,
+              31
+            ],
+            "minimum_trunk_layers": 12,
+            "ground_decoration": "minecraft:podzol",
+            "vines": false
+          },
+          {
+            "id": "giant_spruce_3",
+            "point": [
+              512,
+              240,
+              16
+            ],
+            "block": "spruce_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                240,
+                15
+              ],
+              [
+                512,
+                240,
+                15
+              ],
+              [
+                511,
+                240,
+                16
+              ],
+              [
+                512,
+                240,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:spruce_log",
+            "crown": "minecraft:spruce_leaves",
+            "bounds": [
+              496,
+              240,
+              0,
+              527,
+              287,
+              31
+            ],
+            "minimum_trunk_layers": 12,
+            "ground_decoration": "minecraft:podzol",
+            "vines": false
+          }
+        ],
+        "states": [
+          {
+            "id": "giant_spruce_0",
+            "point": [
+              511,
+              -48,
+              15
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 48763,
+              "minecraft:dirt": 236,
+              "minecraft:podzol": 210,
+              "minecraft:sea_lantern": 4,
+              "minecraft:spruce_leaves": 75,
+              "minecraft:spruce_log": 89
+            },
+            "states_sha256": "0df6e2cbb1fb1a516867461f9c2c80b4092109c96c76d2ef888a12dd4bd46705",
+            "bone_meal_remaining": 60,
+            "clock_ticks": [],
+            "flower_drops": null,
+            "trunk_layers": 22,
+            "trunk_columns": 4,
+            "crown_bounds": [
+              [
+                508,
+                -28,
+                12
+              ],
+              [
+                515,
+                -25,
+                19
+              ]
+            ],
+            "soil_counts": {
+              "minecraft:dirt": 113,
+              "minecraft:podzol": 110,
+              "minecraft:sea_lantern": 2
+            }
+          },
+          {
+            "id": "giant_spruce_1",
+            "point": [
+              512,
+              0,
+              15
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 48708,
+              "minecraft:dirt": 123,
+              "minecraft:podzol": 100,
+              "minecraft:sea_lantern": 2,
+              "minecraft:spruce_leaves": 343,
+              "minecraft:spruce_log": 61,
+              "minecraft:water": 40
+            },
+            "states_sha256": "391ff6fa1e5d29cd7b85554046d4f9a011de8f7dafe82b1bbb01e73305f95236",
+            "bone_meal_remaining": 57,
+            "clock_ticks": [],
+            "flower_drops": null,
+            "trunk_layers": 15,
+            "trunk_columns": 4,
+            "crown_bounds": [
+              [
+                507,
+                0,
+                11
+              ],
+              [
+                516,
+                16,
+                20
+              ]
+            ],
+            "soil_counts": {
+              "minecraft:dirt": 123,
+              "minecraft:podzol": 100,
+              "minecraft:sea_lantern": 2
+            }
+          },
+          {
+            "id": "giant_spruce_2",
+            "point": [
+              511,
+              160,
+              16
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 48968,
+              "minecraft:dirt": 113,
+              "minecraft:podzol": 110,
+              "minecraft:sea_lantern": 2,
+              "minecraft:spruce_leaves": 75,
+              "minecraft:spruce_log": 109
+            },
+            "states_sha256": "cf76044af144b713bd66d024a7e25b668c87301ea684d5bc60a704772a5fc5ff",
+            "bone_meal_remaining": 62,
+            "clock_ticks": [],
+            "flower_drops": null,
+            "trunk_layers": 27,
+            "trunk_columns": 4,
+            "crown_bounds": [
+              [
+                508,
+                185,
+                12
+              ],
+              [
+                515,
+                188,
+                19
+              ]
+            ],
+            "soil_counts": {
+              "minecraft:dirt": 113,
+              "minecraft:podzol": 110,
+              "minecraft:sea_lantern": 2
+            }
+          },
+          {
+            "id": "giant_spruce_3",
+            "point": [
+              512,
+              240,
+              16
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 48964,
+              "minecraft:dirt": 112,
+              "minecraft:podzol": 111,
+              "minecraft:sea_lantern": 2,
+              "minecraft:spruce_leaves": 115,
+              "minecraft:spruce_log": 73
+            },
+            "states_sha256": "ce7d5cf97e736218f2e87861caca71c4ad5e4cd8374f1a9c59d57371a7f45c6b",
+            "bone_meal_remaining": 58,
+            "clock_ticks": [],
+            "flower_drops": null,
+            "trunk_layers": 18,
+            "trunk_columns": 4,
+            "crown_bounds": [
+              [
+                508,
+                254,
+                12
+              ],
+              [
+                515,
+                259,
+                19
+              ]
+            ],
+            "soil_counts": {
+              "minecraft:dirt": 112,
+              "minecraft:podzol": 111,
+              "minecraft:sea_lantern": 2
+            }
+          }
+        ],
+        "case_count": 4,
+        "states_checked": 4,
+        "retained_original": {
+          "plant_states_checked": 42,
+          "cases": 32,
+          "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+          "reader": "independent Python Anvil/NBT"
+        },
+        "source_inventory": {
+          "provenance.json": "78cb93a7f8aa9685373ef62505ea7ca539da744d7f8e1c28f9ed8930ca6b1073",
+          "level.dat": "e0e68973328c630b03287ecfcc6015b35b4664352ebd06a2a96418d2f7a7dd75",
+          "region/r.0.0.mca": "3aa21ea0fb9be8da62077faeaebaaf413e140a58fce02685582146abeca31662",
+          "region/r.1.0.mca": "891b025d96ab528bf9c97a01d7252709a67bbc413f5431ae8fcc584232b6ef34"
+        },
+        "cells_checked": 197508,
+        "initial_edits": 69,
+        "edit_batches": [
+          69
+        ],
+        "support_removals": 0,
+        "growth_checked": true,
+        "bone_meal_checked": true,
+        "darkness_checked": false,
+        "initial_states": [
+          {
+            "id": "giant_spruce_0",
+            "point": [
+              511,
+              -48,
+              15
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 48923,
+              "minecraft:dirt": 446,
+              "minecraft:sea_lantern": 4,
+              "minecraft:spruce_sapling": 4
+            },
+            "states_sha256": "86dadf55c526819526fa3299c9f98ccf6f0b48c8fddef968c89dd362e8af166d",
+            "bone_meal_remaining": null,
+            "clock_ticks": [],
+            "flower_drops": null
+          },
+          {
+            "id": "giant_spruce_1",
+            "point": [
+              512,
+              0,
+              15
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 49148,
+              "minecraft:dirt": 223,
+              "minecraft:sea_lantern": 2,
+              "minecraft:spruce_sapling": 4
+            },
+            "states_sha256": "c4667912e565f13a593589b42d9aa43f9cf344770e43b065d7ce754e30c42bca",
+            "bone_meal_remaining": null,
+            "clock_ticks": [],
+            "flower_drops": null
+          },
+          {
+            "id": "giant_spruce_2",
+            "point": [
+              511,
+              160,
+              16
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 49148,
+              "minecraft:dirt": 223,
+              "minecraft:sea_lantern": 2,
+              "minecraft:spruce_sapling": 4
+            },
+            "states_sha256": "482c94844dc13e336a2f6d0f593c2e0a3a6e17b74aedfd94acf4b789d3483738",
+            "bone_meal_remaining": null,
+            "clock_ticks": [],
+            "flower_drops": null
+          },
+          {
+            "id": "giant_spruce_3",
+            "point": [
+              512,
+              240,
+              16
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 49148,
+              "minecraft:dirt": 223,
+              "minecraft:sea_lantern": 2,
+              "minecraft:spruce_sapling": 4
+            },
+            "states_sha256": "ca090613b26bd868426d36a1d7a8e152ea0e5ac7d7ba2e283e4f2f77da2b30f1",
+            "bone_meal_remaining": null,
+            "clock_ticks": [],
+            "flower_drops": null
+          }
+        ],
+        "stopped_growth_cases": 0,
+        "source_unchanged": true,
+        "review": {
+          "errors": [],
+          "unclassified_warnings": []
+        },
+        "oracle_sha256": "0d4275b12e529087592ac66f6ef20d9dd138d40df59ab0da123fd22ad733dc2c",
+        "player_bone_meal": true,
+        "installed_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99"
+      },
+      "player_actions": {
+        "status": "passed",
+        "player": "StructuraGrowth",
+        "uses_per_case": 33,
+        "cases": [
+          {
+            "id": "giant_spruce_0",
+            "point": [
+              511,
+              -48,
+              15
+            ],
+            "teleports": 2,
+            "actions": [
+              {
+                "sent": 11,
+                "sequence": 11,
+                "acknowledged": 11
+              },
+              {
+                "sent": 11,
+                "sequence": 22,
+                "acknowledged": 22
+              },
+              {
+                "sent": 11,
+                "sequence": 33,
+                "acknowledged": 33
+              }
+            ]
+          },
+          {
+            "id": "giant_spruce_1",
+            "point": [
+              512,
+              0,
+              15
+            ],
+            "teleports": 3,
+            "actions": [
+              {
+                "sent": 11,
+                "sequence": 44,
+                "acknowledged": 44
+              },
+              {
+                "sent": 11,
+                "sequence": 55,
+                "acknowledged": 55
+              },
+              {
+                "sent": 11,
+                "sequence": 66,
+                "acknowledged": 66
+              }
+            ]
+          },
+          {
+            "id": "giant_spruce_2",
+            "point": [
+              511,
+              160,
+              16
+            ],
+            "teleports": 4,
+            "actions": [
+              {
+                "sent": 11,
+                "sequence": 77,
+                "acknowledged": 77
+              },
+              {
+                "sent": 11,
+                "sequence": 88,
+                "acknowledged": 88
+              },
+              {
+                "sent": 11,
+                "sequence": 99,
+                "acknowledged": 99
+              }
+            ]
+          },
+          {
+            "id": "giant_spruce_3",
+            "point": [
+              512,
+              240,
+              16
+            ],
+            "teleports": 5,
+            "actions": [
+              {
+                "sent": 11,
+                "sequence": 110,
+                "acknowledged": 110
+              },
+              {
+                "sent": 11,
+                "sequence": 121,
+                "acknowledged": 121
+              },
+              {
+                "sent": 11,
+                "sequence": 132,
+                "acknowledged": 132
+              }
+            ]
+          }
+        ]
+      },
+      "native_hand_records": {
+        "giant_spruce_3": [
+          10,
+          {
+            "complete": [
+              1,
+              1
+            ],
+            "before": [
+              10,
+              {
+                "count": [
+                  3,
+                  64
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ],
+            "after": [
+              10,
+              {
+                "count": [
+                  3,
+                  58
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ]
+          }
+        ],
+        "giant_spruce_2": [
+          10,
+          {
+            "complete": [
+              1,
+              1
+            ],
+            "before": [
+              10,
+              {
+                "count": [
+                  3,
+                  64
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ],
+            "after": [
+              10,
+              {
+                "count": [
+                  3,
+                  62
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ]
+          }
+        ],
+        "giant_spruce_1": [
+          10,
+          {
+            "complete": [
+              1,
+              1
+            ],
+            "before": [
+              10,
+              {
+                "count": [
+                  3,
+                  64
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ],
+            "after": [
+              10,
+              {
+                "count": [
+                  3,
+                  57
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ]
+          }
+        ],
+        "giant_spruce_0": [
+          10,
+          {
+            "complete": [
+              1,
+              1
+            ],
+            "before": [
+              10,
+              {
+                "count": [
+                  3,
+                  64
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ],
+            "after": [
+              10,
+              {
+                "count": [
+                  3,
+                  60
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "server": {
+        "command": [
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "net.minecraft.server.Main",
+          "--nogui"
+        ],
+        "pid": 82260,
+        "cwd": "<PROJECT>/build/dev/runs/20261121T191519.197233Z-13334d/spruce/server",
+        "status": "passed",
+        "commands": [
+          "tick freeze",
+          "forceload add 496 0 527 31",
+          "gamerule randomTickSpeed 0",
+          "gamerule doMobSpawning false",
+          "gamerule doWeatherCycle false",
+          "gamerule doDaylightCycle false",
+          "weather clear",
+          "time set day",
+          "setworldspawn 510 112 16",
+          "say StructuraGrowthReady",
+          "execute if loaded 496 112 0 run say STRUCTURA_58d122446a224ff480b0736ce54637b5",
+          "execute if loaded 496 112 0 run say STRUCTURA_58d122446a224ff480b0736ce54637b5",
+          "execute if loaded 496 112 0 run say STRUCTURA_58d122446a224ff480b0736ce54637b5",
+          "execute if loaded 496 112 0 run say STRUCTURA_58d122446a224ff480b0736ce54637b5",
+          "execute if loaded 496 112 0 run say STRUCTURA_58d122446a224ff480b0736ce54637b5",
+          "execute if loaded 496 112 0 run say STRUCTURA_58d122446a224ff480b0736ce54637b5",
+          "execute if loaded 496 112 0 run say STRUCTURA_58d122446a224ff480b0736ce54637b5",
+          "execute if loaded 496 112 0 run say STRUCTURA_58d122446a224ff480b0736ce54637b5",
+          "execute if loaded 512 112 0 run say STRUCTURA_4afa41a738b54f92b3c8ea4042162a2e",
+          "execute if loaded 496 112 16 run say STRUCTURA_f1cb7d0760014dc38da17a3c15598b64",
+          "execute if loaded 512 112 16 run say STRUCTURA_db351c94c33648bdb3dfa866ebb82c98",
+          "execute if block 511 -48 15 minecraft:spruce_sapling[stage=0] run say STRUCTURA_76a4ae203b984cf6a453572e6c49a22d",
+          "execute if block 512 -48 15 minecraft:spruce_sapling[stage=0] run say STRUCTURA_05752d38d7df4f7cbc1b05e7c615ea48",
+          "execute if block 511 -48 16 minecraft:spruce_sapling[stage=0] run say STRUCTURA_b8b4be038e1d4407837b6d9adc9024b4",
+          "execute if block 512 -48 16 minecraft:spruce_sapling[stage=0] run say STRUCTURA_c45246af70e24c10a5704d4027bff0f3",
+          "execute positioned 511 -48 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_d0afea2f9419456985a078987fd2a021",
+          "execute positioned 512 -48 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_1884d4faa4384f458fbf1675d861d614",
+          "execute positioned 511 -48 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_3b575635409d4cc68253894aef98e899",
+          "execute positioned 512 -48 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_e8df080838ff475f864b2e22be476540",
+          "execute if block 511 0 15 minecraft:spruce_sapling[stage=0] run say STRUCTURA_56aafd80fb334ccf8425167ce62d1a9b",
+          "execute if block 512 0 15 minecraft:spruce_sapling[stage=0] run say STRUCTURA_1101df31a7024eef926c33aae161e904",
+          "execute if block 511 0 16 minecraft:spruce_sapling[stage=0] run say STRUCTURA_8f01b02c2768474783a3833cd8fd52cc",
+          "execute if block 512 0 16 minecraft:spruce_sapling[stage=0] run say STRUCTURA_cd5c6929c6154b6896bf96d611fb9ade",
+          "execute positioned 511 0 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_5725d83eaeb24d949307c917f6ed0647",
+          "execute positioned 512 0 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_07da4e636c6c444ab50c3a90bea3fe14",
+          "execute positioned 511 0 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_2c6b23e66dd649eb8ac8eff09df60860",
+          "execute positioned 512 0 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_3df338aeb9b34474b9491aa5474db776",
+          "execute if block 511 160 15 minecraft:spruce_sapling[stage=0] run say STRUCTURA_e0449f08d6164aeb9f6b64c7fed3c2eb",
+          "execute if block 512 160 15 minecraft:spruce_sapling[stage=0] run say STRUCTURA_8c2a2974a332430aac5409bd4159545f",
+          "execute if block 511 160 16 minecraft:spruce_sapling[stage=0] run say STRUCTURA_4829c32c8fee42e69c3d1098b345c88e",
+          "execute if block 512 160 16 minecraft:spruce_sapling[stage=0] run say STRUCTURA_8b2b29d2571748e99a5fff9bb5d4ef3d",
+          "execute positioned 511 160 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_6fd73dcf31424ac5999a6e28284c3604",
+          "execute positioned 512 160 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_706a4e8b58624d7eb25366cff702a8e8",
+          "execute positioned 511 160 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_6cac7dcd85484c2d8c98961282799bc7",
+          "execute positioned 512 160 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_b1e70272384f4abb9642bdfca2cb78ed",
+          "execute if block 511 240 15 minecraft:spruce_sapling[stage=0] run say STRUCTURA_d48f8bf6f4294ba7b82267046fe82cf5",
+          "execute if block 512 240 15 minecraft:spruce_sapling[stage=0] run say STRUCTURA_76d1e9b7dfd74e748ee8667c7b2bf21f",
+          "execute if block 511 240 16 minecraft:spruce_sapling[stage=0] run say STRUCTURA_5ec277081a384974a9cf5eb9ca729e6a",
+          "execute if block 512 240 16 minecraft:spruce_sapling[stage=0] run say STRUCTURA_d6616b76b17e4fc79545500eae0532f2",
+          "execute positioned 511 240 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_13352233464447d081f58e178741ff63",
+          "execute positioned 512 240 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_e3b2dbb06f964493b2ceaacae2c2d39e",
+          "execute positioned 511 240 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_23a522cce9f14a888f17509211d5da69",
+          "execute positioned 512 240 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_09ce66a3046a4f118ee7ce13d8a8d5af",
+          "execute if entity @a[name=StructuraGrowth] run say STRUCTURA_619e5222dd07418795eb99a5e911e8c9",
+          "gamemode survival StructuraGrowth",
+          "data modify storage structura:player_bone_meal cases set value {}",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_0 set value {before:{},after:{},complete:0b}",
+          "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+          "tp StructuraGrowth 511.5 -46.0 15.5 0 90",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_0.before set from entity StructuraGrowth SelectedItem",
+          "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_bb060726707740d18290365f0d9c27e6",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_0.after set from entity StructuraGrowth SelectedItem",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_0.complete set value 1b",
+          "execute if data storage structura:player_bone_meal {cases:{giant_spruce_0:{complete:1b}}} run say STRUCTURA_06eeb62639774b4db86596791af028a2",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_1 set value {before:{},after:{},complete:0b}",
+          "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+          "tp StructuraGrowth 512.5 2.0 15.5 0 90",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_1.before set from entity StructuraGrowth SelectedItem",
+          "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_2e8f2ac2e2b242788c6526154b1d2f55",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_1.after set from entity StructuraGrowth SelectedItem",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_1.complete set value 1b",
+          "execute if data storage structura:player_bone_meal {cases:{giant_spruce_1:{complete:1b}}} run say STRUCTURA_f04a49bc8025451ca47027074e95fe59",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_2 set value {before:{},after:{},complete:0b}",
+          "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+          "tp StructuraGrowth 511.5 162.0 16.5 0 90",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_2.before set from entity StructuraGrowth SelectedItem",
+          "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_762cae8594a44ac98d83494b311fcab4",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_2.after set from entity StructuraGrowth SelectedItem",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_2.complete set value 1b",
+          "execute if data storage structura:player_bone_meal {cases:{giant_spruce_2:{complete:1b}}} run say STRUCTURA_3287b0d8287442198b4719a84cf9368b",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_3 set value {before:{},after:{},complete:0b}",
+          "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+          "tp StructuraGrowth 512.5 242.0 16.5 0 90",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_3.before set from entity StructuraGrowth SelectedItem",
+          "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_b238c256692e432c9ee34c4e9f6bd0c6",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_3.after set from entity StructuraGrowth SelectedItem",
+          "data modify storage structura:player_bone_meal cases.giant_spruce_3.complete set value 1b",
+          "execute if data storage structura:player_bone_meal {cases:{giant_spruce_3:{complete:1b}}} run say STRUCTURA_d484cb7d1a954af98e2f1ea7009131f0",
+          "time query gametime",
+          "tick sprint 200t",
+          "time query gametime",
+          "save-all flush",
+          "say STRUCTURA_FLUSH_58665e49769846aeac19eb89450ceb7a",
+          "stop"
+        ],
+        "version": "1.21.1",
+        "preparation_conditions": [
+          {
+            "condition": "execute if loaded 496 112 0",
+            "attempts": 8,
+            "seconds": 0.850368
+          },
+          {
+            "condition": "execute if loaded 512 112 0",
+            "attempts": 1,
+            "seconds": 0.049623
+          },
+          {
+            "condition": "execute if loaded 496 112 16",
+            "attempts": 1,
+            "seconds": 0.048347
+          },
+          {
+            "condition": "execute if loaded 512 112 16",
+            "attempts": 1,
+            "seconds": 0.048904
+          },
+          {
+            "condition": "execute if block 511 -48 15 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.051166
+          },
+          {
+            "condition": "execute if block 512 -48 15 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.048183
+          },
+          {
+            "condition": "execute if block 511 -48 16 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.052129
+          },
+          {
+            "condition": "execute if block 512 -48 16 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.047939
+          },
+          {
+            "condition": "execute positioned 511 -48 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.05124
+          },
+          {
+            "condition": "execute positioned 512 -48 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.048749
+          },
+          {
+            "condition": "execute positioned 511 -48 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050296
+          },
+          {
+            "condition": "execute positioned 512 -48 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049639
+          },
+          {
+            "condition": "execute if block 511 0 15 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.05013
+          },
+          {
+            "condition": "execute if block 512 0 15 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.050996
+          },
+          {
+            "condition": "execute if block 511 0 16 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.048741
+          },
+          {
+            "condition": "execute if block 512 0 16 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049788
+          },
+          {
+            "condition": "execute positioned 511 0 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.052315
+          },
+          {
+            "condition": "execute positioned 512 0 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.048262
+          },
+          {
+            "condition": "execute positioned 511 0 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050008
+          },
+          {
+            "condition": "execute positioned 512 0 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050035
+          },
+          {
+            "condition": "execute if block 511 160 15 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049941
+          },
+          {
+            "condition": "execute if block 512 160 15 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.050162
+          },
+          {
+            "condition": "execute if block 511 160 16 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049247
+          },
+          {
+            "condition": "execute if block 512 160 16 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049744
+          },
+          {
+            "condition": "execute positioned 511 160 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050721
+          },
+          {
+            "condition": "execute positioned 512 160 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049094
+          },
+          {
+            "condition": "execute positioned 511 160 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049985
+          },
+          {
+            "condition": "execute positioned 512 160 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050211
+          },
+          {
+            "condition": "execute if block 511 240 15 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.050548
+          },
+          {
+            "condition": "execute if block 512 240 15 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.04895
+          },
+          {
+            "condition": "execute if block 511 240 16 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.051348
+          },
+          {
+            "condition": "execute if block 512 240 16 minecraft:spruce_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.048521
+          },
+          {
+            "condition": "execute positioned 511 240 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050632
+          },
+          {
+            "condition": "execute positioned 512 240 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049752
+          },
+          {
+            "condition": "execute positioned 511 240 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049964
+          },
+          {
+            "condition": "execute positioned 512 240 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050036
+          },
+          {
+            "condition": "execute if entity @a[name=StructuraGrowth]",
+            "attempts": 1,
+            "seconds": 0.051606
+          }
+        ],
+        "conditions": [
+          {
+            "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+            "attempts": 1,
+            "seconds": 0.055009
+          },
+          {
+            "condition": "execute if data storage structura:player_bone_meal {cases:{giant_spruce_0:{complete:1b}}}",
+            "attempts": 1,
+            "seconds": 0.05141
+          },
+          {
+            "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+            "attempts": 1,
+            "seconds": 0.047536
+          },
+          {
+            "condition": "execute if data storage structura:player_bone_meal {cases:{giant_spruce_1:{complete:1b}}}",
+            "attempts": 1,
+            "seconds": 0.049627
+          },
+          {
+            "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+            "attempts": 1,
+            "seconds": 0.04868
+          },
+          {
+            "condition": "execute if data storage structura:player_bone_meal {cases:{giant_spruce_2:{complete:1b}}}",
+            "attempts": 1,
+            "seconds": 0.049562
+          },
+          {
+            "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+            "attempts": 1,
+            "seconds": 0.048835
+          },
+          {
+            "condition": "execute if data storage structura:player_bone_meal {cases:{giant_spruce_3:{complete:1b}}}",
+            "attempts": 1,
+            "seconds": 0.049503
+          }
+        ],
+        "ticks": {
+          "before": 246,
+          "after": 447,
+          "minimum": 200
+        },
+        "exit_code": 0
+      },
+      "accepted_edits": 63,
+      "stdout": {
+        "path": "build/dev/runs/20261121T191519.197233Z-13334d/spruce/server.log",
+        "bytes": 10612,
+        "sha256": "2d4a89cb2555629ddd96ad125a7735d59cb1d87aa8e717b56c6f4e4c4e275e04"
+      },
+      "latest_log": {
+        "path": "build/dev/runs/20261121T191519.197233Z-13334d/spruce/server/logs/latest.log",
+        "bytes": 10612,
+        "sha256": "2d4a89cb2555629ddd96ad125a7735d59cb1d87aa8e717b56c6f4e4c4e275e04"
+      },
+      "latest_log_review": {
+        "errors": [],
+        "unclassified_warnings": []
+      }
+    },
+    "jungle": {
+      "plant_result": {
+        "status": "passed",
+        "profile": "bone-meal-giant-jungle",
+        "cases": [
+          {
+            "id": "giant_jungle_0",
+            "point": [
+              511,
+              -48,
+              15
+            ],
+            "block": "jungle_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                -48,
+                15
+              ],
+              [
+                512,
+                -48,
+                15
+              ],
+              [
+                511,
+                -48,
+                16
+              ],
+              [
+                512,
+                -48,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:jungle_log",
+            "crown": "minecraft:jungle_leaves",
+            "bounds": [
+              496,
+              -48,
+              0,
+              527,
+              -1,
+              31
+            ],
+            "minimum_trunk_layers": 9,
+            "ground_decoration": null,
+            "vines": true
+          },
+          {
+            "id": "giant_jungle_1",
+            "point": [
+              512,
+              0,
+              15
+            ],
+            "block": "jungle_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                0,
+                15
+              ],
+              [
+                512,
+                0,
+                15
+              ],
+              [
+                511,
+                0,
+                16
+              ],
+              [
+                512,
+                0,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:jungle_log",
+            "crown": "minecraft:jungle_leaves",
+            "bounds": [
+              496,
+              0,
+              0,
+              527,
+              47,
+              31
+            ],
+            "minimum_trunk_layers": 9,
+            "ground_decoration": null,
+            "vines": true
+          },
+          {
+            "id": "giant_jungle_2",
+            "point": [
+              511,
+              160,
+              16
+            ],
+            "block": "jungle_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                160,
+                15
+              ],
+              [
+                512,
+                160,
+                15
+              ],
+              [
+                511,
+                160,
+                16
+              ],
+              [
+                512,
+                160,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:jungle_log",
+            "crown": "minecraft:jungle_leaves",
+            "bounds": [
+              496,
+              160,
+              0,
+              527,
+              207,
+              31
+            ],
+            "minimum_trunk_layers": 9,
+            "ground_decoration": null,
+            "vines": true
+          },
+          {
+            "id": "giant_jungle_3",
+            "point": [
+              512,
+              240,
+              16
+            ],
+            "block": "jungle_sapling[stage=0]",
+            "soil": "dirt",
+            "soil_radius": 7,
+            "light_distance": 2,
+            "seeds": [
+              [
+                511,
+                240,
+                15
+              ],
+              [
+                512,
+                240,
+                15
+              ],
+              [
+                511,
+                240,
+                16
+              ],
+              [
+                512,
+                240,
+                16
+              ]
+            ],
+            "stopped": false,
+            "stem": "minecraft:jungle_log",
+            "crown": "minecraft:jungle_leaves",
+            "bounds": [
+              496,
+              240,
+              0,
+              527,
+              287,
+              31
+            ],
+            "minimum_trunk_layers": 9,
+            "ground_decoration": null,
+            "vines": true
+          }
+        ],
+        "states": [
+          {
+            "id": "giant_jungle_0",
+            "point": [
+              511,
+              -48,
+              15
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 48496,
+              "minecraft:dirt": 446,
+              "minecraft:jungle_leaves": 220,
+              "minecraft:jungle_log": 52,
+              "minecraft:sea_lantern": 4,
+              "minecraft:vine": 159
+            },
+            "states_sha256": "2fad6eace8876ed17e10e8ceec61b62027a8c5a91fff5e856a0c6c7c2086d46e",
+            "bone_meal_remaining": 59,
+            "clock_ticks": [],
+            "flower_drops": null,
+            "trunk_layers": 12,
+            "trunk_columns": 4,
+            "crown_bounds": [
+              [
+                506,
+                -40,
+                10
+              ],
+              [
+                517,
+                -35,
+                21
+              ]
+            ],
+            "soil_counts": {
+              "minecraft:dirt": 223,
+              "minecraft:sea_lantern": 2
+            }
+          },
+          {
+            "id": "giant_jungle_1",
+            "point": [
+              512,
+              0,
+              15
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 48682,
+              "minecraft:dirt": 223,
+              "minecraft:jungle_leaves": 216,
+              "minecraft:jungle_log": 66,
+              "minecraft:sea_lantern": 2,
+              "minecraft:vine": 148,
+              "minecraft:water": 40
+            },
+            "states_sha256": "8d9f5e470342e2df55ac996b5b7c849e6564ea58523ba52de86c36dae5af2f96",
+            "bone_meal_remaining": 59,
+            "clock_ticks": [],
+            "flower_drops": null,
+            "trunk_layers": 16,
+            "trunk_columns": 4,
+            "crown_bounds": [
+              [
+                506,
+                11,
+                10
+              ],
+              [
+                517,
+                17,
+                21
+              ]
+            ],
+            "soil_counts": {
+              "minecraft:dirt": 223,
+              "minecraft:sea_lantern": 2
+            }
+          },
+          {
+            "id": "giant_jungle_2",
+            "point": [
+              511,
+              160,
+              16
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 48479,
+              "minecraft:dirt": 223,
+              "minecraft:jungle_leaves": 281,
+              "minecraft:jungle_log": 117,
+              "minecraft:sea_lantern": 2,
+              "minecraft:vine": 275
+            },
+            "states_sha256": "dbe20a49cbe3e4d130ebeb9e605690f187e151ae4980a5dfc08fcb1707156db5",
+            "bone_meal_remaining": 59,
+            "clock_ticks": [],
+            "flower_drops": null,
+            "trunk_layers": 26,
+            "trunk_columns": 4,
+            "crown_bounds": [
+              [
+                506,
+                174,
+                10
+              ],
+              [
+                518,
+                187,
+                22
+              ]
+            ],
+            "soil_counts": {
+              "minecraft:dirt": 223,
+              "minecraft:sea_lantern": 2
+            }
+          },
+          {
+            "id": "giant_jungle_3",
+            "point": [
+              512,
+              240,
+              16
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 48621,
+              "minecraft:dirt": 223,
+              "minecraft:jungle_leaves": 264,
+              "minecraft:jungle_log": 67,
+              "minecraft:sea_lantern": 2,
+              "minecraft:vine": 200
+            },
+            "states_sha256": "c3ac08992c91b4cb14f5ab1389440498869b91f9a53ba42e1f36cbd566dbebaa",
+            "bone_meal_remaining": 58,
+            "clock_ticks": [],
+            "flower_drops": null,
+            "trunk_layers": 15,
+            "trunk_columns": 4,
+            "crown_bounds": [
+              [
+                506,
+                249,
+                10
+              ],
+              [
+                517,
+                256,
+                22
+              ]
+            ],
+            "soil_counts": {
+              "minecraft:dirt": 223,
+              "minecraft:sea_lantern": 2
+            }
+          }
+        ],
+        "case_count": 4,
+        "states_checked": 4,
+        "retained_original": {
+          "plant_states_checked": 42,
+          "cases": 32,
+          "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+          "reader": "independent Python Anvil/NBT"
+        },
+        "source_inventory": {
+          "provenance.json": "78cb93a7f8aa9685373ef62505ea7ca539da744d7f8e1c28f9ed8930ca6b1073",
+          "level.dat": "e0e68973328c630b03287ecfcc6015b35b4664352ebd06a2a96418d2f7a7dd75",
+          "region/r.0.0.mca": "3aa21ea0fb9be8da62077faeaebaaf413e140a58fce02685582146abeca31662",
+          "region/r.1.0.mca": "891b025d96ab528bf9c97a01d7252709a67bbc413f5431ae8fcc584232b6ef34"
+        },
+        "cells_checked": 197508,
+        "initial_edits": 69,
+        "edit_batches": [
+          69
+        ],
+        "support_removals": 0,
+        "growth_checked": true,
+        "bone_meal_checked": true,
+        "darkness_checked": false,
+        "initial_states": [
+          {
+            "id": "giant_jungle_0",
+            "point": [
+              511,
+              -48,
+              15
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 48923,
+              "minecraft:dirt": 446,
+              "minecraft:jungle_sapling": 4,
+              "minecraft:sea_lantern": 4
+            },
+            "states_sha256": "165526969737944cb0938f20ec1ec7b35e8ca1bed2f4ad1254036b34853ec3b1",
+            "bone_meal_remaining": null,
+            "clock_ticks": [],
+            "flower_drops": null
+          },
+          {
+            "id": "giant_jungle_1",
+            "point": [
+              512,
+              0,
+              15
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 49148,
+              "minecraft:dirt": 223,
+              "minecraft:jungle_sapling": 4,
+              "minecraft:sea_lantern": 2
+            },
+            "states_sha256": "846792bb46c4f094449724590e9a7de8f4f428dd3c41af9b70faf83074ce32a6",
+            "bone_meal_remaining": null,
+            "clock_ticks": [],
+            "flower_drops": null
+          },
+          {
+            "id": "giant_jungle_2",
+            "point": [
+              511,
+              160,
+              16
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 49148,
+              "minecraft:dirt": 223,
+              "minecraft:jungle_sapling": 4,
+              "minecraft:sea_lantern": 2
+            },
+            "states_sha256": "425ae86d9897b9f9197d24b0e1e50b756165bc186d4d0c990b19a0ad62377fdd",
+            "bone_meal_remaining": null,
+            "clock_ticks": [],
+            "flower_drops": null
+          },
+          {
+            "id": "giant_jungle_3",
+            "point": [
+              512,
+              240,
+              16
+            ],
+            "stopped": false,
+            "route": "player",
+            "cells_checked": 49377,
+            "counts": {
+              "minecraft:air": 49148,
+              "minecraft:dirt": 223,
+              "minecraft:jungle_sapling": 4,
+              "minecraft:sea_lantern": 2
+            },
+            "states_sha256": "d3e9d7c62c1e04e67b1885eac816ccd64a7042339fb1c206e1778ccc0a0b1114",
+            "bone_meal_remaining": null,
+            "clock_ticks": [],
+            "flower_drops": null
+          }
+        ],
+        "stopped_growth_cases": 0,
+        "source_unchanged": true,
+        "review": {
+          "errors": [],
+          "unclassified_warnings": []
+        },
+        "oracle_sha256": "0d4275b12e529087592ac66f6ef20d9dd138d40df59ab0da123fd22ad733dc2c",
+        "player_bone_meal": true,
+        "installed_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99"
+      },
+      "player_actions": {
+        "status": "passed",
+        "player": "StructuraGrowth",
+        "uses_per_case": 33,
+        "cases": [
+          {
+            "id": "giant_jungle_0",
+            "point": [
+              511,
+              -48,
+              15
+            ],
+            "teleports": 2,
+            "actions": [
+              {
+                "sent": 11,
+                "sequence": 11,
+                "acknowledged": 11
+              },
+              {
+                "sent": 11,
+                "sequence": 22,
+                "acknowledged": 22
+              },
+              {
+                "sent": 11,
+                "sequence": 33,
+                "acknowledged": 33
+              }
+            ]
+          },
+          {
+            "id": "giant_jungle_1",
+            "point": [
+              512,
+              0,
+              15
+            ],
+            "teleports": 3,
+            "actions": [
+              {
+                "sent": 11,
+                "sequence": 44,
+                "acknowledged": 44
+              },
+              {
+                "sent": 11,
+                "sequence": 55,
+                "acknowledged": 55
+              },
+              {
+                "sent": 11,
+                "sequence": 66,
+                "acknowledged": 66
+              }
+            ]
+          },
+          {
+            "id": "giant_jungle_2",
+            "point": [
+              511,
+              160,
+              16
+            ],
+            "teleports": 4,
+            "actions": [
+              {
+                "sent": 11,
+                "sequence": 77,
+                "acknowledged": 77
+              },
+              {
+                "sent": 11,
+                "sequence": 88,
+                "acknowledged": 88
+              },
+              {
+                "sent": 11,
+                "sequence": 99,
+                "acknowledged": 99
+              }
+            ]
+          },
+          {
+            "id": "giant_jungle_3",
+            "point": [
+              512,
+              240,
+              16
+            ],
+            "teleports": 5,
+            "actions": [
+              {
+                "sent": 11,
+                "sequence": 110,
+                "acknowledged": 110
+              },
+              {
+                "sent": 11,
+                "sequence": 121,
+                "acknowledged": 121
+              },
+              {
+                "sent": 11,
+                "sequence": 132,
+                "acknowledged": 132
+              }
+            ]
+          }
+        ]
+      },
+      "native_hand_records": {
+        "giant_jungle_3": [
+          10,
+          {
+            "complete": [
+              1,
+              1
+            ],
+            "before": [
+              10,
+              {
+                "count": [
+                  3,
+                  64
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ],
+            "after": [
+              10,
+              {
+                "count": [
+                  3,
+                  58
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ]
+          }
+        ],
+        "giant_jungle_2": [
+          10,
+          {
+            "complete": [
+              1,
+              1
+            ],
+            "before": [
+              10,
+              {
+                "count": [
+                  3,
+                  64
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ],
+            "after": [
+              10,
+              {
+                "count": [
+                  3,
+                  59
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ]
+          }
+        ],
+        "giant_jungle_1": [
+          10,
+          {
+            "complete": [
+              1,
+              1
+            ],
+            "before": [
+              10,
+              {
+                "count": [
+                  3,
+                  64
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ],
+            "after": [
+              10,
+              {
+                "count": [
+                  3,
+                  59
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ]
+          }
+        ],
+        "giant_jungle_0": [
+          10,
+          {
+            "complete": [
+              1,
+              1
+            ],
+            "before": [
+              10,
+              {
+                "count": [
+                  3,
+                  64
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ],
+            "after": [
+              10,
+              {
+                "count": [
+                  3,
+                  59
+                ],
+                "id": [
+                  8,
+                  "minecraft:bone_meal"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "server": {
+        "command": [
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "-Xms256M",
+          "-Xmx1G",
+          "-XX:ActiveProcessorCount=2",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "net.minecraft.server.Main",
+          "--nogui"
+        ],
+        "pid": 82279,
+        "cwd": "<PROJECT>/build/dev/runs/20261121T191519.197233Z-13334d/jungle/server",
+        "status": "passed",
+        "commands": [
+          "tick freeze",
+          "forceload add 496 0 527 31",
+          "gamerule randomTickSpeed 0",
+          "gamerule doMobSpawning false",
+          "gamerule doWeatherCycle false",
+          "gamerule doDaylightCycle false",
+          "weather clear",
+          "time set day",
+          "setworldspawn 510 112 16",
+          "say StructuraGrowthReady",
+          "execute if loaded 496 112 0 run say STRUCTURA_b63cf9ee0d7d4647a970a9735801e06e",
+          "execute if loaded 496 112 0 run say STRUCTURA_b63cf9ee0d7d4647a970a9735801e06e",
+          "execute if loaded 496 112 0 run say STRUCTURA_b63cf9ee0d7d4647a970a9735801e06e",
+          "execute if loaded 496 112 0 run say STRUCTURA_b63cf9ee0d7d4647a970a9735801e06e",
+          "execute if loaded 496 112 0 run say STRUCTURA_b63cf9ee0d7d4647a970a9735801e06e",
+          "execute if loaded 496 112 0 run say STRUCTURA_b63cf9ee0d7d4647a970a9735801e06e",
+          "execute if loaded 496 112 0 run say STRUCTURA_b63cf9ee0d7d4647a970a9735801e06e",
+          "execute if loaded 512 112 0 run say STRUCTURA_2969c194ff0d4fc59a0912e20233ed2f",
+          "execute if loaded 496 112 16 run say STRUCTURA_29fb1ce2b1914ca895f0785bbecc8031",
+          "execute if loaded 512 112 16 run say STRUCTURA_eaa5b8517b6a49ac8759e5c151d01916",
+          "execute if block 511 -48 15 minecraft:jungle_sapling[stage=0] run say STRUCTURA_42ac6c6d08144f40a06fb52b5ef499f5",
+          "execute if block 512 -48 15 minecraft:jungle_sapling[stage=0] run say STRUCTURA_79b75b93efa043c09c94cd3337865e8a",
+          "execute if block 511 -48 16 minecraft:jungle_sapling[stage=0] run say STRUCTURA_ab4b2b1d7ecd436fb4ab5e97c800c529",
+          "execute if block 512 -48 16 minecraft:jungle_sapling[stage=0] run say STRUCTURA_d508db5d2ffd45e4b02bb828395c8150",
+          "execute positioned 511 -48 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_90f3143d82dd40289ceb9d2759a1583b",
+          "execute positioned 512 -48 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_f1b6aad7d73042bcaebb9c96e5057726",
+          "execute positioned 511 -48 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_439be948b88445939ad680ba01156358",
+          "execute positioned 512 -48 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_63f9b0208c874152a1a989ead95fcac9",
+          "execute if block 511 0 15 minecraft:jungle_sapling[stage=0] run say STRUCTURA_66b9b17b6e0e492ea957032d85012ab4",
+          "execute if block 512 0 15 minecraft:jungle_sapling[stage=0] run say STRUCTURA_146ab442e5bb483cab67ae9601e70098",
+          "execute if block 511 0 16 minecraft:jungle_sapling[stage=0] run say STRUCTURA_96bba8fefcdb4b3ab84b6e4d852241db",
+          "execute if block 512 0 16 minecraft:jungle_sapling[stage=0] run say STRUCTURA_3d9600b72f3443b98a3bf9db39af27ff",
+          "execute positioned 511 0 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_fed42eb3ba7c4a16bf7045dd58428591",
+          "execute positioned 512 0 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_5952c77e832f4280986c5a41c7442b2f",
+          "execute positioned 511 0 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_6e3aed50fe61496c802abb9910640459",
+          "execute positioned 512 0 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_1f4db439efe14a859ed17c9a836eb647",
+          "execute if block 511 160 15 minecraft:jungle_sapling[stage=0] run say STRUCTURA_8727d1a64967415ea2bb6bb403147b28",
+          "execute if block 512 160 15 minecraft:jungle_sapling[stage=0] run say STRUCTURA_f03d1639f87140a68225e59c73de15ad",
+          "execute if block 511 160 16 minecraft:jungle_sapling[stage=0] run say STRUCTURA_6b3138c1d5a24922a65664e335e2aaed",
+          "execute if block 512 160 16 minecraft:jungle_sapling[stage=0] run say STRUCTURA_a5c01ce3a1374be495fd62f9ed80bc5d",
+          "execute positioned 511 160 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_69d01cf9bf5342409a14d9532f785c8a",
+          "execute positioned 512 160 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_442ce3c620994ea5903731b33303595d",
+          "execute positioned 511 160 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_1cf3b254d6e54ac28fcf804d3de88614",
+          "execute positioned 512 160 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_aaac8b0ffde54587a52adb407394111d",
+          "execute if block 511 240 15 minecraft:jungle_sapling[stage=0] run say STRUCTURA_f563f0e533cd40ccb9ee2b8fbe13d321",
+          "execute if block 512 240 15 minecraft:jungle_sapling[stage=0] run say STRUCTURA_83b3c74e9efa4c1695619ff297060f7a",
+          "execute if block 511 240 16 minecraft:jungle_sapling[stage=0] run say STRUCTURA_3ebf050ae19345219a2e57c843227df5",
+          "execute if block 512 240 16 minecraft:jungle_sapling[stage=0] run say STRUCTURA_40d26e03783c43839a3eaf557019f1c8",
+          "execute positioned 511 240 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_1ba8947999924824b1d0100319c4d2a8",
+          "execute positioned 512 240 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_b1ea41572c464959b85a7b4afcc8e866",
+          "execute positioned 511 240 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_92ccbbb1712c428fa3219f783a802fa1",
+          "execute positioned 512 240 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say STRUCTURA_cc6a901d66bd430592d413f04a186ff4",
+          "execute if entity @a[name=StructuraGrowth] run say STRUCTURA_841a633da56649d9bcb5816a4bf21b37",
+          "gamemode survival StructuraGrowth",
+          "data modify storage structura:player_bone_meal cases set value {}",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_0 set value {before:{},after:{},complete:0b}",
+          "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+          "tp StructuraGrowth 511.5 -46.0 15.5 0 90",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_0.before set from entity StructuraGrowth SelectedItem",
+          "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_e83ddda4190542f78122c437e0fbb238",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_0.after set from entity StructuraGrowth SelectedItem",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_0.complete set value 1b",
+          "execute if data storage structura:player_bone_meal {cases:{giant_jungle_0:{complete:1b}}} run say STRUCTURA_d33ebadea6294544bc6cfc364bb7254d",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_1 set value {before:{},after:{},complete:0b}",
+          "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+          "tp StructuraGrowth 512.5 2.0 15.5 0 90",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_1.before set from entity StructuraGrowth SelectedItem",
+          "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_f0d20ca6e1b94521a7140af988dc0a66",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_1.after set from entity StructuraGrowth SelectedItem",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_1.complete set value 1b",
+          "execute if data storage structura:player_bone_meal {cases:{giant_jungle_1:{complete:1b}}} run say STRUCTURA_9b804f7f3a0148de863d41692fd8ce23",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_2 set value {before:{},after:{},complete:0b}",
+          "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+          "tp StructuraGrowth 511.5 162.0 16.5 0 90",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_2.before set from entity StructuraGrowth SelectedItem",
+          "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_61ae99939c60457b8605c4c3fd6bb14c",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_2.after set from entity StructuraGrowth SelectedItem",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_2.complete set value 1b",
+          "execute if data storage structura:player_bone_meal {cases:{giant_jungle_2:{complete:1b}}} run say STRUCTURA_29509cd614964bff856f06601267fa9f",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_3 set value {before:{},after:{},complete:0b}",
+          "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+          "tp StructuraGrowth 512.5 242.0 16.5 0 90",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_3.before set from entity StructuraGrowth SelectedItem",
+          "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_5ac1718eebc04050b79a23159b053714",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_3.after set from entity StructuraGrowth SelectedItem",
+          "data modify storage structura:player_bone_meal cases.giant_jungle_3.complete set value 1b",
+          "execute if data storage structura:player_bone_meal {cases:{giant_jungle_3:{complete:1b}}} run say STRUCTURA_2d291541e49d4db39327fba49d45ce46",
+          "time query gametime",
+          "tick sprint 200t",
+          "time query gametime",
+          "save-all flush",
+          "say STRUCTURA_FLUSH_d62b1727de784963a9764c9fbde11e77",
+          "stop"
+        ],
+        "version": "1.21.1",
+        "preparation_conditions": [
+          {
+            "condition": "execute if loaded 496 112 0",
+            "attempts": 7,
+            "seconds": 0.702995
+          },
+          {
+            "condition": "execute if loaded 512 112 0",
+            "attempts": 1,
+            "seconds": 0.048534
+          },
+          {
+            "condition": "execute if loaded 496 112 16",
+            "attempts": 1,
+            "seconds": 0.048832
+          },
+          {
+            "condition": "execute if loaded 512 112 16",
+            "attempts": 1,
+            "seconds": 0.049916
+          },
+          {
+            "condition": "execute if block 511 -48 15 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049201
+          },
+          {
+            "condition": "execute if block 512 -48 15 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.048238
+          },
+          {
+            "condition": "execute if block 511 -48 16 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049843
+          },
+          {
+            "condition": "execute if block 512 -48 16 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.050155
+          },
+          {
+            "condition": "execute positioned 511 -48 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050894
+          },
+          {
+            "condition": "execute positioned 512 -48 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049112
+          },
+          {
+            "condition": "execute positioned 511 -48 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050481
+          },
+          {
+            "condition": "execute positioned 512 -48 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049564
+          },
+          {
+            "condition": "execute if block 511 0 15 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049788
+          },
+          {
+            "condition": "execute if block 512 0 15 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.050008
+          },
+          {
+            "condition": "execute if block 511 0 16 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.050189
+          },
+          {
+            "condition": "execute if block 512 0 16 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049638
+          },
+          {
+            "condition": "execute positioned 511 0 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.051364
+          },
+          {
+            "condition": "execute positioned 512 0 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.048689
+          },
+          {
+            "condition": "execute positioned 511 0 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049954
+          },
+          {
+            "condition": "execute positioned 512 0 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049754
+          },
+          {
+            "condition": "execute if block 511 160 15 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.050399
+          },
+          {
+            "condition": "execute if block 512 160 15 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049519
+          },
+          {
+            "condition": "execute if block 511 160 16 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049906
+          },
+          {
+            "condition": "execute if block 512 160 16 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.050284
+          },
+          {
+            "condition": "execute positioned 511 160 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049974
+          },
+          {
+            "condition": "execute positioned 512 160 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049823
+          },
+          {
+            "condition": "execute positioned 511 160 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049815
+          },
+          {
+            "condition": "execute positioned 512 160 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050038
+          },
+          {
+            "condition": "execute if block 511 240 15 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049664
+          },
+          {
+            "condition": "execute if block 512 240 15 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049882
+          },
+          {
+            "condition": "execute if block 511 240 16 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.049926
+          },
+          {
+            "condition": "execute if block 512 240 16 minecraft:jungle_sapling[stage=0]",
+            "attempts": 1,
+            "seconds": 0.05003
+          },
+          {
+            "condition": "execute positioned 511 240 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050413
+          },
+          {
+            "condition": "execute positioned 512 240 15 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049701
+          },
+          {
+            "condition": "execute positioned 511 240 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.050306
+          },
+          {
+            "condition": "execute positioned 512 240 16 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}}",
+            "attempts": 1,
+            "seconds": 0.049486
+          },
+          {
+            "condition": "execute if entity @a[name=StructuraGrowth]",
+            "attempts": 1,
+            "seconds": 0.051301
+          }
+        ],
+        "conditions": [
+          {
+            "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+            "attempts": 1,
+            "seconds": 0.053426
+          },
+          {
+            "condition": "execute if data storage structura:player_bone_meal {cases:{giant_jungle_0:{complete:1b}}}",
+            "attempts": 1,
+            "seconds": 0.049087
+          },
+          {
+            "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+            "attempts": 1,
+            "seconds": 0.04941
+          },
+          {
+            "condition": "execute if data storage structura:player_bone_meal {cases:{giant_jungle_1:{complete:1b}}}",
+            "attempts": 1,
+            "seconds": 0.049378
+          },
+          {
+            "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+            "attempts": 1,
+            "seconds": 0.049243
+          },
+          {
+            "condition": "execute if data storage structura:player_bone_meal {cases:{giant_jungle_2:{complete:1b}}}",
+            "attempts": 1,
+            "seconds": 0.049252
+          },
+          {
+            "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+            "attempts": 1,
+            "seconds": 0.049195
+          },
+          {
+            "condition": "execute if data storage structura:player_bone_meal {cases:{giant_jungle_3:{complete:1b}}}",
+            "attempts": 1,
+            "seconds": 0.052382
+          }
+        ],
+        "ticks": {
+          "before": 246,
+          "after": 447,
+          "minimum": 200
+        },
+        "exit_code": 0
+      },
+      "accepted_edits": 63,
+      "stdout": {
+        "path": "build/dev/runs/20261121T191519.197233Z-13334d/jungle/server.log",
+        "bytes": 10611,
+        "sha256": "4a3b91d1b4c835fcb93ff1def970fddb0aa688a3c29e67cabf983e6351a032da"
+      },
+      "latest_log": {
+        "path": "build/dev/runs/20261121T191519.197233Z-13334d/jungle/server/logs/latest.log",
+        "bytes": 10611,
+        "sha256": "4a3b91d1b4c835fcb93ff1def970fddb0aa688a3c29e67cabf983e6351a032da"
+      },
+      "latest_log_review": {
+        "errors": [],
+        "unclassified_warnings": []
+      }
+    }
+  },
+  "foreign_inputs": {
+    "files": [
+      {
+        "status": " M",
+        "path": "Modules/Features/Editing/Composition/ClipboardPanel.swift",
+        "sha256": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690"
+      },
+      {
+        "status": " M",
+        "path": "Modules/Features/Editing/Composition/PlacementSettings.swift",
+        "sha256": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c"
+      },
+      {
+        "status": " M",
+        "path": "Modules/Features/Editing/Composition/TerrainBrushPanel.swift",
+        "sha256": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858"
+      },
+      {
+        "status": " M",
+        "path": "Modules/Features/Editing/Sources/EditingPreview.swift",
+        "sha256": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78"
+      },
+      {
+        "status": " M",
+        "path": "Modules/Features/Editing/Sources/EditingSession.swift",
+        "sha256": "124369e0f11726dc6aa2006976a4803868ec4cbbdc06f23489cca5fad4b0a09a"
+      },
+      {
+        "status": " M",
+        "path": "Modules/UI/PixelUI/AGENTS.md",
+        "sha256": "a18531b2d16117d535ad12c69988058bccab1a0cecfd7dbfca940d305f3624d0"
+      },
+      {
+        "status": " M",
+        "path": "docs/decisions/README.md",
+        "sha256": "f0a104e96376762f2d276c4d8620c4bf3d46d8bfad88558c54b021116b328788"
+      },
+      {
+        "status": " M",
+        "path": "docs/plan.md",
+        "sha256": "32ea1c72aac321139ea641ebf136169f3ba6dc10cd55b8a7cf387b16cc67d748"
+      },
+      {
+        "status": " M",
+        "path": "docs/product/editing.md",
+        "sha256": "644cff9624283977756aae6f8160b6487e2393f5e5944acc85215afc29eb8df8"
+      },
+      {
+        "status": " M",
+        "path": "docs/research/2026-11-11-editor-simplification.md",
+        "sha256": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314"
+      },
+      {
+        "status": " M",
+        "path": "docs/ui.md",
+        "sha256": "aee279072a8d3d804bbcf7c66edac3efbd04013461bd0d7c46001e88679d561f"
+      },
+      {
+        "status": " M",
+        "path": "docs/ui/editing.md",
+        "sha256": "8eba3cb16dd9812001a13638b1814373ca5571c07cea34ecff0b6fb250349d1d"
+      },
+      {
+        "status": " M",
+        "path": "tools/minecraft/extract-idle-families.py",
+        "sha256": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+      },
+      {
+        "status": "??",
+        "path": "docs/decisions/0572-stable-tool-controls-and-current-hints.md",
+        "sha256": "d8923c9468fba434a7f29e20c440925a5f126c057ba196c963a926c6bdab3d25"
+      },
+      {
+        "status": "??",
+        "path": "docs/decisions/0671-gradual-author-pixel-command-icons.md",
+        "sha256": "6d8385ff81d860851b645a87238cd56b65898ceffacc969f39724a1791050546"
+      },
+      {
+        "status": "??",
+        "path": "measurements/automatic-connections-input-2026-11-10.patch",
+        "sha256": "2b1464aa355ca489a6d88c5e18bf87289ef26d732c3a512405dcec95f7b74aab"
+      },
+      {
+        "status": "??",
+        "path": "measurements/berry-paint-soil-2026-11-10.patch",
+        "sha256": "f402d5a2b0e2d5540b1e29e781366cd3820c01a7b8b168b4b8cd256e7b42cd99"
+      },
+      {
+        "status": "??",
+        "path": "measurements/berry-soil-native-probe-2026-11-10.patch",
+        "sha256": "ac32ae60c8d9034f1b9fd529c79cea7444ac1d53cdb027232fb9ddc74e5b00ac"
+      },
+      {
+        "status": "??",
+        "path": "measurements/catalog-preview-2026-11-10.patch",
+        "sha256": "0ab2f25510c0912d1c8cfc21b6954a04740be37c440c471b47bafa616999c103"
+      },
+      {
+        "status": "??",
+        "path": "measurements/clipboard-preflight-2026-11-10.patch",
+        "sha256": "b71ac0a8d001d641f645281d4526015f88abf60860067d256d4beaece3f8fb8f"
+      },
+      {
+        "status": "??",
+        "path": "measurements/crop-paint-support-2026-11-10.patch",
+        "sha256": "2a64fc5b8b398a58de7b91de0d362ff67d27def2cfd151de8c5efd38a99c1c7c"
+      },
+      {
+        "status": "??",
+        "path": "measurements/dimension-fluid-semantics-2026-11-09.patch",
+        "sha256": "7eaa6d08d12cc173505bcd1ed8dd58daa1c482e7eb9d7eef483bc394e72cea9e"
+      },
+      {
+        "status": "??",
+        "path": "measurements/document-column-state-2026-11-09.patch",
+        "sha256": "00b86e86ea31b6874217fe269bb02caf85d961e2a43efc4f61e0e0daa24319e2"
+      },
+      {
+        "status": "??",
+        "path": "measurements/document-shutdown-2026-11-10.patch",
+        "sha256": "0755794ffe64b118b4bb88b66c53d9471ecb1e7627f0fcbd11572d0bbcd8f813"
+      },
+      {
+        "status": "??",
+        "path": "measurements/entity-patch-columns-2026-11-10.patch",
+        "sha256": "48a4553463ac3bff1e5f165f1dd8bd712e0375ecf0711280ce5a2fbfea2fe35b"
+      },
+      {
+        "status": "??",
+        "path": "measurements/entity-patch-scope-2026-11-10.patch",
+        "sha256": "f91eac195b0a422d2e621e115d8192064d53135d7ec276a0e8b340800badae80"
+      },
+      {
+        "status": "??",
+        "path": "measurements/file-bookmarks-2026-11-09.patch",
+        "sha256": "54fde8cb0c950d7b5dc9f3740eb7a524e23a92b49325ef65540a9fce9f1c9479"
+      },
+      {
+        "status": "??",
+        "path": "measurements/fluid-levels-2026-11-09.patch",
+        "sha256": "23773d0ee58e0fb8a4ec3dd04001444b2e24d46e29d9407bfc1fc0aa42622d3d"
+      },
+      {
+        "status": "??",
+        "path": "measurements/fluid-semantics-2026-11-09.patch",
+        "sha256": "c2c24102bf85a0784301c5b90960e193f3e3e938ea1872ba361a34f9c7ff6e87"
+      },
+      {
+        "status": "??",
+        "path": "measurements/fox-sleeping-idle-2026-11-10.patch",
+        "sha256": "eb114edd3d8576379fadbfe1062f832e7c39b6d0764a99ca5adcfeb337100fb2"
+      },
+      {
+        "status": "??",
+        "path": "measurements/ground-plant-soil-2026-11-10.patch",
+        "sha256": "63e30e70bab67289ce55da15d19b15737f3231d4ba6cb60f05f3e16c8933d6b4"
+      },
+      {
+        "status": "??",
+        "path": "measurements/individual-catalog-2026-11-10.patch",
+        "sha256": "4c7bf43b4e8396370938eff29efd076ac5a1b9b5e6fa382fe25cd5a0e2940f3d"
+      },
+      {
+        "status": "??",
+        "path": "measurements/isolate-capture-freshness-2026-11-10.patch",
+        "sha256": "42ca2461315a6e4691184994eb79db9b4e66772d48f6fc18ef22423024de6b62"
+      },
+      {
+        "status": "??",
+        "path": "measurements/isolate-entity-growth-2026-11-10.patch",
+        "sha256": "2b6ca4c0b2734439140a890bae5d5be1aaff02763dd5c0e4815b94849f192c0c"
+      },
+      {
+        "status": "??",
+        "path": "measurements/layout-ready-callback-2026-11-10.patch",
+        "sha256": "930f07c44d7a073d35945cad8f4fa1c49cbf290ea2f7032f1c5317e82cee8e13"
+      },
+      {
+        "status": "??",
+        "path": "measurements/map-coloring-2026-11-10.patch",
+        "sha256": "31f708a1ec83caeec8e46c23f03f6aea3c4bc36643cdca05eff32cad40a8f219"
+      },
+      {
+        "status": "??",
+        "path": "measurements/map-raster-owner-2026-11-10.patch",
+        "sha256": "2bcc9d0572498a9ff42beb8b9600c2ca0da48f4b6379072d303b3decb922d19c"
+      },
+      {
+        "status": "??",
+        "path": "measurements/material-cache-2026-11-10.patch",
+        "sha256": "db61f4b93323f639bee8c8e46c805712b7d1af0e5a707f276f0bf9a9afc1256d"
+      },
+      {
+        "status": "??",
+        "path": "measurements/material-catalog-2026-11-10.patch",
+        "sha256": "9efc2c0477470a3adc3115d5c12b8d4bd36cdfc39824a5bcdbb554b99032cf36"
+      },
+      {
+        "status": "??",
+        "path": "measurements/material-replacement-input-2026-11-09.patch",
+        "sha256": "421ecfbec2b0e6e7c33241df6541fa05242e1bedcf5ec72f456579d39ee13cdc"
+      },
+      {
+        "status": "??",
+        "path": "measurements/native-help-2026-11-09.patch",
+        "sha256": "a2f1c17d779913db795d25552fe0eb59fb64e3cbb90d320c213238d9c030a85e"
+      },
+      {
+        "status": "??",
+        "path": "measurements/native-pane-2026-11-10.patch",
+        "sha256": "0426ec647cc6f1e82076a61e571fe10758ecf239e1a58a3fb4b58340bf01d000"
+      },
+      {
+        "status": "??",
+        "path": "measurements/native-toolbar-2026-11-10.patch",
+        "sha256": "695e9962424cf345c9698961ac546e5cec30bb2701f195d839cd3e88286c3004"
+      },
+      {
+        "status": "??",
+        "path": "measurements/nether-wart-soil-2026-11-10.patch",
+        "sha256": "30dde169a8d3983764c4f529a42583ddb0c69460cc84b32a4b390c6138ce67c2"
+      },
+      {
+        "status": "??",
+        "path": "measurements/plant-support-removal-2026-11-10.patch",
+        "sha256": "f84b3fdef9af366ebfbf32c88e109b56a66c3cacbfebd4015838796f024562af"
+      },
+      {
+        "status": "??",
+        "path": "measurements/plant-support-semantics-2026-11-10.patch",
+        "sha256": "7c1d04cf1e862add66d8648903ab1986a1265616454b487c2e4396d5c882d934"
+      },
+      {
+        "status": "??",
+        "path": "measurements/projection-refresh-2026-11-10.patch",
+        "sha256": "f6494aab16e870a3c10e4ff9a087bafba696dc95214ea685605fe55de35fbc25"
+      },
+      {
+        "status": "??",
+        "path": "measurements/r1-apply-2026-11-08.patch",
+        "sha256": "1aabd2f91ca3d32feaf8135d8c47908636406aea5e33e098a383e9304eaf53bc"
+      },
+      {
+        "status": "??",
+        "path": "measurements/readability-2026-11-11.patch",
+        "sha256": "ccef5f701f10ec9d6933dc60c97965d447ab1bfa47d3a1bb597700b5bf492429"
+      },
+      {
+        "status": "??",
+        "path": "measurements/readability-continuation-2026-11-11.patch",
+        "sha256": "3a96a27cc9fc6fb8e06db68338902b23d3ff9dabe5e7abc3f1da12e8829bf364"
+      },
+      {
+        "status": "??",
+        "path": "measurements/reference-warning-2026-11-09.patch",
+        "sha256": "f82512b234bb74190012a4832a49a5ab0822fae28bc7bbce2f329ac6abecbcde"
+      },
+      {
+        "status": "??",
+        "path": "measurements/region-edit-input-2026-11-10.patch",
+        "sha256": "febc182884e28f3d681db89869e53fa44dceb056af4d2b418c3e03fa3cea9c81"
+      },
+      {
+        "status": "??",
+        "path": "measurements/reliability-semantics-map-2026-11-10.patch",
+        "sha256": "bd00054e014628c3a559d295659ec92519fc1de0a967ac13c8f82fff2082fb14"
+      },
+      {
+        "status": "??",
+        "path": "measurements/scene-guide-stages-2026-11-10.patch",
+        "sha256": "edf06ac787434399ab95204d83af24fc52b45b0f6a324b147fa2c7cb51aa336b"
+      },
+      {
+        "status": "??",
+        "path": "measurements/special-plant-soil-2026-11-10.patch",
+        "sha256": "ea2b4584e6785ab102e88eb4ed80ea98cab83f6110497c5373f1db85f1a405a8"
+      },
+      {
+        "status": "??",
+        "path": "measurements/stroke-geometry-stage-2026-11-10.patch",
+        "sha256": "f88b2f00e2d59b41fdcba75d33133011843e20c3dd1451e1722ae3665e69d642"
+      },
+      {
+        "status": "??",
+        "path": "measurements/trait-catalog-2026-11-10.patch",
+        "sha256": "7e025e8f38100c518d1b77a3fd2ed5d2b02beff986542ec24f01edf28bb4011a"
+      },
+      {
+        "status": "??",
+        "path": "tools/minecraft/ExtractSleepingRoots.java",
+        "sha256": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+      }
+    ],
+    "scope": "58 existing WIP files preserved; only own acceptance/index/base-plan status staged."
+  },
+  "limits": [
+    "Java 1.21.1, two giant sapling species and every clicked corner; no complete matrix of random natural crown shapes or all growth variants.",
+    "Previous plant/coral native matrices, dispensers, application GUI and other versions were not run.",
+    "No application source changes, windows, downloads, dependencies or user-world writes. Existing unchanged Debug oracle reused."
+  ],
+  "cleanup": {
+    "temporary_server_directories": [
+      "build/dev/runs/20261121T191519.197233Z-13334d/spruce/server",
+      "build/dev/runs/20261121T191519.197233Z-13334d/jungle/server"
+    ],
+    "temporary_server_bytes": 14914260,
+    "removed": true,
+    "retained": "Compact metadata/logs and result; useful shared Debug cache and existing accepted 10-byte EULA remain."
+  }
+}

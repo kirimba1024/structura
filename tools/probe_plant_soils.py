@@ -293,7 +293,7 @@ def main():
     parser.add_argument("--eula-file", type=Path, required=True)
     parser.add_argument("--java", required=True)
     parser.add_argument("--version", choices=["1.21.1"], default="1.21.1")
-    parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports", "growth", "dark-growth", "other-growth", "ecosystem-growth", "bone-meal", "bone-meal-plants", "bone-meal-trees", "bone-meal-corals"], default="berry")
+    parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports", "growth", "dark-growth", "other-growth", "ecosystem-growth", "bone-meal", "bone-meal-plants", "bone-meal-trees", "bone-meal-corals", "bone-meal-giant-spruce", "bone-meal-giant-jungle"], default="berry")
     parser.add_argument("--paint-world", type=Path)
     parser.add_argument("--oracle", type=Path)
     parser.add_argument("--inspect-existing", action="store_true")
@@ -309,8 +309,8 @@ def main():
         raise ValueError("The installed-client runtime requires --paint-world")
     if args.player and (not args.profile.startswith("bone-meal") or not args.paint_world):
         raise ValueError("Player item use requires a saved bone-meal profile")
-    if args.profile == "bone-meal-corals" and not args.player:
-        raise ValueError("Water coral growth requires the saved --player route")
+    if (args.profile == "bone-meal-corals" or args.profile.startswith("bone-meal-giant-")) and not args.player:
+        raise ValueError("Coral and giant-tree growth require the saved --player route")
     if bool(args.paint_world) != bool(args.oracle) or args.paint_world and args.inspect_existing:
         raise ValueError("Paint verification requires both --paint-world and --oracle, without --inspect-existing")
     if (args.profile in ["growth", "dark-growth", "other-growth", "ecosystem-growth"] or args.profile.startswith("bone-meal")) and not args.paint_world:
