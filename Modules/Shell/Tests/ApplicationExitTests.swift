@@ -6,6 +6,7 @@ import Editing
 import Formats
 import MapsCore
 import Meshing
+import Observation
 import TestSupport
 import Voxel
 import WorldFiles
@@ -428,8 +429,14 @@ import XCTest
         await fulfillment(of: [started], timeout: 5)
         let replacement = scenario.player.world.appendingPathComponent("replacement.nbt")
         try StructureFormat.write(StructureFormat.read(scenario.structure), to: replacement)
+        let replacingBegan = expectation(description: "Workshop replacement began")
+        withObservationTracking {
+            _ = root.workshop.busy
+        } onChange: {
+            replacingBegan.fulfill()
+        }
         let replacing = Task { try await root.workshop.openForEditing(replacement) }
-        for _ in 0..<200 where !root.workshop.busy { try await Task.sleep(for: .milliseconds(5)) }
+        await fulfillment(of: [replacingBegan], timeout: 1)
         XCTAssertTrue(root.workshop.busy)
         var terminations = 0
         root.exit.terminate = { terminations += 1 }
@@ -861,8 +868,17 @@ import XCTest
     }
 
     private func waitForSave(_ editing: EditingSession) async throws {
-        for _ in 0..<2000 where editing.statusModel.saveProgress == nil { try await Task.sleep(for: .milliseconds(5)) }
-        _ = try XCTUnwrap(editing.statusModel.saveProgress, "Save did not reach the document writer")
+        if editing.statusModel.saveProgress == nil || editing.statusModel.saveProgress?.snapshot.outcome != nil {
+            let began = expectation(description: "Save progress published")
+            withObservationTracking {
+                _ = editing.statusModel.saveProgress
+            } onChange: {
+                began.fulfill()
+            }
+            await fulfillment(of: [began], timeout: 10)
+        }
+        let progress = try XCTUnwrap(editing.statusModel.saveProgress, "Save did not publish progress")
+        XCTAssertNil(progress.snapshot.outcome, "The held writer must still have a pending Save")
     }
 }
 

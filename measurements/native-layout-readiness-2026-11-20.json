@@ -1076,5 +1076,121 @@
       "No ASan/Release for a local size-metadata/test change. The two broad WorkspaceToolDock failures, 0572 and AN implementation were not resumed.",
       "Remaining ST3 loads and broader UX11 stay open."
     ]
+  },
+  "exit_save_followup": {
+    "date": "2026-11-21",
+    "base_commit": "8652a8d736744432ade8a24ad59d74ee96815d5e",
+    "objective": "CLEAN03/ST3: Save/Quit tests wait for actual model publication, retaining held-writer and saved-file guarantees.",
+    "status": "passed_six_scoped_methods",
+    "source_sha256": "3337ab215b70e2e86df8688d9b3498301c6916c57794893ccdd70a6df769d109",
+    "files_sha256": {
+      "Modules/Shell/Tests/ApplicationExitTests.swift": "3230b1efa0cac45ce42e84cae759b9799a6ac3e2d1a518e2cebaa7a3282b5103"
+    },
+    "implementation": {
+      "workshop": "Observe busy before starting the replacement task, then await its first notification and assert busy while the file action remains held.",
+      "save": "Observe saveProgress if no current pending Save exists. Await publication and require an unfinished outcome while the writer is held; an earlier completed progress is not accepted.",
+      "timeouts_seconds": {
+        "workshop": 1,
+        "save": 10
+      },
+      "timeout_basis": "Same nominal bounds as the old 200x5 ms and 2000x5 ms loops.",
+      "mechanism": "Existing Observation models and XCTest expectations; no new production flags, view, bitmap or generic wait helper."
+    },
+    "verification": {
+      "command": "test ApplicationExitTests/testSaveAndQuitKeepsDocumentsWhileAWorkshopReplacementIsPending ApplicationExitTests/testPlayerInputAfterItsSaveKeepsTheApplicationOpenUntilRetry ApplicationExitTests/testWorldEditWhileTheWorkshopSavesRemainsUnsavedAndCanBeRetried ApplicationExitTests/testWorkshopQuitFinishesTheAcceptedSaveAndSkipsFurtherSaves ApplicationExitTests/testWindowCloseFinishesCommandSaveAndItsJournalBeforeTermination ApplicationExitTests/testQuitWaitsForADirectAcceptedSave --configuration Debug",
+      "status": "passed",
+      "pid": 88021,
+      "seconds": 18.283,
+      "source_sha256": "3337ab215b70e2e86df8688d9b3498301c6916c57794893ccdd70a6df769d109",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261121T201718.686253Z-eb19f1",
+      "head": "8652a8d736744432ade8a24ad59d74ee96815d5e",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 88029,
+          "seconds": 17.604,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261121T201718.686253Z-eb19f1/tests.log",
+          "storage": {
+            "free_bytes": 199030444032,
+            "build_bytes": 13002539008,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261121T201718.686253Z-eb19f1/debug.xcresult",
+          "log_sha256": "6560d53cb13cbffe8a61c0f6519bb3d924eab40a4c62b3684e48cf2ff6ec4b0e",
+          "log_bytes": 2308
+        }
+      ]
+    },
+    "accepted_distinct_debug_methods": 6,
+    "skipped_methods": 0,
+    "repeats": 0,
+    "accepted_methods": [
+      "ApplicationExitTests/testSaveAndQuitKeepsDocumentsWhileAWorkshopReplacementIsPending",
+      "ApplicationExitTests/testPlayerInputAfterItsSaveKeepsTheApplicationOpenUntilRetry",
+      "ApplicationExitTests/testWorldEditWhileTheWorkshopSavesRemainsUnsavedAndCanBeRetried",
+      "ApplicationExitTests/testWorkshopQuitFinishesTheAcceptedSaveAndSkipsFurtherSaves",
+      "ApplicationExitTests/testWindowCloseFinishesCommandSaveAndItsJournalBeforeTermination",
+      "ApplicationExitTests/testQuitWaitsForADirectAcceptedSave"
+    ],
+    "coverage": [
+      "Save/Quit retains both documents while a workshop replacement is pending, then permits the accepted replacement and saves.",
+      "New player input after its initial Save keeps the application open and is persisted on retry.",
+      "A new world edit while the structure saves remains unsaved until the explicit retry.",
+      "Quit waits for accepted writes and skips unrequested later saves.",
+      "Window-close handling waits for command Save and its completed journal record before termination.",
+      "A direct accepted Save is drained before Quit terminates."
+    ],
+    "static_wait_counts": {
+      "before": {
+        "Task.sleep": 2,
+        "Task.yield": 1,
+        "RunLoop.main.run": 0
+      },
+      "after": {
+        "Task.sleep": 0,
+        "Task.yield": 1,
+        "RunLoop.main.run": 0
+      },
+      "replaced_local_polling_loops": 2
+    },
+    "preserved_yield": {
+      "count": 1,
+      "purpose": "Unchanged Copy-data cancellation test permits deferred focus restoration. That method is outside this block and was not run."
+    },
+    "production_unchanged": {
+      "reverse_source_sha256": "44c08f52f441b1c6d238a7aa418b75f32f48d65a4fa28d0c15ecd25d0a665d3e",
+      "proof": "Restoring only ApplicationExitTests.swift to its baseline hash reproduces the whole baseline source SHA-256."
+    },
+    "resources": {
+      "free_bytes_before": 198656000000,
+      "build_kib_before": 12697516,
+      "runner_jobs": 1,
+      "compiler_jobs": 2,
+      "new_artifacts": false
+    },
+    "foreign_work_preserved": 58,
+    "commit_check": {
+      "command": "./dev check --quick",
+      "invocation": "Existing tracked pre-commit hook; shared runner records its result."
+    },
+    "limits": [
+      "Test changes only. Application, held-writer gates, operation waits and existing saved-file/journal/termination assertions remain unchanged.",
+      "Static removal of two sleep sites is not a measured speedup or guarantee against flakiness.",
+      "No physical input or visible windows. The existing close-handler test creates unshown empty NSWindow objects.",
+      "Temporary fixtures only; no world A access, new repository fixtures, screenshots, downloads or source copies.",
+      "ASan/Release not repeated for test-only changes; paused 0572, broad WorkspaceToolDock failures and AN implementation were not resumed.",
+      "Remaining ST3 readiness and live focus/input checks stay open."
+    ]
   }
 }
