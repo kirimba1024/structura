@@ -59,20 +59,24 @@ struct QuarantineRecordsPanel: View {
                             Text("Position unavailable; this record is shown at its source chunk.").font(Appearance.note)
                         }
                         ScrollView {
-                            LazyVStack(alignment: .leading, spacing: 2) {
-                                ForEach(review.rows) { row in
-                                    HStack {
-                                        Text(row.label).lineLimit(1)
-                                        Spacer(minLength: 4)
-                                        Text(row.summary).lineLimit(1).hoverHint(row.summary)
-                                    }.font(Appearance.note).padding(.leading, CGFloat(max(0, row.depth - 1)) * 12)
-                                        .hoverHint(row.pathText + " · " + NBTOutline.typeName(row.tag))
-                                }
-                            }.textSelection(.enabled)
+                            if review.inspecting {
+                                Text("Reading record…").font(Appearance.note).frame(maxWidth: .infinity, alignment: .leading)
+                            } else {
+                                LazyVStack(alignment: .leading, spacing: 2) {
+                                    ForEach(review.rows) { row in
+                                        HStack {
+                                            Text(row.label).lineLimit(1)
+                                            Spacer(minLength: 4)
+                                            Text(row.summary).lineLimit(1).hoverHint(row.summary)
+                                        }.font(Appearance.note).padding(.leading, CGFloat(max(0, row.depth - 1)) * 12)
+                                            .hoverHint(row.pathText + " · " + NBTOutline.typeName(row.tag))
+                                    }
+                                }.textSelection(.enabled)
+                            }
                         }.frame(maxHeight: .infinity)
                         DisclosureGroup("Raw NBT bytes · \(entry.record.payload.count.formatted()) bytes") {
                             ScrollView {
-                                Text(review.raw).font(.system(size: 10, design: .monospaced)).textSelection(.enabled)
+                                Text(review.inspecting ? "Reading record…" : review.raw).font(.system(size: 12, design: .monospaced)).textSelection(.enabled)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }.frame(height: 96)
                             if entry.record.payload.count > 65536 { Text("Showing the first 64 KiB; Copy raw NBT includes every byte.").font(Appearance.note) }

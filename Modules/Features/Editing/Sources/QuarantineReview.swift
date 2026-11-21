@@ -8,10 +8,30 @@ import WorldModel
 @Observable @MainActor package final class QuarantineReview {
     package private(set) var query: QuarantineQuery?
     package private(set) var loading = false
-    package var chosen: QuarantineEntry?
+    package var chosen: QuarantineEntry? {
+        didSet {
+            if oldValue?.record != chosen?.record {
+                rows = []
+                raw = ""
+                inspectedRecord = nil
+                inspectionProblem = ""
+            }
+        }
+    }
     package private(set) var rows: [NBTRow] = []
     package private(set) var raw = ""
-    package private(set) var problem = ""
+    private var inspectedRecord: QuarantinedRecord?
+    private var loadProblem = ""
+    private var inspectionProblem = ""
+    package var inspecting: Bool {
+        guard let record = chosen?.record else { return false }
+        return inspectedRecord != record
+    }
+    package var problem: String {
+        var problems = [loadProblem]
+        if inspectionProblem != loadProblem { problems.append(inspectionProblem) }
+        return problems.filter { !$0.isEmpty }.joined(separator: "\n")
+    }
     package var expanded = Set<[NBTPath.Component]>()
     package private(set) var offset = 0
     private var previousOffsets: [Int] = []
@@ -30,8 +50,10 @@ import WorldModel
             guard !Task.isCancelled, loadID == id else { return }
             self.query = query
             chosen = query.entries.first
-            problem = query.errors.joined(separator: "\n")
-        } catch is CancellationError {} catch { problem = error.localizedDescription }
+            loadProblem = query.errors.joined(separator: "\n")
+        } catch is CancellationError {} catch {
+            if !Task.isCancelled, loadID == id { loadProblem = error.localizedDescription }
+        }
     }
 
     package var canGoBack: Bool { !loading && !previousOffsets.isEmpty }
@@ -47,6 +69,8 @@ import WorldModel
         guard let record = chosen?.record else {
             rows = []
             raw = ""
+            inspectedRecord = nil
+            inspectionProblem = ""
             return
         }
         let expanded = expanded
@@ -62,7 +86,13 @@ import WorldModel
             guard !Task.isCancelled, chosen?.record == record else { return }
             rows = result.0
             raw = result.1
-        } catch is CancellationError {} catch { if !Task.isCancelled { problem = error.localizedDescription } }
+            inspectionProblem = ""
+            inspectedRecord = record
+        } catch is CancellationError {} catch {
+            guard !Task.isCancelled, chosen?.record == record else { return }
+            inspectionProblem = error.localizedDescription
+            inspectedRecord = record
+        }
     }
 
     package func rawBase64() async throws -> String {

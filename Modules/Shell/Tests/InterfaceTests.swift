@@ -2248,8 +2248,14 @@ import XCTest
         let size = CGSize(width: 720, height: 410)
         let actual = try await loadedLayout(
             QuarantineRecordsPanel(editing: editing, center: SaveWorldFixture.first, preview: {}).frame(width: size.width, height: size.height).background(
-                Appearance.paper), size: size, name: "issues-quarantined-records")
+                Appearance.paper), size: size, name: "issues-quarantined-records",
+            when: { host in
+                let hints = self.reviewHintTargets(host)
+                return hints.contains { $0.accessibilityHelp()?.contains("nan") == true }
+                    && hints.contains { $0.accessibilityHelp()?.hasPrefix("Preview removal\n") == true }
+            })
         XCTAssertEqual(actual, size)
+        try fixture.verifyOriginal()
         await editing.finish()
     }
 
@@ -2484,12 +2490,6 @@ import XCTest
                 _ = try await waitForTerrain(coordinator)
             }
             let expected: LoadingProgress.Outcome = failed ? .failed : .completed
-            let deadline = ContinuousClock.now.advanced(by: .seconds(5))
-            while session.terrainLoading?.snapshot.outcome != expected || (session.terrainErrors > 0) != failed, ContinuousClock.now < deadline {
-                try await Task.sleep(for: .milliseconds(10))
-            }
-            XCTAssertEqual(session.terrainLoading?.snapshot.outcome, expected)
-            XCTAssertEqual(session.terrainErrors > 0, failed)
             _ = try await loadedLayout(
                 WorkspaceView(session: session).frame(width: size.width, height: size.height), size: size,
                 name: failed ? "terrain-unavailable" : "terrain-retried",
@@ -2504,9 +2504,17 @@ import XCTest
                     if let retry {
                         XCTAssertTrue(self.reviewCanvas(host).bounds.insetBy(dx: -1, dy: -1).contains(retry.convert(retry.bounds, to: self.reviewCanvas(host))))
                     }
+                },
+                when: { host in
+                    session.terrainLoading?.snapshot.outcome == expected && (session.terrainErrors > 0) == failed
+                        && self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.hasPrefix("Save world") == true }
                 })
+            XCTAssertEqual(session.terrainLoading?.snapshot.outcome, expected)
+            XCTAssertEqual(session.terrainErrors > 0, failed)
             _ = try await loadedLayout(
-                LoadingStatusBar(session: session), size: CGSize(width: 152, height: 28), name: failed ? "terrain-status-unavailable" : "terrain-status-retried"
+                LoadingStatusBar(session: session), size: CGSize(width: 152, height: 28),
+                name: failed ? "terrain-status-unavailable" : "terrain-status-retried",
+                contentReady: true
             )
         }
         XCTAssertEqual(frames.first, frames.last)
@@ -2520,7 +2528,7 @@ import XCTest
                 ActionBar(session: session), size: CGSize(width: 220, height: 28), name: total == nil ? "saving-unknown" : "saving-known",
                 inspect: { host in
                     XCTAssertTrue(self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.contains(title) == true })
-                })
+                }, contentReady: true)
         }
         progress.finish(.failed)
         editing.statusModel.saveNotice = "Unable to write the temporary test world"
@@ -2528,9 +2536,10 @@ import XCTest
             ActionBar(session: session), size: CGSize(width: 220, height: 28), name: "save-error",
             inspect: { host in
                 XCTAssertTrue(self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.contains("Unable to write the temporary test world") == true })
-            })
+            }, contentReady: true)
         _ = try await loadedLayout(
-            OpeningProgressNotice(session: session).frame(width: 320, height: 160), size: CGSize(width: 320, height: 160), name: "opening-progress-notice")
+            OpeningProgressNotice(session: session).frame(width: 320, height: 160), size: CGSize(width: 320, height: 160), name: "opening-progress-notice",
+            contentReady: true)
         await session.shutdown()
     }
 
@@ -2678,7 +2687,8 @@ import XCTest
                 XCTAssertLessThanOrEqual(frame.maxX, size.width)
                 XCTAssertGreaterThanOrEqual(frame.minY, 0)
                 XCTAssertLessThanOrEqual(frame.maxY, size.height)
-            })
+            },
+            when: { host in self.reviewHintTargets(host).contains { $0.accessibilityHelp() == message && $0.visibleRect.height > 10 } })
         await session.shutdown()
     }
 
@@ -2700,19 +2710,22 @@ import XCTest
         inspection.preview.update(
             SelectionRequest(selection: BlockSelection(point, point)), revision: 0, document: failed, materials: try XCTUnwrap(editing.exportMaterials))
         await inspection.preview.waitUntilIdle()
+        let message = inspection.preview.message
+        XCTAssertFalse(message.isEmpty)
         let size = CGSize(width: 320, height: CursorInspectionPanel.height)
         _ = try await loadedLayout(
             CursorInspectionPanel(session: session, inspection: inspection, preview: inspection.preview).frame(width: size.width, height: size.height),
             size: size, name: "cursor-preview-visible-failure",
             inspect: { host in
-                let reason = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp() == inspection.preview.message })
+                let reason = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp() == message })
                 XCTAssertGreaterThan(reason.visibleRect.height, 20)
                 let frame = reason.convert(reason.bounds, to: host)
                 XCTAssertGreaterThanOrEqual(frame.minX, 0)
                 XCTAssertLessThanOrEqual(frame.maxX, size.width)
                 XCTAssertGreaterThanOrEqual(frame.minY, 0)
                 XCTAssertLessThanOrEqual(frame.maxY, size.height)
-            })
+            },
+            when: { host in self.reviewHintTargets(host).contains { $0.accessibilityHelp() == message && $0.visibleRect.height > 20 } })
         XCTAssertFalse(name.isEmpty)
         XCTAssertEqual(inspection.name, name)
         XCTAssertEqual(inspection.block, point)

@@ -677,5 +677,241 @@
     "Offscreen GPU completion is not display present or input-to-present",
     "No diagnostics CPU-overhead claim",
     "No downloads, Minecraft execution, windows or user-world writes"
-  ]
+  ],
+  "selection_freshness_followup": {
+    "date": "2026-11-21",
+    "status": "verified_scoped_quarantine_selection_and_error_ownership",
+    "base_commit": "623c2df6be0123a7d729ae58811536300e6df33c",
+    "baseline_source_sha256": "55dc97b4b28b72abc83d833c220682a9605a53394d4d5b673aebac644cb8a476",
+    "full_run_source_sha256": "61848356cc0dce1d262632b5ea791c6a803a99bb031b715f36a0d83004f0a70b",
+    "source_sha256": "d318880f82147219b60c892a1b8308b14b2a327464655ece0ad62401c27daf9e",
+    "owned_files_sha256": {
+      "Modules/Features/Editing/Sources/QuarantineReview.swift": "7b009a45874c6bf95eb9d3a4120f23f43a1d5da05e680fc884385378a83362db",
+      "Modules/Shell/Sources/App/QuarantineRecordsPanel.swift": "c005f5b7b0da036922afb9cfd73dd43b515330a4f6a24b00e8d6fb6374a82808",
+      "Modules/Features/Editing/Tests/QuarantineReviewTests.swift": "c2004cc3d79f552b6d2da8511b29b85cd0fa13393851f0a5a81e52cf1a8195fb",
+      "Modules/Shell/Tests/QuarantineWorkflowTests.swift": "cc7ec6b83ce44854c9977f63f86b038ea7fe10abd70beb5110573247997dd715",
+      "Modules/Shell/Tests/InterfaceTests.swift": "492481bb9de5bc47cba3eda8f144fece16f6254c5e8703d748ca9a1042cb399b",
+      "Modules/Features/Editing/AGENTS.md": "f93dcc5a0f35351ced56bf08bd847bf18ff02674df90ae827e3412f3c62b7cfa",
+      "Modules/Package.swift": "1f602fe5619991797a4197ef6cc209a38f83087000cf1a9b2ad7bfe8a629842a",
+      "docs/ui/workspace.md": "a31b4d27b963071d156eb39180db0961fb6d292c15d68894a86c2396cda69084",
+      "docs/decisions/0051-world-record-quarantine.md": "e54f16c61499165a80f8ed097737eb2ee774d4cb9899ec9f756d27aa7dbac5f9"
+    },
+    "owned_existing_files_before_sha256": {
+      "Modules/Features/Editing/Sources/QuarantineReview.swift": "4bf45a42615c33932d0d707bd6ba2c40ca67f938f2a296011c62ff92c7b190ec",
+      "Modules/Shell/Sources/App/QuarantineRecordsPanel.swift": "8ce34dbbcfdbfafd87c503ddd87d25776946a390bb9127dcfd983109d966ee66",
+      "Modules/Shell/Tests/QuarantineWorkflowTests.swift": "1c817d48e8ec9ad53e913cca15ffac281982b37bf4186c78ff9cb1b26015e78d",
+      "Modules/Shell/Tests/InterfaceTests.swift": "f2164da4f19d0c824e580bbd2b79a21a386773010c72e929a82fe40281267ae5",
+      "Modules/Features/Editing/AGENTS.md": "1721065d6e81ed4f5fb02e3834a133421b2f558d887d429fc05c8d9cd868c97d",
+      "docs/ui/workspace.md": "9128675665f209a6c51e76534eb94872a5ea48e46a29250ed3f45617b0aec815",
+      "docs/decisions/0051-world-record-quarantine.md": "90ad5baade644fe3f4695768dfe5e09d7a74e15a4e8b18d6e12c6033d4ee61ff",
+      "Modules/Package.swift": "487d2ce6cbf81d9d96f9e985c0f29d0ead2305e24dc7a968afdb5a14ea2e2ab8"
+    },
+    "new_source_files": [
+      "Modules/Features/Editing/Tests/QuarantineReviewTests.swift"
+    ],
+    "tracked_source_diff_sha256": null,
+    "problem": "Changing chosen retained previous rows and hex until the next inspection completed. Inspection errors checked cancellation but not record identity and shared one problem slot with column-read failures.",
+    "fix": [
+      "Different raw record immediately clears previous details and record error. An inspected-record value distinguishes pending from finished reading; the view shows Reading record rather than another record's fields.",
+      "Success and error publication verify the current immutable record. Re-selecting the same record reuses details; a new payload under the same ID requires new reading.",
+      "Column-query and selected-record inspection problems have separate owners, are presented together without duplicate identical text, and recover independently. Existing load generation guards also cover non-cancellation errors.",
+      "Formats is an existing internal module newly declared as a direct EditingTests dependency for the binary NBT fixtures. No production dependency, worker, cache or external library was added."
+    ],
+    "verification": {
+      "runs": [
+        {
+          "run": "build/dev/runs/20261121T131136.115459Z-9071b2/run.json",
+          "command": "./dev test --asan QuarantineReviewTests QuarantineWorkflowTests InterfaceTests/testQuarantinedRecordsAndRawNBTFitTheIssuesPanelOffscreen InterfaceTests/testPointReadFailureIsVisibleOnTheExpandedMap InterfaceTests/testPointReadFailureIsVisibleOnTheMinimap InterfaceTests/testCursorPreviewFailureKeepsTheTargetAndFitsTheNarrowInspector InterfaceTests/testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave",
+          "status": "failed",
+          "pid": 53464,
+          "seconds": 85.594,
+          "source_sha256": "61848356cc0dce1d262632b5ea791c6a803a99bb031b715f36a0d83004f0a70b",
+          "sources_unchanged": true,
+          "steps": [
+            {
+              "name": "package-tests",
+              "status": "passed",
+              "pid": 53472,
+              "seconds": 17.783,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 3,
+                "passedTests": 3,
+                "failedTests": 0,
+                "skippedTests": 0,
+                "assertionFailures": 0,
+                "testFailures": []
+              },
+              "log": "build/dev/runs/20261121T131136.115459Z-9071b2/package-tests.log",
+              "log_sha256": "44243e3e2a371db0734567cc01b90b73f8a163964c792ede6b723948eb69ebd7",
+              "log_bytes": 11365
+            },
+            {
+              "name": "tests",
+              "status": "failed",
+              "pid": 53652,
+              "seconds": 66.97,
+              "tests": {
+                "result": "Failed",
+                "totalTestCount": 10,
+                "passedTests": 9,
+                "failedTests": 1,
+                "skippedTests": 0,
+                "testFailures": [
+                  {
+                    "failureText": "XCTAssertEqual failed: (\"Optional(3)\") is not equal to (\"Optional(2)\")",
+                    "targetName": "StructuraTests",
+                    "testIdentifier": 8,
+                    "testIdentifierString": "QuarantineWorkflowTests/testCachedTerrainCarriesTheSameVisibleIssueWithDiagnosticsOff()",
+                    "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/QuarantineWorkflowTests/testCachedTerrainCarriesTheSameVisibleIssueWithDiagnosticsOff",
+                    "testName": "testCachedTerrainCarriesTheSameVisibleIssueWithDiagnosticsOff()"
+                  }
+                ]
+              },
+              "log": "build/dev/runs/20261121T131136.115459Z-9071b2/tests.log",
+              "log_sha256": "7d75df57eb89aa0789dc71ad729d31dfc2c7867f650db656440a42954c7231ae",
+              "log_bytes": 2528
+            }
+          ]
+        },
+        {
+          "run": "build/dev/runs/20261121T132122.854115Z-f4ac67/run.json",
+          "command": "./dev test --asan QuarantineWorkflowTests/testCachedTerrainCarriesTheSameVisibleIssueWithDiagnosticsOff",
+          "status": "passed",
+          "pid": 54722,
+          "seconds": 13.734,
+          "source_sha256": "af940f42066d0c81d046952624df782f266b37512e891f269ace8a705e337ae6",
+          "sources_unchanged": true,
+          "steps": [
+            {
+              "name": "tests",
+              "status": "passed",
+              "pid": 54730,
+              "seconds": 13.229,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 1,
+                "passedTests": 1,
+                "failedTests": 0,
+                "skippedTests": 0,
+                "testFailures": []
+              },
+              "log": "build/dev/runs/20261121T132122.854115Z-f4ac67/tests.log",
+              "log_sha256": "9d97ff25dab8cf485d6366d8d22ff75e4248707eb683c8eac4f886e8bb751519",
+              "log_bytes": 2312
+            }
+          ]
+        },
+        {
+          "run": "build/dev/runs/20261121T133614.117693Z-2bbf8f/run.json",
+          "command": "./dev test --asan InterfaceTests/testQuarantinedRecordsAndRawNBTFitTheIssuesPanelOffscreen",
+          "status": "passed",
+          "pid": 55590,
+          "seconds": 13.249,
+          "source_sha256": "ded7171d6c6c8f5ffa5292c5d24a9fdc004857e215a14507a0a394ed1d4081d8",
+          "sources_unchanged": true,
+          "steps": [
+            {
+              "name": "tests",
+              "status": "passed",
+              "pid": 55598,
+              "seconds": 12.889,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 1,
+                "passedTests": 1,
+                "failedTests": 0,
+                "skippedTests": 0,
+                "testFailures": []
+              },
+              "log": "build/dev/runs/20261121T133614.117693Z-2bbf8f/tests.log",
+              "log_sha256": "ba4f8c0c5350cd882b6de8834b5d942b716e1c96beeacdb3538e43555d7511a5",
+              "log_bytes": 2313
+            }
+          ]
+        }
+      ],
+      "accepted_unique_methods": [
+        "QuarantineReviewTests/testChoosingAnotherRecordImmediatelyHidesPreviousDetailsAndPreservesSameRecordReads",
+        "QuarantineReviewTests/testLateInspectionSuccessAndFailureCannotPublishIntoAnotherRecord",
+        "QuarantineReviewTests/testColumnReadProblemsSurviveInspectionFailureAndRecoveryOfTheSelectedRecord",
+        "QuarantineWorkflowTests/testIssuesInspectNonFiniteTypedNBTAndCancelKeepsTheOriginal",
+        "QuarantineWorkflowTests/testApplyAcceptsOnlyTheShownRemovalThenSaveAndUndoRestoreItsExactBytes",
+        "QuarantineWorkflowTests/testAChangedDocumentCannotReprepareADifferentDestructiveRemovalAtApply",
+        "QuarantineWorkflowTests/testCachedTerrainCarriesTheSameVisibleIssueWithDiagnosticsOff",
+        "QuarantineWorkflowTests/testIssuesBoundTheListWhileReportingTheCompleteRecordCount",
+        "InterfaceTests/testQuarantinedRecordsAndRawNBTFitTheIssuesPanelOffscreen",
+        "InterfaceTests/testPointReadFailureIsVisibleOnTheExpandedMap",
+        "InterfaceTests/testPointReadFailureIsVisibleOnTheMinimap",
+        "InterfaceTests/testCursorPreviewFailureKeepsTheTargetAndFitsTheNarrowInspector",
+        "InterfaceTests/testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave"
+      ],
+      "accepted_unique_count": 13,
+      "skipped_count": 0,
+      "changed_sources_between_runs": [
+        "Modules/Shell/Tests/QuarantineWorkflowTests.swift"
+      ],
+      "corrected_method": "QuarantineWorkflowTests/testCachedTerrainCarriesTheSameVisibleIssueWithDiagnosticsOff",
+      "reverse_only_cache_assertions_sha256": "7e3049efad1159674c4b012e4bf281e36ed0fe849595f3b1795fc0043544e5ba",
+      "full_workflow_file_sha256": "7e3049efad1159674c4b012e4bf281e36ed0fe849595f3b1795fc0043544e5ba",
+      "final_workflow_file_sha256": "cc7ec6b83ce44854c9977f63f86b038ea7fe10abd70beb5110573247997dd715",
+      "font_adjustment": {
+        "change": "Raw inspector monospaced text 10 to 12 pt under the current UI canon",
+        "changed_sources": [
+          "Modules/Shell/Sources/App/QuarantineRecordsPanel.swift"
+        ],
+        "verification": "Only the affected offscreen Issues panel was repeated with ASan.",
+        "reverse_font_only_panel_sha256": "2e46236f8a2218fb66ca579d7f366114f10df876b1563265c753930844e39c48",
+        "full_run_panel_sha256": "2e46236f8a2218fb66ca579d7f366114f10df876b1563265c753930844e39c48"
+      }
+    },
+    "cache_control_correction": {
+      "old_total_notices": 2,
+      "observed_total_notices": 3,
+      "old_visible_notices": 1,
+      "observed_visible_notices": 2,
+      "reason": "The existing synthetic fixture includes test:ore and the current mesher reports unverifiedLightingIssue in addition to quarantined-record and missing-saved-light notices. The corrected method requires exactly one quarantine notice and the exact remaining two static light notices; warm cache must preserve the whole set and both visible messages must appear once with Diagnostics Off.",
+      "full_failure_messages": [
+        "XCTAssertEqual failed: (\"Optional(3)\") is not equal to (\"Optional(2)\")",
+        "XCTAssertEqual failed: (\"2\") is not equal to (\"1\")"
+      ]
+    },
+    "coverage": [
+      "Package tests without the application: immediate clear on different record, unchanged-record reuse, new payload with same ID, deselection, delayed old success and delayed old parse failure using the existing bounded worker gate.",
+      "Column-read errors survive an inspection error and recovery; a later successful empty query clears them. Exact Base64 remains available even for the forced invalid payload.",
+      "Five existing workflow methods preserve non-finite typed NBT/raw bytes, Preview/Cancel/Apply/Save/Undo, stale destructive-command refusal, bounded 256-record pages and warm-cache/Diagnostics Off behavior.",
+      "Five offscreen interface methods await actual quarantine data/removal action, visible point-read errors on map and minimap, cursor preview failure and completed terrain/retry state. Original file and camera/target assertions remain.",
+      "Common layout helper is unchanged. Four more known-ready call sites use contentReady; four use actual data/error state; one local sleep polling loop is removed."
+    ],
+    "foreign_work": {
+      "files_checked": 58,
+      "unchanged": true,
+      "working_file_hash_map_sha256": "91ff23c119d47ba61e6249b0aa8c5ead3e4847f75e7f059ced26912d40256b0e",
+      "index_diff_sha256_before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "concurrent_changes": []
+    },
+    "resources": {
+      "minimum_free_gib": 30,
+      "maximum_build_gib": 20,
+      "free_kib_before": 210000000,
+      "build_kib_before": 12691156,
+      "build_kib_after": 12713548,
+      "simultaneous_runner_jobs": 1,
+      "compiler_jobs": 2
+    },
+    "limits": [
+      "Acceptance is three package methods plus nine hosted methods from the full ASan run, one corrected cache-control repeat and one affected Issues-panel repeat after the final font adjustment. There was no single fully green thirteen-method run. Only the failed cache-control method changed between the first two snapshots; only the raw-view font changed before the last repeat.",
+      "No native/game oracle or explanation of historical World reading counters is claimed. Column payloads and workers are existing temporary/in-memory fixtures; World A and user data are untouched.",
+      "No visible windows or computer use. Offscreen layout and model ownership do not establish physical tooltip, input or intermediate presented-frame behavior.",
+      "No Release, performance, peak-memory or full energy acceptance. Paused 0572, broad layout tests, animation work and other open plan requirements remain outside this block."
+    ],
+    "last_functional_test_source_sha256": "ded7171d6c6c8f5ffa5292c5d24a9fdc004857e215a14507a0a394ed1d4081d8",
+    "final_documentation_delta": {
+      "path": "Modules/Features/Editing/AGENTS.md",
+      "before_sha256": "31b2cebb3c25302e8c0838b9ea6a5cd9fe258ada3f9a673c14775ddf2391e0a2",
+      "after_sha256": "f93dcc5a0f35351ced56bf08bd847bf18ff02674df90ae827e3412f3c62b7cfa",
+      "whitespace_only": true,
+      "reason": "Commit hook rejected the module card for exceeding its 40-line limit; two blank lines were removed without changing any instruction."
+    }
+  }
 }

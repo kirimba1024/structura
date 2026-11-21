@@ -79,7 +79,7 @@ let package = Package(
             path: "Features/DataEditing/Tests"),
         .testTarget(
             name: "EditingTests",
-            dependencies: ["Editing", "Concurrency", "DataEditing", "Document", "Meshing", "Streaming", "TestSupport", "Voxel", "WorldModel"],
+            dependencies: ["Editing", "Concurrency", "DataEditing", "Document", "Formats", "Meshing", "Streaming", "TestSupport", "Voxel", "WorldModel"],
             path: "Features/Editing/Tests"),
         .testTarget(
             name: "AnalysisTests",
