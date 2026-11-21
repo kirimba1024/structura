@@ -70,7 +70,7 @@ extension DocumentSession {
             box = EntityBounds.box(entity).map { OutlineBox(lower: $0.lower, upper: $0.upper) }
         } else {
             let virtual = editing.virtualStructure.flatMap { value in value.origin.map { value.value.selection(at: $0) } }
-            box = (editing.preview?.extent ?? editing.displayedGroup?.bounds ?? virtual ?? editing.selection).map {
+            box = (editing.presentedPreview?.proposal.extent ?? editing.displayedGroup?.bounds ?? virtual ?? editing.selection).map {
                 OutlineBox(lower: $0.lower.vector, upper: $0.upper.vector + SIMD3(repeating: 1))
             }
         }

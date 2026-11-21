@@ -1,0 +1,137 @@
+{
+  "status": "accepted",
+  "baseline_commit": "14b58baf162203ca25f34b7e920879f123a16e80",
+  "problem": "Selection actions projected the logical preview extent before its replacement was published, while the gizmo and corner labels retained the shown pose. The action button and the transform connector could point at the unshown target.",
+  "fix": "Project presentedPreview.proposal.extent, retaining the existing selected/group/virtual fallback. No new state, delay, queue, command semantics or popup-origin changes.",
+  "files_sha256": {
+    "Modules/Shell/AGENTS.md": "cff5f3fba9bd7c497e0b0798538ed194cefed04cd0d50202631f8e9915e437ef",
+    "Modules/Shell/Sources/App/WorkspaceSelectionActions.swift": "b0e449db6ee7a28f5b5f9fcf210132a765cf80d1b37ba4f8d3562870c7206ead",
+    "Modules/Shell/Tests/SelectionActionsPresentationTests.swift": "ea5955bb86a19b172a686e58ca21fe7a034326aff71839ab06181e77ec479f86",
+    "docs/decisions/0657-selection-actions-follow-presented-preview.md": "3202c8049f6a9228b3dcc8ef0f68c4256c80ba2deef976e1bcd83d4290664b15",
+    "docs/research/2026-11-14-workspace-feedback.md": "8c5f74b54193ddb2c14e2e70827d46c0c35eafa8e610495a16a6ea7bef711a3c"
+  },
+  "shared_staged_file_sha256": {
+    "docs/decisions/README.md": "c33a572131b1110ed5cfffecfbd608b182b8c69259671c8090f08e24a3bb7e2f",
+    "docs/plan.md": "f0e867fb1bfeefe56a0f0dc3a5674a8230b3d97be28da5c3a853358aff5c3cb2",
+    "docs/ui/editing.md": "7eeecb1d7ed5e540cc11c5a0f43d30c0e6ae573e85784b573d3f4e3108919d07"
+  },
+  "owned_production_diff_sha256": "d4a62a9acef41681d60ef231559f911778b783799d30fe56d94f4bb7c1beec5e",
+  "owned_test_diff_sha256": "af86ef373801169b6339bd0c3fb1c9845e426b258d8ff29e1483d388cdf52507",
+  "verification": {
+    "runs": [
+      {
+        "command": "test --asan SelectionActionsPresentationTests CornerPresentationTests SelectionActionsTests/testMenuStaysFixedAndClosingKeepsPreviewAndDocumentHistory SelectionActionsTests/testLayoutKeepsTheMenuAndButtonAccessibleAtEdgesAndAwayFromAvailableTargets SelectionSceneControlsTests/testCornerReadoutsAvoidTheirBlockAndOtherControls SelectionSceneControlsTests/testCornerReadoutFieldsFitTheirWholeNumbers EntityGroupWorkflowTests/testDeleteGroupAndUndoKeepUnmarkedEntitiesAndTypedPassengerData PassengerEditingTests/testDeletingASelectedPassengerKeepsTheVehicleAndItsForeignNBT GlobalApplyModeTests/testPreviewApplyAndImmediateRemainInMemoryUntilExplicitSave",
+        "status": "passed",
+        "pid": 229,
+        "started_utc": "20261121T024857.414133Z",
+        "seconds": 26.402,
+        "source_sha256": "a18cf50d5704f0496193bfc510b590e297489f69ba9dba8c85c4cc0020d913f8",
+        "id": "20261121T024857.414133Z-5f3a41",
+        "run_json_sha256": "40124f10cef45246a17a4e97cf2e6e7e66ebf2413b25b406ff3beb8b57d48e24",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 239,
+            "seconds": 26.074,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 9,
+              "passedTests": 9,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T024857.414133Z-5f3a41/tests.log",
+            "log_sha256": "9559626c49a4ea1f2d4a9a5d594628d03ec6faee47096557940471ec4dc0ba61",
+            "log_bytes": 2303
+          }
+        ]
+      }
+    ],
+    "accepted_unique_debug_asan_methods": 9,
+    "accepted_unique_app_methods": 9,
+    "accepted_unique_package_methods": 0,
+    "new_methods": 1,
+    "skipped_methods": 0,
+    "failed_methods": 0,
+    "retries": 0,
+    "tested_source_sha256": "a18cf50d5704f0496193bfc510b590e297489f69ba9dba8c85c4cc0020d913f8",
+    "final_source_sha256": "7acd1662b533f512fff31bd23a366eaa8e54d668e918f5eb0592d6fccaa2256e",
+    "after_tests_source_changes": [
+      "Modules/Shell/AGENTS.md"
+    ],
+    "compiled_code_unchanged_after_tests": true,
+    "observation": "The PTY handle was unavailable on a later poll; the existing terminal run.json reports passed. No test process was restarted.",
+    "quick": "Repository pre-commit hook runs ./dev check --quick before accepting the commit."
+  },
+  "new_coverage": {
+    "viewport_points": [
+      1000,
+      750
+    ],
+    "held_preparation_requests": 3,
+    "published_replacements": 2,
+    "cancelled_late_request": 1,
+    "source": "A 3x1x3 existing stone layer in a temporary 32x8x8 NBT structure. Each pending Move/Repeat plan has a block source and two copies at a new origin.",
+    "barrier": "Occupy the existing one-worker EditingSession.previewPool. The replacement has a captured previewWork task handle and at least one queued worker request.",
+    "checks": [
+      "The requested future extent has a different projected rectangle from the currently shown source/preview. This explicitly distinguishes the result of the previous logical-input implementation.",
+      "The held request preserves the prior projected rectangle and render identity, the selected target, and the open menu UUID/origin.",
+      "The first two completed publications update the projection to their actual extents and provide prepared render handles.",
+      "Cancel of the third request immediately restores the source projection. After joining the captured old task and the current preview task, no late Preview or target returns.",
+      "Document revision/stateDigest/history and the exact original NBT file bytes remain unchanged."
+    ],
+    "new_rendered_frames": 0,
+    "pixel_or_physical_display_acceptance": false
+  },
+  "related_coverage": [
+    "CornerPresentationTests verifies the published placement, gizmo, native corner labels and delayed/cancelled uploads without a window.",
+    "Selected headless SelectionActionsTests verify the pinned menu and accessible layout; two pure SelectionSceneControlsTests verify collision avoidance and complete numeric readouts.",
+    "Delete group and passenger tests preserve unselected entities, vehicles, foreign typed NBT and Undo. The selected GlobalApplyMode test checks Preview/Apply/Immediate, Undo and unchanged disk bytes before explicit Save."
+  ],
+  "resources": {
+    "pre_test_free_bytes": 231014400000,
+    "pre_test_build_bytes": 12813570048,
+    "post_test_build_bytes": 12814823424,
+    "cache": "build/dev/derived/debug-asan",
+    "parallel_build_jobs": 2,
+    "new_persistent_cache_pool_download_or_source_copy": false,
+    "fixtures": "Small temporary NBT structures/worlds; fixture cleanup retains no source copies.",
+    "windows": false,
+    "pointer_moved": false,
+    "world_A_accessed": false,
+    "release": false,
+    "successful_xcresults_retained": false
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/extrusion-preview-continuity-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "three_shared_files_verified_after_removing_only_0657_changes": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "08c8861827a13c3f8f22340c1c193821a6de1e90812d19c024ee7ed215c8fcc5",
+      "docs/decisions/README.md": "8d6d1fa2b6134c7b1b3b45003db62bcf2ed7a9072ee10359ab01c21661c3acd3",
+      "docs/plan.md": "942d9da2a63f27fb0dfde4e8267985c50ee82115ed518a0b35ea0997ed33656c",
+      "docs/product/editing.md": "91761d9935e0bc4a49c731a97c083624a0c1280a3b73dc76b245841afc28e197",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4ec5f4448316747a56717de9a07c239f33c5934698482bb50c58e738ee778af5",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "4017cc43031bb01e53bfbef46b8b0eea0184ba83d8f629599605ed2625375f91",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true,
+    "existing_untracked_file_count": 44
+  },
+  "limits": [
+    "This fixes one demonstrated geometric ownership mismatch; it is not evidence for one shared cause of all VISUAL14 flashes.",
+    "The physical display of menus/tooltips and every intermediate deletion frame remain unverified. The selected deletion tests establish data/history behavior, not full rendering continuity.",
+    "No live input-to-present, memory-pressure, game-tick or CPU/GPU energy acceptance is claimed."
+  ]
+}

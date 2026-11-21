@@ -650,3 +650,4 @@
 | 0654 | [Повтор чтения после повреждённого чанка](0654-retry-malformed-chunk-reads.md) | принято; 35 уникальных Debug/ASan-проверок без пропусков. Причины исторических 4943 отказов остаются открытыми. |
 | 0655 | [Восстановление Surface после повреждённого источника](0655-recover-surface-after-malformed-input.md) | принято; 43 Debug/ASan-проверки без окон и пропусков. |
 | 0656 | [Непрерывный показ Extend layer](0656-extrusion-preview-continuity.md) | проверено; 26 Debug/ASan-сценариев без окон и пропусков. Production не менялся. |
+| 0657 | [Меню действий следует показанному Preview](0657-selection-actions-follow-presented-preview.md) | принято; 9 Debug/ASan-проверок без окон и пропусков. |
