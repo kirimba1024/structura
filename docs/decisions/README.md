@@ -652,3 +652,4 @@
 | 0656 | [Непрерывный показ Extend layer](0656-extrusion-preview-continuity.md) | проверено; 26 Debug/ASan-сценариев без окон и пропусков. Production не менялся. |
 | 0657 | [Меню действий следует показанному Preview](0657-selection-actions-follow-presented-preview.md) | принято; 9 Debug/ASan-проверок без окон и пропусков. |
 | 0658 | [Удаление между Preview и установкой мешей](0658-deletion-preview-and-mesh-handoff.md) | проверено; 18 уникальных Debug/ASan-сценариев без окон и пропусков. Production не менялся. |
+| 0659 | [Replace без пустого перехода при смене параметров](0659-continuous-replacement-preview-refresh.md) | принято; 20 Debug/ASan-проверок без окон и пропусков. |

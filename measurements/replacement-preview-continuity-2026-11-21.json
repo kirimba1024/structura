@@ -1,0 +1,137 @@
+{
+  "status": "accepted",
+  "baseline_commit": "3a89ef81e2173300734878e1d37228188b6d92fc",
+  "problem": "proposeReplacement cleared the logical and presented Preview before submitting a valid replacement. The already shown material disappeared until the replacement geometry was published.",
+  "fix": "The existing private material proposal path returns the submit result. A valid Replace update directly replaces its proposal and retains the shown presentation. Failed input/submission clears the old Preview and preserves the failure path. No new stored state, delay, queue or GPU allocation policy.",
+  "files_sha256": {
+    "Modules/Features/Editing/AGENTS.md": "a68ac70b7adaa3e53235521db8a0ec5129da88fafe6bf0b56f4f34f1354b8457",
+    "Modules/Shell/Tests/ReplacementPreviewContinuityTests.swift": "a34ef7262cb93b1856a6cf13d9d41317f560e980a7725a6072ed6bdee9fbb604",
+    "docs/decisions/0659-continuous-replacement-preview-refresh.md": "df68bbc86c207a4faa80d37b02d6e378446a31cf717039f80346d445b60df2f7",
+    "docs/research/2026-11-14-workspace-feedback.md": "d972a0421c7a5a5c3e0f2e383828a39b0b024c8be547f8238b65c2098bf1659a"
+  },
+  "shared_staged_file_sha256": {
+    "Modules/Features/Editing/Sources/EditingSession.swift": "9ca074106b53e2b13854f507b0a2382a3b19799e13a8ecc71bcab0ff121757c1",
+    "docs/decisions/README.md": "36e8bd301cdafc3de003878d405527da2ddaead40e2704d0d488ffd808ce98ca",
+    "docs/product/editing.md": "7ce26aefeda96dab0f6733bc9fe7b1cfa58fdeb8ff486d94e42af242d8ecc0d4"
+  },
+  "owned_production_diff_sha256": "efbae7dc2918f0171f6ef0fd39e28a9ab6bee6dccd824ef54a7506b508bed163",
+  "owned_test_diff_sha256": "7fbf5e70fc1a4d20c1272a9def88f9e3bb59c26a1387600cff19c34905bce13a",
+  "verification": {
+    "runs": [
+      {
+        "command": "test --asan ReplacementPreviewContinuityTests ReplacementFormWorkflowTests ImmediateReplacementFeedbackTests ReplaceSelectionTests/testReplacementConditionsAndMaterialDoNotLeakIntoPaintAndBothToolsKeepTheirSettings ReplaceSelectionTests/testAllAndAirUseTheSharedPreviewImmediateAndSingleUndoWithoutWritingTheSource ReplaceSelectionTests/testConcreteSourceReplacesOnlyMatchingBlocksAndInvalidTargetIsAtomic GlobalApplyModeTests",
+        "status": "passed",
+        "pid": 3367,
+        "started_utc": "20261121T032728.498942Z",
+        "seconds": 69.729,
+        "source_sha256": "65327642a24f1eb9ce89cec82f183ff311910d0f7a1cd4e3e6a4f4f7439bd662",
+        "id": "20261121T032728.498942Z-f47eaf",
+        "run_json_sha256": "f4561907c12305869cdb0f1586e50ed4fed6a8ccf82c20babc34c2d549b86d70",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 3377,
+            "seconds": 69.398,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 20,
+              "passedTests": 20,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T032728.498942Z-f47eaf/tests.log",
+            "log_sha256": "a32c7d3cb82b7ba9b4f2372138355c29ce421a19fd751d59d26867695837164e",
+            "log_bytes": 2309
+          }
+        ]
+      }
+    ],
+    "accepted_unique_debug_asan_methods": 20,
+    "accepted_unique_app_methods": 20,
+    "accepted_unique_package_methods": 0,
+    "new_methods": 3,
+    "related_methods": 17,
+    "failed_methods": 0,
+    "skipped_methods": 0,
+    "retries": 0,
+    "tested_source_sha256": "65327642a24f1eb9ce89cec82f183ff311910d0f7a1cd4e3e6a4f4f7439bd662",
+    "final_source_sha256": "f5a019fa33bc259bde4b6e6b88b06f38ddbf4927292936e3044118078db0a291",
+    "after_tests_source_changes": [
+      "Modules/Features/Editing/AGENTS.md"
+    ],
+    "compiled_code_unchanged_after_tests": true,
+    "quick": "Repository pre-commit hook runs ./dev check --quick before accepting the commit."
+  },
+  "new_coverage": {
+    "fixtures": 4,
+    "offscreen_frames": 30,
+    "target_pixels": [
+      160,
+      120
+    ],
+    "input": "An eight-cell stone/dirt source crosses two retained columns. Select covers four cells, including a nonmatching dirt cell. Three simple solid textures distinguish stone, dirt and gold.",
+    "comparison": "A differing pixel has at least one of its first three color bytes differing by more than 8; alpha and smaller deltas are ignored. Matching pairs require zero differing pixels and visibility checks require more than eight.",
+    "checks": [
+      "A held valid Dirt→Gold refresh preserves the old render identity and pixels immediately and throughout upload, with no nil show callback. The new publication changes both identity and visible material.",
+      "A held Gold→Air refresh retains the shown gold until Cancel. Joining the captured original task after release proves that late work does not republish a Preview or change the source/history.",
+      "Invalid conditions still clear the obsolete Preview, expose the failure and disable Apply. Correcting the input prepares the expected gold result without changing document data.",
+      "Warm Replace to Dirt and Air retain their exact accepted command and buffer objects. Accepted, stale-installation, partial-installation and final-terrain frames match; the final frame also matches pending edits disabled.",
+      "Undo restores the original state digest and each exact cell. After its mesh installation the original frame returns; Redo data and its installed frame reproduce the accepted result.",
+      "Apply during a held changed-input upload accepts Gold before release, rejects the old Dirt command/body and commits one new history step. The cancelled upload cannot return after the new terrain is installed."
+    ]
+  },
+  "related_coverage": [
+    "All six ReplacementFormWorkflowTests: neutral/no-change results, corrected conditions, parameter ownership, preview history and explicit Immediate repeat.",
+    "All four ImmediateReplacementFeedbackTests: current-input feedback, cancellation, invalid input, late acceptance and preserved form/focus.",
+    "Three headless ReplaceSelectionTests: independent Paint/Replace settings, All/Air and single Undo, exact source match, atomic invalid target and unchanged source-file bytes.",
+    "All four GlobalApplyModeTests: mode persistence, pending Preview ownership and shared fill/object-data Preview/Immediate semantics."
+  ],
+  "resources": {
+    "pre_test_free_bytes": 231014400000,
+    "pre_test_build_bytes": 12816998400,
+    "post_test_build_bytes": 12819349504,
+    "cache": "build/dev/derived/debug-asan",
+    "parallel_build_jobs": 2,
+    "new_persistent_cache_pool_download_or_source_copy": false,
+    "fixtures": "Four new small in-memory fixtures; existing regressions use temporary NBT structures and remove them.",
+    "windows": false,
+    "pointer_moved": false,
+    "world_A_accessed": false,
+    "release": false,
+    "image_artifacts_written": false,
+    "successful_xcresults_retained": false
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/deletion-preview-continuity-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "editing_session_foreign_line_verified_after_reversing_only_owned_code_changes": true,
+    "both_shared_docs_verified_after_removing_only_0659_additions": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "7d7fa332439591a10591ac2f8118713adb7a46c894dbe40f3035e99a64a7426d",
+      "docs/decisions/README.md": "f3fae4fe334906ce106bc5158567a5628404b4c6693ddea5fc31e186ecc4eb24",
+      "docs/plan.md": "942d9da2a63f27fb0dfde4e8267985c50ee82115ed518a0b35ea0997ed33656c",
+      "docs/product/editing.md": "763c596e5ade11cba78df04120e845d855db5e0ca4786ac0c16ddad199773330",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4ec5f4448316747a56717de9a07c239f33c5934698482bb50c58e738ee778af5",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "d9de3eafae345e33477a3ae8c852e3eb43f73cb3c557811a63e7947e7f7326d5",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true,
+    "existing_untracked_file_count": 44
+  },
+  "limits": [
+    "This fixes one demonstrated Replace transition and does not establish a single cause of all VISUAL14 flashes.",
+    "Undo/Redo pixels are checked after their mesh installation; every intermediate history frame is not accepted.",
+    "Physical menus/tooltips, live input-to-present, CPU/GPU energy and memory-pressure acceptance remain open."
+  ]
+}

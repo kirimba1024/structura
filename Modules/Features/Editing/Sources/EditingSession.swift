@@ -506,11 +506,11 @@ package enum CopyIntent { case copy, move, duplicate }
         let revision = documentRevision
         replacementFeedback =
             brushModel.applyImmediately ? ReplacementFeedback(input: input, target: target, revision: revision, state: .preparing) : nil
-        if preview != nil { replacePreview(nil, accepting: nil) }
-        propose(
+        let submitted = propose(
             erase: false, replace: !materialModel.replaceAll,
             label: materialModel.replaceAll ? "Replace All → " + materialModel.replacement.blockIdentifier : nil,
             material: materialModel.replacement.editInput)
+        if !submitted, preview != nil { replacePreview(nil, accepting: nil) }
         replacementContext = ReplacementContext(
             input: input, target: target, revision: revision, preview: preview == nil ? nil : previewHistoryID, updatesPreview: !brushModel.applyImmediately)
         if !busy, let error = statusModel.actionError { replacementFeedback?.state = .failure(error) }
@@ -581,15 +581,15 @@ package enum CopyIntent { case copy, move, duplicate }
     }
 
     package func propose(erase: Bool, replace: Bool = false, label suppliedLabel: String? = nil) {
-        propose(erase: erase, replace: replace, label: suppliedLabel, material: replace ? materialModel.replacement.editInput : materialModel.editInput)
+        _ = propose(erase: erase, replace: replace, label: suppliedLabel, material: replace ? materialModel.replacement.editInput : materialModel.editInput)
     }
 
-    private func propose(erase: Bool, replace: Bool, label suppliedLabel: String?, material: MaterialEditInput) {
+    private func propose(erase: Bool, replace: Bool, label suppliedLabel: String?, material: MaterialEditInput) -> Bool {
         guard selectedEntity == nil else {
             statusModel.message = "Select blocks to fill, replace or erase; open Objects to edit entity data"
-            return
+            return false
         }
-        guard !busy, let selection else { return }
+        guard !busy, let selection else { return false }
         do {
             try selection.validateEdit()
             selectionModel.picking.cancel()
@@ -625,8 +625,11 @@ package enum CopyIntent { case copy, move, duplicate }
             let proposal = EditProposal.edit(edit, label: label)
             _ = try proposal.validatedEdits()
             placement.freezeStamping()
-            submit(proposal, immediately: brushModel.applyImmediately)
-        } catch { fail(error, replace ? "Replace" : erase ? "Erase" : "Fill", selection: selection) }
+            return submit(proposal, immediately: brushModel.applyImmediately)
+        } catch {
+            fail(error, replace ? "Replace" : erase ? "Erase" : "Fill", selection: selection)
+            return false
+        }
     }
 
     package func apply() {
