@@ -7042,5 +7042,141 @@
     "docs/product/save-and-export.md": "dda1d21cf486f231e153477c6cdfb39ee2ce6017e9cee2dd9a7ad253afbd8b74",
     "docs/plan.md": "42b8dd1d804fab914b14073190f0072015f94d15d980b38303264a0be1be837e",
     "docs/debt.md": "08e37acb57869434a3a444248564b0f309167b862ddadae9aa47e6a0dec7105d"
+  },
+  "clipped_dependencies_followup": {
+    "baseline_commit": "086d5308decab59e54527c2615b625eab347e96f",
+    "status": "accepted",
+    "problem": "Slice and Projection-from-plane frames depended on the full depth box, so edits in excluded depth replaced an otherwise reusable frame",
+    "fix": "Use the existing depth range and projection transforms for dependency bounds and projected source columns, retaining the side-view fluid neighbor above the viewport; the existing column/section version granularity is unchanged",
+    "files_sha256": {
+      "Modules/Engine/MapsCore/AGENTS.md": "141cab4afeb7ac7391a610ac0cbf352531414b663c9c7739d9d3902235751779",
+      "Modules/Engine/MapsCore/Sources/MapGeometry.swift": "d8239f65d14e819fd7d7b9b1ded0d90e501d5733ac2a70ed72106004b61530ca",
+      "Modules/Engine/Streaming/Tests/MapProjectionDependencyTests.swift": "0eb0b96c54223e9c3c70df0d7ed9873f1288ef455d44a99ace5cc5a4f80cec94",
+      "Modules/Shell/Tests/MapReuseTests.swift": "6ab062244d2c42230799e4894b4d55254f187338348fa949b82c68d75ca69720",
+      "docs/product/maps.md": "ed73d79d1d879d019f2339127590bf804a064ff931e2b7c53cd40d8e967a3a11",
+      "docs/decisions/0531-versioned-map-tiles-through-gpu.md": "5b58935c5f4cf1ca7da561ead4e444b84ea1785d9a5d832badadb02f1b57bcb6",
+      "docs/debt.md": "1a71a7bb80f82bc08167be866e3b8b3e93fb180749c5fdaf5583dfa0c5852ab6"
+    },
+    "owned_source_diff_sha256": "ce26864f430f3783fb6c061a099361bec40f29a30f7e8c089c865e26790dc52f",
+    "source_sha256": "0f635bc1c0c1a3273f2eff5a882e49848ec299c0ae6d83628b96899272da1115",
+    "initial_source_sha256": "76dc9bf33581cfa9e539526c7d592124858ff45cffe999e6d8916f39ddd93edc",
+    "after_first_run_changed_files": [
+      "Modules/Shell/Tests/MapReuseTests.swift"
+    ],
+    "production_and_package_inputs_unchanged_between_runs": true,
+    "accepted_unique_debug_asan_methods": 23,
+    "failed_runtime_methods": 0,
+    "skipped_methods": 0,
+    "retry_reason": "The hosted build failed because the new test used optional raster metrics without unwrapping; only this test was corrected. Five passed package methods are not repeated.",
+    "runs": [
+      {
+        "status": "failed",
+        "pid": 39332,
+        "seconds": 77.074,
+        "source_sha256": "76dc9bf33581cfa9e539526c7d592124858ff45cffe999e6d8916f39ddd93edc",
+        "sources_unchanged": true,
+        "command": "./dev test --asan MapProjectionDependencyTests MapSliceRasterTests MapReuseTests MapRasterCacheTests MapEditContractTests MapHitBoundaryTests MapTextureUpdateTests/testIncrementalAssemblyFeedsPartialGPUUploadsAndPreservesEveryOtherTile",
+        "directory": "build/dev/runs/20261121T105254.542039Z-8d05ff",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 39340,
+            "seconds": 47.655,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 5,
+              "passedTests": 5,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T105254.542039Z-8d05ff/package-tests.log",
+            "log_sha256": "268a4155051a62e5863323c4f2ef2239e7a3b134c43afc2ffad3bf2d32de8455",
+            "log_bytes": 14466
+          },
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 39825,
+            "seconds": 28.878,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T105254.542039Z-8d05ff/tests.log",
+            "log_sha256": "0d78b94af90fb460c40164b2c05f68a36b0f845c3c9cc7da83762be801df2c6b",
+            "log_bytes": 16942
+          }
+        ]
+      },
+      {
+        "status": "passed",
+        "pid": 40076,
+        "seconds": 35.776,
+        "source_sha256": "0f635bc1c0c1a3273f2eff5a882e49848ec299c0ae6d83628b96899272da1115",
+        "sources_unchanged": true,
+        "command": "./dev test --asan MapReuseTests MapRasterCacheTests MapEditContractTests MapHitBoundaryTests MapTextureUpdateTests/testIncrementalAssemblyFeedsPartialGPUUploadsAndPreservesEveryOtherTile",
+        "directory": "build/dev/runs/20261121T105529.541188Z-b7c632",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 40084,
+            "seconds": 35.23,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 18,
+              "passedTests": 18,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T105529.541188Z-b7c632/tests.log",
+            "log_sha256": "c886d53151dbd3bd7c98ac594d6e1f4cfd1d1bd03787e889ed9cde459cda1cc1",
+            "log_bytes": 2315
+          }
+        ]
+      }
+    ],
+    "coverage": [
+      "Six orthographic directions, Slice and Projection from plane, steps 1 and 3 reject irrelevant depth dependencies and keep actual read-cell dependencies",
+      "Side Slice and Projection with/without startsAtPlane retain the fluid cell above y=15 across the section boundary",
+      "Unrestricted Projection still depends on both depth halves",
+      "12 end-to-end routes compare 60 frames with independently rebuilt rasters, depth, known and exact clicks; unknown pixels never become pickable",
+      "An excluded-depth edit preserves renderID, performs no new WorldStore reads/decodes, and never enters the raster-tile cache",
+      "Visible page changes, reverse application and reapplication match fresh output; the existing real Document Undo/Redo and eviction route passes",
+      "Related tiled-raster, picking-boundary and offscreen incremental GPU-readback checks pass; the single 12288-byte world fixture is unchanged and removed"
+    ],
+    "resources": {
+      "pre_test_free_bytes": 215859200000,
+      "pre_test_build_bytes": 12837482496,
+      "parallel_build_jobs": 2,
+      "other_builds_or_application_running": false,
+      "pre_retry_free_bytes": 215859200000,
+      "pre_retry_build_bytes": 12839362560,
+      "post_test_build_bytes": 12839583744,
+      "new_source_copies_caches_or_downloads": false,
+      "windows_opened": false,
+      "world_A_accessed": false,
+      "temporary_worlds_removed": true
+    },
+    "foreign_work": {
+      "baseline_report": "measurements/prepared-import-2026-11-21.json",
+      "all_11_file_hashes_and_2_parked_files_match": true,
+      "unstaged_diff_sha256": "620ac2ffe01207423bc62a0ba9a227c9eb6e587070c13c9259d836dba66ea22e",
+      "existing_untracked_count": 44,
+      "existing_untracked_paths_sha256": "b6ac844a87c36bf2545c061dfcb438497937c7886e41a6edadff24ed44d931d1"
+    },
+    "limits": [
+      "No latency ratio, process peak memory, energy or physical input-to-present measurement is claimed",
+      "Full COW arrays, large rebuilds and other dependencies outside the viewport remain open A4/S4 work",
+      "A changed voxel within the same tracked column/section can still invalidate the frame conservatively; no per-voxel dependency hashing was introduced"
+    ]
   }
 }

@@ -111,6 +111,100 @@ final class MapReuseTests: XCTestCase {
         await map.finish()
     }
 
+    @MainActor func testEditsOutsideReadDepthReuseTheFrameAndVisibleChangesKeepFreshPixelsAndPicking() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let file = world.appendingPathComponent("region/r.0.0.mca")
+        let original = try Data(contentsOf: file)
+        let source = try XCTUnwrap(AnvilReader(world: world).read(.init(x: 0, z: 0)))
+        let materials = MaterialLibrary(
+            textures: [
+                TexturePixels(name: "stone", rgba: Array(repeating: [UInt8(90), 120, 150, 255], count: 256).flatMap { $0 }),
+                TexturePixels(name: "gold_block", rgba: Array(repeating: [UInt8(240), 200, 40, 255], count: 256).flatMap { $0 }),
+            ], layers: ["stone": 0, "gold_block": 1])
+        let bounds = BlockSelection(.init(x: -32, y: -32, z: -32), .init(x: 31, y: 31, z: 31))
+        func change(at point: BlockPosition) -> PageChange {
+            let page = SectionPage(
+                y: point.section, palette: [.init(name: "minecraft:gold_block", properties: [:])], indices: [UInt16](repeating: 0, count: 4096))
+            return PageChange(address: PageAddress(column: point.column, y: point.section), before: nil, after: PagePatch(page: page, removedObjects: []))
+        }
+        for direction in OrthographicProjection.allCases {
+            for mode in [MapMode.slice, .projection] {
+                let geometry = MapGeometry(bounds: bounds, projection: direction, mode: mode, plane: 0, startsAtPlane: mode == .projection)
+                let store = WorldStore(world: world)
+                _ = try await store.read(source.address)
+                let frames = ReuseFrames()
+                let map = WorldMap(store: store, materials: materials, localPresentation: true) { frames.frame = $0 }
+                var view = DocumentView()
+                var ticket: UInt64 = 0
+                @MainActor func render() async throws -> MapFrame {
+                    ticket += 1
+                    frames.frame = nil
+                    await map.update(geometry: geometry, view: view, revision: ticket, includeMarkers: false)
+                    await map.waitUntilIdle()
+                    let frame = try XCTUnwrap(frames.frame)
+                    XCTAssertEqual(frame.documentRevision, view.revision)
+                    var expected = try MapProjectionRaster.build(geometry, columns: [source.address: view.column(source)], materials: materials)
+                    if mode == .projection { expected = expected.resolvedSurface() }
+                    XCTAssertEqual(frame.pixels, expected.pixels)
+                    XCTAssertEqual(frame.depths, expected.depths)
+                    XCTAssertEqual(frame.known, expected.known)
+                    let pixel = try XCTUnwrap(expected.depths.indices.first { expected.depths[$0] >= 0 && expected.known?[$0] != 0 })
+                    let x = pixel % geometry.width
+                    let y = pixel / geometry.width
+                    XCTAssertEqual(
+                        frame.exactPosition(x: (Double(x) + 0.5) / Double(geometry.width), z: (Double(y) + 0.5) / Double(geometry.height)),
+                        geometry.position(x: x, y: y, depth: Int(expected.depths[pixel])))
+                    if let unknown = expected.known?.firstIndex(of: 0) {
+                        XCTAssertNil(
+                            frame.exactPosition(
+                                x: (Double(unknown % geometry.width) + 0.5) / Double(geometry.width),
+                                z: (Double(unknown / geometry.width) + 0.5) / Double(geometry.height)))
+                    }
+                    return frame
+                }
+                do {
+                    let first = try await render()
+                    let before = await store.statistics()
+                    let prepared = await map.statistics()
+                    var point = SIMD3<Int>.zero
+                    point[direction.depthAxis] = mode == .slice || direction.reverseDepth ? 16 : -16
+                    try view.apply([change(at: .init(x: point.x, y: point.y, z: point.z))], forward: true)
+                    view.revision += 1
+                    let outside = try await render()
+                    let reused = await map.statistics()
+                    let after = await store.statistics()
+                    let previousRaster = try XCTUnwrap(prepared.rasterCache)
+                    let currentRaster = try XCTUnwrap(reused.rasterCache)
+                    XCTAssertEqual(outside.renderID, first.renderID)
+                    XCTAssertEqual(currentRaster.builds, previousRaster.builds)
+                    XCTAssertEqual(currentRaster.hits, previousRaster.hits)
+                    XCTAssertEqual(after.reads, before.reads)
+                    XCTAssertEqual(after.decodes, before.decodes)
+                    let visible = change(at: .zero)
+                    try view.apply([visible], forward: true)
+                    view.revision += 1
+                    let edited = try await render()
+                    XCTAssertNotEqual(edited.renderID, first.renderID)
+                    XCTAssertNotEqual(edited.pixels, first.pixels)
+                    try view.apply([visible], forward: false)
+                    view.revision += 1
+                    let undone = try await render()
+                    XCTAssertEqual(undone.pixels, first.pixels)
+                    try view.apply([visible], forward: true)
+                    view.revision += 1
+                    let redone = try await render()
+                    XCTAssertEqual(redone.pixels, edited.pixels)
+                } catch {
+                    await map.finish()
+                    throw error
+                }
+                await map.finish()
+            }
+        }
+        XCTAssertEqual(try Data(contentsOf: file), original)
+    }
+
     func testKnownEmptyPixelsCoverFallbackAndApproximateDepthCannotBeUsedAsExact() throws {
         let materials = MaterialLibrary(textures: [], layers: [:])
         let address = ColumnAddress(x: 0, z: 0)

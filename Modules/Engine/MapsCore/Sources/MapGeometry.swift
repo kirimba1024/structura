@@ -16,8 +16,9 @@ package struct MapGeometry: Equatable, Sendable {
     package var height: Int { (bounds.dimensions[projection.verticalAxis] + step - 1) / step }
     package var depth: Int { bounds.dimensions[projection.depthAxis] }
     package var rasterDependencies: BlockSelection {
-        guard projection.depthAxis != 1 else { return bounds }
-        return BlockSelection(bounds.lower, bounds.upper + SIMD3(0, 1, 0))
+        let sampled = depthBounds ?? bounds
+        guard projection.depthAxis != 1 else { return sampled }
+        return BlockSelection(sampled.lower, sampled.upper + SIMD3(0, 1, 0))
     }
     package var low: SIMD3<Int> { SIMD3(bounds.lower.x, bounds.lower.y, bounds.lower.z) }
     package var high: SIMD3<Int> { SIMD3(bounds.upper.x, bounds.upper.y, bounds.upper.z) }
@@ -29,20 +30,26 @@ package struct MapGeometry: Equatable, Sendable {
 
     package var columns: [ColumnAddress] {
         if startsAtPlane, mode == .projection, projection.depthAxis != 1 {
-            let range = depthRange(isCave: false)
-            guard !range.isEmpty else { return [] }
-            var lower = low
-            var upper = high
-            let a = position(x: 0, y: 0, depth: range.lowerBound).vector[projection.depthAxis]
-            let b = position(x: 0, y: 0, depth: range.upperBound - 1).vector[projection.depthAxis]
-            lower[projection.depthAxis] = min(Int(a), Int(b))
-            upper[projection.depthAxis] = max(Int(a), Int(b))
-            return BlockSelection(BlockPosition(x: lower.x, y: lower.y, z: lower.z), BlockPosition(x: upper.x, y: upper.y, z: upper.z)).columns
+            return depthBounds?.columns ?? []
         }
         guard mode == .slice, projection.depthAxis != 1 else { return bounds.columns }
         let axis = projection.depthAxis
         guard (low[axis]...high[axis]).contains(plane) else { return [] }
         return Array(Set((0..<width).map { x in position(x: x, y: 0, depth: planeDepth).column })).sorted()
+    }
+
+    private var depthBounds: BlockSelection? {
+        guard mode == .slice || mode == .projection && startsAtPlane else { return bounds }
+        let range = depthRange(isCave: false)
+        guard !range.isEmpty else { return nil }
+        var lower = low
+        var upper = high
+        let axis = projection.depthAxis
+        let a = position(x: 0, y: 0, depth: range.lowerBound).vector[axis]
+        let b = position(x: 0, y: 0, depth: range.upperBound - 1).vector[axis]
+        lower[axis] = min(Int(a), Int(b))
+        upper[axis] = max(Int(a), Int(b))
+        return BlockSelection(BlockPosition(x: lower.x, y: lower.y, z: lower.z), BlockPosition(x: upper.x, y: upper.y, z: upper.z))
     }
 
     package static func viewport(
