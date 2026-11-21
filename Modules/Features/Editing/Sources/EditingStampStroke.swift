@@ -21,7 +21,7 @@ extension EditingSession {
     }
 
     package var canPaintStructure: Bool {
-        brushModel.pointerTool == .paint && !usesTerrainBrush && placement.isStamping && !fileBusy
+        brushModel.pointerTool == .paint && !usesTerrainBrush && placement.isStamping && !fileBusy && !fileSelection.running
             && (defersBrushGesture || !busy && preview == nil && !placement.drawingStructureStroke)
     }
 

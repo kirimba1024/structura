@@ -649,8 +649,10 @@ import XCTest
         session.importClipboard(from: fixture.file)
         await editing.settleCurrentAction()
         XCTAssertTrue(session.showsScene)
-        XCTAssertTrue(editing.placement.followsCursor)
-        XCTAssertEqual(editing.preview?.placement?.clipboard.size, fixture.value.size)
+        XCTAssertTrue(editing.isStamping)
+        XCTAssertEqual(editing.paintClipboard?.size, fixture.value.size)
+        XCTAssertNil(editing.preview)
+        XCTAssertTrue(editing.canPaintStructure)
         let after = await editing.document.revision
         XCTAssertEqual(after, before)
         await session.shutdown()

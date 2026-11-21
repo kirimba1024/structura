@@ -164,12 +164,14 @@ import XCTest
         XCTAssertEqual(editing.virtualStructure?.value.size, fixture.value.size, "Adjusting a pinned copy keeps the source brush unchanged")
         XCTAssertFalse(editing.placement.followsCursor)
         editing.mirrorAxis = .x
-        let anchor = try XCTUnwrap(editing.preview?.placement).origin + editing.clipboardAnchor
+        let beforeMirror = try XCTUnwrap(editing.preview?.placement)
+        let anchor = editing.placementAnchor
         editing.transform(mirror: true)
         await editing.waitForAction()
         await editing.rotationWork.wait()
         let mirrored = try XCTUnwrap(editing.preview?.placement)
-        XCTAssertEqual(mirrored.origin + editing.clipboardAnchor, anchor)
+        XCTAssertEqual(mirrored.origin, beforeMirror.origin)
+        XCTAssertEqual(editing.placementAnchor, BlockTransform(axis: .x, mirror: true).point(anchor, size: beforeMirror.clipboard.size))
         XCTAssertEqual(mirrored.clipboard.objects.first?.data["CustomChest"], .long(99))
         XCTAssertNil(mirrored.source)
         let target = BlockPosition(x: 10, y: 1, z: 2)

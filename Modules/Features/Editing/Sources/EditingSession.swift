@@ -903,9 +903,10 @@ package enum CopyIntent { case copy, move, duplicate }
         cancelGroupMovement()
         clipboardTicket &+= 1
         if fileSelection.running {
+            operations.cancelPreparation()
             fileSelection.cancel()
             cancelFileChoice()
-            statusModel.fileMessage = "File selection cancelled"
+            statusModel.fileMessage = preparingFile ? "Cancelling file operation…" : "File selection cancelled"
             return
         }
         if let historyOperation = operations.cancelHistory() {
@@ -1046,12 +1047,7 @@ package enum CopyIntent { case copy, move, duplicate }
             let stamp = StampPlacement(
                 clipboard: clipboard, anchor: clipboardAnchor, predicate: plan.predicate, includeAir: options.includeAir, label: label ?? "Duplicate")
             _ = try stamp.edit(at: origin, blocks: blocks, creatures: creatures)
-            placement.beginStamping(stamp)
-            brushModel.pointerTool = .paint
-            brushModel.brushOperation = .paint
-            selectionModel.picking.cancel()
-            replacePreview(nil, accepting: nil)
-            statusModel.message = structureStampHint
+            installStamp(stamp)
         } else {
             let proposal = EditProposal.placement(plan)
             placement.freezeStamping()
@@ -1449,6 +1445,7 @@ package enum CopyIntent { case copy, move, duplicate }
     }
 
     package func settleCurrentAction() async {
+        await fileSelection.wait()
         await groupMoveWork.wait()
         await groupMoveFinish?.value
         await operations.settle()

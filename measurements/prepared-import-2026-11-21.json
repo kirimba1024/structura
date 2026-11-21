@@ -1,0 +1,317 @@
+{
+  "status": "accepted for prepared import and preservation of the previous workspace; broader UX11 remains open",
+  "baseline_commit": "ff44f30a5a4cf7eaacad069ccb1e6cde59c535b3",
+  "files_sha256": {
+    "Modules/Features/Editing/AGENTS.md": "9f5be2f50fe45f0fc675d9eedffe0a85295708adceea1a3f5713479bc300aaba",
+    "Modules/Features/Editing/Sources/EditingFileOperations.swift": "347b2c782371bbf7ddb375977458564bf111bf7f91455d472d7106dfbd8ecc2c",
+    "Modules/Features/Editing/Sources/EditingPlacement.swift": "cb1cc85737ec5fc2dd8130147549044434f3bcaa8bf4be72e3c4d82f83aaa542",
+    "Modules/Features/Editing/Sources/EditingStampStroke.swift": "2b911089b6601c82c2e7f569d79b7e4c1b09bdb8760d8402aa35f08631cad35c",
+    "Modules/Features/Editing/Sources/EditingDataAcceptance.swift": "d7486be08b5d961880773d21b737cef8320a2cef1e3a88e69b99063aaec26580",
+    "Modules/Shell/AGENTS.md": "938e16ac7b540dd0d22bc016b2b11911ca3bf282eecdba8b2cdb139d885677a4",
+    "Modules/Shell/Sources/App/WorkspaceEditing.swift": "eef588d7c2659e1b3471c1fa9cf2e686159d36dc4999ba2efd1ee8c161e3ef21",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "e2a2050e7300537f3debcc6da33904ba86e6cbf7b3ad094be731eac9e1e36e8d",
+    "Modules/Shell/Tests/ImportWorkflowTests.swift": "8960cffdd534793c09615ca6ffcf250b52d52025343cdc83e6c8d362dff4fa84",
+    "Modules/Shell/Tests/SceneEditingRegressionTests.swift": "b793d55969a3feef0d00639684357188a66b4bcb7a7bcd8189db17059c2a0a5b",
+    "Modules/Shell/Tests/UserConvenienceTests.swift": "69985e57ffef7e72ed1b5eb608aea1cd51900db483b76c31f85bbadabe5857df",
+    "docs/product/save-and-export.md": "e64010192a0305a3a5ca4d43de2a54a37119d437aab2e7250e19799068c03b71",
+    "docs/decisions/0670-prepared-import-keeps-current-workspace.md": "7f68f3e6765fb080b67a181dfc701b6d081b34f13988a5d96775e4ce79a19103"
+  },
+  "shared_staged_file_sha256": {
+    "Modules/Features/Editing/Sources/EditingSession.swift": "6e59b8d3b54816088f8dfe930c444875d114f09d6eee22ef89cbf51505e7373f",
+    "docs/product/editing.md": "b16b772fc4e550e00987268203c8f73df8fbf9442b235cab92d3c61b3f4b6564",
+    "docs/decisions/README.md": "56e727589e0a936581c03dfa38092e6cc19f64a13909b6bab7bac30dbad68b63"
+  },
+  "owned_source_diff_sha256": "6004cef05e9ccc3279da6853e65570eb7368525fccc1d474283acf52578386e7",
+  "verification": {
+    "unique_tests": 41,
+    "skipped": 0,
+    "asan_findings": 0,
+    "final_source_sha256": "03403dae17339808b310ba62e92db430b1b0f2a37a22c8a20d4a03f24abea2c0",
+    "production_sources_sha256_excluding_tests": "36cc825ee7dbd00fa91b913faeb87b70da894c18033d3f148cf2b20228548646",
+    "production_sources_unchanged_after_first_run": true,
+    "acceptance": "39 passed in the first 41-test run; the corrected mirror test passed in 095032; the corrected full import route passed in 095535. Repeats changed test sources only.",
+    "test_corrections": [
+      "Wait for Preview readiness before Apply.",
+      "Use the pinned origin and transformed local anchor required by 0649 instead of a fixed world anchor.",
+      "Use the real stroke click/Release path instead of the unused internal stamp shortcut.",
+      "Import the BlockRay type from Meshing in the new test.",
+      "Choose Apply mode before creating a Preview, as required by the existing guard."
+    ],
+    "runs": [
+      {
+        "command": "test --asan ImportWorkflowTests EditingFileWorkflowTests PlacementIsolationTests PasteWorkflowTests PinnedPlacementWorkflowTests EmptyIsolateTests/testClipboardAndImportUseTheEmptyRoomWithoutChangingTheirSources UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo SceneEditingRegressionTests/testImportFromTheFilesPanelReturnsToCursorPlacementWithoutChangingTheDocument",
+        "pid": 31181,
+        "status": "failed",
+        "seconds": 102.514,
+        "source_sha256": "f8da40e3ee9f2605c49ad8af5ca2efff1e3b26280ecde4530ad3cf2c11077dbf",
+        "sources_unchanged": true,
+        "exit_code": 65,
+        "run_id": "20261121T093702.807518Z-aae8d4",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 31189,
+            "status": "failed",
+            "seconds": 101.578,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 41,
+              "passedTests": 39,
+              "failedTests": 2,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"BlockPosition(x: -4, y: 1, z: 14)\") is not equal to (\"BlockPosition(x: -5, y: 1, z: 14)\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 41,
+                  "testIdentifierString": "UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo",
+                  "testName": "testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo()"
+                },
+                {
+                  "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(WorldModel.NBT.long(99))\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 15,
+                  "testIdentifierString": "ImportWorkflowTests/testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ImportWorkflowTests/testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave",
+                  "testName": "testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave()"
+                }
+              ]
+            },
+            "log": "<PROJECT>/build/dev/runs/20261121T093702.807518Z-aae8d4/tests.log",
+            "log_bytes": 3121,
+            "log_sha256": "77c02de1c61c1a5d95df12d780f8bdf5842f3ec52f80d2cade4825eabe89d646"
+          }
+        ]
+      },
+      {
+        "command": "test --asan ImportWorkflowTests/testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo",
+        "pid": 31667,
+        "status": "failed",
+        "seconds": 45.765,
+        "source_sha256": "f334c18d59e5b26a7035c63315286ae6703ee5b06a0a0b771c1f167efa50ad31",
+        "sources_unchanged": true,
+        "exit_code": 65,
+        "run_id": "20261121T094344.000903Z-3d6ccf",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 31675,
+            "status": "failed",
+            "seconds": 44.97,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 2,
+              "passedTests": 0,
+              "failedTests": 2,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"BlockPosition(x: -4, y: 1, z: 14)\") is not equal to (\"BlockPosition(x: -5, y: 1, z: 14)\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 2,
+                  "testIdentifierString": "UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo",
+                  "testName": "testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo()"
+                },
+                {
+                  "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(WorldModel.NBT.long(99))\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "ImportWorkflowTests/testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ImportWorkflowTests/testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave",
+                  "testName": "testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave()"
+                }
+              ]
+            },
+            "log": "<PROJECT>/build/dev/runs/20261121T094344.000903Z-3d6ccf/tests.log",
+            "log_bytes": 3121,
+            "log_sha256": "96b8cb92a9649cd85c69f71e2b78406b9aa6ce396d6328577b78840e7e8e6c2f"
+          }
+        ]
+      },
+      {
+        "command": "test --asan ImportWorkflowTests/testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo",
+        "pid": 31907,
+        "status": "failed",
+        "seconds": 8.374,
+        "source_sha256": "a098ea6214ab7cd41b01187f08d743eb54a979bb7e2b9e7f9802128f4b437bd3",
+        "sources_unchanged": true,
+        "exit_code": 65,
+        "run_id": "20261121T094927.163510Z-6ea657",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 31915,
+            "status": "failed",
+            "seconds": 7.94,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261121T094927.163510Z-6ea657/tests.log",
+            "log_bytes": 10427,
+            "log_sha256": "7f95e464bba738b45e8d2f5aa8fe4171b0256e77369af07b178153357ee4aac6"
+          }
+        ]
+      },
+      {
+        "command": "test --asan ImportWorkflowTests/testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo",
+        "pid": 31998,
+        "status": "failed",
+        "seconds": 43.825,
+        "source_sha256": "a89343c6facefb91305e8381f11ed10d939b074d2d3ab62dd406c8a7e80154d8",
+        "sources_unchanged": true,
+        "exit_code": 65,
+        "run_id": "20261121T095032.296765Z-2eec79",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 32006,
+            "status": "failed",
+            "seconds": 43.127,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 2,
+              "passedTests": 1,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(WorldModel.NBT.long(99))\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "ImportWorkflowTests/testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ImportWorkflowTests/testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave",
+                  "testName": "testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave()"
+                }
+              ]
+            },
+            "log": "<PROJECT>/build/dev/runs/20261121T095032.296765Z-2eec79/tests.log",
+            "log_bytes": 3037,
+            "log_sha256": "502c03dbda3a5b1115af30f56c855d314500c3558bafc6b78e6d38f60e8d98f8"
+          }
+        ]
+      },
+      {
+        "command": "test --asan ImportWorkflowTests/testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave",
+        "pid": 32161,
+        "status": "failed",
+        "seconds": 41.889,
+        "source_sha256": "fb0ec9e86503ad748f63af77ce4d33319fd9a16ed06df807bd69c4ea04477336",
+        "sources_unchanged": true,
+        "exit_code": 65,
+        "run_id": "20261121T095302.328090Z-a2908c",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 32169,
+            "status": "failed",
+            "seconds": 41.245,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(WorldModel.NBT.long(99))\") - Immediate=true; Copy pinned · Move with XYZ or rotate · Apply to place; file=Imported imported.nbt · choose a position in the scene; preview=Duplicate; unchanged=false; cursor=false",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "ImportWorkflowTests/testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ImportWorkflowTests/testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave",
+                  "testName": "testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave()"
+                }
+              ]
+            },
+            "log": "build/dev/runs/20261121T095302.328090Z-a2908c/tests.log",
+            "log_bytes": 3036,
+            "log_sha256": "a53ebb5b420cbbe9bd839182879928b80eb9fd70ae01e071d940b1826d7c0ead"
+          }
+        ]
+      },
+      {
+        "command": "test --asan ImportWorkflowTests/testSuccessfulImportArmsOnlyThePreparedCopyAndPlacesThroughUndoRedoAndSave",
+        "pid": 32261,
+        "status": "passed",
+        "seconds": 28.664,
+        "source_sha256": "03403dae17339808b310ba62e92db430b1b0f2a37a22c8a20d4a03f24abea2c0",
+        "sources_unchanged": true,
+        "exit_code": 0,
+        "run_id": "20261121T095535.871605Z-385d36",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 32269,
+            "status": "passed",
+            "seconds": 28.017,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T095535.871605Z-385d36/tests.log",
+            "log_bytes": 2315,
+            "log_sha256": "96b722ce763417abc897e962136dc6a413069969fe579d2e15bb99cb35427805"
+          }
+        ]
+      }
+    ],
+    "pre_commit_check": "mandatory ./dev check --quick hook; shared runner records its result",
+    "without_windows": true,
+    "scenarios": [
+      "Malformed NBT, excessive stamp width and invalid predicate preserve Select/Files/old brush/Preview and source data.",
+      "Cancel, changed input, newer clipboard, retirement and declined destination do not publish a late import.",
+      "The loaded destination callback runs after file preparation is idle.",
+      "Accepted Save keeps selection enabled; reading and pending choice block scene editing.",
+      "Preview and Immediate import the whole new payload, preserve Include air/filter, ignore Copies/Step for one brush stamp, and retain native long/typed empty list/entity data through Undo/Redo/Save/reopen.",
+      "Existing Paste/Duplicate/Isolate, import/export lifetime and pinned transformations remain covered."
+    ],
+    "limits": [
+      "No windows, physical pointer/focus or raster continuity claim.",
+      "Only temporary NBT fixtures and existing test exports were written; no World A changes, downloads, animation work or deferred layout tests."
+    ]
+  },
+  "resources": {
+    "before": {
+      "free_bytes": 192627781632,
+      "build_bytes": 13119045632,
+      "minimum_free_bytes": 32212254720,
+      "maximum_build_bytes": 21474836480
+    },
+    "after_build_kib": 12739880,
+    "no_new_cache_or_code_copy": true
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/virtual-structure-copy-export-2026-11-21.json",
+    "all_11_preserved_after_removing_only_owned_changes": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "124369e0f11726dc6aa2006976a4803868ec4cbbdc06f23489cca5fad4b0a09a",
+      "docs/decisions/README.md": "770a8210ca416fff4a20d48eeb336bfb3894bd1e11087845117fa6454e754c72",
+      "docs/plan.md": "942d9da2a63f27fb0dfde4e8267985c50ee82115ed518a0b35ea0997ed33656c",
+      "docs/product/editing.md": "644cff9624283977756aae6f8160b6487e2393f5e5944acc85215afc29eb8df8",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4ec5f4448316747a56717de9a07c239f33c5934698482bb50c58e738ee778af5",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "620ac2ffe01207423bc62a0ba9a227c9eb6e587070c13c9259d836dba66ea22e",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "existing_untracked_file_count": 44,
+    "0572_and_broad_layout_tests_not_resumed": true
+  }
+}

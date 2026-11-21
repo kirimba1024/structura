@@ -33,6 +33,15 @@ package struct PasteOptions: Equatable, Sendable {
 }
 
 extension EditingSession {
+    func installStamp(_ stamp: StampPlacement) {
+        placement.beginStamping(stamp)
+        brushModel.pointerTool = .paint
+        brushModel.brushOperation = .paint
+        selectionModel.picking.cancel()
+        replacePreview(nil, accepting: nil)
+        statusModel.message = structureStampHint
+    }
+
     package var originalPasteUnavailable: String? {
         if retired { return "This document is closed" }
         if clipboard == nil { return "Copy a selection or import a structure first" }

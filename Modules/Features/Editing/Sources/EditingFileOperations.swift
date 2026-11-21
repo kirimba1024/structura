@@ -22,20 +22,42 @@ extension EditingSession {
         }
         clipboardWillCopy?()
         let ticket = beginClipboardRead()
+        let options = pasteOptions
+        let changed = "The clipboard changed while importing. Its newer contents were kept; import the structure again if needed."
+        var prepared: StampPlacement?
         fileAction("Reading structure…", kind: .preparation) {
-            let value = try await self.files.runCancellable { check in
+            let stamp = try await self.files.runCancellable { check in
                 try check()
-                return try StructureFormat.read(file)
+                let value = try StructureFormat.read(file)
+                try check()
+                let anchor = value.isEntityOnly ? BlockPosition.zero : BlockPosition(x: value.size.x / 2, y: 0, z: value.size.z / 2)
+                let stamp = StampPlacement(
+                    clipboard: value, anchor: anchor, predicate: try selectionBlockPredicate(options.filter), includeAir: options.includeAir)
+                _ = try stamp.edit(at: .zero - anchor, blocks: !value.isEntityOnly, creatures: true)
+                return stamp
             }
             guard !self.retired, !Task.isCancelled else { throw CancellationError() }
-            guard ticket == self.clipboardTicket else {
-                throw WorldError.invalid("The clipboard changed while importing. Its newer contents were kept; import the structure again if needed.")
+            guard ticket == self.clipboardTicket else { throw WorldError.invalid(changed) }
+            prepared = stamp
+        }
+        fileSelection.start { [self] generation in
+            await operations.waitForDataChange()
+            guard fileSelection.accepts(generation), !retired, !Task.isCancelled, !busy, !fileBusy, let stamp = prepared else { return }
+            guard ticket == clipboardTicket else {
+                statusModel.fileMessage = changed
+                return
             }
-            guard acceptPlacement?(value) != false else { throw CancellationError() }
-            self.showVirtual(value, name: file.deletingPathExtension().lastPathComponent)
-            self.clipboardAnchor = value.isEntityOnly ? .zero : BlockPosition(x: value.size.x / 2, y: 0, z: value.size.z / 2)
-            self.paste(stamping: true)
-            self.clipboardCopied?(value)
+            guard acceptPlacement?(stamp.clipboard) != false else {
+                statusModel.fileMessage = "File operation cancelled"
+                return
+            }
+            guard !retired else { return }
+            showVirtual(stamp.clipboard, name: file.deletingPathExtension().lastPathComponent)
+            clipboardAnchor = stamp.anchor
+            installStamp(stamp)
+            pasteOptions = options
+            _ = placement.setContents(blocks: !stamp.clipboard.isEntityOnly, creatures: true)
+            clipboardCopied?(stamp.clipboard)
             self.statusModel.fileMessage = "Imported \(file.lastPathComponent) · choose a position in the scene"
         }
     }

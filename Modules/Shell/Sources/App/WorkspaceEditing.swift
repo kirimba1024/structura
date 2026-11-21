@@ -54,26 +54,27 @@ extension DocumentSession {
     func importClipboard(from file: URL? = nil) {
         guard canChangeEditorMode, let editing else { return }
         guard let file else {
-            releaseInput()
+            releaseInput(preservingPreview: true)
             let navigation = workspaceRevision
+            let input = sceneInputRevision
             Task { [weak self] in
                 guard let file = await editing.chooseFile(.importStructure), let self, self.editing === editing,
-                    self.workspaceRevision == navigation, self.canChangeEditorMode
+                    self.workspaceRevision == navigation, self.sceneInputRevision == input, self.canChangeEditorMode
                 else { return }
                 self.importClipboard(from: file)
             }
             return
         }
-        guard beginPaintPlacement(.blocks) else { return }
+        palettePlacement.cancel()
+        releaseInput(preservingPreview: true)
         let navigation = workspaceRevision
+        let input = sceneInputRevision
         editing.importStructure(
             from: file,
             acceptPlacement: { [weak self] value in
-                guard let self, self.editing === editing, self.workspaceRevision == navigation, self.canNavigateWorkspace, self.sheet == nil,
-                    self.paintCatalogShown
+                guard let self, self.editing === editing, self.workspaceRevision == navigation, self.sceneInputRevision == input, self.canChangeEditorMode
                 else { return false }
-                self.paletteTab = .init(clipboard: value)
-                return true
+                return self.beginPaintPlacement(.init(clipboard: value))
             })
     }
 }

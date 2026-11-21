@@ -171,16 +171,19 @@ extension DocumentSession {
     }
 
     var paintCatalogShown: Bool { showsScene && selectedPointerTool == .paint && editing?.usesTerrainBrush == false }
-    var canPickScene: Bool { showsScene && commandContext != .jigsaw && selectedPointerTool == .select }
+    var canPickScene: Bool {
+        showsScene && commandContext != .jigsaw && selectedPointerTool == .select && editing?.preparingFile == false && editing?.fileSelection.running == false
+    }
     var canBrushScene: Bool {
         showsScene && commandContext != .jigsaw
             && (selectedPointerTool == .erase
                 || selectedPointerTool == .paint && (editing?.isolation != nil || editing?.usesTerrainBrush == true || paletteTab == .blocks))
-            && palettePrompt == nil && !palettePlacement.running && editing?.preparingFile == false && editing?.isStamping == false
+            && palettePrompt == nil && !palettePlacement.running && editing?.preparingFile == false && editing?.fileSelection.running == false
+            && editing?.isStamping == false
             && editing?.preview?.isPlacement != true
     }
     var canManipulateScene: Bool {
-        showsScene && commandContext != .jigsaw && palettePrompt == nil
+        showsScene && commandContext != .jigsaw && palettePrompt == nil && editing?.preparingFile == false && editing?.fileSelection.running == false
             && (canPickScene || selectedPointerTool == .paint && editing?.preview?.isPlacement == true)
             && editing?.isStamping == false
     }

@@ -3,7 +3,10 @@ import Foundation
 import WorldModel
 
 extension EditingSession {
-    package func waitForDataChange() async { await operations.waitForDataChange() }
+    package func waitForDataChange() async {
+        await fileSelection.wait()
+        await operations.waitForDataChange()
+    }
 
     package func acceptObjectData(entities: Bool) async throws {
         guard !retired, !busy, !fileBusy, preview == nil else { throw WorldError.invalid("Finish the current edit first") }
